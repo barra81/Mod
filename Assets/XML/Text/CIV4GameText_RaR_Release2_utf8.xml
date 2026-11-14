@@ -1436,4 +1436,26 @@
 		<Russian>Поколения кораблестроителей лишили леса Европы их могучих дубов. Теперь, когда нужны корабли для плавания через океан, корабелам приходится искать хорошую твердую древесину за морем и дорого за неё платить.</Russian>
 		<Hungarian>A hajóépítés nemzedékei megfosztották Európa erdeit hatalmas tölgyeiktől. Most, hogy az óceán átszeléséhez hajókra van szükség, a hajóácsoknak a tengerentúlon kell jó keményfát keresniük, és drágán megfizetik.</Hungarian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_CITY_TRADE_BLOCKED_BY_FORT</Tag>
+		<English>[COLOR_WARNING_TEXT]No trade: the village is under the influence of a fort or fortified colony of %s1[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_WARNING_TEXT]Sem comércio: a aldeia está sob a influência de um forte ou de uma colônia fortificada, dono: %s1[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_WARNING_TEXT]Pas de commerce : le village est sous l'influence d'un fort ou d'une colonie fortifiée, propriétaire : %s1[COLOR_REVERT]</French>
+		<German>[COLOR_WARNING_TEXT]Kein Handel: Das Dorf steht unter dem Einfluss eines Forts oder einer befestigten Kolonie von %s1[COLOR_REVERT]</German>
+		<Italian>[COLOR_WARNING_TEXT]Nessun commercio: il villaggio è sotto l'influenza di un forte o di una colonia fortificata, proprietario: %s1[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Sin comercio: la aldea está bajo la influencia de un fuerte o una colonia fortificada, dueño: %s1[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_WARNING_TEXT]Торговли нет: деревня находится под влиянием форта или укреплённой колонии, владелец: %s1[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Nincs kereskedelem: a falu a következő nemzet erődjének vagy megerősített kolóniájának befolyása alatt áll: %s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_TRADE_BLOCKED_BY_FORT</Tag>
+		<English>Trade with %s1 is controlled by the nearby fort or colony of %s2 and is therefore not possible.</English>
+		<Portuguese>O comércio (%s1) é controlado pelo forte ou pela colônia próxima (%s2) e por isso não é possível.</Portuguese>
+		<French>Le commerce (%s1) est contrôlé par le fort ou la colonie à proximité (%s2) et n'est donc pas possible.</French>
+		<German>Der Handel mit %s1 wird über das nahe Fort bzw. die nahe Kolonie von %s2 kontrolliert und ist deshalb nicht möglich.</German>
+		<Italian>Il commercio (%s1) è controllato dal forte o dalla colonia nelle vicinanze (%s2) e perciò non è possibile.</Italian>
+		<Spanish>El comercio (%s1) está controlado por el fuerte o la colonia cercana (%s2) y por eso no es posible.</Spanish>
+		<Russian>Торговля (%s1) невозможна: её контролирует ближайший форт или колония (%s2).</Russian>
+		<Hungarian>A kereskedelmet (%s1) a közeli erőd vagy kolónia (%s2) ellenőrzi, ezért nem lehetséges.</Hungarian>
+	</TEXT>
 </Civ4GameText>

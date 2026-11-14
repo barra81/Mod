@@ -559,6 +559,16 @@
 		<iDefineIntVal>350</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- a defended fort within this many plots of a native village blocks trade there for other players -->
+		<DefineName>FORT_TRADE_BLOCK_RANGE</DefineName>
+		<iDefineIntVal>2</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- attitude loss of natives towards a player who builds a fort on their land (the fort plot passes to the builder) -->
+		<DefineName>FORT_ON_NATIVE_LAND_ATTITUDE_PENALTY</DefineName>
+		<iDefineIntVal>1</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- AI: minimum number of a team's land plots bordering the AI's territory for it to count as a land target (vanilla 8) -->
 		<DefineName>LAND_TARGET_MIN_ADJACENT_PLOTS</DefineName>
 		<iDefineIntVal>3</iDefineIntVal>

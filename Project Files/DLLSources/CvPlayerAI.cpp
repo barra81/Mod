@@ -22561,6 +22561,10 @@ bool CvPlayerAI::AI_hasTradePostTarget() const
 		for (const CvCity* pVillage = kNative.firstCity(&iLoop); pVillage != NULL; pVillage = kNative.nextCity(&iLoop))
 		{
 			const CvPlot* const pPlot = pVillage->plot();
+			if (pVillage->getTradePostCivilization() != getCivilizationType() && pPlot->isRevealed(getTeam(), false)
+				&& (pPlot->area()->getCitiesPerPlayer(getID()) > 0 || pPlot->isCoastalLand(GC.getMIN_WATER_SIZE_FOR_OCEAN()))
+				&& pPlot->calculateCulturePercent(pPlot->getOwnerINLINE()) == 100
+				&& pVillage->getTradeBlockingFortOwner(getID()) == NO_PLAYER)
 			{
 				return true;
 			}

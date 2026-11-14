@@ -3941,7 +3941,7 @@
 			<Description>TXT_KEY_BUILD_FORT</Description>
 			<Help>TXT_KEY_BUILD_FORT_HELP</Help>
 			<iTime>800</iTime>
-			<iCost>500</iCost>
+			<iCost>300</iCost>
 			<bKill>0</bKill>
 			<ImprovementType>IMPROVEMENT_FORT</ImprovementType>
 			<PrereqTerrainType>NONE</PrereqTerrainType>
@@ -4061,7 +4061,7 @@
 					<bRemove>1</bRemove>
 				</FeatureStruct>
 				<FeatureStruct>
-					<FeatureType>FEATURE_SWAMP</FeatureType>
+					<FeatureType>FEATURE_BOG</FeatureType>
 					<iTime>200</iTime>
 					<Yields>
 						<Yield>
@@ -4072,7 +4072,7 @@
 					<bRemove>1</bRemove>
 				</FeatureStruct>
 				<FeatureStruct>
-					<FeatureType>FEATURE_BOG</FeatureType>
+					<FeatureType>FEATURE_BARREL_CACTUS</FeatureType>
 					<iTime>400</iTime>
 					<Yields>
 						<Yield>
