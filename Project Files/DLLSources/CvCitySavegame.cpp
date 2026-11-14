@@ -56,6 +56,7 @@
 
 	const PlayerTypes defaultOwner = NO_PLAYER;
 	const PlayerTypes defaultPreviousOwner = NO_PLAYER;
+	const PlayerTypes defaultBesieger = NO_PLAYER; // WTP
 	const PlayerTypes defaultOriginalOwner = NO_PLAYER;
 	const CultureLevelTypes defaultCultureLevel = NO_CULTURELEVEL;
 	const UnitClassTypes defaultTeachUnitClass = NO_UNITCLASS;
@@ -188,7 +189,9 @@ enum SavegameVariableTypes
 	CitySave_SlaveEmancipationPendingUnrest, // WTP, Slave Emancipation
 	CitySave_ForeignBuildingBurnTimer,
 
+	CitySave_Besieged, // WTP: siege (old, no longer used)
 	CitySave_AutoMarketImport, // WTP: trade route preset, market goods kept up to date (not readable by older DLLs while on)
+	CitySave_Besieger, // WTP: siege
 	CitySave_StorageOverfillOk, // WTP: deliveries into the full warehouse allowed (trade route preset 2)
 	NUM_CITYSAVE_ENUM_VALUES,
 };
@@ -316,7 +319,9 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		case CitySave_OppressometerGrowthModifier: return "CitySave_OppressometerGrowthModifier";
 		case CitySave_SlaveEmancipationPendingUnrest: return "CitySave_SlaveEmancipationPendingUnrest";
 		case CitySave_ForeignBuildingBurnTimer: return "CitySave_ForeignBuildingBurnTimer";
+		case CitySave_Besieged: return "CitySave_Besieged";
 		case CitySave_AutoMarketImport: return "CitySave_AutoMarketImport";
+		case CitySave_Besieger: return "CitySave_Besieger";
 		case CitySave_StorageOverfillOk: return "CitySave_StorageOverfillOk";
 	}
 	FAssertMsg(0, "Missing case");
@@ -396,6 +401,7 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	m_bWallOverride = defaultWallOverride;
 	m_bPopulationRankValid = defaultPopulationRankValid;
 	m_bHasHurried = defaultHasHurried;
+	m_eBesieger = defaultBesieger;
 	m_bAutoMarketImport = defaultAutoMarketImport;
 	m_bStorageOverfillOk = defaultStorageOverfillOk;
 
@@ -510,6 +516,12 @@ void CvCity::read(CvSavegameReader reader)
 		case CitySave_OccupationTimer                            : reader.Read(m_iOccupationTimer)                          ; break;
 		case CitySave_SlaveEmancipationPendingUnrest             : reader.Read(m_iSlaveEmancipationPendingUnrest)           ; break; // WTP, Slave Emancipation
 		case CitySave_ForeignBuildingBurnTimer                   : reader.Read(m_iForeignBuildingBurnTimer)                 ; break;
+		case CitySave_Besieged:
+		{
+			bool bOldBesieged; // WTP: the old siege, no longer used
+			reader.Read(bOldBesieged); break;
+		}
+		case CitySave_Besieger                                   : reader.Read(m_eBesieger)                                 ; break;
 		case CitySave_AutoMarketImport                           : reader.Read(m_bAutoMarketImport)                         ; break;
 		case CitySave_StorageOverfillOk                          : reader.Read(m_bStorageOverfillOk)                        ; break;
 		case CitySave_CultureUpdateTimer                         : reader.Read(m_iCultureUpdateTimer)                       ; break;
@@ -671,6 +683,7 @@ void CvCity::write(CvSavegameWriter writer)
 	writer.Write(CitySave_OccupationTimer, m_iOccupationTimer, defaultOccupationTimer);
 	writer.Write(CitySave_SlaveEmancipationPendingUnrest, m_iSlaveEmancipationPendingUnrest, defaultSlaveEmancipationPendingUnrest); // WTP, Slave Emancipation
 	writer.Write(CitySave_ForeignBuildingBurnTimer, m_iForeignBuildingBurnTimer, defaultForeignBuildingBurnTimer);
+	writer.Write(CitySave_Besieger, m_eBesieger, defaultBesieger);
 	writer.Write(CitySave_AutoMarketImport, m_bAutoMarketImport, defaultAutoMarketImport);
 	writer.Write(CitySave_StorageOverfillOk, m_bStorageOverfillOk, defaultStorageOverfillOk);
 	writer.Write(CitySave_CultureUpdateTimer, m_iCultureUpdateTimer, defaultCultureUpdateTimer);
