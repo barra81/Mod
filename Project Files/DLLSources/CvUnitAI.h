@@ -149,6 +149,11 @@ public:
 	bool AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& pDrop, int& iShipID, int& iTurns);
 	int AI_getTravelShipID() const { return m_iTravelShipID; }
 
+	// WTP: patrol of a human player's military unit or warship (AUTOMATE_PATROL) around the plot where it was switched on
+	void AI_setPatrolCenter(const CvPlot* pPlot);
+	int AI_getPatrolCenter() const { return m_iPatrolCenter; } // (plot number, -1: none; for the Large Logistics Manager)
+	bool AI_doPatrol();
+	bool AI_isPatrolTarget(const CvUnit& kTarget, const CvPlot& kPlot) const;
 	// WTP: treasure automation of a human player: a treasure (AUTOMATE_TREASURE) moves like the AI's treasures, a galleon or
 	// West Indiaman (AUTOMATE_TREASURE_SHIP) fetches the treasures waiting for a ship like the AI's transports and takes them
 	// to Europe; the ship keeps the role while the automation of its group is lost on the way to or from Europe
@@ -204,6 +209,7 @@ protected:
 	int m_iWfVillageY;
 	int m_iTravelShipID; // WTP: transport to a city or plot: the ship that takes the unit (-1: it walks)
 	int m_iTravelPickup; // WTP: transport to a city or plot: plot number of the port where the ship picks it up (-1: none)
+	int m_iPatrolCenter; // WTP: patrol: plot number of the plot it patrols around (-1: none)
 	bool m_bTreasureShip; // WTP: treasure automation (human): the ship fetches treasures
 	enum { NUM_FOUND_BLOCKED_SITES = 4 };
 	int m_aiFoundBlockedPlot[NUM_FOUND_BLOCKED_SITES]; // WTP (not saved): sites this settler could not reach lately

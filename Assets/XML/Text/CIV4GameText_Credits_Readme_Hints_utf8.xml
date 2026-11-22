@@ -1998,4 +1998,10 @@ Viel Spass![NEWLINE]
 		<Russian>Автоназначение работы: выберите эту автоматизацию для колониста, и он выберет одну из 12 лучших свободных работ в ваших колониях, дойдёт туда пешком или на автоматическом транспорте и присоединится к колонии на этой работе. Обычные колонисты идут не дальше 12 ходов; колония должна сохранить запас в 2 еды, если работа не производит еду.</Russian>
 		<Hungarian>Automatikus munkabeosztás: válaszd ezt az automatizálást egy telepesnek, és ő kiválasztja a kolóniáid 12 legjobb szabad munkájának egyikét, gyalog vagy automatizált szállítóeszközzel odamegy, és abban a munkakörben csatlakozik a kolóniához. A közönséges telepesek legfeljebb 12 kör távolságra mennek; a kolóniának 2 élelem többlettel kell rendelkeznie, hacsak a munka nem élelmet termel.</Hungarian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_82</Tag>
+		<English>Patrol: choose Patrol for a military unit or warship and it patrols within 10 plots of where it is. It hunts runaway and revolting slaves, criminals, hostile natives, wild animals, pirates and enemies at war outside their borders, but only attacks with less than 5%% risk of being destroyed. Below 95%% strength it heals first in the nearest colony.</English>
+		<German>Patrouille: Wählen Sie Patrouille für eine Militäreinheit oder ein Kriegsschiff, dann patrouilliert sie im Umkreis von 10 Feldern um ihren jetzigen Standort. Sie jagt entlaufene und rebellierende Sklaven, Kriminelle, feindliche Eingeborene, wilde Tiere, Piraten und Feinde im Krieg außerhalb ihrer Grenzen, greift aber nur an, wenn das Risiko, vernichtet zu werden, unter 5%% liegt. Unter 95%% Stärke heilt sie zuerst in der nächsten Kolonie.</German>
+		<Russian>Патруль: выберите «Патрулировать» для военного отряда или военного корабля, и он будет патрулировать в радиусе 10 клеток от текущего места. Он охотится на беглых и восставших рабов, преступников, враждебных туземцев, диких животных, пиратов и врагов, с которыми идёт война, вне их границ, но атакует, только если риск быть уничтоженным меньше 5%%. Если сила ниже 95%%, он сначала лечится в ближайшей колонии.</Russian>
+	</TEXT>
 </Civ4GameText>

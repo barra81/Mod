@@ -74,6 +74,14 @@ bool CyUnit::generatePath(CyPlot* pToPlot, int iFlags, bool bReuse, int* piPathT
 	return m_pUnit ? m_pUnit->generatePath(pToPlot->getPlot(), iFlags, bReuse, piPathTurns, -1, /*bUseTempFinder*/true, /*bCalledFromPython*/true) : false;
 }
 
+int CyUnit::getPatrolCenter()
+{
+	if (m_pUnit == NULL || m_pUnit->getGroup() == NULL || m_pUnit->getGroup()->getAutomateType() != AUTOMATE_PATROL)
+	{
+		return -1;
+	}
+	return static_cast<const CvUnitAI*>(m_pUnit)->AI_getPatrolCenter();
+}
 
 bool CyUnit::canEnterTerritory(int /*PlayerTypes*/ ePlayer, bool bIgnoreRightOfPassage)
 {

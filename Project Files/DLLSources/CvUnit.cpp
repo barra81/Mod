@@ -4828,6 +4828,14 @@ bool CvUnit::canAutomate(AutomateTypes eAutomate) const
 	// WTP: transport to a city or plot: set by its own buttons (COMMAND_TRANSPORT_TO_CITY, INTERFACEMODE_TRANSPORT_TO)
 	case AUTOMATE_TRAVEL:
 		return false;
+	// WTP: patrol: a human player's military unit or warship on the map (not aboard a ship)
+	case AUTOMATE_PATROL:
+		if (!isHuman() || isNative() || !isOnMap_() || isCargo() || !canAttack() || (getDomainType() != DOMAIN_LAND && getDomainType() != DOMAIN_SEA))
+		{
+			return false;
+		}
+		break;
+
 	// WTP: treasure automation: a human player's treasure on the map (not aboard a ship)
 	case AUTOMATE_TREASURE:
 		if (!isHuman() || !m_pUnitInfo->isTreasure() || !isOnMap_() || isCargo())
