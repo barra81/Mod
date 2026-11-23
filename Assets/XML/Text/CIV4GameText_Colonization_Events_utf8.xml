@@ -574,6 +574,50 @@
 		<Hungarian>[COLOR_FONT_GOLD]Nemesek és polgárok követik Őfelsége példáját. A gyarmati termékeink iránti kereslet növekszik.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_EVENT_FESTIVITY_5</Tag>
+		<English>The best is not enough for our King! Give him everything, and send him my best wishes together with a gift of gold (20% of our treasury, at least 6000)!</English>
+		<Portuguese>O melhor não basta para o nosso Rei! Deem-lhe tudo e enviem-lhe os meus melhores votos junto com um presente em ouro (20% do nosso tesouro, no mínimo 6000)!</Portuguese>
+		<French>Rien n'est trop beau pour notre Roi ! Donnez-lui tout, et envoyez-lui mes meilleurs voeux avec un présent en or (20% de notre trésor, au moins 6000) !</French>
+		<German>Das Beste ist nicht genug für unseren König! Gebt ihm alles und schickt ihm meine besten Wünsche, zusammen mit einem Geschenk in Gold (20% unserer Kasse, mindestens 6000)!</German>
+		<Italian>Il meglio non basta per il nostro Re! Dategli tutto, e mandategli i miei migliori auguri insieme a un dono d'oro (il 20% del nostro tesoro, almeno 6000)!</Italian>
+		<Spanish>¡Lo mejor no basta para nuestro Rey! ¡Dadle todo y enviadle mis mejores deseos junto con un regalo de oro (el 20% de nuestro tesoro, 6000 como mínimo)!</Spanish>
+		<Russian>Лучшего недостаточно для нашего Короля! Отдайте ему всё и передайте ему мои наилучшие пожелания вместе с даром в золоте (20% нашей казны, но не менее 6000)!</Russian>
+		<Hungarian>A legjobb sem elég jó a Királyunknak! Adjatok neki mindent, és küldjétek el neki legjobb kívánságaimat egy aranyajándékkal együtt (kincstárunk 20%-a, legalább 6000)!</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_FESTIVITY_5_HELP</Tag>
+		<English>[COLOR_FONT_GOLD]His Majesty is overwhelmed by our generosity. The whole court talks of nothing else, and the King promises to ease the burden of our taxes.[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_FONT_GOLD]Sua Majestade está encantada com a nossa generosidade. A corte inteira não fala de outra coisa, e o Rei promete aliviar o peso dos nossos impostos.[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_FONT_GOLD]Sa Majesté est bouleversée par notre générosité. Toute la cour ne parle que de cela, et le Roi promet d'alléger le fardeau de nos impôts.[COLOR_REVERT]</French>
+		<German>[COLOR_FONT_GOLD]Seine Majestät ist überwältigt von unserer Großzügigkeit. Am ganzen Hof spricht man von nichts anderem, und der König verspricht, die Steuerlast unserer Kolonien zu lindern.[COLOR_REVERT]</German>
+		<Italian>[COLOR_FONT_GOLD]Sua Maestà è sopraffatto dalla nostra generosità. L'intera corte non parla d'altro, e il Re promette di alleggerire il peso delle nostre tasse.[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_FONT_GOLD]Su Majestad está abrumado por nuestra generosidad. Toda la corte no habla de otra cosa, y el Rey promete aliviar la carga de nuestros impuestos.[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_FONT_GOLD]Его Величество потрясён нашей щедростью. При дворе только об этом и говорят, и Король обещает облегчить налоговое бремя наших колоний.[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_FONT_GOLD]Őfelségét lenyűgözi nagylelkűségünk. Az egész udvar erről beszél, és a Király megígéri, hogy enyhíti adóterheinket.[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_GOLD_LOOSE</Tag>
+		<English>[ICON_BULLET][COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] gift to the King</English>
+		<Portuguese>[ICON_BULLET]Presente de [COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] para o Rei</Portuguese>
+		<French>[ICON_BULLET][COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] offerts au Roi</French>
+		<German>[ICON_BULLET][COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] Geschenk an den König</German>
+		<Italian>[ICON_BULLET]Dono di [COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] al Re</Italian>
+		<Spanish>[ICON_BULLET]Regalo de [COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] al Rey</Spanish>
+		<Russian>[ICON_BULLET][COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] подарок Королю</Russian>
+		<Hungarian>[ICON_BULLET][COLOR_NEGATIVE_TEXT]%D1[COLOR_REVERT][ICON_GOLD] ajándék a Királynak</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_TAX_DECREASE</Tag>
+		<English>[ICON_BULLET]Tax rate decreases by [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT] to %D2%% total</English>
+		<Portuguese>[ICON_BULLET]A taxa de imposto diminui [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT], para um total de %D2%%</Portuguese>
+		<French>[ICON_BULLET]Le taux d'imposition baisse de [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT], pour un total de %D2%%</French>
+		<German>[ICON_BULLET]Steuersatz sinkt um [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT] auf %D2%%</German>
+		<Italian>[ICON_BULLET]L'aliquota fiscale scende del [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT] fino a un totale del %D2%%</Italian>
+		<Spanish>[ICON_BULLET]El tipo impositivo baja un [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT] hasta un total del %D2%%</Spanish>
+		<Russian>[ICON_BULLET]Налоговая ставка снижена на [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT] до %D2%%</Russian>
+		<Hungarian>[ICON_BULLET]Az Adókulcs [COLOR_POSITIVE_TEXT]%D1%%[COLOR_REVERT] értékkel csökken, összesen %D2%%</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EVENTTRIGGER_WINTER</Tag>
 		<English>Cold winter in Europe</English>
 		<Portuguese>Inverno frio na Europa.</Portuguese>
@@ -2797,6 +2841,182 @@
 		<German>Milord! man hat einige königliche Verwaltungsbeamte beim Glückspiel in einer Spelunke erwischt und leichte Mädchen sollen auch dabei gewesen sein. Das Ansehen der Krone und auch Euer Amt werden dadurch beschmutzt, wenn Ihr nichts tut.</German>
 		<Russian>Милорд! Несколько королевских чиновников были пойманы за азартными играми в подпольном заведении и, говорят, что там также присутствовали женщины легкого поведения. Если вы ничего не предпримете, это опозорит Корону и Вашу должность.</Russian>
 		<Hungarian>Uram! Több királyi tisztviselőt is rajtakaptak, amint egy kocsmában szerencsejátékot űztek, és úgy hírlik, hogy könnyűvérű nők is jelen voltak. Ha nem tesz semmit, ez rossz hírbe hozza a Koronát és a hivatalát.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_HANG_BUTCHER</Tag>
+		<English>Hang the butcher in the name of the King! Let everyone see that the Crown's justice reaches even the colonies.</English>
+		<Portuguese>Enforquem o açougueiro em nome do Rei! Que todos vejam que a justiça da Coroa chega até às colônias.</Portuguese>
+		<French>Pendez le boucher au nom du Roi ! Que chacun voie que la justice de la Couronne s'étend jusqu'aux colonies.</French>
+		<German>Den Metzger im Namen des Königs hängen! Jeder soll sehen, dass die Gerechtigkeit der Krone auch bis in die Kolonien reicht.</German>
+		<Italian>Impiccate il macellaio in nome del Re! Che tutti vedano che la giustizia della Corona arriva fino alle colonie.</Italian>
+		<Spanish>¡Ahorcad al carnicero en nombre del Rey! Que todos vean que la justicia de la Corona llega hasta las colonias.</Spanish>
+		<Russian>Повесить мясника именем Короля! Пусть все видят, что правосудие Короны достигает даже колоний.</Russian>
+		<Hungarian>Akasszátok fel a hentest a Király nevében! Lássa mindenki, hogy a Korona igazságszolgáltatása még a gyarmatokig is elér.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_REMOVE_ONE_BUTCHER</Tag>
+		<English>[ICON_BULLET]One butcher will disappear from the city.</English>
+		<Portuguese>[ICON_BULLET]Um açougueiro desaparecerá da cidade.</Portuguese>
+		<French>[ICON_BULLET]Un boucher disparaîtra de la ville.</French>
+		<German>[ICON_BULLET]Ein Metzger wird aus der Stadt entfernt.</German>
+		<Italian>[ICON_BULLET]Un macellaio sparirà dalla città.</Italian>
+		<Spanish>[ICON_BULLET]Un carnicero desaparecerá de la ciudad.</Spanish>
+		<Russian>[ICON_BULLET]Один мясник исчезнет из города.</Russian>
+		<Hungarian>[ICON_BULLET]Egy Hentes eltűnik a városból.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENTTRIGGER_KING_DISPATCH_WAR</Tag>
+		<English>The King of the [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] colonial empire has sent a dispatch under the royal seal, in view of the colonists' wars.</English>
+		<Portuguese>O Rei do império colonial [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] enviou um despacho com o selo real, em vista das guerras dos colonos.</Portuguese>
+		<French>Le Roi de l'empire colonial [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] a envoyé une dépêche sous le sceau royal, au vu des guerres des colons.</French>
+		<German>Der König des [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] Kolonialreichs hat angesichts der Kriege der Kolonisten eine Depesche mit royalem Siegel gesandt.</German>
+		<Italian>Il Re dell'impero coloniale [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] ha inviato un dispaccio con il sigillo reale, in vista delle guerre dei coloni.</Italian>
+		<Spanish>El Rey del imperio colonial [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] ha enviado un despacho con el sello real, en vista de las guerras de los colonos.</Spanish>
+		<Russian>Король колониальной империи [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] отправил депешу с королевской печатью ввиду войн колонистов.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] gyarmatbirodalmának Királya pecsétes üzenetet küldött, tekintettel a gyarmatosítók háborúira.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENTTRIGGER_KING_DISPATCH</Tag>
+		<English>The King of the [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] colonial empire has sent a dispatch under the royal seal.</English>
+		<Portuguese>O Rei do império colonial [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] enviou um despacho com o selo real.</Portuguese>
+		<French>Le Roi de l'empire colonial [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] a envoyé une dépêche sous le sceau royal.</French>
+		<German>Der König des [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] Kolonialreichs hat eine Depesche mit royalem Siegel gesandt.</German>
+		<Italian>Il Re dell'impero coloniale [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] ha inviato un dispaccio con il sigillo reale.</Italian>
+		<Spanish>El Rey del imperio colonial [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] ha enviado un despacho con el sello real.</Spanish>
+		<Russian>Король колониальной империи [COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] отправил депешу с королевской печатью.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]%s1:3_civ_adjective[COLOR_REVERT] gyarmatbirodalmának Királya pecsétes üzenetet küldött.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_TRIGGER_KING_DISPATCH_WAR</Tag>
+		<English>My Lord! A dispatch with the royal seal has arrived. The King takes note of your campaigns in the New World and is in a generous mood - yet the tax rate you pay is already above the limit he once set.</English>
+		<Portuguese>Milorde! Chegou um despacho com o selo real. O Rei tomou nota das suas campanhas no Novo Mundo e está de humor generoso, mas a taxa de imposto que você paga já está acima do limite que ele fixou um dia.</Portuguese>
+		<French>Sire ! Une dépêche au sceau royal est arrivée. Le Roi a pris note de vos campagnes dans le Nouveau Monde et se montre d'humeur généreuse - pourtant, le taux d'imposition que vous payez dépasse déjà la limite qu'il avait fixée autrefois.</French>
+		<German>Milord! Eine Depesche mit royalem Siegel ist eingetroffen. Der König nimmt Eure Feldzüge in der Neuen Welt zur Kenntnis und ist großzügig gestimmt - doch der Steuersatz, den Ihr zahlt, liegt bereits über der Grenze, die er einst gesetzt hat.</German>
+		<Italian>Signore! È arrivato un dispaccio con il sigillo reale. Il Re ha preso nota delle vostre campagne nel Nuovo Mondo ed è di umore generoso, ma l'aliquota fiscale che pagate è già sopra il limite che lui stesso aveva fissato.</Italian>
+		<Spanish>¡Excelencia! Ha llegado un despacho con el sello real. El Rey ha tomado nota de vuestras campañas en el Nuevo Mundo y está de humor generoso, pero el tipo impositivo que pagáis ya supera el límite que él fijó en su día.</Spanish>
+		<Russian>Милорд! Прибыла депеша с королевской печатью. Король принимает к сведению ваши походы в Новом Свете и настроен великодушно, но налог, который вы платите, уже выше установленного им предела.</Russian>
+		<Hungarian>Uram! Királyi pecséttel ellátott üzenet érkezett. A Király figyelemmel kíséri újvilági hadjárataidat, és nagylelkű hangulatban van - az általad fizetett Adókulcs azonban már meghaladja az általa egykor megszabott határt.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_TRIGGER_KING_DISPATCH</Tag>
+		<English>My Lord! A dispatch with the royal seal has arrived. The King is in a strange mood and has remembered the colonies - the tax rate you pay is above the limit he once set.</English>
+		<Portuguese>Milorde! Chegou um despacho com o selo real. O Rei está de humor estranho e se lembrou das colônias: a taxa de imposto que você paga está acima do limite que ele fixou um dia.</Portuguese>
+		<French>Sire ! Une dépêche au sceau royal est arrivée. Le Roi est d'humeur étrange et s'est souvenu des colonies - le taux d'imposition que vous payez dépasse la limite qu'il avait fixée autrefois.</French>
+		<German>Milord! Eine Depesche mit royalem Siegel ist eingetroffen. Der König ist in sonderbarer Laune und hat sich der Kolonien erinnert - der Steuersatz, den Ihr zahlt, liegt über der Grenze, die er einst gesetzt hat.</German>
+		<Italian>Signore! È arrivato un dispaccio con il sigillo reale. Il Re è di umore strano e si è ricordato delle colonie: l'aliquota fiscale che pagate è sopra il limite che lui stesso aveva fissato.</Italian>
+		<Spanish>¡Excelencia! Ha llegado un despacho con el sello real. El Rey está de un humor extraño y se ha acordado de las colonias: el tipo impositivo que pagáis supera el límite que él fijó en su día.</Spanish>
+		<Russian>Милорд! Прибыла депеша с королевской печатью. Король в странном расположении духа и вспомнил о колониях: налог, который вы платите, выше установленного им предела.</Russian>
+		<Hungarian>Uram! Királyi pecséttel ellátott üzenet érkezett. A Király különös hangulatban van, és eszébe jutottak a gyarmatok - az általad fizetett Adókulcs meghaladja az általa egykor megszabott határt.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_KING_DISPATCH_1</Tag>
+		<English>The King welcomes your military activities in the New World and offers to finance them by lowering the maximum tax rate.</English>
+		<Portuguese>O Rei aplaude as suas atividades militares no Novo Mundo e oferece financiá-las baixando a taxa máxima de imposto.</Portuguese>
+		<French>Le Roi salue vos activités militaires dans le Nouveau Monde et propose de les financer en abaissant le taux d'imposition maximum.</French>
+		<German>Der König begrüßt Eure militärischen Aktivitäten in der Neuen Welt und bietet Euch zu deren Finanzierung eine Senkung des maximalen Steuersatzes an.</German>
+		<Italian>Il Re plaude alle vostre attività militari nel Nuovo Mondo e offre di finanziarle abbassando l'aliquota fiscale massima.</Italian>
+		<Spanish>El Rey aplaude vuestras actividades militares en el Nuevo Mundo y ofrece financiarlas bajando el tipo impositivo máximo.</Spanish>
+		<Russian>Король приветствует ваши военные действия в Новом Свете и предлагает для их финансирования снизить максимальную ставку налога.</Russian>
+		<Hungarian>A Király üdvözli katonai tevékenységedet az Újvilágban, és felajánlja, hogy a maximális Adókulcs csökkentésével finanszírozza azt.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_KING_DISPATCH_2</Tag>
+		<English>The King is bored, so provide some variety! A tribe that already dislikes us will get its war.</English>
+		<Portuguese>O Rei está entediado, então ofereça um pouco de variedade! Uma tribo que já não gosta de nós terá a sua guerra.</Portuguese>
+		<French>Le Roi s'ennuie, offrez-lui donc un peu de distraction ! Une tribu qui ne nous aime déjà pas aura sa guerre.</French>
+		<German>Den König langweilt es, sorgt für Abwechslung! Ein Stamm, der uns ohnehin nicht gewogen ist, bekommt seinen Krieg.</German>
+		<Italian>Il Re si annoia, offriamogli un po' di varietà! Una tribù che già non ci ama avrà la sua guerra.</Italian>
+		<Spanish>¡El Rey se aburre, así que démosle algo de variedad! Una tribu que ya nos tiene antipatía tendrá su guerra.</Spanish>
+		<Russian>Королю скучно, внесите разнообразие! Племя, и без того настроенное против нас, получит свою войну.</Russian>
+		<Hungarian>A Király unatkozik, gondoskodjunk hát változatosságról! Egy törzs, amelyik már most sem kedvel minket, megkapja a háborúját.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_KING_DISPATCH_3</Tag>
+		<English>The King lies in fever! For his recovery he needs 400 coca leaves and the best doctors.</English>
+		<Portuguese>O Rei arde em febre! Para se recuperar ele precisa de 400 folhas de coca e dos melhores médicos.</Portuguese>
+		<French>Le Roi est cloué au lit par la fièvre ! Pour guérir, il lui faut 400 feuilles de coca et les meilleurs médecins.</French>
+		<German>Der König liegt im Fieber! Zu seiner Genesung benötigt er 400 Cocablätter und die besten Ärzte.</German>
+		<Italian>Il Re ha la febbre! Per guarire gli servono 400 foglie di coca e i medici migliori.</Italian>
+		<Spanish>¡El Rey tiene fiebre! Para recuperarse necesita 400 hojas de coca y los mejores médicos.</Spanish>
+		<Russian>Король лежит в лихорадке! Для выздоровления ему нужны 400 листьев коки и лучшие врачи.</Russian>
+		<Hungarian>A Király lázasan fekszik! Felépüléséhez 400 kokalevélre és a legjobb orvosokra van szüksége.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_KING_DISPATCH_4</Tag>
+		<English>We cannot oblige him with that.</English>
+		<Portuguese>Nisso não podemos atendê-lo.</Portuguese>
+		<French>Nous ne pouvons pas lui rendre ce service.</French>
+		<German>Damit kann ich nicht dienen.</German>
+		<Italian>In questo non possiamo accontentarlo.</Italian>
+		<Spanish>En eso no podemos complacerle.</Spanish>
+		<Russian>Этим я служить не могу.</Russian>
+		<Hungarian>Ebben nem lehetünk a szolgálatára.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_DISPATCH_DECLARE_WAR</Tag>
+		<English>[ICON_BULLET][COLOR_NEGATIVE_TEXT]War[COLOR_REVERT] is declared on the %s1</English>
+		<Portuguese>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Guerra[COLOR_REVERT] declarada: %s1</Portuguese>
+		<French>[ICON_BULLET]La [COLOR_NEGATIVE_TEXT]guerre[COLOR_REVERT] est déclarée, adversaire : %s1</French>
+		<German>[ICON_BULLET]Dem Stamm %s1 wird der [COLOR_NEGATIVE_TEXT]Krieg[COLOR_REVERT] erklärt</German>
+		<Italian>[ICON_BULLET]Viene dichiarata [COLOR_NEGATIVE_TEXT]guerra[COLOR_REVERT]: %s1</Italian>
+		<Spanish>[ICON_BULLET]Se declara la [COLOR_NEGATIVE_TEXT]guerra[COLOR_REVERT]: %s1</Spanish>
+		<Russian>[ICON_BULLET]Племени %s1 объявляется [COLOR_NEGATIVE_TEXT]война[COLOR_REVERT]</Russian>
+		<Hungarian>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Hadüzenet[COLOR_REVERT] a következőknek: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_REMOVE_ONE_DOCTOR</Tag>
+		<English>[ICON_BULLET]One doctor will disappear from the city.</English>
+		<Portuguese>[ICON_BULLET]Um médico desaparecerá da cidade.</Portuguese>
+		<French>[ICON_BULLET]Un médecin disparaîtra de la ville.</French>
+		<German>[ICON_BULLET]Ein Arzt wird aus der Stadt entfernt.</German>
+		<Italian>[ICON_BULLET]Un medico sparirà dalla città.</Italian>
+		<Spanish>[ICON_BULLET]Un médico desaparecerá de la ciudad.</Spanish>
+		<Russian>[ICON_BULLET]Один врач исчезнет из города.</Russian>
+		<Hungarian>[ICON_BULLET]Egy Orvos eltűnik a városból.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_DISPATCH_MAXTAX_INCREASE</Tag>
+		<English>[ICON_BULLET]Maximum tax rate rises by [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] to %D2%% total</English>
+		<Portuguese>[ICON_BULLET]A taxa máxima de imposto sobe [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT], para um total de %D2%%</Portuguese>
+		<French>[ICON_BULLET]Le taux d'imposition maximum augmente de [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT], pour un total de %D2%%</French>
+		<German>[ICON_BULLET]Maximaler Steuersatz steigt um [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] auf %D2%%</German>
+		<Italian>[ICON_BULLET]L'aliquota fiscale massima sale del [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] fino a un totale del %D2%%</Italian>
+		<Spanish>[ICON_BULLET]El tipo impositivo máximo sube un [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] hasta un total del %D2%%</Spanish>
+		<Russian>[ICON_BULLET]Максимальная ставка налога растёт на [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] до %D2%%</Russian>
+		<Hungarian>[ICON_BULLET]A maximális Adókulcs [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] értékkel nő, összesen %D2%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_DISPATCH_TAX_INCREASE</Tag>
+		<English>[ICON_BULLET]Tax rate rises by [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] to %D2%% total</English>
+		<Portuguese>[ICON_BULLET]A taxa de imposto sobe [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT], para um total de %D2%%</Portuguese>
+		<French>[ICON_BULLET]Le taux d'imposition augmente de [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT], pour un total de %D2%%</French>
+		<German>[ICON_BULLET]Steuersatz steigt um [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] auf %D2%%</German>
+		<Italian>[ICON_BULLET]L'aliquota fiscale sale del [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] fino a un totale del %D2%%</Italian>
+		<Spanish>[ICON_BULLET]El tipo impositivo sube un [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] hasta un total del %D2%%</Spanish>
+		<Russian>[ICON_BULLET]Ставка налога растёт на [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] до %D2%%</Russian>
+		<Hungarian>[ICON_BULLET]Az Adókulcs [COLOR_NEGATIVE_TEXT]%D1%%[COLOR_REVERT] értékkel nő, összesen %D2%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_DISPATCH_BOYCOTT</Tag>
+		<English>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Boycott[COLOR_REVERT]: %F1_yield %s2 can no longer be traded in Europe</English>
+		<Portuguese>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Boicote[COLOR_REVERT]: %F1_yield %s2 não pode mais ser negociado na Europa</Portuguese>
+		<French>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Boycott[COLOR_REVERT] : %F1_yield %s2 ne peut plus être échangé en Europe</French>
+		<German>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Boykott[COLOR_REVERT]: %F1_yield %s2 kann in Europa nicht mehr gehandelt werden</German>
+		<Italian>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Boicottaggio[COLOR_REVERT]: %F1_yield %s2 non si può più commerciare in Europa</Italian>
+		<Spanish>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Boicot[COLOR_REVERT]: ya no se puede comerciar con %F1_yield %s2 en Europa</Spanish>
+		<Russian>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Бойкот[COLOR_REVERT]: %F1_yield %s2 больше нельзя продавать в Европе</Russian>
+		<Hungarian>[ICON_BULLET][COLOR_NEGATIVE_TEXT]Bojkott[COLOR_REVERT]: %F1_yield %s2 többé nem adható-vehető Európában</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EVENT_CORRUPT_STATESMAN_4</Tag>
+		<English>A show trial! The statesman must resign and will be sent far away. It costs us a fortune to keep this quiet, but the King will see that we keep order in the colonies.</English>
+		<Portuguese>Um julgamento exemplar! O estadista deve renunciar e será mandado para bem longe. Manter isso em segredo nos custa uma fortuna, mas o Rei verá que mantemos a ordem nas colônias.</Portuguese>
+		<French>Un procès pour l'exemple ! L'homme d'État doit démissionner et sera envoyé très loin. Étouffer l'affaire nous coûte une fortune, mais le Roi verra que nous maintenons l'ordre dans les colonies.</French>
+		<German>Ein Scheinprozess! Der Staatsmann muss zurücktreten und zieht in die Ferne. Das Schweigen kostet uns ein Vermögen, aber der König wird sehen, dass wir in den Kolonien für Ordnung sorgen.</German>
+		<Italian>Un processo esemplare! Lo statista deve dimettersi e sarà mandato molto lontano. Ci costa una fortuna tenere la cosa segreta, ma il Re vedrà che nelle colonie manteniamo l'ordine.</Italian>
+		<Spanish>¡Un juicio ejemplar! El estadista debe dimitir y será enviado muy lejos. Mantenerlo en secreto nos cuesta una fortuna, pero el Rey verá que mantenemos el orden en las colonias.</Spanish>
+		<Russian>Показательный процесс! Государственный деятель должен подать в отставку и уедет в дальние края. Молчание обойдётся нам в целое состояние, но король увидит, что мы поддерживаем порядок в колониях.</Russian>
+		<Hungarian>Legyen kirakatper! Az Államférfinak le kell mondania, és messzire küldjük. Vagyonba kerül, hogy ez csendben maradjon, de a Király látni fogja, hogy rendet tartunk a gyarmatokon.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_CORRUPT_STATESMAN_1</Tag>
