@@ -555,6 +555,9 @@ class CvMainInterface:
 	tMsgPickKey = None
 	bMsgPickShown = False
 	iMsgPickLines = 0
+	# WTP: the elements of the production bar of a building (icon, text) and the building slot they belong to (the bar itself is named ProductionBox + slot)
+	dBarSpecial = {}
+	BUTTON_BUILDING_UPGRADE_CLOSE = 760 # WTP: building upgrade panel of the city screen: close
 	# expert queue: buy the Europe entries at turn start (switch) and the gold kept after a purchase (arrows)
 	BUTTON_EXPERT_AUTO_BUY = 790
 	BUTTON_EXPERT_RESERVE_DOWN = 791
@@ -934,6 +937,8 @@ class CvMainInterface:
 		self.tMessagePanelKey = None
 		self.aszMessageLines = []
 		self.atMessageTargets = []
+		self.aszUpgradeWidgets = [] # WTP: building upgrade panel of the city screen
+		self.iUpgradeCity = -1
 
 		self.TableYields = []
 		for iYield in range(YieldTypes.NUM_YIELD_TYPES):
@@ -1537,6 +1542,10 @@ class CvMainInterface:
 			screen.setImageButton("CityBuildingGraphic" + str(iSpecial), "", BUILDING_GRID[iSpecial][0] + STACK_BAR_HEIGHT, BUILDING_GRID[iSpecial][1] + CITY_TITLE_BAR_HEIGHT, BUILDING_GRID[iSpecial][3], BUILDING_GRID[iSpecial][3], WidgetTypes.WIDGET_ASSIGN_CITIZEN_TO_BUILDING, iSpecial, iTargetBuilding)
 			screen.addDDSGFC("ProductionBox" + str(iSpecial), ArtFileMgr.getInterfaceArtInfo("INTERFACE_PRODUCTION_BOX").getPath(), BUILDING_GRID[iSpecial][0] + STACK_BAR_HEIGHT, BUILDING_GRID[iSpecial][1] + BUILDING_GRID[iSpecial][2], (BUILDING_GRID[iSpecial][3] + STACK_BAR_HEIGHT)*3/4, STACK_BAR_HEIGHT*3/4, WidgetTypes.WIDGET_GENERAL, -1, -1)
 			screen.hide("ProductionBox" + str(iSpecial))
+			# WTP: a real (transparent) button over the production bar: the bar itself, its icon and its text are no buttons and get no clicks. The button is created before the
+			# icon and the text of the bar, so they lie on top of it and keep their tooltips; a left click on the rest of the bar opens the upgrade panel (see handleInput)
+			screen.setImageButton("WtpBarClick" + str(iSpecial), "", BUILDING_GRID[iSpecial][0] + STACK_BAR_HEIGHT, BUILDING_GRID[iSpecial][1] + BUILDING_GRID[iSpecial][2], (BUILDING_GRID[iSpecial][3] + STACK_BAR_HEIGHT)*3/4, STACK_BAR_HEIGHT*3/4, WidgetTypes.WIDGET_ASSIGN_CITIZEN_TO_BUILDING, iSpecial, iTargetBuilding)
+			screen.hide("WtpBarClick" + str(iSpecial))
 
 	# BUTTONS
 		screen.setImageButton("HurryGold", ArtFileMgr.getInterfaceArtInfo("INTERFACE_EUROPE_PURCHASE_UNIT").getPath(), CITIZEN_BAR_WIDTH - 2, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2) + (STACK_BAR_HEIGHT * 3 / 2) + (MAP_EDGE_MARGIN_WIDTH / 2) - (CITY_MULTI_TAB_SIZE / 2) - ((CITY_MULTI_TAB_SIZE * RelativeButtonSize / 100) / 2) + (CITY_MULTI_TAB_SIZE / 2), CITY_MULTI_TAB_SIZE * RelativeButtonSize / 100, CITY_MULTI_TAB_SIZE * RelativeButtonSize / 100, WidgetTypes.WIDGET_HURRY, HurryTypes.HURRY_GOLD, -1)
@@ -2759,13 +2768,16 @@ class CvMainInterface:
 								#RWL for SpecialBuilding Trade
 								if (CityBuilding != -1):
 									screen.show("ProductionBox" + str(iSpecialBuildingType))
+									screen.show("WtpBarClick" + str(iSpecialBuildingType)) # WTP: the click button of the bar
 									szName = "YieldOutPutIcon" + str(iYield)
+									self.dBarSpecial[szName] = iSpecialBuildingType # WTP: a click on the bar opens the upgrade panel of the building
 									if (iSecondYield < 0 or iSecondYield >= YieldTypes.NUM_YIELD_TYPES or iSecondYield == iYield):
 										screen.addDDSGFC(szName, gc.getYieldInfo(iYield).getIcon(), BUILDING_GRID[iSpecialBuildingType][0] + (STACK_BAR_HEIGHT / 2), BUILDING_GRID[iSpecialBuildingType][1] + BUILDING_GRID[iSpecialBuildingType][2] - (BUILDING_GRID[iSpecialBuildingType][2] / 6) + STACK_BAR_HEIGHT, STACK_BAR_HEIGHT * 3 / 2, STACK_BAR_HEIGHT * 3 / 2, WidgetTypes.WIDGET_HELP_YIELD, iYield, -1)
 									else:
 										# R&R, we do not show the first icon any more, if we have MultipleProfessionsPerBuilding
 										# screen.addDDSGFC(szName, gc.getYieldInfo(iYield).getIcon(), BUILDING_GRID[iSpecialBuildingType][0] + (STACK_BAR_HEIGHT / 2), BUILDING_GRID[iSpecialBuildingType][1] + BUILDING_GRID[iSpecialBuildingType][2] - (BUILDING_GRID[iSpecialBuildingType][2] / 6) + STACK_BAR_HEIGHT, STACK_BAR_HEIGHT * 3 / 2, STACK_BAR_HEIGHT * 3 / 2, WidgetTypes.WIDGET_HELP_TWO_YIELDS, iYield, iSecondYield)
 										szSecondName = "SecondYieldOutPutIcon" + str(iSecondYield) #the second icon must not use "szName", or it replaces the former icon
+										self.dBarSpecial[szSecondName] = iSpecialBuildingType
 										if (iSecondYield == YieldTypes.YIELD_FOOD):
 											screen.addDDSGFC(szSecondName, gc.getYieldInfo(iYield).getIcon(), BUILDING_GRID[iSpecialBuildingType][0] + (STACK_BAR_HEIGHT / 2), BUILDING_GRID[iSpecialBuildingType][1] + BUILDING_GRID[iSpecialBuildingType][2] - (BUILDING_GRID[iSpecialBuildingType][2] / 6) + STACK_BAR_HEIGHT, STACK_BAR_HEIGHT * 3 / 2, STACK_BAR_HEIGHT * 3 / 2, WidgetTypes.WIDGET_HELP_TWO_YIELDS, iYield, iSecondYield)
 										else:
@@ -2775,6 +2787,8 @@ class CvMainInterface:
 
 								else:
 									screen.hide("ProductionBox" + str(iSpecialBuildingType))
+									screen.hide("WtpBarClick" + str(iSpecialBuildingType))
+
 								# expert queue - start: small icons of the experts queued for this building
 								lQueuedExperts = ExpertQueueBuildings.get(iSpecialBuildingType, [])
 								iQueueIconSize = STACK_BAR_HEIGHT * 3 / 2
@@ -2849,6 +2863,7 @@ class CvMainInterface:
 								if STANDARD_FONT_SIZE + iBarFontDelta < 1:
 									iBarFontDelta = 1 - STANDARD_FONT_SIZE
 								szName = "WorkerOutputText" + str(iYield)
+								self.dBarSpecial[szName] = iSpecialBuildingType
 								if (iSecondYield == -1 or iSecondYield == iYield):
 									screen.setLabelAt(szName, "ProductionBox" + str(iSpecialBuildingType), self.setFontSize(SzText , iBarFontDelta), CvUtil.FONT_RIGHT_JUSTIFY, (BUILDING_GRID[iSpecialBuildingType][3] + STACK_BAR_HEIGHT) *2 / 3, STACK_BAR_HEIGHT *2 /5, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_HELP_YIELD, iYield, -1)
 								else:
@@ -2856,8 +2871,10 @@ class CvMainInterface:
 
 								CitizenHideList.append(szName)
 								CitizenHideList.append("ProductionBox" + str(iSpecialBuildingType)) # R&R, Robert Surcouf Fix Production box
+								CitizenHideList.append("WtpBarClick" + str(iSpecialBuildingType))
 							else:
 								screen.hide("ProductionBox" + str(iSpecialBuildingType))
+								screen.hide("WtpBarClick" + str(iSpecialBuildingType))
 				#Androrc End
 
 				iSpace = CITIZEN_BAR_WIDTH - (LARGE_BUTTON_SIZE * 3)
@@ -3678,6 +3695,7 @@ class CvMainInterface:
 			for iSpecial in range(gc.getNumSpecialBuildingInfos()):
 				screen.hide("CityBuildingGraphic" + str(iSpecial))
 				screen.hide("ProductionBox" + str(iSpecial))
+				screen.hide("WtpBarClick" + str(iSpecial))
 
 			screen.hideList(RESOURCE_TABLE_HIDE)
 			screen.hide("CityList")
@@ -11681,6 +11699,123 @@ class CvMainInterface:
 		dMessageCharWidths[szWidthChar] = iWidthChar
 
 	# WTP: the HUD button of the Large Logistics Manager (the same as the hotkey Shift+Alt+L, see CvEventManager)
+	# WTP: panel of the city screen to upgrade a building (click on the building): the buildings of the same slot that can be
+	# constructed now, with the hammers; the buttons are the construction buttons of the game (tooltip of the building, a click
+	# puts the building to the top of the construction list)
+	def hideBuildingUpgradePanel(self):
+		try:
+			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
+			for szName in self.aszUpgradeWidgets:
+				screen.hide(szName)
+				screen.deleteWidget(szName)
+			self.aszUpgradeWidgets = []
+			self.iUpgradeCity = -1
+		except:
+			self.aszUpgradeWidgets = []
+			self.iUpgradeCity = -1
+
+	# the building slot of an element of the production bar (-1: it is none)
+	def getProductionBarSpecial(self, szName):
+		try:
+			if szName.startswith("ProductionBox"):
+				return int(szName[len("ProductionBox"):])
+			return self.dBarSpecial.get(szName, -1)
+		except:
+			return -1
+	def showBuildingUpgradePanel(self, iSpecial, iMouseX, iMouseY):
+		try:
+			self.hideBuildingUpgradePanel()
+			pCity = CyInterface().getHeadSelectedCity()
+			if pCity is None or iSpecial < 0:
+				return
+			if pCity.getOwner() != gc.getGame().getActivePlayer():
+				return
+			eCivilization = gc.getPlayer(pCity.getOwner()).getCivilizationType()
+			aiCandidates = []
+			iCurrent = -1
+			for iBuildingClass in range(gc.getNumBuildingClassInfos()):
+				iBuilding = gc.getCivilizationInfo(eCivilization).getCivilizationBuildings(iBuildingClass)
+				if iBuilding < 0 or gc.getBuildingInfo(iBuilding).getSpecialBuildingType() != iSpecial:
+					continue
+				if pCity.isHasBuilding(iBuilding):
+					iCurrent = iBuilding
+				elif pCity.canConstruct(iBuilding, False, False, False):
+					# the same test as the construction list on the right side
+					aiCandidates.append((iBuildingClass, iBuilding))
+			if iCurrent < 0 or len(aiCandidates) == 0:
+				return
+
+			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
+			xRes = screen.getXResolution()
+			yRes = screen.getYResolution()
+			iRow = max(30, int(yRes * 0.028))
+			iIcon = iRow - 4
+			iPad = max(8, iRow / 3)
+			iWidth = max(340, int(xRes * 0.17))
+			iHeaderHeight = iRow
+			iHeight = iPad * 2 + iHeaderHeight + (len(aiCandidates) + 1) * iRow
+			# anchored at the cursor: left of it, on the right side if there is not enough room on the left
+			iCursorX = gc.getGame().getCursorClientX()
+			iCursorY = gc.getGame().getCursorClientY()
+			if iCursorX < 0 or iCursorY < 0:
+				iCursorX = iMouseX
+				iCursorY = iMouseY
+			iCursorX = min(max(0, iCursorX), xRes)
+			iCursorY = min(max(0, iCursorY), yRes)
+			iGap = 8
+			if iCursorX - iGap - iWidth >= 0:
+				iX = iCursorX - iGap - iWidth
+			else:
+				iX = min(iCursorX + iGap, xRes - iWidth - 4)
+			iY = min(max(0, iCursorY - iPad), yRes - iHeight - 4)
+			self.iUpgradeCity = pCity.getID()
+
+			# a denser background (the panel style is semi-transparent)
+			for iLayer in range(3):
+				szPanel = "WtpUpgBack%d" % iLayer
+				screen.addPanel(szPanel, u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.show(szPanel)
+				screen.moveToFront(szPanel)
+				self.aszUpgradeWidgets.append(szPanel)
+
+			szHeader = localText.getText("TXT_KEY_WTP_BUILDING_UPGRADE_HEADER", (gc.getBuildingInfo(iCurrent).getTextKey(), pCity.getNameKey()))
+			screen.setText("WtpUpgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad, iY + iPad, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.show("WtpUpgHeader")
+			screen.moveToFront("WtpUpgHeader")
+			self.aszUpgradeWidgets.append("WtpUpgHeader")
+
+			iRowY = iY + iPad + iHeaderHeight
+			for i in range(len(aiCandidates)):
+				iBuildingClass, iBuilding = aiCandidates[i]
+				kBuilding = gc.getBuildingInfo(iBuilding)
+				iHammers = pCity.getBuildingYieldProductionNeeded(iBuilding, YieldTypes.YIELD_HAMMERS)
+				szText = u"%s (%d%c)" % (kBuilding.getDescription(), iHammers, gc.getYieldInfo(YieldTypes.YIELD_HAMMERS).getChar())
+				szIcon = "WtpUpgIcon%d" % i
+				szLabel = "WtpUpgText%d" % i
+				screen.setImageButton(szIcon, kBuilding.getButton(), iX + iPad, iRowY, iIcon, iIcon, WidgetTypes.WIDGET_CONSTRUCT, iBuildingClass, pCity.getID())
+				screen.setText(szLabel, "Background", self.setFontSize(szText, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad + iIcon + 8, iRowY + iIcon / 4, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_CONSTRUCT, iBuildingClass, pCity.getID())
+				for szName in (szIcon, szLabel):
+					screen.show(szName)
+					screen.moveToFront(szName)
+					self.aszUpgradeWidgets.append(szName)
+				iRowY += iRow
+
+			szClose = localText.getText("TXT_KEY_NEVER_MIND", ())
+			screen.setText("WtpUpgClose", "Background", self.setFontSize(szClose, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad + iIcon + 8, iRowY + iIcon / 4, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_BUILDING_UPGRADE_CLOSE, -1)
+			screen.show("WtpUpgClose")
+			screen.moveToFront("WtpUpgClose")
+			self.aszUpgradeWidgets.append("WtpUpgClose")
+		except:
+			self.hideBuildingUpgradePanel()
+			CvUtil.pyPrint("Building upgrade panel failed: " + str(sys.exc_info()[1]))
+
+	# the building upgrade panel closes with the city screen / when another city is shown
+	def updateBuildingUpgradePanel(self):
+		if len(self.aszUpgradeWidgets) > 0:
+			pUpgradeCity = CyInterface().getHeadSelectedCity()
+			if (not CyInterface().isCityScreenUp()) or pUpgradeCity is None or pUpgradeCity.getID() != self.iUpgradeCity:
+				self.hideBuildingUpgradePanel()
+
 	# WTP: line distance of the panels and tooltips. The font of these texts (<font=STANDARD_FONT_SIZE-1>) depends on the resolution class and
 	# not on the screen height: the same font at 1080 and at 1440 (22 pixels line distance, measured), a smaller one in the lowest class.
 	# So the distance is 22 pixels scaled by the width the game itself measures for the font in use against the font of the 1440 layout.
@@ -13935,6 +14070,7 @@ class CvMainInterface:
 				self.hideTipsAtTurnEnd()
 		except:
 			pass
+		self.updateBuildingUpgradePanel()
 		return
 
 	# Adds Mouse Over Help to General Widgets

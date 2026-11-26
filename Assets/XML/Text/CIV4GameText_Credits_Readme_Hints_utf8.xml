@@ -2198,6 +2198,17 @@ Viel Spass![NEWLINE]
 		<Russian>План пионеров: в режиме плана выберите улучшение и приоритет, левый щелчок отмечает клетку, правый снимает отметку. Пионеры с автоматизацией «Работать по плану пионеров» строят отмеченные клетки, сначала приоритет 1, каждую — ближайший пионер. Частный пионер: выберите улучшение и щёлкните по клетке своей земли рядом с колонией с городским рынком или лучше; за золото частный пионер построит его и уйдёт.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_87</Tag>
+		<English>City screen: a click on a building opens a panel at the mouse cursor with the buildings it can be upgraded to; choose one to upgrade it.</English>
+		<Portuguese>Tela da cidade: um clique em um edifício abre junto ao cursor um painel com os edifícios para os quais ele pode ser melhorado; escolha um para melhorá-lo.</Portuguese>
+		<French>Écran de la ville : un clic sur un bâtiment ouvre près du curseur un panneau avec les bâtiments en lesquels il peut être amélioré ; choisissez-en un pour l'améliorer.</French>
+		<German>Stadtbildschirm: Ein Klick auf ein Gebäude öffnet am Mauszeiger ein Panel mit den Gebäuden, zu denen es ausgebaut werden kann; wählen Sie eines, um es auszubauen.</German>
+		<Italian>Schermata della città: un clic su un edificio apre accanto al cursore un pannello con gli edifici in cui può essere migliorato; scegline uno per migliorarlo.</Italian>
+		<Spanish>Pantalla de la ciudad: un clic en un edificio abre junto al cursor un panel con los edificios a los que se puede mejorar; elige uno para mejorarlo.</Spanish>
+		<Russian>Экран города: щелчок по зданию открывает у курсора панель со зданиями, до которых его можно улучшить; выберите одно, чтобы улучшить.</Russian>
+		<Hungarian>Városképernyő: egy épületre kattintva az egérmutatónál megnyílik egy panel azokkal az épületekkel, amelyekre fejleszthető; válassz egyet a fejlesztéséhez.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_HINT_INTERFACE_90</Tag>
 		<English>Waypoints: [COLOR:140:255:40:255]&lt; CTRL + right click &gt;[COLOR_REVERT] on a plot saves it as a waypoint for the selected unit. In the unit's tooltip under "Set waypoint...": right click walks there, [COLOR:140:255:40:255]&lt; CTRL + right click &gt;[COLOR_REVERT] deletes it, [COLOR:140:255:40:255]&lt; SHIFT + right click &gt;[COLOR_REVERT] renames it, a left click or [COLOR:140:255:40:255]&lt; SHIFT + mouse wheel click &gt;[COLOR_REVERT] looks at it.</English>
 		<Portuguese>Pontos de passagem: [COLOR:140:255:40:255]&lt; CTRL + clique direito &gt;[COLOR_REVERT] em um lote o salva como ponto de passagem da unidade selecionada. Na dica da unidade, em "Definir ponto de passagem...": o clique direito vai até lá, [COLOR:140:255:40:255]&lt; CTRL + clique direito &gt;[COLOR_REVERT] o exclui, [COLOR:140:255:40:255]&lt; SHIFT + clique direito &gt;[COLOR_REVERT] o renomeia, um clique esquerdo ou [COLOR:140:255:40:255]&lt; SHIFT + clique da roda &gt;[COLOR_REVERT] o mostra.</Portuguese>

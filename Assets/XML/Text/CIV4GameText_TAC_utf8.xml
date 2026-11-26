@@ -3486,6 +3486,17 @@
 		<Hungarian>Kikötői adó: %d1%% (minden eladásra)</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_BUILDING_UPGRADE_HEADER</Tag>
+		<English>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]Upgrade %s1_building to:</English>
+		<Portuguese>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]Melhorar %s1_building para:</Portuguese>
+		<French>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]Améliorer %s1_building en :</French>
+		<German>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]%s1_building ausbauen zu:</German>
+		<Italian>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]Migliora %s1_building in:</Italian>
+		<Spanish>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]Mejorar %s1_building a:</Spanish>
+		<Russian>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]Улучшить %s1_building до:</Russian>
+		<Hungarian>[COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT][NEWLINE][NEWLINE]%s1_building fejlesztése erre:</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_YIELD_AMOUNT_MAX</Tag>
 		<English>Max</English>
 		<Portuguese>Máx.</Portuguese>
