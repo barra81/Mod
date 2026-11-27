@@ -2105,6 +2105,17 @@ Viel Spass![NEWLINE]
 		<Hungarian>Automatikus piaci import: egy kolónia import/export ablakának egyik gombja kapcsolja be. A kolónia ekkor minden olyan árut importál, amelyet a belföldi piaca igényel, a szintek követik a keresletet (5 körönként frissülnek); az exportra állított árukhoz nem nyúl.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_99</Tag>
+		<English>Canals let coastal ships cross land; a canal can be upgraded to a Deep Canal for lake ships (sloops, schooners...). In a chain every further canal costs more, at most 4 times. Pioneers irrigate desert beside canals only if the chain is connected to fresh water.</English>
+		<Portuguese>Canais permitem que navios costeiros cruzem a terra; um canal pode ser melhorado para Canal Profundo, para navios aptos a lagos (saveiros, escunas...). Numa cadeia, cada canal a mais custa mais, no máximo 4 vezes. Pioneiros só irrigam o deserto junto a canais se a cadeia estiver ligada à água doce.</Portuguese>
+		<French>Les canaux permettent aux navires côtiers de traverser les terres ; un canal peut être amélioré en Canal profond pour les navires lacustres (sloups, goélettes...). Dans une chaîne, chaque canal supplémentaire coûte plus cher, au plus 4 fois. Les pionniers n'irriguent le désert près des canaux que si la chaîne est reliée à l'eau douce.</French>
+		<German>Kanäle lassen Küstenschiffe Land überqueren; ein Kanal kann zum Tiefen Kanal für Seeschiffe (Schaluppen, Schoner ...) ausgebaut werden. In einer Kette wird jeder weitere Kanal teurer, höchstens 4-fach. Pioniere bewässern Wüste neben Kanälen nur, wenn die Kette an Süßwasser hängt.</German>
+		<Italian>I canali permettono alle navi costiere di attraversare la terra; un canale può essere migliorato in Canale profondo per le navi adatte ai laghi (sloop, golette...). In una catena ogni canale in più costa di più, al massimo 4 volte. I pionieri irrigano il deserto presso i canali solo se la catena è collegata all'acqua dolce.</Italian>
+		<Spanish>Los canales permiten a los barcos costeros cruzar la tierra; un canal se puede mejorar a Canal profundo para barcos aptos para lagos (balandros, goletas...). En una cadena, cada canal más cuesta más, hasta 4 veces. Los Pioneros solo riegan el desierto junto a canales si la cadena está conectada con agua dulce.</Spanish>
+		<Russian>Каналы позволяют прибрежным судам пересекать сушу; канал можно улучшить до глубокого — для озёрных судов (шлюпов, шхун...). В цепи каждый следующий канал дороже, но не более чем в 4 раза. Пионеры орошают пустыню рядом с каналами, только если цепь соединена с пресной водой.</Russian>
+		<Hungarian>A csatornákon a parti hajók átkelhetnek a szárazföldön; egy csatorna Mély Csatornává fejleszthető a tavi hajók számára (szlúpok, szkúnerek...). Egy láncban minden további csatorna drágább, legfeljebb 4-szeres áron. Az úttörők csak akkor öntözik a csatornák melletti sivatagot, ha a lánc édesvízhez kapcsolódik.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_HINT_INTERFACE_100</Tag>
 		<English>Siege: a stack of at least 4 soldiers beside an enemy colony can Besiege it if they are at least as strong as the defenders. The land around the city then produces nothing, its defense drops each turn and no land units can enter or leave.</English>
 		<Portuguese>Cerco: um grupo de pelo menos 4 soldados ao lado de uma colônia inimiga pode Sitiá-la se for pelo menos tão forte quanto os defensores. A terra em volta da cidade então não produz nada, a defesa dela cai a cada turno e nenhuma unidade terrestre pode entrar ou sair.</Portuguese>
