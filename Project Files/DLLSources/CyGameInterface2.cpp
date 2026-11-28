@@ -86,6 +86,8 @@ void CyGamePythonInterface2(python::class_<CyGame>& x)
 		.def("getHudMessagePreviousText", &CyGame::getHudMessagePreviousText, "wstring (int)")
 		.def("getHudMessagePreviousX", &CyGame::getHudMessagePreviousX, "int (int)")
 		.def("getHudMessagePreviousY", &CyGame::getHudMessagePreviousY, "int (int)")
+		.def("diplomacyPlaceAvailable", &CyGame::diplomacyPlaceAvailable, "bool (int) - diplomacy screen: is there a settlement of this player to name")
+		.def("diplomacyShowPlace", &CyGame::diplomacyShowPlace, "void (int) - diplomacy screen: message with the nearest settlement of this player, blinking on the minimap")
 		.def("getReplayInfo", &CyGame::getReplayInfo, python::return_value_policy<python::manage_new_object>())
 		;
 }
