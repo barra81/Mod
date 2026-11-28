@@ -11141,8 +11141,16 @@ class CvMainInterface:
 			for szLine in aszLines:
 				iLongest = max(iLongest, len(re.sub(u"<[^>]*>", u"", szLine)))
 			iWidth = max(120, min(iMaxWidth, int(iLongest * iChar) + 2 * iPad + 8))
-			iHeight = len(aszLines) * iLine + 2 * iPad
 			(iPX, iPY, iPW, iPH) = self.tMsgPanelRect
+			# the window never goes beyond the height of the panel: it stays between the top of the panel and the bottom of the fully expanded panel
+			# (80 percent of the screen height, the same limit as in updateMessagePanel); a longer text is cut and ends with "..."
+			iBottomLimit = int(yRes * 0.80)
+			if self.iMsgMoveY != 0:
+				iBottomLimit = yRes - 10
+			iMaxLines = max(3, int((iBottomLimit - iPY - 2 * iPad) / iLine))
+			if len(aszLines) > iMaxLines:
+				aszLines = aszLines[:iMaxLines - 1] + [u"..."]
+			iHeight = len(aszLines) * iLine + 2 * iPad
 			# beside the panel (right of it, left if there is no room) at the height of the cursor
 			iX = iPX + iPW + 12
 			if bPreferLeft and iPX - 12 - iWidth >= 4:
@@ -11150,7 +11158,7 @@ class CvMainInterface:
 			elif iX + iWidth > xRes - 4:
 				iX = iPX - 12 - iWidth
 			iX = max(4, iX)
-			iY = max(4, min(yRes - iHeight - 4, iCursorY - iHeight / 2))
+			iY = max(iPY, min(iBottomLimit - iHeight, iCursorY - iHeight / 2))
 			screen.addPanel("HudMsgPickBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
 			screen.addPanel("HudMsgPickBack2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
 			self.iMsgPickLines = len(aszLines)
@@ -11621,7 +11629,50 @@ class CvMainInterface:
 		except:
 			pass
 
+	# the founding father a message names ("X has been able to enlist the support of Y": the father is the longest father name in the
+	# text), -1 if the message names none
+	def getMessageFather(self, iMessage):
+		try:
+			szText = re.sub(u"<[^>]*>", u"", self.aszMessageTexts[iMessage])
+			iBest = -1
+			iBestLen = 0
+			for iFather in range(gc.getNumFatherInfos()):
+				szName = gc.getFatherInfo(iFather).getDescription()
+				if szName and len(szName) > iBestLen and szText.find(szName) >= 0:
+					iBest = iFather
+					iBestLen = len(szName)
+			return iBest
+		except:
+			return -1
+
+	# a click on a line that names a founding father: the founding fathers screen opens at the tab of the father (trade, exploration ...) and
+	# the father has a frame (the screen cannot be scrolled from python)
+	# Python 2.4: no conditional expression
+	def openMessageFather(self, iMessage):
+		try:
+			iFather = self.getMessageFather(iMessage)
+			if iFather < 0:
+				return False
+			CvScreensInterface.fatherScreen.interfaceScreen(gc.getFatherInfo(iFather).getFatherCategory(), iFather)
+			return True
+		except:
+			return False
+
+	# the tooltip of a message line: the hint of a founding father message first, then the hints of getMessagePediaHelpBase
 	def getMessagePediaHelp(self, iMessage):
+		szHelp = self.getMessagePediaHelpBase(iMessage)
+		try:
+			iFather = self.getMessageFather(iMessage)
+			if iFather >= 0 and self.dMessageTips.get(iMessage, u"") == u"":
+				szFatherHelp = localText.getText("TXT_KEY_WTP_MESSAGE_FATHER_HELP", (gc.getFatherCategoryInfo(gc.getFatherInfo(iFather).getFatherCategory()).getDescription(),))
+				if szHelp != u"":
+					return szFatherHelp + u"\n" + szHelp
+				return szFatherHelp
+		except:
+			pass
+		return szHelp
+
+	def getMessagePediaHelpBase(self, iMessage):
 		try:
 			# a quest: the quest text with the race standings
 			szTip = self.dMessageTips.get(iMessage, u"")
@@ -11663,6 +11714,9 @@ class CvMainInterface:
 			return u""
 
 	def clickMessageLine(self, iMessage):
+		# a message that names a founding father: opens the founding fathers screen at his tab
+		if self.openMessageFather(iMessage):
+			return
 		# centers the map on the place of the message
 		try:
 			iX, iY, eContact = self.atMessageTargets[iMessage]
