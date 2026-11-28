@@ -13444,6 +13444,24 @@ void CvUnit::doTransportStats()
 	{
 		return;
 	}
+	// one-time reset of the statistics of the ship with the name from the define WTP_TRANSPORT_STATS_RESET_NAME (GlobalDefinesAlt.xml; "none" = off): once per
+	// start of the game, at the next turn change; the define is set back to "none" afterwards
+	{
+		static std::vector<int> s_aiResetDone;
+		const CvWString szResetName(GC.getDefineSTRING("WTP_TRANSPORT_STATS_RESET_NAME"));
+		if (szResetName != L"none" && !szResetName.empty() && getName() == szResetName && std::find(s_aiResetDone.begin(), s_aiResetDone.end(), getID()) == s_aiResetDone.end())
+		{
+			s_aiResetDone.push_back(getID());
+			for (int iStat = 0; iStat < NUM_TRANSPORT_STATS; ++iStat)
+			{
+				m_aiTransportStat[iStat] = 0;
+			}
+			m_em_iTransportYieldTurns.reset();
+			m_aiTransportLog.clear();
+			m_aiTransportBatches.clear();
+			m_aiTransportUnloaded.clear();
+		}
+	}
 	const int iSlots = getCargo();
 	const int iCapacity = cargoSpace();
 	const bool bService = iSlots > 0 || (getGroup() != NULL && getGroup()->isAutomated());
