@@ -1366,4 +1366,9 @@ inline bool CvPlayer::is(CivCategoryTypes eCivCategory) const
 	return getCivCategoryTypes() == eCivCategory;
 }
 
+// WTP: diplomacy screen: option "show the land on the map" (see CvPlayer.cpp, CyGame)
+bool wtpDiplomacyPlaceAvailable(int iPlayer);
+void wtpDiplomacyShowPlace(int iPlayer);
+void wtpDiplomacyMinimapTick();
+
 #endif

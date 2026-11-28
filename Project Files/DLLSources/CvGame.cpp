@@ -1261,6 +1261,7 @@ void CvGame::doCloseCityScreenOnMiddleMouse()
 void CvGame::update()
 {
 	MOD_PROFILE("CvGame::update");
+	wtpDiplomacyMinimapTick(); // WTP: the nearest settlement blinks on the minimap (diplomacy option "where is their nearest settlement?")
 	doCloseCityScreenOnMiddleMouse();
 
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())

@@ -3519,4 +3519,76 @@
 		<German>Shift + Mausrad: unter den %d1 Treffern auswählen</German>
 		<Russian>Shift + колесо мыши: выбрать среди найденного (%d1)</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>USER_DIPLO_WTP_SHOW_PLACE</Tag>
+		<English>Where is their nearest settlement?</English>
+		<German>Wo liegt ihre nächste Siedlung?</German>
+		<Russian>Где их ближайшее поселение?</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_NEAREST_SETTLEMENT</Tag>
+		<English>%s1 (%s2): nearest settlement to your colonies is %s3, %d4 plots %s5 of %s6</English>
+		<German>%s1 (%s2): Die nächste Siedlung zu deinen Kolonien ist %s3, %d4 Felder %s5 von %s6</German>
+		<Russian>%s1 (%s2): ближайшее к вашим колониям поселение — %s3, в %d4 клетках %s5 от %s6</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_0</Tag>
+		<English>north</English>
+		<German>nördlich</German>
+		<Russian>к северу</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_1</Tag>
+		<English>northeast</English>
+		<German>nordöstlich</German>
+		<Russian>к северо-востоку</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_2</Tag>
+		<English>east</English>
+		<German>östlich</German>
+		<Russian>к востоку</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_3</Tag>
+		<English>southeast</English>
+		<German>südöstlich</German>
+		<Russian>к юго-востоку</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_4</Tag>
+		<English>south</English>
+		<German>südlich</German>
+		<Russian>к югу</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_5</Tag>
+		<English>southwest</English>
+		<German>südwestlich</German>
+		<Russian>к юго-западу</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_6</Tag>
+		<English>west</English>
+		<German>westlich</German>
+		<Russian>к западу</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_7</Tag>
+		<English>northwest</English>
+		<German>nordwestlich</German>
+		<Russian>к северо-западу</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_SAME_LAND</Tag>
+		<English>Same landmass.</English>
+		<German>Auf demselben Festland.</German>
+		<Russian>На том же материке.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_OTHER_LAND</Tag>
+		<English>On another landmass.</English>
+		<German>Auf einem anderen Festland.</German>
+		<Russian>На другом материке.</Russian>
+	</TEXT>
 </Civ4GameText>
