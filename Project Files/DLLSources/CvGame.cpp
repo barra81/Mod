@@ -33,6 +33,15 @@
 
 #include "CvSavegame.h"
 
+// WTP: the resource layer (Alt+R) shows big bubbles in the city view that hide the yields of the plots. The state of the layer is
+// followed here (CvGame::doControl is the only way to toggle it), it is switched off while the city screen is up and on again when the
+// city screen closes; the Python city screen draws small bonus icons instead (CvMainInterface.wtpUpdateCityBonusIcons).
+// The state of the engine is unknown when a game starts or is loaded, so the layer is set off once then (wtpCityResourceLayerTick),
+// otherwise the first press of Alt+R only brought the followed state in line with the engine
+static bool g_bWtpResourceLayerOn = false; // the layer as the player wants it
+static bool g_bWtpResourceLayerHidden = false; // switched off in the engine only because of the city screen
+static bool g_bWtpResourceLayerSynced = false; // the layer was set off once in this game
+
 // Public Functions...
 
 CvGame::CvGame()
@@ -485,6 +494,7 @@ void CvGame::uninit()
 // Initializes data members that are serialized.
 void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 {
+	g_bWtpResourceLayerSynced = false; // WTP: a new or loaded game, the resource layer is set off again (see the top of the file)
 #ifndef CHECK_GLOBAL_CONSTANTS
 	GAME_IS_STARTING_UP = true;
 #endif
@@ -1258,9 +1268,37 @@ void CvGame::doCloseCityScreenOnMiddleMouse()
 	gDLL->getInterfaceIFace()->clearSelectedCities();
 }
 
+
+static void wtpCityResourceLayerTick()
+{
+	if (!g_bWtpResourceLayerSynced)
+	{
+		g_bWtpResourceLayerSynced = true;
+		g_bWtpResourceLayerOn = false;
+		g_bWtpResourceLayerHidden = false;
+		gDLL->getEngineIFace()->setResourceLayer(false);
+	}
+
+	const bool bCityScreen = gDLL->getInterfaceIFace()->isCityScreenUp();
+	if (bCityScreen && g_bWtpResourceLayerOn && !g_bWtpResourceLayerHidden)
+	{
+		gDLL->getEngineIFace()->setResourceLayer(false);
+		g_bWtpResourceLayerHidden = true;
+	}
+	else if (!bCityScreen && g_bWtpResourceLayerHidden)
+	{
+		g_bWtpResourceLayerHidden = false;
+		if (g_bWtpResourceLayerOn)
+		{
+			gDLL->getEngineIFace()->setResourceLayer(true);
+		}
+	}
+}
+
 void CvGame::update()
 {
 	MOD_PROFILE("CvGame::update");
+	wtpCityResourceLayerTick(); // WTP: no big resource bubbles in the city view
 	doCloseCityScreenOnMiddleMouse();
 
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())
@@ -3126,7 +3164,13 @@ void CvGame::doControl(ControlTypes eControl)
 		break;
 
 	case CONTROL_RESOURCE_ALL:
-		gDLL->getEngineIFace()->toggleResourceLayer();
+		// WTP: the state of the resource layer (Alt+R) is only known here; the bubbles are too big in the city view, so the layer is
+		// switched off while the city screen is up (wtpCityResourceLayerTick) and the Python city screen draws small icons instead
+		g_bWtpResourceLayerOn = !g_bWtpResourceLayerOn;
+		if (!g_bWtpResourceLayerHidden)
+		{
+			gDLL->getEngineIFace()->setResourceLayer(g_bWtpResourceLayerOn); // set, not toggled: the followed state decides
+		}
 		break;
 
 	case CONTROL_UNIT_ICONS:

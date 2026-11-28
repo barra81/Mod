@@ -2476,6 +2476,58 @@ class CvMainInterface:
 
 
 	# Will update the selection Data Strings
+	# WTP: the bonus resources of the plots around the city in the city view. The bubbles of the resource layer (Alt+R) that the exe draws
+	# are too big there and hide the yields; the DLL hides them while the city screen is up and these small icons replace them. The
+	# city is always the plot in the middle of 5 x 5 plots and the view has no zoom, so the position of a plot follows from the pixel of
+	# the middle (the same as the one of SetCityViewPortCenter) and the size of one plot (a fifth of the map frame)
+	# The icons are round textures made from the button of the bonus (Art/Interface/WTP/BonusRound/<BONUS_TYPE>.tga, a gold ring, the
+	# white square frame of the button cut off). A bonus in WTP_CITY_BONUS_NO_ROUND (none now) gets the original square button.
+	WTP_CITY_BONUS_SIZE = 34 # the diameter of the icon in pixels (the textures have 60% opacity, the yields behind them stay readable)
+	WTP_CITY_BONUS_CORNER_X = 0.20 # the position in the plot, in plot sizes from the middle of the plot (+ right)
+	WTP_CITY_BONUS_CORNER_Y = 0.38 # (+ down; - up)
+	WTP_CITY_BONUS_NO_ROUND = ()
+	WTP_CITY_BONUS_SHIFT_X = 0 # the shift of the whole grid in pixels (for the fine tuning)
+	WTP_CITY_BONUS_SHIFT_Y = 0
+
+	def wtpHideCityBonusIcons(self, screen):
+		for i in range(25):
+			screen.hide("WtpCityBonus" + str(i))
+
+	def wtpUpdateCityBonusIcons(self, screen, pCity, mapFrameSize, iCenterX, iCenterY):
+		self.wtpHideCityBonusIcons(screen)
+		if pCity is None or pCity.isNone():
+			return
+		iTeam = gc.getGame().getActiveTeam()
+		iPlot = mapFrameSize / 5.0
+		iSize = self.WTP_CITY_BONUS_SIZE
+		iCityX = pCity.getX()
+		iCityY = pCity.getY()
+		iIndex = 0
+		for iDX in range(-2, 3):
+			for iDY in range(-2, 3):
+				if iDX == 0 and iDY == 0:
+					continue
+				pPlot = CyMap().plot(iCityX + iDX, iCityY + iDY)
+				if pPlot is None or pPlot.isNone() or not pPlot.isRevealed(iTeam, False):
+					continue
+				iBonus = pPlot.getBonusType()
+				if iBonus < 0:
+					continue
+				# north is up: a plot to the north (DY > 0) is higher on the screen
+				xMid = iCenterX + self.WTP_CITY_BONUS_SHIFT_X + (iDX + self.WTP_CITY_BONUS_CORNER_X) * iPlot
+				yMid = iCenterY + self.WTP_CITY_BONUS_SHIFT_Y + (-iDY + self.WTP_CITY_BONUS_CORNER_Y) * iPlot
+				x = xMid - iSize / 2.0
+				y = yMid - iSize / 2.0
+				szType = gc.getBonusInfo(iBonus).getType()
+				if szType in self.WTP_CITY_BONUS_NO_ROUND:
+					szButton = gc.getBonusInfo(iBonus).getButton()
+				else:
+					szButton = "Art/Interface/WTP/BonusRound/" + szType + ".tga"
+				szName = "WtpCityBonus" + str(iIndex)
+				screen.addDDSGFC(szName, szButton, int(x), int(y), iSize, iSize, WidgetTypes.WIDGET_PEDIA_JUMP_TO_BONUS, iBonus, -1)
+				screen.show(szName)
+				iIndex += 1
+
 	def updateCityScreen( self ):
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 		pHeadSelectedCity = CyInterface().getHeadSelectedCity()
@@ -2496,6 +2548,8 @@ class CvMainInterface:
 		x = (CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0)) / float(xResolution)
 		y = 1.00 - ((CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0)) / float(yResolution))
 		CyCamera().SetCityViewPortCenter(x, y)
+		iCityViewCenterX = int(CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0))
+		iCityViewCenterY = int(CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0))
 
 		screen.hide("ClockText")
 		screen.hide("DefenseText")
@@ -2537,6 +2591,7 @@ class CvMainInterface:
 			if (pHeadSelectedCity):
 
 				self.updateSelectionButtons()
+				self.wtpUpdateCityBonusIcons(screen, pHeadSelectedCity, mapFrameSize, iCityViewCenterX, iCityViewCenterY)
 
 				for j in range(gc.getMAX_PLOT_LIST_ROWS()):
 					for i in range(self.numPlotListButtons()):
@@ -2901,6 +2956,7 @@ class CvMainInterface:
 			screen.hide("GoldText")
 
 		else: # CITY SCREEN IS DOWN
+			self.wtpHideCityBonusIcons(screen)
 			self.MINIMAP_SIDE_MARGIN = MINIMAP_HEIGHT * 13 / 100
 			screen.placeMinimap(self.MINIMAP_SIDE_MARGIN, MINIMAP_HEIGHT - self.MINIMAP_SIDE_MARGIN, yResolution - MINIMAP_HEIGHT + self.MINIMAP_SIDE_MARGIN * 2, yResolution)
 			screen.setHelpTextArea( HELPTEXT_AREA_MAX_WIDTH, FontTypes.SMALL_FONT, HELTTEXT_AREA_X_MARGIN, yResolution - SADDLE_HEIGHT+HELPTEXT_AREA_Y_MARGIN, -0.1, False, "", True, False, CvUtil.FONT_LEFT_JUSTIFY, HELPTEXT_AREA_MIN_WIDTH )
