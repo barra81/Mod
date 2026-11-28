@@ -1485,6 +1485,148 @@ void CvGame::doCloseCityScreenOnMiddleMouse()
 	gDLL->getInterfaceIFace()->clearSelectedCities();
 }
 
+// WTP: heartbeat and stage markers for the watch thread (diagnosis of a stuck turn change): CvGame::update sets the heartbeat every frame; updateMoves
+// writes which player and which part it is in. If the game loop does not come back to CvGame::update, the thread reports the last stage.
+static volatile DWORD g_dwWtpHeartbeat = 0;
+static volatile int g_iWtpMovesPlayer = -1;
+static volatile int g_iWtpMovesPhase = 0; // 0 none, 1 AI_unitUpdate, 2 autoMission, 3 end of the player
+
+// WTP: emergency exit: a separate thread (it does not depend on the game window or on the game loop) watches the keys Ctrl + Alt + Shift + F4.
+// It also reports (WTP_Hang.txt) when the game loop has not returned to CvGame::update for 20 seconds: every 10 seconds, with the last stage of updateMoves.
+// Held for 2 seconds it ends the game process at once (for a stuck turn change where Alt+F4 and the task manager do not help).
+// It touches no game data. The hold time is a protection against pressing it by chance.
+static DWORD WINAPI wtpEmergencyExitThread(LPVOID)
+{
+	int iHeld = 0;
+	DWORD dwLastReport = 0;
+	int iReports = 0;
+	for (;;)
+	{
+		Sleep(200);
+		const DWORD dwBeat = g_dwWtpHeartbeat;
+		const DWORD dwNow = GetTickCount();
+		if (dwBeat != 0 && dwNow - dwBeat > 20000)
+		{
+			if (iReports < 40 && dwNow - dwLastReport >= 10000)
+			{
+				dwLastReport = dwNow;
+				iReports++;
+				FILE* fr = fopen((std::string(gDLL->getModName()) + "WTP_Hang.txt").c_str(), "a");
+				if (fr != NULL)
+				{
+					fprintf(fr, "game loop stuck: CvGame::update not reached for %d s | last stage of updateMoves: player %d, part %d (1 AI_unitUpdate, 2 autoMission, 3 done)\n",
+						(int)((dwNow - dwBeat) / 1000), g_iWtpMovesPlayer, g_iWtpMovesPhase);
+					fclose(fr);
+				}
+			}
+		}
+		else
+		{
+			iReports = 0;
+		}
+		if ((GetAsyncKeyState(VK_CONTROL) & 0x8000) && (GetAsyncKeyState(VK_MENU) & 0x8000) && (GetAsyncKeyState(VK_SHIFT) & 0x8000) && (GetAsyncKeyState(VK_F4) & 0x8000))
+		{
+			iHeld++;
+			if (iHeld >= 10)
+			{
+				FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_Hang.txt").c_str(), "a");
+				if (f != NULL)
+				{
+					fputs("emergency exit (Ctrl+Alt+Shift+F4 held for 2 seconds): the game process is ended\n", f);
+					fclose(f);
+				}
+				TerminateProcess(GetCurrentProcess(), 1);
+			}
+		}
+		else
+		{
+			iHeld = 0;
+		}
+	}
+	return 0;
+}
+
+// WTP: hang watch (diagnosis): when the active player's turn is not active (or the end of the turn is requested) for more than 20 seconds (turn change or waiting for the next turn),
+// every 10 seconds (at most 40 lines per wait) a line goes to WTP_Hang.txt: the game turn, whether a diplomacy screen or a popup is up, and for each player
+// whose turn is still active: autoMoves, busy / ready units and the groups that are busy (unit, place, activity, length of the mission queue).
+// With this the wait of a stuck turn change can be traced to a player and a unit.
+static void wtpHangWatch()
+{
+	g_dwWtpHeartbeat = GetTickCount();
+	static bool s_bExitThreadStarted = false;
+	if (!s_bExitThreadStarted)
+	{
+		s_bExitThreadStarted = true;
+		HANDLE hThread = CreateThread(NULL, 0, wtpEmergencyExitThread, NULL, 0, NULL);
+		if (hThread != NULL)
+		{
+			CloseHandle(hThread);
+		}
+	}
+	static DWORD s_dwSince = 0;
+	static DWORD s_dwLast = 0;
+	static int s_iLines = 0;
+	if (gDLL->GetWorldBuilderMode())
+	{
+		return;
+	}
+	const PlayerTypes eActive = GC.getGameINLINE().getActivePlayer();
+	if (eActive == NO_PLAYER)
+	{
+		return;
+	}
+	if (GET_PLAYER(eActive).isTurnActive() && !GET_PLAYER(eActive).isEndTurn())
+	{
+		s_dwSince = 0;
+		s_iLines = 0;
+		return;
+	}
+	const DWORD dwNow = GetTickCount();
+	if (s_dwSince == 0)
+	{
+		s_dwSince = dwNow;
+		s_dwLast = dwNow;
+		return;
+	}
+	if (dwNow - s_dwSince < 20000 || dwNow - s_dwLast < 10000 || s_iLines >= 40)
+	{
+		return;
+	}
+	s_dwLast = dwNow;
+	s_iLines++;
+	FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_Hang.txt").c_str(), "a");
+	if (f == NULL)
+	{
+		return;
+	}
+	fprintf(f, "turn %d | waiting %d s | diplomacy %d | popup up %d | game state %d\n", GC.getGameINLINE().getGameTurn(), (int)((dwNow - s_dwSince) / 1000),
+		gDLL->isDiplomacy() ? 1 : 0, gDLL->getInterfaceIFace()->isPopupUp() ? 1 : 0, (int)GC.getGameINLINE().getGameState());
+	for (int iP = 0; iP < MAX_PLAYERS; iP++)
+	{
+		CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iP);
+		if (!kPlayer.isAlive() || !kPlayer.isTurnActive())
+		{
+			continue;
+		}
+		fprintf(f, "  player %d (civ %d) | human %d | autoMoves %d | busy unit %d | ready unit %d\n", iP, (int)kPlayer.getCivilizationType(),
+			kPlayer.isHuman() ? 1 : 0, kPlayer.isAutoMoves() ? 1 : 0, kPlayer.hasBusyUnit() ? 1 : 0, kPlayer.hasReadyUnit(true) ? 1 : 0);
+		int iLoop;
+		int iShown = 0;
+		for (CvSelectionGroup* pGroup = kPlayer.firstSelectionGroup(&iLoop); pGroup != NULL && iShown < 10; pGroup = kPlayer.nextSelectionGroup(&iLoop))
+		{
+			if (!pGroup->isBusy())
+			{
+				continue;
+			}
+			iShown++;
+			const CvUnit* pUnit = pGroup->getHeadUnit();
+			fprintf(f, "    busy group | unit id %d type %d | plot %d,%d | activity %d | missions %d\n", pUnit != NULL ? pUnit->getID() : -1,
+				pUnit != NULL ? (int)pUnit->getUnitType() : -1, pGroup->getX(), pGroup->getY(), (int)pGroup->getActivityType(), pGroup->getLengthMissionQueue());
+		}
+	}
+	fclose(f);
+}
+
 void CvGame::update()
 {
 	MOD_PROFILE("CvGame::update");
@@ -1496,6 +1638,7 @@ void CvGame::update()
 		wtpCrashLogSelfTest();
 	}
 	doCloseCityScreenOnMiddleMouse();
+	wtpHangWatch(); // WTP: emergency exit and watch of a stuck turn change (WTP_Hang.txt)
 
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())
 	{
@@ -6402,8 +6545,10 @@ void CvGame::updateMoves()
 		{
 			if (player.isTurnActive())
 			{
+				g_iWtpMovesPlayer = aiShuffle[iI];
 				if (!player.isAutoMoves())
 				{
+					g_iWtpMovesPhase = 1;
 					player.AI_unitUpdate();
 
 					if (!player.isHuman())
@@ -6417,6 +6562,7 @@ void CvGame::updateMoves()
 
 				if (player.isAutoMoves())
 				{
+					g_iWtpMovesPhase = 2;
 					for(pLoopSelectionGroup = player.firstSelectionGroup(&iLoop); pLoopSelectionGroup; pLoopSelectionGroup = player.nextSelectionGroup(&iLoop))
 					{
 						pLoopSelectionGroup->autoMission();
@@ -6427,6 +6573,7 @@ void CvGame::updateMoves()
 						player.setAutoMoves(false);
 					}
 				}
+				g_iWtpMovesPhase = 3;
 			}
 		}
 	}
