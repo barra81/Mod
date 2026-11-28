@@ -13444,7 +13444,7 @@ void CvUnit::doTransportStats()
 	{
 		return;
 	}
-	// one-time reset of the statistics of the ship with the name from the define WTP_TRANSPORT_STATS_RESET_NAME (GlobalDefinesAlt.xml; "none" = off): once per
+	// one-time reset of the statistics of the ship with the name from the define WTP_TRANSPORT_STATS_RESET_NAME (Assets/XML/Art/GlobalArtDefines.xml; "none" = off): once per
 	// start of the game, at the next turn change; the define is set back to "none" afterwards
 	{
 		static std::vector<int> s_aiResetDone;

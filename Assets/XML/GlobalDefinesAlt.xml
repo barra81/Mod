@@ -2128,10 +2128,4 @@
 		<DefineName>MILITARY_UPKEEP_SPEED_BUILDUP</DefineName>
 		<iDefineIntVal>100</iDefineIntVal>
 	</Define>
-	<Define>
-		<!-- WTP: one-time reset of the transport statistics of the ship with this name (own ship, at the next turn change after the game start). "none" = off.
-		     Set the name, load the game, play one turn, then set it back to none. DLL needed. -->
-		<DefineName>WTP_TRANSPORT_STATS_RESET_NAME</DefineName>
-		<DefineTextVal>Burford</DefineTextVal>
-	</Define>
 </Civ4Defines>
