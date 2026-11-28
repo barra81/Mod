@@ -299,6 +299,8 @@ protected:
 
 	bool AI_learn(int iRange = 8);
 	bool AI_routeCityNear(int iMaxDistance);
+	bool AI_upgradeRouteCities(int iMaxDistance); // WTP
+	bool AI_isRoadUpgrader() const; // WTP
 	bool AI_wfImproveStages(); // WTP
 	void AI_logPioneer(const char* szReason); // WTP
 

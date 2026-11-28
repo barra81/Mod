@@ -8457,7 +8457,14 @@ bool CvUnit::canBuild(const CvPlot* pPlot, BuildTypes eBuild, bool bTestVisible)
 		return false;
 	}
 
-	if (!(GET_PLAYER(getOwnerINLINE()).canBuild(pPlot, eBuild, false, bTestVisible)))
+	// WTP: a road builder of the colonial AI may build the higher road levels (CvPlot::canBuild stops the other pioneers at the
+	// first); asked only for those levels, the check runs through the player's units
+	const RouteTypes eBuildRoute = (RouteTypes)GC.getBuildInfo(eBuild).getRoute();
+	CvPlot::s_bAiRoadUpgrade = eBuildRoute != NO_ROUTE && GC.getRouteInfo(eBuildRoute).getValue() > 1 && !isHuman()
+		&& static_cast<const CvUnitAI*>(this)->AI_isRoadUpgrader();
+	const bool bPlayerCanBuild = GET_PLAYER(getOwnerINLINE()).canBuild(pPlot, eBuild, false, bTestVisible);
+	CvPlot::s_bAiRoadUpgrade = false;
+	if (!bPlayerCanBuild)
 	{
 		return false;
 	}

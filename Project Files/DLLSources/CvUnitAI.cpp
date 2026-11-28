@@ -2017,6 +2017,13 @@ void CvUnitAI::AI_workerMove()
 		}
 	}
 
+	// WTP: a road builder (one in ten pioneers from the 10th on) upgrades the roads between the biggest colonies first
+	if (bCanRoute && AI_isRoadUpgrader() && AI_upgradeRouteCities(12))
+	{
+		AI_logPioneer("road builder: upgrades the road between colonies");
+		return;
+	}
+
 	// WTP: connecting the own colonies by road comes first
 	if (bCanRoute && AI_routeCityNear(12))
 	{
@@ -20688,6 +20695,121 @@ bool CvUnitAI::AI_routeCityNear(int iMaxDistance)
 			{
 				return true;
 			}
+		}
+	}
+	return false;
+}
+
+// WTP: from the 10th pioneer on one in ten pioneers of the colonial AI is a road builder: it builds the higher road levels
+// between the colonies (AI_upgradeRouteCities), which CvPlot::canBuild refuses to the other pioneers. The road builders are the
+// pioneers with the lowest unit IDs, so they stay the same from turn to turn
+bool CvUnitAI::AI_isRoadUpgrader() const
+{
+	if (isHuman() || AI_getUnitAIType() != UNITAI_WORKER)
+	{
+		return false;
+	}
+	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+	if (!kOwner.AI_isWorkforcePlanned())
+	{
+		return false;
+	}
+	const int iRoadBuilders = kOwner.AI_totalUnitAIs(UNITAI_WORKER) / 10;
+	if (iRoadBuilders <= 0)
+	{
+		return false;
+	}
+	int iLower = 0;
+	int iLoop;
+	for (CvUnit* pLoopUnit = kOwner.firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = kOwner.nextUnit(&iLoop))
+	{
+		if (pLoopUnit->getID() < getID() && pLoopUnit->AI_getUnitAIType() == UNITAI_WORKER)
+		{
+			if (++iLower >= iRoadBuilders)
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+// WTP: a road builder (AI_isRoadUpgrader) upgrades the road between two colonies to the higher road levels, the biggest
+// colonies first: each colony with its nearest own colony within iMaxDistance plots on the same landmass, if a plot on the
+// way has a road it can upgrade and no other pioneer works on this connection. Returns true if a mission was pushed
+bool CvUnitAI::AI_upgradeRouteCities(int iMaxDistance)
+{
+	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+	int iLoop;
+	// (minus the population, city ID): the biggest colonies first
+	std::vector<std::pair<int, int> > aCities;
+	for (CvCity* pLoopCity = kOwner.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kOwner.nextCity(&iLoop))
+	{
+		if (pLoopCity->area() == area())
+		{
+			aCities.push_back(std::make_pair(-pLoopCity->getPopulation(), pLoopCity->getID()));
+		}
+	}
+	std::sort(aCities.begin(), aCities.end());
+
+	for (size_t i = 0; i < aCities.size(); i++)
+	{
+		CvCity* const pFromCity = kOwner.getCity(aCities[i].second);
+		if (pFromCity == NULL)
+		{
+			continue;
+		}
+		// its nearest own colony
+		CvCity* pToCity = NULL;
+		int iBestDistance = iMaxDistance + 1;
+		for (CvCity* pLoopCity = kOwner.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kOwner.nextCity(&iLoop))
+		{
+			if (pLoopCity != pFromCity && pLoopCity->area() == pFromCity->area())
+			{
+				const int iDistance = plotDistance(pFromCity->getX_INLINE(), pFromCity->getY_INLINE(), pLoopCity->getX_INLINE(), pLoopCity->getY_INLINE());
+				if (iDistance < iBestDistance)
+				{
+					iBestDistance = iDistance;
+					pToCity = pLoopCity;
+				}
+			}
+		}
+		if (pToCity == NULL
+			|| kOwner.AI_plotTargetMissionAIs(pToCity->plot(), MISSIONAI_BUILD, getGroup()) > 0
+			|| kOwner.AI_plotTargetMissionAIs(pFromCity->plot(), MISSIONAI_BUILD, getGroup()) > 0
+			|| pFromCity->plot()->isVisibleEnemyUnit(this) || pToCity->plot()->isVisibleEnemyUnit(this)
+			|| kOwner.AI_getPlotDanger(pFromCity->plot(), 2, false) > 0 || kOwner.AI_getPlotDanger(pToCity->plot(), 2, false) > 0)
+		{
+			continue;
+		}
+		if (!generatePath(pFromCity->plot(), MOVE_NO_ENEMY_TERRITORY, true, NULL, PIONEER_MAX_PATH_TURNS)
+			|| !getGroup()->generatePath(pFromCity->plot(), pToCity->plot(), MOVE_NO_ENEMY_TERRITORY, false))
+		{
+			continue;
+		}
+		// a road on the way that this unit can upgrade (plots without a road are AI_routeCityNear's work)
+		bool bUpgrade = false;
+		const int iLength = getGroup()->getPathLength();
+		for (int iIndex = 0; iIndex <= iLength && !bUpgrade; iIndex++)
+		{
+			CvPlot* const pPathPlot = getGroup()->getPathPlotByIndex(iIndex);
+			if (pPathPlot != NULL && pPathPlot->getRouteType() != NO_ROUTE
+				&& getGroup()->getBestBuildRouteBuild(pPathPlot, ROUTE_PLASTERED_ROAD) != NO_BUILD)
+			{
+				bUpgrade = true;
+			}
+		}
+		if (!bUpgrade)
+		{
+			continue;
+		}
+		getGroup()->pushMission(MISSION_MOVE_TO, pFromCity->getX_INLINE(), pFromCity->getY_INLINE(), MOVE_NO_ENEMY_TERRITORY, false, false, MISSIONAI_BUILD, pToCity->plot());
+		getGroup()->pushMission(MISSION_ROUTE_TO, pToCity->getX_INLINE(), pToCity->getY_INLINE(), MOVE_NO_ENEMY_TERRITORY, (getGroup()->getLengthMissionQueue() > 0), false, MISSIONAI_BUILD, pToCity->plot());
+		if (getGroup()->getLengthMissionQueue() > 0)
+		{
+			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_PIONEER, getOwnerINLINE(), "%S #%d: road builder upgrades the road %S (population %d) - %S (population %d)",
+				getName().GetCString(), getID(), pFromCity->getName().GetCString(), pFromCity->getPopulation(), pToCity->getName().GetCString(), pToCity->getPopulation());
+			return true;
 		}
 	}
 	return false;
