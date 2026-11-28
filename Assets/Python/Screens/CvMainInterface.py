@@ -479,6 +479,12 @@ class CvMainInterface:
 	tMsgPickKey = None
 	bMsgPickShown = False
 	iMsgPickLines = 0
+	dMessagePediaNames = None # WTP: lower case name -> (name, Colopedia screen, id), built at the first use
+	aszMessageTexts = []
+	dMessageTips = {} # WTP: message index -> tooltip text (messages with WTP_HUD_TIP_MARKER: the quests with their race standings)
+	WTP_HUD_TIP_MARKER = u"[[WTPTIP]]" # the same as in the DLL (CvTalkingHeadMessage.h)
+	WTP_HUD_SHIP_MARKER = u"[[WTPSHIP]]" # the same
+	dMessageShips = {} # WTP: message index -> ID of the ship of a native trade report (messages with WTP_HUD_SHIP_MARKER)
 
 	def numPlotListButtons( self ):
 		return NUM_PLOT_LIST_BUTTONS
@@ -10006,6 +10012,8 @@ class CvMainInterface:
 			screen.overlayButtonGFC("TerritorialInfluenceButton", None)
 			CyEngine().clearAreaBorderPlots(AreaBorderLayers.AREA_BORDER_LAYER_WORLD_BUILDER)
 			CyEngine().clearAreaBorderPlots(AreaBorderLayers.AREA_BORDER_LAYER_REVEALED_PLOTS)
+		# (the message panel is hidden while the choice is there, and comes back with it gone)
+		self.updateMessagePanel()
 
 	# Will handle the input for this screen...
 	def handleInput ( self, inputClass ):
@@ -10114,6 +10122,9 @@ class CvMainInterface:
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_LINE):
 				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
+					# the report of a native trade ship: the right click jumps to the ship (Ctrl: the Colopedia page, as for the other messages)
+					if not inputClass.isCtrlKeyDown() and self.jumpToMessageShip(inputClass.getData2()):
+						return 1
 					# right click: Colopedia page of the first named thing of the message, Ctrl + right click: of the second one
 					iContact = self.getMessageContact(inputClass.getData2())
 					if iContact >= 0 and not inputClass.isCtrlKeyDown():
@@ -10198,7 +10209,7 @@ class CvMainInterface:
 		szText = szText.replace(u"&lt;", u"<").replace(u"&gt;", u">").replace(u"&amp;", u"&")
 		for szChar in szText:
 			if ord(szChar) >= 0x2000:
-				iWidth += 3.4
+				iWidth += self.fMsgIconWidth
 			else:
 				iWidth += self.dMessageCharWidths.get(szChar, 556) / 450.0
 		return iWidth
@@ -10429,10 +10440,20 @@ class CvMainInterface:
 		except:
 			pass
 
-	# the option "New message panel" of the game options (PLAYEROPTION_MODDER_1, default off, kept in the profile of the player)
+	# the option "New message panel" of the game options (PLAYEROPTION_MODDER_1, default off, kept in the profile of the player).
+	# In a hotseat / PBEM game the game sets the options of a player only while he is the active one, so before his first turn he does not have
+	# them: the option of any human player counts then (the DLL asks the same, see WtpHudMessages::isPanelOption), otherwise the panel would stay
+	# hidden for him while the game's own message area is switched off for the messages
 	def isMessagePanelOption(self):
 		try:
-			return gc.getActivePlayer().isOption(PlayerOptionTypes.PLAYEROPTION_MODDER_1)
+			if gc.getActivePlayer().isOption(PlayerOptionTypes.PLAYEROPTION_MODDER_1):
+				return True
+			if gc.getGame().isHotSeat() or gc.getGame().isPbem():
+				for iPlayer in range(gc.getMAX_PLAYERS()):
+					pPlayer = gc.getPlayer(iPlayer)
+					if pPlayer.isHuman() and pPlayer.isOption(PlayerOptionTypes.PLAYEROPTION_MODDER_1):
+						return True
+			return False
 		except:
 			return False
 
@@ -10532,6 +10553,36 @@ class CvMainInterface:
 			self.iMsgHoldWait = 3
 			self.moveMessagePanel(list(self.aMsgHeld))
 
+	# WTP: the collapsed panel is paler and less dense as long as the mouse is not over it (the colors of the texts get this alpha at most)
+	MESSAGE_IDLE_ALPHA = 150
+
+	def isMessagePanelIdle(self):
+		return (not self.bMessagePanelExpanded) and (not getattr(self, "bMsgHover", False))
+
+	def fadeMessageText(self, szText, bIdle):
+		if not bIdle:
+			return szText
+		try:
+			iAlpha = self.MESSAGE_IDLE_ALPHA
+			szFaded = re.sub(u"<color=(\\d+),(\\d+),(\\d+),(\\d+)>", lambda m: u"<color=%s,%s,%s,%d>" % (m.group(1), m.group(2), m.group(3), min(int(m.group(4)), iAlpha)), szText)
+			return u"<color=235,230,215,%d>%s</color>" % (iAlpha, szFaded)
+		except:
+			return szText
+
+	# every frame: the collapsed panel takes its full look while the mouse is over it and goes pale again when the mouse leaves
+	def updateMessageHover(self):
+		try:
+			if self.tMessagePanelKey is None:
+				return
+			bOver = False
+			if not self.bMessagePanelExpanded:
+				bOver = self.isCursorOnOwnPanel()
+			if bOver != getattr(self, "bMsgHover", False):
+				self.bMsgHover = bOver
+				self.updateMessagePanel()
+		except:
+			pass
+
 	def hideMessagePanel(self, screen):
 		for szName in self.aszMessageLines:
 			screen.hide(szName)
@@ -10552,6 +10603,18 @@ class CvMainInterface:
 			game = gc.getGame()
 			iNumCurrent = game.getNumHudMessages()
 			iNumPrevious = game.getNumHudMessagesPrevious()
+			# hotseat: another player sits at the screen now. The panel shows his messages (the DLL keeps them per player) with his own settings
+			# (auto expand and position in his script data) and opens like at the start of a turn
+			if game.getActivePlayer() != getattr(self, "iMessagePlayer", game.getActivePlayer()):
+				self.bMessageAutoExpand = None
+				self.bMessagePosRead = False
+				self.iMsgMoveX = 0
+				self.iMsgMoveY = 0
+				self.bMessagePanelExpanded = False
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
+				self.iMessageTurn = -1
+			self.iMessagePlayer = game.getActivePlayer()
 			# a new turn: the panel opens expanded with its first messages (when the option is on)
 			if game.getGameTurn() != self.iMessageTurn:
 				self.iMessageTurn = game.getGameTurn()
@@ -10567,8 +10630,10 @@ class CvMainInterface:
 			else:
 				iNum = iNumCurrent
 			# (MESSAGE_PANEL_ENABLED = 0: the DLL collects no messages, so there is nothing to show)
+			# (the choice buttons of the pioneer plan and of the private pioneer take its place: it is hidden as long as they are there)
 			bShow = ((iNumCurrent > 0 or self.bMsgWpView) and self.isMessagePanelOption()
-				and CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_SHOW and not CyInterface().isCityScreenUp())
+				and CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_SHOW and not CyInterface().isCityScreenUp()
+				and not (self.bPioneerPlanMode or self.bPrivateBuildMode))
 			if iNumCurrent == 0:
 				self.bMessageTurnPending = True
 				self.bMessagePanelExpanded = False
@@ -10593,7 +10658,7 @@ class CvMainInterface:
 			if self.bMsgWpView:
 				aWpEntries = self.getMsgWaypointEntries()
 				tWpKey = (self.iMsgWpPage, tuple([t[5] for t in aWpEntries]))
-			tKey = (iNumCurrent, iNumPrevious, iNumPriority, bPrevious, self.iMessagePage, self.bMessagePanelExpanded, self.getMessageAutoExpand(), self.iMsgMoveX, self.iMsgMoveY, xRes, yRes, self.bMsgWpView, self.bMsgWpSea, tWpKey)
+			tKey = (self.iMessagePlayer, iNumCurrent, iNumPrevious, iNumPriority, bPrevious, self.iMessagePage, self.bMessagePanelExpanded, self.getMessageAutoExpand(), self.iMsgMoveX, self.iMsgMoveY, xRes, yRes, self.bMsgWpView, self.bMsgWpSea, tWpKey, self.isMessagePanelIdle())
 			if tKey == self.tMessagePanelKey:
 				return
 			self.tMessagePanelKey = tKey
@@ -10607,11 +10672,11 @@ class CvMainInterface:
 			iX = (xRes - iWidth) / 2
 			# just below the round buttons of the top HUD (their size depends on the resolution class, not on the screen height: 83 pixels with 36)
 			iY = max(int(yRes * 0.058), int(83 * SMALL_BUTTON_SIZE / 36.0))
-			# moved by the player (stays on the screen)
+			# moved by the player (stays on the screen, and never higher than the default place: there it would cover the round buttons of the top HUD)
 			iBaseX = iX
 			iBaseY = iY
 			iX = max(0, min(xRes - iWidth, iX + self.iMsgMoveX))
-			iY = max(0, min(yRes - 120, iY + self.iMsgMoveY))
+			iY = max(iBaseY, min(yRes - 120, iY + self.iMsgMoveY))
 			self.iMsgMoveX = iX - iBaseX
 			self.iMsgMoveY = iY - iBaseY
 			self.iMsgX = iX
@@ -10638,7 +10703,29 @@ class CvMainInterface:
 					aszMessages.append(game.getHudMessageText(i))
 					aiX.append(game.getHudMessageX(i))
 					aiY.append(game.getHudMessageY(i))
-			aatLines = [self.wrapMessage(szMessage, iCharsPerLine) for szMessage in aszMessages]
+			# the report of a native trade ship: after the marker the ID of the ship (a right click on the line jumps to the ship)
+			self.dMessageShips = {}
+			for i in range(len(aszMessages)):
+				iShip = aszMessages[i].find(self.WTP_HUD_SHIP_MARKER)
+				if iShip >= 0:
+					try:
+						self.dMessageShips[i] = int(aszMessages[i][iShip + len(self.WTP_HUD_SHIP_MARKER):].strip())
+					except:
+						pass
+					aszMessages[i] = aszMessages[i][:iShip]
+			# messages with a tooltip (the quests): the text after the marker is the tooltip, the line shows only the text before it
+			self.dMessageTips = {}
+			for i in range(len(aszMessages)):
+				iTip = aszMessages[i].find(self.WTP_HUD_TIP_MARKER)
+				if iTip >= 0:
+					self.dMessageTips[i] = aszMessages[i][iTip + len(self.WTP_HUD_TIP_MARKER):]
+					aszMessages[i] = aszMessages[i][:iTip]
+			# (measured in the panel: a symbol is 3.1 characters wide, 22 of them in a row left room for two more)
+			self.fMsgIconWidth = 3.1
+			try:
+				aatLines = [self.wrapMessage(szMessage, iCharsPerLine) for szMessage in aszMessages]
+			finally:
+				self.fMsgIconWidth = 3.4
 			atTargets = self.getMessageTargets(aszMessages, aiX, aiY)
 			self.aszMessageTexts = aszMessages
 			self.atMessageTargets = atTargets
@@ -10729,9 +10816,12 @@ class CvMainInterface:
 			screen.deleteWidget("HudMsgPanel")
 			screen.deleteWidget("HudMsgPanelBack1")
 			screen.deleteWidget("HudMsgPanelBack2")
-			screen.addPanel("HudMsgPanelBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
-			screen.show("HudMsgPanelBack1")
-			screen.moveToFront("HudMsgPanelBack1")
+			bIdle = self.isMessagePanelIdle()
+			if not bIdle:
+				# (collapsed and not under the mouse: only the one layer of the panel itself, paler text, so that the panel is less in the way)
+				screen.addPanel("HudMsgPanelBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.show("HudMsgPanelBack1")
+				screen.moveToFront("HudMsgPanelBack1")
 			if self.bMessagePanelExpanded:
 				screen.addPanel("HudMsgPanelBack2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
 				screen.show("HudMsgPanelBack2")
@@ -10759,7 +10849,7 @@ class CvMainInterface:
 					eWidget = WidgetTypes.WIDGET_GENERAL
 					iData1 = self.BUTTON_MESSAGE_LINE
 					iData2 = i
-					screen.setText(szName, "Background", self.setFontSize(szLine, -1), CvUtil.FONT_LEFT_JUSTIFY, iLineX, iTextY + int(fRow * iLine), -0.3, FontTypes.SMALL_FONT, eWidget, iData1, iData2)
+					screen.setText(szName, "Background", self.fadeMessageText(self.setFontSize(szLine, -1), bIdle), CvUtil.FONT_LEFT_JUSTIFY, iLineX, iTextY + int(fRow * iLine), -0.3, FontTypes.SMALL_FONT, eWidget, iData1, iData2)
 					self.dMessageLineIndex[szName] = i
 					screen.show(szName)
 					screen.moveToFront(szName)
@@ -10787,7 +10877,7 @@ class CvMainInterface:
 				screen.show("HudMsgFooterPrevious")
 				screen.moveToFront("HudMsgFooterPrevious")
 
-			screen.setText("HudMsgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+			screen.setText("HudMsgHeader", "Background", self.fadeMessageText(self.setFontSize(szHeader, -1), bIdle), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
 			screen.show("HudMsgHeader")
 			screen.moveToFront("HudMsgHeader")
 			# the option at the top right corner
@@ -10797,10 +10887,11 @@ class CvMainInterface:
 				szAuto = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_OFF", ())
 			iAutoWidth = int(len(re.sub(u"<[^>]*>", u"", szAuto)) * iLine * 0.32) + iPad
 			self.tMsgAutoRect = (iX + iWidth - iPad - iAutoWidth, iY, iAutoWidth + iPad, iHeaderHeight + iPad)
-			screen.setText("HudMsgAuto", "Background", self.setFontSize(szAuto, -1), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
+			screen.setText("HudMsgAuto", "Background", self.fadeMessageText(self.setFontSize(szAuto, -1), bIdle), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
 			screen.show("HudMsgAuto")
 			screen.moveToFront("HudMsgAuto")
 			self.drawMsgWpToggle(screen, iX, iY, iPad)
+			self.liftPioneerPlanWidgets(screen)
 		except:
 			# the panel must never break the main interface
 			self.tMessagePanelKey = None
@@ -10965,6 +11056,7 @@ class CvMainInterface:
 		screen.show("HudMsgAuto")
 		screen.moveToFront("HudMsgAuto")
 		self.drawMsgWpToggle(screen, iX, iY, iPad)
+		self.liftPioneerPlanWidgets(screen)
 
 	# a text with tags (<color=...>, <font=...>) cut to the width of iMax average letters (by the real width of its visible letters, narrow letters
 	# take less room; the tags have no width); a cut text ends with "..", the tags that are open are closed
@@ -11469,6 +11561,32 @@ class CvMainInterface:
 		except:
 			pass
 
+	# the name of the ship of a native trade report ("" if the line has none or the ship is gone)
+	def getMessageShipName(self, iMessage):
+		try:
+			pUnit = gc.getActivePlayer().getUnit(self.dMessageShips.get(iMessage, -1))
+			if pUnit is not None and not pUnit.isNone():
+				return pUnit.getName()
+		except:
+			pass
+		return u""
+
+	# the ship of a native trade report (the ship is selected and the camera goes to it); False if the line has no ship or the ship is gone
+	def jumpToMessageShip(self, iMessage):
+		try:
+			iShip = self.dMessageShips.get(iMessage, -1)
+			if iShip < 0:
+				return False
+			pUnit = gc.getActivePlayer().getUnit(iShip)
+			if pUnit is None or pUnit.isNone():
+				return False
+			CyInterface().selectUnit(pUnit, True, False, False)
+			CyCamera().JustLookAtPlot(pUnit.plot())
+			return True
+		except:
+			pass # (a ship that cannot be found: the click does nothing)
+		return False
+
 	# the native player a message names (-1: none); right click on such a message talks to the nation
 	def getMessageContact(self, iMessage):
 		try:
@@ -11505,6 +11623,18 @@ class CvMainInterface:
 
 	def getMessagePediaHelp(self, iMessage):
 		try:
+			# a quest: the quest text with the race standings
+			szTip = self.dMessageTips.get(iMessage, u"")
+			if szTip != u"":
+				return szTip
+			# the report of a native trade ship: the right click jumps to the ship, Ctrl + right click opens the Colopedia
+			szShipName = self.getMessageShipName(iMessage)
+			if szShipName != u"":
+				szText = localText.getText("TXT_KEY_WTP_MESSAGE_SHIP_HELP", (szShipName,))
+				aShipTargets = self.getMessagePediaTargets(iMessage)
+				if len(aShipTargets) > 0:
+					szText += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP2", (aShipTargets[0][0],))
+				return szText
 			iContact = self.getMessageContact(iMessage)
 			if iContact >= 0:
 				pNative = gc.getPlayer(iContact)
@@ -11657,6 +11787,7 @@ class CvMainInterface:
 		self.checkTradeReturnPending()
 		self.updateCityJump()
 		self.updateMessageMove()
+		self.updateMessageHover()
 		try:
 			self.updateMessageScroll()
 		except:
