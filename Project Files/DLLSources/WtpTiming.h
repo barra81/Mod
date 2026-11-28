@@ -73,6 +73,9 @@
 //   --- slowest single ...       the 8 slowest single unit updates: owner, unit id, plot, unit AI and how much of it was path search.
 //   --- per player               per player: doTurn, AI_doTurnPre, AI_doTurnPost, AI_unitUpdate, workforce plan, each as
 //                                "ms / calls / longest single call". Use it to see how the cost grows with the number of players.
+//   --- units by AI type         the units of every human / European AI / king player by unit AI type (UNITAI_*), counted at the start of the turn change
+//                                (CvGame::doTurn calls WtpTiming::noteUnitAI per unit, the table is written in WtpTiming::flush). Use it with "per player" to see what
+//                                the cost per unit is made of (transports, wagons, workers, soldiers ...).
 //   --- counters                 size of the workforce plan problem: colonies, free colonists (workers), free jobs, rounds of
 //                                step 3, colony scans in step 3 (the cost of step 3 grows with these).
 // The slots SLOT_WF_S0..S5 split CvPlayerAI::AI_doWorkforcePlan into its steps (0 experts without raw material, 1 jobs, 2 workforce,
@@ -181,6 +184,11 @@
 // changed while the game is running:
 //   PathfinderParallel=1     1 = child nodes of the path search are expanded with TBB, 0 = always serial (default, faster in the measurements)
 //   PathfinderMinChildren=0  parallel only when at least this many child nodes have to be expanded in one step
+//   AiBrake*                 the soft limit of the AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE)
+//   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
+//   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
+// In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
+// values are used, see forceNetworkDefaults.
 //
 // This logging is meant to stay in the mod permanently: it is the basis for judging performance changes and for evaluating logs
 // sent in by other players. It is cheap (a few clock reads per call, main thread only, one file write per turn change).
@@ -493,6 +501,7 @@ namespace WtpTiming
 		char acPlayerType[MAX_PLAYERS];
 		int aiPlayerCities[MAX_PLAYERS];
 		int aiPlayerUnits[MAX_PLAYERS];
+		int aiPlayerUnitAI[MAX_PLAYERS][NUM_UNITAI_TYPES]; // units of the player by unit AI type (human / European players, see noteUnitAI)
 		char aszPlayerName[MAX_PLAYERS][40];
 		int iMapWidth;
 		int iMapHeight;
@@ -505,6 +514,7 @@ namespace WtpTiming
 		bool bSessionWritten;
 		bool bGameInfo;
 		bool bMultiplayer;
+		bool bNetwork;            // a network multiplayer game: the settings that change the course of the game are not read from the file (see forceNetworkDefaults)
 		char szGameSpeed[48];
 		char szHandicap[48];
 		char szWorldSize[48];
@@ -512,7 +522,104 @@ namespace WtpTiming
 		char szSeaLevel[48];
 		int iPathfinderParallel;
 		int iPathfinderMinChildren;
+		// AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE), all values are read from WTP_Settings.txt
+		int iBrakeFloor;          // smallest soft limit of cities, whatever the map says
+		int iBrakePlotsPerCity;   // land plots a colonial power gets per city (map size term)
+		int iBrakeHumanPct;       // the soft limit follows this percentage of the biggest human city count
+		int iBrakeHumanWeight;    // weight in percent of that human term against the map term
+		// the next two depend on the difficulty level (index = step from Conquistador + 1, see CvPlayerAI.cpp wtpBrakeStep): 0 = Explorer and easier, 1 = Conquistador,
+		// 2 = Governor, 3 = Patriot, 4 = Revolutionary
+		int aiBrakeLeaderPct[5];  // an AI may not be bigger than this percentage of the average of the other AIs (plus 2)
+		int aiBrakeFalloff[5];    // percentage of the wish for further cities that is kept above the soft limit
+		// Shift + load (CvUnit::loadAllYieldsByValue): the goods that are never loaded, as a comma separated list of YIELD_ names (ShiftLoadExclude in WTP_Settings.txt)
+		char szShiftLoadExclude[512];
+		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
+		char szShiftLoadInclude[512];
 	};
+
+	// the built-in list of the goods that Shift + load leaves on the quay: food, trade goods, building material and military goods (livestock and the raw
+	// materials of the professions are left out automatically besides this list, see CvUnit::loadAllYieldsByValue)
+	inline const char* shiftLoadExcludeDefault()
+	{
+		return "YIELD_FOOD,YIELD_TRADE_GOODS,YIELD_CLAY,YIELD_STONE,YIELD_TOOLS,YIELD_HORSES,YIELD_SAILCLOTH,YIELD_HARDWOOD,YIELD_ROPE,YIELD_MUSKETS,YIELD_BLADES,YIELD_CANNONS,YIELD_BLACK_POWDER,YIELD_BAKERY_GOODS";
+	}
+
+	// the explained line of the exclusion list (new settings file, or appended to an older one that does not have it yet)
+	inline void writeShiftLoadLines(FILE* f, const char* szList, const char* szInclude, bool bWithList)
+	{
+		if (bWithList)
+		{
+			fprintf(f, "# --- Shift + load (fill all free cargo slots of a ship): goods that are never loaded ---\n");
+			fprintf(f, "# Comma separated list of YIELD_ names (as in the XML of the yields, no spaces). Livestock and the raw materials of the professions are always left out besides this list.\n");
+			fprintf(f, "# Take a good out of the list and Shift + load takes it, put a good in and it stays on the quay. A name that does not exist is ignored.\n");
+			fprintf(f, "# In a network game the built-in list is used (the load order is a game command and has to give the same result on every machine).\n");
+			fprintf(f, "ShiftLoadExclude=%s\n", szList);
+		}
+		fprintf(f, "# Exceptions: goods that are loaded although they are left out automatically (livestock, raw materials) or are in the list above. Empty = no exception, the rules above apply.\n");
+		fprintf(f, "# Example: ShiftLoadInclude=YIELD_HORSES,YIELD_COTTON  (the goods named here are always loaded, whatever the rules above say)\n");
+		fprintf(f, "ShiftLoadInclude=%s\n", szInclude);
+	}
+
+	// the value of a list line of the settings file (after the "="): without blanks and the line end; false if it does not fit
+	inline bool readListValue(const char* szValue, char* szOut, size_t iSize)
+	{
+		std::string szList;
+		for (const char* p = szValue; *p != 0 && *p != '\r' && *p != '\n'; ++p)
+		{
+			if (*p != ' ' && *p != '\t')
+			{
+				szList += *p;
+			}
+		}
+		if (szList.size() >= iSize)
+		{
+			return false;
+		}
+		strcpy(szOut, szList.c_str());
+		return true;
+	}
+
+	// WTP: in a network multiplayer game every machine has to calculate the same game. The settings that change the course of the game (the
+	// brake of the AI settlements, the parallel path search: the order of the paths found in parallel is not the same on every machine) are
+	// therefore not taken from the local file WTP_Settings.txt there, the built-in values are used. The other settings are only about the log.
+	struct Data;
+	inline void forceNetworkDefaults(Data& kData);
+
+	// the built-in values of the two brake settings per difficulty level (Conquistador is the level the brake was tested on, easier levels are
+	// a little stricter, harder levels a little looser)
+	inline void setBrakeLevelDefaults(Data& kData)
+	{
+		static const int aiLeader[5]  = { 115, 130, 140, 150, 160 };
+		static const int aiFalloff[5] = {  15,  25,  30,  35,  40 };
+		for (int i = 0; i < 5; i++)
+		{
+			kData.aiBrakeLeaderPct[i] = aiLeader[i];
+			kData.aiBrakeFalloff[i] = aiFalloff[i];
+		}
+	}
+
+	// the explained lines of the brake settings per difficulty level (new settings file, or appended to an older one that does not have them yet)
+	inline void writeBrakeLevelLines(FILE* f, const Data& kData, bool bWithConquistador)
+	{
+		fprintf(f, "# --- AI settlement brake: how strict it is on each difficulty level ---\n");
+		fprintf(f, "# The brake is a game option (Game tab of the options). Above its soft limit a colonial AI keeps only a part of its wish for further cities.\n");
+		fprintf(f, "# Leader cap: the soft limit is this percentage of the average city count of the other AIs (plus 2). Higher = the AI may grow more.\n");
+		fprintf(f, "# Falloff: the percentage of the wish for further cities that is kept above the soft limit (0 = hard stop at the limit, 100 = no brake).\n");
+		fprintf(f, "# Conquistador is the level the brake was tested on. Easier levels use a stricter brake, harder levels a looser one.\n");
+		fprintf(f, "AiBrakeLeaderPct_EasierLevels=%d\n", kData.aiBrakeLeaderPct[0]);
+		fprintf(f, "AiBrakeFalloff_EasierLevels=%d\n", kData.aiBrakeFalloff[0]);
+		if (bWithConquistador)
+		{
+			fprintf(f, "AiBrakeLeaderPct=%d\n", kData.aiBrakeLeaderPct[1]);
+			fprintf(f, "AiBrakeFalloff=%d\n", kData.aiBrakeFalloff[1]);
+		}
+		fprintf(f, "AiBrakeLeaderPct_Governor=%d\n", kData.aiBrakeLeaderPct[2]);
+		fprintf(f, "AiBrakeFalloff_Governor=%d\n", kData.aiBrakeFalloff[2]);
+		fprintf(f, "AiBrakeLeaderPct_Patriot=%d\n", kData.aiBrakeLeaderPct[3]);
+		fprintf(f, "AiBrakeFalloff_Patriot=%d\n", kData.aiBrakeFalloff[3]);
+		fprintf(f, "AiBrakeLeaderPct_Revolutionary=%d\n", kData.aiBrakeLeaderPct[4]);
+		fprintf(f, "AiBrakeFalloff_Revolutionary=%d\n", kData.aiBrakeFalloff[4]);
+	}
 
 	inline Data& data()
 	{
@@ -525,12 +632,43 @@ namespace WtpTiming
 			kData.iLastTurn = -1;
 			kData.iPathfinderParallel = 0; // measured: serial is about 25-30% faster in the late game
 			kData.iPathfinderMinChildren = 0;
+			kData.iBrakeFloor = 10;
+			kData.iBrakePlotsPerCity = 50;
+			kData.iBrakeHumanPct = 150;
+			kData.iBrakeHumanWeight = 25;
+			setBrakeLevelDefaults(kData);
+			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
+			kData.szShiftLoadInclude[0] = 0;
 			LARGE_INTEGER kFreq;
 			kFreq.QuadPart = 0;
 			QueryPerformanceFrequency(&kFreq);
 			kData.iFrequency = (kFreq.QuadPart > 0) ? kFreq.QuadPart : 1;
 		}
 		return kData;
+	}
+
+	inline void forceNetworkDefaults(Data& kData)
+	{
+		kData.iPathfinderParallel = 0;
+		kData.iPathfinderMinChildren = 0;
+		kData.iBrakeFloor = 10;
+		kData.iBrakePlotsPerCity = 50;
+		kData.iBrakeHumanPct = 150;
+		kData.iBrakeHumanWeight = 25;
+		setBrakeLevelDefaults(kData);
+		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
+		kData.szShiftLoadInclude[0] = 0;
+	}
+
+	// called at the start of every CvGame::doTurn: whether this is a network multiplayer game (then the settings above are the built-in ones)
+	inline void setNetworkGame(bool bNetwork)
+	{
+		Data& kData = data();
+		kData.bNetwork = bNetwork;
+		if (bNetwork)
+		{
+			forceNetworkDefaults(kData);
+		}
 	}
 
 	inline __int64 now()
@@ -876,6 +1014,15 @@ namespace WtpTiming
 		}
 	}
 
+	// called at the start of the turn change (CvGame::doTurn) for every unit of a human / European / king player, before flush: the table "units by AI type"
+	inline void noteUnitAI(int iPlayer, int iUnitAI)
+	{
+		if (iPlayer >= 0 && iPlayer < MAX_PLAYERS && iUnitAI >= 0 && iUnitAI < NUM_UNITAI_TYPES)
+		{
+			data().aiPlayerUnitAI[iPlayer][iUnitAI]++;
+		}
+	}
+
 	// called at the start of the turn change (CvGame::doTurn) for every living player, before flush
 	inline void notePlayer(int iPlayer, char cType, int iCities, int iUnits, const char* szName)
 	{
@@ -939,6 +1086,7 @@ namespace WtpTiming
 		PlayerScope(PlayerSlot, int) {}
 	};
 	inline void count(Counter, __int64) {}
+	inline void noteUnitAI(int, int) {}
 	inline void notePlayer(int, char, int, int, const char*) {}
 	inline void noteMap(int, int) {}
 	inline void noteGame(const char*, const char*, const char*, const char*, const char*, bool) {}
@@ -1240,15 +1388,36 @@ namespace WtpTiming
 			{
 				fprintf(f, "PathfinderParallel=%d\n", kData.iPathfinderParallel);
 				fprintf(f, "PathfinderMinChildren=%d\n", kData.iPathfinderMinChildren);
+				fprintf(f, "AiBrakeFloor=%d\n", kData.iBrakeFloor);
+				fprintf(f, "AiBrakePlotsPerCity=%d\n", kData.iBrakePlotsPerCity);
+				fprintf(f, "AiBrakeHumanPct=%d\n", kData.iBrakeHumanPct);
+				fprintf(f, "AiBrakeHumanWeight=%d\n", kData.iBrakeHumanWeight);
+				// (the leader cap and falloff lines of Conquistador and the other levels, with explanations)
+				writeBrakeLevelLines(f, kData, true);
+				fprintf(f, "\n");
+				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
 				fclose(f);
 			}
 			return;
 		}
-		char szLine[256];
+		char szLine[1024];
+		bool bFoundShiftLoad = false; // the file has the exclusion list of Shift + load
+		bool bFoundShiftInclude = false; // ... and the list of exceptions
+		bool bFoundLevels = false; // the file has the brake values per difficulty level
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
-			if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
+			if (strncmp(szLine, "ShiftLoadExclude=", 17) == 0)
+			{
+				bFoundShiftLoad = true;
+				readListValue(szLine + 17, kData.szShiftLoadExclude, sizeof(kData.szShiftLoadExclude));
+			}
+			else if (strncmp(szLine, "ShiftLoadInclude=", 17) == 0)
+			{
+				bFoundShiftInclude = true;
+				readListValue(szLine + 17, kData.szShiftLoadInclude, sizeof(kData.szShiftLoadInclude));
+			}
+			else if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
 			{
 				kData.iPathfinderParallel = iValue;
 			}
@@ -1256,8 +1425,91 @@ namespace WtpTiming
 			{
 				kData.iPathfinderMinChildren = iValue;
 			}
+			else if (sscanf(szLine, "AiBrakeFloor=%d", &iValue) == 1)
+			{
+				kData.iBrakeFloor = std::max(1, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakePlotsPerCity=%d", &iValue) == 1)
+			{
+				kData.iBrakePlotsPerCity = std::max(5, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakeHumanPct=%d", &iValue) == 1)
+			{
+				kData.iBrakeHumanPct = std::max(0, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakeHumanWeight=%d", &iValue) == 1)
+			{
+				kData.iBrakeHumanWeight = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeLeaderPct_EasierLevels=%d", &iValue) == 1)
+			{
+				kData.aiBrakeLeaderPct[0] = std::max(100, iValue);
+				bFoundLevels = true;
+			}
+			else if (sscanf(szLine, "AiBrakeFalloff_EasierLevels=%d", &iValue) == 1)
+			{
+				kData.aiBrakeFalloff[0] = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeLeaderPct=%d", &iValue) == 1)
+			{
+				kData.aiBrakeLeaderPct[1] = std::max(100, iValue); // Conquistador
+			}
+			else if (sscanf(szLine, "AiBrakeFalloff=%d", &iValue) == 1)
+			{
+				kData.aiBrakeFalloff[1] = std::min(100, std::max(0, iValue)); // Conquistador
+			}
+			else if (sscanf(szLine, "AiBrakeLeaderPct_Governor=%d", &iValue) == 1)
+			{
+				kData.aiBrakeLeaderPct[2] = std::max(100, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakeFalloff_Governor=%d", &iValue) == 1)
+			{
+				kData.aiBrakeFalloff[2] = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeLeaderPct_Patriot=%d", &iValue) == 1)
+			{
+				kData.aiBrakeLeaderPct[3] = std::max(100, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakeFalloff_Patriot=%d", &iValue) == 1)
+			{
+				kData.aiBrakeFalloff[3] = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeLeaderPct_Revolutionary=%d", &iValue) == 1)
+			{
+				kData.aiBrakeLeaderPct[4] = std::max(100, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakeFalloff_Revolutionary=%d", &iValue) == 1)
+			{
+				kData.aiBrakeFalloff[4] = std::min(100, std::max(0, iValue));
+			}
 		}
 		fclose(f);
+		if (!bFoundShiftLoad || !bFoundShiftInclude)
+		{
+			// an older settings file without the exclusion list or the exceptions: the lines are appended (the list that exists is kept as it is)
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, !bFoundShiftLoad);
+				fclose(f);
+			}
+		}
+		if (!bFoundLevels)
+		{
+			// an older settings file without the values per difficulty level: they are appended (the Conquistador values stay where they are)
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeBrakeLevelLines(f, kData, false);
+				fclose(f);
+			}
+		}
+		if (kData.bNetwork)
+		{
+			forceNetworkDefaults(kData);
+		}
 	}
 
 	// Call at the start of CvGame::doTurn (main thread): writes the report for everything since the last call, resets, reloads settings.
@@ -1546,6 +1798,34 @@ namespace WtpTiming
 					}
 				}
 
+				// the units of the human / European / king players by unit AI type (counted in CvGame::doTurn with noteUnitAI)
+				fprintf(f, "--- units by AI type (count at the start of the turn change; id, type, units, then UNITAI_*=number; natives are not listed)\n");
+				for (int iP = 0; iP < MAX_PLAYERS; iP++)
+				{
+					if (!kData.abPlayerInfo[iP] || kData.acPlayerType[iP] == 'N')
+					{
+						continue;
+					}
+					int iSum = 0;
+					for (int iAI = 0; iAI < NUM_UNITAI_TYPES; iAI++)
+					{
+						iSum += kData.aiPlayerUnitAI[iP][iAI];
+					}
+					if (iSum == 0)
+					{
+						continue;
+					}
+					fprintf(f, "%d\t%c\t%d", iP, kData.acPlayerType[iP], kData.aiPlayerUnits[iP]);
+					for (int iAI = 0; iAI < NUM_UNITAI_TYPES; iAI++)
+					{
+						if (kData.aiPlayerUnitAI[iP][iAI] > 0)
+						{
+							fprintf(f, "\t%s=%d", GC.getUnitAIInfo((UnitAITypes)iAI).getType(), kData.aiPlayerUnitAI[iP][iAI]);
+						}
+					}
+					fprintf(f, "\n");
+				}
+
 				bool bCounter = false;
 				for (int i = 0; i < CNT_COUNT; i++)
 				{
@@ -1567,6 +1847,7 @@ namespace WtpTiming
 		resetAccumulators();
 		kData.bFightActive = false; // (a fight does not last over a turn change; also guards against a missed end)
 		memset(kData.abPlayerInfo, 0, sizeof(kData.abPlayerInfo));
+		memset(kData.aiPlayerUnitAI, 0, sizeof(kData.aiPlayerUnitAI));
 		// aiDepth is not reset, scopes may be open (flush runs inside nothing, but stay safe)
 #endif
 	}
