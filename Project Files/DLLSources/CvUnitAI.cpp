@@ -22320,6 +22320,15 @@ bool CvUnitAI::AI_retreatFromDanger()
 				{
 					if (!(pLoopPlot->isVisibleEnemyUnit(this)))
 					{
+						// WTP: only a city or a plot to cross the ocean from can get a value above 0 (the best plot needs more than
+						// 0); every other plot searched a path for nothing (a hurt or threatened ship searched all plots around it)
+						const bool bCrossEurope = canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_EUROPE);
+						const bool bCrossAfrica = canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_AFRICA);
+						if (!bCrossEurope && !bCrossAfrica && pLoopPlot->getPlotCity() == NULL)
+						{
+							continue;
+						}
+
 						int iPathTurns;
 						if (generatePath(pLoopPlot, MOVE_IGNORE_DANGER, true, &iPathTurns))
 						{
@@ -22330,11 +22339,11 @@ bool CvUnitAI::AI_retreatFromDanger()
 
 								if (iPathLength < iMovesLeft)
 								{
-									if (canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_EUROPE))
+									if (bCrossEurope)
 									{
 										iValue += (eMissionAI == MISSIONAI_SAIL_TO_EUROPE) ? 1000 : 500;
 									}
-									if (canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_AFRICA))
+									if (bCrossAfrica)
 									{
 										iValue += (eMissionAI == MISSIONAI_SAIL_TO_AFRICA) ? 1000 : 500;
 									}
