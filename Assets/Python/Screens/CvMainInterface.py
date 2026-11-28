@@ -453,8 +453,6 @@ class CvMainInterface:
 	szHudHelp = u"" # the text of the HUD element under the cursor: kept in the help area of the game ourselves (the tooltip of the game is lost when the screen changes)
 	szCursorTipText = u""
 	tCursorTipAt = (-1000, -1000)
-	dMessagePediaNames = None # WTP: lower case name -> (name, Colopedia screen, id), built at the first use
-	aszMessageTexts = []
 	BUTTON_MESSAGE_PANEL = 756 # WTP: the message panel of the turn (click: expand / collapse)
 	BUTTON_MESSAGE_MORE = 758 # WTP: message panel footer: the next older page of messages
 	BUTTON_MESSAGE_PREVIOUS = 759 # WTP: message panel footer: the messages of the turn before / back
