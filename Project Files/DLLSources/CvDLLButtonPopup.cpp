@@ -3,6 +3,8 @@
 #include "CvGameCoreDLL.h"
 #include "CvDLLButtonPopup.h"
 #include <algorithm>
+#include <ctime>
+#include <set>
 #include <utility>
 #include "CvGlobals.h"
 #include "CvPlayerAI.h"
@@ -743,6 +745,51 @@ static bool wtpGotoMenuUsesTransport(const CvUnit* pUnit, const CvPlot* pTarget)
 	return true;
 }
 
+// WTP: the students that got their specialty with the shift key (city id, unit id): the task is only sent (the game executes it a moment later), the popups of these
+// students are queued already and must not appear (CvDLLButtonPopup::launchEducationPopup takes a student out of the list when its popup comes)
+static std::set<std::pair<int, int> > s_aEducatedByShift;
+
+// WTP: the other students of the colony of the popup that have finished their education and wait for a specialty (the popup of the specialty has not been
+// answered yet) get the specialty that was chosen with the shift key, as long as the gold of the player is enough (every price is taken from the gold that
+// is left); the popups of these students that are still waiting are closed without a question (CvDLLButtonPopup::launchEducationPopup: the student is gone then)
+static void wtpEducateWaitingStudents(int iChosenCityId, int iChosenUnitId, UnitTypes eUnit)
+{
+	CvPlayer& kPlayer = GET_PLAYER(GC.getGameINLINE().getActivePlayer());
+	CvCity* pChosenCity = kPlayer.getCity(iChosenCityId);
+	if (pChosenCity == NULL)
+	{
+		return;
+	}
+	// (the first student pays its price already)
+	const int iPrice = pChosenCity->getSpecialistTuition(eUnit);
+	if (iPrice < 0)
+	{
+		return;
+	}
+	int iGold = kPlayer.getGold() - iPrice;
+	const int iThreshold = pChosenCity->educationThreshold();
+	// (the ids first: the units of the colony change when a student is educated)
+	std::vector<int> aiStudents;
+	for (int i = 0; i < pChosenCity->getPopulation(); ++i)
+	{
+		CvUnit* pStudent = pChosenCity->getPopulationUnitByIndex(i);
+		if (pStudent != NULL && pStudent->getYieldStored() >= iThreshold && pStudent->getID() != iChosenUnitId)
+		{
+			aiStudents.push_back(pStudent->getID());
+		}
+	}
+	for (size_t i = 0; i < aiStudents.size(); ++i)
+	{
+		if (iPrice > iGold)
+		{
+			return;
+		}
+		iGold -= iPrice;
+		s_aEducatedByShift.insert(std::make_pair(pChosenCity->getID(), aiStudents[i]));
+		gDLL->sendDoTask(pChosenCity->getID(), TASK_EDUCATE, aiStudents[i], eUnit, false, false, false, false);
+	}
+}
+
 void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, CvPopupInfo &info)
 {
 	CxDesyncMonitor StartAsyncExecution;
@@ -1089,6 +1136,12 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		else if (pPopupReturn->getButtonClicked() >= 0)
 		{
 			gDLL->sendDoTask(info.getData1(), TASK_EDUCATE, info.getData2(), pPopupReturn->getButtonClicked(), false, false, false, false);
+			// WTP: with the shift key all the other students of this colony that are waiting for their specialty get the same specialty
+			// (a popup of the game does not pass the shift key on to gDLL->shiftKey(): the state of the key is asked from Windows)
+			if (gDLL->shiftKey() || (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+			{
+				wtpEducateWaitingStudents(info.getData1(), info.getData2(), (UnitTypes)pPopupReturn->getButtonClicked());
+			}
 		}
 		break;
 
@@ -3177,6 +3230,11 @@ bool CvDLLButtonPopup::launchEducationPopup(CvPopup* pPopup, CvPopupInfo &info)
 
 	CvUnit* pUnit = pCity->getPopulationUnitById(info.getData2());
 	if (pUnit == NULL)
+	{
+		return false;
+	}
+	// WTP: this student got its specialty with the shift key at another popup (its task is not executed yet): no question
+	if (s_aEducatedByShift.erase(std::make_pair(info.getData1(), info.getData2())) > 0)
 	{
 		return false;
 	}

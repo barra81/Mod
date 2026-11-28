@@ -3327,6 +3327,14 @@ void CvUnit::doCommand(CommandTypes eCommand, int iData1, int iData2)
 			{
 				// WTP: fill all free cargo slots (Shift + click on the button)
 				loadAllYieldsByValue();
+				// WTP: the tooltip of the ship opens frozen as if it stood alone on its plot, it closes with the next order of the ship or at the turn
+				// change (python: CvMainInterface.showLoadedUnitTip)
+				if (getOwnerINLINE() == GC.getGameINLINE().getActivePlayer())
+				{
+					CyArgsList argsListTip;
+					argsListTip.add(getID());
+					gDLL->getPythonIFace()->callFunction(PYScreensModule, "wtpShowLoadedUnitTip", argsListTip.makeFunctionArgs());
+				}
 			}
 			else
 			{

@@ -2500,6 +2500,17 @@
 		<Hungarian>Válaszd ki az úticélt az [COLOR_HIGHLIGHT_TEXT]Újvilágban[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_EU_SAIL_ALL</Tag>
+		<English>Select destination in the [COLOR_HIGHLIGHT_TEXT]New World[COLOR_REVERT] for [COLOR_HIGHLIGHT_TEXT]all ships[COLOR_REVERT] that can reach it</English>
+		<Portuguese>Escolher destino no [COLOR_HIGHLIGHT_TEXT]Novo Mundo[COLOR_REVERT] para [COLOR_HIGHLIGHT_TEXT]todos os navios[COLOR_REVERT] que podem alcançá-lo</Portuguese>
+		<French>Choisir la destination dans le [COLOR_HIGHLIGHT_TEXT]Nouveau Monde[COLOR_REVERT] pour [COLOR_HIGHLIGHT_TEXT]tous les navires[COLOR_REVERT] qui peuvent l'atteindre</French>
+		<German>Reiseziel in der [COLOR_HIGHLIGHT_TEXT]Neuen Welt[COLOR_REVERT] für [COLOR_HIGHLIGHT_TEXT]alle Schiffe[COLOR_REVERT] auswählen, die es erreichen können</German>
+		<Italian>Scegli la destinazione nel [COLOR_HIGHLIGHT_TEXT]Nuovo Mondo[COLOR_REVERT] per [COLOR_HIGHLIGHT_TEXT]tutte le navi[COLOR_REVERT] che possono raggiungerla</Italian>
+		<Spanish>Elegir destino en el [COLOR_HIGHLIGHT_TEXT]Nuevo Mundo[COLOR_REVERT] para [COLOR_HIGHLIGHT_TEXT]todos los barcos[COLOR_REVERT] que puedan alcanzarlo</Spanish>
+		<Russian>Выберите порт в [COLOR_HIGHLIGHT_TEXT]Новом мире[COLOR_REVERT] для [COLOR_HIGHLIGHT_TEXT]всех кораблей[COLOR_REVERT], которые могут до него дойти</Russian>
+		<Hungarian>Válassz úti célt az [COLOR_HIGHLIGHT_TEXT]Újvilágban[COLOR_REVERT] [COLOR_HIGHLIGHT_TEXT]minden olyan hajónak[COLOR_REVERT], amely eléri</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EU_PREVIEW_MODE</Tag>
 		<English>Switch preview mode</English>
 		<Portuguese>Alternar modo de visualização</Portuguese>
@@ -3539,6 +3550,17 @@
 		<Spanish>Coordenadas de la casilla: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Spanish>
 		<Russian>Координаты клетки: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Russian>
 		<Hungarian>A mező koordinátái: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_SAIL_ALL_SHIFT_HELP</Tag>
+		<English>Shift + click: after choosing the destination all ships in the port that can reach it sail at once.</English>
+		<Portuguese>Shift + clique: depois de escolher o destino, todos os navios do porto que podem alcançá-lo partem de uma vez.</Portuguese>
+		<French>Maj + clic : une fois la destination choisie, tous les navires du port qui peuvent l'atteindre partent en même temps.</French>
+		<German>Umschalt + Klick: nach der Wahl des Ziels segeln alle Schiffe im Hafen, die es erreichen können, gleichzeitig los.</German>
+		<Italian>Maiusc + clic: scelta la destinazione, salpano insieme tutte le navi in porto che possono raggiungerla.</Italian>
+		<Spanish>Mayús + clic: tras elegir el destino zarpan a la vez todos los barcos del puerto que puedan alcanzarlo.</Spanish>
+		<Russian>Shift + щелчок: после выбора порта назначения одновременно отплывают все корабли в порту, которые могут до него дойти.</Russian>
+		<Hungarian>Shift + kattintás: az úti cél kiválasztása után a kikötő minden olyan hajója egyszerre indul, amely eléri azt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_SELL_ALL_SHIFT_HELP</Tag>
