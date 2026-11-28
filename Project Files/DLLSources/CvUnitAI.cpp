@@ -985,7 +985,13 @@ bool CvUnitAI::AI_bestCityBuild(CvCity* pCity, CvPlot** ppBestPlot, BuildTypes* 
 
 								if (eBuild != NO_BUILD)
 								{
-									if (0 == iPass)
+									// WTP: pass 0 too only takes a build this unit may start. The colony's best build only asks the player
+									// (CvPlayer::canBuild), the AI rules of CvUnit::canBuild (no replacing of an improvement, no clearing of
+									// a feature with an improvement or a feature bonus) are left out. Pass 0 then ended with that plot, the
+									// build did not start and the pioneer walked to the next colony (Swedish AI: a sawmill on the plot of a
+									// lodge built the turn before). (A build this unit may not start falls through to the else branch,
+									// whose canBuild check skips the plot.)
+									if (0 == iPass && canBuild(pLoopPlot, eBuild))
 									{
 										iBestValue = iValue;
 										pBestPlot = pLoopPlot;
