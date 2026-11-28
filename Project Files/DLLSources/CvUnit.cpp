@@ -13448,8 +13448,10 @@ void CvUnit::doTransportStats()
 	// start of the game, at the next turn change; the define is set back to "none" afterwards
 	{
 		static std::vector<int> s_aiResetDone;
-		const CvWString szResetName(GC.getDefineSTRING("WTP_TRANSPORT_STATS_RESET_NAME"));
-		if (szResetName != L"none" && !szResetName.empty() && getName() == szResetName && std::find(s_aiResetDone.begin(), s_aiResetDone.end(), getID()) == s_aiResetDone.end())
+		// (the name of the ship without the unit type: getName() would give "Burford (Caravel)")
+		const char* szResetDefine = GC.getDefineSTRING("WTP_TRANSPORT_STATS_RESET_NAME");
+		const CvWString szResetName((szResetDefine != NULL) ? szResetDefine : "none");
+		if (szResetName != L"none" && !szResetName.empty() && getNameNoDesc() == szResetName && std::find(s_aiResetDone.begin(), s_aiResetDone.end(), getID()) == s_aiResetDone.end())
 		{
 			s_aiResetDone.push_back(getID());
 			for (int iStat = 0; iStat < NUM_TRANSPORT_STATS; ++iStat)
