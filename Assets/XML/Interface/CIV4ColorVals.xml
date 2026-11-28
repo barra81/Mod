@@ -1156,9 +1156,9 @@
 		</ColorVal>
 		<ColorVal>
 			<Type>COLOR_CAT_PROD</Type>
-			<fRed>0.745</fRed>
-			<fGreen>0.510</fGreen>
-			<fBlue>0.275</fBlue>
+			<fRed>0.863</fRed>
+			<fGreen>0.561</fGreen>
+			<fBlue>0.439</fBlue>
 			<fAlpha>1.000</fAlpha>
 		</ColorVal>
 		<ColorVal>
@@ -1215,6 +1215,13 @@
 			<fRed>0.941</fRed>
 			<fGreen>0.431</fGreen>
 			<fBlue>0.306</fBlue>
+			<fAlpha>1.000</fAlpha>
+		</ColorVal>
+		<ColorVal>
+			<Type>COLOR_WTP_EVENT</Type>
+			<fRed>1.000</fRed>
+			<fGreen>0.251</fGreen>
+			<fBlue>1.000</fBlue>
 			<fAlpha>1.000</fAlpha>
 		</ColorVal>
 	</ColorVals>
