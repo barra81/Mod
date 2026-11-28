@@ -1220,3 +1220,16 @@ void CyGame::sendDiploYieldAmount(int iYield, int iAmount, int iFromPlayer) cons
 
 
 
+// WTP: diplomacy screen, option "where is their nearest settlement?" (CvDiplomacy.py): is there a settlement to name, and the message with it
+extern bool wtpDiplomacyPlaceAvailable(int iPlayer);
+extern void wtpDiplomacyShowPlace(int iPlayer);
+
+bool CyGame::diplomacyPlaceAvailable(int iPlayer) const
+{
+	return wtpDiplomacyPlaceAvailable(iPlayer);
+}
+
+void CyGame::diplomacyShowPlace(int iPlayer) const
+{
+	wtpDiplomacyShowPlace(iPlayer);
+}

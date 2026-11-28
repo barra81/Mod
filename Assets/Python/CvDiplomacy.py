@@ -37,6 +37,11 @@ class CvDiplomacy:
 			print "Launching Diplomacy"
 
 		self.iLastResponseID = -1
+		# WTP: last AI comment (for the option "show the land on the map")
+		self.wtpLastAIComment = None
+		self.wtpLastAIArgs = ()
+		self.wtpNoShowPlace = False
+		self.wtpShowPlaceAdded = False
 
 		self.diploScreen = CyDiplomacy()
 
@@ -62,6 +67,8 @@ class CvDiplomacy:
 
 		# Eliminate previous comments
 		self.diploScreen.clearUserComments()
+		self.wtpNoShowPlace = False
+		self.wtpShowPlaceAdded = False
 
 		# If the AI is declaring war
 		if (self.isComment(eComment, "AI_DIPLOCOMMENT_DECLARE_WAR") ):
@@ -521,6 +528,7 @@ class CvDiplomacy:
 			# Exit option
 			self.addUserComment("USER_DIPLOCOMMENT_NEVERMIND", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
+			self.wtpNoShowPlace = True # WTP: no option "show the land" here (setting the comment again would start the trade again)
 			self.diploScreen.startTrade( eComment, True)
 
 		#RWL Bargaining Start 
@@ -642,6 +650,7 @@ class CvDiplomacy:
 			# Exit option
 			self.addUserComment("USER_DIPLOCOMMENT_NEVERMIND", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
+			self.wtpNoShowPlace = True # WTP: no option "show the land" here (setting the comment again would start the trade again)
 			self.diploScreen.startTrade( eComment, False )
 
 		elif (self.isComment(eComment, "AI_DIPLOCOMMENT_SOMETHING_ELSE")):
@@ -724,6 +733,11 @@ class CvDiplomacy:
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
 			self.diploScreen.endTrade();
 
+		# WTP: the option "where is their nearest settlement?": directly above the line with EXIT (see addUserComment), without such a line at the bottom
+		if (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
+			self.wtpShowPlaceAdded = True
+			self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_PLACE", -1, -1)
+
 	def addDeclareWarCommentIfValid(self):
 		eActiveTeam = gc.getGame().getActiveTeam()
 		eOtherTeam = gc.getPlayer(self.diploScreen.getWhoTradingWith()).getTeam()
@@ -734,13 +748,29 @@ class CvDiplomacy:
 		else:
 			self.addUserComment("USER_DIPLOCOMMENT_WAR", -1, -1)
 
+	def wtpWantShowPlace(self):
+		# WTP: is the option "where is their nearest settlement?" to be offered (not in the trade, a settlement of the partner is known)
+		try:
+			iWho = self.diploScreen.getWhoTradingWith()
+			return (not self.wtpNoShowPlace) and iWho != -1 and iWho != gc.getGame().getActivePlayer() and CyGame().diplomacyPlaceAvailable(iWho)
+		except:
+			return False
+
 	def addUserComment(self, eComment, iData1, iData2, *args):
 		" Helper for adding User Comments "
+		# WTP: the option "where is their nearest settlement?" always stands directly above the line with EXIT (Farewell), so it is added before it
+		if (eComment == "USER_DIPLOCOMMENT_EXIT") and (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
+			self.wtpShowPlaceAdded = True
+			iShowComment = self.getCommentID("USER_DIPLOCOMMENT_WTP_SHOW_PLACE")
+			self.diploScreen.addUserComment(iShowComment, -1, -1, self.getDiplomacyComment(iShowComment), ())
 		iComment = self.getCommentID( eComment )
 		self.diploScreen.addUserComment( iComment, iData1, iData2, self.getDiplomacyComment(iComment), args)
 
 	def setAIComment (self, eComment, *args):
 		" Handles the determining the AI comments"
+		# WTP: the comment is kept, the option "show the land on the map" sets it again (handleUserResponse)
+		self.wtpLastAIComment = eComment
+		self.wtpLastAIArgs = args
 		AIString = self.getDiplomacyComment(eComment)
 
 		if DebugLogging:
@@ -920,8 +950,17 @@ class CvDiplomacy:
 
 		diploScreen = WtpDiploScreen(CyDiplomacy())
 
+		# WTP: show the land of the partner on the map; the window stays open (the AI comment and the answers are set again)
+		if (self.isComment(eComment, "USER_DIPLOCOMMENT_WTP_SHOW_PLACE")):
+			try:
+				CyGame().diplomacyShowPlace(self.diploScreen.getWhoTradingWith())
+			except:
+				pass
+			if self.wtpLastAIComment != None:
+				self.setAIComment(self.wtpLastAIComment, *self.wtpLastAIArgs)
+
 		# If we accept peace
-		if (self.isComment(eComment, "USER_DIPLOCOMMENT_PEACE")):
+		elif (self.isComment(eComment, "USER_DIPLOCOMMENT_PEACE")):
 			self.setAIComment(self.getCommentID("AI_DIPLOCOMMENT_PEACE"))
 
 		# If we choose war

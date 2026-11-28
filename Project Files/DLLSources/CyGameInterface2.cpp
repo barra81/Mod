@@ -103,6 +103,8 @@ void CyGamePythonInterface2(python::class_<CyGame>& x)
 		.def("sendYieldTransfer", &CyGame::sendYieldTransfer, "void (int iUnitID, int iData3, int iYield, int iAmount, bool bPlayerAction) - transfers goods like the amount popup (bPlayerAction: Europe / Africa / Port Royal)")
 		.def("sendDiploYieldAmount", &CyGame::sendDiploYieldAmount, "void (int iYield, int iAmount, int iFromPlayer) - sets the amount of goods of a diplomacy deal")
 		.def("openDomesticMarket", &CyGame::openDomesticMarket, "void (int iCityID) - opens the domestic market popup of the city")
+		.def("diplomacyPlaceAvailable", &CyGame::diplomacyPlaceAvailable, "bool (int) - diplomacy screen: is there a settlement of this player to name")
+		.def("diplomacyShowPlace", &CyGame::diplomacyShowPlace, "void (int) - diplomacy screen: message with the nearest settlement of this player, blinking on the minimap")
 		.def("getReplayInfo", &CyGame::getReplayInfo, python::return_value_policy<python::manage_new_object>())
 		;
 }

@@ -233,6 +233,8 @@ public:
 	bool isShiftKeyPressed() const; // is the shift key down
 	int getCursorClientX() const; // mouse position in the game window (-1 if unknown)
 	int getCursorClientY() const;
+	bool diplomacyPlaceAvailable(int iPlayer) const; // WTP: diplomacy screen: is there a settlement of this player to name (known to the active team)
+	void diplomacyShowPlace(int iPlayer) const; // WTP: diplomacy screen: message with the nearest settlement of this player, blinking on the minimap
 
 	// WTP: the amount dialog of the transfers (python)
 	bool isArrowKeyPressed(int iDir) const; // 0: left, 1: right, 2: up, 3: down

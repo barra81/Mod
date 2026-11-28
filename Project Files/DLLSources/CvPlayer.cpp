@@ -28088,3 +28088,164 @@ int CvPlayer::calculateEuropeTravelTime(EuropeTypes eEurope) const
 }
 
 
+
+// WTP: diplomacy screen: the option "show their land on the map" (python, CvDiplomacy.py). The camera cannot be used: while a diplomacy screen of an AI contact
+// is open (turn change), the game does not redraw the map behind it. So the click puts a message into the message panel (top priority, yellow of the units,
+// with sound): which settlement of the speaking player is nearest to one of the colonies of the active player, how far and in which direction. Clicking the
+// message moves the camera to that settlement (once the screen is closed). Only settlements that the active team has seen itself count
+// (CvCity::isRevealed), not those that merely lie on land seen earlier.
+
+// the settlement of the player that is nearest to a colony of the active player (plots, as the game counts them); pOwnCity gets that colony.
+// NULL if there is none (a king has no cities, nothing seen yet, the active player has no colony).
+static const CvCity* wtpFindNearestSettlement(PlayerTypes ePlayer, const CvCity** ppOwnCity)
+{
+	*ppOwnCity = NULL;
+	if (ePlayer < 0 || ePlayer >= MAX_PLAYERS)
+	{
+		return NULL;
+	}
+	const CvPlayer& kTarget = GET_PLAYER(ePlayer);
+	const CvPlayer& kActive = GET_PLAYER(GC.getGameINLINE().getActivePlayer());
+	const TeamTypes eActiveTeam = GC.getGameINLINE().getActiveTeam();
+	const CvCity* pBest = NULL;
+	int iBestDistance = MAX_INT;
+	int iLoop;
+	for (CvCity* pOwn = kActive.firstCity(&iLoop); pOwn != NULL; pOwn = kActive.nextCity(&iLoop))
+	{
+		int iLoop2;
+		for (CvCity* pOther = kTarget.firstCity(&iLoop2); pOther != NULL; pOther = kTarget.nextCity(&iLoop2))
+		{
+			// the city itself must be known to the team (set when a unit of the team saw it), not only the land below it: land that was seen earlier stays
+			// revealed, but a settlement founded there since is unknown until a unit of the team is in sight of it again
+			if (!pOther->isRevealed(eActiveTeam, false))
+			{
+				continue;
+			}
+			const int iDistance = plotDistance(pOwn->getX_INLINE(), pOwn->getY_INLINE(), pOther->getX_INLINE(), pOther->getY_INLINE());
+			if (iDistance < iBestDistance)
+			{
+				iBestDistance = iDistance;
+				pBest = pOther;
+				*ppOwnCity = pOwn;
+			}
+		}
+	}
+	return pBest;
+}
+
+// The settlement also blinks on the minimap (bottom left) for a few seconds, as the active units do: the map itself is not redrawn while the diplomacy screen
+// is open. The settlement and the plots around it (so that it is seen on the small map) are drawn in the yellow of the units and in the normal color in turns,
+// from the game loop (wtpDiplomacyMinimapTick, called every frame by CvGame::update).
+static int s_iWtpBlinkX = -1;
+static int s_iWtpBlinkY = -1;
+static DWORD s_dwWtpBlinkEnd = 0;
+static bool s_bWtpBlinkOn = false;
+
+// the plots of the blinking spot: the settlement and its 8 neighbours; bOn = yellow, otherwise the normal minimap color
+static void wtpSetBlinkSpot(bool bOn)
+{
+	if (s_iWtpBlinkX < 0)
+	{
+		return;
+	}
+	for (int iDX = -1; iDX <= 1; ++iDX)
+	{
+		for (int iDY = -1; iDY <= 1; ++iDY)
+		{
+			CvPlot* pLoopPlot = plotXY(s_iWtpBlinkX, s_iWtpBlinkY, iDX, iDY);
+			if (pLoopPlot == NULL)
+			{
+				continue;
+			}
+			if (bOn)
+			{
+				gDLL->getInterfaceIFace()->setMinimapColor(MINIMAPMODE_TERRITORY, pLoopPlot->getX_INLINE(), pLoopPlot->getY_INLINE(), COLOR_UNIT_TEXT, 1.0f);
+			}
+			else
+			{
+				pLoopPlot->updateMinimapColor();
+			}
+		}
+	}
+	gDLL->getInterfaceIFace()->setDirty(MinimapSection_DIRTY_BIT, true);
+}
+
+void wtpDiplomacyMinimapTick()
+{
+	if (s_iWtpBlinkX < 0)
+	{
+		return;
+	}
+	const DWORD dwNow = GetTickCount();
+	if ((long)(dwNow - s_dwWtpBlinkEnd) >= 0)
+	{
+		// the end: the normal colors again
+		wtpSetBlinkSpot(false);
+		s_iWtpBlinkX = -1;
+		s_iWtpBlinkY = -1;
+		return;
+	}
+	// every 350 ms on or off
+	const bool bOn = ((dwNow / 350) % 2) == 0;
+	if (bOn != s_bWtpBlinkOn)
+	{
+		s_bWtpBlinkOn = bOn;
+		wtpSetBlinkSpot(bOn);
+	}
+}
+
+// python (CyGame): is there a settlement of this player to name (so the option is offered)
+bool wtpDiplomacyPlaceAvailable(int iPlayer)
+{
+	const CvCity* pOwn = NULL;
+	return wtpFindNearestSettlement((PlayerTypes)iPlayer, &pOwn) != NULL;
+}
+
+// python (CyGame): the player clicked the option: the message with the nearest settlement of the partner
+void wtpDiplomacyShowPlace(int iPlayer)
+{
+	const CvCity* pOwn = NULL;
+	const CvCity* pOther = wtpFindNearestSettlement((PlayerTypes)iPlayer, &pOwn);
+	if (pOther == NULL || pOwn == NULL)
+	{
+		return;
+	}
+	// the direction as the compass sees it (north = up on the map): 8 sectors of 45 degrees, 0 = north, then clockwise
+	const int iDX = dxWrap(pOther->getX_INLINE() - pOwn->getX_INLINE());
+	const int iDY = dyWrap(pOther->getY_INLINE() - pOwn->getY_INLINE());
+	int iSector = 0;
+	if (iDX != 0 || iDY != 0)
+	{
+		const float fAngle = atan2f((float)iDX, (float)iDY) * 180.0f / 3.14159265f; // 0 = north, 90 = east
+		iSector = ((int)floorf((fAngle + 22.5f) / 45.0f) + 8) % 8;
+	}
+	const CvPlayer& kSpeaker = GET_PLAYER((PlayerTypes)iPlayer);
+	const CvWString szDirectionKey = CvWString::format(L"TXT_KEY_WTP_DIPLO_DIRECTION_%d", iSector);
+	const CvWString szDirection = gDLL->getText(szDirectionKey);
+	// the message is yellow; the two names of the settlements stay white, the leader and the nation have the color of the player (the yellow is opened
+	// again behind each of them)
+	const CvWString szWhite(L"<color=255,255,255,255>");
+	const CvWString szBackToYellow(L"</color><color=255,255,0,255>");
+	const CvWString szOtherName = szWhite + pOther->getName() + szBackToYellow;
+	const CvWString szOwnName = szWhite + pOwn->getName() + szBackToYellow;
+	// the leader and the nation of the speaker in the color of the player
+	const CvWString szPlayerColor = CvWString::format(L"<color=%d,%d,%d,%d>", kSpeaker.getPlayerTextColorR(), kSpeaker.getPlayerTextColorG(), kSpeaker.getPlayerTextColorB(), kSpeaker.getPlayerTextColorA());
+	const CvWString szSpeakerName = szPlayerColor + kSpeaker.getName() + szBackToYellow;
+	const CvWString szSpeakerCiv = szPlayerColor + kSpeaker.getCivilizationShortDescription() + szBackToYellow;
+	CvWString szText = gDLL->getText("TXT_KEY_WTP_DIPLO_NEAREST_SETTLEMENT", szSpeakerName.GetCString(), szSpeakerCiv.GetCString(), szOtherName.GetCString(),
+		plotDistance(pOwn->getX_INLINE(), pOwn->getY_INLINE(), pOther->getX_INLINE(), pOther->getY_INLINE()), szDirection.GetCString(), szOwnName.GetCString());
+	// on the same continuous landmass as the colony it is measured from, or across the water
+	szText += L" " + gDLL->getText((pOwn->plot()->getArea() == pOther->plot()->getArea()) ? "TXT_KEY_WTP_DIPLO_SAME_LAND" : "TXT_KEY_WTP_DIPLO_OTHER_LAND");
+	// the panel shows the message in the yellow of the units only if the text itself carries the color (as the world news of the pressed village)
+	szText = CvWString(L"<color=255,255,0,255>") + szText + CvWString(L"</color>");
+	WtpHudMessages::setPriority(true); // shown at the top of the message panel
+	gDLL->UI().addPlayerMessage(GC.getGameINLINE().getActivePlayer(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, NULL,
+		COLOR_UNIT_TEXT, pOther->getX_INLINE(), pOther->getY_INLINE(), true, true);
+	WtpHudMessages::setPriority(false);
+	// the blinking on the minimap (6 seconds); a spot that blinks already gets its normal colors back first
+	wtpSetBlinkSpot(false);
+	s_iWtpBlinkX = pOther->getX_INLINE();
+	s_iWtpBlinkY = pOther->getY_INLINE();
+	s_dwWtpBlinkEnd = GetTickCount() + 6000;
+	s_bWtpBlinkOn = false;
+}
