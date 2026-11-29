@@ -11109,7 +11109,8 @@ void CvCity::doRebelSentiment()
 
 	if (!isHuman())
 	{
-		iNew *= 100 + GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIRebelModifier();
+		// WTP: the bonus of the AI (+50) is reduced by the AI bonus brake (game option), see CvPlayer::wtpAiRebelModifier
+		iNew *= 100 + GET_PLAYER(getOwnerINLINE()).wtpAiRebelModifier(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIRebelModifier());
 		iNew /= 100;
 	}
 

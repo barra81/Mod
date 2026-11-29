@@ -189,6 +189,8 @@
 //     immigration threshold AIGrowthPercent), growth (AIGrowthPercent in CvPlayer::getGrowthThreshold) and production (AIConstructPercent, AIHurryPercent), each with the per-era
 //     bonus. The AI keeps AiBonus<Group>Pct percent of its bonus (Conquistador 50, Governor 60, Patriot 70, Revolutionary 80, easier levels 100 = unchanged). The wish for cities
 //     (AI_desiredCityCount) follows the population of the cities and the founders on the map, not the military units: fewer colonists and slower growth lower it indirectly.
+//     Rebel group (AiBonusRebelPct): the +50% rebel sentiment of the AI cities (iAIRebelModifier, CvCity::doRebelSentiment) is kept at 0% at Conquistador, 20/40/60% above (the sentiment gives a
+//     city up to MAX_REBEL_YIELD_MODIFIER% on all yields; a lower sentiment of the AI also delays its own revolution).
 //     Not changed: the places where the AI logic reads AITrainPercent as a measure (defenders wanted, ...), the missionary / trade rates, the worker speed.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
@@ -204,7 +206,7 @@
 //                            unit load term (AiBrakeUnitsPerCity / AiBrakeUnitsPctPerUnit / AiBrakeUnitsMaxPct), difficulty values
 //   AiShip*                  the limit of the transport ships of a colonial AI (game option GAMEOPTION_AI_SHIP_LIMIT): AiShipBase, AiShipFloor and the ships per 100
 //                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
-//   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct,
+//   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct, AiBonusRebelPct,
 //                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
@@ -578,7 +580,7 @@ namespace WtpTiming
 		int iShipFloor;           // smallest limit of ships
 		int aiShipPct[5];         // transport ships per 100 cities
 		// AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): percentage of the difficulty bonus of the AI that it keeps, [group][level] (level index as above)
-		int aiBonusKept[3][5];
+		int aiBonusKept[4][5]; // groups: units, growth, production, rebel sentiment
 		// Shift + load (CvUnit::loadAllYieldsByValue): the goods that are never loaded, as a comma separated list of YIELD_ names (ShiftLoadExclude in WTP_Settings.txt)
 		char szShiftLoadExclude[512];
 		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
@@ -679,16 +681,19 @@ namespace WtpTiming
 #define WTP_AIBONUS_UNITS 0
 #define WTP_AIBONUS_GROWTH 1
 #define WTP_AIBONUS_PRODUCTION 2
+#define WTP_AIBONUS_REBEL 3 // the +50% rebel sentiment of the AI cities (iAIRebelModifier): bells count more for the AI than for a human player
 
 	// the built-in values: the brake starts at Conquistador (easier levels keep the whole bonus, which is small there anyway), harder levels keep a little more of theirs
 	inline void setBonusLevelDefaults(Data& kData)
 	{
 		static const int aiKept[5] = { 100, 50, 60, 70, 80 };
-		for (int g = 0; g < 3; g++)
+		// the rebel sentiment bonus of the AI is taken away completely at Conquistador and comes back in steps (Governor +10%, Patriot +20%, Revolutionary +30% of the bells)
+		static const int aiKeptRebel[5] = { 100, 0, 20, 40, 60 };
+		for (int g = 0; g < 4; g++)
 		{
 			for (int i = 0; i < 5; i++)
 			{
-				kData.aiBonusKept[g][i] = aiKept[i];
+				kData.aiBonusKept[g][i] = (g == WTP_AIBONUS_REBEL) ? aiKeptRebel[i] : aiKept[i];
 			}
 		}
 	}
@@ -696,7 +701,7 @@ namespace WtpTiming
 	// the key of a bonus line: group 0..2, level 0..4 (4 = Revolutionary, 1 = Conquistador without suffix)
 	inline void bonusKey(char* szOut, size_t iSize, int iGroup, int iLevel)
 	{
-		static const char* const aszGroup[3] = { "Units", "Growth", "Production" };
+		static const char* const aszGroup[4] = { "Units", "Growth", "Production", "Rebel" };
 		static const char* const aszLevel[5] = { "_EasierLevels", "", "_Governor", "_Patriot", "_Revolutionary" };
 		_snprintf(szOut, iSize - 1, "AiBonus%sPct%s=", aszGroup[iGroup], aszLevel[iLevel]);
 		szOut[iSize - 1] = 0;
@@ -709,8 +714,9 @@ namespace WtpTiming
 		fprintf(f, "# the cities and of the immigration, cheaper buildings. Fewer colonists and cities of the AI follow from it. The values are the percentage of that bonus the AI keeps:\n");
 		fprintf(f, "# 100 = the bonus of the XML as it is, 50 = half of it, 0 = no bonus. Units: unit costs, prices in Europe / Africa / Port Royal, equipment, upgrades, education, immigration threshold.\n");
 		fprintf(f, "# Growth: the food a city needs to grow. Production: the cost of buildings and the price of hurrying. The bonus per era is reduced in the same way as the group it belongs to.\n");
+		fprintf(f, "# Rebel: the AI cities get +50%% on the rebel sentiment that their bells make (the sentiment gives a city bonuses on all its yields). Rebel 100 = that +50%%, 0 = no bonus (as for a human player).\n");
 		fprintf(f, "# The brake starts at Conquistador (easier levels keep everything, their bonus is small); harder levels keep a little more of their bigger bonus.\n");
-		for (int g = 0; g < 3; g++)
+		for (int g = 0; g < 4; g++)
 		{
 			for (int i = 0; i < 5; i++)
 			{
@@ -1641,7 +1647,7 @@ namespace WtpTiming
 			}
 			else if (strncmp(szLine, "AiBonus", 7) == 0)
 			{
-				for (int g = 0; g < 3; g++)
+				for (int g = 0; g < 4; g++)
 				{
 					for (int i = 0; i < 5; i++)
 					{

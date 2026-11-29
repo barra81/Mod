@@ -12895,6 +12895,17 @@ int CvPlayer::wtpAiBonusEra(int iXmlEraModifier, int iGroup) const
 	return (iXmlEraModifier * iKept) / 100;
 }
 
+// the rebel sentiment bonus of the AI cities (iAIRebelModifier, +50: the bells make 50% more sentiment) in the same way: the AI keeps AiBonusRebelPct percent of it
+int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
+{
+	if (iXmlModifier <= 0 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	{
+		return iXmlModifier;
+	}
+	const int iKept = std::min(100, std::max(0, WtpTiming::data().aiBonusKept[WTP_AIBONUS_REBEL][wtpBrakeStep() + 1]));
+	return (iXmlModifier * iKept) / 100;
+}
+
 // the log line of the AI bonus brake (WTP_AiBrake.txt, once per 25 turns and at the first use, for the first colonial AI): the values of the XML and the values in use
 static void wtpLogAiBonus(CvPlayerAI& kPlayer)
 {
@@ -12911,12 +12922,13 @@ static void wtpLogAiBonus(CvPlayerAI& kPlayer)
 	FILE* f = wtpOpenBrakeLog();
 	if (f != NULL)
 	{
-		fprintf(f, "bonus | turn %d | step %d from Conquistador | kept: units %d%%, growth %d%%, production %d%% | unit cost %d -> %d, growth %d -> %d, building cost %d -> %d, per era %d -> %d (XML -> in use)\n",
-			iTurn, wtpBrakeStep(), kSet.aiBonusKept[0][iLevel], kSet.aiBonusKept[1][iLevel], kSet.aiBonusKept[2][iLevel],
+		fprintf(f, "bonus | turn %d | step %d from Conquistador | kept: units %d%%, growth %d%%, production %d%%, rebel %d%% | unit cost %d -> %d, growth %d -> %d, building cost %d -> %d, per era %d -> %d, rebel sentiment +%d -> +%d (XML -> in use)\n",
+			iTurn, wtpBrakeStep(), kSet.aiBonusKept[0][iLevel], kSet.aiBonusKept[1][iLevel], kSet.aiBonusKept[2][iLevel], kSet.aiBonusKept[3][iLevel],
 			kInfo.getAITrainPercent(), kPlayer.wtpAiBonusPercent(kInfo.getAITrainPercent(), WTP_AIBONUS_UNITS),
 			kInfo.getAIGrowthPercent(), kPlayer.wtpAiBonusPercent(kInfo.getAIGrowthPercent(), WTP_AIBONUS_GROWTH),
 			kInfo.getAIConstructPercent(), kPlayer.wtpAiBonusPercent(kInfo.getAIConstructPercent(), WTP_AIBONUS_PRODUCTION),
-			kInfo.getAIPerEraModifier(), kPlayer.wtpAiBonusEra(kInfo.getAIPerEraModifier(), WTP_AIBONUS_UNITS));
+			kInfo.getAIPerEraModifier(), kPlayer.wtpAiBonusEra(kInfo.getAIPerEraModifier(), WTP_AIBONUS_UNITS),
+			kInfo.getAIRebelModifier(), kPlayer.wtpAiRebelModifier(kInfo.getAIRebelModifier()));
 		fclose(f);
 	}
 }
@@ -13026,7 +13038,7 @@ static FILE* wtpOpenBrakeLog()
 		fputs("# 'ships | turn T | player P | cities C | transport ships N (warships among them: W) | limit L (base B + cities x P%, floor F, step S from Conquistador) | coast transports K | units U': the game option 'AI Ship Limit', every 25 turns per colonial AI and at the first use.\n");
 		fputs("#   N = ships with the transport AI (UNITAI_TRANSPORT_SEA, warships that carry goods in peace included), L = the limit (max(floor, B + C * P / 100); values per difficulty level in WTP_Settings.txt, AiShip*). Code: CvPlayerAI.cpp wtpTransportLimit / wtpTransportLimitReached / wtpLogShipLimit,\n");
 		fputs("#   used in AI_unitAIValueMultipler (built in cities, bought) and AI_doColonyTransportPurchase. Without the limit a colonial AI could have about two ships per city.\n");
-		fputs("# 'bonus | turn T | step S from Conquistador | kept: units U%, growth G%, production P% | unit cost a -> b, growth ... (XML -> in use)': the game option 'AI Bonus Brake' (once per 25 turns): the part of the difficulty bonus the AI keeps and the values from CIV4HandicapInfo.xml and the ones used.\n");
+		fputs("# 'bonus | turn T | step S from Conquistador | kept: units U%, growth G%, production P%, rebel R% | unit cost a -> b, growth ... (XML -> in use)': the game option 'AI Bonus Brake' (once per 25 turns): the part of the difficulty bonus the AI keeps and the values from CIV4HandicapInfo.xml and the ones used.\n");
 		fputs("#   Code: CvPlayerAI.cpp CvPlayer::wtpAiBonusPercent / wtpAiBonusEra (used where the AI bonuses make costs cheaper: CvPlayer getYieldProductionNeeded / getGrowthThreshold / buy prices, CvCity, CvUnit). Values per level: WTP_Settings.txt AiBonus*Pct.\n");
 		fputs("# The cost of the AI per player (turn time, cities, units) and the units by AI type are in WTP_Timing.txt ('per player' and 'units by AI type' tables): compare by game turn.\n", f);
 		fputs("# ---- end of legend ----\n", f);
