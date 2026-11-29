@@ -479,6 +479,7 @@ bool CvUnitAI::AI_update()
 // AI_update returns true when we should abort the loop and wait until next slice
 bool CvUnitAI::AI_europeUpdate()
 {
+	WtpTiming::Scope wtpEuropeTimer(WtpTiming::SLOT_UA_EUROPE); // WTP: timing log
 	PROFILE_FUNC();
 
 	if (getDomainType() == DOMAIN_LAND)
@@ -5848,6 +5849,8 @@ void CvUnitAI::AI_transportSeaMove()
 {
 	PROFILE_FUNC();
 
+	WtpTiming::Lap wtpTsLap(WtpTiming::SLOT_TS_START); // WTP: timing log (the sections of this function, to find where the path searches of the transports come from)
+
 	// TAC - AI Improved Naval AI - koma13 - START
 	if (AI_retreatFromDanger())
 	{
@@ -5987,6 +5990,7 @@ void CvUnitAI::AI_transportSeaMove()
 			return;
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_SAIL);
 		if (AI_getUnitAIState() == UNITAI_STATE_SAIL)
 		{
 			s_szWtpShipReason = "sail state";
@@ -6075,6 +6079,7 @@ void CvUnitAI::AI_transportSeaMove()
 			return;
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_PICKUP);
 		if (AI_getUnitAIState() == UNITAI_STATE_PICKUP)
 		{
 			s_szWtpShipReason = "pickup state";
@@ -6094,6 +6099,7 @@ void CvUnitAI::AI_transportSeaMove()
 			}
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_EMPTY);
 		if (bEmpty)
 		{
 			if (AI_respondToPickup(MAX_INT, UNITAI_SETTLER))
@@ -6137,6 +6143,7 @@ void CvUnitAI::AI_transportSeaMove()
 			}
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_REST);
 		int iSettlerCount = 0;
 		if (!bEmpty)
 		{
@@ -13124,6 +13131,7 @@ bool CvUnitAI::AI_heal(int iDamagePercent, int iMaxPath)
 // Returns true if a mission was pushed...
 bool CvUnitAI::AI_afterAttack()
 {
+	WtpTiming::Scope wtpAfterAttackTimer(WtpTiming::SLOT_UA_AFTERATTACK); // WTP: timing log
 	if (isHuman())
 	{
 		return false;

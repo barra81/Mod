@@ -4090,9 +4090,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_SHIP_HELP</Tag>
-		<English>Left click: show the place on the map[NEWLINE]Right click: jump to the ship [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
-		<German>Linksklick: Ort auf der Karte zeigen[NEWLINE]Rechtsklick: zum Schiff [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] springen</German>
-		<Russian>Щелчок левой кнопкой: показать место на карте[NEWLINE]Щелчок правой кнопкой: перейти к кораблю [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Russian>
+		<English>Left click: jump to the ship [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT][NEWLINE]Right click: show the village on the map</English>
+		<German>Linksklick: zum Schiff [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] springen[NEWLINE]Rechtsklick: das Dorf auf der Karte zeigen</German>
+		<Russian>Щелчок левой кнопкой: перейти к кораблю [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT][NEWLINE]Щелчок правой кнопкой: показать деревню на карте</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PEDIA_HELP2</Tag>
@@ -4419,6 +4419,300 @@
 		<English>Unloaded value: %d1[ICON_GOLD] (%d2[ICON_GOLD] per turn)</English>
 		<German>Entladener Warenwert: %d1[ICON_GOLD] (%d2[ICON_GOLD] pro Runde)</German>
 		<Russian>Стоимость выгруженного: %d1[ICON_GOLD] (%d2[ICON_GOLD] за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BALANCE</Tag>
+		<English>Balance: %d1[ICON_GOLD] (paid for goods: %d2[ICON_GOLD])</English>
+		<German>Bilanz: %d1[ICON_GOLD] (für Waren bezahlt: %d2[ICON_GOLD])</German>
+		<Russian>Баланс: %d1[ICON_GOLD] (уплачено за товары: %d2[ICON_GOLD])</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_PER_TURN</Tag>
+		<English>Per turn in service: %d1[ICON_GOLD]</English>
+		<German>Pro Runde im Dienst: %d1[ICON_GOLD]</German>
+		<Russian>За ход в рейсе: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_PER_SLOT</Tag>
+		<English>Per used slot: %d1[ICON_GOLD]</English>
+		<German>Pro genutztem Slot: %d1[ICON_GOLD]</German>
+		<Russian>За занятую ячейку: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_MARGIN</Tag>
+		<English>Margin on the paid goods: %d1%%</English>
+		<German>Marge auf die bezahlten Waren: %d1%%</German>
+		<Russian>Маржа на оплаченные товары: %d1%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_TAX</Tag>
+		<English>Taxes and fees taken: %d1[ICON_GOLD]</English>
+		<German>Steuern und Abgaben abgezogen: %d1[ICON_GOLD]</German>
+		<Russian>Удержано налогов и сборов: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_EUROPE</Tag>
+		<English>Revenue Europe: %d1[ICON_GOLD]</English>
+		<German>Erlös Europa: %d1[ICON_GOLD]</German>
+		<Russian>Выручка в Европе: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_AFRICA</Tag>
+		<English>Revenue Africa: %d1[ICON_GOLD]</English>
+		<German>Erlös Afrika: %d1[ICON_GOLD]</German>
+		<Russian>Выручка в Африке: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_ROYAL</Tag>
+		<English>Revenue Port Royal: %d1[ICON_GOLD]</English>
+		<German>Erlös Port Royal: %d1[ICON_GOLD]</German>
+		<Russian>Выручка в Порт-Рояле: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_DEAL</Tag>
+		<English>Deals (natives, other players): %d1[ICON_GOLD]</English>
+		<German>Handel (Ureinwohner, andere Spieler): %d1[ICON_GOLD]</German>
+		<Russian>Сделки (туземцы, другие игроки): %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_COLONY</Tag>
+		<English>Unloaded in colonies (value of Europe): %d1[ICON_GOLD]</English>
+		<German>In Kolonien entladen (Europa-Wert): %d1[ICON_GOLD]</German>
+		<Russian>Выгружено в колониях (цена Европы): %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LAST_TRIP</Tag>
+		<English>Last trip: %d1[ICON_GOLD] in %d2 turns</English>
+		<German>Letzte Fahrt: %d1[ICON_GOLD] in %d2 Runden</German>
+		<Russian>Последний рейс: %d1[ICON_GOLD] за %d2 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_ROUTE</Tag>
+		<English>Round trip from: %s1</English>
+		<German>Rundreise ab: %s1</German>
+		<Russian>Круговой рейс из: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_PAID</Tag>
+		<English>Paid for goods: %d1[ICON_GOLD]</English>
+		<German>Für Waren bezahlt: %d1[ICON_GOLD]</German>
+		<Russian>Уплачено за товары: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_BEST</Tag>
+		<English>Best trip: %d1[ICON_GOLD] in %d2 turns (from %s3)</English>
+		<German>Beste Fahrt: %d1[ICON_GOLD] in %d2 Runden (ab %s3)</German>
+		<Russian>Лучший рейс: %d1[ICON_GOLD] за %d2 ходов (из %s3)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_WORST</Tag>
+		<English>Worst trip: %d1[ICON_GOLD] in %d2 turns (from %s3)</English>
+		<German>Schlechteste Fahrt: %d1[ICON_GOLD] in %d2 Runden (ab %s3)</German>
+		<Russian>Худший рейс: %d1[ICON_GOLD] за %d2 ходов (из %s3)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_COUNT</Tag>
+		<English>Trips counted: %d1</English>
+		<German>Gezählte Fahrten: %d1</German>
+		<Russian>Учтено рейсов: %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PLOT_WITHOUT_FOREST</Tag>
+		<English>Without %s1: %s2</English>
+		<German>Ohne %s1: %s2</German>
+		<Russian>Без объекта «%s1»: %s2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PLOT_WITHOUT_FOREST_NOTHING</Tag>
+		<English>nothing</English>
+		<German>nichts</German>
+		<Russian>ничего</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TURNS</Tag>
+		<English>Counted at every turn change if the ship carries cargo or is automated.[NEWLINE]Empty and not automated: not counted.[NEWLINE]All values here are per turn in service: %d1 turns so far.</English>
+		<German>Wird bei jedem Rundenwechsel gezählt, wenn das Schiff Fracht hat oder automatisiert ist.[NEWLINE]Leer und nicht automatisiert: zählt nicht.[NEWLINE]Alle Werte hier gelten pro Einsatzrunde: bisher %d1 Runden.</German>
+		<Russian>Считается при каждой смене хода, если на корабле есть груз или он автоматизирован.[NEWLINE]Пустой и не автоматизированный: не считается.[NEWLINE]Все значения даны на ход службы: пока %d1 ходов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_SLOTS</Tag>
+		<English>Slots in use at every turn change, summed up:[NEWLINE]%d1 / %d2 turns = %s3 slots per turn[NEWLINE]Average capacity %d4 slots: %d5%% used</English>
+		<German>Belegte Plätze bei jedem Rundenwechsel, aufsummiert:[NEWLINE]%d1 / %d2 Runden = %s3 Plätze pro Runde[NEWLINE]Durchschnittliche Kapazität %d4 Plätze: %d5%% belegt</German>
+		<Russian>Занятые места при каждой смене хода, сумма:[NEWLINE]%d1 / %d2 ходов = %s3 мест за ход[NEWLINE]Средняя вместимость %d4 мест: занято %d5%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_EMPTY</Tag>
+		<English>Turns in service with nothing on board.[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<German>Einsatzrunden ohne Ladung an Bord.[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Russian>Ходы службы без груза на борту.[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_FULL</Tag>
+		<English>Turns in which every slot was in use.[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<German>Runden, in denen jeder Platz belegt war.[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Russian>Ходы, когда были заняты все места.[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_HALF_OR_LESS</Tag>
+		<English>Turns with at most half of the slots used (empty runs included).[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<German>Runden mit höchstens der Hälfte der Plätze belegt (leere Fahrten eingeschlossen).[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Russian>Ходы, когда занято не более половины мест (включая пустые рейсы).[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_VALUE</Tag>
+		<English>Value of the cargo at every turn change at the price of Europe (before tax), summed up:[NEWLINE]%d1[ICON_GOLD] / %d2 turns = %d3[ICON_GOLD] per turn</English>
+		<German>Wert der Fracht bei jedem Rundenwechsel zum Europapreis (vor Steuer), aufsummiert:[NEWLINE]%d1[ICON_GOLD] / %d2 Runden = %d3[ICON_GOLD] pro Runde</German>
+		<Russian>Стоимость груза при каждой смене хода по цене Европы (до налога), сумма:[NEWLINE]%d1[ICON_GOLD] / %d2 ходов = %d3[ICON_GOLD] за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_AMOUNT</Tag>
+		<English>Units of goods on board at every turn change, summed up:[NEWLINE]%d1 / %d2 turns = %d3 per turn</English>
+		<German>Wareneinheiten an Bord bei jedem Rundenwechsel, aufsummiert:[NEWLINE]%d1 / %d2 Runden = %d3 pro Runde</German>
+		<Russian>Единиц товаров на борту при каждой смене хода, сумма:[NEWLINE]%d1 / %d2 ходов = %d3 за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_UNLOADED</Tag>
+		<English>Counted when unloading: a colonist or other unit is one slot, a good counts its amount against the capacity of a slot (%d1 units).[NEWLINE]%s2 slots / %d3 turns = %s4 per turn</English>
+		<German>Wird beim Ausladen gezählt: ein Kolonist oder eine andere Einheit ist ein Platz, eine Ware zählt mit ihrer Menge gegen die Kapazität eines Platzes (%d1 Einheiten).[NEWLINE]%s2 Plätze / %d3 Runden = %s4 pro Runde</German>
+		<Russian>Считается при выгрузке: колонист или другой юнит - одно место, товар считается своим количеством от вместимости места (%d1 единиц).[NEWLINE]%s2 мест / %d3 ходов = %s4 за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_UNLOADED_VALUE</Tag>
+		<English>Gold really received at sales (Europe, Africa, Port Royal, natives, other players), after taxes.[NEWLINE]Goods unloaded in a colony: price of Europe.[NEWLINE]Swaps: difference to the price of Europe (can be negative).[NEWLINE]%d1[ICON_GOLD] / %d2 turns = %d3[ICON_GOLD] per turn</English>
+		<German>Wirklich erhaltenes Gold bei Verkäufen (Europa, Afrika, Port Royal, Ureinwohner, andere Spieler), nach Steuern.[NEWLINE]In einer Kolonie ausgeladene Waren: Europapreis.[NEWLINE]Tausch: Differenz zum Europapreis (kann negativ sein).[NEWLINE]%d1[ICON_GOLD] / %d2 Runden = %d3[ICON_GOLD] pro Runde</German>
+		<Russian>Реально полученное золото при продажах (Европа, Африка, Порт-Ройал, туземцы, другие игроки) после налогов.[NEWLINE]Выгруженные в колонии товары: цена Европы.[NEWLINE]Обмен: разница с ценой Европы (может быть отрицательной).[NEWLINE]%d1[ICON_GOLD] / %d2 ходов = %d3[ICON_GOLD] за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BALANCE</Tag>
+		<English>Unloaded value %d1[ICON_GOLD] - paid for goods %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Paid for goods: gold spent on buying the goods that the ship carried.</English>
+		<German>Entladewert %d1[ICON_GOLD] - bezahlte Waren %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Bezahlte Waren: Gold, das für den Kauf der Waren ausgegeben wurde, die das Schiff geladen hatte.</German>
+		<Russian>Стоимость выгрузки %d1[ICON_GOLD] - оплаченные товары %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Оплаченные товары: золото, потраченное на покупку товаров, которые вёз корабль.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_LAST_TRIP</Tag>
+		<English>Value unloaded during the trip minus the goods paid during the trip: %d1[ICON_GOLD] in %d2 turns.[NEWLINE]Details in the lines below.</English>
+		<German>Während der Fahrt entladener Wert minus während der Fahrt bezahlte Waren: %d1[ICON_GOLD] in %d2 Runden.[NEWLINE]Details in den Zeilen darunter.</German>
+		<Russian>Выгруженная за рейс стоимость минус оплаченные за рейс товары: %d1[ICON_GOLD] за %d2 ходов.[NEWLINE]Подробности в строках ниже.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_IDLE</Tag>
+		<English>Turns in which the ship was at the same place as at the last turn change.[NEWLINE]Crossings to Europe, Africa and Port Royal do not count.[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<German>Runden, in denen das Schiff am selben Ort war wie beim letzten Rundenwechsel.[NEWLINE]Überfahrten nach Europa, Afrika und Port Royal zählen nicht.[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Russian>Ходы, когда корабль был в том же месте, что и при прошлой смене хода.[NEWLINE]Переходы в Европу, Африку и Порт-Ройал не считаются.[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TOP_YIELD</Tag>
+		<English>Slots this good occupied, summed over all turns in service, compared with all occupied slots.[NEWLINE]%d1 / %d2 = %d3%%</English>
+		<German>Plätze, die diese Ware belegt hat, aufsummiert über alle Einsatzrunden, im Vergleich zu allen belegten Plätzen.[NEWLINE]%d1 / %d2 = %d3%%</German>
+		<Russian>Места, занятые этим товаром, сумма за все ходы службы, по сравнению со всеми занятыми местами.[NEWLINE]%d1 / %d2 = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TOP_YIELD_LOG</Tag>
+		<English>Amount of this good in the last %d4 logged turns compared with all goods in them.[NEWLINE]%d1 / %d2 = %d3%%</English>
+		<German>Menge dieser Ware in den letzten %d4 protokollierten Runden im Vergleich zu allen Waren darin.[NEWLINE]%d1 / %d2 = %d3%%</German>
+		<Russian>Количество этого товара за последние %d4 записанных ходов по сравнению со всеми товарами.[NEWLINE]%d1 / %d2 = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TOP_DEST</Tag>
+		<English>Every logged turn counts once for each destination of its goods.[NEWLINE]%d1 of the last %d2 turns in service</English>
+		<German>Jede protokollierte Runde zählt einmal für jedes Ziel ihrer Waren.[NEWLINE]%d1 der letzten %d2 Einsatzrunden</German>
+		<Russian>Каждый записанный ход считается один раз для каждого пункта назначения его товаров.[NEWLINE]%d1 из последних %d2 ходов службы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BAL_PER_TURN</Tag>
+		<English>Balance %d1[ICON_GOLD] / %d2 turns in service = %d3[ICON_GOLD]</English>
+		<German>Bilanz %d1[ICON_GOLD] / %d2 Einsatzrunden = %d3[ICON_GOLD]</German>
+		<Russian>Баланс %d1[ICON_GOLD] / %d2 ходов службы = %d3[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BAL_PER_SLOT</Tag>
+		<English>Balance %d1[ICON_GOLD] / %d2 used slots (slots in use, summed over all turns) = %d3[ICON_GOLD]</English>
+		<German>Bilanz %d1[ICON_GOLD] / %d2 belegte Plätze (belegte Plätze, über alle Runden summiert) = %d3[ICON_GOLD]</German>
+		<Russian>Баланс %d1[ICON_GOLD] / %d2 занятых мест (занятые места, сумма за все ходы) = %d3[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BAL_MARGIN</Tag>
+		<English>Balance %d1[ICON_GOLD] / paid for goods %d2[ICON_GOLD] = %d3%%</English>
+		<German>Bilanz %d1[ICON_GOLD] / bezahlte Waren %d2[ICON_GOLD] = %d3%%</German>
+		<Russian>Баланс %d1[ICON_GOLD] / оплаченные товары %d2[ICON_GOLD] = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BAL_TAX</Tag>
+		<English>Price before tax minus the gold received, summed over all sales.[NEWLINE]Already deducted: the revenue lines show the gold after taxes and fees.</English>
+		<German>Preis vor Steuer minus erhaltenes Gold, über alle Verkäufe summiert.[NEWLINE]Schon abgezogen: die Erlöszeilen zeigen das Gold nach Steuern und Gebühren.</German>
+		<Russian>Цена до налога минус полученное золото, сумма по всем продажам.[NEWLINE]Уже вычтено: строки выручки показывают золото после налогов и сборов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_EUROPE</Tag>
+		<English>Gold received for goods sold in Europe, after taxes and fees.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<German>Erhaltenes Gold für in Europa verkaufte Waren, nach Steuern und Gebühren.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Russian>Золото за товары, проданные в Европе, после налогов и сборов.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_AFRICA</Tag>
+		<English>Gold received for goods sold in Africa, after taxes and fees.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<German>Erhaltenes Gold für in Afrika verkaufte Waren, nach Steuern und Gebühren.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Russian>Золото за товары, проданные в Африке, после налогов и сборов.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_ROYAL</Tag>
+		<English>Gold received for goods sold in Port Royal, after taxes and fees.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<German>Erhaltenes Gold für in Port Royal verkaufte Waren, nach Steuern und Gebühren.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Russian>Золото за товары, проданные в Порт-Ройале, после налогов и сборов.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_DEAL</Tag>
+		<English>Gold received in deals with natives and other players (in swaps the difference to the price of Europe, can be negative).[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<German>Erhaltenes Gold bei Handel mit Ureinwohnern und anderen Spielern (beim Tausch die Differenz zum Europapreis, kann negativ sein).[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Russian>Золото от сделок с туземцами и другими игроками (при обмене разница с ценой Европы, может быть отрицательной).[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_COLONY</Tag>
+		<English>Goods unloaded in a colony (not sold): valued at the price of Europe at the moment of unloading.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<German>In einer Kolonie ausgeladene Waren (nicht verkauft): bewertet mit dem Europapreis beim Ausladen.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Russian>Товары, выгруженные в колонии (не проданные): оцениваются по цене Европы в момент выгрузки.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_ROUTE</Tag>
+		<English>A trip starts with the first loading (or at a turn change with cargo on board).[NEWLINE]It ends when the ship is back at its start place %s1 after having unloaded something, or after 30 turns.</English>
+		<German>Eine Fahrt beginnt mit dem ersten Beladen (oder bei einem Rundenwechsel mit Fracht an Bord).[NEWLINE]Sie endet, wenn das Schiff nach dem Ausladen wieder an seinem Startort %s1 ist, oder nach 30 Runden.</German>
+		<Russian>Рейс начинается с первой погрузки (или при смене хода с грузом на борту).[NEWLINE]Он заканчивается, когда корабль после выгрузки вернулся в пункт старта %s1, или через 30 ходов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_PAID</Tag>
+		<English>Gold spent on goods since the start of the trip: %d1[ICON_GOLD]</English>
+		<German>Seit Fahrtbeginn für Waren ausgegebenes Gold: %d1[ICON_GOLD]</German>
+		<Russian>Золото, потраченное на товары с начала рейса: %d1[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_MARGIN</Tag>
+		<English>Balance of the trip %d1[ICON_GOLD] / paid %d2[ICON_GOLD] = %d3%%</English>
+		<German>Bilanz der Fahrt %d1[ICON_GOLD] / bezahlt %d2[ICON_GOLD] = %d3%%</German>
+		<Russian>Баланс рейса %d1[ICON_GOLD] / оплачено %d2[ICON_GOLD] = %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_PER_TURN</Tag>
+		<English>Balance of the trip %d1[ICON_GOLD] / %d2 turns = %d3[ICON_GOLD]</English>
+		<German>Bilanz der Fahrt %d1[ICON_GOLD] / %d2 Runden = %d3[ICON_GOLD]</German>
+		<Russian>Баланс рейса %d1[ICON_GOLD] / %d2 ходов = %d3[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_BEST</Tag>
+		<English>The highest balance of all finished trips.[NEWLINE]Balance = value unloaded in the trip - goods paid in the trip.</English>
+		<German>Die höchste Bilanz aller beendeten Fahrten.[NEWLINE]Bilanz = in der Fahrt entladener Wert - in der Fahrt bezahlte Waren.</German>
+		<Russian>Наибольший баланс среди всех завершённых рейсов.[NEWLINE]Баланс = выгруженная за рейс стоимость - оплаченные за рейс товары.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_WORST</Tag>
+		<English>The lowest balance of all finished trips.[NEWLINE]Balance = value unloaded in the trip - goods paid in the trip.</English>
+		<German>Die niedrigste Bilanz aller beendeten Fahrten.[NEWLINE]Bilanz = in der Fahrt entladener Wert - in der Fahrt bezahlte Waren.</German>
+		<Russian>Наименьший баланс среди всех завершённых рейсов.[NEWLINE]Баланс = выгруженная за рейс стоимость - оплаченные за рейс товары.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_COUNT</Tag>
+		<English>Every finished trip counts once (back at the start place after unloading, or after 30 turns).</English>
+		<German>Jede beendete Fahrt zählt einmal (nach dem Ausladen zurück am Startort, oder nach 30 Runden).</German>
+		<Russian>Каждый завершённый рейс считается один раз (возвращение в пункт старта после выгрузки или через 30 ходов).</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TS_IDLE</Tag>
@@ -4908,9 +5202,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>USER_DIPLO_WTP_SHOW_PLACE</Tag>
-		<English>Where is their nearest settlement?</English>
-		<German>Wo liegt ihre nächste Siedlung?</German>
-		<Russian>Где их ближайшее поселение?</Russian>
+		<English>Show me their settlements</English>
+		<German>Zeig mir ihre Siedlungen</German>
+		<Russian>Покажи мне их поселения</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_DIPLO_NEAREST_SETTLEMENT</Tag>
@@ -4971,6 +5265,12 @@
 		<English>Same landmass.</English>
 		<German>Auf demselben Festland.</German>
 		<Russian>На том же материке.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_ENEMY_UNKNOWN</Tag>
+		<English>No settlements of the %s1 are known to you yet.</English>
+		<German>Du kennst noch keine Siedlungen von %s1.</German>
+		<Russian>Вам пока не известны поселения: %s1.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_DIPLO_OTHER_LAND</Tag>

@@ -17,6 +17,7 @@ import CvScreensInterface
 # Achievements END
 import CvEventInterface
 import time
+import random
 import re
 import sdToolKit
 import sys
@@ -2976,6 +2977,7 @@ class CvMainInterface:
 			screen.hide("GarrisonUnit" + str(i))
 			screen.hide("GarrisonHealth" + str(i))
 			screen.hide("GarrisonMoveIcon" + str(i))
+			screen.hide("GarrisonStudentIcon" + str(i))
 		LAST_CACHED_GARRISON_UNITS_COUNT = CyInterface().getNumCachedInterfacePlotUnits()
 
 		xPosition = 0
@@ -3018,12 +3020,29 @@ class CvMainInterface:
 								szFileName = ArtFileMgr.getInterfaceArtInfo("OVERLAY_NOMOVE").getPath()
 							screen.addDDSGFCAt( "GarrisonMoveIcon" + str(i), "CityGarrisonPanel", szFileName, cityGarrisonX, (STACK_BAR_HEIGHT * 3 / 2) + (yPosition * (GarrisonButtonSize + self.PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION)), self.PLOT_LIST_ICON_SIZE, self.PLOT_LIST_ICON_SIZE, WidgetTypes.WIDGET_EJECT_CITIZEN, -1, -1, False )
 
+						# WTP: a small book (the symbol of the education) in the upper right corner of a unit whose specialization the city cannot educate yet
+						# (see isNewSpecializationForCity)
+							try:
+								if self.isNewSpecializationForCity(pLoopUnit, pHeadSelectedCity):
+									screen.setLabelAt("GarrisonStudentIcon" + str(i), "CityGarrisonPanel", u"<font=2>%c</font>" % gc.getYieldInfo(YieldTypes.YIELD_EDUCATION).getChar(), CvUtil.FONT_RIGHT_JUSTIFY, cityGarrisonX + GarrisonButtonSize - 2, (STACK_BAR_HEIGHT * 3 / 2) + (yPosition * (GarrisonButtonSize + self.PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION)) + 2, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_EJECT_CITIZEN, pLoopUnit.getID(), -1 )
+									screen.show("GarrisonStudentIcon" + str(i))
+							except:
+								pass
+
 							xPosition += 1
 							if (xPosition == 3):
 								xPosition = 0
 								yPosition += 1
 
 		return 0
+
+	# WTP: a specialist (a unit type that teaches: teacher weight above 0) whose specialization the city cannot educate yet: the city learns it when a unit of this type
+	# works in it (CvCity::doSpecialists), until then the unit type is not in the list of the professions that the school can teach (CvCity::canTeach)
+	def isNewSpecializationForCity( self, pUnit, pCity ):
+		eUnitType = pUnit.getUnitType()
+		if gc.getUnitInfo(eUnitType).getTeacherWeight() <= 0:
+			return False
+		return not pCity.canTeach(eUnitType)
 
 	# Will update the game data strings
 	def updateGameDataStrings( self ):
@@ -4674,7 +4693,8 @@ class CvMainInterface:
 
 	# the sell prices of a cargo slot (the lines Europe / Africa / Port Royal and the line Total): only the line Total stays, the three markets are its
 	# the line "Total value" of a loaded sea transport: the lines of the goods on board (marked with >> by the DLL) become its child window
-	# the line "Statistics" of a transport of the player (DLL): the rows after it (marked with \u00ab) become its child window
+	# the line "Statistics" of a transport of the player (DLL): the rows after it (marked with \u00ab) become its child window; its rows Logs (\u00aa lines), Balance (\u00a4 lines)
+	# and Last trip (\u00a3 lines) have a child window of their own
 	def foldTransportStats( self, aFinal ):
 		try:
 			szPrefix = self.getTipPrefix("TXT_KEY_WTP_TRANSPORT_STATS", ())
@@ -4699,9 +4719,28 @@ class CvMainInterface:
 					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00ba") == 0:
 						aLegend.append(aFinal[j][0].replace(u"\u00ba", u"", 1))
 						j += 1
+					# the rows of the balance (marked with \u00a4): the child window of the line "Balance" (per turn, per slot, margin, taxes, revenue by place)
+					aBalance = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00a4") == 0:
+						aBalance.append(aFinal[j][0].replace(u"\u00a4", u"", 1))
+						j += 1
+					# the rows of the last trip (marked with \u00a3): the child window of the line "Last trip" (start, paid, margin, per turn, best and worst trip)
+					aTrip = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00a3") == 0:
+						aTrip.append(aFinal[j][0].replace(u"\u00a3", u"", 1))
+						j += 1
+					# the explanations (marked with \u00ac): group (S = row of the statistics, B = row of the balance window, T = row of the last trip window), the text of the row,
+					# \u00ad, the explanation (lines separated by "|"): the child window of the row
+					dExplain = {}
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00ac") == 0:
+						szExplainRow = aFinal[j][0].replace(u"\u00ac", u"", 1)
+						j += 1
+						iSep = szExplainRow.find(u"\u00ad")
+						if iSep > 1:
+							dExplain[(szExplainRow[0], self.normTipText(szExplainRow[1:iSep]))] = szExplainRow[iSep + 1:].replace(u"|", u"\n")
 					if len(aRows) > 0:
 						szRows = u"\n".join(aRows)
-						if len(aLog) > 0 or len(aLegend) > 0:
+						if len(aLog) > 0 or len(aLegend) > 0 or len(aBalance) > 0 or len(aTrip) > 0 or len(dExplain) > 0:
 							if len(self.dNestedDetails) > 200:
 								self.dNestedDetails = {}
 							dRowDetails = {}
@@ -4712,6 +4751,24 @@ class CvMainInterface:
 								self.dWideTips[dRowDetails[0]] = 1
 							if len(aLegend) > 0 and len(aLog) > 0:
 								self.dNestedDetails[dRowDetails[0]] = {len(aLog) - 1: u"\n".join(aLegend)}
+							if len(aBalance) > 0:
+								szBalancePrefix = self.getTipPrefix("TXT_KEY_WTP_TS_BALANCE", (0, 0))
+								for iRow in range(len(aRows)):
+									if len(szBalancePrefix) > 2 and self.normTipText(aRows[iRow]).find(szBalancePrefix) == 0:
+										dRowDetails[iRow] = self.makeExplainedChild(aRows[iRow], aBalance, u"B", dExplain)
+										break
+							if len(aTrip) > 0:
+								szTripPrefix = self.getTipPrefix("TXT_KEY_WTP_TS_LAST_TRIP", (0, 0))
+								for iRow in range(len(aRows)):
+									if len(szTripPrefix) > 2 and self.normTipText(aRows[iRow]).find(szTripPrefix) == 0:
+										dRowDetails[iRow] = self.makeExplainedChild(aRows[iRow], aTrip, u"T", dExplain)
+										break
+							# the other rows of the statistics: the child window is the explanation of the row (the logic and the math)
+							for iRow in range(len(aRows)):
+								if iRow not in dRowDetails:
+									szExplain = dExplain.get((u"S", self.normTipText(aRows[iRow])))
+									if szExplain is not None:
+										dRowDetails[iRow] = szExplain
 							self.dNestedDetails[szRows] = dRowDetails
 						aNewFinal.append([aFinal[k][0], szRows])
 						k = j
@@ -4721,6 +4778,23 @@ class CvMainInterface:
 			return aNewFinal
 		except:
 			return aFinal
+
+	# the child window of the line "Balance" or "Last trip": first the explanation of the line itself (the logic and the math, plain lines), then its rows, each
+	# with its own child window (the explanation of the row, group B or T); returns the text of the window, the nested windows are noted for it
+	def makeExplainedChild( self, szRow, aChildRows, szGroup, dExplain ):
+		aLines = []
+		szOwn = dExplain.get((u"S", self.normTipText(szRow)))
+		if szOwn is not None:
+			aLines = szOwn.split(u"\n")
+		dNested = {}
+		for iChild in range(len(aChildRows)):
+			szChildExplain = dExplain.get((szGroup, self.normTipText(aChildRows[iChild])))
+			if szChildExplain is not None:
+				dNested[len(aLines) + iChild] = szChildExplain
+		szChild = u"\n".join(aLines + aChildRows)
+		if len(dNested) > 0:
+			self.dNestedDetails[szChild] = dNested
+		return szChild
 
 	def foldCargoValue( self, aFinal ):
 		try:
@@ -10852,8 +10926,9 @@ class CvMainInterface:
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_LINE):
 				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
-					# the report of a native trade ship: the right click jumps to the ship (Ctrl: the Colopedia page, as for the other messages)
-					if not inputClass.isCtrlKeyDown() and self.jumpToMessageShip(inputClass.getData2()):
+					# the report of a native trade ship: the right click shows the village (the place of the message; Ctrl: the Colopedia page, as for the other messages)
+					if not inputClass.isCtrlKeyDown() and self.getMessageShipName(inputClass.getData2()) != u"":
+						self.clickMessageLine(inputClass.getData2())
 						return 1
 					# right click: Colopedia page of the first named thing of the message, Ctrl + right click: of the second one
 					iContact = self.getMessageContact(inputClass.getData2())
@@ -10863,7 +10938,9 @@ class CvMainInterface:
 					else:
 						self.openMessagePedia(inputClass.getData2(), inputClass.isCtrlKeyDown() and iContact < 0)
 				else:
-					self.clickMessageLine(inputClass.getData2())
+					# the report of a native trade ship: the left click jumps to the ship (where it is now); without the ship (it is gone) the place of the message is shown
+					if not self.jumpToMessageShip(inputClass.getData2()):
+						self.clickMessageLine(inputClass.getData2())
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_WP):
 				self.clickMsgWaypoint(inputClass.getData2(), bool(inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP), inputClass.isShiftKeyDown())
 			# WTP: a click on a building of the city screen opens the panel to upgrade it; the buttons of the panel start the construction
@@ -11743,7 +11820,7 @@ class CvMainInterface:
 					aszMessages.append(game.getHudMessageText(i))
 					aiX.append(game.getHudMessageX(i))
 					aiY.append(game.getHudMessageY(i))
-			# the report of a native trade ship: after the marker the ID of the ship (a right click on the line jumps to the ship)
+			# the report of a native trade ship: after the marker the ID of the ship (a left click on the line jumps to the ship)
 			self.dMessageShips = {}
 			for i in range(len(aszMessages)):
 				iShip = aszMessages[i].find(self.WTP_HUD_SHIP_MARKER)
@@ -12718,7 +12795,7 @@ class CvMainInterface:
 			szTip = self.dMessageTips.get(iMessage, u"")
 			if szTip != u"":
 				return szTip
-			# the report of a native trade ship: the right click jumps to the ship, Ctrl + right click opens the Colopedia
+			# the report of a native trade ship: the left click jumps to the ship, the right click shows the village, Ctrl + right click opens the Colopedia
 			szShipName = self.getMessageShipName(iMessage)
 			if szShipName != u"":
 				szText = localText.getText("TXT_KEY_WTP_MESSAGE_SHIP_HELP", (szShipName,))
@@ -12964,6 +13041,58 @@ class CvMainInterface:
 			self.tReopenTrade = None
 
 	# Updates the Screen
+	# WTP: quiet music in the city screen. The game stops its music when the city screen opens (the engine does it, nothing in the mod can change that). So the mod
+	# starts one of the quiet songs below (AS2D scripts of the soundtrack, the length of the song in seconds) when the city screen opens from the map, a different
+	# one by chance every time (never the one of the last visit), starts another one when it is over while the screen is still open, and stops it when the screen
+	# closes. Changing from one city to the next one keeps the song. The volume is the one of the music (the scripts are of the type GAME_MUSIC).
+	CITY_MUSIC = (("AS2D_RaR_18", 123), ("AS2D_RaR_19", 130), ("AS2D_RaR_1", 253), ("AS2D_RaR_2", 172), ("AS2D_RaR_3", 201), ("AS2D_RaR_5", 221),
+		("AS2D_RaR_12", 133), ("AS2D_RaR_14", 218), ("AS2D_RaR_15", 277), ("AS2D_RaR_9", 137), ("AS2D_RaR_13", 219),
+		("AS2D_WTP_48", 502), ("AS2D_WTP_09", 397), ("AS2D_WTP_69", 174), ("AS2D_WTP_55", 253), ("AS2D_WTP_27", 206), ("AS2D_WTP_17", 231),
+		("AS2D_WTP_67", 519), ("AS2D_WTP_74", 425), ("AS2D_WTP_39", 378))
+	iCityMusicHandle = -1 # the handle of the song that the mod plays (-1: none)
+	fCityMusicEnd = 0.0 # the time (time.time()) when it is over
+	iCityMusicLast = -1 # index of the song of the last visit
+	bCityMusicScreen = False # the city screen was up at the last check
+
+	def updateCityMusic( self ):
+		try:
+			bUp = bool(CyInterface().isCityScreenUp())
+			if bUp:
+				if not self.bCityMusicScreen:
+					self.bCityMusicScreen = True
+					self.playCityMusic()
+				elif self.iCityMusicHandle != -1 and time.time() > self.fCityMusicEnd:
+					# (the song is over: the next one by chance)
+					self.playCityMusic()
+			elif self.bCityMusicScreen:
+				self.bCityMusicScreen = False
+				self.stopCityMusic()
+		except:
+			pass
+
+	def playCityMusic( self ):
+		self.stopCityMusic()
+		try:
+			aChoices = [i for i in range(len(self.CITY_MUSIC)) if i != self.iCityMusicLast]
+			# (the random module of Python, not the random numbers of the game: those are the same on all computers and a sound that only plays here must not use them)
+			iChoice = random.choice(aChoices)
+			self.iCityMusicLast = iChoice
+			szScript, iSeconds = self.CITY_MUSIC[iChoice]
+			self.iCityMusicHandle = CyAudioGame().Play2DSound(szScript)
+			if self.iCityMusicHandle is None:
+				self.iCityMusicHandle = -1
+			self.fCityMusicEnd = time.time() + iSeconds
+		except:
+			self.iCityMusicHandle = -1
+
+	def stopCityMusic( self ):
+		try:
+			if self.iCityMusicHandle != -1:
+				CyAudioGame().Destroy2DSound(self.iCityMusicHandle)
+		except:
+			pass
+		self.iCityMusicHandle = -1
+
 	def update( self, fDelta ):
 		# WTP: while a map mode takes the clicks, the DLL selects no unit by the automatic unit cycling, and a unit
 		# selected anyway is deselected (a right click would move it)
@@ -12984,6 +13113,7 @@ class CvMainInterface:
 		self.updatePostJump()
 		self.checkTradeReturnPending()
 		self.updateCityJump()
+		self.updateCityMusic()
 		self.updateMessageMove()
 		self.updateMessageHover()
 		self.updatePendingGameMessages()

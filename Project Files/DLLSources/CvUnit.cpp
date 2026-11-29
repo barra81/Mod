@@ -13464,6 +13464,8 @@ void CvUnit::doTransportStats()
 			m_aiTransportUnloaded.clear();
 		}
 	}
+	// the round trips (also while the ship is not in service: an empty ship that is back at its start place ends the trip)
+	updateTransportTrip(false);
 	const int iSlots = getCargo();
 	const int iCapacity = cargoSpace();
 	const bool bService = iSlots > 0 || (getGroup() != NULL && getGroup()->isAutomated());
@@ -13519,9 +13521,8 @@ void CvUnit::doTransportStats()
 		}
 		m_aiTransportStat[TS_AMOUNT_SUM] += iAmountTotal;
 	}
-	// unloaded since the last turn change
-	m_aiTransportStat[TS_DELIVERED_SLOTS] += std::max(0, m_aiTransportStat[TS_PREV_SLOTS] - iSlots);
-	m_aiTransportStat[TS_DELIVERED_VALUE] += std::max(0, m_aiTransportStat[TS_PREV_VALUE] - iValue);
+	// (what is unloaded - slots and value - is added when it is unloaded, noteTransportUnload / noteTransportUnloadPassenger, not by comparing the cargo here: that
+	// would miss goods that are loaded and unloaded in one turn and everything that a ship unloads before it leaves the service)
 	m_aiTransportStat[TS_PREV_SLOTS] = iSlots;
 	m_aiTransportStat[TS_PREV_VALUE] = iValue;
 	// standing still: the same place as at the last turn change (off the map, in Europe: x = -1). The crossing to Europe, Africa or Port Royal and the way back (to
@@ -13639,6 +13640,65 @@ void CvUnit::doTransportStats()
 	}
 }
 
+// WTP: the round trips of a transport of a human player (statistics, line "Last trip"). A trip begins when something is loaded and no trip runs: the place of the
+// loading is the start. It ends when the ship has left that place, has unloaded or sold something, and is at that place again (at the next load there or at a
+// turn change), or after 30 turns at the latest. The balance of a trip is what was unloaded minus what was paid for goods loaded since the start. The last, best
+// and worst trip are kept.
+void CvUnit::updateTransportTrip(bool bLoading)
+{
+	if (!isHuman() || isCargo() || cargoSpace() <= 0)
+	{
+		return;
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	const int iPlace = wtpTransportPlace(this);
+	int& iStartTurn = m_aiTransportStat[TS_TRIP_TURN]; // the turn of the start + 1, 0 = no trip runs
+	if (iStartTurn > 0)
+	{
+		if (iPlace != m_aiTransportStat[TS_TRIP_PLACE])
+		{
+			m_aiTransportStat[TS_TRIP_LEFT] = 1;
+		}
+		const bool bDelivered = (m_aiTransportStat[TS_DELIVERED_SLOTS] != m_aiTransportStat[TS_TRIP_SNAP_SLOTS]);
+		const bool bBack = (m_aiTransportStat[TS_TRIP_LEFT] != 0 && iPlace == m_aiTransportStat[TS_TRIP_PLACE] && bDelivered);
+		const int iTurns = iTurn - (iStartTurn - 1);
+		if (bBack || iTurns >= 30)
+		{
+			const int iCost = m_aiTransportStat[TS_COST_SUM] - m_aiTransportStat[TS_TRIP_SNAP_COST];
+			const int iBalance = (m_aiTransportStat[TS_DELIVERED_VALUE] - m_aiTransportStat[TS_TRIP_SNAP_VALUE]) - iCost;
+			const int iStartPlace = m_aiTransportStat[TS_TRIP_PLACE];
+			m_aiTransportStat[TS_LAST_BAL] = iBalance;
+			m_aiTransportStat[TS_LAST_TURNS] = iTurns;
+			m_aiTransportStat[TS_LAST_COST] = iCost;
+			m_aiTransportStat[TS_LAST_PLACE] = iStartPlace;
+			if (m_aiTransportStat[TS_TRIPS] == 0 || iBalance > m_aiTransportStat[TS_BEST_BAL])
+			{
+				m_aiTransportStat[TS_BEST_BAL] = iBalance;
+				m_aiTransportStat[TS_BEST_TURNS] = iTurns;
+				m_aiTransportStat[TS_BEST_PLACE] = iStartPlace;
+			}
+			if (m_aiTransportStat[TS_TRIPS] == 0 || iBalance < m_aiTransportStat[TS_WORST_BAL])
+			{
+				m_aiTransportStat[TS_WORST_BAL] = iBalance;
+				m_aiTransportStat[TS_WORST_TURNS] = iTurns;
+				m_aiTransportStat[TS_WORST_PLACE] = iStartPlace;
+			}
+			++m_aiTransportStat[TS_TRIPS];
+			iStartTurn = 0;
+		}
+	}
+	// a new trip: at a load, or at a turn change with cargo on board
+	if (iStartTurn == 0 && (bLoading || getCargo() > 0))
+	{
+		iStartTurn = iTurn + 1;
+		m_aiTransportStat[TS_TRIP_PLACE] = iPlace;
+		m_aiTransportStat[TS_TRIP_LEFT] = 0;
+		m_aiTransportStat[TS_TRIP_SNAP_VALUE] = m_aiTransportStat[TS_DELIVERED_VALUE];
+		m_aiTransportStat[TS_TRIP_SNAP_COST] = m_aiTransportStat[TS_COST_SUM];
+		m_aiTransportStat[TS_TRIP_SNAP_SLOTS] = m_aiTransportStat[TS_DELIVERED_SLOTS];
+	}
+}
+
 // WTP: a good was loaded onto this transport (CvUnit::setTransportUnit): the amount, the turn and the place are kept for the log (the same good loaded in the same place in the same turn is one entry)
 void CvUnit::noteTransportLoad(YieldTypes eYield, int iAmount)
 {
@@ -13668,11 +13728,62 @@ void CvUnit::noteTransportLoad(YieldTypes eYield, int iAmount)
 
 // WTP: a good was unloaded from this transport (CvUnit::setTransportUnit, CvUnit::doUnloadYield): kept for the next line of the log. It comes from the oldest loads of that good
 // on board; the same good unloaded at the same place from the same load is summed up.
-void CvUnit::noteTransportUnload(YieldTypes eYield, int iAmount)
+// set by CvDeal::addTrades while the items of a deal are carried out: the goods that leave the ship in the deal are not valued by the price of Europe, the
+// gold that the player receives in the deal is added afterwards (noteTransportDeliveredValue)
+bool g_bWtpTransportInDeal = false;
+
+// WTP: a unit (colonist, soldier, ...) left this transport: a whole slot
+void CvUnit::noteTransportUnloadPassenger()
+{
+	if (isHuman())
+	{
+		m_aiTransportStat[TS_DELIVERED_SLOTS] += 100;
+	}
+}
+
+void CvUnit::noteTransportPurchase(int iGold)
+{
+	if (isHuman() && iGold > 0)
+	{
+		m_aiTransportStat[TS_COST_SUM] += iGold;
+	}
+}
+
+void CvUnit::noteTransportDeliveredValue(int iGold)
+{
+	if (isHuman() && iGold != 0) // (a swap at a loss gives a negative value)
+	{
+		m_aiTransportStat[TS_DELIVERED_VALUE] += iGold;
+		m_aiTransportStat[TS_REV_DEAL] += iGold;
+	}
+}
+
+void CvUnit::noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor, int iRevenueStat, int iGross)
 {
 	if (!isHuman() || eYield == NO_YIELD || iAmount <= 0)
 	{
 		return;
+	}
+	// the value of what was unloaded, at the moment of the unloading (not by comparing the cargo at the turn changes: a ship that is empty after selling and not
+	// automated is not in service at the turn change, and goods that are sold and loaded again in a turn would not show): what the player really got when the
+	// good was sold in Europe, otherwise (unloaded in a colony) what Europe would pay for it
+	// the slots (in hundredths: a good counts with its amount against the capacity of a slot)
+	m_aiTransportStat[TS_DELIVERED_SLOTS] += iAmount * 100 / std::max(1, GC.getGameINLINE().getCargoYieldCapacity());
+	if (iSoldFor >= 0)
+	{
+		m_aiTransportStat[TS_DELIVERED_VALUE] += iSoldFor;
+		if (iRevenueStat >= 0 && iRevenueStat < NUM_TRANSPORT_STATS)
+		{
+			m_aiTransportStat[iRevenueStat] += iSoldFor;
+		}
+		// (the price before the taxes and fees minus the gold received)
+		m_aiTransportStat[TS_TAX_SUM] += std::max(0, iGross - iSoldFor);
+	}
+	else if (!g_bWtpTransportInDeal)
+	{
+		const int iEstimate = GET_PLAYER(getOwnerINLINE()).getSellToEuropeProfit(eYield, iAmount);
+		m_aiTransportStat[TS_DELIVERED_VALUE] += iEstimate;
+		m_aiTransportStat[TS_REV_COLONY] += iEstimate;
 	}
 	const int iPlace = wtpTransportPlace(this);
 	int iLeft = iAmount;
@@ -15437,6 +15548,7 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 			joinGroup(NULL, true); // Because what if a group of 3 tries to get in a transport which can hold 2...
 
 			m_transportUnit = pTransportUnit->getIDInfo();
+			pTransportUnit->updateTransportTrip(true); // WTP: statistics of the transport: a load starts a trip (or ends the one that is back at its start)
 
 			if (eKeepAutomate != NO_AUTOMATE)
 			{
@@ -15482,6 +15594,10 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 			if (pOldTransportUnit != NULL && getYield() != NO_YIELD)
 			{
 				pOldTransportUnit->noteTransportUnload(getYield(), getYieldStored());
+			}
+			else if (pOldTransportUnit != NULL)
+			{
+				pOldTransportUnit->noteTransportUnloadPassenger();
 			}
 
 			//place yields into city
@@ -17307,7 +17423,9 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 		}
 
 		//popup europe screen
-		if (bShowEuropeScreen)
+		// WTP: not for an automated ship (trade route, automated transport): it is handled without the player, the screens of the ports (Europe, Africa, Port Royal) must
+		// not jump up at the arrival of such a ship, the player opens them himself
+		if (bShowEuropeScreen && !(getGroup() != NULL && getGroup()->isAutomated()))
 		{
 			if (getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE)
 			{

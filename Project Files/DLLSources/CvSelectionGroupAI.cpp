@@ -2770,8 +2770,10 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 			//pushMission(MISSION_MOVE_TO, pBestDestinationCity->getX_INLINE(), pBestDestinationCity->getY_INLINE(), MOVE_NO_ENEMY_TERRITORY, false, false, MISSIONAI_TRANSPORT, pBestDestinationCity->plot());
 			// WTP: with a pick-up stop the transport goes there first (and decides again there)
 			CvCity* const pMoveCity = (pPickupStop != NULL) ? pPickupStop : pBestDestinationCity;
+			wtpTradeLap.next(WtpTiming::SLOT_TR_MOVE); // WTP: timing log: the move order itself (the ship starts moving at once)
 			pushMission(MISSION_MOVE_TO, pMoveCity->getX_INLINE(), pMoveCity->getY_INLINE(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), false, false, MISSIONAI_TRANSPORT, pMoveCity->plot());
 			// TAC - Trade Routes Advisor - koma13 - END
+			wtpTradeLap.next(WtpTiming::SLOT_TR_PUSH); // (the unloading in the destination city below)
 			if (atPlot(pBestDestinationCity->plot()))
 			{
 				//Unload any goods if required (we can always pick them back up if this is an i+e city).

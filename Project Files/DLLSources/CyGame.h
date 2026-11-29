@@ -234,6 +234,7 @@ public:
 	int getCursorClientX() const; // mouse position in the game window (-1 if unknown)
 	int getCursorClientY() const;
 	bool diplomacyPlaceAvailable(int iPlayer) const; // WTP: diplomacy screen: is there a settlement of this player to name (known to the active team)
+	void diplomacyShowEnemy(int iEnemyTeam) const; // WTP: diplomacy screen: the settlements of the possible enemy (request to join a war) blink too
 	void diplomacyShowPlace(int iPlayer) const; // WTP: diplomacy screen: message with the nearest settlement of this player, blinking on the minimap
 
 	// WTP: the amount dialog of the transfers (python)

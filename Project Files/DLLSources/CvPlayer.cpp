@@ -17913,6 +17913,12 @@ void CvPlayer::sellYieldUnitToEurope(CvUnit* pUnit, int iAmount, int iCommission
 				// R&R, ray, Smuggling - END
 				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
 
+				// WTP: statistics of the transport (tooltip of the ship): the good was unloaded here, for the gold that the player received
+				if (Transport != NULL)
+				{
+					Transport->noteTransportUnload(eYield, iAmount, iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100, CvUnit::TS_REV_EUROPE, iAmount * kPlayerEurope.getYieldBuyPrice(eYield));
+				}
+
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				if (!pUnit->is(UNITAI_STATE_YIELD_BOUGHT_OFFMAP)) // don't count sales if the cargo was bought at an offmap trading location. This avoids a quest exploit - Nightinggale
 				{
@@ -18109,6 +18115,7 @@ CvUnit* CvPlayer::buyYieldUnit(YieldTypes eYield, int iAmount, CvUnit* pTranspor
 			pTransport->groupTransportedYieldUnits(pUnit);
 		}
 		changeGold(-iPrice);
+		pTransport->noteTransportPurchase(iPrice); // WTP: statistics of the transport (balance in the tooltip of the ship)
 		if (gPlayerLogLevel >= 1 && !isHuman()) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %d %S in %s for %d gold (gold left %d)",
 			getID(), getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), iAmount, GC.getYieldInfo(eYield).getDescription(),
 			eLocation == TRADE_LOCATION_EUROPE ? "EUROPE" : (eLocation == TRADE_LOCATION_AFRICA ? "AFRICA" : "PORT ROYAL"), iPrice, getGold());
@@ -18723,6 +18730,11 @@ void CvPlayer::sellYieldUnitToAfrica(CvUnit* pUnit, int iAmount, int iCommission
 				}
 				// R&R, ray, Smuggling - END
 				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				// WTP: statistics of the transport (tooltip of the ship): unloaded here for the gold that the player received
+				if (pUnit->getTransportUnit() != NULL)
+				{
+					pUnit->getTransportUnit()->noteTransportUnload(eYield, iAmount, iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100, CvUnit::TS_REV_AFRICA, iAmount * kPlayerEurope.getYieldAfricaBuyPrice(eYield));
+				}
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				changeYieldTradedCounters(TRADE_LOCATION_AFRICA, eYield, iAmount, iSellPrice); // WTP, ray, Yields Traded Total for Africa and Port Royal - START
 				// R&R, vetiarvind, Price dependent tax rate change - End
@@ -19267,6 +19279,12 @@ void CvPlayer::sellYieldUnitToPortRoyal(CvUnit* pUnit, int iAmount, int iCommiss
 				int iProfit = getSellToPortRoyalProfit(eYield, iAmount * (100 - iCommission) / 100);
 				int iSellPrice = kPlayerEurope.getYieldPortRoyalBuyPrice(eYield);
 				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+
+				// WTP: statistics of the transport (tooltip of the ship): unloaded here for the gold that the player received
+				if (pUnit->getTransportUnit() != NULL)
+				{
+					pUnit->getTransportUnit()->noteTransportUnload(eYield, iAmount, iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100, CvUnit::TS_REV_ROYAL, iAmount * kPlayerEurope.getYieldPortRoyalBuyPrice(eYield));
+				}
 
 				changeYieldTradedCounters(TRADE_LOCATION_PORT_ROYAL, eYield, iAmount, iSellPrice);
 
@@ -28133,46 +28151,74 @@ static const CvCity* wtpFindNearestSettlement(PlayerTypes ePlayer, const CvCity*
 	return pBest;
 }
 
-// The settlement also blinks on the minimap (bottom left) for a few seconds, as the active units do: the map itself is not redrawn while the diplomacy screen
-// is open. The settlement and the plots around it (so that it is seen on the small map) are drawn in the yellow of the units and in the normal color in turns,
-// from the game loop (wtpDiplomacyMinimapTick, called every frame by CvGame::update).
-static int s_iWtpBlinkX = -1;
-static int s_iWtpBlinkY = -1;
+// All settlements of the player that the active team knows also blink on the minimap (bottom left) for a few seconds, as the active units do: the map itself
+// is not redrawn while the diplomacy screen is open. Each settlement and the four plots next to it (a small cross, so that it is seen on the small map) are
+// drawn in the yellow of the units and in the normal color in turns, from the game loop (wtpDiplomacyMinimapTick, called every frame by CvGame::update).
+// With a request for help against another nation the settlements of the possible enemy blink too (see wtpDiplomacyShowEnemy).
+static std::vector<std::pair<int, int> > s_aWtpBlinkSpots;
 static DWORD s_dwWtpBlinkEnd = 0;
 static bool s_bWtpBlinkOn = false;
+// the settlements of the possible enemy (the request of the partner to join a war or to stop trading, see wtpDiplomacyShowEnemy): they blink in the color of the attitude
+// of the enemy to the player and in red, in turns (never in the normal color); drawn as an X (the settlements of the partner as a cross)
+static std::vector<std::pair<int, int> > s_aWtpBlinkEnemySpots;
+static int s_iWtpEnemyColor = -1; // the color type of the attitude
 
-// the plots of the blinking spot: the settlement and its 8 neighbours; bOn = yellow, otherwise the normal minimap color
-static void wtpSetBlinkSpot(bool bOn)
+// paints a spot list: each settlement and its 4 neighbours (a cross, or an X with the 4 corners: bX); iColor < 0: the normal minimap color
+static void wtpPaintBlinkSpots(const std::vector<std::pair<int, int> >& aSpots, int iColor, bool bX)
 {
-	if (s_iWtpBlinkX < 0)
+	for (size_t i = 0; i < aSpots.size(); ++i)
 	{
-		return;
-	}
-	for (int iDX = -1; iDX <= 1; ++iDX)
-	{
-		for (int iDY = -1; iDY <= 1; ++iDY)
+		for (int iDX = -1; iDX <= 1; ++iDX)
 		{
-			CvPlot* pLoopPlot = plotXY(s_iWtpBlinkX, s_iWtpBlinkY, iDX, iDY);
-			if (pLoopPlot == NULL)
+			for (int iDY = -1; iDY <= 1; ++iDY)
 			{
-				continue;
-			}
-			if (bOn)
-			{
-				gDLL->getInterfaceIFace()->setMinimapColor(MINIMAPMODE_TERRITORY, pLoopPlot->getX_INLINE(), pLoopPlot->getY_INLINE(), COLOR_UNIT_TEXT, 1.0f);
-			}
-			else
-			{
-				pLoopPlot->updateMinimapColor();
+				if (bX ? ((iDX == 0) != (iDY == 0)) : (iDX != 0 && iDY != 0))
+				{
+					continue; // the cross: not the corners; the X: not the 4 neighbours (the middle and the corners)
+				}
+				CvPlot* pLoopPlot = plotXY(aSpots[i].first, aSpots[i].second, iDX, iDY);
+				if (pLoopPlot == NULL)
+				{
+					continue;
+				}
+				if (iColor >= 0)
+				{
+					gDLL->getInterfaceIFace()->setMinimapColor(MINIMAPMODE_TERRITORY, pLoopPlot->getX_INLINE(), pLoopPlot->getY_INLINE(), (ColorTypes)iColor, 1.0f);
+				}
+				else
+				{
+					pLoopPlot->updateMinimapColor();
+				}
 			}
 		}
 	}
+}
+
+// the phase of the blinking: 0 = the normal minimap colors everywhere (the end), 1 = the partner in yellow and the enemy in the color of its attitude, 2 = the partner in
+// the normal color and the enemy in red
+static void wtpSetBlinkSpot(int iPhase)
+{
+	if (s_aWtpBlinkSpots.empty() && s_aWtpBlinkEnemySpots.empty())
+	{
+		return;
+	}
+	wtpPaintBlinkSpots(s_aWtpBlinkSpots, (iPhase == 1) ? (int)COLOR_UNIT_TEXT : -1, false);
+	int iEnemyColor = -1;
+	if (iPhase == 1)
+	{
+		iEnemyColor = s_iWtpEnemyColor;
+	}
+	else if (iPhase == 2)
+	{
+		iEnemyColor = GC.getInfoTypeForString("COLOR_RED");
+	}
+	wtpPaintBlinkSpots(s_aWtpBlinkEnemySpots, iEnemyColor, true);
 	gDLL->getInterfaceIFace()->setDirty(MinimapSection_DIRTY_BIT, true);
 }
 
 void wtpDiplomacyMinimapTick()
 {
-	if (s_iWtpBlinkX < 0)
+	if (s_aWtpBlinkSpots.empty() && s_aWtpBlinkEnemySpots.empty())
 	{
 		return;
 	}
@@ -28180,17 +28226,17 @@ void wtpDiplomacyMinimapTick()
 	if ((long)(dwNow - s_dwWtpBlinkEnd) >= 0)
 	{
 		// the end: the normal colors again
-		wtpSetBlinkSpot(false);
-		s_iWtpBlinkX = -1;
-		s_iWtpBlinkY = -1;
+		wtpSetBlinkSpot(0);
+		s_aWtpBlinkSpots.clear();
+		s_aWtpBlinkEnemySpots.clear();
 		return;
 	}
-	// every 350 ms on or off
+	// every 350 ms the other phase
 	const bool bOn = ((dwNow / 350) % 2) == 0;
 	if (bOn != s_bWtpBlinkOn)
 	{
 		s_bWtpBlinkOn = bOn;
-		wtpSetBlinkSpot(bOn);
+		wtpSetBlinkSpot(bOn ? 1 : 2);
 	}
 }
 
@@ -28219,6 +28265,14 @@ void wtpDiplomacyShowPlace(int iPlayer)
 		const float fAngle = atan2f((float)iDX, (float)iDY) * 180.0f / 3.14159265f; // 0 = north, 90 = east
 		iSector = ((int)floorf((fAngle + 22.5f) / 45.0f) + 8) % 8;
 	}
+	// the message only once per turn and partner (a further click on the option starts only the blinking again)
+	static int s_iWtpMessageTurn = -1;
+	static int s_iWtpMessagePlayer = -1;
+	const bool bWriteMessage = (s_iWtpMessageTurn != GC.getGameINLINE().getGameTurn() || s_iWtpMessagePlayer != iPlayer);
+	if (bWriteMessage)
+	{
+	s_iWtpMessageTurn = GC.getGameINLINE().getGameTurn();
+	s_iWtpMessagePlayer = iPlayer;
 	const CvPlayer& kSpeaker = GET_PLAYER((PlayerTypes)iPlayer);
 	const CvWString szDirectionKey = CvWString::format(L"TXT_KEY_WTP_DIPLO_DIRECTION_%d", iSector);
 	const CvWString szDirection = gDLL->getText(szDirectionKey);
@@ -28242,10 +28296,83 @@ void wtpDiplomacyShowPlace(int iPlayer)
 	gDLL->UI().addPlayerMessage(GC.getGameINLINE().getActivePlayer(), false, GC.getEVENT_MESSAGE_TIME(), szText, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, NULL,
 		COLOR_UNIT_TEXT, pOther->getX_INLINE(), pOther->getY_INLINE(), true, true);
 	WtpHudMessages::setPriority(false);
-	// the blinking on the minimap (6 seconds); a spot that blinks already gets its normal colors back first
-	wtpSetBlinkSpot(false);
-	s_iWtpBlinkX = pOther->getX_INLINE();
-	s_iWtpBlinkY = pOther->getY_INLINE();
+	}
+	// the blinking on the minimap (6 seconds, started again with each click): all settlements of the partner that the active team knows (as for the nearest one above: CvCity::isRevealed);
+	// spots that blink already get their normal colors back first
+	wtpSetBlinkSpot(0);
+	s_aWtpBlinkSpots.clear();
+	s_aWtpBlinkEnemySpots.clear();
+	const TeamTypes eActiveTeam = GC.getGameINLINE().getActiveTeam();
+	int iLoop;
+	for (CvCity* pCity = GET_PLAYER((PlayerTypes)iPlayer).firstCity(&iLoop); pCity != NULL; pCity = GET_PLAYER((PlayerTypes)iPlayer).nextCity(&iLoop))
+	{
+		if (pCity->isRevealed(eActiveTeam, false))
+		{
+			s_aWtpBlinkSpots.push_back(std::make_pair(pCity->getX_INLINE(), pCity->getY_INLINE()));
+		}
+	}
 	s_dwWtpBlinkEnd = GetTickCount() + 6000;
+	s_bWtpBlinkOn = false;
+}
+
+// python (CyGame): the partner asks for help against another nation (join its war, stop trading with it: AI_DIPLOCOMMENT_JOIN_WAR / STOP_TRADING, the data of the
+// request is the team of the possible enemy): its settlements that the active team knows blink on the minimap with the ones of the partner (called after
+// wtpDiplomacyShowPlace, it keeps the blinking time), in turns in the color of the attitude of the enemy to the active player and in red. The colors of the attitude:
+// friendly and pleased green, cautious white, annoyed and furious magenta (red is the other color of the blinking).
+void wtpDiplomacyShowEnemy(int iEnemyTeam)
+{
+	if (iEnemyTeam < 0 || iEnemyTeam >= MAX_TEAMS || s_aWtpBlinkSpots.empty())
+	{
+		return;
+	}
+	const TeamTypes eActiveTeam = GC.getGameINLINE().getActiveTeam();
+	const PlayerTypes eActivePlayer = GC.getGameINLINE().getActivePlayer();
+	AttitudeTypes eAttitude = ATTITUDE_CAUTIOUS;
+	bool bAttitudeFound = false;
+	CvWString szEnemyName;
+	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+	{
+		CvPlayer& kEnemy = GET_PLAYER((PlayerTypes)iPlayer);
+		if (!kEnemy.isAlive() || kEnemy.getTeam() != (TeamTypes)iEnemyTeam || (PlayerTypes)iPlayer == eActivePlayer)
+		{
+			continue;
+		}
+		if (!bAttitudeFound)
+		{
+			// (the leader of the team: the first player of it that is alive)
+			eAttitude = kEnemy.AI_getAttitude(eActivePlayer);
+			bAttitudeFound = true;
+		}
+		int iLoop;
+		for (CvCity* pCity = kEnemy.firstCity(&iLoop); pCity != NULL; pCity = kEnemy.nextCity(&iLoop))
+		{
+			// for the enemy the land below the settlement is enough (it shows on the minimap as the territory of the nation): the settlement itself is often not
+			// marked as known (founded after the land was seen), then the nation would not blink at all
+			if (pCity->isRevealed(eActiveTeam, false) || pCity->plot()->isRevealed(eActiveTeam, false))
+			{
+				s_aWtpBlinkEnemySpots.push_back(std::make_pair(pCity->getX_INLINE(), pCity->getY_INLINE()));
+			}
+		}
+		szEnemyName = kEnemy.getCivilizationShortDescription();
+	}
+	if (s_aWtpBlinkEnemySpots.empty())
+	{
+		// nothing to show: say so (otherwise it looks as if the function does not work)
+		WtpHudMessages::setPriority(true);
+		gDLL->UI().addPlayerMessage(eActivePlayer, false, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_WTP_DIPLO_ENEMY_UNKNOWN", szEnemyName.GetCString()),
+			"AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_UNIT_TEXT, -1, -1, false, false);
+		WtpHudMessages::setPriority(false);
+		return;
+	}
+	const char* szColor = "COLOR_WHITE";
+	if (eAttitude == ATTITUDE_FRIENDLY || eAttitude == ATTITUDE_PLEASED)
+	{
+		szColor = "COLOR_GREEN";
+	}
+	else if (eAttitude == ATTITUDE_ANNOYED || eAttitude == ATTITUDE_FURIOUS)
+	{
+		szColor = "COLOR_MAGENTA";
+	}
+	s_iWtpEnemyColor = GC.getInfoTypeForString(szColor);
 	s_bWtpBlinkOn = false;
 }

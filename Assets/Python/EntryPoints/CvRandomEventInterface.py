@@ -6402,7 +6402,7 @@ def applyPirates1a(argsList):
 					localText.getText("TXT_KEY_EVENT_PIRATES_1A_STOLEN", (szCityName,)),
 					ColorTypes(7)
 				),
-				None,
+				"",
 				InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
 				"",
 				ColorTypes(7),
@@ -6428,7 +6428,7 @@ def applyPirates1a(argsList):
 				localText.getText("TXT_KEY_EVENT_PIRATES_1A_CUTTER", (city.getName(),)),
 				ColorTypes(7)
 			),
-			None,
+			"",
 			InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
 			"",
 			ColorTypes(7),
@@ -12684,7 +12684,7 @@ def _nsgMaintainLockedPlot(player):
 					"TXT_KEY_EVENT_NATIVE_SACRED_GROUNDS_RELATIONS_WORSEN",
 					(nativeCity.getNameKey(),)
 				),
-				None,
+				"",
 				InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
 				"",
 				ColorTypes(7),
@@ -19439,9 +19439,9 @@ def _sendFerryStationRobbersMessage(ePlayer, szTextKey, plot, iColor):
 		True,
 		gc.getEVENT_MESSAGE_TIME(),
 		localText.getText(szTextKey, ()),
-		None,
+		"",
 		0,
-		None,
+		"",
 		ColorTypes(iColor),
 		plot.getX(),
 		plot.getY(),
