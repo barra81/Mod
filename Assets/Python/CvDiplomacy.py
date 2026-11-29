@@ -712,7 +712,7 @@ class CvDiplomacy:
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
 			self.diploScreen.endTrade();
 
-		# WTP: the option "where is their nearest settlement?": directly above the line with EXIT (see addUserComment), without such a line at the bottom
+		# WTP: the option "show me their settlements" (was: where is their nearest settlement?): directly above the line with EXIT (see addUserComment), without such a line at the bottom
 		if (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
 			self.wtpShowPlaceAdded = True
 			self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_PLACE", -1, -1)
@@ -728,7 +728,7 @@ class CvDiplomacy:
 			self.addUserComment("USER_DIPLOCOMMENT_WAR", -1, -1)
 
 	def wtpWantShowPlace(self):
-		# WTP: is the option "where is their nearest settlement?" to be offered (not in the trade, a settlement of the partner is known)
+		# WTP: is the option "show me their settlements" (was: where is their nearest settlement?) to be offered (not in the trade, a settlement of the partner is known)
 		try:
 			iWho = self.diploScreen.getWhoTradingWith()
 			return (not self.wtpNoShowPlace) and iWho != -1 and iWho != gc.getGame().getActivePlayer() and CyGame().diplomacyPlaceAvailable(iWho)
@@ -737,7 +737,7 @@ class CvDiplomacy:
 
 	def addUserComment(self, eComment, iData1, iData2, *args):
 		" Helper for adding User Comments "
-		# WTP: the option "where is their nearest settlement?" always stands directly above the line with EXIT (Farewell), so it is added before it
+		# WTP: the option "show me their settlements" (was: where is their nearest settlement?) always stands directly above the line with EXIT (Farewell), so it is added before it
 		if (eComment == "USER_DIPLOCOMMENT_EXIT") and (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
 			self.wtpShowPlaceAdded = True
 			iShowComment = self.getCommentID("USER_DIPLOCOMMENT_WTP_SHOW_PLACE")
@@ -933,6 +933,13 @@ class CvDiplomacy:
 		if (self.isComment(eComment, "USER_DIPLOCOMMENT_WTP_SHOW_PLACE")):
 			try:
 				CyGame().diplomacyShowPlace(self.diploScreen.getWhoTradingWith())
+			except:
+				pass
+			# the partner asks for help against another nation (join its war, stop trading with it; the data of the request is the team of the possible enemy): the
+			# settlements of the enemy blink too, in turns in red and in the color of its attitude to me
+			try:
+				if self.wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_JOIN_WAR") or self.wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_STOP_TRADING"):
+					CyGame().diplomacyShowEnemy(self.diploScreen.getData())
 			except:
 				pass
 			if self.wtpLastAIComment != None:

@@ -3521,9 +3521,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>USER_DIPLO_WTP_SHOW_PLACE</Tag>
-		<English>Where is their nearest settlement?</English>
-		<German>Wo liegt ihre nächste Siedlung?</German>
-		<Russian>Где их ближайшее поселение?</Russian>
+		<English>Show me their settlements</English>
+		<German>Zeig mir ihre Siedlungen</German>
+		<Russian>Покажи мне их поселения</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_DIPLO_NEAREST_SETTLEMENT</Tag>
@@ -3584,6 +3584,12 @@
 		<English>Same landmass.</English>
 		<German>Auf demselben Festland.</German>
 		<Russian>На том же материке.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_ENEMY_UNKNOWN</Tag>
+		<English>No settlements of the %s1 are known to you yet.</English>
+		<German>Du kennst noch keine Siedlungen von %s1.</German>
+		<Russian>Вам пока не известны поселения: %s1.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_DIPLO_OTHER_LAND</Tag>

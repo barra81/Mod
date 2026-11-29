@@ -998,6 +998,7 @@ int CyGame::getCursorClientY() const
 // WTP: diplomacy screen, option "where is their nearest settlement?" (CvDiplomacy.py): is there a settlement to name, and the message with it
 extern bool wtpDiplomacyPlaceAvailable(int iPlayer);
 extern void wtpDiplomacyShowPlace(int iPlayer);
+extern void wtpDiplomacyShowEnemy(int iEnemyTeam);
 
 bool CyGame::diplomacyPlaceAvailable(int iPlayer) const
 {
@@ -1007,4 +1008,9 @@ bool CyGame::diplomacyPlaceAvailable(int iPlayer) const
 void CyGame::diplomacyShowPlace(int iPlayer) const
 {
 	wtpDiplomacyShowPlace(iPlayer);
+}
+
+void CyGame::diplomacyShowEnemy(int iEnemyTeam) const
+{
+	wtpDiplomacyShowEnemy(iEnemyTeam);
 }
