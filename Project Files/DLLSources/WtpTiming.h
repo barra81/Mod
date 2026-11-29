@@ -180,6 +180,10 @@
 //     The real time of UNITAI_TRANSPORT_SEA (2.9 s) is section 5 of AI_transportSeaMove (1.5 s, 40-100 ms per call, almost no searches): that is mainly
 //     AI_tradeRoutes, whose part 'the final loading and the move order' took 1.16 s (28 ms per call, no searches). New slot SLOT_TR_MOVE splits the
 //     pushMission(MISSION_MOVE_TO) (the ship moves at once: visibility updates, cargo) from the unloading in the destination city. No change of behavior.
+// 21. AI ship limit (agreed with the tester, behavior change, game option GAMEOPTION_AI_SHIP_LIMIT, off by default): UNITAI_TRANSPORT_SEA is 57% of the unit AI time
+//     (2.9 s of 5.1 s at turns 235-255, 126 ships for 64 colonies, 23 ms per ship, 33 ms with 185 ships; the other unit types cost 1-3 ms per unit). A colonial AI
+//     buys / builds no further transport ship at max(AiShipFloor, AiShipBase + cities * AiShipPct / 100) (Conquistador 50%, +2; staggered by difficulty like the
+//     brake). Ships that exist stay. Log: the 'ships |' lines of WTP_AiBrake.txt. To judge it: compare the transport ship count and UNITAI_TRANSPORT_SEA time by turn.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
 //
@@ -192,6 +196,8 @@
 //   PathfinderMinChildren=0  parallel only when at least this many child nodes have to be expanded in one step
 //   AiBrake*                 the soft limit of the AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE): floor, plots per city, human term,
 //                            unit load term (AiBrakeUnitsPerCity / AiBrakeUnitsPctPerUnit / AiBrakeUnitsMaxPct), difficulty values
+//   AiShip*                  the limit of the transport ships of a colonial AI (game option GAMEOPTION_AI_SHIP_LIMIT): AiShipBase, AiShipFloor and the ships per 100
+//                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -558,6 +564,11 @@ namespace WtpTiming
 		// 2 = Governor, 3 = Patriot, 4 = Revolutionary
 		int aiBrakeLeaderPct[5];  // an AI may not be bigger than this percentage of the average of the other AIs (plus 2)
 		int aiBrakeFalloff[5];    // percentage of the wish for further cities that is kept above the soft limit
+		// AI ship limit (game option GAMEOPTION_AI_SHIP_LIMIT): limit = max(floor, base + cities * pct / 100) transport ships; pct depends on the difficulty level
+		// (same index as the brake values above: 0 = Explorer and easier, 1 = Conquistador, 2 = Governor, 3 = Patriot, 4 = Revolutionary)
+		int iShipBase;            // ships that every colonial AI may have besides the ones per city
+		int iShipFloor;           // smallest limit of ships
+		int aiShipPct[5];         // transport ships per 100 cities
 		// Shift + load (CvUnit::loadAllYieldsByValue): the goods that are never loaded, as a comma separated list of YIELD_ names (ShiftLoadExclude in WTP_Settings.txt)
 		char szShiftLoadExclude[512];
 		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
@@ -625,6 +636,35 @@ namespace WtpTiming
 		}
 	}
 
+	// the built-in values of the ship limit: Conquistador is the first level it is set for (about one transport ship per two cities and two more), easier levels
+	// are a little stricter, harder levels a little looser (the same scheme as the brake)
+	inline void setShipLevelDefaults(Data& kData)
+	{
+		static const int aiShipPct[5] = { 40, 50, 60, 70, 80 };
+		kData.iShipBase = 2;
+		kData.iShipFloor = 3;
+		for (int i = 0; i < 5; i++)
+		{
+			kData.aiShipPct[i] = aiShipPct[i];
+		}
+	}
+
+	// the explained lines of the ship limit (new settings file, or appended to an older one that does not have them yet)
+	inline void writeShipLimitLines(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- AI ship limit: how many transport ships a colonial AI may have ---\n");
+		fprintf(f, "# The limit is a game option (Game tab of the options). A colonial AI buys or builds no further transport ship when it has as many as the limit says.\n");
+		fprintf(f, "# Limit = max(AiShipFloor, AiShipBase + cities * AiShipPct / 100). Ships that exist already are kept, treasure ships and native trade ships are bought as before.\n");
+		fprintf(f, "# Conquistador is the level the limit was set for first. Easier levels use a stricter limit, harder levels a looser one.\n");
+		fprintf(f, "AiShipBase=%d\n", kData.iShipBase);
+		fprintf(f, "AiShipFloor=%d\n", kData.iShipFloor);
+		fprintf(f, "AiShipPct_EasierLevels=%d\n", kData.aiShipPct[0]);
+		fprintf(f, "AiShipPct=%d\n", kData.aiShipPct[1]);
+		fprintf(f, "AiShipPct_Governor=%d\n", kData.aiShipPct[2]);
+		fprintf(f, "AiShipPct_Patriot=%d\n", kData.aiShipPct[3]);
+		fprintf(f, "AiShipPct_Revolutionary=%d\n", kData.aiShipPct[4]);
+	}
+
 	// the explained lines of the brake settings per difficulty level (new settings file, or appended to an older one that does not have them yet)
 	inline void writeBrakeLevelLines(FILE* f, const Data& kData, bool bWithConquistador)
 	{
@@ -667,6 +707,7 @@ namespace WtpTiming
 			kData.iBrakeUnitsPctPerUnit = 3;
 			kData.iBrakeUnitsMaxPct = 15;
 			setBrakeLevelDefaults(kData);
+			setShipLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
 			LARGE_INTEGER kFreq;
@@ -689,6 +730,7 @@ namespace WtpTiming
 		kData.iBrakeUnitsPctPerUnit = 3;
 		kData.iBrakeUnitsMaxPct = 15;
 		setBrakeLevelDefaults(kData);
+		setShipLevelDefaults(kData);
 		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 		kData.szShiftLoadInclude[0] = 0;
 	}
@@ -1438,6 +1480,8 @@ namespace WtpTiming
 				// (the leader cap and falloff lines of Conquistador and the other levels, with explanations)
 				writeBrakeLevelLines(f, kData, true);
 				fprintf(f, "\n");
+				writeShipLimitLines(f, kData);
+				fprintf(f, "\n");
 				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
 				fclose(f);
 			}
@@ -1447,6 +1491,7 @@ namespace WtpTiming
 		bool bFoundShiftLoad = false; // the file has the exclusion list of Shift + load
 		bool bFoundShiftInclude = false; // ... and the list of exceptions
 		bool bFoundLevels = false; // the file has the brake values per difficulty level
+		bool bFoundShips = false; // the file has the ship limit values
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1533,6 +1578,35 @@ namespace WtpTiming
 			{
 				kData.aiBrakeLeaderPct[4] = std::max(100, iValue);
 			}
+			else if (sscanf(szLine, "AiShipBase=%d", &iValue) == 1)
+			{
+				kData.iShipBase = std::min(100, std::max(0, iValue));
+				bFoundShips = true;
+			}
+			else if (sscanf(szLine, "AiShipFloor=%d", &iValue) == 1)
+			{
+				kData.iShipFloor = std::min(100, std::max(1, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct_EasierLevels=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[0] = std::min(1000, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[1] = std::min(1000, std::max(0, iValue)); // Conquistador
+			}
+			else if (sscanf(szLine, "AiShipPct_Governor=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[2] = std::min(1000, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct_Patriot=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[3] = std::min(1000, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct_Revolutionary=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[4] = std::min(1000, std::max(0, iValue));
+			}
 			else if (sscanf(szLine, "AiBrakeFalloff_Revolutionary=%d", &iValue) == 1)
 			{
 				kData.aiBrakeFalloff[4] = std::min(100, std::max(0, iValue));
@@ -1558,6 +1632,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeLevelLines(f, kData, false);
+				fclose(f);
+			}
+		}
+		if (!bFoundShips)
+		{
+			// an older settings file without the ship limit: the lines are appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeShipLimitLines(f, kData);
 				fclose(f);
 			}
 		}

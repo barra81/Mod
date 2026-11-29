@@ -12846,6 +12846,57 @@ static int wtpBrakeFalloff()
 	return std::min(100, std::max(0, WtpTiming::data().aiBrakeFalloff[wtpBrakeStep() + 1]));
 }
 
+static FILE* wtpOpenBrakeLog(); // (defined below)
+
+// WTP: AI ship limit (game option GAMEOPTION_AI_SHIP_LIMIT). The transport ships cost turn time (about 23 ms each per turn at 125 ships, more with a bigger fleet:
+// the time per ship grows with the number of ships), and some AIs had two ships per colony. A colonial AI gets no further transport ship (bought in Europe or
+// built in a city, see AI_unitAIValueMultipler and AI_doColonyTransportPurchase) when it has as many transport AIs as the limit says: max(floor, base + cities *
+// pct / 100). pct depends on the difficulty level like the values of the brake (same step as wtpBrakeStep, values in WTP_Settings.txt, AiShip*). Ships that exist
+// stay; treasure ships, the native trade ships and the exploring ship of the early game are bought as before. Returns -1 when there is no limit.
+static int wtpTransportLimit(CvPlayerAI& kPlayer)
+{
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) || kPlayer.isHuman() || !kPlayer.is(CIV_CATEGORY_COLONIAL))
+	{
+		return -1;
+	}
+	const WtpTiming::Data& kSet = WtpTiming::data();
+	const int iPct = std::max(0, kSet.aiShipPct[wtpBrakeStep() + 1]);
+	return std::max(kSet.iShipFloor, kSet.iShipBase + (kPlayer.getNumCities() * iPct + 50) / 100);
+}
+
+static bool wtpTransportLimitReached(CvPlayerAI& kPlayer)
+{
+	const int iLimit = wtpTransportLimit(kPlayer);
+	return iLimit >= 0 && kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_SEA) >= iLimit;
+}
+
+// the log line of the ship limit (WTP_AiBrake.txt, every 25 turns per colonial AI and at the first use; called from AI_doPeaceWarships once per turn)
+static void wtpLogShipLimit(CvPlayerAI& kPlayer)
+{
+	static int s_aiLastTurn[MAX_PLAYERS]; // zero initialized
+	const int iLimit = wtpTransportLimit(kPlayer);
+	const int iID = (int)kPlayer.getID();
+	if (iLimit < 0 || iID < 0 || iID >= MAX_PLAYERS)
+	{
+		return;
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (s_aiLastTurn[iID] == iTurn || (s_aiLastTurn[iID] != 0 && iTurn % 25 != 0))
+	{
+		return;
+	}
+	s_aiLastTurn[iID] = iTurn;
+	FILE* f = wtpOpenBrakeLog();
+	if (f != NULL)
+	{
+		const WtpTiming::Data& kSet = WtpTiming::data();
+		fprintf(f, "ships | turn %d | player %d | cities %d | transport ships %d (warships among them: %d) | limit %d (base %d + cities x %d%%, floor %d, step %d from Conquistador) | coast transports %d | units %d\n",
+			iTurn, iID, kPlayer.getNumCities(), kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_SEA), kPlayer.AI_numWarshipsAsTransports(), iLimit, kSet.iShipBase,
+			kSet.aiShipPct[wtpBrakeStep() + 1], kSet.iShipFloor, wtpBrakeStep(), kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_COAST), kPlayer.getNumUnits());
+		fclose(f);
+	}
+}
+
 // WTP: figures of the settlement brake per player for the log lines of WTP_AiBrake.txt (every 25 turns per AI): what the soft limit is made of
 // (filled by AI_getCityBrakeLimit), the wish for further cities before and after the brake and the checks the brake changed (wtpBrakeNoteWish, called
 // from AI_desiredCityCount), the cities founded / gained / lost since the last line (AI_wtpNoteCityEvent, called from CvPlayer::found, CvPlayer::acquireCity
@@ -12921,6 +12972,9 @@ static FILE* wtpOpenBrakeLog()
 		fputs("#   weight humanWeight% against the map term. Leader cap = leaderPct% of the average city count of the other colonial AIs + 2. Above the limit only falloff% of the extra wish is kept: B = limit + (R - limit) * falloff%.\n", f);
 		fputs("# Unit load term: '| unit load: U per city, cut P%': units without settlers per city, and the cut of the limit in percent (unitsPerCity free of charge, then unitsPctPerUnit % per unit per city, at most unitsMaxPct %). Applied after the leader cap, the floor still holds.\n", f);
 		fputs("# Difficulty: leaderPct and falloff depend on the level (step -1 = Explorer and easier, 0 = Conquistador, +1 Governor, +2 Patriot, +3 Revolutionary), the other values do not, so logs of different levels can be compared.\n", f);
+		fputs("# 'ships | turn T | player P | cities C | transport ships N (warships among them: W) | limit L (base B + cities x P%, floor F, step S from Conquistador) | coast transports K | units U': the game option 'AI Ship Limit', every 25 turns per colonial AI and at the first use.\n");
+		fputs("#   N = ships with the transport AI (UNITAI_TRANSPORT_SEA, warships that carry goods in peace included), L = the limit (max(floor, B + C * P / 100); values per difficulty level in WTP_Settings.txt, AiShip*). Code: CvPlayerAI.cpp wtpTransportLimit / wtpTransportLimitReached / wtpLogShipLimit,\n");
+		fputs("#   used in AI_unitAIValueMultipler (built in cities, bought) and AI_doColonyTransportPurchase. Without the limit a colonial AI could have about two ships per city.\n");
 		fputs("# The cost of the AI per player (turn time, cities, units) and the units by AI type are in WTP_Timing.txt ('per player' and 'units by AI type' tables): compare by game turn.\n", f);
 		fputs("# ---- end of legend ----\n", f);
 	}
@@ -13971,7 +14025,8 @@ int CvPlayerAI::AI_unitAIValueMultipler(UnitAITypes eUnitAI)
 			{
 				// TAC - AI purchases military units - koma13 - START
 				//if (iCount < 6)
-				if (iCount < std::max(3, getNumCities()))
+				// WTP: and below the ship limit (game option AI Ship Limit, see wtpTransportLimit)
+				if (iCount < std::max(3, getNumCities()) && !wtpTransportLimitReached(*this))
 				{
 					int iLowerPop = 5 - countNumCoastalCities();
 					int iPop = 13 + 26 * iCount;
@@ -20008,6 +20063,7 @@ namespace
 // they are empty
 void CvPlayerAI::AI_doPeaceWarships()
 {
+	wtpLogShipLimit(*this); // (log line of the ship limit, only with the game option)
 	const bool bGuardCoast = GC.getGameINLINE().getGameTurn() >= 60;
 	if (!AI_isWorkforcePlanned())
 	{
@@ -22951,7 +23007,8 @@ bool CvPlayerAI::AI_doColonyTransportPurchase()
 			++iTransports;
 		}
 	}
-	if (iTransports >= getNumCities())
+	// (WTP: also not above the ship limit of the game option AI Ship Limit, see wtpTransportLimit)
+	if (iTransports >= getNumCities() || wtpTransportLimitReached(*this))
 	{
 		return false;
 	}

@@ -557,6 +557,18 @@
 		<Russian>Колониальные ИИ основывают меньше новых колоний, когда у них больше городов, чем мягкий предел. Предел зависит от размера карты (сильнее всего), скорости игры и числа городов игроков-людей, и ни один ИИ не должен сильно оторваться от остальных. Это экономит время хода на больших картах. Ниже уровня сложности «Конкистадор» тормоз немного строже, выше — предел с каждым уровнем немного выше. Значения для каждого уровня сложности можно изменить в WTP_Settings.txt.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT</Tag>
+		<English>AI Ship Limit</English>
+		<German>Schiffsgrenze für die KI</German>
+		<Russian>Предел кораблей для ИИ</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT_HELP</Tag>
+		<English>Colonial AI players buy or build no further transport ships once they have as many as a limit says (about one ship per two cities plus two). This saves turn time in the late game, when the fleets of the AIs grow large. Ships that exist stay. Below the difficulty level Conquistador the limit is a little stricter, above it a little looser. The values for every difficulty level can be changed in WTP_Settings.txt.</English>
+		<German>Koloniale KI-Spieler kaufen oder bauen keine weiteren Transportschiffe mehr, sobald sie so viele haben, wie eine Grenze angibt (etwa ein Schiff pro zwei Städte plus zwei). Das spart im späten Spiel Rundenzeit, wenn die Flotten der KIs groß werden. Vorhandene Schiffe bleiben. Unterhalb der Schwierigkeitsstufe Eroberer ist die Grenze etwas strenger, oberhalb etwas lockerer. Die Werte für jede Schwierigkeitsstufe lassen sich in WTP_Settings.txt ändern.</German>
+		<Russian>Колониальные ИИ не покупают и не строят новые транспортные корабли, когда их уже столько, сколько допускает предел (примерно один корабль на два города плюс два). Это экономит время хода в поздней игре, когда флоты ИИ становятся большими. Уже имеющиеся корабли остаются. Ниже уровня сложности «Конкистадор» предел немного строже, выше — немного мягче. Значения для каждого уровня сложности можно изменить в WTP_Settings.txt.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_2</Tag>
 		<English>At most 2 European AI players</English>
 		<German>Höchstens 2 europäische KI-Spieler</German>
