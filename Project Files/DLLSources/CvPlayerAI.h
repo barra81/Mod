@@ -876,6 +876,11 @@ protected:
 	friend class CvGameTextMgr;
 };
 
+// WTP: figures for the log WTP_AiStats.txt (CvPlayerAI.cpp): iKind 0 = ship refused by the ship limit, 1 = free AI immigrant given, 2 = free AI immigrant skipped by the bonus brake
+void wtpAiStatsNote(PlayerTypes ePlayer, int iKind);
+// the state of all colonial players every 10 turns (called from CvGame::doTurn)
+void wtpLogAiStats();
+
 // helper for accessing static functions
 #define GET_PLAYER CvPlayerAI::getPlayer
 

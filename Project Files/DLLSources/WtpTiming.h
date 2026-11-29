@@ -193,6 +193,9 @@
 //     Rebel group (AiBonusRebelPct): the +50% rebel sentiment of the AI cities (iAIRebelModifier, CvCity::doRebelSentiment) is kept at 0% at Conquistador, 20/40/60% above (the sentiment gives a
 //     city up to MAX_REBEL_YIELD_MODIFIER% on all yields; a lower sentiment of the AI also delays its own revolution).
 //     Not changed: the places where the AI logic reads AITrainPercent as a measure (defenders wanted, ...), the missionary / trade rates, the worker speed.
+// 23. State log WTP_AiStats.txt (CvPlayerAI.cpp wtpLogAiStats, called from CvGame::doTurn, always on, reads only): every 10 turns one line per colonial player (the human too, as reference):
+//     cities, population, units, ships, gold, rebel sentiment average, net yields, score, and since the last line the ships refused by the ship limit and the free immigrants given / skipped.
+//     Purpose: compare games with and without the brakes (the timing log only shows the time, not what the brakes did to the AI). The first line of a session names difficulty and options.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
 //

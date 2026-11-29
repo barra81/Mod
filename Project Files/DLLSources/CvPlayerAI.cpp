@@ -12867,7 +12867,12 @@ static int wtpTransportLimit(CvPlayerAI& kPlayer)
 static bool wtpTransportLimitReached(CvPlayerAI& kPlayer)
 {
 	const int iLimit = wtpTransportLimit(kPlayer);
-	return iLimit >= 0 && kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_SEA) >= iLimit;
+	if (iLimit >= 0 && kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_SEA) >= iLimit)
+	{
+		wtpAiStatsNote(kPlayer.getID(), 0);
+		return true;
+	}
+	return false;
 }
 
 // WTP: AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE). The difficulty level gives the AI bonuses (CIV4HandicapInfo.xml: cheaper units, faster growth, cheaper buildings). With
@@ -12914,6 +12919,103 @@ int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
 	}
 	const int iKept = std::min(100, std::max(0, WtpTiming::data().aiBonusKept[WTP_AIBONUS_REBEL][wtpBrakeStep() + 1]));
 	return (iXmlModifier * iKept) / 100;
+}
+
+// WTP: the state of all colonial players for the before / after comparison of the brakes (WTP_AiStats.txt, every 10 turns, one line per player, the human players too as reference).
+// Only reads the game (nothing is saved or synchronised). The counters (ships refused, immigrants) count since the last line.
+static int s_aiStatShipsRefused[MAX_PLAYERS];   // zero initialized
+static int s_aiStatImmigrantsGiven[MAX_PLAYERS];
+static int s_aiStatImmigrantsSkipped[MAX_PLAYERS];
+
+void wtpAiStatsNote(PlayerTypes ePlayer, int iKind)
+{
+	if ((int)ePlayer < 0 || (int)ePlayer >= MAX_PLAYERS)
+	{
+		return;
+	}
+	if (iKind == 0)
+	{
+		s_aiStatShipsRefused[(int)ePlayer]++;
+	}
+	else if (iKind == 1)
+	{
+		s_aiStatImmigrantsGiven[(int)ePlayer]++;
+	}
+	else
+	{
+		s_aiStatImmigrantsSkipped[(int)ePlayer]++;
+	}
+}
+
+void wtpLogAiStats()
+{
+	static bool s_bHeader = false;
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (iTurn < 1 || (iTurn != 1 && iTurn % 10 != 0))
+	{
+		return;
+	}
+	FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_AiStats.txt").c_str(), "a");
+	if (f == NULL)
+	{
+		return;
+	}
+	if (!s_bHeader)
+	{
+		s_bHeader = true;
+		const WtpTiming::Data& kSet = WtpTiming::data();
+		fputs("# ---- legend (written once per game session) ----\n", f);
+		fputs("# WTP_AiStats.txt: the state of every colonial player every 10 turns, for the comparison of games with and without the brakes (options 'AI Settlement Brake', 'AI Ship Limit', 'AI Bonus Brake').\n", f);
+		fputs("# 'run | ...': difficulty, game speed, map size and which options are on. 'turn T | player P (AI / human) | cities | pop | units | ships (of them transport AI) | gold | rebel avg % | food / hammers / bells / crosses per turn (net) | score | since last line: ...'\n", f);
+		fputs("# units = all units, military = units that can fight, ships = water units, transports = UNITAI_TRANSPORT_SEA. rebel avg = average rebel sentiment percent of the cities (CvCity::getRebelPercent, it gives the yield bonus).\n", f);
+		fputs("# yields = sum of the net yields of all cities (CvCity::calculateNetYield). since last line: ship refused = checks the ship limit said no, immigrants = free AI immigrants given / skipped by the bonus brake.\n", f);
+		fputs("# The human player is in the table as reference (how far the AIs are ahead of or behind). Code: CvPlayerAI.cpp wtpLogAiStats, called from CvGame::doTurn.\n", f);
+		fputs("# ---- end of legend ----\n", f);
+		fprintf(f, "run | difficulty=%S | speed=%S | world=%S | options: settlement brake %s, ship limit %s, bonus brake %s | ship floor %d base %d | AI kept units %d%% / growth %d%% / production %d%% / rebel %d%% (Conquistador column, see WTP_Settings.txt)\n",
+			GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getDescription(), GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getDescription(),
+			NO_WORLDSIZE != GC.getMap().getWorldSize() ? GC.getWorldInfo(GC.getMap().getWorldSize()).getDescription() : L"?",
+			GC.getGameINLINE().isOption(GAMEOPTION_AI_CITY_BRAKE) ? "on" : "off", GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) ? "on" : "off",
+			GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) ? "on" : "off", kSet.iShipFloor, kSet.iShipBase,
+			kSet.aiBonusKept[0][1], kSet.aiBonusKept[1][1], kSet.aiBonusKept[2][1], kSet.aiBonusKept[3][1]);
+	}
+	for (PlayerTypes ePlayer = FIRST_PLAYER; ePlayer < NUM_PLAYER_TYPES; ++ePlayer)
+	{
+		CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
+		if (!kPlayer.isAlive() || !kPlayer.is(CIV_CATEGORY_COLONIAL))
+		{
+			continue;
+		}
+		int iUnits = 0, iMilitary = 0, iShips = 0, iLoop = 0;
+		for (CvUnit* pUnit = kPlayer.firstUnit(&iLoop); pUnit != NULL; pUnit = kPlayer.nextUnit(&iLoop))
+		{
+			iUnits++;
+			if (pUnit->canFight())
+			{
+				iMilitary++;
+			}
+			if (pUnit->getDomainType() == DOMAIN_SEA)
+			{
+				iShips++;
+			}
+		}
+		int iRebel = 0, iCities = 0, iCityLoop = 0;
+		for (CvCity* pCity = kPlayer.firstCity(&iCityLoop); pCity != NULL; pCity = kPlayer.nextCity(&iCityLoop))
+		{
+			iRebel += pCity->getRebelPercent();
+			iCities++;
+		}
+		int aiYields[NUM_YIELD_TYPES];
+		kPlayer.calculateTotalYields(aiYields);
+		const int iID = (int)ePlayer;
+		fprintf(f, "turn %d | player %d (%s) | cities %d | pop %d | units %d (military %d) | ships %d (transports %d) | gold %d | rebel avg %d%% | food %d hammers %d bells %d crosses %d | score %d | since last line: ship refused %d, immigrants given %d / skipped %d\n",
+			iTurn, iID, kPlayer.isHuman() ? "human" : "AI", iCities, kPlayer.getTotalPopulation(), iUnits, iMilitary, iShips, kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_SEA),
+			kPlayer.getGold(), iCities > 0 ? iRebel / iCities : 0, aiYields[YIELD_FOOD], aiYields[YIELD_HAMMERS], aiYields[YIELD_BELLS], aiYields[YIELD_CROSSES],
+			GC.getGameINLINE().getPlayerScore(ePlayer), s_aiStatShipsRefused[iID], s_aiStatImmigrantsGiven[iID], s_aiStatImmigrantsSkipped[iID]);
+		s_aiStatShipsRefused[iID] = 0;
+		s_aiStatImmigrantsGiven[iID] = 0;
+		s_aiStatImmigrantsSkipped[iID] = 0;
+	}
+	fclose(f);
 }
 
 // the log line of the AI bonus brake (WTP_AiBrake.txt, once per 25 turns and at the first use, for the first colonial AI): the values of the XML and the values in use
