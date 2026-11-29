@@ -569,6 +569,18 @@
 		<Russian>Колониальные ИИ не покупают и не строят новые транспортные корабли, когда их уже столько, сколько допускает предел (примерно один корабль на два города плюс два). Это экономит время хода в поздней игре, когда флоты ИИ становятся большими. Уже имеющиеся корабли остаются. Ниже уровня сложности «Конкистадор» предел немного строже, выше — немного мягче. Значения для каждого уровня сложности можно изменить в WTP_Settings.txt.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE</Tag>
+		<English>AI Bonus Brake</English>
+		<German>Bonusbremse für die KI</German>
+		<Russian>Ограничение бонусов ИИ</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE_HELP</Tag>
+		<English>The AI keeps only a part of the bonuses of the difficulty level: cheaper units and prices in Europe, faster immigration, faster growth of its cities and cheaper buildings. The AI founds fewer colonies and has fewer units, which saves turn time on big maps. The brake starts at the difficulty level Conquistador and is staggered: higher levels keep a little more of their bonus. The values for every level can be changed in WTP_Settings.txt.</English>
+		<German>Die KI behält nur einen Teil der Boni der Schwierigkeitsstufe: billigere Einheiten und Preise in Europa, schnellere Einwanderung, schnelleres Wachstum ihrer Städte und billigere Gebäude. Sie gründet dadurch weniger Kolonien und hat weniger Einheiten, was auf großen Karten Rundenzeit spart. Die Bremse beginnt bei der Schwierigkeitsstufe Eroberer und ist gestaffelt: höhere Stufen behalten etwas mehr von ihrem Bonus. Die Werte für jede Stufe lassen sich in WTP_Settings.txt ändern.</German>
+		<Russian>ИИ сохраняет лишь часть бонусов уровня сложности: более дешёвые юниты и цены в Европе, более быструю иммиграцию, более быстрый рост городов и более дешёвые здания. ИИ основывает меньше колоний и имеет меньше юнитов, что экономит время хода на больших картах. Ограничение начинается с уровня сложности «Конкистадор» и ступенчато: на более высоких уровнях ИИ сохраняет чуть больше своего бонуса. Значения для каждого уровня можно изменить в WTP_Settings.txt.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_2</Tag>
 		<English>At most 2 European AI players</English>
 		<German>Höchstens 2 europäische KI-Spieler</German>

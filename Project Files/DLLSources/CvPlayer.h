@@ -748,6 +748,10 @@ public:
 	bool canSpiesEnterBorders(PlayerTypes ePlayer) const;
 	int getNewCityProductionValue() const;
 
+	// WTP: AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): the part of the difficulty bonus of the AI (CIV4HandicapInfo.xml, iAI...Percent / iAIPerEraModifier) that the AI keeps, per
+	// group (WTP_AIBONUS_UNITS / _GROWTH / _PRODUCTION) and difficulty level. They return the XML value when the option is off. Defined in CvPlayerAI.cpp (next to wtpBrakeStep).
+	int wtpAiBonusPercent(int iXmlPercent, int iGroup) const;
+	int wtpAiBonusEra(int iXmlEraModifier, int iGroup) const;
 	int getGrowthThreshold(int iPopulation) const;
 
 	void verifyUnitStacksValid();

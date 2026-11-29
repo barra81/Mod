@@ -6701,10 +6701,10 @@ int CvPlayer::getYieldProductionNeeded(UnitTypes eUnit, YieldTypes eYield) const
 
 	if (!isHuman() && !isNative())
 	{
-		iProductionNeeded *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iProductionNeeded *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iProductionNeeded /= 100;
 
-		iProductionNeeded *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iProductionNeeded *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iProductionNeeded /= 100;
 	}
 
@@ -6747,10 +6747,10 @@ int CvPlayer::getYieldProductionNeeded(BuildingTypes eBuilding, YieldTypes eYiel
 
 	if (!isHuman())
 	{
-		iProductionNeeded *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIConstructPercent();
+		iProductionNeeded *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIConstructPercent(), WTP_AIBONUS_PRODUCTION);
 		iProductionNeeded /= 100;
 
-		iProductionNeeded *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iProductionNeeded *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_PRODUCTION) * getCurrentEra()) + 100));
 		iProductionNeeded /= 100;
 	}
 
@@ -7701,7 +7701,7 @@ int CvPlayer::immigrationThreshold() const
 
 	if (!isHuman())
 	{
-		iThreshold *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent();
+		iThreshold *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent(), WTP_AIBONUS_UNITS);
 		iThreshold /= 100;
 	}
 
@@ -17381,10 +17381,10 @@ int CvPlayer::getGrowthThreshold(int iPopulation) const
 
 	if (!isNative() && !isHuman())
 	{
-		iThreshold *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent();
+		iThreshold *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent(), WTP_AIBONUS_GROWTH);
 		iThreshold /= 100;
 
-		iThreshold *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iThreshold *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_GROWTH) * getCurrentEra()) + 100));
 		iThreshold /= 100;
 	}
 
@@ -18214,10 +18214,10 @@ int CvPlayer::getEuropeUnitBuyPrice(UnitTypes eUnit, bool bIncrease) const
 
 	if (!isHuman())
 	{
-		iCost *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iCost *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iCost /= 100;
 
-		iCost *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iCost *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iCost /= 100;
 	}
 
@@ -19498,10 +19498,10 @@ int CvPlayer::getAfricaUnitBuyPrice(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iCost *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iCost *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iCost /= 100;
 
-		iCost *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iCost *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iCost /= 100;
 	}
 
@@ -19612,10 +19612,10 @@ int CvPlayer::getPortRoyalUnitBuyPrice(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iCost *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iCost *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iCost /= 100;
 
-		iCost *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iCost *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iCost /= 100;
 	}
 
@@ -21316,7 +21316,7 @@ int CvPlayer::getYieldEquipmentAmountUncached(ProfessionTypes eProfession, Yield
 	// can't use CvPlayer::isHuman as that would make enabling autoplay alter cost
 	if (!GC.getInitCore().getHuman(getID()))
 	{
-		iAmount *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iAmount *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iAmount /= 100;
 	}
 
@@ -22047,10 +22047,10 @@ int CvPlayer::getHurryGold(HurryTypes eHurry, int iIndex) const
 
 	if (!isHuman())
 	{
-		iMaxBuyPriceHurry *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iMaxBuyPriceHurry *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iMaxBuyPriceHurry /= 100;
 
-		iMaxBuyPriceHurry *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iMaxBuyPriceHurry *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iMaxBuyPriceHurry /= 100;
 	}
 

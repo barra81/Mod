@@ -3349,7 +3349,7 @@ int CvCity::hurryGold(HurryTypes eHurry) const
 
 	if (!isHuman())
 	{
-		iGold *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIHurryPercent();
+		iGold *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIHurryPercent(), WTP_AIBONUS_PRODUCTION);
 		iGold /= 100;
 	}
 
@@ -14219,7 +14219,7 @@ int CvCity::getSpecialistTuition(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iPrice *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iPrice *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iPrice /= 100;
 	}
 
@@ -14236,7 +14236,7 @@ int CvCity::getSpecialistTuition(UnitTypes eUnit) const
 
 		if (!isHuman())
 		{
-			iPrice *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+			iPrice *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 			iPrice /= 100;
 		}
 

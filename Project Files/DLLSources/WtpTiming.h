@@ -184,6 +184,12 @@
 //     (2.9 s of 5.1 s at turns 235-255, 126 ships for 64 colonies, 23 ms per ship, 33 ms with 185 ships; the other unit types cost 1-3 ms per unit). A colonial AI
 //     buys / builds no further transport ship at max(AiShipFloor, AiShipBase + cities * AiShipPct / 100) (Conquistador 50%, +2; staggered by difficulty like the
 //     brake). Ships that exist stay. Log: the 'ships |' lines of WTP_AiBrake.txt. To judge it: compare the transport ship count and UNITAI_TRANSPORT_SEA time by turn.
+// 22. AI bonus brake (agreed with the tester, behavior change, game option GAMEOPTION_AI_BONUS_BRAKE, off by default): fewer colonists and cities of the AI by taking part of the
+//     difficulty bonuses (CIV4HandicapInfo.xml) away: groups units (AITrainPercent: unit costs, prices in Europe/Africa/Port Royal, equipment, education; AIUnitUpgradePercent; the
+//     immigration threshold AIGrowthPercent), growth (AIGrowthPercent in CvPlayer::getGrowthThreshold) and production (AIConstructPercent, AIHurryPercent), each with the per-era
+//     bonus. The AI keeps AiBonus<Group>Pct percent of its bonus (Conquistador 50, Governor 60, Patriot 70, Revolutionary 80, easier levels 100 = unchanged). The wish for cities
+//     (AI_desiredCityCount) follows the population of the cities and the founders on the map, not the military units: fewer colonists and slower growth lower it indirectly.
+//     Not changed: the places where the AI logic reads AITrainPercent as a measure (defenders wanted, ...), the missionary / trade rates, the worker speed.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
 //
@@ -198,6 +204,8 @@
 //                            unit load term (AiBrakeUnitsPerCity / AiBrakeUnitsPctPerUnit / AiBrakeUnitsMaxPct), difficulty values
 //   AiShip*                  the limit of the transport ships of a colonial AI (game option GAMEOPTION_AI_SHIP_LIMIT): AiShipBase, AiShipFloor and the ships per 100
 //                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
+//   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct,
+//                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -569,6 +577,8 @@ namespace WtpTiming
 		int iShipBase;            // ships that every colonial AI may have besides the ones per city
 		int iShipFloor;           // smallest limit of ships
 		int aiShipPct[5];         // transport ships per 100 cities
+		// AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): percentage of the difficulty bonus of the AI that it keeps, [group][level] (level index as above)
+		int aiBonusKept[3][5];
 		// Shift + load (CvUnit::loadAllYieldsByValue): the goods that are never loaded, as a comma separated list of YIELD_ names (ShiftLoadExclude in WTP_Settings.txt)
 		char szShiftLoadExclude[512];
 		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
@@ -665,6 +675,52 @@ namespace WtpTiming
 		fprintf(f, "AiShipPct_Revolutionary=%d\n", kData.aiShipPct[4]);
 	}
 
+	// the groups of the AI bonus brake: the bonus on the costs of units (and the immigration), on the growth of the cities, on the production costs of the cities
+#define WTP_AIBONUS_UNITS 0
+#define WTP_AIBONUS_GROWTH 1
+#define WTP_AIBONUS_PRODUCTION 2
+
+	// the built-in values: the brake starts at Conquistador (easier levels keep the whole bonus, which is small there anyway), harder levels keep a little more of theirs
+	inline void setBonusLevelDefaults(Data& kData)
+	{
+		static const int aiKept[5] = { 100, 50, 60, 70, 80 };
+		for (int g = 0; g < 3; g++)
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				kData.aiBonusKept[g][i] = aiKept[i];
+			}
+		}
+	}
+
+	// the key of a bonus line: group 0..2, level 0..4 (4 = Revolutionary, 1 = Conquistador without suffix)
+	inline void bonusKey(char* szOut, size_t iSize, int iGroup, int iLevel)
+	{
+		static const char* const aszGroup[3] = { "Units", "Growth", "Production" };
+		static const char* const aszLevel[5] = { "_EasierLevels", "", "_Governor", "_Patriot", "_Revolutionary" };
+		_snprintf(szOut, iSize - 1, "AiBonus%sPct%s=", aszGroup[iGroup], aszLevel[iLevel]);
+		szOut[iSize - 1] = 0;
+	}
+
+	inline void writeBonusLines(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- AI bonus brake: how much of the difficulty bonus the AI keeps ---\n");
+		fprintf(f, "# The brake is a game option (Game tab of the options). The AI gets bonuses from the difficulty level (CIV4HandicapInfo.xml): cheaper units and prices in Europe, faster growth of\n");
+		fprintf(f, "# the cities and of the immigration, cheaper buildings. Fewer colonists and cities of the AI follow from it. The values are the percentage of that bonus the AI keeps:\n");
+		fprintf(f, "# 100 = the bonus of the XML as it is, 50 = half of it, 0 = no bonus. Units: unit costs, prices in Europe / Africa / Port Royal, equipment, upgrades, education, immigration threshold.\n");
+		fprintf(f, "# Growth: the food a city needs to grow. Production: the cost of buildings and the price of hurrying. The bonus per era is reduced in the same way as the group it belongs to.\n");
+		fprintf(f, "# The brake starts at Conquistador (easier levels keep everything, their bonus is small); harder levels keep a little more of their bigger bonus.\n");
+		for (int g = 0; g < 3; g++)
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				char szKey[64];
+				bonusKey(szKey, sizeof(szKey), g, i);
+				fprintf(f, "%s%d\n", szKey, kData.aiBonusKept[g][i]);
+			}
+		}
+	}
+
 	// the explained lines of the brake settings per difficulty level (new settings file, or appended to an older one that does not have them yet)
 	inline void writeBrakeLevelLines(FILE* f, const Data& kData, bool bWithConquistador)
 	{
@@ -708,6 +764,7 @@ namespace WtpTiming
 			kData.iBrakeUnitsMaxPct = 15;
 			setBrakeLevelDefaults(kData);
 			setShipLevelDefaults(kData);
+			setBonusLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
 			LARGE_INTEGER kFreq;
@@ -731,6 +788,7 @@ namespace WtpTiming
 		kData.iBrakeUnitsMaxPct = 15;
 		setBrakeLevelDefaults(kData);
 		setShipLevelDefaults(kData);
+		setBonusLevelDefaults(kData);
 		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 		kData.szShiftLoadInclude[0] = 0;
 	}
@@ -1482,6 +1540,8 @@ namespace WtpTiming
 				fprintf(f, "\n");
 				writeShipLimitLines(f, kData);
 				fprintf(f, "\n");
+				writeBonusLines(f, kData);
+				fprintf(f, "\n");
 				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
 				fclose(f);
 			}
@@ -1492,6 +1552,7 @@ namespace WtpTiming
 		bool bFoundShiftInclude = false; // ... and the list of exceptions
 		bool bFoundLevels = false; // the file has the brake values per difficulty level
 		bool bFoundShips = false; // the file has the ship limit values
+		bool bFoundBonus = false; // the file has the AI bonus brake values
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1578,6 +1639,22 @@ namespace WtpTiming
 			{
 				kData.aiBrakeLeaderPct[4] = std::max(100, iValue);
 			}
+			else if (strncmp(szLine, "AiBonus", 7) == 0)
+			{
+				for (int g = 0; g < 3; g++)
+				{
+					for (int i = 0; i < 5; i++)
+					{
+						char szKey[64];
+						bonusKey(szKey, sizeof(szKey), g, i);
+						if (strncmp(szLine, szKey, strlen(szKey)) == 0 && sscanf(szLine + strlen(szKey), "%d", &iValue) == 1)
+						{
+							kData.aiBonusKept[g][i] = std::min(100, std::max(0, iValue));
+							bFoundBonus = true;
+						}
+					}
+				}
+			}
 			else if (sscanf(szLine, "AiShipBase=%d", &iValue) == 1)
 			{
 				kData.iShipBase = std::min(100, std::max(0, iValue));
@@ -1632,6 +1709,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeLevelLines(f, kData, false);
+				fclose(f);
+			}
+		}
+		if (!bFoundBonus)
+		{
+			// an older settings file without the AI bonus brake: the lines are appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeBonusLines(f, kData);
 				fclose(f);
 			}
 		}

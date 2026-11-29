@@ -609,10 +609,10 @@ void CvPlayerAI::AI_doFleetModernization()
 			}
 		}
 
-		iOldPrice *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iOldPrice *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iOldPrice /= 100;
 
-		iOldPrice *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iOldPrice *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iOldPrice /= 100;
 
 		int iCost = iNewPrice - iOldPrice;
@@ -12870,6 +12870,57 @@ static bool wtpTransportLimitReached(CvPlayerAI& kPlayer)
 	return iLimit >= 0 && kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_SEA) >= iLimit;
 }
 
+// WTP: AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE). The difficulty level gives the AI bonuses (CIV4HandicapInfo.xml: cheaper units, faster growth, cheaper buildings). With
+// the option the AI keeps only a part of that bonus, per group (units, growth, production) and difficulty level (the same levels as the brake, WTP_Settings.txt AiBonus*Pct): 100 = the XML
+// value, 0 = no bonus. Fewer colonists (immigration, purchases) and slower growth mean fewer cities and units, and less turn time. Only the values that make the AI cheaper or faster are
+// changed (below 100 percent); the ones that the AI logic itself reads (how many defenders it wants, ...) stay as they are in the XML.
+int CvPlayer::wtpAiBonusPercent(int iXmlPercent, int iGroup) const
+{
+	if (iXmlPercent >= 100 || iGroup < 0 || iGroup > 2 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	{
+		return iXmlPercent;
+	}
+	const int iKept = std::min(100, std::max(0, WtpTiming::data().aiBonusKept[iGroup][wtpBrakeStep() + 1]));
+	return 100 - ((100 - iXmlPercent) * iKept) / 100;
+}
+
+// the bonus per era (iAIPerEraModifier, negative = cheaper with every era) in the same way
+int CvPlayer::wtpAiBonusEra(int iXmlEraModifier, int iGroup) const
+{
+	if (iXmlEraModifier >= 0 || iGroup < 0 || iGroup > 2 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	{
+		return iXmlEraModifier;
+	}
+	const int iKept = std::min(100, std::max(0, WtpTiming::data().aiBonusKept[iGroup][wtpBrakeStep() + 1]));
+	return (iXmlEraModifier * iKept) / 100;
+}
+
+// the log line of the AI bonus brake (WTP_AiBrake.txt, once per 25 turns and at the first use, for the first colonial AI): the values of the XML and the values in use
+static void wtpLogAiBonus(CvPlayerAI& kPlayer)
+{
+	static int s_iLastTurn = -1;
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || kPlayer.isHuman() || !kPlayer.is(CIV_CATEGORY_COLONIAL) || s_iLastTurn == iTurn || (s_iLastTurn >= 0 && iTurn % 25 != 0))
+	{
+		return;
+	}
+	s_iLastTurn = iTurn;
+	const CvHandicapInfo& kInfo = GC.getHandicapInfo(GC.getGameINLINE().getHandicapType());
+	const WtpTiming::Data& kSet = WtpTiming::data();
+	const int iLevel = wtpBrakeStep() + 1;
+	FILE* f = wtpOpenBrakeLog();
+	if (f != NULL)
+	{
+		fprintf(f, "bonus | turn %d | step %d from Conquistador | kept: units %d%%, growth %d%%, production %d%% | unit cost %d -> %d, growth %d -> %d, building cost %d -> %d, per era %d -> %d (XML -> in use)\n",
+			iTurn, wtpBrakeStep(), kSet.aiBonusKept[0][iLevel], kSet.aiBonusKept[1][iLevel], kSet.aiBonusKept[2][iLevel],
+			kInfo.getAITrainPercent(), kPlayer.wtpAiBonusPercent(kInfo.getAITrainPercent(), WTP_AIBONUS_UNITS),
+			kInfo.getAIGrowthPercent(), kPlayer.wtpAiBonusPercent(kInfo.getAIGrowthPercent(), WTP_AIBONUS_GROWTH),
+			kInfo.getAIConstructPercent(), kPlayer.wtpAiBonusPercent(kInfo.getAIConstructPercent(), WTP_AIBONUS_PRODUCTION),
+			kInfo.getAIPerEraModifier(), kPlayer.wtpAiBonusEra(kInfo.getAIPerEraModifier(), WTP_AIBONUS_UNITS));
+		fclose(f);
+	}
+}
+
 // the log line of the ship limit (WTP_AiBrake.txt, every 25 turns per colonial AI and at the first use; called from AI_doPeaceWarships once per turn)
 static void wtpLogShipLimit(CvPlayerAI& kPlayer)
 {
@@ -12975,6 +13026,8 @@ static FILE* wtpOpenBrakeLog()
 		fputs("# 'ships | turn T | player P | cities C | transport ships N (warships among them: W) | limit L (base B + cities x P%, floor F, step S from Conquistador) | coast transports K | units U': the game option 'AI Ship Limit', every 25 turns per colonial AI and at the first use.\n");
 		fputs("#   N = ships with the transport AI (UNITAI_TRANSPORT_SEA, warships that carry goods in peace included), L = the limit (max(floor, B + C * P / 100); values per difficulty level in WTP_Settings.txt, AiShip*). Code: CvPlayerAI.cpp wtpTransportLimit / wtpTransportLimitReached / wtpLogShipLimit,\n");
 		fputs("#   used in AI_unitAIValueMultipler (built in cities, bought) and AI_doColonyTransportPurchase. Without the limit a colonial AI could have about two ships per city.\n");
+		fputs("# 'bonus | turn T | step S from Conquistador | kept: units U%, growth G%, production P% | unit cost a -> b, growth ... (XML -> in use)': the game option 'AI Bonus Brake' (once per 25 turns): the part of the difficulty bonus the AI keeps and the values from CIV4HandicapInfo.xml and the ones used.\n");
+		fputs("#   Code: CvPlayerAI.cpp CvPlayer::wtpAiBonusPercent / wtpAiBonusEra (used where the AI bonuses make costs cheaper: CvPlayer getYieldProductionNeeded / getGrowthThreshold / buy prices, CvCity, CvUnit). Values per level: WTP_Settings.txt AiBonus*Pct.\n");
 		fputs("# The cost of the AI per player (turn time, cities, units) and the units by AI type are in WTP_Timing.txt ('per player' and 'units by AI type' tables): compare by game turn.\n", f);
 		fputs("# ---- end of legend ----\n", f);
 	}
@@ -20064,6 +20117,7 @@ namespace
 void CvPlayerAI::AI_doPeaceWarships()
 {
 	wtpLogShipLimit(*this); // (log line of the ship limit, only with the game option)
+	wtpLogAiBonus(*this); // (log line of the AI bonus brake, only with the game option)
 	const bool bGuardCoast = GC.getGameINLINE().getGameTurn() >= 60;
 	if (!AI_isWorkforcePlanned())
 	{
