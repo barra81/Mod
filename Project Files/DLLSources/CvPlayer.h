@@ -752,6 +752,7 @@ public:
 	// group (WTP_AIBONUS_UNITS / _GROWTH / _PRODUCTION) and difficulty level. They return the XML value when the option is off. Defined in CvPlayerAI.cpp (next to wtpBrakeStep).
 	int wtpAiBonusPercent(int iXmlPercent, int iGroup) const;
 	int wtpAiBonusEra(int iXmlEraModifier, int iGroup) const;
+	int wtpAiImmigrantPercent() const; // chance in percent that this AI gets its free immigrant (CvGame::doTurn), reduced by the AI bonus brake
 	int wtpAiRebelModifier(int iXmlModifier) const; // the rebel sentiment bonus of the AI cities (iAIRebelModifier), reduced by the AI bonus brake
 	int getGrowthThreshold(int iPopulation) const;
 

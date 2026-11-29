@@ -12895,6 +12895,16 @@ int CvPlayer::wtpAiBonusEra(int iXmlEraModifier, int iGroup) const
 	return (iXmlEraModifier * iKept) / 100;
 }
 
+// the free immigrants of the AI (CvGame::doTurn, TAC - AI More Immigrants): with the option every AI gets its immigrant only with the units percentage (AiBonusUnitsPct) of the level
+int CvPlayer::wtpAiImmigrantPercent() const
+{
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	{
+		return 100;
+	}
+	return std::min(100, std::max(0, WtpTiming::data().aiBonusKept[WTP_AIBONUS_UNITS][wtpBrakeStep() + 1]));
+}
+
 // the rebel sentiment bonus of the AI cities (iAIRebelModifier, +50: the bells make 50% more sentiment) in the same way: the AI keeps AiBonusRebelPct percent of it
 int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
 {
