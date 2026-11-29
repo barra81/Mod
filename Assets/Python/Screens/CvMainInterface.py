@@ -3812,8 +3812,9 @@ class CvMainInterface:
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_LINE):
 				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
-					# the report of a native trade ship: the right click jumps to the ship (Ctrl: the Colopedia page, as for the other messages)
-					if not inputClass.isCtrlKeyDown() and self.jumpToMessageShip(inputClass.getData2()):
+					# the report of a native trade ship: the right click shows the village (the place of the message; Ctrl: the Colopedia page, as for the other messages)
+					if not inputClass.isCtrlKeyDown() and self.getMessageShipName(inputClass.getData2()) != u"":
+						self.clickMessageLine(inputClass.getData2())
 						return 1
 					# right click: Colopedia page of the first named thing of the message, Ctrl + right click: of the second one
 					iContact = self.getMessageContact(inputClass.getData2())
@@ -3823,7 +3824,9 @@ class CvMainInterface:
 					else:
 						self.openMessagePedia(inputClass.getData2(), inputClass.isCtrlKeyDown() and iContact < 0)
 				else:
-					self.clickMessageLine(inputClass.getData2())
+					# the report of a native trade ship: the left click jumps to the ship (where it is now); without the ship (it is gone) the place of the message is shown
+					if not self.jumpToMessageShip(inputClass.getData2()):
+						self.clickMessageLine(inputClass.getData2())
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_WP):
 				self.clickMsgWaypoint(inputClass.getData2(), bool(inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP), inputClass.isShiftKeyDown())
 		return 0
@@ -4305,7 +4308,7 @@ class CvMainInterface:
 					aszMessages.append(game.getHudMessageText(i))
 					aiX.append(game.getHudMessageX(i))
 					aiY.append(game.getHudMessageY(i))
-			# the report of a native trade ship: after the marker the ID of the ship (a right click on the line jumps to the ship)
+			# the report of a native trade ship: after the marker the ID of the ship (a left click on the line jumps to the ship)
 			self.dMessageShips = {}
 			for i in range(len(aszMessages)):
 				iShip = aszMessages[i].find(self.WTP_HUD_SHIP_MARKER)
@@ -5189,7 +5192,7 @@ class CvMainInterface:
 			szTip = self.dMessageTips.get(iMessage, u"")
 			if szTip != u"":
 				return szTip
-			# the report of a native trade ship: the right click jumps to the ship, Ctrl + right click opens the Colopedia
+			# the report of a native trade ship: the left click jumps to the ship, the right click shows the village, Ctrl + right click opens the Colopedia
 			szShipName = self.getMessageShipName(iMessage)
 			if szShipName != u"":
 				szText = localText.getText("TXT_KEY_WTP_MESSAGE_SHIP_HELP", (szShipName,))
