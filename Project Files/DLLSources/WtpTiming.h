@@ -171,6 +171,12 @@
 //     ship 6.2 s). Change (agreed with the tester, "spread over several turns"): AI players only, with 300 or more searches in the last turn: half of the pairs
 //     (source id + destination id + turn even) are searched per turn, for the others the result of an earlier turn (at most 4 turns old) is used; counter
 //     CNT_ROUTEPATH_STALE_USED.
+// 20. Governor game, turns 235-255 (1,900 units, 220 cities, 4 AIs; compared with two longer games): turn time 8.8 s (older Governor game 10.6 s, Conquistador
+//     game 7.8 s with fewer units). The 100,000-300,000 tiny searches per turn of the transports are AI_europeUpdate (80-95% of all searches, 10,000 per call at
+//     15-25 calls), but they cost only 0.2-0.6 s together (2-4 microseconds each, so cache hits or searches that end at once): they only inflate the counter.
+//     The real time of UNITAI_TRANSPORT_SEA (2.9 s) is section 5 of AI_transportSeaMove (1.5 s, 40-100 ms per call, almost no searches): that is mainly
+//     AI_tradeRoutes, whose part 'the final loading and the move order' took 1.16 s (28 ms per call, no searches). New slot SLOT_TR_MOVE splits the
+//     pushMission(MISSION_MOVE_TO) (the ship moves at once: visibility updates, cargo) from the unloading in the destination city. No change of behavior.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
 //
@@ -245,6 +251,13 @@ namespace WtpTiming
 		SLOT_SHIP_TREASURE,
 		SLOT_SHIP_EXPLORE,
 		SLOT_SHIP_GOODY,
+		SLOT_TS_START,
+		SLOT_TS_SAIL,
+		SLOT_TS_PICKUP,
+		SLOT_TS_EMPTY,
+		SLOT_TS_REST,
+		SLOT_UA_EUROPE,
+		SLOT_UA_AFTERATTACK,
 		SLOT_TR_PATH_POS,
 		SLOT_TR_PATH_ROUTE,
 		SLOT_CS_VICTIM,
@@ -261,6 +274,7 @@ namespace WtpTiming
 		SLOT_TR_PICKUP,
 		SLOT_TR_ORDERS,
 		SLOT_TR_PUSH,
+		SLOT_TR_MOVE,
 		SLOT_COL_HASJOB,
 		SLOT_COL_WFTASK,
 		SLOT_COL_FOOD,
@@ -399,6 +413,13 @@ namespace WtpTiming
 		"  in the unit AIs (ships and others, all callers): AI_treasureTransportMove",
 		"  in the unit AIs (ships and others, all callers): AI_exploreCoast / AI_exploreOcean / AI_exploreDeep",
 		"  in the unit AIs (ships and others, all callers): AI_goodyRange",
+		"  in AI_transportSeaMove: section 1, from the start to the sail state (flee, settler state, Africa units, trading with the city)",
+		"  in AI_transportSeaMove: section 2, the sail state (deliver, continue mission, sail to the preferred port)",
+		"  in AI_transportSeaMove: section 3, the pickup state",
+		"  in AI_transportSeaMove: section 4, an empty ship (pickup of settlers, waiting, pickup within 5 turns)",
+		"  in AI_transportSeaMove: section 5, the rest (cargo count, random pickup, trade routes, idle pickup, goodies, exploring)",
+		"  in the unit AIs (all callers): AI_europeUpdate (units in Europe or Africa: buying, loading, sending out)",
+		"  in the unit AIs (all callers): AI_afterAttack",
 		"  path searches of the trade routes (AI_tradeRoutes) from the position of the transport (not cached)",
 		"  path searches of the trade routes (AI_tradeRoutes) from colony to colony (cache misses)",
 		"  in the unit AIs (warships and others, all callers): AI_moveTowardsVictimCity",
@@ -414,7 +435,8 @@ namespace WtpTiming
 		"    in AI_tradeRoutes: choosing the best destination",
 		"    in AI_tradeRoutes: pick-up stop, filling the hold, waiting",
 		"    in AI_tradeRoutes: the orders for the tooltip (updateTradeOrders)",
-		"    in AI_tradeRoutes: the final loading and the move order",
+		"    in AI_tradeRoutes: the final loading and the move order (without the move itself)",
+		"    in AI_tradeRoutes: pushMission(MISSION_MOVE_TO): the first leg of the ship is carried out at once (visibility updates, cargo, no path search)",
 		"  in the colonist AI (all callers): AI_hasSuitableJob of the colony",
 		"  in the colonist AI (all callers): AI_doWfTask",
 		"    in AI_doWfTask: the food check of the target colony (AI_foodSurplusForNewcomer / AI_bestFoodSurplusCity)",
@@ -437,6 +459,7 @@ namespace WtpTiming
 		__int64 aiCalls[SLOT_COUNT];
 		int aiDepth[SLOT_COUNT];
 		__int64 aiMaxTicks[SLOT_COUNT];
+		__int64 aiPathSearches[SLOT_COUNT]; // path searches (outermost) that were run inside the part (inclusive, like the ms)
 		__int64 aiUnitTicks[2][NUM_UNITAI_TYPES + 1];
 		__int64 aiUnitCalls[2][NUM_UNITAI_TYPES + 1];
 		__int64 aiUnitMaxTicks[2][NUM_UNITAI_TYPES + 1];
@@ -627,7 +650,7 @@ namespace WtpTiming
 	class Scope
 	{
 	public:
-		explicit Scope(Slot eSlot) : m_eSlot(eSlot), m_iStart(0), m_iEpoch(0), m_bFightAtOpen(false), m_bActive(false)
+		explicit Scope(Slot eSlot) : m_eSlot(eSlot), m_iStart(0), m_iPathsAtOpen(0), m_iEpoch(0), m_bFightAtOpen(false), m_bActive(false)
 		{
 			Data& kData = data();
 			if (kData.iMainThread != 0 && kData.iMainThread == GetCurrentThreadId())
@@ -636,6 +659,7 @@ namespace WtpTiming
 				if (kData.aiDepth[m_eSlot]++ == 0)
 				{
 					m_iStart = now();
+					m_iPathsAtOpen = kData.iPathCallsRun;
 					m_iEpoch = kData.iFightEpoch;
 					m_bFightAtOpen = kData.bFightActive;
 				}
@@ -651,6 +675,7 @@ namespace WtpTiming
 				{
 					const __int64 iTicks = now() - m_iStart;
 					kData.aiTicks[m_eSlot] += iTicks;
+					kData.aiPathSearches[m_eSlot] += kData.iPathCallsRun - m_iPathsAtOpen;
 					if (iTicks > kData.aiMaxTicks[m_eSlot])
 					{
 						kData.aiMaxTicks[m_eSlot] = iTicks;
@@ -675,6 +700,7 @@ namespace WtpTiming
 	private:
 		Slot m_eSlot;
 		__int64 m_iStart;
+		__int64 m_iPathsAtOpen;
 		__int64 m_iEpoch;
 		bool m_bFightAtOpen;
 		bool m_bActive;
@@ -685,7 +711,7 @@ namespace WtpTiming
 	class Lap
 	{
 	public:
-		explicit Lap(Slot eSlot) : m_eSlot(eSlot), m_iStart(0), m_bActive(false)
+		explicit Lap(Slot eSlot) : m_eSlot(eSlot), m_iStart(0), m_iPathsAtOpen(0), m_bActive(false)
 		{
 			open();
 		}
@@ -707,6 +733,7 @@ namespace WtpTiming
 			{
 				m_bActive = true;
 				m_iStart = now();
+				m_iPathsAtOpen = kData.iPathCallsRun;
 			}
 		}
 		void close()
@@ -717,6 +744,7 @@ namespace WtpTiming
 				const __int64 iTicks = now() - m_iStart;
 				kData.aiCalls[m_eSlot]++;
 				kData.aiTicks[m_eSlot] += iTicks;
+				kData.aiPathSearches[m_eSlot] += kData.iPathCallsRun - m_iPathsAtOpen;
 				if (iTicks > kData.aiMaxTicks[m_eSlot])
 				{
 					kData.aiMaxTicks[m_eSlot] = iTicks;
@@ -726,6 +754,7 @@ namespace WtpTiming
 		}
 		Slot m_eSlot;
 		__int64 m_iStart;
+		__int64 m_iPathsAtOpen;
 		bool m_bActive;
 	};
 
@@ -955,6 +984,7 @@ namespace WtpTiming
 		memset(kData.aiTicks, 0, sizeof(kData.aiTicks));
 		memset(kData.aiCalls, 0, sizeof(kData.aiCalls));
 		memset(kData.aiMaxTicks, 0, sizeof(kData.aiMaxTicks));
+		memset(kData.aiPathSearches, 0, sizeof(kData.aiPathSearches));
 		memset(kData.aiUnitTicks, 0, sizeof(kData.aiUnitTicks));
 		memset(kData.aiUnitCalls, 0, sizeof(kData.aiUnitCalls));
 		memset(kData.aiUnitMaxTicks, 0, sizeof(kData.aiUnitMaxTicks));
@@ -1426,14 +1456,14 @@ namespace WtpTiming
 				fprintf(f, "game: map %d x %d, %d living players (H human, A AI colony, K king, N native), %d cities, %d units\n",
 					kData.iMapWidth, kData.iMapHeight, iNumPlayers, iCities, iUnits);
 
-				fprintf(f, "--- timed parts\nms\tcalls\tms/call\tmax ms (longest single call)\tfight overlap ms (part of ms that overlapped an animated fight with a human)\tname (inclusive, parts overlap)\n");
+				fprintf(f, "--- timed parts\nms\tcalls\tms/call\tmax ms (longest single call)\tfight overlap ms (part of ms that overlapped an animated fight with a human)\tname (inclusive, parts overlap)\tpath searches inside the part (inclusive)\n");
 				for (int i = 0; i < SLOT_COUNT; i++)
 				{
 					if (kData.aiCalls[i] > 0)
 					{
 						const double dTotal = (double)kData.aiTicks[i] * dMs;
-						fprintf(f, "%.1f\t%I64d\t%.3f\t%.1f\t%.1f\t%s\n", dTotal, kData.aiCalls[i], dTotal / (double)kData.aiCalls[i],
-							(double)kData.aiMaxTicks[i] * dMs, (double)kData.aiFightTicks[i] * dMs, g_aszSlotNames[i]);
+						fprintf(f, "%.1f\t%I64d\t%.3f\t%.1f\t%.1f\t%s\t%I64d\n", dTotal, kData.aiCalls[i], dTotal / (double)kData.aiCalls[i],
+							(double)kData.aiMaxTicks[i] * dMs, (double)kData.aiFightTicks[i] * dMs, g_aszSlotNames[i], kData.aiPathSearches[i]);
 					}
 				}
 

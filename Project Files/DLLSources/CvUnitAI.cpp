@@ -459,6 +459,7 @@ bool CvUnitAI::AI_update()
 // AI_update returns true when we should abort the loop and wait until next slice
 bool CvUnitAI::AI_europeUpdate()
 {
+	WtpTiming::Scope wtpEuropeTimer(WtpTiming::SLOT_UA_EUROPE); // WTP: timing log
 	PROFILE_FUNC();
 
 	if (getDomainType() == DOMAIN_LAND)
@@ -5664,6 +5665,8 @@ void CvUnitAI::AI_transportSeaMove()
 {
 	PROFILE_FUNC();
 
+	WtpTiming::Lap wtpTsLap(WtpTiming::SLOT_TS_START); // WTP: timing log (the sections of this function, to find where the path searches of the transports come from)
+
 	// TAC - AI Improved Naval AI - koma13 - START
 	if (AI_retreatFromDanger())
 	{
@@ -5803,6 +5806,7 @@ void CvUnitAI::AI_transportSeaMove()
 			return;
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_SAIL);
 		if (AI_getUnitAIState() == UNITAI_STATE_SAIL)
 		{
 			s_szWtpShipReason = "sail state";
@@ -5891,6 +5895,7 @@ void CvUnitAI::AI_transportSeaMove()
 			return;
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_PICKUP);
 		if (AI_getUnitAIState() == UNITAI_STATE_PICKUP)
 		{
 			s_szWtpShipReason = "pickup state";
@@ -5910,6 +5915,7 @@ void CvUnitAI::AI_transportSeaMove()
 			}
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_EMPTY);
 		if (bEmpty)
 		{
 			if (AI_respondToPickup(MAX_INT, UNITAI_SETTLER))
@@ -5953,6 +5959,7 @@ void CvUnitAI::AI_transportSeaMove()
 			}
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_REST);
 		int iSettlerCount = 0;
 		if (!bEmpty)
 		{
@@ -12915,6 +12922,7 @@ bool CvUnitAI::AI_heal(int iDamagePercent, int iMaxPath)
 // Returns true if a mission was pushed...
 bool CvUnitAI::AI_afterAttack()
 {
+	WtpTiming::Scope wtpAfterAttackTimer(WtpTiming::SLOT_UA_AFTERATTACK); // WTP: timing log
 	if (isHuman())
 	{
 		return false;
@@ -21498,6 +21506,15 @@ bool CvUnitAI::AI_retreatFromDanger()
 				{
 					if (!(pLoopPlot->isVisibleEnemyUnit(this)))
 					{
+						// WTP: only a city or a plot to cross the ocean from can get a value above 0 (the best plot needs more than
+						// 0); every other plot searched a path for nothing (a hurt or threatened ship searched all plots around it)
+						const bool bCrossEurope = canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_EUROPE);
+						const bool bCrossAfrica = canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_AFRICA);
+						if (!bCrossEurope && !bCrossAfrica && pLoopPlot->getPlotCity() == NULL)
+						{
+							continue;
+						}
+
 						int iPathTurns;
 						if (generatePath(pLoopPlot, MOVE_IGNORE_DANGER, true, &iPathTurns))
 						{
@@ -21508,11 +21525,11 @@ bool CvUnitAI::AI_retreatFromDanger()
 
 								if (iPathLength < iMovesLeft)
 								{
-									if (canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_EUROPE))
+									if (bCrossEurope)
 									{
 										iValue += (eMissionAI == MISSIONAI_SAIL_TO_EUROPE) ? 1000 : 500;
 									}
-									if (canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_AFRICA))
+									if (bCrossAfrica)
 									{
 										iValue += (eMissionAI == MISSIONAI_SAIL_TO_AFRICA) ? 1000 : 500;
 									}
