@@ -268,8 +268,10 @@ class CvEventManager:
 			CvCameraControls.g_CameraControls.handleInput( theKey )
 
 # Dale - AoD: AoDCheatMenu START
-			if (self.bAllowCheats):		# TAC - Multiplayer - koma13
-				if( theKey == int(InputTypes.KB_Z) and self.bShift and self.bCtrl ) :
+			# WTP: the menu (AI autoplay of N turns, gold) also opens without the cheat code of the game, but never in a network game
+			if (self.bAllowCheats or not gc.getGame().isNetworkMultiPlayer()):		# TAC - Multiplayer - koma13
+				# (Z or Y: the game reads the position of the key, on a German keyboard the Z of the US layout is the Y)
+				if( (theKey == int(InputTypes.KB_Z) or theKey == int(InputTypes.KB_Y)) and self.bShift and self.bCtrl ) :
 					self.beginEvent(CvUtil.EventAoDCheatMenu)
 # Dale - AoD: AoDCheatMenu END
 

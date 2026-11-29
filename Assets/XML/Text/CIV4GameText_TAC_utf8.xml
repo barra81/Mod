@@ -3351,4 +3351,17 @@
 		<German>Hafensteuer: %d1%% (auf jeden Verkauf)</German>
 		<Russian>Портовый налог: %d1%% (с каждой продажи)</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PLOT_WITHOUT_FOREST</Tag>
+		<English>Without %s1: %s2</English>
+		<German>Ohne %s1: %s2</German>
+		<Russian>Без объекта «%s1»: %s2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PLOT_WITHOUT_FOREST_NOTHING</Tag>
+		<English>nothing</English>
+		<German>nichts</German>
+		<Russian>ничего</Russian>
+	</TEXT>
+
 </Civ4GameText>

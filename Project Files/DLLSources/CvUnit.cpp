@@ -15763,7 +15763,9 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 		}
 
 		//popup europe screen
-		if (bShowEuropeScreen)
+		// WTP: not for an automated ship (trade route, automated transport): it is handled without the player, the screens of the ports (Europe, Africa, Port Royal) must
+		// not jump up at the arrival of such a ship, the player opens them himself
+		if (bShowEuropeScreen && !(getGroup() != NULL && getGroup()->isAutomated()))
 		{
 			if (getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE)
 			{

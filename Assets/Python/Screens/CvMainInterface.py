@@ -2401,6 +2401,7 @@ class CvMainInterface:
 			screen.hide("GarrisonUnit" + str(i))
 			screen.hide("GarrisonHealth" + str(i))
 			screen.hide("GarrisonMoveIcon" + str(i))
+			screen.hide("GarrisonStudentIcon" + str(i))
 		LAST_CACHED_GARRISON_UNITS_COUNT = CyInterface().getNumCachedInterfacePlotUnits()
 
 		xPosition = 0
@@ -2443,12 +2444,29 @@ class CvMainInterface:
 								szFileName = ArtFileMgr.getInterfaceArtInfo("OVERLAY_NOMOVE").getPath()
 							screen.addDDSGFCAt( "GarrisonMoveIcon" + str(i), "CityGarrisonPanel", szFileName, cityGarrisonX, (STACK_BAR_HEIGHT * 3 / 2) + (yPosition * (GarrisonButtonSize + self.PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION)), self.PLOT_LIST_ICON_SIZE, self.PLOT_LIST_ICON_SIZE, WidgetTypes.WIDGET_EJECT_CITIZEN, -1, -1, False )
 
+						# WTP: a small book (the symbol of the education) in the upper right corner of a unit whose specialization the city cannot educate yet
+						# (see isNewSpecializationForCity)
+							try:
+								if self.isNewSpecializationForCity(pLoopUnit, pHeadSelectedCity):
+									screen.setLabelAt("GarrisonStudentIcon" + str(i), "CityGarrisonPanel", u"<font=2>%c</font>" % gc.getYieldInfo(YieldTypes.YIELD_EDUCATION).getChar(), CvUtil.FONT_RIGHT_JUSTIFY, cityGarrisonX + GarrisonButtonSize - 2, (STACK_BAR_HEIGHT * 3 / 2) + (yPosition * (GarrisonButtonSize + self.PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION)) + 2, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_EJECT_CITIZEN, pLoopUnit.getID(), -1 )
+									screen.show("GarrisonStudentIcon" + str(i))
+							except:
+								pass
+
 							xPosition += 1
 							if (xPosition == 3):
 								xPosition = 0
 								yPosition += 1
 
 		return 0
+
+	# WTP: a specialist (a unit type that teaches: teacher weight above 0) whose specialization the city cannot educate yet: the city learns it when a unit of this type
+	# works in it (CvCity::doSpecialists), until then the unit type is not in the list of the professions that the school can teach (CvCity::canTeach)
+	def isNewSpecializationForCity( self, pUnit, pCity ):
+		eUnitType = pUnit.getUnitType()
+		if gc.getUnitInfo(eUnitType).getTeacherWeight() <= 0:
+			return False
+		return not pCity.canTeach(eUnitType)
 
 	# Will update the game data strings
 	def updateGameDataStrings( self ):

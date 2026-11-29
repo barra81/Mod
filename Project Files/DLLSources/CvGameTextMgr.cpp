@@ -2933,12 +2933,52 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 			{
 				iYield = pPlot->calculatePotentialYield(((YieldTypes)iI), NULL, true);
 
+				// WTP: with the bare map switched on the animals that the plot has by nature (livestock yields, e.g. from a resource) are listed with their amount like
+				// the other yields, as they would be without any improvement and independent of the stock of the animals in a city (which limits the normal yield).
+				// On a plot with a forest they are not listed here but in the line "without forest" below.
+				if (iYield == 0 && gDLL->getInterfaceIFace()->isBareMapMode() && GC.getYieldInfo((YieldTypes)iI).isLivestock() && pPlot->isRevealed(GC.getGameINLINE().getActiveTeam(), false)
+					&& !(pPlot->getFeatureType() != NO_FEATURE && GC.getFeatureInfo(pPlot->getFeatureType()).getArtInfo()->getTileArtType() == TILE_ART_TYPE_TREES))
+				{
+					iYield = pPlot->calculateNatureYield((YieldTypes)iI, GC.getGameINLINE().getActiveTeam());
+				}
+
 				if (iYield != 0)
 				{
 					szTempBuffer.Format(L", %d%c", iYield, GC.getYieldInfo((YieldTypes) iI).getChar());
 					szString.append(szTempBuffer);
 				}
 			}
+		}
+
+		// WTP: with the bare map switched on (toggle "bare map") a plot with a forest (a feature that is drawn as trees) also names what it would give without it, with
+		// the improvement, route and owner as they are shown above. Only a line in the tooltip.
+		if (gDLL->getInterfaceIFace()->isBareMapMode() && pPlot->isRevealed(GC.getGameINLINE().getActiveTeam(), false) && pPlot->getFeatureType() != NO_FEATURE
+			&& GC.getFeatureInfo(pPlot->getFeatureType()).getArtInfo()->getTileArtType() == TILE_ART_TYPE_TREES)
+		{
+			const TeamTypes eForestTeam = GC.getGameINLINE().getActiveTeam();
+			PlayerTypes eForestPlayer = pPlot->getRevealedOwner(eForestTeam, false);
+			if (eForestPlayer == NO_PLAYER)
+			{
+				eForestPlayer = GC.getGameINLINE().getActivePlayer();
+			}
+			CvWString szForestYields;
+			for (YieldTypes eForestYield = FIRST_YIELD; eForestYield < NUM_YIELD_TYPES; ++eForestYield)
+			{
+				int iForestYield = pPlot->calculatePotentialYield(eForestYield, eForestPlayer, pPlot->getRevealedImprovementType(eForestTeam, false), true,
+					pPlot->getRevealedRouteType(eForestTeam, false), NO_UNIT, true);
+				// the animals that the plot has by nature without the forest (not limited by the stock of a city, see above)
+				if (iForestYield == 0 && GC.getYieldInfo(eForestYield).isLivestock() && !pPlot->isWater())
+				{
+					iForestYield = pPlot->calculateNatureYield(eForestYield, eForestTeam, true);
+				}
+				if (iForestYield != 0)
+				{
+					szTempBuffer.Format(L"%s%d%c", szForestYields.empty() ? L"" : L", ", iForestYield, GC.getYieldInfo(eForestYield).getChar());
+					szForestYields += szTempBuffer;
+				}
+			}
+			szString.append(NEWLINE);
+			szString.append(gDLL->getText("TXT_KEY_WTP_PLOT_WITHOUT_FOREST", GC.getFeatureInfo(pPlot->getFeatureType()).getDescription(), szForestYields.empty() ? gDLL->getText("TXT_KEY_WTP_PLOT_WITHOUT_FOREST_NOTHING").GetCString() : szForestYields.GetCString()));
 		}
 
 		//WTP, ray, Lakes - START
