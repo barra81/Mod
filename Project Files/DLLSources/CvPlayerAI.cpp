@@ -12864,6 +12864,8 @@ struct WtpBrakeStats
 	int iMapLimit;        // map term
 	int iAfterHuman;      // limit after the human term (before the leader cap and the floor)
 	int iCap;             // leader cap (-1: none, no other AI)
+	int iUnitCutPct;      // cut of the limit by the unit load term in percent
+	int iUnitsPer100;     // units (without settlers) per city, times 100
 	int iSpeed;           // game speed in percent
 	int iHumanMax;        // biggest human city count
 	int iOtherAis;        // other colonial AIs
@@ -12917,6 +12919,7 @@ static FILE* wtpOpenBrakeLog()
 		fputs("#   'wants more cities' (R above the cities) into 'enough' (B not above). 'since last line: founded F, gained G, lost L': cities founded, gained by conquest or trade, lost (conquered or razed). 'units U, settlers S'.\n", f);
 		fputs("# Limit = max(floor, min(map term mixed with the human term, leader cap)). Map term = land plots * game speed% / (colonial powers * plotsPerCity * 100). Human term: humanPct% of the biggest human city count,\n", f);
 		fputs("#   weight humanWeight% against the map term. Leader cap = leaderPct% of the average city count of the other colonial AIs + 2. Above the limit only falloff% of the extra wish is kept: B = limit + (R - limit) * falloff%.\n", f);
+		fputs("# Unit load term: '| unit load: U per city, cut P%': units without settlers per city, and the cut of the limit in percent (unitsPerCity free of charge, then unitsPctPerUnit % per unit per city, at most unitsMaxPct %). Applied after the leader cap, the floor still holds.\n", f);
 		fputs("# Difficulty: leaderPct and falloff depend on the level (step -1 = Explorer and easier, 0 = Conquistador, +1 Governor, +2 Patriot, +3 Revolutionary), the other values do not, so logs of different levels can be compared.\n", f);
 		fputs("# The cost of the AI per player (turn time, cities, units) and the units by AI type are in WTP_Timing.txt ('per player' and 'units by AI type' tables): compare by game turn.\n", f);
 		fputs("# ---- end of legend ----\n", f);
@@ -12949,10 +12952,11 @@ static void wtpBrakeNoteWish(CvPlayerAI& kPlayer, int iRaw, int iBraked)
 	FILE* f = wtpOpenBrakeLog();
 	if (f != NULL)
 	{
-		fprintf(f, "turn %d | player %d | cities %d | limit %d (map %d, speed %d%%, human max %d, other AIs %d with %d cities) | limit from %s (map term %d, after human term %d, leader cap %d) | wish %d -> %d | checks %d, blocked %d | since last line: founded %d, gained %d, lost %d | units %d, settlers %d\n",
+		fprintf(f, "turn %d | player %d | cities %d | limit %d (map %d, speed %d%%, human max %d, other AIs %d with %d cities) | limit from %s (map term %d, after human term %d, leader cap %d) | wish %d -> %d | checks %d, blocked %d | since last line: founded %d, gained %d, lost %d | units %d, settlers %d | unit load: %d.%02d per city, cut %d%%\n",
 			iTurn, iID, kPlayer.getNumCities(), kStat.iLimit, kStat.iMapLimit, kStat.iSpeed, kStat.iHumanMax, kStat.iOtherAis, kStat.iOtherCities,
 			(kStat.szBinding != NULL) ? kStat.szBinding : "?", kStat.iMapLimit, kStat.iAfterHuman, kStat.iCap, iRaw, iBraked, kStat.iChecks, kStat.iBlocked,
-			kStat.iFounded, kStat.iGained, kStat.iLost, kPlayer.getNumUnits(), kPlayer.AI_totalUnitAIs(UNITAI_SETTLER));
+			kStat.iFounded, kStat.iGained, kStat.iLost, kPlayer.getNumUnits(), kPlayer.AI_totalUnitAIs(UNITAI_SETTLER),
+			kStat.iUnitsPer100 / 100, kStat.iUnitsPer100 % 100, kStat.iUnitCutPct);
 		fclose(f);
 	}
 	kStat.iChecks = 0;
@@ -13086,6 +13090,7 @@ int CvPlayerAI::AI_desiredCityCount()
 // human term:  the limit moves towards 150% of the biggest human city count (weak weight, so the map size stays the strongest term)
 // leader cap:  nobody gets bigger than 130% of the average of the other colonial AIs (plus 2), so no single AI runs away (130% is the default of
 //              Conquistador; the percentage is set per difficulty level in WTP_Settings.txt, see wtpBrakeLeaderPct)
+// unit load: -3% per unit per city (settlers not counted) above 12, at most -15% (AiBrakeUnits* in WTP_Settings.txt), see below
 // the limit never falls below the floor (default 10)
 int CvPlayerAI::AI_getCityBrakeLimit()
 {
@@ -13159,6 +13164,21 @@ int CvPlayerAI::AI_getCityBrakeLimit()
 		iLimit = std::min(iLimit, iCap);
 	}
 
+	// unit load term: the units are what costs the turn time, so an AI that keeps many units per city gets a somewhat lower limit. Settlers do not count
+	// (they are the colonists that populate the new cities), and the first units per city are free of charge (garrisons, workers, traders and the soldiers
+	// that the AI needs for the war of independence against its king). Only a soft cut: a few percent per unit above the free amount, never more than the maximum,
+	// and the floor still holds. The AI is not forced to disband anything, it only founds fewer further cities.
+	int iUnitCutPct = 0;
+	int iUnitsPer100 = 0;
+	if (getNumCities() > 0)
+	{
+		const int iUnits = std::max(0, getNumUnits() - AI_totalUnitAIs(UNITAI_SETTLER));
+		iUnitsPer100 = (iUnits * 100) / getNumCities();
+		const int iExcess100 = std::max(0, iUnitsPer100 - kSet.iBrakeUnitsPerCity * 100);
+		iUnitCutPct = std::min(kSet.iBrakeUnitsMaxPct, (iExcess100 * kSet.iBrakeUnitsPctPerUnit) / 100);
+		iLimit = (iLimit * (100 - iUnitCutPct)) / 100;
+	}
+
 	// (for the log) the term that decides: the floor, the leader cap, the human term (it pulled the limit below the map term) or the map term
 	const int iBeforeFloor = iLimit;
 	iLimit = std::max(kSet.iBrakeFloor, iLimit);
@@ -13187,6 +13207,8 @@ int CvPlayerAI::AI_getCityBrakeLimit()
 	kStat.iMapLimit = iMapLimit;
 	kStat.iAfterHuman = iAfterHuman;
 	kStat.iCap = iCapUsed;
+	kStat.iUnitCutPct = iUnitCutPct;
+	kStat.iUnitsPer100 = iUnitsPer100;
 	kStat.iSpeed = iSpeed;
 	kStat.iHumanMax = iHumanMax;
 	kStat.iOtherAis = iOtherAis;

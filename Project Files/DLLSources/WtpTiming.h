@@ -190,7 +190,8 @@
 // changed while the game is running:
 //   PathfinderParallel=1     1 = child nodes of the path search are expanded with TBB, 0 = always serial (default, faster in the measurements)
 //   PathfinderMinChildren=0  parallel only when at least this many child nodes have to be expanded in one step
-//   AiBrake*                 the soft limit of the AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE)
+//   AiBrake*                 the soft limit of the AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE): floor, plots per city, human term,
+//                            unit load term (AiBrakeUnitsPerCity / AiBrakeUnitsPctPerUnit / AiBrakeUnitsMaxPct), difficulty values
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -550,6 +551,9 @@ namespace WtpTiming
 		int iBrakePlotsPerCity;   // land plots a colonial power gets per city (map size term)
 		int iBrakeHumanPct;       // the soft limit follows this percentage of the biggest human city count
 		int iBrakeHumanWeight;    // weight in percent of that human term against the map term
+		int iBrakeUnitsPerCity;   // unit load term: units (without settlers) per city that are free of charge
+		int iBrakeUnitsPctPerUnit; // for every unit per city above that the limit is cut by this many percent
+		int iBrakeUnitsMaxPct;    // the biggest cut of the limit by the unit load term in percent
 		// the next two depend on the difficulty level (index = step from Conquistador + 1, see CvPlayerAI.cpp wtpBrakeStep): 0 = Explorer and easier, 1 = Conquistador,
 		// 2 = Governor, 3 = Patriot, 4 = Revolutionary
 		int aiBrakeLeaderPct[5];  // an AI may not be bigger than this percentage of the average of the other AIs (plus 2)
@@ -658,7 +662,10 @@ namespace WtpTiming
 			kData.iBrakeFloor = 10;
 			kData.iBrakePlotsPerCity = 50;
 			kData.iBrakeHumanPct = 150;
-			kData.iBrakeHumanWeight = 25;
+			kData.iBrakeHumanWeight = 35;
+			kData.iBrakeUnitsPerCity = 12;
+			kData.iBrakeUnitsPctPerUnit = 3;
+			kData.iBrakeUnitsMaxPct = 15;
 			setBrakeLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
@@ -677,7 +684,10 @@ namespace WtpTiming
 		kData.iBrakeFloor = 10;
 		kData.iBrakePlotsPerCity = 50;
 		kData.iBrakeHumanPct = 150;
-		kData.iBrakeHumanWeight = 25;
+		kData.iBrakeHumanWeight = 35;
+		kData.iBrakeUnitsPerCity = 12;
+		kData.iBrakeUnitsPctPerUnit = 3;
+		kData.iBrakeUnitsMaxPct = 15;
 		setBrakeLevelDefaults(kData);
 		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 		kData.szShiftLoadInclude[0] = 0;
@@ -1422,6 +1432,9 @@ namespace WtpTiming
 				fprintf(f, "AiBrakePlotsPerCity=%d\n", kData.iBrakePlotsPerCity);
 				fprintf(f, "AiBrakeHumanPct=%d\n", kData.iBrakeHumanPct);
 				fprintf(f, "AiBrakeHumanWeight=%d\n", kData.iBrakeHumanWeight);
+				fprintf(f, "AiBrakeUnitsPerCity=%d\n", kData.iBrakeUnitsPerCity);
+				fprintf(f, "AiBrakeUnitsPctPerUnit=%d\n", kData.iBrakeUnitsPctPerUnit);
+				fprintf(f, "AiBrakeUnitsMaxPct=%d\n", kData.iBrakeUnitsMaxPct);
 				// (the leader cap and falloff lines of Conquistador and the other levels, with explanations)
 				writeBrakeLevelLines(f, kData, true);
 				fprintf(f, "\n");
@@ -1470,6 +1483,18 @@ namespace WtpTiming
 			else if (sscanf(szLine, "AiBrakeHumanWeight=%d", &iValue) == 1)
 			{
 				kData.iBrakeHumanWeight = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeUnitsPerCity=%d", &iValue) == 1)
+			{
+				kData.iBrakeUnitsPerCity = std::max(1, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakeUnitsPctPerUnit=%d", &iValue) == 1)
+			{
+				kData.iBrakeUnitsPctPerUnit = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeUnitsMaxPct=%d", &iValue) == 1)
+			{
+				kData.iBrakeUnitsMaxPct = std::min(90, std::max(0, iValue));
 			}
 			else if (sscanf(szLine, "AiBrakeLeaderPct_EasierLevels=%d", &iValue) == 1)
 			{
