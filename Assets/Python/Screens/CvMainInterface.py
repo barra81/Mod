@@ -17,6 +17,7 @@ import CvScreensInterface
 # Achievements END
 import CvEventInterface
 import time
+import random
 import re
 import sdToolKit
 import sys
@@ -11829,6 +11830,58 @@ class CvMainInterface:
 						)
 
 	# Updates the Screen
+	# WTP: quiet music in the city screen. The game stops its music when the city screen opens (the engine does it, nothing in the mod can change that). So the mod
+	# starts one of the quiet songs below (AS2D scripts of the soundtrack, the length of the song in seconds) when the city screen opens from the map, a different
+	# one by chance every time (never the one of the last visit), starts another one when it is over while the screen is still open, and stops it when the screen
+	# closes. Changing from one city to the next one keeps the song. The volume is the one of the music (the scripts are of the type GAME_MUSIC).
+	CITY_MUSIC = (("AS2D_RaR_18", 123), ("AS2D_RaR_19", 130), ("AS2D_RaR_1", 253), ("AS2D_RaR_2", 172), ("AS2D_RaR_3", 201), ("AS2D_RaR_5", 221),
+		("AS2D_RaR_12", 133), ("AS2D_RaR_14", 218), ("AS2D_RaR_15", 277), ("AS2D_RaR_9", 137), ("AS2D_RaR_13", 219),
+		("AS2D_WTP_48", 502), ("AS2D_WTP_09", 397), ("AS2D_WTP_69", 174), ("AS2D_WTP_55", 253), ("AS2D_WTP_27", 206), ("AS2D_WTP_17", 231),
+		("AS2D_WTP_67", 519), ("AS2D_WTP_74", 425), ("AS2D_WTP_39", 378))
+	iCityMusicHandle = -1 # the handle of the song that the mod plays (-1: none)
+	fCityMusicEnd = 0.0 # the time (time.time()) when it is over
+	iCityMusicLast = -1 # index of the song of the last visit
+	bCityMusicScreen = False # the city screen was up at the last check
+
+	def updateCityMusic( self ):
+		try:
+			bUp = bool(CyInterface().isCityScreenUp())
+			if bUp:
+				if not self.bCityMusicScreen:
+					self.bCityMusicScreen = True
+					self.playCityMusic()
+				elif self.iCityMusicHandle != -1 and time.time() > self.fCityMusicEnd:
+					# (the song is over: the next one by chance)
+					self.playCityMusic()
+			elif self.bCityMusicScreen:
+				self.bCityMusicScreen = False
+				self.stopCityMusic()
+		except:
+			pass
+
+	def playCityMusic( self ):
+		self.stopCityMusic()
+		try:
+			aChoices = [i for i in range(len(self.CITY_MUSIC)) if i != self.iCityMusicLast]
+			# (the random module of Python, not the random numbers of the game: those are the same on all computers and a sound that only plays here must not use them)
+			iChoice = random.choice(aChoices)
+			self.iCityMusicLast = iChoice
+			szScript, iSeconds = self.CITY_MUSIC[iChoice]
+			self.iCityMusicHandle = CyAudioGame().Play2DSound(szScript)
+			if self.iCityMusicHandle is None:
+				self.iCityMusicHandle = -1
+			self.fCityMusicEnd = time.time() + iSeconds
+		except:
+			self.iCityMusicHandle = -1
+
+	def stopCityMusic( self ):
+		try:
+			if self.iCityMusicHandle != -1:
+				CyAudioGame().Destroy2DSound(self.iCityMusicHandle)
+		except:
+			pass
+		self.iCityMusicHandle = -1
+
 	def update( self, fDelta ):
 		self.iTick += 1
 		self.updateTerritorialInfluenceEditor()
@@ -11838,6 +11891,7 @@ class CvMainInterface:
 		self.updatePostJump()
 		self.checkTradeReturnPending()
 		self.updateCityJump()
+		self.updateCityMusic()
 		self.updateMessageMove()
 		self.updateMessageHover()
 		try:
