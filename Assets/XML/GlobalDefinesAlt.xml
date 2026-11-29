@@ -1824,4 +1824,5 @@
 		<DefineName>MESSAGE_PANEL_HIDE_ENGINE_DISPLAY</DefineName>
 		<iDefineIntVal>1</iDefineIntVal>
 	</Define>
+
 </Civ4Defines>

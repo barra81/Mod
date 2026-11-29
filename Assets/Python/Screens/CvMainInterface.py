@@ -4292,7 +4292,8 @@ class CvMainInterface:
 
 	# the sell prices of a cargo slot (the lines Europe / Africa / Port Royal and the line Total): only the line Total stays, the three markets are its
 	# the line "Total value" of a loaded sea transport: the lines of the goods on board (marked with >> by the DLL) become its child window
-	# the line "Statistics" of a transport of the player (DLL): the rows after it (marked with \u00ab) become its child window
+	# the line "Statistics" of a transport of the player (DLL): the rows after it (marked with \u00ab) become its child window; its rows Logs (\u00aa lines), Balance (\u00a4 lines)
+	# and Last trip (\u00a3 lines) have a child window of their own
 	def foldTransportStats( self, aFinal ):
 		try:
 			szPrefix = self.getTipPrefix("TXT_KEY_WTP_TRANSPORT_STATS", ())
@@ -4317,9 +4318,28 @@ class CvMainInterface:
 					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00ba") == 0:
 						aLegend.append(aFinal[j][0].replace(u"\u00ba", u"", 1))
 						j += 1
+					# the rows of the balance (marked with \u00a4): the child window of the line "Balance" (per turn, per slot, margin, taxes, revenue by place)
+					aBalance = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00a4") == 0:
+						aBalance.append(aFinal[j][0].replace(u"\u00a4", u"", 1))
+						j += 1
+					# the rows of the last trip (marked with \u00a3): the child window of the line "Last trip" (start, paid, margin, per turn, best and worst trip)
+					aTrip = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00a3") == 0:
+						aTrip.append(aFinal[j][0].replace(u"\u00a3", u"", 1))
+						j += 1
+					# the explanations (marked with \u00ac): group (S = row of the statistics, B = row of the balance window, T = row of the last trip window), the text of the row,
+					# \u00ad, the explanation (lines separated by "|"): the child window of the row
+					dExplain = {}
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00ac") == 0:
+						szExplainRow = aFinal[j][0].replace(u"\u00ac", u"", 1)
+						j += 1
+						iSep = szExplainRow.find(u"\u00ad")
+						if iSep > 1:
+							dExplain[(szExplainRow[0], self.normTipText(szExplainRow[1:iSep]))] = szExplainRow[iSep + 1:].replace(u"|", u"\n")
 					if len(aRows) > 0:
 						szRows = u"\n".join(aRows)
-						if len(aLog) > 0 or len(aLegend) > 0:
+						if len(aLog) > 0 or len(aLegend) > 0 or len(aBalance) > 0 or len(aTrip) > 0 or len(dExplain) > 0:
 							if len(self.dNestedDetails) > 200:
 								self.dNestedDetails = {}
 							dRowDetails = {}
@@ -4330,6 +4350,24 @@ class CvMainInterface:
 								self.dWideTips[dRowDetails[0]] = 1
 							if len(aLegend) > 0 and len(aLog) > 0:
 								self.dNestedDetails[dRowDetails[0]] = {len(aLog) - 1: u"\n".join(aLegend)}
+							if len(aBalance) > 0:
+								szBalancePrefix = self.getTipPrefix("TXT_KEY_WTP_TS_BALANCE", (0, 0))
+								for iRow in range(len(aRows)):
+									if len(szBalancePrefix) > 2 and self.normTipText(aRows[iRow]).find(szBalancePrefix) == 0:
+										dRowDetails[iRow] = self.makeExplainedChild(aRows[iRow], aBalance, u"B", dExplain)
+										break
+							if len(aTrip) > 0:
+								szTripPrefix = self.getTipPrefix("TXT_KEY_WTP_TS_LAST_TRIP", (0, 0))
+								for iRow in range(len(aRows)):
+									if len(szTripPrefix) > 2 and self.normTipText(aRows[iRow]).find(szTripPrefix) == 0:
+										dRowDetails[iRow] = self.makeExplainedChild(aRows[iRow], aTrip, u"T", dExplain)
+										break
+							# the other rows of the statistics: the child window is the explanation of the row (the logic and the math)
+							for iRow in range(len(aRows)):
+								if iRow not in dRowDetails:
+									szExplain = dExplain.get((u"S", self.normTipText(aRows[iRow])))
+									if szExplain is not None:
+										dRowDetails[iRow] = szExplain
 							self.dNestedDetails[szRows] = dRowDetails
 						aNewFinal.append([aFinal[k][0], szRows])
 						k = j
@@ -4339,6 +4377,23 @@ class CvMainInterface:
 			return aNewFinal
 		except:
 			return aFinal
+
+	# the child window of the line "Balance" or "Last trip": first the explanation of the line itself (the logic and the math, plain lines), then its rows, each
+	# with its own child window (the explanation of the row, group B or T); returns the text of the window, the nested windows are noted for it
+	def makeExplainedChild( self, szRow, aChildRows, szGroup, dExplain ):
+		aLines = []
+		szOwn = dExplain.get((u"S", self.normTipText(szRow)))
+		if szOwn is not None:
+			aLines = szOwn.split(u"\n")
+		dNested = {}
+		for iChild in range(len(aChildRows)):
+			szChildExplain = dExplain.get((szGroup, self.normTipText(aChildRows[iChild])))
+			if szChildExplain is not None:
+				dNested[len(aLines) + iChild] = szChildExplain
+		szChild = u"\n".join(aLines + aChildRows)
+		if len(dNested) > 0:
+			self.dNestedDetails[szChild] = dNested
+		return szChild
 
 	def foldCargoValue( self, aFinal ):
 		try:

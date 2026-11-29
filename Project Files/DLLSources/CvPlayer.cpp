@@ -17377,6 +17377,12 @@ void CvPlayer::sellYieldUnitToEurope(CvUnit* pUnit, int iAmount, int iCommission
 				// R&R, ray, Smuggling - END
 				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
 
+				// WTP: statistics of the transport (tooltip of the ship): the good was unloaded here, for the gold that the player received
+				if (Transport != NULL)
+				{
+					Transport->noteTransportUnload(eYield, iAmount, iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100, CvUnit::TS_REV_EUROPE, iAmount * kPlayerEurope.getYieldBuyPrice(eYield));
+				}
+
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				if (!pUnit->is(UNITAI_STATE_YIELD_BOUGHT_OFFMAP)) // don't count sales if the cargo was bought at an offmap trading location. This avoids a quest exploit - Nightinggale
 				{
@@ -17572,6 +17578,7 @@ CvUnit* CvPlayer::buyYieldUnit(YieldTypes eYield, int iAmount, CvUnit* pTranspor
 			pTransport->groupTransportedYieldUnits(pUnit);
 		}
 		changeGold(-iPrice);
+		pTransport->noteTransportPurchase(iPrice); // WTP: statistics of the transport (balance in the tooltip of the ship)
 		if (gPlayerLogLevel >= 1 && !isHuman()) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %d %S in %s for %d gold (gold left %d)",
 			getID(), getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), iAmount, GC.getYieldInfo(eYield).getDescription(),
 			eLocation == TRADE_LOCATION_EUROPE ? "EUROPE" : (eLocation == TRADE_LOCATION_AFRICA ? "AFRICA" : "PORT ROYAL"), iPrice, getGold());
@@ -18194,6 +18201,11 @@ void CvPlayer::sellYieldUnitToAfrica(CvUnit* pUnit, int iAmount, int iCommission
 				}
 				// R&R, ray, Smuggling - END
 				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				// WTP: statistics of the transport (tooltip of the ship): unloaded here for the gold that the player received
+				if (pUnit->getTransportUnit() != NULL)
+				{
+					pUnit->getTransportUnit()->noteTransportUnload(eYield, iAmount, iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100, CvUnit::TS_REV_AFRICA, iAmount * kPlayerEurope.getYieldAfricaBuyPrice(eYield));
+				}
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				changeYieldTradedCounters(TRADE_LOCATION_AFRICA, eYield, iAmount, iSellPrice); // WTP, ray, Yields Traded Total for Africa and Port Royal - START
 				// R&R, vetiarvind, Price dependent tax rate change - End
@@ -18736,6 +18748,12 @@ void CvPlayer::sellYieldUnitToPortRoyal(CvUnit* pUnit, int iAmount, int iCommiss
 				int iProfit = getSellToPortRoyalProfit(eYield, iAmount * (100 - iCommission) / 100);
 				int iSellPrice = kPlayerEurope.getYieldPortRoyalBuyPrice(eYield);
 				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+
+				// WTP: statistics of the transport (tooltip of the ship): unloaded here for the gold that the player received
+				if (pUnit->getTransportUnit() != NULL)
+				{
+					pUnit->getTransportUnit()->noteTransportUnload(eYield, iAmount, iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100, CvUnit::TS_REV_ROYAL, iAmount * kPlayerEurope.getYieldPortRoyalBuyPrice(eYield));
+				}
 
 				changeYieldTradedCounters(TRADE_LOCATION_PORT_ROYAL, eYield, iAmount, iSellPrice);
 
