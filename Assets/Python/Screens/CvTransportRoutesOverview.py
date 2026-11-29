@@ -354,7 +354,9 @@ class CvTransportRoutesOverview:
 			aRoutes.append((bAssigned, pRoute.getSourceCityName(), pRoute.getYield(), pRoute.getDestinationCityName(), iRoute, pRoute.getDistanceBetweenCities(), pRoute.isPrivate(), pRoute.isReserved(), pRoute.getDestinationCity().iID == -1))
 			dAssigned[iRoute] = bAssigned
 			dOriginal[iRoute] = bAssigned
-		aRoutes.sort() # routes not activated yet first, then the activated ones; each by source, yield and destination
+		# the routes to a far harbor (Europe, the last entry of the tuple) first as a group of their own, then the routes not activated yet, then the activated ones; each by
+		# source, yield and destination
+		aRoutes.sort(key=lambda t: (not t[8], t))
 		dTransport["routes"] = aRoutes
 		dTransport["assigned"] = dAssigned
 		dTransport["original"] = dOriginal
@@ -663,6 +665,9 @@ class CvTransportRoutesOverview:
 			dUndo = {}
 			for tRoute in self.aShownRoutes.get(iSlot, []):
 				iRoute = tRoute[4]
+				# (the routes to a far harbor are never activated by "select all")
+				if tRoute[8]:
+					continue
 				if dTransport["assigned"].has_key(iRoute) and not dTransport["assigned"][iRoute]:
 					dUndo[iRoute] = False
 					dTransport["assigned"][iRoute] = True
