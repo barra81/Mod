@@ -196,6 +196,11 @@
 // 23. State log WTP_AiStats.txt (CvPlayerAI.cpp wtpLogAiStats, called from CvGame::doTurn, always on, reads only): every 10 turns one line per colonial player (the human too, as reference):
 //     cities, population, units, ships, gold, rebel sentiment average, net yields, score, and since the last line the ships refused by the ship limit and the free immigrants given / skipped.
 //     Purpose: compare games with and without the brakes (the timing log only shows the time, not what the brakes did to the AI). The first line of a session names difficulty and options.
+// 24. Settlement brake as a soft ramp (autoplay game with all options: the brake came too late, the AI reached 40+ cities): AiBrakeStartPct (default 50): from this percentage of the
+//     soft limit on every further city keeps a smaller part of the wish (100% at the start down to the falloff of the level at the limit, then still less, minimum 10%), instead of
+//     nothing below the limit and a flat falloff above it (CvPlayerAI.cpp wtpBrakeSoftWish). Warships are not limited (the AI needs them). Workforce plan step 3: the first regular
+//     colonist of a type in a scan of a colony notes the jobs that can be pairs, the others of its type look at those only (the 99 million pairs per turn change were about half
+//     dead or blocked jobs; same pairs and order). Not measured yet: compare the counter 'pairs looked at' and the time of step 3.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
 //
@@ -207,7 +212,7 @@
 //   PathfinderParallel=1     1 = child nodes of the path search are expanded with TBB, 0 = always serial (default, faster in the measurements)
 //   PathfinderMinChildren=0  parallel only when at least this many child nodes have to be expanded in one step
 //   AiBrake*                 the soft limit of the AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE): floor, plots per city, human term,
-//                            unit load term (AiBrakeUnitsPerCity / AiBrakeUnitsPctPerUnit / AiBrakeUnitsMaxPct), difficulty values
+//                            unit load term (AiBrakeUnitsPerCity / AiBrakeUnitsPctPerUnit / AiBrakeUnitsMaxPct), start of the soft ramp (AiBrakeStartPct), difficulty values
 //   AiShip*                  the limit of the transport ships of a colonial AI (game option GAMEOPTION_AI_SHIP_LIMIT): AiShipBase, AiShipFloor and the ships per 100
 //                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
 //   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct, AiBonusRebelPct,
@@ -574,6 +579,7 @@ namespace WtpTiming
 		int iBrakeUnitsPerCity;   // unit load term: units (without settlers) per city that are free of charge
 		int iBrakeUnitsPctPerUnit; // for every unit per city above that the limit is cut by this many percent
 		int iBrakeUnitsMaxPct;    // the biggest cut of the limit by the unit load term in percent
+		int iBrakeStartPct;       // the brake starts to take effect at this percentage of the soft limit and gets stronger with every further city (soft ramp)
 		// the next two depend on the difficulty level (index = step from Conquistador + 1, see CvPlayerAI.cpp wtpBrakeStep): 0 = Explorer and easier, 1 = Conquistador,
 		// 2 = Governor, 3 = Patriot, 4 = Revolutionary
 		int aiBrakeLeaderPct[5];  // an AI may not be bigger than this percentage of the average of the other AIs (plus 2)
@@ -732,6 +738,13 @@ namespace WtpTiming
 	}
 
 	// the explained lines of the brake settings per difficulty level (new settings file, or appended to an older one that does not have them yet)
+	// the start of the soft ramp of the settlement brake (one value for all levels)
+	inline void writeBrakeStartLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# Soft ramp of the settlement brake: it starts to take effect at this percentage of the soft limit (AiBrakeStartPct) and keeps a smaller part of the wish for further cities with every city, from 100%% at the start to the falloff percentage at the limit, and still less above it (down to 10%%, or the falloff if that is lower). 100 = no ramp: only above the limit.\n");
+		fprintf(f, "AiBrakeStartPct=%d\n", kData.iBrakeStartPct);
+	}
+
 	inline void writeBrakeLevelLines(FILE* f, const Data& kData, bool bWithConquistador)
 	{
 		fprintf(f, "# --- AI settlement brake: how strict it is on each difficulty level ---\n");
@@ -772,6 +785,7 @@ namespace WtpTiming
 			kData.iBrakeUnitsPerCity = 12;
 			kData.iBrakeUnitsPctPerUnit = 3;
 			kData.iBrakeUnitsMaxPct = 15;
+			kData.iBrakeStartPct = 50;
 			setBrakeLevelDefaults(kData);
 			setShipLevelDefaults(kData);
 			setBonusLevelDefaults(kData);
@@ -796,6 +810,7 @@ namespace WtpTiming
 		kData.iBrakeUnitsPerCity = 12;
 		kData.iBrakeUnitsPctPerUnit = 3;
 		kData.iBrakeUnitsMaxPct = 15;
+		kData.iBrakeStartPct = 50;
 		setBrakeLevelDefaults(kData);
 		setShipLevelDefaults(kData);
 		setBonusLevelDefaults(kData);
@@ -1545,6 +1560,7 @@ namespace WtpTiming
 				fprintf(f, "AiBrakeUnitsPerCity=%d\n", kData.iBrakeUnitsPerCity);
 				fprintf(f, "AiBrakeUnitsPctPerUnit=%d\n", kData.iBrakeUnitsPctPerUnit);
 				fprintf(f, "AiBrakeUnitsMaxPct=%d\n", kData.iBrakeUnitsMaxPct);
+				writeBrakeStartLine(f, kData);
 				// (the leader cap and falloff lines of Conquistador and the other levels, with explanations)
 				writeBrakeLevelLines(f, kData, true);
 				fprintf(f, "\n");
@@ -1563,6 +1579,7 @@ namespace WtpTiming
 		bool bFoundLevels = false; // the file has the brake values per difficulty level
 		bool bFoundShips = false; // the file has the ship limit values
 		bool bFoundBonus = false; // the file has the AI bonus brake values
+		bool bFoundStart = false; // the file has the start of the soft ramp of the brake
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1607,6 +1624,11 @@ namespace WtpTiming
 			else if (sscanf(szLine, "AiBrakeUnitsPctPerUnit=%d", &iValue) == 1)
 			{
 				kData.iBrakeUnitsPctPerUnit = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeStartPct=%d", &iValue) == 1)
+			{
+				bFoundStart = true;
+				kData.iBrakeStartPct = std::min(100, std::max(0, iValue));
 			}
 			else if (sscanf(szLine, "AiBrakeUnitsMaxPct=%d", &iValue) == 1)
 			{
@@ -1719,6 +1741,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeLevelLines(f, kData, false);
+				fclose(f);
+			}
+		}
+		if (!bFoundStart)
+		{
+			// an older settings file without the start of the soft ramp: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeBrakeStartLine(f, kData);
 				fclose(f);
 			}
 		}

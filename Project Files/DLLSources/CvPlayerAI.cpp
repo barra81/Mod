@@ -12846,6 +12846,29 @@ static int wtpBrakeFalloff()
 	return std::min(100, std::max(0, WtpTiming::data().aiBrakeFalloff[wtpBrakeStep() + 1]));
 }
 
+// WTP: the wish for cities after the settlement brake, a soft ramp: up to the start (AiBrakeStartPct percent of the soft limit) the wish is kept completely. Every further city
+// keeps a smaller part of it: the part falls in equal steps from 100% at the start to the falloff percentage of the level at the limit, and goes on falling above the limit
+// (down to 10%, or to the falloff if that is lower; falloff 100 = no brake at all). The wish is the sum of these parts (in 1/10000 city), so it is the same function of the
+// raw wish for every call (the settler gate asks very often, the loop is at most about 60 steps).
+static int wtpBrakeSoftWish(int iRaw, int iLimit)
+{
+	const int iFalloff = wtpBrakeFalloff();
+	const int iStart = std::max(1, (iLimit * WtpTiming::data().iBrakeStartPct) / 100);
+	if (iRaw <= iStart)
+	{
+		return iRaw;
+	}
+	const int iWidth = std::max(1, iLimit - iStart);
+	const int iSlope = ((100 - iFalloff) * 100) / iWidth; // the part kept falls by this much (1/100 percent) with every city
+	const int iMinRate = std::min(iFalloff, 10) * 100;
+	int iSum = iStart * 10000;
+	for (int i = 0; iStart + i < iRaw; i++)
+	{
+		iSum += std::max(iMinRate, 10000 - i * iSlope);
+	}
+	return iSum / 10000;
+}
+
 static FILE* wtpOpenBrakeLog(); // (defined below)
 
 // WTP: AI ship limit (game option GAMEOPTION_AI_SHIP_LIMIT). The transport ships cost turn time (about 23 ms each per turn at 125 ships, more with a bigger fleet:
@@ -13137,14 +13160,14 @@ static FILE* wtpOpenBrakeLog()
 		fputs("#   CvGame.cpp: CvGame::setInitialItems (the 'max European AIs' line). City events: CvPlayer::found (founded), CvPlayer::acquireCity (gained), CvCity::kill (lost).\n", f);
 		fputs("# 'max European AIs=A | European AIs left=B | converted to natives=C | removed=D | kings removed=K': at the start of the game: the chosen maximum, the European AIs that remain, those turned into free native tribes, those removed, and the kings of the removed (and converted) AIs that were removed with them.\n", f);
 		fputs("# 'map | ...': once per map and difficulty: script, fixed (world builder file) or random, size, plots, land plots, colonial powers (humans), game speed, difficulty (step from Conquistador, see below),\n", f);
-		fputs("#   and the values of the brake that are used: floor, plotsPerCity, humanPct, humanWeight, leaderPct, falloff.\n", f);
+		fputs("#   and the values of the brake that are used: floor, plotsPerCity, humanPct, humanWeight, leaderPct, falloff, startPct.\n", f);
 		fputs("# 'turn T | player P | cities C | limit L (map M, speed S%, human max H, other AIs N with K cities) | ...': every 25 turns (and at the first use) per colonial AI. cities = its city count now, limit = the soft limit,\n", f);
 		fputs("#   map = the map term, speed = game speed in percent, human max = biggest human city count, other AIs N with K cities = the other colonial AIs and their cities together.\n", f);
 		fputs("#   'limit from X (map term M, after human term H, leader cap Z)': the term that decided the limit (floor / leader cap / human / map), Z = -1: there is no other AI.\n", f);
 		fputs("#   'wish R -> B': the wish for cities (AI_desiredCityCount) before the brake R and after it B. 'checks N, blocked K': how often the wish was asked since the last line and how often the brake turned\n", f);
 		fputs("#   'wants more cities' (R above the cities) into 'enough' (B not above). 'since last line: founded F, gained G, lost L': cities founded, gained by conquest or trade, lost (conquered or razed). 'units U, settlers S'.\n", f);
 		fputs("# Limit = max(floor, min(map term mixed with the human term, leader cap)). Map term = land plots * game speed% / (colonial powers * plotsPerCity * 100). Human term: humanPct% of the biggest human city count,\n", f);
-		fputs("#   weight humanWeight% against the map term. Leader cap = leaderPct% of the average city count of the other colonial AIs + 2. Above the limit only falloff% of the extra wish is kept: B = limit + (R - limit) * falloff%.\n", f);
+		fputs("#   weight humanWeight% against the map term. Leader cap = leaderPct% of the average city count of the other colonial AIs + 2. Soft ramp: the wish is kept completely up to startPct% of the limit; every further city keeps a smaller part of it, from 100% at the start to falloff% at the limit and still less above it (down to 10%, or the falloff if lower), see wtpBrakeSoftWish. B is the sum of these parts.\n", f);
 		fputs("# Unit load term: '| unit load: U per city, cut P%': units without settlers per city, and the cut of the limit in percent (unitsPerCity free of charge, then unitsPctPerUnit % per unit per city, at most unitsMaxPct %). Applied after the leader cap, the floor still holds.\n", f);
 		fputs("# Difficulty: leaderPct and falloff depend on the level (step -1 = Explorer and easier, 0 = Conquistador, +1 Governor, +2 Patriot, +3 Revolutionary), the other values do not, so logs of different levels can be compared.\n", f);
 		fputs("# 'ships | turn T | player P | cities C | transport ships N (warships among them: W) | limit L (base B + cities x P%, floor F, step S from Conquistador) | coast transports K | units U': the game option 'AI Ship Limit', every 25 turns per colonial AI and at the first use.\n", f);
@@ -13226,12 +13249,12 @@ static void wtpLogBrakeMap(int iColonial, int iHumans)
 	FILE* f = wtpOpenBrakeLog();
 	if (f != NULL)
 	{
-		fprintf(f, "map | script=%S | %s | size=%S | %dx%d=%d plots | land=%d (%d%%) | colonial powers=%d (humans %d) | speed=%S | difficulty=%S (step %d from Conquistador) | floor=%d plotsPerCity=%d humanPct=%d humanWeight=%d leaderPct=%d falloff=%d\n",
+		fprintf(f, "map | script=%S | %s | size=%S | %dx%d=%d plots | land=%d (%d%%) | colonial powers=%d (humans %d) | speed=%S | difficulty=%S (step %d from Conquistador) | floor=%d plotsPerCity=%d humanPct=%d humanWeight=%d leaderPct=%d falloff=%d startPct=%d\n",
 			szScript.c_str(), bFixed ? "fixed" : "random", GC.getWorldInfo(kMap.getWorldSize()).getDescription(),
 			kMap.getGridWidthINLINE(), kMap.getGridHeightINLINE(), kMap.numPlotsINLINE(), kMap.getLandPlots(),
 			(100 * kMap.getLandPlots()) / std::max(1, kMap.numPlotsINLINE()), iColonial, iHumans,
 			GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getDescription(), GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getDescription(), iStep,
-			kSet.iBrakeFloor, kSet.iBrakePlotsPerCity, kSet.iBrakeHumanPct, kSet.iBrakeHumanWeight, wtpBrakeLeaderPct(), wtpBrakeFalloff());
+			kSet.iBrakeFloor, kSet.iBrakePlotsPerCity, kSet.iBrakeHumanPct, kSet.iBrakeHumanWeight, wtpBrakeLeaderPct(), wtpBrakeFalloff(), kSet.iBrakeStartPct);
 		fclose(f);
 	}
 }
@@ -13301,15 +13324,13 @@ int CvPlayerAI::AI_desiredCityCount()
 
 	iCount = std::max(1, iCount);
 
-	// WTP: AI settlement brake (game option): above a soft limit only a part of the wish for further cities is kept
+	// WTP: AI settlement brake (game option): from a part of the soft limit on (soft ramp, AiBrakeStartPct) a growing part of the wish for further cities is not kept
 	if (bColonial && GC.getGameINLINE().isOption(GAMEOPTION_AI_CITY_BRAKE))
 	{
 		const int iRaw = iCount;
 		const int iLimit = AI_getCityBrakeLimit();
-		if (iCount > iLimit)
-		{
-			iCount = iLimit + ((iCount - iLimit) * wtpBrakeFalloff()) / 100;
-		}
+		// soft ramp: it starts at AiBrakeStartPct percent of the limit and gets stronger with every city, see wtpBrakeSoftWish
+		iCount = wtpBrakeSoftWish(iCount, iLimit);
 		wtpBrakeNoteWish(*this, iRaw, iCount); // (log)
 	}
 
@@ -21225,6 +21246,13 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	WfPairBase kPairBaseInit = { -1, false, false, 0, 0, 0 };
 	std::vector<WfPairBase> aPairBase((iNumTypes + 1) * iWtpMaxCityJobs, kPairBaseInit);
 	int iPairBaseStamp = 0;
+	// WTP performance: for a regular (not expert) colonist the type of the pair is its own unit type for every job, and whether a job of the colony
+	// can be a pair does not depend on the colonist (it has to be free, have a gold value, and not be dead; the travel time of the colonists
+	// of the scan is 12 turns at most, see aaiCityWorkers). So the first regular colonist of a type in a scan notes the jobs that can be
+	// pairs (in the order of the jobs), and the other colonists of the type look at these jobs only (the dead and blocked ones were
+	// skipped one by one for each of them: about half of the 99 million pairs looked at per turn change). Same pairs, same order.
+	std::vector<std::vector<int> > aaiLiveJobs(iNumTypes + 1);
+	std::vector<int> aiLiveStamp(iNumTypes + 1, -1);
 	int iWtpRounds = 0; // (counters of the timing report)
 	int iWtpScans = 0;
 	int iWtpPairsLooked = 0;
@@ -21308,8 +21336,18 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					++aiClassSeen[iWorkerClass];
 				}
-				for (int iCityJob = 0; iCityJob < iNumCityJobs; ++iCityJob)
+				// regular colonist: the jobs noted for its type in this scan (or all jobs of the colony while the first one notes them)
+				std::vector<int>* const pLiveJobs = (!kWorker.bExpert) ? &aaiLiveJobs[kWorker.iTypeIdx] : NULL;
+				const bool bUseLive = pLiveJobs != NULL && aiLiveStamp[kWorker.iTypeIdx] == iPairBaseStamp;
+				const bool bNoteLive = pLiveJobs != NULL && !bUseLive;
+				if (bNoteLive)
 				{
+					pLiveJobs->clear();
+				}
+				const int iJobsToLook = bUseLive ? (int)pLiveJobs->size() : iNumCityJobs;
+				for (int iLookJob = 0; iLookJob < iJobsToLook; ++iLookJob)
+				{
+					const int iCityJob = bUseLive ? (*pLiveJobs)[iLookJob] : iLookJob;
 					const int j = aiCityJobs[iCityJob];
 					if (!WF_IS_FREE_JOB(j))
 					{
@@ -21376,7 +21414,15 @@ void CvPlayerAI::AI_doWorkforcePlan()
 							kBase.bDead = !bMustPossible;
 						}
 					}
-					if (kBase.bDead || aiEta[w * iNumCities + kJob.iCity] >= 1000)
+					if (kBase.bDead)
+					{
+						continue;
+					}
+					if (bNoteLive)
+					{
+						pLiveJobs->push_back(iCityJob); // (a regular colonist of the scan reaches every job in time, so the travel time does not matter here)
+					}
+					if (aiEta[w * iNumCities + kJob.iCity] >= 1000)
 					{
 						continue;
 					}
@@ -21536,6 +21582,10 @@ void CvPlayerAI::AI_doWorkforcePlan()
 							}
 						}
 					}
+				}
+				if (bNoteLive)
+				{
+					aiLiveStamp[kWorker.iTypeIdx] = iPairBaseStamp;
 				}
 			}
 		}
