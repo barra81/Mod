@@ -883,12 +883,14 @@ for _a, _b in zip(_conts, _conts[1:]):
 print('continents', N_CONT, 'planned', len(_conts), 'found', [len(c) for c in _conts], 'gaps', CONT_GAPS)
 if CONT_GAPS and max(CONT_GAPS) > CONT_GAP_MAX:
     reject('continents %d plots apart' % max(CONT_GAPS))
-# land bridge (user 2026-11-30): in BRIDGE_SHARE of the maps two neighbouring continents are joined by a narrow isthmus like Panama: a winding,
-# one plot wide strip of land (the narrowest place is one plot between the Atlantic and the Pacific coast), the cheapest way across the
-# strait. Only if it leaves the sea route from the Atlantic to the Pacific in the south (and in the north) open, and keeps clear of the
+# land bridge (user 2026-11-30): in BRIDGE_SHARE of the maps two neighbouring continents are joined by a narrow isthmus like Panama: a winding
+# strip of land along the cheapest way across the strait that tapers from both continents towards the middle, where it is exactly one plot
+# wide (the narrowest place between the Atlantic and the Pacific coast; BRIDGE_FLARE plots wider at most on each side at the continents).
+# Only if it leaves the sea route from the Atlantic to the Pacific in the south (and in the north) open, and keeps clear of the
 # islands; otherwise the other pair of continents is tried, and in the end the continents stay apart. Its own random numbers, so the
 # rest of the map does not change with it.
-BRIDGE_SHARE = 0.25
+BRIDGE_SHARE = 0.33
+BRIDGE_FLARE = 2 if W >= 58 else 1
 BRIDGE = set()
 _bridge_rng = random.Random(SEED * 7 + 123)
 _bridge_wanted = len(_conts) >= 2 and _bridge_rng.random() < BRIDGE_SHARE
@@ -946,14 +948,47 @@ if _bridge_wanted:
             _i = _prev[_i]
         if not _way or len(_way) > CONT_GAP_MAX + 3:
             continue
-        for _i in _way:
-            land[_i] = True
-        if (_south_open and not south_route(lambda i: not land[i])) or (_north_open and not south_route(lambda i: not land[i], _north_row, H - 1)):
-            for _i in _way:                          # it would close a sea route: not here
-                land[_i] = False
+        # tapering: the further a plot of the way from the middle, the more plots of water beside it become land (nothing within one plot of the
+        # middle plot, so the narrowest place stays exactly one plot wide)
+        _mid = (len(_way) - 1) / 2.0
+        _throat = set([_way[int(_mid)], _way[int(_mid + 0.5)]])
+        _near_throat = set()
+        for _i in _throat:
+            _near_throat.add(_i)
+            for _nx, _ny in nbrs(_i % W, _i // W):
+                _near_throat.add(I(_nx, _ny))
+        _fat = set()
+        for _k in range(len(_way)):
+            _r = int(BRIDGE_FLARE * max(0.0, abs(_k - _mid) - 0.5) / max(_mid, 0.5) + 0.5)
+            if _r <= 0:
+                continue
+            _wx, _wy = _way[_k] % W, _way[_k] // W
+            for _dx in range(-_r, _r + 1):
+                for _dy in range(-_r, _r + 1):
+                    _nx, _ny = _wx + _dx, _wy + _dy
+                    if not inb(_nx, _ny):
+                        continue
+                    _j = I(_nx, _ny)
+                    if land[_j] or _j in _near_throat or _j in _keep_isles or _nx < 1 or _nx > W - 2 or _ny <= SOUTH_FREE or _ny >= H - 2:
+                        continue
+                    if any(_other[I(ax, ay)] or I(ax, ay) in _keep_isles for ax, ay in nbrs(_nx, _ny)):
+                        continue
+                    _fat.add(_j)
+        _done = False
+        for _plots in (list(_way) + list(_fat), list(_way)):          # with the flare; if that closes a sea route, the thin strip alone
+            for _i in _plots:
+                land[_i] = True
+            if (_south_open and not south_route(lambda i: not land[i])) or (_north_open and not south_route(lambda i: not land[i], _north_row, H - 1)):
+                for _i in _plots:
+                    land[_i] = False                 # it would close a sea route: not like this
+                continue
+            for _i in _plots:
+                BRIDGE.add(_i)
+            _done = True
+            break
+        if not _done:
             continue
-        for _i in _way:
-            BRIDGE.add(_i)
+        for _i in BRIDGE:
             HEIGHT0[_i] = max(HEIGHT0[_i], SEA_LEVEL + 0.02)
         break
 print('land bridge', len(BRIDGE), 'plots', 'wanted' if _bridge_wanted else 'not wanted')
