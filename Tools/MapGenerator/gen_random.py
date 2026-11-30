@@ -883,6 +883,80 @@ for _a, _b in zip(_conts, _conts[1:]):
 print('continents', N_CONT, 'planned', len(_conts), 'found', [len(c) for c in _conts], 'gaps', CONT_GAPS)
 if CONT_GAPS and max(CONT_GAPS) > CONT_GAP_MAX:
     reject('continents %d plots apart' % max(CONT_GAPS))
+# land bridge (user 2026-11-30): in BRIDGE_SHARE of the maps two neighbouring continents are joined by a narrow isthmus like Panama: a winding,
+# one plot wide strip of land (the narrowest place is one plot between the Atlantic and the Pacific coast), the cheapest way across the
+# strait. Only if it leaves the sea route from the Atlantic to the Pacific in the south (and in the north) open, and keeps clear of the
+# islands; otherwise the other pair of continents is tried, and in the end the continents stay apart. Its own random numbers, so the
+# rest of the map does not change with it.
+BRIDGE_SHARE = 0.25
+BRIDGE = set()
+_bridge_rng = random.Random(SEED * 7 + 123)
+_bridge_wanted = len(_conts) >= 2 and _bridge_rng.random() < BRIDGE_SHARE
+if _bridge_wanted:
+    _north_row = lat_y(SOUTH_ROUTE_LAT) + 1
+    _south_open = south_route(lambda i: not land[i])
+    _north_open = south_route(lambda i: not land[i], _north_row, H - 1)
+    _keep_isles = set(I(x, y) for x, y in atolls) | set(I(x, y) for x, y in VOLCANO_ISLE) | set(BARRIER)
+    _pairs = list(range(len(_conts) - 1))
+    _bridge_rng.shuffle(_pairs)
+    for _k in _pairs:
+        _ca = set(I(x, y) for x, y in _conts[_k])
+        _cb = set(I(x, y) for x, y in _conts[_k + 1])
+        _other = [False] * (W * H)                  # land of neither continent (islands): the bridge keeps a plot away from it
+        for _i in range(W * H):
+            if land[_i] and _i not in _ca and _i not in _cb:
+                _other[_i] = True
+        _noise = {}
+        _dist, _prev, _pq = {}, {}, []
+        for _i in _ca:
+            _dist[_i] = 0.0
+            _pq.append((0.0, _i))
+        heapq.heapify(_pq)
+        _end = -1
+        while _pq:
+            _c, _i = heapq.heappop(_pq)
+            if _c > _dist[_i]:
+                continue
+            if _i in _cb:
+                _end = _i
+                break
+            for _nx, _ny in nbrs(_i % W, _i // W, N4):
+                _j = I(_nx, _ny)
+                if _j in _ca:
+                    continue
+                if _j in _cb:
+                    _step = 0.0
+                else:
+                    if land[_j] or _j in _keep_isles or _nx < 1 or _nx > W - 2 or _ny <= SOUTH_FREE or _ny >= H - 2:
+                        continue
+                    if any(_other[I(ax, ay)] or I(ax, ay) in _keep_isles for ax, ay in nbrs(_nx, _ny)):
+                        continue
+                    if _j not in _noise:
+                        _noise[_j] = _bridge_rng.random()
+                    _step = 1.0 + 0.7 * _noise[_j]      # a little winding instead of a straight line
+                if _c + _step < _dist.get(_j, 1e9):
+                    _dist[_j], _prev[_j] = _c + _step, _i
+                    heapq.heappush(_pq, (_c + _step, _j))
+        if _end < 0:
+            continue
+        _way = []
+        _i = _prev[_end]
+        while _i not in _ca:
+            _way.append(_i)
+            _i = _prev[_i]
+        if not _way or len(_way) > CONT_GAP_MAX + 3:
+            continue
+        for _i in _way:
+            land[_i] = True
+        if (_south_open and not south_route(lambda i: not land[i])) or (_north_open and not south_route(lambda i: not land[i], _north_row, H - 1)):
+            for _i in _way:                          # it would close a sea route: not here
+                land[_i] = False
+            continue
+        for _i in _way:
+            BRIDGE.add(_i)
+            HEIGHT0[_i] = max(HEIGHT0[_i], SEA_LEVEL + 0.02)
+        break
+print('land bridge', len(BRIDGE), 'plots', 'wanted' if _bridge_wanted else 'not wanted')
 dcoast = bfs_dist([i for i in range(W * H) if not land[i]], lambda j: land[j])
 
 ridge = [0.0] * (W * H)
