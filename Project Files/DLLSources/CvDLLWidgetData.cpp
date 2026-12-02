@@ -2739,6 +2739,70 @@ void CvDLLWidgetData::parseActionHelp(const CvWidgetDataStruct &widgetDataStruct
 				szBuffer.append(CvWString::format(L"%s%s", NEWLINE, GC.getAutomateInfo(GC.getActionInfo(widgetDataStruct.m_iData1).getAutomateType()).getHelp()).c_str());
 			}
 		}
+
+		// WTP: the buttons for the harbours (Europe, Africa, Port Royal) of a loaded sea transport also show what the goods on board are worth there.
+		// The HUD buttons are automate actions (AUTOMATE_SAIL_TO_*), the plain sail commands are handled as well. The profit functions return 0 for
+		// goods that cannot be traded there (boycotted ones), so they are not counted, as in the tooltip of the ship.
+		{
+			const CommandTypes eHarbourCommand = GC.getActionInfo(widgetDataStruct.m_iData1).getCommandType();
+			const AutomateTypes eHarbourAutomate = GC.getActionInfo(widgetDataStruct.m_iData1).getAutomateType();
+			int iHarbour = -1; // 0 Europe, 1 Africa, 2 Port Royal
+			if (eHarbourCommand == COMMAND_SAIL_TO_EUROPE || eHarbourAutomate == AUTOMATE_SAIL_TO_EUROPE)
+			{
+				iHarbour = 0;
+			}
+			else if (eHarbourCommand == COMMAND_SAIL_TO_AFRICA || eHarbourAutomate == AUTOMATE_SAIL_TO_AFRICA)
+			{
+				iHarbour = 1;
+			}
+			else if (eHarbourCommand == COMMAND_SAIL_TO_PORT_ROYAL || eHarbourAutomate == AUTOMATE_SAIL_TO_PORT_ROYAL)
+			{
+				iHarbour = 2;
+			}
+			if (iHarbour >= 0 && pHeadSelectedUnit->getDomainType() == DOMAIN_SEA && pHeadSelectedUnit->getCargo() > 0 && pHeadSelectedUnit->plot() != NULL)
+			{
+				const CvPlayer& kCargoOwner = GET_PLAYER(pHeadSelectedUnit->getOwnerINLINE());
+				std::vector<int> aiOnBoard(NUM_YIELD_TYPES, 0);
+				bool bAnyGoods = false;
+				CLLNode<IDInfo>* pCargoNode = pHeadSelectedUnit->plot()->headUnitNode();
+				while (pCargoNode != NULL)
+				{
+					const CvUnit* pLoopCargo = ::getUnit(pCargoNode->m_data);
+					pCargoNode = pHeadSelectedUnit->plot()->nextUnitNode(pCargoNode);
+					if (pLoopCargo != NULL && pLoopCargo->getTransportUnit() == pHeadSelectedUnit && pLoopCargo->getYield() != NO_YIELD && pLoopCargo->getYieldStored() > 0)
+					{
+						aiOnBoard[pLoopCargo->getYield()] += pLoopCargo->getYieldStored();
+						bAnyGoods = true;
+					}
+				}
+				if (bAnyGoods)
+				{
+					int iCargoValue = 0;
+					for (YieldTypes eOnBoard = FIRST_YIELD; eOnBoard < NUM_YIELD_TYPES; ++eOnBoard)
+					{
+						if (aiOnBoard[eOnBoard] > 0)
+						{
+							if (iHarbour == 0)
+							{
+								iCargoValue += kCargoOwner.getSellToEuropeProfit(eOnBoard, aiOnBoard[eOnBoard]);
+							}
+							else if (iHarbour == 1)
+							{
+								iCargoValue += kCargoOwner.getSellToAfricaProfit(eOnBoard, aiOnBoard[eOnBoard]);
+							}
+							else
+							{
+								iCargoValue += kCargoOwner.getSellToPortRoyalProfit(eOnBoard, aiOnBoard[eOnBoard]);
+							}
+						}
+					}
+					szBuffer.append(NEWLINE);
+					// the label in yellow (the text without the value), the value with the gold symbol in green
+					szBuffer.append(CvWString::format(SETCOLR L"%s" ENDCOLR, TEXT_COLOR("COLOR_HIGHLIGHT_TEXT"), gDLL->getText("TXT_KEY_WTP_CARGO_VALUE_HELP", L"").GetCString()));
+					szBuffer.append(CvWString::format(SETCOLR L"%d%c" ENDCOLR, TEXT_COLOR("COLOR_POSITIVE_TEXT"), iCargoValue, GC.getSymbolID(GOLD_CHAR)));
+				}
+			}
+		}
 	}
 
 	if (GC.getActionInfo(widgetDataStruct.m_iData1).getControlType() != NO_CONTROL)
