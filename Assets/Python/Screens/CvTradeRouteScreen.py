@@ -65,6 +65,7 @@ F_EXP_SEA = 11
 USE_OVERLAY = True
 MARK_ART = "Art/Interface/Screens/TradeRoutes/WTPMark.dds"
 HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPHover.dds"
+ROW_HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPRowHover.dds" # the light layer behind the two lines of a good while the cursor is in them (one pixel, light, 15 percent opaque)
 HILITE_LAYERS = 1
 # the frame around the picture of a good: light orange (the color of the imports in the tooltips) when a setting of the import is on, yellow (the
 # color of the exports) when one of the export is on; both: the upper half in the import color, the lower half in the export color
@@ -76,6 +77,7 @@ FRAME_EXP_ART = "Art/Interface/Screens/TradeRoutes/WTPFrameExp.dds"
 FRAME_RED_ART = "Art/Interface/Screens/TradeRoutes/WTPFrameRed.dds"
 FRAME_ORANGE_ART = "Art/Interface/Screens/TradeRoutes/WTPFrameOrange.dds"
 FRAME_DARK_ART = "Art/Interface/Screens/TradeRoutes/WTPFrameDark.dds"
+MARK_RING_ART = "Art/Interface/Screens/TradeRoutes/WTPFrameMagentaRing.dds" # the magenta frame of the good the window was opened on (40 x 40, border 3 pixels, transparent inside)
 HOVER_LAYERS = 1
 MARGIN_X = 2
 ICON_SIZE = 40 # the picture of a good in the rows (was 32, a quarter larger now; its frames grow with it)
@@ -428,6 +430,9 @@ class CvTradeRouteScreen:
 		self.bTempFilter = False # the filter view of this opening comes from a tooltip (it is not saved)
 		self.bCondensed = False
 		self.bFinished = True
+		self.iHoverSlot = -1 # the row (the two lines of a good) with the light layer, -1 = none
+		self.dRowLayer = {} # slot -> the light layer of the row is made (it is made once, hidden, and only shown / hidden)
+		self.iMarkYield = -1 # the good with the magenta ring (opened with a right click on it in the goods bar), -1 = none; goes when the window is closed
 		self.pHost = None
 		self.fScale = 1.0 # the window is drawn smaller on a small screen (ScaledHost); the layout and the cursor are in the units of the unscaled window
 		self.aYields = []
@@ -1420,6 +1425,9 @@ class CvTradeRouteScreen:
 		self.iMoveDir = -1
 		self.aHeld = []
 		self.bFinished = False
+		self.iMarkYield = -1
+		self.iHoverSlot = -1
+		self.dRowLayer = {}
 		self.buildLayout()
 		self.updatePresetState() # (a preset none of whose goods is active any more goes off; drawing alone does not do it)
 		try:
@@ -1791,6 +1799,9 @@ class CvTradeRouteScreen:
 			iY = self.OY + self.LIST_Y + iSlot * self.ROW_H
 			iBase = BTN_ROW + iSlot * 16
 			szIcon = "TRSIcon" + str(iSlot)
+			# the light layer behind the two lines of the good under the cursor: made first (once), everything of the row lies on top of it; updateRowHover shows / hides it
+			# (setting a widget again, also with another picture, puts it on top of the others)
+			self.setRowLayer(iSlot, iSlot == self.iHoverSlot)
 			# (the frame is made before the picture: the picture lies on top of it)
 			iRawState = 0
 			if pRawCity != None and not pRawCity.isNone():
@@ -1820,6 +1831,7 @@ class CvTradeRouteScreen:
 			self.drawCheck("TRSc" + str(iSlot) + "_fe", szFav, bFav, self.OX + self.iViewX + (160 - self.CHECK_W) / 2, iY + 2, BTN_FAV_EXP + iSlot)
 			# below it: the good is part of the filter (the goods of the searches, view "Filter")
 			self.drawCheck("TRSc" + str(iSlot) + "_ff", szFilter, self.isInFilter(iYield), self.OX + self.iViewX + (160 - self.CHECK_W) / 2, iY + 2 + self.CHECK_H + 2, BTN_FILTER + iSlot)
+		self.drawMark() # (the ring lies on top of the pictures)
 		self.drawWarn() # (the notice stays on top of the rows)
 
 	# the frame around the picture of a good (ICON_SIZE x ICON_SIZE at iX, iY): a colored rectangle behind the picture that is a little larger than it (thin
@@ -1862,6 +1874,9 @@ class CvTradeRouteScreen:
 
 	def clearSlot(self, iSlot):
 		self.drop("TRSIcon" + str(iSlot))
+		self.drop("TRShl" + str(iSlot))
+		if self.dRowLayer.has_key(iSlot):
+			del self.dRowLayer[iSlot]
 		for i in range(6):
 			self.drop("TRSfr" + str(iSlot) + "_" + str(i))
 		for i in range(2):
@@ -1876,6 +1891,83 @@ class CvTradeRouteScreen:
 	def clearRows(self):
 		for iSlot in range(self.iVisible):
 			self.clearSlot(iSlot)
+		self.drop("TRSmark")
+
+	# the magenta ring on the picture of the good the window was opened on (right click in the goods bar): drawn on top of the picture, so the frames behind the picture (import, export,
+	# raw material state) are not covered; the ring does not take mouse clicks (the picture below it keeps its tooltip and its click). Only on the page the good is on.
+	def setMarkYield(self, iYield):
+		self.iMarkYield = iYield
+		self.drawMark()
+
+	def clearMark(self):
+		self.iMarkYield = -1
+		self.drop("TRSmark")
+
+	def drawMark(self):
+		self.drop("TRSmark")
+		try:
+			if self.iMarkYield < 0 or not (self.iMarkYield in self.aYields):
+				return
+			iSlot = self.aYields.index(self.iMarkYield) - self.iFirst
+			if iSlot < 0 or iSlot >= self.iVisible:
+				return
+			iY = self.OY + self.LIST_Y + iSlot * self.ROW_H
+			self.pHost.setImageButton("TRSmark", MARK_RING_ART, self.OX + 22, iY + (self.ROW_H - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			self.pHost.setHitTest("TRSmark", HitTestTypes.HITTEST_NOHIT)
+		except:
+			pass
+
+	# the light layer behind the two lines of a good (bOn: shown, else hidden). It is made once per row, below the widgets of the row, and then only shown and hidden: a widget that is
+	# set again (also with another picture) is put on top of the others by the game.
+	def setRowLayer(self, iSlot, bOn):
+		szName = "TRShl" + str(iSlot)
+		if not self.dRowLayer.has_key(iSlot):
+			iY = self.OY + self.LIST_Y + iSlot * self.ROW_H
+			self.pHost.setImageButton(szName, ROW_HOVER_ART, self.OX + 12, iY, self.W - 26, self.ROW_H, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			self.pHost.setHitTest(szName, HitTestTypes.HITTEST_NOHIT)
+			self.dRowLayer[iSlot] = True
+		if bOn:
+			self.pHost.show(szName)
+		else:
+			self.pHost.hide(szName)
+
+	# the light layer behind the two lines of the good while the cursor is in them (called every frame by the main interface with the cursor in the units of the screen): so it
+	# can be seen which good a button at the right edge belongs to. Only the layer of the row that is left is hidden and the one of the new row is shown (the rows are not drawn again).
+	def updateRowHover(self, iCursorX, iCursorY):
+		try:
+			iSlot = -1
+			if len(self.aHeld) == 0 and self.fScale > 0:
+				iX = iCursorX / self.fScale
+				iY = iCursorY / self.fScale
+				iRow = (iY - (self.OY + self.LIST_Y)) / self.ROW_H
+				if iX >= self.OX + 12 and iX < self.OX + self.W - 14 and iY >= self.OY + self.LIST_Y and iRow >= 0 and iRow < self.iVisible and self.iFirst + iRow < len(self.aYields):
+					iSlot = int(iRow)
+			if iSlot == self.iHoverSlot:
+				return
+			iOld = self.iHoverSlot
+			self.iHoverSlot = iSlot
+			if iOld >= 0 and iOld < self.iVisible and self.iFirst + iOld < len(self.aYields):
+				self.setRowLayer(iOld, False) # (only a row that is there: a layer of a row that is not drawn would lie on top of the next one)
+			if iSlot >= 0:
+				self.setRowLayer(iSlot, True)
+		except:
+			import traceback
+			logTrade(traceback.format_exc())
+
+	# the good whose picture is under the cursor (cursor in the units of the screen), -1 if none
+	def getIconYieldAt(self, iCursorX, iCursorY):
+		try:
+			iHalf = ICON_SIZE * self.fScale / 2
+			for iSlot in range(self.iVisible):
+				iIndex = self.iFirst + iSlot
+				if iIndex >= len(self.aYields):
+					break
+				tCenter = self.getIconCenter(self.aYields[iIndex])
+				if tCenter is not None and abs(iCursorX - tCenter[0]) <= iHalf and abs(iCursorY - tCenter[1]) <= iHalf:
+					return self.aYields[iIndex]
+		except:
+			pass
+		return -1
 
 	def getNumPages(self):
 		return max(1, (len(self.aYields) + self.iVisible - 1) / self.iVisible)
@@ -2265,6 +2357,7 @@ class CvTradeRouteScreen:
 				import traceback
 				logTrade(traceback.format_exc())
 		self.bFinished = True
+		self.clearMark()
 		try:
 			CyGame().setWheelCapture(False)
 		except:
@@ -2530,6 +2623,7 @@ class CvTradeRouteScreen:
 
 	def onClose(self):
 		self.bFinished = True
+		self.clearMark()
 		try:
 			CyGame().setWheelCapture(False)
 		except:

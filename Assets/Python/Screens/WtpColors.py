@@ -12,6 +12,8 @@ RAW_IMPORT_SET = (255, 200, 110, 255) # raw material import set
 IMPORT = RAW_IMPORT_SET # the import (the same light orange as "import set")
 EXPORT = (255, 240, 0, 255) # the export: golden yellow (the goods of the stored line, the frames, the words in the traders list)
 
+YIELD_FRAME = (255, 0, 255, 255) # magenta: the ring around the good in the import / export window that was opened with a right click on the good in the goods bar (WTPFrameMagentaRing.dds, CvTradeRouteScreen.drawMark; started by CvMainInterface.showTradeYieldFrame)
+
 def code(tColor):
 	return u"%d,%d,%d,%d" % tColor
 
