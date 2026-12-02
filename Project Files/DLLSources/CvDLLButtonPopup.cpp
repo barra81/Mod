@@ -6,6 +6,11 @@
 #include "CvPlayerAI.h"
 #include "CvGameAI.h"
 #include "CvTeamAI.h"
+
+// WTP: the button number of a waypoint on the map in the windows "Select destination" and of the waypoint of a settlement: WP_BUTTON_BASE + x * 1000 + y. The colonies
+// have their ID as button number, and the IDs of colonies are not small (106502 happened), so the base lies far above every ID (a base of 100000 took the colony
+// Willemstad for a waypoint at (6,502): the order had no destination plot and crashed the game)
+static const int WP_BUTTON_BASE = 1000000000;
 #include "CvMap.h"
 #include "CvPlot.h"
 #include "CvArtFileMgr.h"
@@ -1398,10 +1403,10 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 
 	// TAC - Goto Menu - koma13 - START
 	case BUTTONPOPUP_GOTO_MENU:
-		if (pPopupReturn->getButtonClicked() >= 100000)
+		if (pPopupReturn->getButtonClicked() >= WP_BUTTON_BASE)
 		{
-			// WTP: a waypoint (the number is 100000 + x * 1000 + y)
-			const int iWpCode = pPopupReturn->getButtonClicked() - 100000;
+			// WTP: a waypoint (the number is WP_BUTTON_BASE + x * 1000 + y)
+			const int iWpCode = pPopupReturn->getButtonClicked() - WP_BUTTON_BASE;
 			gDLL->sendPushMission(info.getData1(), MISSION_MOVE_TO, iWpCode / 1000, iWpCode % 1000, 0, false);
 		}
 		else if (pPopupReturn->getButtonClicked() >= 0)
@@ -4209,8 +4214,8 @@ bool CvDLLButtonPopup::launchGotoMenuPopup(CvPopup* pPopup, CvPopupInfo &info)
 				if (wp_finder.GeneratePath(pWpPlot))
 				{
 					const int iPathTurns = wp_finder.GetPathTurns();
-					// the button number: 100000 + x * 1000 + y (the colonies have their number, the other entries are negative)
-					gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"  " + gDLL->getText("TXT_KEY_COMMAND_GOTO_MENU_SELECTION", szName.c_str(), iPathTurns), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), 100000 + iWpX * 1000 + iWpY, WIDGET_GENERAL, pUnit->getID(), -1);
+					// the button number: WP_BUTTON_BASE + x * 1000 + y (the colonies have their number, the other entries are negative)
+					gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"  " + gDLL->getText("TXT_KEY_COMMAND_GOTO_MENU_SELECTION", szName.c_str(), iPathTurns), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), WP_BUTTON_BASE + iWpX * 1000 + iWpY, WIDGET_GENERAL, pUnit->getID(), -1);
 					bValid = true;
 				}
 			}
