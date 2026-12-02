@@ -426,6 +426,9 @@ class CvMainInterface:
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
 	iTradeTipYield = -1
 	szTradeTipText = u""
+	iTradeFrameBase = 0 # the number of frozen windows when the frame was set; more of them: the frozen tooltip of the good exists
+	bTradeFrameArmed = False # the frozen tooltip of the good has existed (the frame goes when it is closed)
+	iTradeFrameYield = -1 # the good that has the magenta frame in the import / export window (the window was opened with a right click on its picture in the goods bar), -1 = none
 	tPostJump = None # after a jump: the tooltip of the good is shown and frozen once the cursor is on its picture
 	bEscHeld = False
 	bEscHoldDone = False
@@ -7935,10 +7938,52 @@ class CvMainInterface:
 			if tPos is None:
 				return False
 			self.tPostJump = {"yield": iYield, "pos": tPos, "wait": 4}
+			self.showTradeYieldFrame(iYield)
 			return True
 		except:
 			self.tipError("openTradeWindowForYield")
 		return False
+
+	# WTP: the magenta frame around the picture of the good IN THE IMPORT / EXPORT WINDOW after a right click on the good in the goods bar of the city screen (the goods bar
+	# only starts it). The window draws the frame (CvTradeRouteScreen.setMarkYield: a ring on the picture, the frames of the rows are not covered). It lasts until the cursor is over the
+	# picture of another good of the window and / or the frozen tooltip of the good (it is frozen shortly after the right click, tPostJump) is closed, whichever comes first; the
+	# window drops it when it is closed (it does not come back when the window is opened again).
+	def showTradeYieldFrame( self, iYield ):
+		try:
+			self.iTradeFrameYield = iYield
+			self.iTradeFrameBase = len(self.aFrozen)
+			self.bTradeFrameArmed = False
+			CvScreensInterface.tradeRouteScreen.setMarkYield(iYield)
+		except:
+			self.iTradeFrameYield = -1
+
+	def hideTradeYieldFrame( self ):
+		self.iTradeFrameYield = -1
+		try:
+			CvScreensInterface.tradeRouteScreen.setMarkYield(-1)
+		except:
+			pass
+
+	# every frame: the frame goes when the window is closed, the frozen tooltip is closed or the cursor is over the picture of another good of the window
+	def updateTradeYieldFrame( self ):
+		if self.iTradeFrameYield < 0:
+			return
+		try:
+			tWin = CvScreensInterface.tradeRouteScreen
+			if not tWin.isOpen():
+				self.hideTradeYieldFrame()
+				return
+			# the frozen tooltip: it exists once there are more frozen windows than at the right click; when they are fewer again it has been closed
+			if len(self.aFrozen) > self.iTradeFrameBase:
+				self.bTradeFrameArmed = True
+			elif self.bTradeFrameArmed:
+				self.hideTradeYieldFrame()
+				return
+			iOther = tWin.getIconYieldAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
+			if iOther >= 0 and iOther != self.iTradeFrameYield:
+				self.hideTradeYieldFrame()
+		except:
+			self.hideTradeYieldFrame()
 
 	# filter view of the marked goods of the list (only for this opening)
 	def openGoodsTradeWindow( self, iLevel, aszParas, iKind = 0 ):
@@ -11889,6 +11934,12 @@ class CvMainInterface:
 		self.updateCursorTooltip()
 		self.pollWidgetHelp()
 		self.updatePostJump()
+		self.updateTradeYieldFrame()
+		try:
+			if CvScreensInterface.tradeRouteScreen.isOpen():
+				CvScreensInterface.tradeRouteScreen.updateHover(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
+		except:
+			pass
 		self.checkTradeReturnPending()
 		self.updateCityJump()
 		self.updateCityMusic()
