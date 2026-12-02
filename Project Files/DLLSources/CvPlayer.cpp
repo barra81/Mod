@@ -27235,9 +27235,9 @@ void wtpDiplomacyShowEnemy(int iEnemyTeam)
 		int iLoop;
 		for (CvCity* pCity = kEnemy.firstCity(&iLoop); pCity != NULL; pCity = kEnemy.nextCity(&iLoop))
 		{
-			// for the enemy the land below the settlement is enough (it shows on the minimap as the territory of the nation): the settlement itself is often not
-			// marked as known (founded after the land was seen), then the nation would not blink at all
-			if (pCity->isRevealed(eActiveTeam, false) || pCity->plot()->isRevealed(eActiveTeam, false))
+			// only the settlements that the active team knows (as for the ones of the partner): a settlement on land that is known, but that was founded later and
+			// not seen yet, is not given away
+			if (pCity->isRevealed(eActiveTeam, false))
 			{
 				s_aWtpBlinkEnemySpots.push_back(std::make_pair(pCity->getX_INLINE(), pCity->getY_INLINE()));
 			}

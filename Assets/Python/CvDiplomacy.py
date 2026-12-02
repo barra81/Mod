@@ -7,6 +7,10 @@ DebugLogging = False
 
 gc = CyGlobalContext()
 
+# WTP: the last comment of the AI. The game makes a new CvDiplomacy object for every call (CvDiplomacyInterface.py: the comment of the AI, the click on an answer), so the
+# comment can not be kept in the object: the click on "show me their settlements" needs to know if the AI asked for help against another nation
+g_wtpLastAIComment = None
+
 class CvDiplomacy:
 	"Code used by Civ Diplomacy interface"
 
@@ -409,6 +413,7 @@ class CvDiplomacy:
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_YES", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_YES_BUT", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_NO", -1, -1)
+			self.wtpAddShowEnemy() # WTP: at the bottom: show the enemy on the map
 		# TAC European Wars
 		
 		# RaR, ray Stealing Immigrants
@@ -452,6 +457,7 @@ class CvDiplomacy:
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_YES", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_YES_BUT", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_NO", -1, -1)
+			self.wtpAddShowEnemy() # WTP: at the bottom: show the enemy on the map
 		# RaR, ray Church Wars
 
 		# WTP, ray, Colonial Intervention In Native War - START
@@ -727,6 +733,15 @@ class CvDiplomacy:
 		else:
 			self.addUserComment("USER_DIPLOCOMMENT_WAR", -1, -1)
 
+	def wtpAddShowEnemy(self):
+		# WTP: the request of the church or of the king to fight a nation (the data is the player of the enemy): the last option "show them on the map" (the settlements of the
+		# enemy blink on the minimap, message with the nearest one as for "show me their settlements"), only if a settlement of the enemy is known
+		try:
+			if CyGame().diplomacyPlaceAvailable(self.diploScreen.getData()):
+				self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_ENEMY", -1, -1)
+		except:
+			pass
+
 	def wtpWantShowPlace(self):
 		# WTP: is the option "show me their settlements" (was: where is their nearest settlement?) to be offered (not in the trade, a settlement of the partner is known)
 		try:
@@ -748,6 +763,8 @@ class CvDiplomacy:
 	def setAIComment (self, eComment, *args):
 		" Handles the determining the AI comments"
 		# WTP: the comment is kept, the option "show the land on the map" sets it again (handleUserResponse)
+		global g_wtpLastAIComment
+		g_wtpLastAIComment = eComment # (for the next object: see above)
 		self.wtpLastAIComment = eComment
 		self.wtpLastAIArgs = args
 		AIString = self.getDiplomacyComment(eComment)
@@ -938,8 +955,18 @@ class CvDiplomacy:
 			# the partner asks for help against another nation (join its war, stop trading with it; the data of the request is the team of the possible enemy): the
 			# settlements of the enemy blink too, in turns in red and in the color of its attitude to me
 			try:
-				if self.wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_JOIN_WAR") or self.wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_STOP_TRADING"):
+				if g_wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_JOIN_WAR") or g_wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_STOP_TRADING"):
 					CyGame().diplomacyShowEnemy(self.diploScreen.getData())
+			except:
+				pass
+			# (the comment of this object is only set if it was made in the same call; as the game makes a new object for the click, the window then just stays as it is)
+			if self.wtpLastAIComment != None:
+				self.setAIComment(self.wtpLastAIComment, *self.wtpLastAIArgs)
+
+		# WTP: the request of the church or of the king to fight a nation: show the enemy on the map (the window stays open, the request and the answers are set again)
+		elif (self.isComment(eComment, "USER_DIPLOCOMMENT_WTP_SHOW_ENEMY")):
+			try:
+				CyGame().diplomacyShowPlace(self.diploScreen.getData())
 			except:
 				pass
 			if self.wtpLastAIComment != None:
