@@ -5207,6 +5207,12 @@
 		<Russian>Покажи мне их поселения</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>USER_DIPLO_WTP_SHOW_ENEMY</Tag>
+		<English>Show them on the map</English>
+		<German>Zeig sie mir auf der Karte</German>
+		<Russian>Покажи их на карте</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_DIPLO_NEAREST_SETTLEMENT</Tag>
 		<English>%s1 (%s2): nearest settlement to your colonies is %s3, %d4 plots %s5 of %s6</English>
 		<German>%s1 (%s2): Die nächste Siedlung zu deinen Kolonien ist %s3, %d4 Felder %s5 von %s6</German>
