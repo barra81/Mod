@@ -3437,6 +3437,29 @@ bool CvDLLButtonPopup::launchFreeColonyPopup(CvPopup* pPopup, CvPopupInfo &info)
 }
 
 
+// WTP: a unit of the purchase list of the European harbour, for sorting
+struct WtpEuropeUnitButton
+{
+	UnitTypes eUnit;
+	int iGroup; // 0 the three first units, 1 specialists, 2 settlers and special people, 3 soldiers, 4 ships without attack, 5 warships, 6 supplies
+	int iFirst; // order within group 0
+	CvWString szName; // the name (sort key within the groups)
+	CvWString szText; // the text of the button
+};
+
+static bool wtpEuropeUnitButtonLess(const WtpEuropeUnitButton& kA, const WtpEuropeUnitButton& kB)
+{
+	if (kA.iGroup != kB.iGroup)
+	{
+		return kA.iGroup < kB.iGroup;
+	}
+	if (kA.iGroup == 0)
+	{
+		return kA.iFirst < kB.iFirst;
+	}
+	return _wcsicoll(kA.szName.GetCString(), kB.szName.GetCString()) < 0;
+}
+
 bool CvDLLButtonPopup::launchPurchaseEuropeUnitPopup(CvPopup* pPopup, CvPopupInfo &info)
 {
 	PlayerTypes ePlayer = GC.getGameINLINE().getActivePlayer();
@@ -3449,7 +3472,12 @@ bool CvDLLButtonPopup::launchPurchaseEuropeUnitPopup(CvPopup* pPopup, CvPopupInf
 	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_PURCHASE_EUROPE_UNIT"));
 	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_NEVER_MIND"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CANCEL")->getPath(), GC.getNumUnitInfos(), WIDGET_GENERAL);
 
-	bool bFound = false;
+	// WTP: the list is sorted: first the indentured servant, the free colonist and the hardy pioneer, then in groups, each one alphabetically:
+	// the specialists, the settlers and special people (cost of 2000 and more: preacher, statesman, doctor ...), the soldiers, the ships without attack (transporters), the warships (combat and pirate ships) and the supplies
+	const UnitClassTypes eServantClass = (UnitClassTypes)GC.getInfoTypeForString("UNITCLASS_INDENTURED_SERVANT");
+	const UnitClassTypes eColonistClass = (UnitClassTypes)GC.getInfoTypeForString("UNITCLASS_COLONIST");
+	const UnitClassTypes ePioneerClass = (UnitClassTypes)GC.getInfoTypeForString("UNITCLASS_PIONEER");
+	std::vector<WtpEuropeUnitButton> aButtons;
 	for (UnitClassTypes eUnitClass = FIRST_UNITCLASS; eUnitClass < NUM_UNITCLASS_TYPES; ++eUnitClass)
 	{
 		UnitTypes eUnit = GC.getCivilizationInfo(kPlayer.getCivilizationType()).getCivilizationUnits(eUnitClass);
@@ -3459,16 +3487,61 @@ bool CvDLLButtonPopup::launchPurchaseEuropeUnitPopup(CvPopup* pPopup, CvPopupInf
 			int iCost = kPlayer.getEuropeUnitBuyPrice(eUnit);
 			if (iCost >= 0)
 			{
-				CvWString szText = gDLL->getText("TXT_KEY_EUROPE_UNIT_BUY_PRICE", GC.getUnitInfo(eUnit).getTextKeyWide(), iCost);
-				gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, szText, kPlayer.getUnitButton(eUnit), eUnit, WIDGET_PEDIA_JUMP_TO_UNIT, eUnit, 1);
-				bFound = true;
+				const CvUnitInfo& kUnitInfo = GC.getUnitInfo(eUnit);
+				WtpEuropeUnitButton kButton;
+				kButton.eUnit = eUnit;
+				kButton.iFirst = 0;
+				kButton.szName = kUnitInfo.getDescription();
+				kButton.szText = gDLL->getText("TXT_KEY_EUROPE_UNIT_BUY_PRICE", kUnitInfo.getTextKeyWide(), iCost);
+				if (eUnitClass == eServantClass)
+				{
+					kButton.iGroup = 0;
+					kButton.iFirst = 0;
+				}
+				else if (eUnitClass == eColonistClass)
+				{
+					kButton.iGroup = 0;
+					kButton.iFirst = 1;
+				}
+				else if (eUnitClass == ePioneerClass)
+				{
+					kButton.iGroup = 0;
+					kButton.iFirst = 2;
+				}
+				else if (kUnitInfo.getDomainType() == DOMAIN_SEA)
+				{
+					const int iShipAI = kUnitInfo.getDefaultUnitAIType();
+					kButton.iGroup = (iShipAI == UNITAI_COMBAT_SEA || iShipAI == UNITAI_PIRATE_SEA) ? 5 : 4;
+				}
+				else if (kUnitInfo.getDomainType() != DOMAIN_LAND)
+				{
+					kButton.iGroup = 6; // the supplies (not a unit that moves)
+				}
+				else if (kUnitInfo.getDefaultUnitAIType() == UNITAI_DEFENSIVE || kUnitInfo.getDefaultUnitAIType() == UNITAI_OFFENSIVE)
+				{
+					kButton.iGroup = 3;
+				}
+				else if (kUnitInfo.getDefaultUnitAIType() == UNITAI_SETTLER || std::abs(kUnitInfo.getEuropeCost()) >= 2000)
+				{
+					kButton.iGroup = 2;
+				}
+				else
+				{
+					kButton.iGroup = 1;
+				}
+				aButtons.push_back(kButton);
 			}
 		}
 	}
 
-	if (!bFound)
+	if (aButtons.empty())
 	{
 		return false;
+	}
+	std::stable_sort(aButtons.begin(), aButtons.end(), wtpEuropeUnitButtonLess);
+	for (size_t i = 0; i < aButtons.size(); ++i)
+	{
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, aButtons[i].szText, kPlayer.getUnitButton(aButtons[i].eUnit), aButtons[i].eUnit, WIDGET_PEDIA_JUMP_TO_UNIT, aButtons[i].eUnit, 1);
 	}
 
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);

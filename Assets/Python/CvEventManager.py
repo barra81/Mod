@@ -1222,7 +1222,7 @@ class CvEventManager:
 		popup.addButton(localText.getText("TXT_KEY_CHEATMENU_CANCEL", ()))
 		popup.addSeparator()
 		popup.setBodyString(localText.getText("TXT_KEY_AIAUTOPLAY", ()), CvUtil.FONT_CENTER_JUSTIFY)
-		popup.createSpinBox(0, "", 0, 5, 300, 0)
+		popup.createSpinBox(0, "", 0, 5, 600, 0)
 		popup.addButton(localText.getText("TXT_KEY_AIAUTOPLAY10", ()))
 		popup.addButton(localText.getText("TXT_KEY_AIAUTOPLAY50", ()))
 		popup.addSeparator()
