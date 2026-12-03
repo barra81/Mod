@@ -2756,6 +2756,10 @@ bool CvSelectionGroup::groupAttack(AssertCallerData assertData, int iX, int iY, 
 	} // K-Mod end
 
 	FAssertMsg(pDestPlot != NULL, "DestPlot is not assigned a valid value");
+	// WTP: crash protection. A mission with coordinates outside the map (plotINLINE gives NULL) crashed to the desktop in the stepDistance line below
+	// (CrashLog 2026-12-03). No attack is possible without a target plot; the caller goes on with the normal movement.
+	if (pDestPlot == NULL)
+		return false;
 
 	if (getNumUnits() <= 0)
 		return false; // advc
@@ -3005,6 +3009,9 @@ bool CvSelectionGroup::groupPathTo(int iX, int iY, int iFlags)
 
 	CvPlot* const pDestPlot = GC.getMap().plotINLINE(iX, iY);
 	FAssertMsg(pDestPlot != NULL, "DestPlot is not assigned a valid value");
+	// WTP: crash protection (see groupAttack): coordinates outside the map give no plot, the path finder would read its coordinates
+	if (pDestPlot == NULL)
+		return false;
 
 	FAssertMsg(canAllMove(), "canAllMove is expected to be true");
 
