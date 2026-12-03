@@ -1799,7 +1799,7 @@ class CvTradeRouteScreen:
 			iY = self.OY + self.LIST_Y + iSlot * self.ROW_H
 			iBase = BTN_ROW + iSlot * 16
 			szIcon = "TRSIcon" + str(iSlot)
-			# the light layer behind the two lines of the good under the cursor: made first (once), everything of the row lies on top of it; updateHover shows / hides it
+			# the light layer behind the two lines of the good under the cursor: made first (once), everything of the row lies on top of it; updateRowHover shows / hides it
 			# (setting a widget again, also with another picture, puts it on top of the others)
 			self.setRowLayer(iSlot, iSlot == self.iHoverSlot)
 			# (the frame is made before the picture: the picture lies on top of it)
@@ -1933,7 +1933,7 @@ class CvTradeRouteScreen:
 
 	# the light layer behind the two lines of the good while the cursor is in them (called every frame by the main interface with the cursor in the units of the screen): so it
 	# can be seen which good a button at the right edge belongs to. Only the layer of the row that is left is hidden and the one of the new row is shown (the rows are not drawn again).
-	def updateHover(self, iCursorX, iCursorY):
+	def updateRowHover(self, iCursorX, iCursorY):
 		try:
 			iSlot = -1
 			if len(self.aHeld) == 0 and self.fScale > 0:
