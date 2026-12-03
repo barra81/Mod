@@ -13159,7 +13159,7 @@ class CvMainInterface:
 		self.updateTradeYieldFrame()
 		try:
 			if CvScreensInterface.tradeRouteScreen.isOpen():
-				CvScreensInterface.tradeRouteScreen.updateHover(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
+				CvScreensInterface.tradeRouteScreen.updateRowHover(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
 		except:
 			pass
 		self.checkTradeReturnPending()
