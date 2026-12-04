@@ -8748,6 +8748,13 @@ void CvCity::doYields()
 						}
 					}
 				}
+				// WTP expert queue: which students are expected to fill which queue entry (needs all students, so it is asked once per city)
+				std::vector<std::pair<int, int> > aQueuePlan;
+				if ((aiGraduating[1] > 0 || aiGraduating[2] > 0) && GET_PLAYER(getOwnerINLINE()).getExpertQueueSize() > 0)
+				{
+					int iNumStudents = 0;
+					GET_PLAYER(getOwnerINLINE()).getExpertQueueStudentPlan(aQueuePlan, iNumStudents, true);
+				}
 				for (int iGraduateTurns = 1; iGraduateTurns <= 2; ++iGraduateTurns)
 				{
 					if (aiGraduating[iGraduateTurns] > 0)
@@ -8761,6 +8768,46 @@ void CvCity::doYields()
 						else
 						{
 							szBuffer = gDLL->getText("TXT_KEY_MISC_STUDENTS_ALMOST_GRADUATED", iGraduateTurns, getNameKey(), GC.getBuildingInfo(eSchoolBuilding).getTextKeyWide(), aiGraduating[iGraduateTurns]);
+						}
+						// The experts of the queue these students will become: the same one message, with the degrees added ("2x Farmer, Fisher")
+						std::vector<std::pair<UnitTypes, int> > aDegrees;
+						for (uint i = 0; i < aQueuePlan.size(); ++i)
+						{
+							if (aQueuePlan[i].first == getID() && aQueuePlan[i].second == iGraduateTurns)
+							{
+								const UnitTypes eDegree = GET_PLAYER(getOwnerINLINE()).getExpertQueueEntry(i).eUnit;
+								uint j = 0;
+								while (j < aDegrees.size() && aDegrees[j].first != eDegree)
+								{
+									++j;
+								}
+								if (j == aDegrees.size())
+								{
+									aDegrees.push_back(std::make_pair(eDegree, 1));
+								}
+								else
+								{
+									++aDegrees[j].second;
+								}
+							}
+						}
+						if (!aDegrees.empty())
+						{
+							CvWString szDegrees;
+							for (uint j = 0; j < aDegrees.size(); ++j)
+							{
+								if (j > 0)
+								{
+									szDegrees += L", ";
+								}
+								if (aDegrees[j].second > 1)
+								{
+									szDegrees += CvWString::format(L"%dx ", aDegrees[j].second);
+								}
+								szDegrees += GC.getUnitInfo(aDegrees[j].first).getDescription();
+							}
+							szBuffer += L" ";
+							szBuffer += gDLL->getText("TXT_KEY_MISC_STUDENTS_EXPECTED_DEGREES", szDegrees.GetCString());
 						}
 						WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 						gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(YIELD_EDUCATION).getButton(), COLOR_WHITE, true, true);

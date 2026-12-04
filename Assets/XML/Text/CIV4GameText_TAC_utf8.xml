@@ -1691,18 +1691,18 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_STUDENT_ALMOST_GRADUATED</Tag>
-		<English>[COLOR_CAT_RESEARCH]%s2_city : A striving citizen will finish his education at the %s3_building in %d1_Num [NUM1:turn:turns].[COLOR_REVERT]</English>
-		<Portuguese>%s2_city: Um cidadão esforçado terminará seus estudos no %s3_building em %d1_Num [NUM1:turno:turnos].</Portuguese>
-		<French>%s2_city : Un étudiant va bientôt achever sa formation dans l'%s3_building : %d1_Num [NUM1:tour:tours].</French>
-		<German>[COLOR_CAT_RESEARCH]%s2_city : In %d1 [NUM1:Runde:Runden] wird ein strebsamer Bürger an der %s3_building seine Ausbildung beenden.[COLOR_REVERT]</German>
-		<Russian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CAT_RESEARCH] : Способный горожанин закончит обучение в %s3_building через %d1_Num [NUM1:ход:хода].[COLOR_REVERT]</Russian>
-		<Hungarian>%s2_city : Egy ügyes lakos %d1_Num [NUM1:kör:kör] múlva befejezi a városi %s3_building falai között a tanulmányait.</Hungarian>
+		<English>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : A striving citizen will finish his education at the [COLOR_REVERT]%s3_building[COLOR_CYAN] in [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:turn:turns].[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN]: Um cidadão esforçado terminará seus estudos no [COLOR_REVERT]%s3_building[COLOR_CYAN] em [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:turno:turnos].[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Un étudiant va bientôt achever sa formation dans l'[COLOR_REVERT]%s3_building[COLOR_CYAN] : [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:tour:tours].[COLOR_REVERT]</French>
+		<German>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : In [COLOR_REVERT]%d1[COLOR_CYAN] [NUM1:Runde:Runden] wird ein strebsamer Bürger an der [COLOR_REVERT]%s3_building[COLOR_CYAN] seine Ausbildung beenden.[COLOR_REVERT]</German>
+		<Russian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Способный горожанин закончит обучение в [COLOR_REVERT]%s3_building[COLOR_CYAN] через [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:ход:хода].[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Egy ügyes lakos [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:kör:kör] múlva befejezi a városi [COLOR_REVERT]%s3_building[COLOR_CYAN] falai között a tanulmányait.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_STUDENTS_ALMOST_GRADUATED</Tag>
-		<English>[COLOR_CAT_RESEARCH]%s2_city : %d4 striving citizens will finish their education at the %s3_building in %d1_Num [NUM1:turn:turns].[COLOR_REVERT]</English>
-		<German>[COLOR_CAT_RESEARCH]%s2_city : In %d1 [NUM1:Runde:Runden] werden %d4 strebsame Bürger an der %s3_building ihre Ausbildung beenden.[COLOR_REVERT]</German>
-		<Russian>[COLOR_CAT_RESEARCH]%s2_city : Способные горожане (%d4) закончат обучение в %s3_building через %d1_Num [NUM1:ход:хода].[COLOR_REVERT]</Russian>
+		<English>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : %d4 striving citizens will finish their education at the [COLOR_REVERT]%s3_building[COLOR_CYAN] in [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:turn:turns].[COLOR_REVERT]</English>
+		<German>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : In [COLOR_REVERT]%d1[COLOR_CYAN] [NUM1:Runde:Runden] werden %d4 strebsame Bürger an der [COLOR_REVERT]%s3_building[COLOR_CYAN] ihre Ausbildung beenden.[COLOR_REVERT]</German>
+		<Russian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Способные горожане (%d4) закончат обучение в [COLOR_REVERT]%s3_building[COLOR_CYAN] через [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:ход:хода].[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_LBD_EXPERT</Tag>
