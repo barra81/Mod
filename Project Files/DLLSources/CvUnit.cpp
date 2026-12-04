@@ -15367,7 +15367,8 @@ void CvUnit::setYieldStored(int iYieldAmount)
 						if (isHuman())
 						{
 							// Teacher List - start - Nightinggale
-							CvPlayer& kPlayer = GET_PLAYER(GC.getGameINLINE().getActivePlayer());
+							// WTP (OOS): the affordability check below uses the city owner (kPlayer above). It used the active player before,
+							// whose gold differs on every machine, so two machines could pick different graduates (from the OOS work of StaticShielding)
 							std::vector<UnitTypes> ordered_units;
 							// make a list of ordered units, where the owner can affort training them.
 							for (UnitTypes eUnitType = FIRST_UNIT; eUnitType < NUM_UNIT_TYPES; ++eUnitType)
