@@ -3349,7 +3349,7 @@ int CvCity::hurryGold(HurryTypes eHurry) const
 
 	if (!isHuman())
 	{
-		iGold *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIHurryPercent();
+		iGold *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIHurryPercent(), WTP_AIBONUS_PRODUCTION);
 		iGold /= 100;
 	}
 
@@ -6028,7 +6028,8 @@ void CvCity::cache_storageLossTradeValues_usingRawData()
 		//If it is an AI player, ...
 
 		//... apply the minimum values derived from the human players handicap level ...
-		m_iStorageLossSellPercentage = GC.getHandicapInfo(getHandicapType()).getAIMinimumStorageLossSellPercentage();
+		// WTP: reduced by the AI bonus brake (CvPlayer::wtpAiStorageSellPercent)
+		m_iStorageLossSellPercentage = GET_PLAYER(getOwnerINLINE()).wtpAiStorageSellPercent(GC.getHandicapInfo(getHandicapType()).getAIMinimumStorageLossSellPercentage());
 	}
 
 	//For human and AI players alike:
@@ -8840,7 +8841,7 @@ void CvCity::doYields()
 					{
 						CvPlayer& kPlayerEurope = GET_PLAYER(GET_PLAYER(getOwnerINLINE()).getParent());
 						OOS_LOG_3("doYields", CvString(getName()).c_str(), iProfit);
-						GET_PLAYER(getOwnerINLINE()).changeGold(iProfit * GET_PLAYER(getOwnerINLINE()).getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+						GET_PLAYER(getOwnerINLINE()).changeGold(wtpTradeGoldNoted(GET_PLAYER(getOwnerINLINE()), iProfit, kPlayerEurope.getID(), 1)); // WTP: the gold of the sale with the AI trade bonus, noted for WTP_AiStats.txt
 
 						int iDiscountedLoss = iOverflowYieldSellPercent * iLoss / 100;
 						// WTP: called on the city owner so the tax score is credited to the colony that actually sold (a shared king can have several
@@ -11156,7 +11157,8 @@ void CvCity::doRebelSentiment()
 
 	if (!isHuman())
 	{
-		iNew *= 100 + GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIRebelModifier();
+		// WTP: the bonus of the AI (+50) is reduced by the AI bonus brake (game option), see CvPlayer::wtpAiRebelModifier
+		iNew *= 100 + GET_PLAYER(getOwnerINLINE()).wtpAiRebelModifier(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIRebelModifier());
 		iNew /= 100;
 	}
 
@@ -14573,7 +14575,7 @@ int CvCity::getSpecialistTuition(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iPrice *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iPrice *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iPrice /= 100;
 	}
 
@@ -14590,7 +14592,7 @@ int CvCity::getSpecialistTuition(UnitTypes eUnit) const
 
 		if (!isHuman())
 		{
-			iPrice *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+			iPrice *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 			iPrice /= 100;
 		}
 

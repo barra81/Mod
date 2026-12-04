@@ -212,6 +212,20 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
+			<Type>GAMEOPTION_AI_SHIP_LIMIT</Type>
+			<Description>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT</Description>
+			<Help>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_AI_BONUS_BRAKE</Type>
+			<Description>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE</Description>
+			<Help>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
 			<Type>GAMEOPTION_MAX_EUROPEAN_AI_2</Type>
 			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_2</Description>
 			<Help>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Help>
