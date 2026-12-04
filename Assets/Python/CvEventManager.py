@@ -28,6 +28,9 @@ class CvEventManager:
 	def __init__(self):
 		#################### ON EVENT MAP ######################
 		self.bCtrl = False
+		# WTP: the state of Ctrl at the last right click on the map (the order to move can reach Python later than the click, when Ctrl is
+		# already released; the state that comes with the order itself is therefore not reliable)
+		self.bCtrlRClick = False
 		self.bShift = False
 		self.bAlt = False
 		self.bAllowCheats = False
@@ -818,7 +821,10 @@ class CvEventManager:
 
 		try:
 			# the target of an order to move can become a waypoint of the unit (tooltips of units, "Set waypoint...")
-			CvScreensInterface.mainInterface.onWaypointMission(eOwner, eMission, listUnitIds)
+			# (Ctrl: the state that the game sends with the order, or the one of the last right click; used up by one order)
+			bCtrlOrder = self.bCtrl or self.bCtrlRClick
+			self.bCtrlRClick = False
+			CvScreensInterface.mainInterface.onWaypointMission(eOwner, eMission, listUnitIds, bCtrlOrder)
 		except:
 			pass
 
@@ -1145,6 +1151,11 @@ class CvEventManager:
 	def onMouseEvent(self, argsList):
 		'mouse handler - returns 1 if the event was consumed'
 		eventType,mx,my,px,py,interfaceConsumed,screens = argsList
+		# WTP: remember Ctrl of a right click (Ctrl + right click creates a waypoint, see onSelectionGroupPushMission); another click forgets it
+		if ( eventType == self.EventRButtonDown ):
+			self.bCtrlRClick = self.bCtrl
+		elif ( eventType == self.EventLButtonDown ):
+			self.bCtrlRClick = False
 		# WTP: territorial influence and pioneer plan take the clicks on the map (no unit is selected or moved meanwhile)
 		if ( px!=-1 and py!=-1 and not interfaceConsumed and (eventType == self.EventLButtonDown or eventType == self.EventRButtonDown) ):
 			if CvScreensInterface.mainInterface.handleMapClick(eventType == self.EventLButtonDown, px, py):

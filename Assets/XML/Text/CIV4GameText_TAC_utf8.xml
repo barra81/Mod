@@ -4841,6 +4841,12 @@
 		<Russian>[COLOR:140:255:40:255]Ctrl + щелчок правой кнопкой: задать путевую точку[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_EXISTS</Tag>
+		<English>Waypoint exists already here: %s1</English>
+		<German>Hier gibt es schon einen Wegpunkt: %s1</German>
+		<Russian>Здесь уже есть путевая точка: %s1</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_SAVED</Tag>
 		<English>Waypoint saved: %s1</English>
 		<German>Wegpunkt gespeichert: %s1</German>
