@@ -13,7 +13,10 @@ int KmodPathFinder::admissible_scaled_weight = 1;
 int KmodPathFinder::admissible_base_weight = 1;
 
 CvPathSettings::CvPathSettings(const CvSelectionGroup* pGroup, int iFlags, int iMaxPath, int iHW)
-	: pGroup(const_cast<CvSelectionGroup*>(pGroup)), iFlags(iFlags), iMaxPath(iMaxPath), iHeuristicWeight(iHW)
+	: pGroup(const_cast<CvSelectionGroup*>(pGroup)),
+	iGroupOwner(pGroup != NULL ? pGroup->getOwnerINLINE() : NO_PLAYER),
+	iGroupID(pGroup != NULL ? pGroup->getID() : -1),
+	iFlags(iFlags), iMaxPath(iMaxPath), iHeuristicWeight(iHW)
 // I'm really sorry about the const_cast. I can't fix the const-correctness of all the relevant functions,
 // because some of them are dllexports. The original code essentially does the same thing anyway, with void* casts.
 {
@@ -86,10 +89,15 @@ bool KmodPathFinder::ValidateNodeMap()
 				realloc(node_data, sizeof(*node_data)*map_width*map_height));
 		if(new_node_data == NULL) {
 			free(node_data);
+			node_data = NULL; // never Reset() or read the freed block
 			FAssertMsg(new_node_data != NULL, "Failed to re-allocate memory");
 		}
 		else node_data = new_node_data; // </advc>
 		end_node = NULL;
+		// realloc does not clear the new memory. Without this, stale or garbage nodes
+		// could be read as valid search data after the map size changed.
+		if (node_data != NULL)
+			Reset();
 	}
 	return true;
 }
@@ -255,7 +263,8 @@ void KmodPathFinder::SetSettings(const CvPathSettings& new_settings)
 	// some flags are not relevant to pathfinder. We should try to strip those out to avoid unnecessary resets.
 	int relevant_flags = ~(MOVE_DIRECT_ATTACK | MOVE_SINGLE_ATTACK | MOVE_NO_ATTACK | MOVE_DIRECT_RAID); // any bar these
 
-	if (settings.pGroup != new_settings.pGroup)
+	// Compare owner and ID, not the group pointer: addresses differ between machines (OOS).
+	if (settings.iGroupOwner != new_settings.iGroupOwner || settings.iGroupID != new_settings.iGroupID || new_settings.pGroup == NULL)
 	{
 		Reset();
 	}
@@ -265,7 +274,7 @@ void KmodPathFinder::SetSettings(const CvPathSettings& new_settings)
 		// If the war flag is the only difference, and we aren't sneak attack ready anyway - then there is effectively no difference.
 		relevant_flags &= ~MOVE_DECLARE_WAR;
 		if ((settings.iFlags & relevant_flags) != (new_settings.iFlags & relevant_flags)
-			|| GET_TEAM(settings.pGroup->getHeadTeam()).AI_isSneakAttackReady())
+			|| GET_TEAM(new_settings.pGroup->getHeadTeam()).AI_isSneakAttackReady())
 		{
 			Reset();
 		}
@@ -304,6 +313,8 @@ void KmodPathFinder::SetSettings(const CvPathSettings& new_settings)
 
 void KmodPathFinder::Reset()
 {
+	// Reset is also called before the first search allocated the node map (e.g. every game update).
+	if (node_data != NULL)
 	memset(&node_data[0], 0, sizeof(*node_data)*map_width*map_height);
 	open_list.clear();
 	end_node = NULL;
