@@ -9267,10 +9267,10 @@ int CvUnit::upgradePrice(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iPrice *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIUnitUpgradePercent();
+		iPrice *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIUnitUpgradePercent(), WTP_AIBONUS_UNITS);
 		iPrice /= 100;
 
-		iPrice *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
+		iPrice *= std::max(0, ((GET_PLAYER(getOwnerINLINE()).wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
 		iPrice /= 100;
 	}
 
@@ -18187,10 +18187,10 @@ void CvUnit::useProductionSupplies()
 
 	if (!isHuman() && !isNative())
 	{
-		iProductionSuppliesToBeUsed *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iProductionSuppliesToBeUsed *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iProductionSuppliesToBeUsed /= 100;
 
-		iProductionSuppliesToBeUsed *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
+		iProductionSuppliesToBeUsed *= std::max(0, ((GET_PLAYER(getOwnerINLINE()).wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
 		iProductionSuppliesToBeUsed /= 100;
 	}
 

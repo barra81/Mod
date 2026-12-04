@@ -554,7 +554,7 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 			int iGold = trade.m_iData1;
 			OOS_LOG("deal move gold", iGold);
 			GET_PLAYER(eFromPlayer).changeGold(-iGold);
-			GET_PLAYER(eToPlayer).changeGold(iGold * GET_PLAYER(eToPlayer).getExtraTradeMultiplier(eFromPlayer) / 100);
+			GET_PLAYER(eToPlayer).changeGold(wtpTradeGoldNoted(GET_PLAYER(eToPlayer), iGold, eFromPlayer, 3)); // WTP: the gold of the deal with the AI trade bonus, noted for WTP_AiStats.txt
 			GET_PLAYER(eFromPlayer).AI_changeGoldTradedTo(eToPlayer, iGold);
 
 			for (int i = 0; i < GC.getNumFatherPointInfos(); ++i)

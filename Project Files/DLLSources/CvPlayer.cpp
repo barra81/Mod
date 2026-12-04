@@ -6662,10 +6662,10 @@ int CvPlayer::getYieldProductionNeeded(UnitTypes eUnit, YieldTypes eYield) const
 
 	if (!isHuman() && !isNative())
 	{
-		iProductionNeeded *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iProductionNeeded *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iProductionNeeded /= 100;
 
-		iProductionNeeded *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iProductionNeeded *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iProductionNeeded /= 100;
 	}
 
@@ -6708,10 +6708,10 @@ int CvPlayer::getYieldProductionNeeded(BuildingTypes eBuilding, YieldTypes eYiel
 
 	if (!isHuman())
 	{
-		iProductionNeeded *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIConstructPercent();
+		iProductionNeeded *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIConstructPercent(), WTP_AIBONUS_PRODUCTION);
 		iProductionNeeded /= 100;
 
-		iProductionNeeded *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iProductionNeeded *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_PRODUCTION) * getCurrentEra()) + 100));
 		iProductionNeeded /= 100;
 	}
 
@@ -7650,7 +7650,7 @@ int CvPlayer::immigrationThreshold() const
 
 	if (!isHuman())
 	{
-		iThreshold *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent();
+		iThreshold *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent(), WTP_AIBONUS_UNITS);
 		iThreshold /= 100;
 	}
 
@@ -16849,10 +16849,10 @@ int CvPlayer::getGrowthThreshold(int iPopulation) const
 
 	if (!isNative() && !isHuman())
 	{
-		iThreshold *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent();
+		iThreshold *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent(), WTP_AIBONUS_GROWTH);
 		iThreshold /= 100;
 
-		iThreshold *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iThreshold *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_GROWTH) * getCurrentEra()) + 100));
 		iThreshold /= 100;
 	}
 
@@ -17372,7 +17372,7 @@ void CvPlayer::sellYieldUnitToEurope(CvUnit* pUnit, int iAmount, int iCommission
 					iSellPrice = kPlayerEurope.getYieldBuyPrice(eYield); // R&R, vetiarvind, Price dependent tax rate change
 				}
 				// R&R, ray, Smuggling - END
-				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				changeGold(wtpTradeGoldNoted(*this, iProfit, kPlayerEurope.getID(), 0));
 
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				if (!pUnit->is(UNITAI_STATE_YIELD_BOUGHT_OFFMAP)) // don't count sales if the cargo was bought at an offmap trading location. This avoids a quest exploit - Nightinggale
@@ -17425,7 +17425,7 @@ void CvPlayer::sellYieldUnitToEurope(CvUnit* pUnit, int iAmount, int iCommission
 			int iAmount = pUnit->getYieldStored();
 			int iNetAmount = iAmount * (100 - iCommission) / 100;
 			iNetAmount -= (iNetAmount * getTaxRate()) / 100;
-			changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+			changeGold(wtpTradeGoldNoted(*this, iNetAmount, kPlayerEurope.getID(), 0));
 
 			pUnit->setYieldStored(0);
 			pUnit->setTransportUnit(NULL);
@@ -17676,10 +17676,10 @@ int CvPlayer::getEuropeUnitBuyPrice(UnitTypes eUnit, bool bIncrease) const
 
 	if (!isHuman())
 	{
-		iCost *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iCost *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iCost /= 100;
 
-		iCost *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iCost *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iCost /= 100;
 	}
 
@@ -18190,7 +18190,7 @@ void CvPlayer::sellYieldUnitToAfrica(CvUnit* pUnit, int iAmount, int iCommission
 					iSellPrice = kPlayerEurope.getYieldAfricaBuyPrice(eYield);// R&R, vetiarvind, Price dependent tax rate change
 				}
 				// R&R, ray, Smuggling - END
-				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				changeGold(wtpTradeGoldNoted(*this, iProfit, kPlayerEurope.getID(), 0));
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				changeYieldTradedCounters(TRADE_LOCATION_AFRICA, eYield, iAmount, iSellPrice); // WTP, ray, Yields Traded Total for Africa and Port Royal - START
 				// R&R, vetiarvind, Price dependent tax rate change - End
@@ -18241,7 +18241,7 @@ void CvPlayer::sellYieldUnitToAfrica(CvUnit* pUnit, int iAmount, int iCommission
 			int iAmount = pUnit->getYieldStored();
 			int iNetAmount = iAmount * (100 - iCommission) / 100;
 			iNetAmount -= (iNetAmount * getTaxRate()) / 100;
-			changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+			changeGold(wtpTradeGoldNoted(*this, iNetAmount, kPlayerEurope.getID(), 0));
 
 			pUnit->setYieldStored(0);
 			pUnit->setTransportUnit(NULL);
@@ -18732,7 +18732,7 @@ void CvPlayer::sellYieldUnitToPortRoyal(CvUnit* pUnit, int iAmount, int iCommiss
 
 				int iProfit = getSellToPortRoyalProfit(eYield, iAmount * (100 - iCommission) / 100);
 				int iSellPrice = kPlayerEurope.getYieldPortRoyalBuyPrice(eYield);
-				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				changeGold(wtpTradeGoldNoted(*this, iProfit, kPlayerEurope.getID(), 0));
 
 				changeYieldTradedCounters(TRADE_LOCATION_PORT_ROYAL, eYield, iAmount, iSellPrice);
 
@@ -18770,7 +18770,7 @@ void CvPlayer::sellYieldUnitToPortRoyal(CvUnit* pUnit, int iAmount, int iCommiss
 			int iAmount = pUnit->getYieldStored();
 			int iNetAmount = iAmount * (100 - iCommission) / 100;
 			iNetAmount -= (iNetAmount * GC.getDefineINT("PORT_ROYAL_PORT_TAX")) / 100;
-			changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+			changeGold(wtpTradeGoldNoted(*this, iNetAmount, kPlayerEurope.getID(), 0));
 
 			pUnit->setYieldStored(0);
 			pUnit->setTransportUnit(NULL);
@@ -18945,10 +18945,10 @@ int CvPlayer::getAfricaUnitBuyPrice(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iCost *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iCost *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iCost /= 100;
 
-		iCost *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iCost *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iCost /= 100;
 	}
 
@@ -19059,10 +19059,10 @@ int CvPlayer::getPortRoyalUnitBuyPrice(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iCost *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iCost *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iCost /= 100;
 
-		iCost *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iCost *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iCost /= 100;
 	}
 
@@ -20398,7 +20398,7 @@ int CvPlayer::getYieldEquipmentAmountUncached(ProfessionTypes eProfession, Yield
 	// can't use CvPlayer::isHuman as that would make enabling autoplay alter cost
 	if (!GC.getInitCore().getHuman(getID()))
 	{
-		iAmount *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iAmount *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iAmount /= 100;
 	}
 
@@ -21053,10 +21053,10 @@ int CvPlayer::getHurryGold(HurryTypes eHurry, int iIndex) const
 
 	if (!isHuman())
 	{
-		iMaxBuyPriceHurry *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iMaxBuyPriceHurry *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iMaxBuyPriceHurry /= 100;
 
-		iMaxBuyPriceHurry *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * getCurrentEra()) + 100));
+		iMaxBuyPriceHurry *= std::max(0, ((wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * getCurrentEra()) + 100));
 		iMaxBuyPriceHurry /= 100;
 	}
 

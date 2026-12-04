@@ -5646,6 +5646,8 @@ void CvGame::doTurn()
 
 	doDeals();
 
+	wtpLogAiStats(); // WTP: state of all colonial players for the before / after comparison (WTP_AiStats.txt, every 10 turns)
+
 	// TAC - AI More Immigrants - koma13 - START
 	if (GC.getGameINLINE().getGameTurn() > 1)
 	{
@@ -5667,6 +5669,14 @@ void CvGame::doTurn()
 				{
 					if (!kPlayer.isHuman() && !kPlayer.isEurope() && !kPlayer.isNative())
 					{
+						// WTP: AI bonus brake (game option): each AI gets the free immigrant only with the units percentage of its difficulty level (100 = always, as before)
+						const int iKeptPercent = kPlayer.wtpAiImmigrantPercent();
+						if (iKeptPercent < 100 && getSorenRandNum(100, "WTP AI immigrant brake") >= iKeptPercent)
+						{
+							wtpAiStatsNote(ePlayer, 2);
+							continue;
+						}
+						wtpAiStatsNote(ePlayer, 1);
 						kPlayer.doAIImmigrant(1);
 					}
 				}

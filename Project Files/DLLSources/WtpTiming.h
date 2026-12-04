@@ -180,6 +180,44 @@
 //     The real time of UNITAI_TRANSPORT_SEA (2.9 s) is section 5 of AI_transportSeaMove (1.5 s, 40-100 ms per call, almost no searches): that is mainly
 //     AI_tradeRoutes, whose part 'the final loading and the move order' took 1.16 s (28 ms per call, no searches). New slot SLOT_TR_MOVE splits the
 //     pushMission(MISSION_MOVE_TO) (the ship moves at once: visibility updates, cargo) from the unloading in the destination city. No change of behavior.
+// 21. AI ship limit (agreed with the tester, behavior change, game option GAMEOPTION_AI_SHIP_LIMIT, off by default): UNITAI_TRANSPORT_SEA is 57% of the unit AI time
+//     (2.9 s of 5.1 s at turns 235-255, 126 ships for 64 colonies, 23 ms per ship, 33 ms with 185 ships; the other unit types cost 1-3 ms per unit). A colonial AI
+//     buys / builds no further transport ship at max(AiShipFloor, AiShipBase + cities * AiShipPct / 100) (Conquistador 50%, +2; staggered by difficulty like the
+//     brake). Ships that exist stay. Log: the 'ships |' lines of WTP_AiBrake.txt. To judge it: compare the transport ship count and UNITAI_TRANSPORT_SEA time by turn.
+// 22. AI bonus brake (agreed with the tester, behavior change, game option GAMEOPTION_AI_BONUS_BRAKE, off by default): fewer colonists and cities of the AI by taking part of the
+//     difficulty bonuses (CIV4HandicapInfo.xml) away: groups units (AITrainPercent: unit costs, prices in Europe/Africa/Port Royal, equipment, education; AIUnitUpgradePercent; the
+//     immigration threshold AIGrowthPercent), growth (AIGrowthPercent in CvPlayer::getGrowthThreshold) and production (AIConstructPercent, AIHurryPercent), each with the per-era
+//     bonus. The AI keeps AiBonus<Group>Pct percent of its bonus (Conquistador 50, Governor 60, Patriot 70, Revolutionary 80, easier levels 100 = unchanged). The wish for cities
+//     (AI_desiredCityCount) follows the population of the cities and the founders on the map, not the military units: fewer colonists and slower growth lower it indirectly.
+//     Free immigrants of the AI (CvGame::doTurn, TAC - AI More Immigrants, about 5% per turn on Epic for all AIs): each AI gets its immigrant only with the AiBonusUnitsPct chance of its level (Conquistador 50%, Governor 60%, ...).
+//     Rebel group (AiBonusRebelPct): the +50% rebel sentiment of the AI cities (iAIRebelModifier, CvCity::doRebelSentiment) is kept at 0% at Conquistador, 20/40/60% above (the sentiment gives a
+//     city up to MAX_REBEL_YIELD_MODIFIER% on all yields; a lower sentiment of the AI also delays its own revolution).
+//     Not changed: the places where the AI logic reads AITrainPercent as a measure (defenders wanted, ...), the missionary / trade rates, the worker speed.
+// 23. State log WTP_AiStats.txt (CvPlayerAI.cpp wtpLogAiStats, called from CvGame::doTurn, always on, reads only): every 10 turns one line per colonial player (the human too, as reference):
+//     cities, population, units, ships, gold, rebel sentiment average, net yields, score, and since the last line the ships refused by the ship limit and the free immigrants given / skipped.
+//     Purpose: compare games with and without the brakes (the timing log only shows the time, not what the brakes did to the AI). The first line of a session names difficulty and options.
+// 24. Settlement brake as a soft ramp (autoplay game with all options: the brake came too late, the AI reached 40+ cities): AiBrakeStartPct (default 50): from this percentage of the
+//     soft limit on every further city keeps a smaller part of the wish (100% at the start down to the falloff of the level at the limit, then still less, minimum 10%), instead of
+//     nothing below the limit and a flat falloff above it (CvPlayerAI.cpp wtpBrakeSoftWish). Warships are not limited (the AI needs them). Workforce plan step 3: the first regular
+//     colonist of a type in a scan of a colony notes the jobs that can be pairs, the others of its type look at those only (the 99 million pairs per turn change were about half
+//     dead or blocked jobs; same pairs and order). Not measured yet: compare the counter 'pairs looked at' and the time of step 3.
+// 28. WTP_AiStats.txt: new column 'gold income' per colonial player since the last line (total, goods sold in far ports (cargo of the ships), warehouse overflow sales, domestic market, deals, and the part of them that the AI trade
+//     bonus iAIExtraTradePercent added; CvPlayerAI.cpp wtpTradeGoldNoted / wtpAiStatsIncome). Only a log, changes nothing in the game.
+// 32. WTP_AiStats.txt: second line per colonial player 'bells | ...' (raw bells before the modifiers, colonists in bell professions, the parts of the bell modifier, biggest bell city; CvPlayerAI.cpp wtpLogAiStats). Only a log, changes nothing in the game.
+// 33. WTP_AiStats.txt: third line per colonial player 'halls | ...' (cities per stage of the town hall line with their bell colonists and the output per worker, cities per stage of the printing line; CvPlayerAI.cpp wtpLogAiStats). Only a log, changes nothing in the game. It shows if the AI is further up the lines than a human player.
+// 31. The settlement brake was too strict (autoplay: 10 cities per AI with the options on, 17 without; the aim is about the middle, 13 to 14): new defaults AiBrakeStartPct 60 (before 50) and falloff 15 / 25 / 30 / 35 / 40
+//     (before 10 / 20 / 25 / 30 / 35); the leader cap stays 105 / 115 / 125 / 135 / 145. An existing WTP_Settings.txt keeps its own values.
+// 30. AiBonusOverflowPct (new group of the AI bonus brake, defaults 100 / 60 / 65 / 70 / 80): the price of the overflow of the warehouses of the AI (CvPlayer::wtpAiStorageSellPercent, CvCity cache of the storage loss values).
+//     New defaults of the settlement brake: leader cap 105 / 115 / 125 / 135 / 145 and falloff 10 / 20 / 25 / 30 / 35 (before 115 / 130 / 140 / 150 / 160 and 15 / 25 / 30 / 35 / 40); an existing WTP_Settings.txt keeps its own values.
+// 29. AiWarshipVictimEvery (default 4, option AI Ship Limit): in peace a warship (UNITAI_COMBAT_SEA) searches the coastal cities of the other nations (CvUnitAI::AI_moveTowardsVictimCity, about 40 path
+//     searches per call, a quarter of the turn time in long games) only every N-th turn (unit id + turn); privateers (AI_pirateMove) and barbarians are not touched, in a war it runs every turn.
+//     Counter CNT_WARSHIP_VICTIM_SKIPPED.
+// 27. AiWarshipPeaceEvery (default 2, option AI Ship Limit): in peace (wars with natives count as peace) a warship that does not carry goods acts only every N-th turn (CvUnitAI::AI_combatSeaMove,
+//     unit id + turn), counter CNT_WARSHIP_PEACE_SKIPPED; the ships still guard, and heal at once when they are hurt.
+// 26. AiWarshipViewPct (default 120, option AI Ship Limit): the AI counts its warships at this percentage when it decides to build or buy more (CvPlayerAI.cpp wtpWarshipView, used in AI_unitAIValueMultipler
+//     and in the value of a ship): about 17 percent fewer warships.
+// 25. Ship limit also for warships that carry goods in peace (autoplay game, turn 200: 34 of 41 transport AIs of one AI were warships, limit 6): AI_doPeaceWarships makes a warship a transport only below the limit
+//     and sends empty ones back to war duty above it; the number of warships that are built is not limited.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
 //
@@ -190,7 +228,12 @@
 // changed while the game is running:
 //   PathfinderParallel=1     1 = child nodes of the path search are expanded with TBB, 0 = always serial (default, faster in the measurements)
 //   PathfinderMinChildren=0  parallel only when at least this many child nodes have to be expanded in one step
-//   AiBrake*                 the soft limit of the AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE)
+//   AiBrake*                 the soft limit of the AI settlement brake (game option GAMEOPTION_AI_CITY_BRAKE): floor, plots per city, human term,
+//                            unit load term (AiBrakeUnitsPerCity / AiBrakeUnitsPctPerUnit / AiBrakeUnitsMaxPct), start of the soft ramp (AiBrakeStartPct), difficulty values
+//   AiShip*                  the limit of the transport ships of a colonial AI (game option GAMEOPTION_AI_SHIP_LIMIT): AiShipBase, AiShipFloor and the ships per 100
+//                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
+//   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct, AiBonusRebelPct,
+//                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -337,6 +380,8 @@ namespace WtpTiming
 		CNT_GOODY_MEMO_HITS,
 		CNT_GOODY_HALF_SKIPPED,
 		CNT_CHANGEAI_HALF_SKIPPED,
+		CNT_WARSHIP_PEACE_SKIPPED,
+		CNT_WARSHIP_VICTIM_SKIPPED,
 		CNT_ROUTEPATH_STALE_USED,
 		CNT_COUNT
 	};
@@ -360,6 +405,8 @@ namespace WtpTiming
 		"AI_goodyRange: goody plots without a search, another unit of the same owner and type had no path to it from the same water this turn",
 		"AI_goodyRange: calls that skipped the search because it is the other half of the units' turn (every second turn, only with 1500 or more units)",
 		"AI_doWfTask: waiting colonists that skipped the search for a new profession because it is the other half of the colonists' turn (only with 500 or more asked in the last turn)",
+		"CvUnitAI::AI_combatSeaMove: warships that skipped their move in peace because it is not their turn (game option AI Ship Limit, AiWarshipPeaceEvery)",
+		"CvUnitAI::AI_combatSeaMove: warships that did not search a target city (AI_moveTowardsVictimCity) in peace because it is not their turn (game option AI Ship Limit, AiWarshipVictimEvery)",
 		"AI_tradeRoutes: colony to colony paths taken from an earlier turn instead of a new search (other half of the pairs, only with 300 or more searches in the last turn)"
 	};
 
@@ -550,10 +597,24 @@ namespace WtpTiming
 		int iBrakePlotsPerCity;   // land plots a colonial power gets per city (map size term)
 		int iBrakeHumanPct;       // the soft limit follows this percentage of the biggest human city count
 		int iBrakeHumanWeight;    // weight in percent of that human term against the map term
+		int iBrakeUnitsPerCity;   // unit load term: units (without settlers) per city that are free of charge
+		int iBrakeUnitsPctPerUnit; // for every unit per city above that the limit is cut by this many percent
+		int iBrakeUnitsMaxPct;    // the biggest cut of the limit by the unit load term in percent
+		int iWarshipVictimEvery;  // ship limit option: in peace a warship searches the coastal cities of the other nations (AI_moveTowardsVictimCity, many path searches) only every N-th turn (1 = every turn); privateers are not held back
+		int iWarshipPeaceEvery;   // ship limit option: in peace a warship (not carrying goods) acts only every N-th turn (1 = every turn, 2 = half of the ships per turn)
+		int iWarshipViewPct;      // ship limit option: the AI counts its warships at this percentage when it decides to build or buy more (120 = about 17 percent fewer warships, 100 = off)
+		int iBrakeStartPct;       // the brake starts to take effect at this percentage of the soft limit and gets stronger with every further city (soft ramp)
 		// the next two depend on the difficulty level (index = step from Conquistador + 1, see CvPlayerAI.cpp wtpBrakeStep): 0 = Explorer and easier, 1 = Conquistador,
 		// 2 = Governor, 3 = Patriot, 4 = Revolutionary
 		int aiBrakeLeaderPct[5];  // an AI may not be bigger than this percentage of the average of the other AIs (plus 2)
 		int aiBrakeFalloff[5];    // percentage of the wish for further cities that is kept above the soft limit
+		// AI ship limit (game option GAMEOPTION_AI_SHIP_LIMIT): limit = max(floor, base + cities * pct / 100) transport ships; pct depends on the difficulty level
+		// (same index as the brake values above: 0 = Explorer and easier, 1 = Conquistador, 2 = Governor, 3 = Patriot, 4 = Revolutionary)
+		int iShipBase;            // ships that every colonial AI may have besides the ones per city
+		int iShipFloor;           // smallest limit of ships
+		int aiShipPct[5];         // transport ships per 100 cities
+		// AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): percentage of the difficulty bonus of the AI that it keeps, [group][level] (level index as above)
+		int aiBonusKept[5][5]; // groups: units, growth, production, rebel sentiment, sales of the overflow of the warehouses
 		// Shift + load (CvUnit::loadAllYieldsByValue): the goods that are never loaded, as a comma separated list of YIELD_ names (ShiftLoadExclude in WTP_Settings.txt)
 		char szShiftLoadExclude[512];
 		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
@@ -612,7 +673,7 @@ namespace WtpTiming
 	// a little stricter, harder levels a little looser)
 	inline void setBrakeLevelDefaults(Data& kData)
 	{
-		static const int aiLeader[5]  = { 115, 130, 140, 150, 160 };
+		static const int aiLeader[5]  = { 105, 115, 125, 135, 145 };
 		static const int aiFalloff[5] = {  15,  25,  30,  35,  40 };
 		for (int i = 0; i < 5; i++)
 		{
@@ -621,7 +682,108 @@ namespace WtpTiming
 		}
 	}
 
+	// the built-in values of the ship limit: Conquistador is the first level it is set for (about one transport ship per two cities and two more), easier levels
+	// are a little stricter, harder levels a little looser (the same scheme as the brake)
+	inline void setShipLevelDefaults(Data& kData)
+	{
+		static const int aiShipPct[5] = { 40, 50, 60, 70, 80 };
+		kData.iShipBase = 2;
+		kData.iShipFloor = 3;
+		for (int i = 0; i < 5; i++)
+		{
+			kData.aiShipPct[i] = aiShipPct[i];
+		}
+	}
+
+	// the explained lines of the ship limit (new settings file, or appended to an older one that does not have them yet)
+	inline void writeShipLimitLines(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- AI ship limit: how many transport ships a colonial AI may have ---\n");
+		fprintf(f, "# The limit is a game option (Game tab of the options). A colonial AI buys or builds no further transport ship when it has as many as the limit says.\n");
+		fprintf(f, "# Limit = max(AiShipFloor, AiShipBase + cities * AiShipPct / 100). Ships that exist already are kept, treasure ships and native trade ships are bought as before.\n");
+		fprintf(f, "# Conquistador is the level the limit was set for first. Easier levels use a stricter limit, harder levels a looser one.\n");
+		fprintf(f, "AiShipBase=%d\n", kData.iShipBase);
+		fprintf(f, "AiShipFloor=%d\n", kData.iShipFloor);
+		fprintf(f, "AiShipPct_EasierLevels=%d\n", kData.aiShipPct[0]);
+		fprintf(f, "AiShipPct=%d\n", kData.aiShipPct[1]);
+		fprintf(f, "AiShipPct_Governor=%d\n", kData.aiShipPct[2]);
+		fprintf(f, "AiShipPct_Patriot=%d\n", kData.aiShipPct[3]);
+		fprintf(f, "AiShipPct_Revolutionary=%d\n", kData.aiShipPct[4]);
+	}
+
+	// the groups of the AI bonus brake: the bonus on the costs of units (and the immigration), on the growth of the cities, on the production costs of the cities
+#define WTP_AIBONUS_UNITS 0
+#define WTP_AIBONUS_GROWTH 1
+#define WTP_AIBONUS_PRODUCTION 2
+#define WTP_AIBONUS_REBEL 3 // the +50% rebel sentiment of the AI cities (iAIRebelModifier): bells count more for the AI than for a human player
+#define WTP_AIBONUS_OVERFLOW 4 // the price of the goods that overflow a warehouse of an AI city and are sold at once (iAIMinimumStorageLossSellPercentage): the AI gets this part of the price in Europe
+
+	// the built-in values: the brake starts at Conquistador (easier levels keep the whole bonus, which is small there anyway), harder levels keep a little more of theirs
+	inline void setBonusLevelDefaults(Data& kData)
+	{
+		static const int aiKept[5] = { 100, 50, 60, 70, 80 };
+		// the rebel sentiment bonus of the AI is taken away completely at Conquistador and comes back in steps (Governor +10%, Patriot +20%, Revolutionary +30% of the bells)
+		static const int aiKeptRebel[5] = { 100, 0, 20, 40, 60 };
+		// the sales of the overflow of the warehouses: the AI gets that part of the XML percentage (75 / 90 / 100 / 100 at Conquistador / Governor / Patriot / Revolutionary): about 45 / 58 / 70 / 80 percent
+		static const int aiKeptOverflow[5] = { 100, 60, 65, 70, 80 };
+		for (int g = 0; g < 5; g++)
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				kData.aiBonusKept[g][i] = (g == WTP_AIBONUS_REBEL) ? aiKeptRebel[i] : ((g == WTP_AIBONUS_OVERFLOW) ? aiKeptOverflow[i] : aiKept[i]);
+			}
+		}
+	}
+
+	// the key of a bonus line: group 0..2, level 0..4 (4 = Revolutionary, 1 = Conquistador without suffix)
+	inline void bonusKey(char* szOut, size_t iSize, int iGroup, int iLevel)
+	{
+		static const char* const aszGroup[5] = { "Units", "Growth", "Production", "Rebel", "Overflow" };
+		static const char* const aszLevel[5] = { "_EasierLevels", "", "_Governor", "_Patriot", "_Revolutionary" };
+		_snprintf(szOut, iSize - 1, "AiBonus%sPct%s=", aszGroup[iGroup], aszLevel[iLevel]);
+		szOut[iSize - 1] = 0;
+	}
+
+	inline void writeBonusLines(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- AI bonus brake: how much of the difficulty bonus the AI keeps ---\n");
+		fprintf(f, "# The brake is a game option (Game tab of the options). The AI gets bonuses from the difficulty level (CIV4HandicapInfo.xml): cheaper units and prices in Europe, faster growth of\n");
+		fprintf(f, "# the cities and of the immigration, cheaper buildings. Fewer colonists and cities of the AI follow from it. The values are the percentage of that bonus the AI keeps:\n");
+		fprintf(f, "# 100 = the bonus of the XML as it is, 50 = half of it, 0 = no bonus. Units: unit costs, prices in Europe / Africa / Port Royal, equipment, upgrades, education, immigration threshold.\n");
+		fprintf(f, "# Growth: the food a city needs to grow. Production: the cost of buildings and the price of hurrying. The bonus per era is reduced in the same way as the group it belongs to.\n");
+		fprintf(f, "# Rebel: the AI cities get +50%% on the rebel sentiment that their bells make (the sentiment gives a city bonuses on all its yields). Rebel 100 = that +50%%, 0 = no bonus (as for a human player).\n");
+		fprintf(f, "# Overflow: when a warehouse of an AI city is full, the goods that do not fit are sold at once; the AI gets the part of the price in Europe that the XML says (75 at Conquistador, 90 at Governor, 100 from Patriot), a human player only gets that from buildings. Overflow 60 = 60 percent of that part (45 at Conquistador), 100 = as in the XML.\n");
+		fprintf(f, "# The brake starts at Conquistador (easier levels keep everything, their bonus is small); harder levels keep a little more of their bigger bonus.\n");
+		for (int g = 0; g < 5; g++)
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				char szKey[64];
+				bonusKey(szKey, sizeof(szKey), g, i);
+				fprintf(f, "%s%d\n", szKey, kData.aiBonusKept[g][i]);
+			}
+		}
+	}
+
 	// the explained lines of the brake settings per difficulty level (new settings file, or appended to an older one that does not have them yet)
+	// the view of the AI on its own warships (game option AI Ship Limit)
+	inline void writeWarshipViewLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# Game option 'AI Ship Limit': the colonial AI counts its warships at this percentage when it decides to build or buy more of them, so it wants fewer: 120 = about 17 percent fewer warships (it stops at the needed number divided by 1.2), 100 = off, up to 300.\n");
+		fprintf(f, "AiWarshipViewPct=%d\n", kData.iWarshipViewPct);
+		fprintf(f, "# Game option 'AI Ship Limit': in peace (wars with natives count as peace, they have no ships) a warship of the colonial AI that does not carry goods acts only every N-th turn (the ships take turns by unit id), which saves the path searches back to the harbour and around the coast. 1 = every turn, 2 = half of the warships per turn, up to 4.\n");
+		fprintf(f, "AiWarshipPeaceEvery=%d\n", kData.iWarshipPeaceEvery);
+		fprintf(f, "# Game option 'AI Ship Limit': in peace a warship of the colonial AI searches the coastal cities of the other nations (to sail there; many path searches, in long games a quarter of the turn time) only every N-th turn (the ships take turns by unit id). Privateers (pirate ships) and wars are not held back. 1 = every turn, 4 = a quarter of the ships per turn, up to 8.\n");
+		fprintf(f, "AiWarshipVictimEvery=%d\n", kData.iWarshipVictimEvery);
+	}
+
+	// the start of the soft ramp of the settlement brake (one value for all levels)
+	inline void writeBrakeStartLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# Soft ramp of the settlement brake: it starts to take effect at this percentage of the soft limit (AiBrakeStartPct) and keeps a smaller part of the wish for further cities with every city, from 100%% at the start to the falloff percentage at the limit, and still less above it (down to 10%%, or the falloff if that is lower). 100 = no ramp: only above the limit.\n");
+		fprintf(f, "AiBrakeStartPct=%d\n", kData.iBrakeStartPct);
+	}
+
 	inline void writeBrakeLevelLines(FILE* f, const Data& kData, bool bWithConquistador)
 	{
 		fprintf(f, "# --- AI settlement brake: how strict it is on each difficulty level ---\n");
@@ -658,8 +820,17 @@ namespace WtpTiming
 			kData.iBrakeFloor = 10;
 			kData.iBrakePlotsPerCity = 50;
 			kData.iBrakeHumanPct = 150;
-			kData.iBrakeHumanWeight = 25;
+			kData.iBrakeHumanWeight = 35;
+			kData.iBrakeUnitsPerCity = 12;
+			kData.iBrakeUnitsPctPerUnit = 3;
+			kData.iBrakeUnitsMaxPct = 15;
+			kData.iBrakeStartPct = 60;
+			kData.iWarshipViewPct = 120;
+			kData.iWarshipPeaceEvery = 2;
+			kData.iWarshipVictimEvery = 4;
 			setBrakeLevelDefaults(kData);
+			setShipLevelDefaults(kData);
+			setBonusLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
 			LARGE_INTEGER kFreq;
@@ -677,8 +848,17 @@ namespace WtpTiming
 		kData.iBrakeFloor = 10;
 		kData.iBrakePlotsPerCity = 50;
 		kData.iBrakeHumanPct = 150;
-		kData.iBrakeHumanWeight = 25;
+		kData.iBrakeHumanWeight = 35;
+		kData.iBrakeUnitsPerCity = 12;
+		kData.iBrakeUnitsPctPerUnit = 3;
+		kData.iBrakeUnitsMaxPct = 15;
+		kData.iBrakeStartPct = 60;
+		kData.iWarshipViewPct = 120;
+		kData.iWarshipPeaceEvery = 2;
+		kData.iWarshipVictimEvery = 4;
 		setBrakeLevelDefaults(kData);
+		setShipLevelDefaults(kData);
+		setBonusLevelDefaults(kData);
 		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 		kData.szShiftLoadInclude[0] = 0;
 	}
@@ -1422,8 +1602,17 @@ namespace WtpTiming
 				fprintf(f, "AiBrakePlotsPerCity=%d\n", kData.iBrakePlotsPerCity);
 				fprintf(f, "AiBrakeHumanPct=%d\n", kData.iBrakeHumanPct);
 				fprintf(f, "AiBrakeHumanWeight=%d\n", kData.iBrakeHumanWeight);
+				fprintf(f, "AiBrakeUnitsPerCity=%d\n", kData.iBrakeUnitsPerCity);
+				fprintf(f, "AiBrakeUnitsPctPerUnit=%d\n", kData.iBrakeUnitsPctPerUnit);
+				fprintf(f, "AiBrakeUnitsMaxPct=%d\n", kData.iBrakeUnitsMaxPct);
+				writeBrakeStartLine(f, kData);
+				writeWarshipViewLine(f, kData);
 				// (the leader cap and falloff lines of Conquistador and the other levels, with explanations)
 				writeBrakeLevelLines(f, kData, true);
+				fprintf(f, "\n");
+				writeShipLimitLines(f, kData);
+				fprintf(f, "\n");
+				writeBonusLines(f, kData);
 				fprintf(f, "\n");
 				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
 				fclose(f);
@@ -1434,6 +1623,12 @@ namespace WtpTiming
 		bool bFoundShiftLoad = false; // the file has the exclusion list of Shift + load
 		bool bFoundShiftInclude = false; // ... and the list of exceptions
 		bool bFoundLevels = false; // the file has the brake values per difficulty level
+		bool bFoundShips = false; // the file has the ship limit values
+		bool bFoundBonus = false; // the file has the AI bonus brake values
+		bool bFoundStart = false; // the file has the start of the soft ramp of the brake
+		bool bFoundWarshipView = false; // the file has the view of the AI on its warships
+		bool bFoundWarshipPeace = false; // ... and how often a warship acts in peace
+		bool bFoundWarshipVictim = false; // ... and how often it searches target cities in peace
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1470,6 +1665,38 @@ namespace WtpTiming
 			else if (sscanf(szLine, "AiBrakeHumanWeight=%d", &iValue) == 1)
 			{
 				kData.iBrakeHumanWeight = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeUnitsPerCity=%d", &iValue) == 1)
+			{
+				kData.iBrakeUnitsPerCity = std::max(1, iValue);
+			}
+			else if (sscanf(szLine, "AiBrakeUnitsPctPerUnit=%d", &iValue) == 1)
+			{
+				kData.iBrakeUnitsPctPerUnit = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiWarshipVictimEvery=%d", &iValue) == 1)
+			{
+				bFoundWarshipVictim = true;
+				kData.iWarshipVictimEvery = std::min(8, std::max(1, iValue));
+			}
+			else if (sscanf(szLine, "AiWarshipPeaceEvery=%d", &iValue) == 1)
+			{
+				bFoundWarshipPeace = true;
+				kData.iWarshipPeaceEvery = std::min(4, std::max(1, iValue));
+			}
+			else if (sscanf(szLine, "AiWarshipViewPct=%d", &iValue) == 1)
+			{
+				bFoundWarshipView = true;
+				kData.iWarshipViewPct = std::min(300, std::max(100, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeStartPct=%d", &iValue) == 1)
+			{
+				bFoundStart = true;
+				kData.iBrakeStartPct = std::min(100, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiBrakeUnitsMaxPct=%d", &iValue) == 1)
+			{
+				kData.iBrakeUnitsMaxPct = std::min(90, std::max(0, iValue));
 			}
 			else if (sscanf(szLine, "AiBrakeLeaderPct_EasierLevels=%d", &iValue) == 1)
 			{
@@ -1508,6 +1735,51 @@ namespace WtpTiming
 			{
 				kData.aiBrakeLeaderPct[4] = std::max(100, iValue);
 			}
+			else if (strncmp(szLine, "AiBonus", 7) == 0)
+			{
+				for (int g = 0; g < 5; g++)
+				{
+					for (int i = 0; i < 5; i++)
+					{
+						char szKey[64];
+						bonusKey(szKey, sizeof(szKey), g, i);
+						if (strncmp(szLine, szKey, strlen(szKey)) == 0 && sscanf(szLine + strlen(szKey), "%d", &iValue) == 1)
+						{
+							kData.aiBonusKept[g][i] = std::min(100, std::max(0, iValue));
+							bFoundBonus = true;
+						}
+					}
+				}
+			}
+			else if (sscanf(szLine, "AiShipBase=%d", &iValue) == 1)
+			{
+				kData.iShipBase = std::min(100, std::max(0, iValue));
+				bFoundShips = true;
+			}
+			else if (sscanf(szLine, "AiShipFloor=%d", &iValue) == 1)
+			{
+				kData.iShipFloor = std::min(100, std::max(1, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct_EasierLevels=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[0] = std::min(1000, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[1] = std::min(1000, std::max(0, iValue)); // Conquistador
+			}
+			else if (sscanf(szLine, "AiShipPct_Governor=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[2] = std::min(1000, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct_Patriot=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[3] = std::min(1000, std::max(0, iValue));
+			}
+			else if (sscanf(szLine, "AiShipPct_Revolutionary=%d", &iValue) == 1)
+			{
+				kData.aiShipPct[4] = std::min(1000, std::max(0, iValue));
+			}
 			else if (sscanf(szLine, "AiBrakeFalloff_Revolutionary=%d", &iValue) == 1)
 			{
 				kData.aiBrakeFalloff[4] = std::min(100, std::max(0, iValue));
@@ -1533,6 +1805,74 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeLevelLines(f, kData, false);
+				fclose(f);
+			}
+		}
+		if (!bFoundWarshipVictim)
+		{
+			// an older settings file without the rhythm of the target city search of the warships: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				fprintf(f, "# Game option 'AI Ship Limit': in peace a warship of the colonial AI searches the coastal cities of the other nations only every N-th turn (the ships take turns by unit id). Privateers and wars are not held back. 1 = every turn, 4 = a quarter of the ships per turn, up to 8.\n");
+				fprintf(f, "AiWarshipVictimEvery=%d\n", kData.iWarshipVictimEvery);
+				fclose(f);
+			}
+		}
+		if (!bFoundWarshipPeace)
+		{
+			// an older settings file without the peace rhythm of the warships: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				fprintf(f, "# Game option 'AI Ship Limit': in peace (wars with natives count as peace) a warship of the colonial AI that does not carry goods acts only every N-th turn (the ships take turns by unit id). 1 = every turn, 2 = half of the warships per turn, up to 4.\n");
+				fprintf(f, "AiWarshipPeaceEvery=%d\n", kData.iWarshipPeaceEvery);
+				fclose(f);
+			}
+		}
+		if (!bFoundWarshipView)
+		{
+			// an older settings file without the view on the warships: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeWarshipViewLine(f, kData);
+				fclose(f);
+			}
+		}
+		if (!bFoundStart)
+		{
+			// an older settings file without the start of the soft ramp: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeBrakeStartLine(f, kData);
+				fclose(f);
+			}
+		}
+		if (!bFoundBonus)
+		{
+			// an older settings file without the AI bonus brake: the lines are appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeBonusLines(f, kData);
+				fclose(f);
+			}
+		}
+		if (!bFoundShips)
+		{
+			// an older settings file without the ship limit: the lines are appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeShipLimitLines(f, kData);
 				fclose(f);
 			}
 		}

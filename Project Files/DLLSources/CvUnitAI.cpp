@@ -6893,8 +6893,52 @@ void CvUnitAI::AI_escortSeaMove()
 
 // TAC - AI Escort Sea - koma13, jdog5000(BBAI) - END
 
+// WTP: is the colonial AI at peace as far as its ships are concerned? Wars with natives do not count (they have no ships), nor do the barbarians; war plans do. One answer per player and turn.
+static bool wtpShipsAtPeace(PlayerTypes ePlayer)
+{
+	static int s_iTurn = -1;
+	static signed char s_aiPeace[MAX_PLAYERS];
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (s_iTurn != iTurn)
+	{
+		s_iTurn = iTurn;
+		for (int i = 0; i < MAX_PLAYERS; i++)
+		{
+			s_aiPeace[i] = -1;
+		}
+	}
+	if (s_aiPeace[ePlayer] < 0)
+	{
+		const CvTeamAI& kTeam = GET_TEAM(GET_PLAYER(ePlayer).getTeam());
+		bool bWar = kTeam.getAnyWarPlanCount() > 0;
+		for (PlayerTypes eOther = FIRST_PLAYER; eOther < NUM_PLAYER_TYPES && !bWar; ++eOther)
+		{
+			const CvPlayer& kOther = GET_PLAYER(eOther);
+			bWar = kOther.isAlive() && kOther.getTeam() != GET_PLAYER(ePlayer).getTeam() && !kOther.isNative() && !GC.getGameINLINE().isBarbarianPlayer(eOther)
+				&& kTeam.isAtWar(kOther.getTeam());
+		}
+		s_aiPeace[ePlayer] = bWar ? 0 : 1;
+	}
+	return s_aiPeace[ePlayer] == 1;
+}
+
 void CvUnitAI::AI_combatSeaMove()
 {
+	// WTP: game option AI Ship Limit: in peace a warship of a colonial AI that carries no goods acts only every N-th turn (AiWarshipPeaceEvery, 2 = half of the ships per turn, the
+	// ships take turns by unit id + turn). The warships of the colonial AIs spent most of their time guarding, going back to the harbour and around the coast (path searches).
+	// A hurt ship does not wait (it heals), and wars with natives count as peace as they have no ships.
+	{
+		const int iEvery = WtpTiming::data().iWarshipPeaceEvery;
+		if (iEvery > 1 && GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) && !isHurt() && !hasCargo() && !GET_PLAYER(getOwnerINLINE()).isHuman()
+			&& GET_PLAYER(getOwnerINLINE()).is(CIV_CATEGORY_COLONIAL) && wtpShipsAtPeace(getOwnerINLINE())
+			&& ((getID() + GC.getGameINLINE().getGameTurn()) % iEvery) != 0)
+		{
+			WtpTiming::count(WtpTiming::CNT_WARSHIP_PEACE_SKIPPED, 1);
+			getGroup()->pushMission(MISSION_SKIP);
+			return;
+		}
+	}
+
 	if (AI_goodyRange(baseMoves(), /*bIgnoreCity*/true))
 	{
 		return;
@@ -6940,7 +6984,15 @@ void CvUnitAI::AI_combatSeaMove()
 
 	if (plot()->getDistanceToOcean() == 0)
 	{
-		if (AI_moveTowardsVictimCity())
+		// WTP: game option AI Ship Limit: in peace the warship searches the coastal cities of the other nations (about 40 path searches per call, in long games a quarter of the turn time)
+		// only every N-th turn (AiWarshipVictimEvery, the ships take turns by unit id + turn); in a war every turn. The privateers (AI_pirateMove) are not held back.
+		const int iVictimEvery = WtpTiming::data().iWarshipVictimEvery;
+		if (iVictimEvery > 1 && GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) && !GET_PLAYER(getOwnerINLINE()).isHuman() && GET_PLAYER(getOwnerINLINE()).is(CIV_CATEGORY_COLONIAL)
+			&& wtpShipsAtPeace(getOwnerINLINE()) && ((getID() + GC.getGameINLINE().getGameTurn()) % iVictimEvery) != 0)
+		{
+			WtpTiming::count(WtpTiming::CNT_WARSHIP_VICTIM_SKIPPED, 1);
+		}
+		else if (AI_moveTowardsVictimCity())
 		{
 			return;
 		}

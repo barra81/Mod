@@ -535,6 +535,30 @@
 		<Russian>Колониальные ИИ основывают меньше новых колоний, когда у них больше городов, чем мягкий предел. Предел зависит от размера карты (сильнее всего), скорости игры и числа городов игроков-людей, и ни один ИИ не должен сильно оторваться от остальных. Это экономит время хода на больших картах. Ниже уровня сложности «Конкистадор» тормоз немного строже, выше — предел с каждым уровнем немного выше. Значения для каждого уровня сложности можно изменить в WTP_Settings.txt.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT</Tag>
+		<English>AI Ship Limit</English>
+		<German>Schiffsgrenze für die KI</German>
+		<Russian>Предел кораблей для ИИ</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT_HELP</Tag>
+		<English>Colonial AI players buy or build no further transport ships once they have as many as a limit says (about one ship per two cities plus two). This saves turn time in the late game, when the fleets of the AIs grow large. Warships that carry goods in peacetime count for the limit as well and become warships again when empty and above it. The AIs also build and buy about 17 percent fewer warships, and in peace (wars with natives count as peace) every warship acts only every second turn and searches coastal cities of other nations only every fourth turn. Transport ships that exist stay. Below the difficulty level Conquistador the limit is a little stricter, above it a little looser. The values for every difficulty level can be changed in WTP_Settings.txt.</English>
+		<German>Koloniale KI-Spieler kaufen oder bauen keine weiteren Transportschiffe mehr, sobald sie so viele haben, wie eine Grenze angibt (etwa ein Schiff pro zwei Städte plus zwei). Das spart im späten Spiel Rundenzeit, wenn die Flotten der KIs groß werden. Kriegsschiffe, die im Frieden Waren transportieren, zählen ebenfalls zur Grenze und werden darüber wieder zu Kriegsschiffen, sobald sie leer sind. Außerdem bauen und kaufen die KIs etwa 17 Prozent weniger Kriegsschiffe, und im Frieden (Kriege gegen Indianer zählen als Frieden) zieht jedes Kriegsschiff nur jede zweite Runde und sucht fremde Küstenstädte nur jede vierte Runde. Vorhandene Transportschiffe bleiben. Unterhalb der Schwierigkeitsstufe Eroberer ist die Grenze etwas strenger, oberhalb etwas lockerer. Die Werte für jede Schwierigkeitsstufe lassen sich in WTP_Settings.txt ändern.</German>
+		<Russian>Колониальные ИИ не покупают и не строят новые транспортные корабли, когда их уже столько, сколько допускает предел (примерно один корабль на два города плюс два). Это экономит время хода в поздней игре, когда флоты ИИ становятся большими. Военные корабли, перевозящие грузы в мирное время, тоже учитываются в пределе и при его превышении снова становятся боевыми, когда пусты. Кроме того, ИИ строит и покупает примерно на 17 процентов меньше военных кораблей, а в мирное время (войны с индейцами считаются миром) каждый военный корабль действует только через ход и ищет прибрежные города других наций только раз в четыре хода. Уже имеющиеся транспортные корабли остаются. Ниже уровня сложности «Конкистадор» предел немного строже, выше — немного мягче. Значения для каждого уровня сложности можно изменить в WTP_Settings.txt.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE</Tag>
+		<English>AI Bonus Brake</English>
+		<German>Bonusbremse für die KI</German>
+		<Russian>Ограничение бонусов ИИ</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE_HELP</Tag>
+		<English>The AI keeps only a part of the bonuses of the difficulty level: cheaper units and prices in Europe, faster immigration, faster growth of its cities and cheaper buildings, the +50% bonus on the rebel sentiment of its cities (which gives a city bonuses on all its yields) and the full price for goods that overflow its warehouses and are sold at once. The AI founds fewer colonies and has fewer units, which saves turn time on big maps. The brake starts at the difficulty level Conquistador and is staggered: higher levels keep a little more of their bonus. The values for every level can be changed in WTP_Settings.txt.</English>
+		<German>Die KI behält nur einen Teil der Boni der Schwierigkeitsstufe: billigere Einheiten und Preise in Europa, schnellere Einwanderung, schnelleres Wachstum ihrer Städte und billigere Gebäude, den Bonus von +50 % auf die Rebellenstimmung ihrer Städte (die einer Stadt Boni auf alle Erträge gibt) sowie den vollen Preis für Waren, die ein Lager überlaufen und sofort verkauft werden. Sie gründet dadurch weniger Kolonien und hat weniger Einheiten, was auf großen Karten Rundenzeit spart. Die Bremse beginnt bei der Schwierigkeitsstufe Eroberer und ist gestaffelt: höhere Stufen behalten etwas mehr von ihrem Bonus. Die Werte für jede Stufe lassen sich in WTP_Settings.txt ändern.</German>
+		<Russian>ИИ сохраняет лишь часть бонусов уровня сложности: более дешёвые юниты и цены в Европе, более быструю иммиграцию, более быстрый рост городов и более дешёвые здания, бонус +50% к настроению мятежа в его городах (он даёт городу бонусы ко всем доходам), а также полную цену за товары, переполняющие склад и сразу продаваемые. ИИ основывает меньше колоний и имеет меньше юнитов, что экономит время хода на больших картах. Ограничение начинается с уровня сложности «Конкистадор» и ступенчато: на более высоких уровнях ИИ сохраняет чуть больше своего бонуса. Значения для каждого уровня можно изменить в WTP_Settings.txt.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_2</Tag>
 		<English>At most 2 European AI players</English>
 		<German>Höchstens 2 europäische KI-Spieler</German>
