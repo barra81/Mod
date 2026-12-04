@@ -8669,6 +8669,7 @@ void CvCity::doYields()
 			{
 				aiYields[eSold] -= aiSold[eSold];
 				GET_PLAYER(getOwnerINLINE()).changeGold(aiSaleProfit[eSold]);
+				wtpAiStatsIncome(getOwnerINLINE(), 2, aiSaleProfit[eSold]); // WTP: noted for WTP_AiStats.txt
 				GET_PLAYER(getOwnerINLINE()).changeDomesticMarketIncome(aiSaleProfit[eSold]); // WTP: shown below the gold
 			}
 		}
