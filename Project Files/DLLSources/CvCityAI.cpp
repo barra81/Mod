@@ -772,6 +772,10 @@ UnitTypes CvCityAI::AI_bestUnit(bool bAsync, UnitAITypes* peBestUnitAI, bool bPi
 
 					int iValue = 0;
 
+					// OOS: bAsync = the production popup on the owner's machine only. AI_hasCoastalRoute
+					// creates the player's temporary pathing unit (and a selection group) on first use,
+					// which must only ever happen in synced code.
+					if (pWaterArea != NULL && !bAsync && AI_hasCoastalRoute())
 					// WTP (user 2026-12-05): the same need as in AI_chooseProduction (one per two coastal colonies, rounded up)
 					if (pWaterArea != NULL)
 					{
@@ -1017,7 +1021,9 @@ bool CvCityAI::AI_hasCoastalRoute() const
 			// Determine if these cities share a common water area
 			if (waterArea() == pLoopCity->waterArea())
 			{
-				static const UnitTypes eShipUnit = GC.getCivilizationInfo(getCivilizationType()).getCivilizationUnits(UNITCLASS_SMALL_COASTAL_SHIP);
+				// Not static: a static kept the unit of whichever civilization called first in this
+				// game session, which can differ between machines.
+				const UnitTypes eShipUnit = GC.getCivilizationInfo(getCivilizationType()).getCivilizationUnits(UNITCLASS_SMALL_COASTAL_SHIP);
 				FAssert(eShipUnit != NO_UNIT);
 
 				// Check if there's a coastal / cultural route between the cities

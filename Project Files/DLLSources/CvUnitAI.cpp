@@ -985,7 +985,7 @@ int CvUnitAI::AI_attackOdds(const CvPlot* pPlot, bool bPotentialEnemy) const
 
 
 // Returns true if the unit found a build for this city...
-bool CvUnitAI::AI_bestCityBuild(CvCity* pCity, CvPlot** ppBestPlot, BuildTypes* peBestBuild, CvPlot* pIgnorePlot, CvUnit* pUnit)
+bool CvUnitAI::AI_bestCityBuild(CvCity* pCity, CvPlot** ppBestPlot, BuildTypes* peBestBuild, CvPlot* pIgnorePlot, CvUnit* pUnit, bool bAsync)
 {
 	PROFILE_FUNC();
 
@@ -1003,8 +1003,10 @@ bool CvUnitAI::AI_bestCityBuild(CvCity* pCity, CvPlot** ppBestPlot, BuildTypes* 
 	// K-Mod. hack: For the AI, I want to use the standard pathfinder, CvUnit::generatePath.
 	// but this function is also used to give action recommendations for the player
 	// - and for that I do not want to disrupt the standard pathfinder. (because I'm paranoid about OOS bugs.)
+	// OOS: bAsync = called from screen code (plot recommendations of the selected unit), which runs
+	// on one machine only. It must never touch the shared pathfinder, even for an automated unit.
 	KmodPathFinder alt_finder;
-	KmodPathFinder& pathFinder = getGroup()->AI_isControlled() ? CvSelectionGroup::path_finder : alt_finder;
+	KmodPathFinder& pathFinder = (getGroup()->AI_isControlled() && !bAsync) ? CvSelectionGroup::path_finder : alt_finder;
 	if (getGroup()->AI_isControlled())
 	{
 		// standard settings. cf. CvUnit::generatePath
@@ -12627,7 +12629,9 @@ bool CvUnitAI::AI_omniGroup(UnitAITypes eUnitAI, int iMaxGroup, int iMaxOwnUnitA
 				int iCost = 100 * (iPathTurns * iPathTurns + 1);
 				iCost *= 4 + pLoopGroup->getCargo();
 				iCost /= 2 + pLoopGroup->getNumUnits();
-				if (iCost < iBestValue)
+				// WTP: with the same cost the unit with the lower ID wins, so the result does not depend on the order the plots / units are visited in
+				// (a tie broken by the order of an internal list can differ between the machines of a network game; idea: StaticShielding/Mod, 95c97c5)
+				if (iCost < iBestValue || (iCost == iBestValue && pBestUnit != NULL && pLoopUnit->getID() < pBestUnit->getID()))
 				{
 					iBestValue = iCost;
 					pBestUnit = pLoopUnit;
@@ -12798,7 +12802,8 @@ bool CvUnitAI::AI_load(UnitAITypes eUnitAI, MissionAITypes eMissionAI, UnitAITyp
 																// prefer a transport that can hold as much of our group as possible
 																iValue = (std::max(0, iCurrentGroupSize - iCargoSpaceAvailable) * 5) + iPathTurns;
 
-																if (iValue < iBestValue)
+																// WTP: same value: the lower unit ID wins (see AI_omniGroup)
+																if (iValue < iBestValue || (iValue == iBestValue && pBestUnit != NULL && pLoopUnit->getID() < pBestUnit->getID()))
 																{
 																	iBestValue = iValue;
 																	pBestUnit = pLoopUnit;
