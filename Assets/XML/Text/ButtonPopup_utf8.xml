@@ -526,4 +526,480 @@
 		<Russian>Европейские ИИ-игроки не обнаружены. Возможно, они были исключены по ошибке. "Открытые" слоты для игроков в мультиплеере не будут использоваться ИИ-игроками.</Russian>
 		<Hungarian>Nincsenek Európai MI játékosok. Lehetséges, hogy tévedésből kizártad őket. A többjátékos módban a "nyitott" játékos helyeket az MI játékosok nem fogják betölteni.</Hungarian>
 	</TEXT>
+	<!-- expert queue - start -->
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_TARGET</Tag>
+		<English>%s1 graduated in %s2 and awaits your orders there.</English>
+		<German>%s1 hat in %s2 die Ausbildung abgeschlossen und wartet dort auf Befehle.</German>
+		<Russian>%s1 окончил обучение в %s2 и ждёт ваших приказов там.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_HERE</Tag>
+		<English>%s1 graduated in %s2 for this colony (%s3) and awaits your orders there.</English>
+		<German>%s1 hat in %s2 die Ausbildung für diese Kolonie (%s3) abgeschlossen und wartet dort auf Befehle.</German>
+		<Russian>%s1 окончил обучение в %s2 для этого поселения (%s3) и ждёт ваших приказов там.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_HEADING</Tag>
+		<English>%s1 graduated in %s2 and is on the way to %s3 (%s4).</English>
+		<German>%s1 hat in %s2 die Ausbildung abgeschlossen und ist unterwegs nach %s3 (%s4).</German>
+		<Russian>%s1 окончил обучение в %s2 и направляется в %s3 (%s4).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_ROUTE</Tag>
+		<English>%s1 graduated in %s2 for %s3 (%s4), but cannot get there over land. It awaits your orders in %s2.</English>
+		<German>%s1 hat in %s2 die Ausbildung für %s3 (%s4) abgeschlossen, kann aber nicht über Land dorthin. Er wartet in %s2 auf Befehle.</German>
+		<Russian>%s1 окончил обучение в %s2 для %s3 (%s4), но не может добраться туда по суше. Он ждёт ваших приказов в %s2.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_NO_JOB</Tag>
+		<English>no specific job</English>
+		<German>keine bestimmte Arbeit</German>
+		<Russian>без определённой работы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_NONE_FITS</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Expert queue:[COLOR_REVERT] no queued expert can be trained here right now.</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Experten-Warteschlange:[COLOR_REVERT] hier kann gerade kein Experte aus der Liste ausgebildet werden.</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Очередь экспертов:[COLOR_REVERT] сейчас здесь нельзя обучить ни одного эксперта из очереди.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_ENTRY_CITY</Tag>
+		<English>- %s1 for %s2: %s3</English>
+		<German>- %s1 für %s2: %s3</German>
+		<Russian>- %s1 для %s2: %s3</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_ENTRY</Tag>
+		<English>- %s1: %s2</English>
+		<German>- %s1: %s2</German>
+		<Russian>- %s1: %s2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_MORE</Tag>
+		<English>... and %d1 more</English>
+		<German>... und %d1 weitere</German>
+		<Russian>... и ещё %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_CANNOT_TEACH</Tag>
+		<English>this school cannot teach it</English>
+		<German>diese Schule kann ihn nicht ausbilden</German>
+		<Russian>эта школа не может этому научить</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_LEVEL</Tag>
+		<English>below this school's minimum level</English>
+		<German>unter der Mindeststufe dieser Schule</German>
+		<Russian>ниже минимального уровня этой школы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_TOO_FAR</Tag>
+		<English>colony too far away for this school (travel time)</English>
+		<German>Kolonie zu weit entfernt für diese Schule (Reisezeit)</German>
+		<Russian>поселение слишком далеко от этой школы (время в пути)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_GOLD</Tag>
+		<English>not enough gold (%d1[ICON_GOLD])</English>
+		<German>nicht genug Gold (%d1[ICON_GOLD])</German>
+		<Russian>не хватает золота (%d1[ICON_GOLD])</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_OTHER</Tag>
+		<English>not possible</English>
+		<German>nicht möglich</German>
+		<Russian>невозможно</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_PICK</Tag>
+		<English>Select from the expert queue... (ignores this school's limits)</English>
+		<German>Aus der Experten-Warteschlange wählen ... (ohne die Grenzen dieser Schule)</German>
+		<Russian>Выбрать из очереди экспертов... (без ограничений этой школы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_HERE</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Needed here:[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Hier benötigt:[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Нужно здесь:[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_OTHER</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Other experts the school of this city can train (no fixed job, they walk here):[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Weitere Experten, die die Schule dieser Stadt ausbilden kann (ohne feste Arbeit, sie laufen hierher):[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Другие эксперты, которых может обучить школа этого города (без постоянной работы, они придут сюда):[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_LOCKED</Tag>
+		<English>[COLOR_GREY]Not available (the school of this city cannot train them):[COLOR_REVERT]</English>
+		<German>[COLOR_GREY]Nicht verfügbar (die Schule dieser Stadt kann sie nicht ausbilden):[COLOR_REVERT]</German>
+		<Russian>[COLOR_GREY]Недоступны (школа этого города не может их обучить):[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_GREY</Tag>
+		<English>[COLOR_GREY]%s1[COLOR_REVERT]</English>
+		<German>[COLOR_GREY]%s1[COLOR_REVERT]</German>
+		<Russian>[COLOR_GREY]%s1[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_EQUIPMENT_HEADER</Tag>
+		<English>Needed for active service:</English>
+		<German>Für den aktiven Dienst nötig:</German>
+		<Russian>Нужно для активной службы:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_EQUIPMENT_NONE</Tag>
+		<English>No equipment needed</English>
+		<German>Keine Ausrüstung nötig</German>
+		<Russian>Снаряжение не требуется</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY</Tag>
+		<English>Rank:</English>
+		<German>Rang:</German>
+		<Russian>Ранг:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY_HELP</Tag>
+		<English>Rank at the school of this city: 0 = no rank (behind all ranked experts, in the order of entry), 1 = first, 2 = second, ... If a rank is set twice or is already taken, the other expert takes the rank this row had. A rank above the next free one becomes the next free one. Everything is applied when you press OK.</English>
+		<German>Rang an der Schule dieser Stadt: 0 = kein Rang (hinter allen Experten mit Rang, in der Reihenfolge des Eintrags), 1 = ganz vorne, 2 = an zweiter Stelle, ... Wird ein Rang doppelt gesetzt oder ist er schon vergeben, übernimmt der andere Experte den bisherigen Rang dieser Zeile. Ein Rang hinter dem nächsten freien wird zum nächsten freien. Alles wird erst mit OK übernommen.</German>
+		<Russian>Ранг в школе этого города: 0 = без ранга (после всех экспертов с рангом, в порядке добавления), 1 = первым, 2 = вторым, ... Если ранг задан дважды или уже занят, другой эксперт получает прежний ранг этой строки. Ранг больше следующего свободного становится следующим свободным. Всё применяется после нажатия OK.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MISC_STUDENTS_EXPECTED_DEGREES</Tag>
+		<English>[COLOR_CYAN]Expert queue: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Warteschlange: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Очередь экспертов: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_CITY</Tag>
+		<English>[COLOR_POSITIVE_TEXT]School of this city[COLOR_REVERT]</English>
+		<German>[COLOR_POSITIVE_TEXT]Schule dieser Stadt[COLOR_REVERT]</German>
+		<Russian>[COLOR_POSITIVE_TEXT]Школа этого города[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_ALL</Tag>
+		<English>[COLOR_YELLOW]All schools[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Alle Schulen[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]Все школы[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_OTHER_ALL</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Other experts your schools can train (no fixed job, they walk here):[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Weitere Experten, die deine Schulen ausbilden können (ohne feste Arbeit, sie laufen hierher):[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Другие эксперты, которых могут обучить ваши школы (без постоянной работы, они придут сюда):[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_LOCKED_ALL</Tag>
+		<English>[COLOR_GREY]Not available (none of your schools can train them):[COLOR_REVERT]</English>
+		<German>[COLOR_GREY]Nicht verfügbar (keine deiner Schulen kann sie ausbilden):[COLOR_REVERT]</German>
+		<Russian>[COLOR_GREY]Недоступны (ни одна из ваших школ не может их обучить):[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_TRAINED_IN</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Trained in: %s1[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Wird ausgebildet in: %s1[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Обучается в: %s1[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_TRAINED_NOWHERE</Tag>
+		<English>[COLOR_GREY]None of your schools can train this expert.[COLOR_REVERT]</English>
+		<German>[COLOR_GREY]Keine deiner Schulen kann diesen Experten ausbilden.[COLOR_REVERT]</German>
+		<Russian>[COLOR_GREY]Ни одна из ваших школ не может обучить этого эксперта.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY_OTHER</Tag>
+		<English>Rank*:</English>
+		<German>Rang*:</German>
+		<Russian>Ранг*:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY_HELP_OTHER</Tag>
+		<English>* This expert is not trained in this city but in %s1: the rank counts in the ranking of that school (it can be rank 1 there although rank 1 is taken here). 0 = no rank. If a rank is taken there, the other expert takes the old rank of this row. Everything is applied when you press OK.</English>
+		<German>* Dieser Experte wird nicht in dieser Stadt ausgebildet, sondern in %s1: der Rang zählt in der Rangfolge jener Schule (dort kann es Rang 1 geben, auch wenn Rang 1 hier vergeben ist). 0 = kein Rang. Ist ein Rang dort vergeben, übernimmt der andere Experte den bisherigen Rang dieser Zeile. Alles wird erst mit OK übernommen.</German>
+		<Russian>* Этот эксперт обучается не в этом городе, а в %s1: ранг учитывается в очереди той школы (там может быть ранг 1, даже если ранг 1 здесь занят). 0 = без ранга. Если ранг там занят, другой эксперт получает прежний ранг этой строки. Всё применяется после нажатия OK.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_RANK_IN_BRACKETS</Tag>
+		<English>(rank %d1)</English>
+		<German>(Rang %d1)</German>
+		<Russian>(ранг %d1)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_PICK_HEADER</Tag>
+		<English>Choose a queued expert for the student in %s1. The minimum level and the travel limit of this school do not apply here.</English>
+		<German>Wähle einen eingeplanten Experten für den Schüler in %s1. Mindeststufe und Reisezeit-Grenze dieser Schule gelten hier nicht.</German>
+		<Russian>Выберите эксперта из очереди для ученика в %s1. Минимальный уровень и ограничение пути этой школы здесь не действуют.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_PICK_NONE</Tag>
+		<English>This school cannot teach any queued expert you can afford.</English>
+		<German>Diese Schule kann keinen eingeplanten Experten ausbilden, den du bezahlen kannst.</German>
+		<Russian>Эта школа не может обучить ни одного эксперта из очереди, которого вы можете оплатить.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_PICK_BACK</Tag>
+		<English>Back</English>
+		<German>Zurück</German>
+		<Russian>Назад</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_RIGHT_CLICK_HINT</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Right-click:[COLOR_REVERT] request an expert for this job (%d1 queued here)</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Rechtsklick:[COLOR_REVERT] Experten für diese Arbeit anfordern (%d1 hier eingeplant)</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Правый щелчок:[COLOR_REVERT] заказать эксперта для этой работы (в очереди здесь: %d1)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_BUTTON_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Expert Queue[COLOR_REVERT][NEWLINE]Central, ordered list of the experts you want trained. A graduating student becomes the first expert in the list its school can train and walks to the queued colony; there you assign it yourself.[NEWLINE]Right-click a citizen or an empty slot in the colony screen to request an expert for that job.</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Experten-Warteschlange[COLOR_REVERT][NEWLINE]Zentrale, geordnete Liste der Experten, die ausgebildet werden sollen. Ein Schüler wird nach der Ausbildung zum ersten Experten der Liste, den seine Schule ausbilden kann, und geht in die eingeplante Kolonie; dort setzt du ihn selbst ein.[NEWLINE]Rechtsklick auf einen Einwohner oder einen freien Platz im Koloniebildschirm fordert einen Experten für diese Arbeit an.</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Очередь экспертов[COLOR_REVERT][NEWLINE]Центральный упорядоченный список экспертов, которых вы хотите обучить. Выпускник школы становится первым экспертом из списка, которого эта школа может обучить, и идёт в указанное поселение; там вы сами назначаете его на работу.[NEWLINE]Щёлкните правой кнопкой по горожанину или пустому месту в экране поселения, чтобы заказать эксперта для этой работы.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_BUTTON_CITY</Tag>
+		<English>%s3: %d1 queued (%d2 of them without a job)</English>
+		<German>%s3: %d1 eingeplant (davon %d2 ohne Arbeit)</German>
+		<Russian>%s3: в очереди %d1 (из них без работы: %d2)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOLS_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Schools that can train %s1 for this entry:[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Schulen, die %s1 für diesen Eintrag ausbilden können:[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Школы, которые могут обучить: %s1 для этой записи:[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_HERE</Tag>
+		<English> (the target colony itself)</English>
+		<German> (die Zielkolonie selbst)</German>
+		<Russian> (само целевое поселение)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_TURNS</Tag>
+		<English> (about %d1 turns on foot)</English>
+		<German> (etwa %d1 Runden zu Fuß)</German>
+		<Russian> (около %d1 ходов пешком)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_NO_GOLD</Tag>
+		<English> - not enough gold right now (%d1[ICON_GOLD])</English>
+		<German> - gerade nicht genug Gold (%d1[ICON_GOLD])</German>
+		<Russian> - сейчас не хватает золота (%d1[ICON_GOLD])</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_FIELD</Tag>
+		<English>this field</English>
+		<German>dieses Feld</German>
+		<Russian>это поле</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_HEADER</Tag>
+		<English>Request experts for %s1 in %s2</English>
+		<German>Experten für %s1 in %s2 anfordern</German>
+		<Russian>Заказ экспертов для %s1 в %s2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_BODY</Tag>
+		<English>Set how many experts to queue for each job and confirm with OK. The first school that can teach one trains it and sends it here; you assign it when it arrives. The second number (rank) is the place in the queue: 0 = no rank.</English>
+		<German>Lege fest, wie viele Experten pro Arbeit eingeplant werden, und bestätige mit OK. Die erste Schule, die einen davon ausbilden kann, bildet ihn aus und schickt ihn hierher; bei Ankunft setzt du ihn selbst ein. Die zweite Zahl (Rang) ist der Platz in der Warteschlange: 0 = kein Rang.</German>
+		<Russian>Укажите, сколько экспертов поставить в очередь для каждой работы, и подтвердите кнопкой OK. Первая школа, которая может обучить эксперта, обучит его и отправит сюда; по прибытии вы назначаете его сами. Второе число (ранг) — место в очереди: 0 = без ранга.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_NONE</Tag>
+		<English>No expert job is possible here.</English>
+		<German>Hier ist keine Expertenarbeit möglich.</German>
+		<Russian>Здесь невозможна никакая экспертная работа.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SCREEN_TITLE</Tag>
+		<English>Expert Queue</English>
+		<German>Experten-Warteschlange</German>
+		<Russian>Очередь экспертов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_COL_EXPERT</Tag>
+		<English>Expert</English>
+		<German>Experte</German>
+		<Russian>Эксперт</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_COL_TARGET</Tag>
+		<English>Colony</English>
+		<German>Kolonie</German>
+		<Russian>Поселение</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_COL_JOB</Tag>
+		<English>Job</English>
+		<German>Arbeit</German>
+		<Russian>Работа</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_COL_SCHOOLS</Tag>
+		<English>Schools</English>
+		<German>Schulen</German>
+		<Russian>Школы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_NO_SCHOOL</Tag>
+		<English>no school right now</English>
+		<German>derzeit keine Schule</German>
+		<Russian>сейчас нет школы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_NO_TARGET</Tag>
+		<English>(stays in school colony)</English>
+		<German>(bleibt in der Schulkolonie)</German>
+		<Russian>(остаётся в поселении школы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_ANY_FIELD</Tag>
+		<English>any field</English>
+		<German>beliebiges Feld</German>
+		<Russian>любое поле</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_TOP</Tag>
+		<English>To top</English>
+		<German>Nach oben</German>
+		<Russian>В начало</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_UP</Tag>
+		<English>Up</English>
+		<German>Hoch</German>
+		<Russian>Вверх</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_DOWN</Tag>
+		<English>Down</English>
+		<German>Runter</German>
+		<Russian>Вниз</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_BOTTOM</Tag>
+		<English>To bottom</English>
+		<German>Nach unten</German>
+		<Russian>В конец</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_REMOVE</Tag>
+		<English>Remove</English>
+		<German>Entfernen</German>
+		<Russian>Удалить</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_CLEAR</Tag>
+		<English>Clear all</English>
+		<German>Alle entfernen</German>
+		<Russian>Очистить всё</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_ADD_FOR</Tag>
+		<English>Add experts for:</English>
+		<German>Experten hinzufügen für:</German>
+		<Russian>Добавить экспертов для:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_NO_COLONY</Tag>
+		<English>No colony (expert stays in its school colony)</English>
+		<German>Keine Kolonie (Experte bleibt in der Schulkolonie)</German>
+		<Russian>Без поселения (эксперт остаётся в поселении своей школы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_ADD_HELP</Tag>
+		<English>Click a row to add one expert to the end of the queue.</English>
+		<German>Klicke auf eine Zeile, um einen Experten ans Ende der Liste zu setzen.</German>
+		<Russian>Щёлкните по строке, чтобы добавить одного эксперта в конец очереди.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_WORKED_BY</Tag>
+		<English>worked: %d1 (experts: %d2), queued: %d3</English>
+		<German>besetzt: %d1 (Experten: %d2), eingeplant: %d3</German>
+		<Russian>работают: %d1 (экспертов: %d2), в очереди: %d3</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_MOVE_ONLY</Tag>
+		<English>no job, only moves there - queued: %d1</English>
+		<German>ohne Arbeit, geht nur hin - eingeplant: %d1</German>
+		<Russian>без работы, только переезд - в очереди: %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_SETTINGS</Tag>
+		<English>School settings of %s1:</English>
+		<German>Schuleinstellungen von %s1:</German>
+		<Russian>Настройки школы %s1:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_MIN_LEVEL_ALL</Tag>
+		<English>Trains all experts</English>
+		<German>Bildet alle Experten aus</German>
+		<Russian>Обучает всех экспертов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_MIN_LEVEL</Tag>
+		<English>Trains only experts of level %d1 and higher</English>
+		<German>Bildet nur Experten ab Stufe %d1 aus</German>
+		<Russian>Обучает только экспертов уровня %d1 и выше</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_DISTANCE_UNLIMITED</Tag>
+		<English>For colonies at any distance (also overseas)</English>
+		<German>Für Kolonien in jeder Entfernung (auch übersee)</German>
+		<Russian>Для поселений на любом расстоянии (в том числе за морем)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_DISTANCE</Tag>
+		<English>For colonies up to %d1 turns away on foot</English>
+		<German>Für Kolonien bis %d1 Runden Fußweg entfernt</German>
+		<Russian>Для поселений не дальше %d1 ходов пешком</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_NOT_A_SCHOOL</Tag>
+		<English>%s1 has no school.</English>
+		<German>%s1 hat keine Schule.</German>
+		<Russian>В %s1 нет школы.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_RIGHT_CLICK_HINT_JOB</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Right-click:[COLOR_REVERT] request an expert for this job (%d1 queued as %s2)</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Rechtsklick:[COLOR_REVERT] Experten für diese Arbeit anfordern (%d1 als %s2 eingeplant)</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Правый щелчок:[COLOR_REVERT] заказать эксперта для этой работы (в очереди как %s2: %d1)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_COL_STUDENT</Tag>
+		<English>Student</English>
+		<German>Schüler</German>
+		<Russian>Ученик</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_COL_COST</Tag>
+		<English>Cost</English>
+		<German>Kosten</German>
+		<Russian>Стоимость</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_STUDENT_CELL</Tag>
+		<English>%s1 (%d2 turns)</English>
+		<German>%s1 (%d2 Runden)</German>
+		<Russian>%s1 (%d2 ход.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_STUDENT_NONE</Tag>
+		<English>none yet</English>
+		<German>noch keiner</German>
+		<Russian>пока нет</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_SUMMARY</Tag>
+		<English>Students in schools: %d1 - queued experts with a student: %d2 of %d3 - total cost: %d4[ICON_GOLD]</English>
+		<German>Schüler in Schulen: %d1 - eingeplante Experten mit Schüler: %d2 von %d3 - Gesamtkosten: %d4[ICON_GOLD]</German>
+		<Russian>Учеников в школах: %d1 - экспертов из очереди с учеником: %d2 из %d3 - общая стоимость: %d4[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_LIST_HELP</Tag>
+		<English>Select an entry: the arrow keys up/down move it, Delete removes it.</English>
+		<German>Eintrag auswählen: Pfeiltasten hoch/runter verschieben ihn, Entf entfernt ihn.</German>
+		<Russian>Выберите запись: стрелки вверх/вниз перемещают её, Delete удаляет.</Russian>
+	</TEXT>
+	<!-- expert queue - end -->
 </Civ4GameText>

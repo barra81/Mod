@@ -1720,6 +1720,76 @@ CyInfoArray* CyPlayer::getTeachUnitTypes(int iTeachLevel) const
 	return new CyInfoArray(em);
 }
 
+// expert queue - start
+int CyPlayer::getExpertQueueSize() const
+{
+	return m_pPlayer ? m_pPlayer->getExpertQueueSize() : 0;
+}
+
+int CyPlayer::getExpertQueueEntryID(int iIndex) const
+{
+	return (m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize()) ? m_pPlayer->getExpertQueueEntry(iIndex).iID : -1;
+}
+
+int CyPlayer::getExpertQueueUnit(int iIndex) const
+{
+	return (m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize()) ? (int)m_pPlayer->getExpertQueueEntry(iIndex).eUnit : -1;
+}
+
+int CyPlayer::getExpertQueueCity(int iIndex) const
+{
+	return (m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize()) ? m_pPlayer->getExpertQueueEntry(iIndex).iCityID : -1;
+}
+
+int CyPlayer::getExpertQueueProfession(int iIndex) const
+{
+	return (m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize()) ? (int)m_pPlayer->getExpertQueueEntry(iIndex).eProfession : -1;
+}
+
+int CyPlayer::getExpertQueuePlot(int iIndex) const
+{
+	return (m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize()) ? m_pPlayer->getExpertQueueEntry(iIndex).iCityPlot : -1;
+}
+
+int CyPlayer::countExpertQueueEntries(int iCityID, int iProfession, int iCityPlot) const
+{
+	return m_pPlayer ? m_pPlayer->countExpertQueueEntries(iCityID, (ProfessionTypes)iProfession, iCityPlot) : 0;
+}
+
+int CyPlayer::getExpertQueueRevision() const
+{
+	return m_pPlayer ? m_pPlayer->getExpertQueueRevision() : 0;
+}
+
+bool CyPlayer::isExpertQueueTeachable(int iUnit) const
+{
+	return m_pPlayer ? m_pPlayer->isExpertQueueTeachable((UnitTypes)iUnit) : false;
+}
+
+// [number of students, (school city ID, turns) per queue entry...]; city ID -1 = no student expected
+python::list CyPlayer::getExpertQueueStudentPlan() const
+{
+	python::list kList;
+	if (m_pPlayer != NULL)
+	{
+		std::vector<std::pair<int, int> > aPlan;
+		int iNumStudents = 0;
+		m_pPlayer->getExpertQueueStudentPlan(aPlan, iNumStudents);
+		kList.append(iNumStudents);
+		for (uint i = 0; i < aPlan.size(); ++i)
+		{
+			kList.append(python::make_tuple(aPlan[i].first, aPlan[i].second));
+		}
+	}
+	return kList;
+}
+
+int CyPlayer::getExpertUnitForProfession(int iProfession) const
+{
+	return m_pPlayer ? (int)m_pPlayer->getExpertUnitForProfession((ProfessionTypes)iProfession) : -1;
+}
+// expert queue - end
+
 int CyPlayer::getMaxTeachLevel() const
 {
 	int iLevel = 0;

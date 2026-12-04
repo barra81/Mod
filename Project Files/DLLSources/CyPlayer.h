@@ -428,6 +428,20 @@ public:
 	CyInfoArray* getTeachUnitTypes(int iTeachLevel) const;
 	int getMaxTeachLevel() const;
 
+	// expert queue - start
+	int getExpertQueueSize() const;
+	int getExpertQueueEntryID(int iIndex) const;
+	int getExpertQueueUnit(int iIndex) const;
+	int getExpertQueueCity(int iIndex) const;
+	int getExpertQueueProfession(int iIndex) const;
+	int getExpertQueuePlot(int iIndex) const;
+	int countExpertQueueEntries(int iCityID, int iProfession, int iCityPlot) const;
+	int getExpertQueueRevision() const;
+	bool isExpertQueueTeachable(int iUnit) const;
+	python::list getExpertQueueStudentPlan() const;
+	int getExpertUnitForProfession(int iProfession) const;
+	// expert queue - end
+
 	int getCivEffectCount(CivEffectTypes eCivEffect) const;
 
 	unsigned int getNumUnitsOnDock() const;
