@@ -48,6 +48,9 @@ TRANSPORT_ROUTES_OVERVIEW = 34
 # WTP: dialog for the amount of goods to transfer (shift + transfer)
 YIELD_AMOUNT = 35
 
+# expert queue: central list of the experts to train (button in the city screen)
+EXPERT_QUEUE_SCREEN = 36
+
 MAIN_INTERFACE = 99
 
 ### XML editor - start - Nightinggale

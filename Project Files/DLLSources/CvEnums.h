@@ -765,6 +765,16 @@ enum PlayerActionTypes
 	PLAYER_ACTION_UPDATE_NATIVE_BARGAIN_EFFECT,
 	PLAYER_ACTION_SET_DIPLO_YIELD_AMOUNT,
 
+	// expert queue - start
+	PLAYER_ACTION_EXPERT_QUEUE_ADD,        // iData1 = city ID, iData2 = profession, iData3 = city plot index (-1 = any plot); optionally + 256 * rank (see CvPlayer::doAction)
+	PLAYER_ACTION_EXPERT_QUEUE_ADD_FREE,   // iData1 = unit type, iData2 = target city ID (-1 = none), iData3 = rank (<= 0 = none); no job (soldiers, pioneers, ...)
+	PLAYER_ACTION_EXPERT_QUEUE_REMOVE,     // iData1 = entry ID, -1 = clear the whole queue
+	PLAYER_ACTION_EXPERT_QUEUE_MOVE,       // iData1 = entry ID, iData2 = position change (negative = towards the top)
+	PLAYER_ACTION_EXPERT_QUEUE_EDUCATE,    // iData1 = school city ID, iData2 = student unit ID, iData3 = entry ID (picked by hand)
+	PLAYER_ACTION_EXPERT_SCHOOL_SETTINGS,  // iData1 = city ID, iData2 = minimum teach level, iData3 = max travel turns (-1 = unlimited)
+	PLAYER_ACTION_EXPERT_QUEUE_SET_RANK,   // iData1 = entry ID, iData2 = rank (0 = none; a rank that another entry has in the ranking of the same school is ignored)
+	// expert queue - end
+
 	NUM_PLAYER_ACTION_TYPES
 };
 

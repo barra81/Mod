@@ -14,6 +14,7 @@ import CvTransportRoutesOverview
 # TAC - Trade Route Advisor - koma13 - END
 import CvTradeRouteScreen
 import CvYieldAmountScreen
+import CvExpertQueueScreen # expert queue
 
 import CvRevolutionAdvisor
 import CvMilitaryAdvisor
@@ -206,6 +207,16 @@ def showTransportRoutesOverview(argsList):
 	DesyncDetectorInstance = gc.startDesyncMonitor()
 	if (-1 != CyGame().getActivePlayer()):
 		transportRoutesOverview.interfaceScreen()
+# expert queue - start
+expertQueueScreen = CvExpertQueueScreen.CvExpertQueueScreen()
+def showExpertQueueScreen(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		iCityID = -1
+		if argsList:
+			iCityID = argsList[0]
+		expertQueueScreen.interfaceScreen(iCityID)
+# expert queue - end
 
 revolutionAdvisor = CvRevolutionAdvisor.CvRevolutionAdvisor()
 def showRevolutionAdvisorScreen(argsList):
@@ -1014,6 +1025,7 @@ HandleInputMap = {  MAIN_INTERFACE : mainInterface,
 				# TAC - Trade Routes Advisor - koma13 - END
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
 					XML_EDITOR : xmlEditor,
+					EXPERT_QUEUE_SCREEN : expertQueueScreen, # expert queue
 				}
 
 #######################################################################################

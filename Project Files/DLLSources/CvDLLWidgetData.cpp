@@ -22,6 +22,295 @@
 #include "CvPythonCaller.h"
 #include "DesyncMonitor.h"
 
+// expert queue - start
+// City screen widgets (citizen, building slot or picture, field plot) -> the job spot they stand for.
+// eProfession: the citizen's job if the widget is a citizen in a building (only its entries count), else NO_PROFESSION.
+// UI only: reads synced state, never changes it.
+static CvCity* getExpertQueueSpot(const CvWidgetDataStruct& widgetDataStruct, int& iBuilding, int& iCityPlot, ProfessionTypes& eProfession)
+{
+	iBuilding = -1;
+	iCityPlot = -1;
+	eProfession = NO_PROFESSION;
+
+	CvCity* pCity = gDLL->getInterfaceIFace()->getHeadSelectedCity();
+	if (widgetDataStruct.m_eWidgetType == WIDGET_CITIZEN && widgetDataStruct.m_iData2 != -1)
+	{
+		// citizen widgets outside the city screen carry their city (same as parseCitizenHelp)
+		pCity = GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getCity(widgetDataStruct.m_iData2);
+	}
+	if (pCity == NULL || pCity->getOwnerINLINE() != GC.getGameINLINE().getActivePlayer() || !pCity->isHuman())
+	{
+		return NULL;
+	}
+
+	switch (widgetDataStruct.m_eWidgetType)
+	{
+	case WIDGET_CITIZEN:
+		{
+			const CvUnit* pUnit = pCity->getPopulationUnitById(widgetDataStruct.m_iData1);
+			if (pUnit == NULL)
+			{
+				return NULL;
+			}
+			const CvPlot* pWorkedPlot = pCity->getPlotWorkedByUnit(pUnit);
+			if (pWorkedPlot != NULL)
+			{
+				iCityPlot = pCity->getCityPlotIndex(pWorkedPlot);
+			}
+			else
+			{
+				eProfession = pUnit->getProfession();
+				if (eProfession == NO_PROFESSION || GC.getProfessionInfo(eProfession).getSpecialBuilding() == NO_SPECIALBUILDING)
+				{
+					return NULL;
+				}
+				iBuilding = pCity->getDominantBuilding((SpecialBuildingTypes)GC.getProfessionInfo(eProfession).getSpecialBuilding());
+			}
+		}
+		break;
+	case WIDGET_ASSIGN_CITIZEN_TO_BUILDING:
+		// data2 is a building of the slot's special building type; use the one the city actually has
+		if (widgetDataStruct.m_iData2 >= 0 && widgetDataStruct.m_iData2 < GC.getNumBuildingInfos())
+		{
+			iBuilding = pCity->getDominantBuilding((SpecialBuildingTypes)GC.getBuildingInfo((BuildingTypes)widgetDataStruct.m_iData2).getSpecialBuildingType());
+		}
+		break;
+	case WIDGET_ASSIGN_CITIZEN_TO_PLOT:
+	case WIDGET_CITY_PLOT_INFO:
+		iCityPlot = widgetDataStruct.m_iData1;
+		break;
+	default:
+		return NULL;
+	}
+
+	if (iBuilding < 0 && (iCityPlot <= CITY_HOME_PLOT || iCityPlot >= NUM_CITY_PLOTS))
+	{
+		return NULL;
+	}
+	return pCity;
+}
+
+static void appendExpertQueueHint(const CvWidgetDataStruct& widgetDataStruct, CvWStringBuffer& szBuffer)
+{
+	int iBuilding, iCityPlot;
+	ProfessionTypes eCitizenProfession;
+	const CvCity* pCity = getExpertQueueSpot(widgetDataStruct, iBuilding, iCityPlot, eCitizenProfession);
+	if (pCity == NULL)
+	{
+		return;
+	}
+	const CvPlayer& kPlayer = GET_PLAYER(pCity->getOwnerINLINE());
+	int iQueued = 0;
+	for (int i = 0; i < kPlayer.getExpertQueueSize(); ++i)
+	{
+		const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(i);
+		if (kEntry.iCityID != pCity->getID())
+		{
+			continue;
+		}
+		if (kEntry.eProfession == NO_PROFESSION)
+		{
+			// experts without a job are requested at the school or the stockade/fort
+			if (iBuilding >= 0 && eCitizenProfession == NO_PROFESSION && kPlayer.isExpertQueueFreeUnitForBuilding(kEntry.eUnit, (BuildingTypes)iBuilding))
+			{
+				++iQueued;
+			}
+			continue;
+		}
+		const CvProfessionInfo& kProfession = GC.getProfessionInfo(kEntry.eProfession);
+		if (iBuilding >= 0)
+		{
+			if (!kProfession.isWorkPlot() && kProfession.getSpecialBuilding() == GC.getBuildingInfo((BuildingTypes)iBuilding).getSpecialBuildingType()
+				&& (eCitizenProfession == NO_PROFESSION || eCitizenProfession == kEntry.eProfession))
+			{
+				++iQueued;
+			}
+		}
+		else if (kEntry.iCityPlot == iCityPlot)
+		{
+			++iQueued;
+		}
+	}
+	if (!szBuffer.isEmpty())
+	{
+		szBuffer.append(NEWLINE);
+	}
+	if (eCitizenProfession != NO_PROFESSION)
+	{
+		szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_RIGHT_CLICK_HINT_JOB", iQueued, GC.getProfessionInfo(eCitizenProfession).getTextKeyWide()));
+	}
+	else
+	{
+	szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_RIGHT_CLICK_HINT", iQueued));
+	}
+}
+
+static bool doExpertQueueJobPopup(const CvWidgetDataStruct& widgetDataStruct)
+{
+	int iBuilding, iCityPlot;
+	ProfessionTypes eCitizenProfession;
+	const CvCity* pCity = getExpertQueueSpot(widgetDataStruct, iBuilding, iCityPlot, eCitizenProfession);
+	if (pCity == NULL)
+	{
+		return false;
+	}
+	CvPopupInfo* pInfo = new CvPopupInfo(BUTTONPOPUP_EXPERT_QUEUE_JOB, pCity->getID(), iBuilding, iCityPlot);
+	gDLL->getInterfaceIFace()->addPopup(pInfo, NO_PLAYER, true);
+	return true;
+}
+
+// WIDGET_EXPERT_QUEUE help. data1 = -1: the button/indicator (opens the screen).
+// data1 = entry ID, data2 = 1: the schools column of the Expert Queue screen.
+// data1 = unit type, data2 = 10 + city ID of the popup: the icon of an expert in the request popup: what the expert needs for active service,
+// and in which cities he can be trained if the school of the city of the popup cannot.
+static void parseExpertQueueHelp(const CvWidgetDataStruct& widgetDataStruct, CvWStringBuffer& szBuffer)
+{
+	const PlayerTypes ePlayer = GC.getGameINLINE().getActivePlayer();
+	if (ePlayer == NO_PLAYER)
+	{
+		return;
+	}
+	const CvPlayer& kPlayer = GET_PLAYER(ePlayer);
+
+	if (widgetDataStruct.m_iData2 >= 10 && widgetDataStruct.m_iData1 >= 0 && widgetDataStruct.m_iData1 < GC.getNumUnitInfos())
+	{
+		// name of the expert and the goods of the equipment of its profession (the amounts of the player, as in the help of a profession)
+		const UnitTypes eUnit = (UnitTypes)widgetDataStruct.m_iData1;
+		szBuffer.append(GC.getUnitInfo(eUnit).getDescription());
+		szBuffer.append(NEWLINE);
+		const ProfessionTypes eProfession = GC.getUnitInfo(eUnit).getDefaultProfession();
+		bool bEquipment = false;
+		if (eProfession != NO_PROFESSION)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_EQUIPMENT_HEADER"));
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				const int iYieldAmount = kPlayer.getYieldEquipmentAmount(eProfession, eYield);
+				if (iYieldAmount != 0)
+				{
+					szBuffer.append(NEWLINE);
+					szBuffer.append(gDLL->getText("TXT_KEY_UNIT_REQUIRES_YIELD_QUANTITY_STRING", iYieldAmount, GC.getYieldInfo(eYield).getChar(), GC.getYieldInfo(eYield).getDescription()));
+					bEquipment = true;
+				}
+			}
+		}
+		if (!bEquipment)
+		{
+			if (eProfession != NO_PROFESSION)
+			{
+				szBuffer.append(NEWLINE);
+			}
+			szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_EQUIPMENT_NONE"));
+		}
+		// where the expert can be trained, if not in the city of the popup
+		const CvCity* pPopupCity = kPlayer.getCity(widgetDataStruct.m_iData2 - 10);
+		if (pPopupCity != NULL && !pPopupCity->canTeach(eUnit))
+		{
+			CvWString szCities;
+			int iLoop;
+			for (const CvCity* pLoopCity = kPlayer.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kPlayer.nextCity(&iLoop))
+			{
+				if (pLoopCity->canTeach(eUnit))
+				{
+					if (!szCities.empty())
+					{
+						szCities += L", ";
+					}
+					szCities += pLoopCity->getName();
+					// the rank this expert has in the ranking of that school (the entry of the popup city), if any
+					for (int i = 0; i < kPlayer.getExpertQueueSize(); ++i)
+					{
+						const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(i);
+						if (kEntry.iCityID == pPopupCity->getID() && kEntry.eUnit == eUnit && kEntry.iRank > 0 && kEntry.iRankCity == pLoopCity->getID())
+						{
+							szCities += L" ";
+							szCities += gDLL->getText("TXT_KEY_EXPERT_QUEUE_RANK_IN_BRACKETS", kEntry.iRank);
+							break;
+						}
+					}
+				}
+			}
+			szBuffer.append(NEWLINE);
+			if (szCities.empty())
+			{
+				szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_TRAINED_NOWHERE"));
+			}
+			else
+			{
+				szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_TRAINED_IN", szCities.GetCString()));
+			}
+		}
+		return;
+	}
+
+	if (widgetDataStruct.m_iData1 < 0)
+	{
+		szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_BUTTON_HELP"));
+		const CvCity* pCity = gDLL->getInterfaceIFace()->getHeadSelectedCity();
+		if (pCity != NULL && pCity->getOwnerINLINE() == ePlayer)
+		{
+			const int iAll = kPlayer.countExpertQueueEntries(pCity->getID(), NO_PROFESSION, -1);
+			int iNoJob = 0;
+			for (int i = 0; i < kPlayer.getExpertQueueSize(); ++i)
+			{
+				const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(i);
+				if (kEntry.iCityID == pCity->getID() && kEntry.eProfession == NO_PROFESSION)
+				{
+					++iNoJob;
+				}
+			}
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_BUTTON_CITY", iAll, iNoJob, pCity->getNameKey()));
+		}
+		return;
+	}
+
+	if (widgetDataStruct.m_iData2 != 1)
+	{
+		return;
+	}
+	const int iIndex = kPlayer.getExpertQueueIndex(widgetDataStruct.m_iData1);
+	if (iIndex < 0)
+	{
+		return;
+	}
+	const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(iIndex);
+	szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_SCHOOLS_HELP", GC.getUnitInfo(kEntry.eUnit).getTextKeyWide()));
+	bool bAny = false;
+	int iLoop;
+	for (const CvCity* pSchool = kPlayer.firstCity(&iLoop); pSchool != NULL; pSchool = kPlayer.nextCity(&iLoop))
+	{
+		const int iReason = pSchool->getExpertQueueSkipReason(kEntry.eUnit, kEntry.iCityID, NULL);
+		if (iReason != CvCity::EXPERT_QUEUE_FITS && iReason != CvCity::EXPERT_QUEUE_NO_GOLD)
+		{
+			continue;
+		}
+		bAny = true;
+		CvWString szLine = CvWString::format(L"%s", pSchool->getName().GetCString());
+		if (kEntry.iCityID == pSchool->getID())
+		{
+			szLine += gDLL->getText("TXT_KEY_EXPERT_QUEUE_SCHOOL_HERE");
+		}
+		else if (kEntry.iCityID != -1 && pSchool->getExpertMaxTravelTurns() >= 0)
+		{
+			szLine += gDLL->getText("TXT_KEY_EXPERT_QUEUE_SCHOOL_TURNS", pSchool->getExpertTravelTurnsUI(kEntry.iCityID));
+		}
+		if (iReason == CvCity::EXPERT_QUEUE_NO_GOLD)
+		{
+			szLine += gDLL->getText("TXT_KEY_EXPERT_QUEUE_SCHOOL_NO_GOLD", pSchool->getSpecialistTuition(kEntry.eUnit));
+		}
+		szBuffer.append(NEWLINE);
+		szBuffer.append(CvWString::format(L"%c", GC.getSymbolID(BULLET_CHAR)));
+		szBuffer.append(szLine);
+	}
+	if (!bAny)
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_NO_SCHOOL"));
+	}
+}
+// expert queue - end
+
 
 class WidgetData
 {
@@ -346,6 +635,7 @@ void CvDLLWidgetData::parseHelpInner(CvWStringBuffer &szBuffer, const CvWidgetDa
 
 	case WIDGET_CITIZEN:
 		parseCitizenHelp(widgetDataStruct, szBuffer);
+		appendExpertQueueHint(widgetDataStruct, szBuffer); // expert queue
 		break;
 
 	case WIDGET_CONTACT_CIV:
@@ -449,10 +739,12 @@ void CvDLLWidgetData::parseHelpInner(CvWStringBuffer &szBuffer, const CvWidgetDa
 		break;
 
 	case WIDGET_ASSIGN_CITIZEN_TO_PLOT:
+		appendExpertQueueHint(widgetDataStruct, szBuffer); // expert queue
 		break;
 
 	case WIDGET_CITY_PLOT_INFO:
 		parseCityPlotHelp(widgetDataStruct, szBuffer); // city plot mouse over help - inaiwae
+		appendExpertQueueHint(widgetDataStruct, szBuffer); // expert queue
 		break;
 
 	case WIDGET_ZOOM_CITY:
@@ -625,8 +917,15 @@ void CvDLLWidgetData::parseHelpInner(CvWStringBuffer &szBuffer, const CvWidgetDa
 	//Androrc Multiple Professions per Building
 	case WIDGET_ASSIGN_CITIZEN_TO_BUILDING:
 		parseSpecialBuildingHelp(widgetDataStruct, szBuffer);
+		appendExpertQueueHint(widgetDataStruct, szBuffer); // expert queue
 		break;
 	//Androrc End
+
+	// expert queue - start
+	case WIDGET_EXPERT_QUEUE:
+		parseExpertQueueHelp(widgetDataStruct, szBuffer);
+		break;
+	// expert queue - end
 
 	case WIDGET_MOVE_CARGO_TO_TRANSPORT:
 		parseCityYieldHelp(widgetDataStruct, szBuffer);
@@ -921,6 +1220,20 @@ bool CvDLLWidgetData::executeAction(const CvWidgetDataStruct &widgetDataStruct)
 		doTeacherList(widgetDataStruct);
 		break;
 	// Teacher List - end - Nightinggale
+
+	// expert queue - start
+	case WIDGET_EXPERT_QUEUE:
+		if (widgetDataStruct.m_iData1 < 0) // >= 0: a cell of the Expert Queue screen, handled in Python
+		{
+			// opens the screen right away on top of the city screen (like the Civilopedia), with the
+			// city screen's city preselected (-1 = none). A queued popup would wait until the city screen closes.
+			const CvCity* pHeadSelectedCity = gDLL->getInterfaceIFace()->getHeadSelectedCity();
+			CyArgsList argsList;
+			argsList.add(pHeadSelectedCity != NULL ? pHeadSelectedCity->getID() : -1);
+			gDLL->getPythonIFace()->callFunction(PYScreensModule, "showExpertQueueScreen", argsList.makeFunctionArgs());
+		}
+		break;
+	// expert queue - end
 	// R&R, Robert Surcouf, Custom House Popup-Screen START
 	case WIDGET_CUSTOM_HOUSE:
 		doCustomHouse(widgetDataStruct);
@@ -985,6 +1298,16 @@ bool CvDLLWidgetData::executeAltAction(const CvWidgetDataStruct &widgetDataStruc
 	case WIDGET_LEADERHEAD:
 		doContactCiv(widgetDataStruct);
 		break;
+
+	// expert queue - start
+	// right-click on a citizen or an empty slot in the city screen: request an expert for that job
+	case WIDGET_CITIZEN:
+	case WIDGET_ASSIGN_CITIZEN_TO_BUILDING:
+	case WIDGET_ASSIGN_CITIZEN_TO_PLOT:
+	case WIDGET_CITY_PLOT_INFO:
+		bHandled = doExpertQueueJobPopup(widgetDataStruct);
+		break;
+	// expert queue - end
 
 	default:
 		bHandled = false;

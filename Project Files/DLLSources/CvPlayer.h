@@ -748,6 +748,13 @@ public:
 	bool canSpiesEnterBorders(PlayerTypes ePlayer) const;
 	int getNewCityProductionValue() const;
 
+	// WTP: AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): the part of the difficulty bonus of the AI (CIV4HandicapInfo.xml, iAI...Percent / iAIPerEraModifier) that the AI keeps, per
+	// group (WTP_AIBONUS_UNITS / _GROWTH / _PRODUCTION) and difficulty level. They return the XML value when the option is off. Defined in CvPlayerAI.cpp (next to wtpBrakeStep).
+	int wtpAiBonusPercent(int iXmlPercent, int iGroup) const;
+	int wtpAiBonusEra(int iXmlEraModifier, int iGroup) const;
+	int wtpAiImmigrantPercent() const; // chance in percent that this AI gets its free immigrant (CvGame::doTurn), reduced by the AI bonus brake
+	int wtpAiStorageSellPercent(int iXmlPercent) const; // the price of the overflow of the warehouses that an AI city gets (iAIMinimumStorageLossSellPercentage), reduced by the AI bonus brake
+	int wtpAiRebelModifier(int iXmlModifier) const; // the rebel sentiment bonus of the AI cities (iAIRebelModifier), reduced by the AI bonus brake
 	int getGrowthThreshold(int iPopulation) const;
 
 	void verifyUnitStacksValid();
@@ -845,6 +852,47 @@ public:
 	int getHighestStoredYieldCityId(YieldTypes eYield) const;
 
 	void doAction(PlayerActionTypes eAction, int iData1, int iData2, int iData3);
+
+	// expert queue - start
+	// Central, ordered list of experts the player wants trained. Synced game state (saved).
+	// Changed only through PLAYER_ACTION_EXPERT_* network actions and graduations in synced code.
+	struct ExpertQueueEntry
+	{
+		int iID;                       // stable ID, never reused; UI commands address entries by ID
+		UnitTypes eUnit;               // expert to train
+		int iCityID;                   // target city, -1 = none (the expert stays in its school city)
+		ProfessionTypes eProfession;   // job in the target city, NO_PROFESSION = just go there (soldiers, pioneers, ...)
+		int iCityPlot;                 // city plot index for field jobs, -1 = any plot
+		int iRank;                     // 0 = no rank. The rank counts in the ranking of the school iRankCity: 1, 2, 3, ... without gaps, one entry each
+		int iRankCity;                 // ID of the school city the rank counts for (-1 = no rank)
+	};
+	int getExpertQueueSize() const;
+	const ExpertQueueEntry& getExpertQueueEntry(int iIndex) const;
+	int getExpertQueueIndex(int iID) const;
+	int countExpertQueueEntries(int iCityID, ProfessionTypes eProfession, int iCityPlot) const;
+	int getExpertQueueRevision() const;
+	bool isExpertQueueTeachable(UnitTypes eUnit) const;
+	UnitTypes getExpertUnitForProfession(ProfessionTypes eProfession) const;
+	bool isExpertQueueJobExpert(UnitTypes eUnit) const;      // expert for a colony job (citizen profession)
+	bool isExpertQueueMilitaryExpert(UnitTypes eUnit) const; // expert for a soldier/dragoon/artillery profession
+	bool isExpertQueueFreeUnitForBuilding(UnitTypes eUnit, BuildingTypes eBuilding) const;
+	bool isExpertQueueUnitTrainable(UnitTypes eUnit) const;  // UI only (request popup, all-schools mode): the school of at least one city of the player can teach the expert
+	// UI only: the student expected to fill each queue entry (per entry: school city ID or -1, turns to graduation)
+	// bIgnoreTravel: without the travel limits of the schools (for the message "student will graduate soon", no travel search)
+	void getExpertQueueStudentPlan(std::vector<std::pair<int, int> >& aPlan, int& iNumStudents, bool bIgnoreTravel = false) const;
+	// iRank: wanted rank (0 = none) in the ranking of the school (see getExpertQueueRankSchool). A rank above the highest rank in use + 1 becomes that; the entry that holds the rank takes over the (old) rank of the new entry, i.e. loses it.
+	void addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank = 0);
+	void removeExpertQueueEntry(int iID);
+	void moveExpertQueueEntry(int iID, int iDelta);
+	void setExpertQueueEntryRank(int iID, int iRank);       // 0 = remove the rank; a rank another entry holds in the same ranking: that entry takes over the old rank of this one
+	int getExpertQueueMaxRank(int iSchoolID, int iExceptID) const; // highest rank in the ranking of a school, without entry iExceptID (0 = none)
+	// The school whose ranking an entry for target city iTargetCityID belongs to: the target city if its school can teach the expert, otherwise the first city that can (-1 = none)
+	int getExpertQueueRankSchool(int iTargetCityID, UnitTypes eUnit) const;
+	// Indices of the entries in the order a student of this school takes them: the ones ranked for the school by rank, then all others in the order of the queue
+	void getExpertQueueOrderForSchool(int iSchoolID, std::vector<int>& aiIndices) const;
+	void purgeExpertQueue();
+	// expert queue - end
+
 	int getTradeYieldAmount(YieldTypes eYield, CvUnit* pTransport) const;
 	int getTradeYieldCargoAmount(YieldTypes eYield, CvUnit* pTransport) const;
 	int getDiploYieldAmount(YieldTypes eYield) const;
@@ -1131,6 +1179,14 @@ protected:
 	bool m_bFoundedFirstCity;
 	bool m_bStrike;
 	bool m_bTaxMigrationDone; // WTP: kings only: the per-colony tax savegame migration has already run
+	// expert queue - start
+	std::vector<ExpertQueueEntry> m_aExpertQueue;
+	int m_iExpertQueueNextID;
+	int m_iExpertQueueRevision; // UI refresh counter only. Not saved, never read by game logic.
+	void changeExpertQueueRevision();
+	void applyExpertQueueRank(int iIndex, int iRank, int iSchoolID); // gives the entry the rank (capped, swapped with the entry that has it)
+	void normalizeExpertQueueRanks(); // ranks of schools that are gone vanish; in each school the ranks are numbered 1, 2, 3, ... again
+	// expert queue - end
 	bool m_bHuman;
 	// R&R, ray, Bargaining - START
 	EnumMap<PlayerTypes, bool> m_em_bWillingToBargain;
