@@ -16056,7 +16056,9 @@ void CvPlayerAI::AI_doMilitaryStrategy()
 
 			if (bKnockKnock_WhoseThere_Monty_MontyWho_MontyAndHisHordeDieDieDie)
 			{
-				if (!atWar(getTeam(), kLoopPlayer.getTeam()) && kTeam.AI_mayDeclareWarAsNative(kLoopPlayer.getTeam()))
+				// WTP: a total war that is still being prepared is declared only with 130% of the power of the target (CvTeamAI::AI_doWar)
+				if (!atWar(getTeam(), kLoopPlayer.getTeam()) && kTeam.AI_mayDeclareWarAsNative(kLoopPlayer.getTeam())
+					&& (eWarPlan != WARPLAN_PREPARING_TOTAL || kTeam.AI_isStrongEnoughForTotalWar(kLoopPlayer.getTeam())))
 				{
 					WarPlanTypes eNewWarplan = WARPLAN_TOTAL;
 

@@ -863,9 +863,37 @@ int CvTeamAI::AI_warPowerVersus(TeamTypes eOther) const
 	return AI_isLandWar(eOther) ? getLandPower() : getPower();
 }
 
+// WTP (user 2026-12-05): the teams with a defensive pact with eTarget count with 40% of their power only (they are far away, at war
+// elsewhere, or do not come at all)
+static const int WTP_DEFENSIVE_PACT_POWER_PERCENT = 40;
+// WTP (user 2026-12-05): a total war is planned as before (the plan makes the AI build and buy military), but declared only with at
+// least 130% of the power of the target (pacts at 40%)
+static const int WTP_TOTAL_WAR_MIN_POWER_PERCENT = 130;
+
 int CvTeamAI::AI_defensiveWarPowerOf(TeamTypes eTarget) const
 {
-	return AI_isLandWar(eTarget) ? GET_TEAM(eTarget).getDefensiveLandPower() : GET_TEAM(eTarget).getDefensivePower();
+	const bool bLand = AI_isLandWar(eTarget);
+	const CvTeam& kTarget = GET_TEAM(eTarget);
+	int iPower = bLand ? kTarget.getLandPower() : kTarget.getPower();
+	for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam)
+	{
+		const CvTeam& kLoopTeam = GET_TEAM((TeamTypes)iTeam);
+		if (iTeam != eTarget && kLoopTeam.isAlive() && kTarget.isDefensivePact((TeamTypes)iTeam))
+		{
+			iPower += (bLand ? kLoopTeam.getLandPower() : kLoopTeam.getPower()) * WTP_DEFENSIVE_PACT_POWER_PERCENT / 100;
+		}
+	}
+	return iPower;
+}
+
+bool CvTeamAI::AI_isStrongEnoughForTotalWar(TeamTypes eTarget) const
+{
+	// (natives keep their own rules)
+	if (!hasColonialPlayer())
+	{
+		return true;
+	}
+	return AI_warPowerVersus(eTarget) * 100 >= AI_defensiveWarPowerOf(eTarget) * WTP_TOTAL_WAR_MIN_POWER_PERCENT;
 }
 
 int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
@@ -2595,12 +2623,20 @@ void CvTeamAI::AI_doWar()
 							}
 						}
 
-						if (bAreaValid || !bShareValid)
+						// WTP: the declaration needs 130% of the power of the target; the AI goes on arming for up to 30 turns
+						// (game speed scaled), then it gives the plan up
+						const bool bStrongEnough = AI_isStrongEnoughForTotalWar((TeamTypes)iI);
+						if ((bAreaValid || !bShareValid) && bStrongEnough)
 						{
 							AI_setWarPlan(((TeamTypes)iI), WARPLAN_TOTAL);
 						}
-						else if (AI_getWarPlanStateCounter((TeamTypes)iI) > ((20 * iTimeModifier) / 100))
+						else if (AI_getWarPlanStateCounter((TeamTypes)iI) > (((bStrongEnough ? 20 : 30) * iTimeModifier) / 100))
 						{
+							if (gTeamLogLevel >= 1 && !bStrongEnough)
+							{
+								logBBAI("Team %d (%S) gives up its total war plan against team %d: power %d, needed %d%% of %d", getID(), GET_PLAYER(getLeaderID()).getCivilizationDescription(0),
+									iI, AI_warPowerVersus((TeamTypes)iI), WTP_TOTAL_WAR_MIN_POWER_PERCENT, AI_defensiveWarPowerOf((TeamTypes)iI));
+							}
 							AI_setWarPlan(((TeamTypes)iI), NO_WARPLAN);
 						}
 					}
