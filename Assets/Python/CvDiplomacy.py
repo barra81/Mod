@@ -63,9 +63,14 @@ class CvDiplomacy:
 		# If this is the first time we are being contacted by the AI
 		elif (self.isComment(eComment, "AI_DIPLOCOMMENT_FIRST_CONTACT")):
 
+			# WTP: Escape takes the last answer, so peace (leaving the window) comes last, below the declaration of war and
+			# "show me their settlements"
+			self.addDeclareWarCommentIfValid()
+			if (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
+				self.wtpShowPlaceAdded = True
+				self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_PLACE", -1, -1)
 			# We say hi and begin our peace
 			self.addUserComment("USER_DIPLOCOMMENT_PEACE", -1, -1)
-			self.addDeclareWarCommentIfValid()
 			self.diploScreen.endTrade()
 
 		# The AI refuses to talk
@@ -412,8 +417,8 @@ class CvDiplomacy:
 
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_YES", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_YES_BUT", -1, -1)
+			self.wtpAddShowEnemy() # WTP: show the enemy on the map, above the refusal (Escape takes the last answer)
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_NO", -1, -1)
-			self.wtpAddShowEnemy() # WTP: at the bottom: show the enemy on the map
 		# TAC European Wars
 		
 		# RaR, ray Stealing Immigrants
@@ -456,8 +461,8 @@ class CvDiplomacy:
 
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_YES", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_YES_BUT", -1, -1)
+			self.wtpAddShowEnemy() # WTP: show the enemy on the map, above the refusal (Escape takes the last answer)
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_NO", -1, -1)
-			self.wtpAddShowEnemy() # WTP: at the bottom: show the enemy on the map
 		# RaR, ray Church Wars
 
 		# WTP, ray, Colonial Intervention In Native War - START
@@ -718,10 +723,9 @@ class CvDiplomacy:
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
 			self.diploScreen.endTrade();
 
-		# WTP: the option "show me their settlements" (was: where is their nearest settlement?): directly above the line with EXIT (see addUserComment), without such a line at the bottom
-		if (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
-			self.wtpShowPlaceAdded = True
-			self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_PLACE", -1, -1)
+		# WTP: the option "show me their settlements" (was: where is their nearest settlement?) stands directly above the line with EXIT (see
+		# addUserComment) or, at the first contact, above peace; it is not added at the bottom of other answers any more, as Escape takes
+		# the last answer (showing the settlements keeps the window open)
 
 	def addDeclareWarCommentIfValid(self):
 		eActiveTeam = gc.getGame().getActiveTeam()
