@@ -3861,12 +3861,21 @@ void CvCity::setPopulation(int iNewValue)
 	}
 }
 
+static const int WTP_AUTO_ASSIGN_TARGET_POPULATION = 5;
+
 void CvCity::updatePopulation(int iOldPopulation)
 {
 	GET_PLAYER(getOwnerINLINE()).invalidatePopulationRankCache();
 
 	if (getPopulation() > getHighestPopulation())
 	{
+		// WTP: a colony of a human player that reaches 5 colonists for the first time takes colonists of the job automation
+		// (switched on once; the player may switch it off again)
+		if (getHighestPopulation() < WTP_AUTO_ASSIGN_TARGET_POPULATION && getPopulation() >= WTP_AUTO_ASSIGN_TARGET_POPULATION
+			&& isHuman() && !isAutoAssignTarget())
+		{
+			setAutoAssignTarget(true);
+		}
 		setHighestPopulation(getPopulation());
 	}
 
