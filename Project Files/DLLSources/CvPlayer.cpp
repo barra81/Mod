@@ -11784,11 +11784,13 @@ void CvPlayer::getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) 
 	}
 	std::vector<std::pair<int, int> > aFreeableLand;
 	std::vector<std::pair<int, int> > aFreeableSea;
+	// WTP (user 2026-12-05): the upkeep depends on the difficulty level (Revolutionary: full, Explorer and easier: half)
+	const int iHandicapPercent = std::max(0, GC.getHandicapInfo(getHandicapType()).getMilitaryUpkeepPercent());
 	int iLoop;
 	for (const CvUnit* pLoopUnit = firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iLoop))
 	{
 		int iFreePool;
-		const int iCost = getMilitaryUpkeepCost(*pLoopUnit, iFreePool);
+		const int iCost = getMilitaryUpkeepCost(*pLoopUnit, iFreePool) * iHandicapPercent / 100;
 		if (iCost > 0)
 		{
 			(iFreePool == 1 ? aFreeableLand : (iFreePool == 2 ? aFreeableSea : aPaid)).push_back(std::make_pair(iCost, pLoopUnit->getID()));
