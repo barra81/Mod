@@ -13,6 +13,9 @@ static const int WTP_HUD_MESSAGE_LENGTH_BASE = 1000;
 #define WTP_HUD_TIP_MARKER L"[[WTPTIP]]"
 // the report of a native trade ship in the message panel: after the marker the ID of the ship (python: a right click on the line jumps to the ship)
 #define WTP_HUD_SHIP_MARKER L"[[WTPSHIP]]"
+// a message about a unit of the player that goes somewhere (an expert of the expert queue on his way): after the marker the ID of the unit (python: a right
+// click on the line goes to the unit, where it is now)
+#define WTP_HUD_UNIT_MARKER L"[[WTPUNIT]]"
 
 class CvTalkingHeadMessage
 {

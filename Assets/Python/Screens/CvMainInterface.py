@@ -322,6 +322,8 @@ class CvMainInterface:
 	WTP_HUD_TIP_MARKER = u"[[WTPTIP]]" # the same as in the DLL (CvTalkingHeadMessage.h)
 	WTP_HUD_SHIP_MARKER = u"[[WTPSHIP]]" # the same
 	dMessageShips = {} # WTP: message index -> ID of the ship of a native trade report (messages with WTP_HUD_SHIP_MARKER)
+	WTP_HUD_UNIT_MARKER = u"[[WTPUNIT]]" # the same
+	dMessageUnits = {} # WTP: message index -> ID of the unit a message is about that goes somewhere (an expert of the expert queue on his way; WTP_HUD_UNIT_MARKER)
 
 	def numPlotListButtons( self ):
 		return NUM_PLOT_LIST_BUTTONS
@@ -3812,6 +3814,9 @@ class CvMainInterface:
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_LINE):
 				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
+					# a message about a unit on its way (an expert of the expert queue): the right click goes to the unit, where it is now (Ctrl: the Colopedia page)
+					if not inputClass.isCtrlKeyDown() and self.jumpToMessageUnit(inputClass.getData2()):
+						return 1
 					# the report of a native trade ship: the right click shows the village (the place of the message; Ctrl: the Colopedia page, as for the other messages)
 					if not inputClass.isCtrlKeyDown() and self.getMessageShipName(inputClass.getData2()) != u"":
 						self.clickMessageLine(inputClass.getData2())
@@ -4318,6 +4323,16 @@ class CvMainInterface:
 					except:
 						pass
 					aszMessages[i] = aszMessages[i][:iShip]
+			# a message about a unit on its way (an expert of the expert queue): after the marker the ID of the unit (a right click on the line goes to the unit)
+			self.dMessageUnits = {}
+			for i in range(len(aszMessages)):
+				iUnitMark = aszMessages[i].find(self.WTP_HUD_UNIT_MARKER)
+				if iUnitMark >= 0:
+					try:
+						self.dMessageUnits[i] = int(aszMessages[i][iUnitMark + len(self.WTP_HUD_UNIT_MARKER):].strip())
+					except:
+						pass
+					aszMessages[i] = aszMessages[i][:iUnitMark]
 			# messages with a tooltip (the quests): the text after the marker is the tooltip, the line shows only the text before it
 			self.dMessageTips = {}
 			for i in range(len(aszMessages)):
@@ -5170,6 +5185,32 @@ class CvMainInterface:
 			pass # (a ship that cannot be found: the click does nothing)
 		return False
 
+	# the unit a message is about that goes somewhere (an expert of the expert queue on his way); None if the line has none or the unit is gone
+	def getMessageUnit(self, iMessage):
+		try:
+			iUnit = self.dMessageUnits.get(iMessage, -1)
+			if iUnit < 0:
+				return None
+			pUnit = gc.getActivePlayer().getUnit(iUnit)
+			if pUnit is not None and not pUnit.isNone():
+				return pUnit
+		except:
+			pass
+		return None
+
+	# the unit of such a message is selected and the camera goes to it (where it is now); False if the line has no unit or the unit is gone
+	def jumpToMessageUnit(self, iMessage):
+		pUnit = self.getMessageUnit(iMessage)
+		if pUnit is None:
+			return False
+		try:
+			CyInterface().selectUnit(pUnit, True, False, False)
+			CyCamera().JustLookAtPlot(pUnit.plot())
+			return True
+		except:
+			pass
+		return False
+
 	# the native player a message names (-1: none); right click on such a message talks to the nation
 	def getMessageContact(self, iMessage):
 		try:
@@ -5192,6 +5233,14 @@ class CvMainInterface:
 			szTip = self.dMessageTips.get(iMessage, u"")
 			if szTip != u"":
 				return szTip
+			# a message about a unit on its way: the right click goes to the unit, the left click shows the place of the message, Ctrl + right click opens the Colopedia
+			pMessageUnit = self.getMessageUnit(iMessage)
+			if pMessageUnit is not None:
+				szText = localText.getText("TXT_KEY_WTP_MESSAGE_UNIT_HELP", (pMessageUnit.getName(),))
+				aUnitTargets = self.getMessagePediaTargets(iMessage)
+				if len(aUnitTargets) > 0:
+					szText += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP2", (aUnitTargets[0][0],))
+				return szText
 			# the report of a native trade ship: the left click jumps to the ship, the right click shows the village, Ctrl + right click opens the Colopedia
 			szShipName = self.getMessageShipName(iMessage)
 			if szShipName != u"":
