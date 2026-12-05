@@ -13401,7 +13401,7 @@ class CvMainInterface:
 			game = CyGame()
 			iBlocks = game.getWtpTurnBlocks()
 			# (the interface asks very often: the saved values are read again after 2 seconds at the earliest, or when the DLL has a new measurement)
-			fNow = time.time()
+			fNow = self.getTipNow() / 1000.0
 			if WTP_TURNTIME_CACHE is not None and iBlocks == WTP_TURNTIME_SEEN and fNow - WTP_TURNTIME_CACHE[0] < 2.0:
 				return WTP_TURNTIME_CACHE[1]
 			if iBlocks > 0 and iBlocks != WTP_TURNTIME_SEEN:
