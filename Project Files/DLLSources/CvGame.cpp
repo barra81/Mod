@@ -488,6 +488,7 @@ void CvGame::uninit()
 // Initializes data members that are serialized.
 void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 {
+	WtpTiming::newGame(); // WTP: the caches of the AI and of the logs that live longer than one call start new (see WtpTiming::gameNumber)
 #ifndef CHECK_GLOBAL_CONSTANTS
 	GAME_IS_STARTING_UP = true;
 #endif

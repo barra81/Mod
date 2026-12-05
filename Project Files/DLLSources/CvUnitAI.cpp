@@ -13674,6 +13674,14 @@ bool CvUnitAI::AI_goodyRange(int iRange, bool bIgnoreCity, int iMaxPathTurns)
 	// WTP: the units that looked for a goody in the last turn change (ships and land units of all AI players) and in this one so far
 	static int iGoodyCallsLastTurn = 0;
 	static int iGoodyCallsThisTurn = 0;
+	static int iNoGoodyGame = -1;
+	if (iNoGoodyGame != WtpTiming::gameNumber())
+	{
+		// a loaded savegame or another game: nothing remembered, no count of the turn before (the same as after a start of the program, see WtpTiming::gameNumber)
+		iNoGoodyGame = WtpTiming::gameNumber();
+		iNoGoodyTurn = -1;
+		iGoodyCallsThisTurn = 0;
+	}
 	if (iNoGoodyTurn != GC.getGameINLINE().getGameTurn())
 	{
 		iNoGoodyTurn = GC.getGameINLINE().getGameTurn();
