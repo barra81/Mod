@@ -4101,6 +4101,12 @@
 		<Russian>Щелчок левой кнопкой: перейти к кораблю [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT][NEWLINE]Щелчок правой кнопкой: показать деревню на карте</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_UNIT_HELP</Tag>
+		<English>Right click: go to [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] (where the unit is now)[NEWLINE]Left click: show the place of the message on the map</English>
+		<German>Rechtsklick: zu [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] springen (wo die Einheit jetzt ist)[NEWLINE]Linksklick: den Ort der Nachricht auf der Karte zeigen</German>
+		<Russian>Щелчок правой кнопкой: перейти к [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] (где сейчас отряд)[NEWLINE]Щелчок левой кнопкой: показать место сообщения на карте</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PEDIA_HELP2</Tag>
 		<English>Ctrl + right click: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
 		<German>Strg + Rechtsklick: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</German>
