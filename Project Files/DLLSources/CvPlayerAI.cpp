@@ -312,6 +312,8 @@ void CvPlayerAI::AI_doTurnPre()
 		AI_updateFullStorage();
 	}
 
+	AI_doWagonImpulse();
+
 	{
 		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOWORKFORCEPLAN);
 		AI_doWorkforcePlan();
@@ -335,6 +337,69 @@ void CvPlayerAI::AI_doTurnPre()
 	{
 		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_LOGSTATUSSUMMARY);
 		AI_logStatusSummary();
+	}
+}
+
+// WTP (user 2026-12-05): when the storage of 2 inland colonies of a land area is more than 70% full, one more wagon is ordered
+// there, in the colony of the area with the most hammers, in front of its build queue. At most one every 10 turns; the
+// 10 turns hold for this extra wagon only, the other wagon rules of AI_chooseProduction are unchanged
+void CvPlayerAI::AI_doWagonImpulse()
+{
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (isHuman() || isNative() || isEurope() || getNumCities() < 2 || iTurn - m_iWagonImpulseTurn < 10)
+	{
+		return;
+	}
+	std::map<int, int> mapFullInland; // land area ID -> inland colonies with more than 70% storage
+	int iLoop;
+	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+	{
+		if (!pLoopCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && pLoopCity->getMaxYieldCapacity() > 0
+			&& pLoopCity->getTotalYieldStored() * 10 > pLoopCity->getMaxYieldCapacity() * 7)
+		{
+			++mapFullInland[pLoopCity->getArea()];
+		}
+	}
+	for (std::map<int, int>::const_iterator it = mapFullInland.begin(); it != mapFullInland.end(); ++it)
+	{
+		if (it->second < 2)
+		{
+			continue;
+		}
+		CvArea* const pArea = GC.getMap().getArea(it->first);
+		// a wagon in production in the area already is the extra one
+		if (pArea == NULL || pArea->getNumTrainAIUnits(getID(), UNITAI_WAGON) > 0)
+		{
+			continue;
+		}
+		CvCityAI* pBestCity = NULL;
+		UnitTypes eBestUnit = NO_UNIT;
+		int iBestHammers = -1;
+		for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+		{
+			if (pLoopCity->getArea() != it->first)
+			{
+				continue;
+			}
+			CvCityAI* const pCityAI = static_cast<CvCityAI*>(pLoopCity);
+			const UnitTypes eUnit = pCityAI->AI_bestUnitAI(UNITAI_WAGON);
+			const int iHammers = pLoopCity->getYieldRate(YIELD_HAMMERS);
+			if (eUnit != NO_UNIT && iHammers > iBestHammers)
+			{
+				iBestHammers = iHammers;
+				pBestCity = pCityAI;
+				eBestUnit = eUnit;
+			}
+		}
+		if (pBestCity != NULL)
+		{
+			pBestCity->pushOrder(ORDER_TRAIN, eBestUnit, UNITAI_WAGON, false, false, false);
+			m_iWagonImpulseTurn = iTurn;
+			if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_PLAN, getID(), "WTP decision: Player %d (%S) turn %d orders an extra %S in %S: %d inland colonies of area %d have more than 70%% storage, %d wagons there",
+				getID(), getCivilizationDescription(0), iTurn, GC.getUnitInfo(eBestUnit).getDescription(), pBestCity->getName().GetCString(),
+				it->second, it->first, pArea->getNumAIUnits(getID(), UNITAI_WAGON));
+			return;
+		}
 	}
 }
 
@@ -463,6 +528,25 @@ void CvPlayerAI::AI_logStatusSummary()
 		logWTPCity(*pCity, "WTP status:   city %S pop %d food %+d (%d/%d) hammers %d lumber %d builds %S",
 			pCity->getName().GetCString(), pCity->getPopulation(), pCity->foodDifference(), pCity->getFood(), pCity->growthThreshold(),
 			pCity->getCurrentProductionDifference(false), pCity->getYieldStored(YIELD_LUMBER), pCity->getProductionName());
+
+		// WTP (user 2026-12-05): the storage of every colony, to see whether the wagons and ships move the goods away:
+		// every cargo yield in store or produced, as "stored (net per turn)"
+		CvWString szStorage;
+		for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+		{
+			const YieldTypes eYield = (YieldTypes)iYield;
+			if (!GC.getYieldInfo(eYield).isCargo())
+			{
+				continue;
+			}
+			const int iStored = pCity->getYieldStored(eYield);
+			const int iNet = pCity->calculateNetYield(eYield);
+			if (iStored > 0 || iNet != 0)
+			{
+				szStorage += CvWString::format(L" %s %d (%+d)", GC.getYieldInfo(eYield).getDescription(), iStored, iNet);
+			}
+		}
+		logWTPCity(*pCity, "WTP storage: %S capacity %d:%S", pCity->getName().GetCString(), pCity->getMaxYieldCapacity(), szStorage.GetCString());
 	}
 }
 
@@ -13584,14 +13668,15 @@ int CvPlayerAI::AI_desiredCityCount()
 	int iStep = 4;
 
 	// WTP: only count colonists in the colonies and on the map, not those waiting in Europe
-	// (one loop over the cities: their population and the cities of 20 and more, used below; the founders on the map from wtpFoundersOnMap)
+	// (one loop over the cities: their population and the cities of 35 and more, used below; the founders on the map from wtpFoundersOnMap)
 	int iTotal = 0;
 	int iBigCities = 0;
 	int iLoop;
 	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 	{
 		iTotal += pLoopCity->getPopulation();
-		if (pLoopCity->getPopulation() >= 20)
+		// WTP (user 2026-12-05): one more colony for each colony of 35 or more (20 before)
+		if (pLoopCity->getPopulation() >= 35)
 		{
 			++iBigCities;
 		}
@@ -13602,11 +13687,11 @@ int CvPlayerAI::AI_desiredCityCount()
 		iTotal *= 133;
 		iTotal /= 100;
 	}
-	// WTP: colonial AIs need about 57% more population per wanted colony (43% before, raised by 10%)
+	// WTP: colonial AIs need about 75% more population per wanted colony (43% before, then 57%; user 2026-12-05: a few colonies less)
 	if (bColonial)
 	{
 		iTotal *= 100;
-		iTotal /= 157;
+		iTotal /= 175;
 	}
 
 	while (iTotal > 0)
@@ -14353,7 +14438,8 @@ int CvPlayerAI::AI_unitAIValueMultipler(UnitAITypes eUnitAI)
 
 		case UNITAI_TRANSPORT_COAST:
 			{
-				const int iNeeded = countNumCoastalCities() / 2;
+				// WTP (user 2026-12-05): one per two coastal colonies, rounded up
+				const int iNeeded = (countNumCoastalCities() + 1) / 2;
 
 				if (iCount < iNeeded)
 				{
@@ -20534,15 +20620,23 @@ namespace
 	// (at 5 gold, the price of exotic wood, an expert lumberjack in Sao Salvador cut exotic wood while the carpenters had 5 of
 	// the 22 lumber they need)
 	const int WF_LUMBER_SHORT_GOLD = 1000;
+	// WTP (user 2026-12-05): lumber beyond the carpenters' need is worth its full price up to a stock of 75, nothing from 100 on
+	const int WF_LUMBER_STOCK_FULL_VALUE = 75;
+	const int WF_LUMBER_STOCK_FULL = 100;
 
 	// gold x100 of one unit of a yield: the price Europe pays for it (AI_estimateYieldValue adds the AI base value of the
 	// XML, +2 per unit, which made cheap raw materials worth 40% more); yields Europe does not buy keep the estimate
 	int wfSellPrice(const CvCity& kCity, YieldTypes eYield)
 	{
 		// lumber at a fixed 3 gold (Europe pays 1, it is worth more as building material; user decision)
+		// WTP (user 2026-12-05): only up to a stock of 75; from there down to nothing at 100 (the stock was ignored: Fort Christina
+		// had 4 lumberjacks for 2 carpenters and 1833 lumber in store). The lumber the carpenters lack keeps its own value
+		// (WF_LUMBER_SHORT_GOLD), the plan counts a fifth of the stock as covering their need
 		if (eYield == YIELD_LUMBER)
 		{
-			return 300;
+			const int iStored = kCity.getYieldStored(YIELD_LUMBER);
+			return 300 * range(WF_LUMBER_STOCK_FULL - iStored, 0, WF_LUMBER_STOCK_FULL - WF_LUMBER_STOCK_FULL_VALUE)
+				/ (WF_LUMBER_STOCK_FULL - WF_LUMBER_STOCK_FULL_VALUE);
 		}
 		const PlayerTypes eParent = GET_PLAYER(kCity.getOwnerINLINE()).getParent();
 		const int iPrice = (eParent != NO_PLAYER) ? GET_PLAYER(eParent).getYieldBuyPrice(eYield) : 0;
@@ -20551,7 +20645,8 @@ namespace
 
 	// gold x100 of a job's output (iSlot: the how-manieth worker of the profession in the colony). Hammers are staged: 15 gold
 	// for the first carpenter, 10 for the second, 8 from the third on (the lumber is paid from it, see WF_LUMBER_GOLD);
-	// bells and crosses 10 gold; everything else at the price Europe pays
+	// bells 8 gold (user 2026-12-05: at 10 gold the colonies seated too many statesmen, Fort Christina 4); crosses 10 gold;
+	// everything else at the price Europe pays
 	int wfYieldGold(const CvCity& kCity, YieldTypes eYield, int iAmount, int iSlot)
 	{
 		switch (eYield)
@@ -20559,6 +20654,7 @@ namespace
 		case YIELD_HAMMERS:
 			return iAmount * (iSlot == 0 ? 1500 : (iSlot == 1 ? 1000 : 800));
 		case YIELD_BELLS:
+			return iAmount * 800;
 		case YIELD_CROSSES:
 			return iAmount * 1000;
 		default:
