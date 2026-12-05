@@ -18717,7 +18717,8 @@ namespace
 
 	// gold x100 of a job's output (iSlot: the how-manieth worker of the profession in the colony). Hammers are staged: 15 gold
 	// for the first carpenter, 10 for the second, 8 from the third on (the lumber is paid from it, see WF_LUMBER_GOLD);
-	// bells and crosses 10 gold; everything else at the price Europe pays
+	// bells 8 gold (user 2026-12-05: at 10 gold the colonies seated too many statesmen, Fort Christina 4); crosses 10 gold;
+	// everything else at the price Europe pays
 	int wfYieldGold(const CvCity& kCity, YieldTypes eYield, int iAmount, int iSlot)
 	{
 		switch (eYield)
@@ -18725,6 +18726,7 @@ namespace
 		case YIELD_HAMMERS:
 			return iAmount * (iSlot == 0 ? 1500 : (iSlot == 1 ? 1000 : 800));
 		case YIELD_BELLS:
+			return iAmount * 800;
 		case YIELD_CROSSES:
 			return iAmount * 1000;
 		default:
