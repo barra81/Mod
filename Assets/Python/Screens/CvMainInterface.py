@@ -6869,9 +6869,19 @@ class CvMainInterface:
 			pass
 		return False
 
+	# the unit goes to the waypoint: a single unit that the travel automation of Hannes can take (CvUnit::canTransportTo) goes to a land
+	# waypoint (a colony or a plot) with Transport to Plot / City (it walks, or an automated transport takes it), as in the go-to menu
+	# (CvDLLButtonPopup wtpGotoMenuUsesTransport); otherwise the regular order to move
 	def sendUnitToPlot( self, pUnit, iX, iY ):
+		eMission = MissionTypes.MISSION_MOVE_TO
 		try:
-			CyMessageControl().sendPushMission(pUnit.getID(), MissionTypes.MISSION_MOVE_TO, iX, iY, 0, False)
+			pTarget = CyMap().plot(iX, iY)
+			if not pTarget.isNone() and not pTarget.isWater() and pUnit.getGroup().getNumUnits() == 1 and pUnit.canTransportTo():
+				eMission = MissionTypes.MISSION_TRANSPORT_TO
+		except:
+			eMission = MissionTypes.MISSION_MOVE_TO
+		try:
+			CyMessageControl().sendPushMission(pUnit.getID(), eMission, iX, iY, 0, False)
 		except:
 			try:
 				pPlot = CyMap().plot(iX, iY)
@@ -7365,7 +7375,7 @@ class CvMainInterface:
 			if eMission == MissionTypes.MISSION_MOVE_TO and eOwner == gc.getGame().getActivePlayer() and bCtrl:
 				pCtrlHead = CyInterface().getHeadSelectedUnit()
 				if pCtrlHead is not None and not pCtrlHead.isNone() and pCtrlHead.getOwner() == eOwner:
-					pCtrlPlot = pCtrlHead.getGroup().lastMissionPlot()
+					pCtrlPlot = self.getManualMoveTarget(pCtrlHead)
 					if pCtrlPlot is not None and not pCtrlPlot.isNone():
 						self.iWpUnit = -1
 						self.addWaypointAtPlot(pCtrlPlot, self.isSeaUnit(pCtrlHead), False, True)
@@ -7383,13 +7393,29 @@ class CvMainInterface:
 				# another unit or another order: the waypoint mode is over
 				self.iWpUnit = -1
 				return
-			pPlot = pHead.getGroup().lastMissionPlot()
+			pPlot = self.getManualMoveTarget(pHead)
 			if pPlot is None or pPlot.isNone():
 				return
 			self.iWpUnit = -1
 			self.addWaypointAtPlot(pPlot, self.isSeaUnit(pHead), True, False)
 		except:
 			self.iWpUnit = -1
+
+	# the target of the order to move that was just given: the DLL keeps it (CvSelectionGroup::s_iWtpLastManualMoveX), also when the order
+	# failed at once because there is no way, e.g. a plot on another landmass (then the mission queue no longer has it and no waypoint was
+	# saved); the last plot of the mission queue only as the fallback
+	def getManualMoveTarget( self, pHead ):
+		pGroup = pHead.getGroup()
+		try:
+			iX = pGroup.wtpLastManualMoveX()
+			iY = pGroup.wtpLastManualMoveY()
+			if iX >= 0 and iY >= 0:
+				pPlot = CyMap().plot(iX, iY)
+				if pPlot is not None and not pPlot.isNone():
+					return pPlot
+		except:
+			pass
+		return pGroup.lastMissionPlot()
 
 	# a new waypoint of the player at a plot (the waypoint mode of the tooltips of units, and Ctrl + right click).
 	# bAskName: the window to name it follows (not for an own colony: its name is fixed). bNoDouble: not if there is a waypoint at this plot already

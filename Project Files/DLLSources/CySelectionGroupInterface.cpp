@@ -77,6 +77,8 @@ void CySelectionGroupInterface()
 		.def("isAssignedTradeRoute", &CySelectionGroup::isAssignedTradeRoute, "bool (int iRouteId)")
 		.def("canAssignTradeRoute", &CySelectionGroup::canAssignTradeRoute, "bool (int iRouteId, bool bReusePath)")
 		.def("getNumUnits", &CySelectionGroup::getNumUnits, "int ()")			// JS Help!
+		.def("wtpLastManualMoveX", &CySelectionGroup::wtpLastManualMoveX, "int () - WTP: x of the target of the last order to move of a player (also when it failed)")
+		.def("wtpLastManualMoveY", &CySelectionGroup::wtpLastManualMoveY, "int () - WTP: y of it")
 		.def("clearMissionQueue", &CySelectionGroup::clearMissionQueue, "void ()")
 		.def("getLengthMissionQueue", &CySelectionGroup::getLengthMissionQueue, "int ()")
 		.def("getMissionFromQueue", &CySelectionGroup::getMissionFromQueue, python::return_value_policy<python::manage_new_object>(), "MissionData* (int iIndex)")
