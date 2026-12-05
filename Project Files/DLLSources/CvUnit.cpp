@@ -17617,7 +17617,7 @@ bool CvUnit::canMergeTreasures() const
 		pLoopUnit = plot()->getUnitNodeLoop(pUnitNode);
 
 		// we only count our own treasuers and only the ones that are smaller than max gold amount
-		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold)
+		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold && !pLoopUnit->isDelayedDeath())
 		{
 			validTreasuresCounter++;
 		}
@@ -17651,7 +17651,7 @@ void CvUnit::mergeTreasures()
 		// WTP, ray, small improvements
 		// we only count gold of our own treasuers and those that are not yet at max
 		// after that we can directly kill them, so no extra loop is needed
-		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold)
+		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold && !pLoopUnit->isDelayedDeath())
 		{
 			overallAmount += pLoopUnit->getYieldStored();
 			pLoopUnit->kill(true);
