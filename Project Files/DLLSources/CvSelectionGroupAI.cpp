@@ -1141,7 +1141,10 @@ static void wtpCollectTradeClaims(const CvSelectionGroupAI* pSelf, WtpTradeClaim
 		}
 		const CvSelectionGroupAI* pOther = static_cast<const CvSelectionGroupAI*>(pLoopGroup);
 		// (only transports that are still automated: the orders of a group that was taken over are not rebuilt any more)
-		if (pOther->getAutomateType() != AUTOMATE_TRANSPORT_FULL && pOther->getAutomateType() != AUTOMATE_TRANSPORT_ROUTES)
+		// WTP (user 2026-12-05): of an AI player the transports on a trade route trip (the orders of a transport that has turned to
+		// passengers, treasures or Europe are out of date)
+		const bool bOtherAITrade = !kOwner.isHuman() && pOther->AI_getMissionAIType_() == MISSIONAI_TRANSPORT;
+		if (!bOtherAITrade && pOther->getAutomateType() != AUTOMATE_TRANSPORT_FULL && pOther->getAutomateType() != AUTOMATE_TRANSPORT_ROUTES)
 		{
 			continue;
 		}
@@ -1557,9 +1560,12 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 	// WTP: a human player's land transport with Automate Transport makes no trips of more than 10 turns (to the source
 	// colony, from there to the destination, to its next destination)
 	static const int LAND_TRANSPORT_MAX_TRIP_TURNS = 10;
-	const bool bMaxTrip = isHuman() && getAutomateType() == AUTOMATE_TRANSPORT_FULL && getDomainType() == DOMAIN_LAND;
+	// WTP (user 2026-12-05): the AI transports on trade routes too (fill the hold, stops on the way, urgency, 10 turns for wagons,
+	// unloading cargo without a destination)
+	const bool bAITransport = !isHuman();
+	const bool bMaxTrip = (bAITransport || getAutomateType() == AUTOMATE_TRANSPORT_FULL) && getDomainType() == DOMAIN_LAND;
 	// WTP: Automate Transport and the assigned routes (R) fill the hold and stop at colonies on the way
-	const bool bFillHold = WTP_TRADE_ROUTE_FILL_HOLD && isHuman() && (getAutomateType() == AUTOMATE_TRANSPORT_FULL || getAutomateType() == AUTOMATE_TRANSPORT_ROUTES);
+	const bool bFillHold = WTP_TRADE_ROUTE_FILL_HOLD && (bAITransport || getAutomateType() == AUTOMATE_TRANSPORT_FULL || getAutomateType() == AUTOMATE_TRANSPORT_ROUTES);
 	// WTP: the most urgent job first (see wtpImportUrgency), with the orders of the other transports of the player known
 	const bool bUrgency = WTP_TRADE_ROUTE_URGENCY && bFillHold;
 	WtpTradeClaims kClaims;
@@ -2409,7 +2415,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 	// that exceeds its import limit least (the cargo is unloaded there by force, see the start of this function). Only if there is no such
 	// destination, the cargo is unloaded into the colony it stands in, and the transport goes on with its normal orders.
 	static const int WTP_NO_DESTINATION_UNLOAD_TURNS = 2;
-	if (isHuman() && (getAutomateType() == AUTOMATE_TRANSPORT_FULL || getAutomateType() == AUTOMATE_TRANSPORT_ROUTES) && pPlotCity != NULL && hasCargo()
+	if ((bAITransport || getAutomateType() == AUTOMATE_TRANSPORT_FULL || getAutomateType() == AUTOMATE_TRANSPORT_ROUTES) && pPlotCity != NULL && hasCargo()
 		&& kBestDestination.eOwner == NO_PLAYER)
 	{
 		const int iNowTurn = GC.getGameINLINE().getGameTurn();
@@ -2708,7 +2714,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				m_bTooltipWaiting = true;
 				m_aiTooltipStopYields.assign(aiExpected, aiExpected + NUM_YIELD_TYPES);
 				pushMission(MISSION_SKIP);
-				if (isHuman())
+				if (isHuman() || bUrgency) // WTP: the AI transports see each other's orders (wtpCollectTradeClaims)
 				{
 					std::map<IDInfo, std::pair<bool, int> >::const_iterator itBestTurns = aGroupToDestPaths.find(kBestDestination);
 					updateTradeOrders(routes, routeValues, kBestDestination, (itBestTurns != aGroupToDestPaths.end()) ? itBestTurns->second.second : 0);
@@ -2726,8 +2732,8 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 		m_iPriorityDetour = 0;
 	}
 
-	// WTP: the orders shown in the tooltip of the transport (human player only)
-	if (isHuman())
+	// WTP: the orders shown in the tooltip of the transport (human player only); of the AI transports for wtpCollectTradeClaims
+	if (isHuman() || bUrgency)
 	{
 		std::map<IDInfo, std::pair<bool, int> >::const_iterator itBestTurns = aGroupToDestPaths.find(kBestDestination);
 		updateTradeOrders(routes, routeValues, kBestDestination, (itBestTurns != aGroupToDestPaths.end()) ? itBestTurns->second.second : 0);
