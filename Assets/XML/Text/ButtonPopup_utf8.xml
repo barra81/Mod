@@ -849,9 +849,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_SCHOOL_REFILLED</Tag>
-		<English>[COLOR_CYAN]%d1 free [NUM1:colonist:colonists] from the colony plot moved up into the school.[COLOR_REVERT]</English>
-		<German>[COLOR_CYAN]%d1 [NUM1:freier Kolonist:freie Kolonisten] vom Stadtfeld [NUM1:rückt:rücken] in die Schule nach.[COLOR_REVERT]</German>
-		<Russian>[COLOR_CYAN]Свободные колонисты с клетки колонии заняли места в школе: %d1.[COLOR_REVERT]</Russian>
+		<English>%d1 free[COLOR_CYAN] [NUM1:colonist:colonists] from the colony plot moved up into the school.[COLOR_REVERT]</English>
+		<German>%d1 [NUM1:freier:freie][COLOR_CYAN] [NUM1:Kolonist:Kolonisten] vom Stadtfeld [NUM1:rückt:rücken] in die Schule nach.[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Места в школе заняли [COLOR_REVERT]свободные[COLOR_CYAN] колонисты с клетки колонии: [COLOR_REVERT]%d1[COLOR_CYAN].[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_CITY</Tag>

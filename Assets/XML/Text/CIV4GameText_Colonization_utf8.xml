@@ -3832,13 +3832,13 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_STUDENT_GRADUATED</Tag>
-		<English>%s2_city : A [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] has graduated from the %s3_building.</English>
+		<English>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : A [COLOR_REVERT][COLOR_YELLOW]%s1_unit[COLOR_REVERT][COLOR_CYAN] has graduated from the [COLOR_REVERT]%s3_building[COLOR_CYAN].[COLOR_REVERT]</English>
 		<Portuguese>%s2_city: Um [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] se formou no %s3_building.</Portuguese>
 		<French>%s2_city : Une nouvelle unité [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] a été formée dans le bâtiment %s3_building de la colonie</French>
-		<German>%s2_city : Ein [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] wurde in der %s3_building ausgebildet.</German>
+		<German>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Ein [COLOR_REVERT][COLOR_YELLOW]%s1_unit[COLOR_REVERT][COLOR_CYAN] wurde in der [COLOR_REVERT]%s3_building[COLOR_CYAN] ausgebildet.[COLOR_REVERT]</German>
 		<Italian>%s2_city : Si è diplomata una nuova unità [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] dal(la) %s3_building.</Italian>
 		<Spanish>%s2_city : En [NUM3:el:la:los:las] %s3_building se ha graduado [NUM1:un nuevo:una nueva:unos nuevos:unas nuevas] [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT].</Spanish>
-		<Russian>[COLOR_POSITIVE_TEXT]%s2_city :[COLOR_REVERT] [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] закончил обучение в [COLOR_FONT_CREAM]%s3_building[COLOR_REVERT].</Russian>
+		<Russian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : [COLOR_REVERT][COLOR_YELLOW]%s1_unit[COLOR_REVERT][COLOR_CYAN] закончил обучение в [COLOR_REVERT]%s3_building[COLOR_CYAN].[COLOR_REVERT]</Russian>
 		<Hungarian>%s2_city : Egy [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] levizsgázott a város %s3_building épületében.</Hungarian>
 	</TEXT>
 	<TEXT>
