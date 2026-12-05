@@ -15,6 +15,7 @@ import CvTransportRoutesOverview
 import CvTradeRouteScreen
 import CvYieldAmountScreen
 import CvExpertQueueScreen # expert queue
+import CvProductionChooserScreen # WTP: production choice
 
 import CvRevolutionAdvisor
 import CvMilitaryAdvisor
@@ -217,6 +218,16 @@ def showExpertQueueScreen(argsList):
 			iCityID = argsList[0]
 		expertQueueScreen.interfaceScreen(iCityID)
 # expert queue - end
+
+# WTP: window of the production choice: called by CvDLLButtonPopup::launchProductionPopup instead of the popup
+# (argsList: city ID, order type, data, finished); 1 = the window takes it, 0 = the popup is used
+productionChooserScreen = CvProductionChooserScreen.CvProductionChooserScreen()
+def showProductionChooser(argsList):
+	if (-1 == CyGame().getActivePlayer()):
+		return 0
+	return productionChooserScreen.request(argsList[0], argsList[1], argsList[2], argsList[3] != 0)
+def showProductionChooserNext(argsList):
+	productionChooserScreen.showNext()
 
 revolutionAdvisor = CvRevolutionAdvisor.CvRevolutionAdvisor()
 def showRevolutionAdvisorScreen(argsList):
@@ -948,6 +959,7 @@ HandleCloseMap = {  DAWN_OF_MAN : dawnOfMan,
 					YIELD_AMOUNT : yieldAmountScreen,
 				# TAC - Trade Routes Advisor - koma13 - END
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
+					PRODUCTION_CHOOSER_SCREEN : productionChooserScreen, # WTP: production choice (the next colony of its queue)
 				}
 #######################################################################################
 ## Handle Mouseover Map
@@ -1026,6 +1038,7 @@ HandleInputMap = {  MAIN_INTERFACE : mainInterface,
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
 					XML_EDITOR : xmlEditor,
 					EXPERT_QUEUE_SCREEN : expertQueueScreen, # expert queue
+					PRODUCTION_CHOOSER_SCREEN : productionChooserScreen, # WTP: production choice
 				}
 
 #######################################################################################

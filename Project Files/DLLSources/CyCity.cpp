@@ -10,6 +10,7 @@
 #include "CvDLLPythonIFaceBase.h"
 #include "CvGlobals.h"
 #include "DesyncMonitor.h"
+#include "CvDLLButtonPopup.h"
 
 CvCity* CyCity::pointer(AssertCallerData data)
 {
@@ -253,6 +254,47 @@ int CyCity::getUnitProductionTurnsLeft(int /*UnitTypes*/ iUnit, int iNum)
 int CyCity::getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int iNum)
 {
 	return m_pCity ? m_pCity->getProductionTurnsLeft((BuildingTypes) iBuilding, iNum) : -1;
+}
+
+// WTP: the window of the production choice (CvProductionChooserScreen.py): the same recommendations, prices and texts as the popup
+// (CvDLLButtonPopup::launchProductionPopup); read only
+int CyCity::wtpRecommendedUnit()
+{
+	return m_pCity ? (int)m_pCity->AI_bestUnit(true) : -1;
+}
+
+int CyCity::wtpRecommendedBuilding()
+{
+	return m_pCity ? (int)m_pCity->AI_bestBuilding(0, 50, true) : -1;
+}
+
+// the price to buy the goods the project lacks, -1: it cannot be bought
+int CyCity::wtpBuyMissingYieldsPrice(int /*UnitTypes*/ iUnit, int /*BuildingTypes*/ iBuilding)
+{
+	if (m_pCity == NULL)
+	{
+		return -1;
+	}
+	bool bPossible = false;
+	const int iPrice = m_pCity->getBuyMissingYieldsPrice((UnitTypes)iUnit, (BuildingTypes)iBuilding, bPossible);
+	return (bPossible && iPrice > 0) ? iPrice : -1;
+}
+
+std::wstring CyCity::wtpProductionHeaderText(int /*OrderTypes*/ iOrder, int iData, bool bFinish)
+{
+	if (m_pCity == NULL)
+	{
+		return L"";
+	}
+	CvString szArt;
+	const UnitTypes eUnit = (iOrder == ORDER_TRAIN) ? (UnitTypes)iData : NO_UNIT;
+	const BuildingTypes eBuilding = (iOrder == ORDER_CONSTRUCT) ? (BuildingTypes)iData : NO_BUILDING;
+	return CvDLLButtonPopup::getProductionHeaderText(*m_pCity, eUnit, eBuilding, bFinish, szArt).GetCString();
+}
+
+std::wstring CyCity::wtpProductionCannotBuildText()
+{
+	return m_pCity ? CvDLLButtonPopup::getProductionCannotBuildText(*m_pCity).GetCString() : L"";
 }
 
 void CyCity::setProduction(int iNewValue)

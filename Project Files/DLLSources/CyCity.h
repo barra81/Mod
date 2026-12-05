@@ -77,6 +77,12 @@ public:
 	int getBuildingYieldProductionNeeded(int /*BuildingTypes*/ eBuilding, int /*YieldTypes*/ eYield); // WTP: cost of a building for this city
 	int getProductionTurnsLeft();
 	int getUnitProductionTurnsLeft(int /*UnitTypes*/ iUnit, int iNum);
+	// WTP: the window of the production choice (CvProductionChooserScreen.py)
+	int wtpRecommendedUnit();
+	int wtpRecommendedBuilding();
+	int wtpBuyMissingYieldsPrice(int /*UnitTypes*/ iUnit, int /*BuildingTypes*/ iBuilding);
+	std::wstring wtpProductionHeaderText(int /*OrderTypes*/ iOrder, int iData, bool bFinish);
+	std::wstring wtpProductionCannotBuildText();
 	int getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int iNum);								
 	void setProduction(int iNewValue);
 	void changeProduction(int iChange);
