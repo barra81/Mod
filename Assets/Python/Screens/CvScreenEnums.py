@@ -51,6 +51,9 @@ YIELD_AMOUNT = 35
 # expert queue: central list of the experts to train (button in the city screen)
 EXPERT_QUEUE_SCREEN = 36
 
+# WTP: window of the production choice (replaces the popup 'What would you like to build')
+PRODUCTION_CHOOSER_SCREEN = 37
+
 MAIN_INTERFACE = 99
 
 ### XML editor - start - Nightinggale

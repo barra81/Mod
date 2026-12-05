@@ -15,6 +15,7 @@
 #include "CvPopupReturn.h"
 
 class CvPopup;
+class CvCity;
 
 // WTP: graduating students whose specialty the player wants to choose at the end of the turn ("ask me again at the end of the turn" in the education popup)
 // WTP: the panel to buy the missing materials of a project that is finished next turn: asked for when the turn is about to end (once per city and turn)
@@ -71,6 +72,10 @@ public:
 	DllExport virtual void OnFocus(CvPopup* pPopup, CvPopupInfo &info);
 
 	DllExport bool launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info);
+
+	// WTP: texts of the production choice, also for the window of CvProductionChooserScreen.py (CyCity)
+	static CvWString getProductionHeaderText(const CvCity& kCity, UnitTypes eTrainUnit, BuildingTypes eConstructBuilding, bool bFinish, CvString& szArt);
+	static CvWString getProductionCannotBuildText(const CvCity& kCity);
 
 private:
 

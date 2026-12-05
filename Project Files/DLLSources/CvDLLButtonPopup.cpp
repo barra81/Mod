@@ -2465,6 +2465,184 @@ static bool launchUnitWaypointPopup(CvPopup* pPopup, CvPopupInfo& info)
 	return true;
 }
 
+// the sound of the finished project of the production choice (train / construct sound), WTP: also when the window of
+// CvProductionChooserScreen.py shows the choice
+static void wtpPlayProductionSound(const CvPopupInfo& info)
+{
+	switch (info.getData2())
+	{
+	case ORDER_TRAIN:
+		//Androrc UnitArtStyles
+//		gDLL->getInterfaceIFace()->playGeneralSound(GC.getUnitInfo((UnitTypes)info.getData3()).getArtInfo(0, NO_PROFESSION)->getTrainSound());
+		gDLL->getInterfaceIFace()->playGeneralSound(GC.getUnitInfo((UnitTypes)info.getData3()).getUnitArtStylesArtInfo(0, NO_PROFESSION, GC.getCivilizationInfo(GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getCivilizationType()).getUnitArtStyleType())->getTrainSound());
+		//Androrc End
+		break;
+
+	case ORDER_CONSTRUCT:
+		gDLL->getInterfaceIFace()->playGeneralSound(GC.getBuildingInfo((BuildingTypes)info.getData3()).getConstructSound());
+		break;
+
+	default:
+		break;
+	}
+}
+
+// WTP: the header of the production choice (the first line is the name of the colony, then what was finished / what cannot go on and
+// what it needs); szArt gets the picture of it. Used by the popup and by the window of CvProductionChooserScreen.py (CyCity)
+CvWString CvDLLButtonPopup::getProductionHeaderText(const CvCity& kCity, UnitTypes eTrainUnit, BuildingTypes eConstructBuilding, bool bFinish, CvString& szArt)
+{
+	CvWString szBuffer;
+
+	if (eTrainUnit != NO_UNIT)
+	{
+		if (bFinish)
+		{
+			szBuffer = gDLL->getText("TXT_KEY_POPUP_CONSTRUCTED_WORK_ON_NEXT", GC.getUnitInfo(eTrainUnit).getTextKeyWide(), kCity.getNameKey());
+		}
+		else
+		{
+			CvWString szRequires;
+			for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+			{
+				if (GC.getYieldInfo((YieldTypes) iYield).isCargo())
+				{
+					int iYieldNeeded = GET_PLAYER(kCity.getOwnerINLINE()).getYieldProductionNeeded(eTrainUnit, (YieldTypes) iYield);
+					if (iYieldNeeded > kCity.getYieldStored((YieldTypes) iYield))
+					{
+ 						if (!szRequires.empty())
+						{
+							szRequires += L", ";
+						}
+						szRequires += CvWString::format(L"%d %s", iYieldNeeded, GC.getYieldInfo((YieldTypes) iYield).getDescription());
+					}
+				}
+			}
+			if (!szRequires.empty())
+			{
+				szRequires = gDLL->getText("TXT_KEY_POPUP_REQUIRES", szRequires.GetCString());;
+			}
+
+			szBuffer = gDLL->getText("TXT_KEY_POPUP_CANNOT_TRAIN_WORK_NEXT", GC.getUnitInfo(eTrainUnit).getTextKeyWide(), kCity.getNameKey(), szRequires.GetCString());
+		}
+		szArt = GET_PLAYER(kCity.getOwnerINLINE()).getUnitButton(eTrainUnit);
+	}
+	else if (eConstructBuilding != NO_BUILDING)
+	{
+		if (bFinish)
+		{
+			szBuffer = gDLL->getText("TXT_KEY_POPUP_CONSTRUCTED_WORK_ON_NEXT", GC.getBuildingInfo(eConstructBuilding).getTextKeyWide(), kCity.getNameKey());
+		}
+		else
+		{
+			CvWString szRequires;
+			for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+			{
+				if (GC.getYieldInfo((YieldTypes) iYield).isCargo())
+				{
+					int iYieldNeeded = GET_PLAYER(kCity.getOwnerINLINE()).getYieldProductionNeeded(eConstructBuilding, (YieldTypes) iYield);
+					if (iYieldNeeded > kCity.getYieldStored((YieldTypes) iYield))
+					{
+						if (!szRequires.empty())
+						{
+							szRequires += L", ";
+						}
+						szRequires += CvWString::format(L"%d %s", iYieldNeeded, GC.getYieldInfo((YieldTypes) iYield).getDescription());
+					}
+				}
+			}
+			if (!szRequires.empty())
+			{
+				szRequires = gDLL->getText("TXT_KEY_POPUP_REQUIRES", szRequires.GetCString());;
+			}
+
+			szBuffer = gDLL->getText("TXT_KEY_POPUP_CANNOT_CONSTRUCT_WORK_NEXT", GC.getBuildingInfo(eConstructBuilding).getTextKeyWide(), kCity.getNameKey(), szRequires.GetCString());
+		}
+		szArt = GC.getBuildingInfo(eConstructBuilding).getButton();
+	}
+	else
+	{
+		szBuffer = gDLL->getText("TXT_KEY_POPUP_WHAT_TO_BUILD", kCity.getNameKey());
+		szArt = ARTFILEMGR.getInterfaceArtInfo("INTERFACE_POPUPBUTTON_PRODUCTION")->getPath();
+	}
+
+	return szBuffer;
+}
+
+// WTP: what the colony could build but lacks the goods for ("cannot build yet: ..."), empty when there is nothing. Used by the popup
+// and by the window of CvProductionChooserScreen.py (CyCity)
+CvWString CvDLLButtonPopup::getProductionCannotBuildText(const CvCity& kCity)
+{
+	CvWStringBuffer szExtraBuilds;
+	bool bFirst = true;
+	for (UnitClassTypes eUnitClass = FIRST_UNITCLASS; eUnitClass < NUM_UNITCLASS_TYPES; ++eUnitClass)
+	{
+		UnitTypes eLoopUnit = GC.getCivilizationInfo(kCity.getCivilizationType()).getCivilizationUnits(eUnitClass);
+		if (eLoopUnit != NO_UNIT)
+		{
+			if (kCity.canTrain(eLoopUnit, false, true) && !kCity.canTrain(eLoopUnit))
+			{
+				if (bFirst)
+				{
+					bFirst = false;
+				}
+				else
+				{
+					szExtraBuilds.append(L", ");
+				}
+				szExtraBuilds.append(GC.getUnitInfo(eLoopUnit).getDescription());
+
+				for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+				{
+					if (GC.getYieldInfo(eYield).isCargo())
+					{
+						int iNeeded = kCity.getYieldProductionNeeded(eLoopUnit, eYield) - kCity.getYieldStored(eYield);
+						if (iNeeded > 0)
+						{
+							szExtraBuilds.append(CvWString::format(L" (%d%c)", iNeeded, GC.getYieldInfo(eYield).getChar()));
+						}
+					}
+				}
+			}
+		}
+	}
+	for (BuildingClassTypes eBuildingClass = FIRST_BUILDINGCLASS; eBuildingClass < NUM_BUILDINGCLASS_TYPES; ++eBuildingClass)
+	{
+		BuildingTypes eLoopBuilding = GC.getCivilizationInfo(kCity.getCivilizationType()).getCivilizationBuildings(eBuildingClass);
+		if (eLoopBuilding != NO_BUILDING)
+		{
+			if (kCity.canConstruct(eLoopBuilding, false, true) && !kCity.canConstruct(eLoopBuilding))
+			{
+				if (bFirst)
+				{
+					bFirst = false;
+				}
+				else
+				{
+					szExtraBuilds.append(L", ");
+				}
+				szExtraBuilds.append(GC.getBuildingInfo(eLoopBuilding).getDescription());
+				for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+				{
+					if (GC.getYieldInfo(eYield).isCargo())
+					{
+						int iNeeded = kCity.getYieldProductionNeeded(eLoopBuilding, eYield) - kCity.getYieldStored(eYield);
+						if (iNeeded > 0)
+						{
+							szExtraBuilds.append(CvWString::format(L" (%d%c)", iNeeded, GC.getYieldInfo(eYield).getChar()));
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if (szExtraBuilds.isEmpty())
+	{
+		return CvWString();
+	}
+	return gDLL->getText("TXT_KEY_POPUP_CANNOT_BUILD") + szExtraBuilds.getCString();
+}
+
 bool CvDLLButtonPopup::launchProductionPopup(CvPopup* pPopup, CvPopupInfo &info)
 {
 	// WTP: the panel to buy the missing materials one turn before the project is finished
@@ -2518,78 +2696,53 @@ bool CvDLLButtonPopup::launchProductionPopup(CvPopup* pPopup, CvPopupInfo &info)
 	}
 	bool bFinish = info.getOption1();
 
-	if (eTrainUnit != NO_UNIT)
+	// WTP: the choice is shown in an own window (CvProductionChooserScreen.py, our red background: the name of the colony with its health,
+	// happiness and law stays at the top, only the list scrolls). This popup only when the window does not take it (it returns 0 when the
+	// colony can build nothing). Colonies that finish at the same time wait in the queue of the window.
 	{
-		if (bFinish)
+		CyArgsList argsListChooser;
+		argsListChooser.add(pCity->getID());
+		argsListChooser.add(info.getData2());
+		argsListChooser.add(info.getData3());
+		argsListChooser.add(bFinish ? 1 : 0);
+		long lChooser = 0;
+		gDLL->getPythonIFace()->callFunction(PYScreensModule, "showProductionChooser", argsListChooser.makeFunctionArgs(), &lChooser);
+		if (lChooser == 1)
 		{
-			szBuffer = gDLL->getText("TXT_KEY_POPUP_CONSTRUCTED_WORK_ON_NEXT", GC.getUnitInfo(eTrainUnit).getTextKeyWide(), pCity->getNameKey());
+			wtpPlayProductionSound(info);
+			return false;
+		}
+	}
+
+	szBuffer = getProductionHeaderText(*pCity, eTrainUnit, eConstructBuilding, bFinish, szArtFilename);
+
+	// WTP: next to the name of the city (the first line of the header) the current health, happiness and law of the city with their
+	// icons, coloured like in the city screen (green positive, red negative, yellow zero; happiness and law as the balance with
+	// unhappiness and crime, the icon of the side that wins). Only the values the city has stored (no update here: network game)
+	{
+		CvWString szStats;
+		const int iHealth = pCity->getCityHealth();
+		const int iHappy = pCity->getCityHappiness() - pCity->getCityUnHappiness();
+		const int iLaw = pCity->getCityLaw() - pCity->getCityCrime();
+		const int aiValue[3] = { iHealth, iHappy, iLaw };
+		const YieldTypes aeIcon[3] = { YIELD_HEALTH, (iHappy < 0) ? YIELD_UNHAPPINESS : YIELD_HAPPINESS, (iLaw < 0) ? YIELD_CRIME : YIELD_LAW };
+		for (int i = 0; i < 3; ++i)
+		{
+			const wchar_t* szColour = (aiValue[i] > 0) ? L"0,255,0" : ((aiValue[i] < 0) ? L"255,0,0" : L"255,255,0");
+			// (happiness and law: the number of the winning side, as in the city screen)
+			const int iShown = (i > 0) ? abs(aiValue[i]) : aiValue[i];
+			szStats += CvWString::format(L"  <color=%s>%d</color>%c", szColour, iShown, GC.getYieldInfo(aeIcon[i]).getChar());
+		}
+		const CvWString::size_type iLineEnd = szBuffer.find(L'\n');
+		if (iLineEnd == CvWString::npos)
+		{
+			szBuffer += szStats;
 		}
 		else
 		{
-			CvWString szRequires;
-			for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
-			{
-				if (GC.getYieldInfo((YieldTypes) iYield).isCargo())
-				{
-					int iYieldNeeded = GET_PLAYER(pCity->getOwnerINLINE()).getYieldProductionNeeded(eTrainUnit, (YieldTypes) iYield);
-					if (iYieldNeeded > pCity->getYieldStored((YieldTypes) iYield))
-					{
- 						if (!szRequires.empty())
-						{
-							szRequires += L", ";
-						}
-						szRequires += CvWString::format(L"%d %s", iYieldNeeded, GC.getYieldInfo((YieldTypes) iYield).getDescription());
-					}
-				}
-			}
-			if (!szRequires.empty())
-			{
-				szRequires = gDLL->getText("TXT_KEY_POPUP_REQUIRES", szRequires.GetCString());;
-			}
-
-			szBuffer = gDLL->getText("TXT_KEY_POPUP_CANNOT_TRAIN_WORK_NEXT", GC.getUnitInfo(eTrainUnit).getTextKeyWide(), pCity->getNameKey(), szRequires.GetCString());
+			szBuffer.insert(iLineEnd, szStats);
 		}
-		szArtFilename = GET_PLAYER(pCity->getOwnerINLINE()).getUnitButton(eTrainUnit);
 	}
-	else if (eConstructBuilding != NO_BUILDING)
-	{
-		if (bFinish)
-		{
-			szBuffer = gDLL->getText("TXT_KEY_POPUP_CONSTRUCTED_WORK_ON_NEXT", GC.getBuildingInfo(eConstructBuilding).getTextKeyWide(), pCity->getNameKey());
-		}
-		else
-		{
-			CvWString szRequires;
-			for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
-			{
-				if (GC.getYieldInfo((YieldTypes) iYield).isCargo())
-				{
-					int iYieldNeeded = GET_PLAYER(pCity->getOwnerINLINE()).getYieldProductionNeeded(eConstructBuilding, (YieldTypes) iYield);
-					if (iYieldNeeded > pCity->getYieldStored((YieldTypes) iYield))
-					{
-						if (!szRequires.empty())
-						{
-							szRequires += L", ";
-						}
-						szRequires += CvWString::format(L"%d %s", iYieldNeeded, GC.getYieldInfo((YieldTypes) iYield).getDescription());
-					}
-				}
-			}
-			if (!szRequires.empty())
-			{
-				szRequires = gDLL->getText("TXT_KEY_POPUP_REQUIRES", szRequires.GetCString());;
-			}
-
-			szBuffer = gDLL->getText("TXT_KEY_POPUP_CANNOT_CONSTRUCT_WORK_NEXT", GC.getBuildingInfo(eConstructBuilding).getTextKeyWide(), pCity->getNameKey(), szRequires.GetCString());
-		}
-		szArtFilename = GC.getBuildingInfo(eConstructBuilding).getButton();
-	}
-	else
-	{
-		szBuffer = gDLL->getText("TXT_KEY_POPUP_WHAT_TO_BUILD", pCity->getNameKey());
-		szArtFilename = ARTFILEMGR.getInterfaceArtInfo("INTERFACE_POPUPBUTTON_PRODUCTION")->getPath();
-	}
-
 	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, szBuffer, DLL_FONT_LEFT_JUSTIFY);
 
 	pyCity = new CyCity(pCity);
@@ -2727,95 +2880,17 @@ bool CvDLLButtonPopup::launchProductionPopup(CvPopup* pPopup, CvPopupInfo &info)
 		return (false);
 	}
 
-	CvWStringBuffer szExtraBuilds;
-	bool bFirst = true;
-	for (UnitClassTypes eUnitClass = FIRST_UNITCLASS; eUnitClass < NUM_UNITCLASS_TYPES; ++eUnitClass)
+	const CvWString szCannotBuild = getProductionCannotBuildText(*pCity);
+	if (!szCannotBuild.empty())
 	{
-		UnitTypes eLoopUnit = GC.getCivilizationInfo(pCity->getCivilizationType()).getCivilizationUnits(eUnitClass);
-		if (eLoopUnit != NO_UNIT)
-		{
-			if (pCity->canTrain(eLoopUnit, false, true) && !pCity->canTrain(eLoopUnit))
-			{
-				if (bFirst)
-				{
-					bFirst = false;
-				}
-				else
-				{
-					szExtraBuilds.append(L", ");
-				}
-				szExtraBuilds.append(GC.getUnitInfo(eLoopUnit).getDescription());
-
-				for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
-				{
-					if (GC.getYieldInfo(eYield).isCargo())
-					{
-						int iNeeded = pCity->getYieldProductionNeeded(eLoopUnit, eYield) - pCity->getYieldStored(eYield);
-						if (iNeeded > 0)
-						{
-							szExtraBuilds.append(CvWString::format(L" (%d%c)", iNeeded, GC.getYieldInfo(eYield).getChar()));
-						}
-					}
-				}
-			}
-		}
-	}
-	for (BuildingClassTypes eBuildingClass = FIRST_BUILDINGCLASS; eBuildingClass < NUM_BUILDINGCLASS_TYPES; ++eBuildingClass)
-	{
-		BuildingTypes eLoopBuilding = GC.getCivilizationInfo(pCity->getCivilizationType()).getCivilizationBuildings(eBuildingClass);
-		if (eLoopBuilding != NO_BUILDING)
-		{
-			if (pCity->canConstruct(eLoopBuilding, false, true) && !pCity->canConstruct(eLoopBuilding))
-			{
-				if (bFirst)
-				{
-					bFirst = false;
-				}
-				else
-				{
-					szExtraBuilds.append(L", ");
-				}
-				szExtraBuilds.append(GC.getBuildingInfo(eLoopBuilding).getDescription());
-				for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
-				{
-					if (GC.getYieldInfo(eYield).isCargo())
-					{
-						int iNeeded = pCity->getYieldProductionNeeded(eLoopBuilding, eYield) - pCity->getYieldStored(eYield);
-						if (iNeeded > 0)
-						{
-							szExtraBuilds.append(CvWString::format(L" (%d%c)", iNeeded, GC.getYieldInfo(eYield).getChar()));
-						}
-					}
-				}
-			}
-		}
-	}
-
-	if (!szExtraBuilds.isEmpty())
-	{
-		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_POPUP_CANNOT_BUILD") + szExtraBuilds.getCString(), DLL_FONT_LEFT_JUSTIFY);
+		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, szCannotBuild, DLL_FONT_LEFT_JUSTIFY);
 	}
 
 	gDLL->getInterfaceIFace()->popupSetPopupType(pPopup, POPUPEVENT_PRODUCTION, szArtFilename);
 
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_MINIMIZED, 252);
 
-	switch (info.getData2())
-	{
-	case ORDER_TRAIN:
-		//Androrc UnitArtStyles
-//		gDLL->getInterfaceIFace()->playGeneralSound(GC.getUnitInfo((UnitTypes)info.getData3()).getArtInfo(0, NO_PROFESSION)->getTrainSound());
-		gDLL->getInterfaceIFace()->playGeneralSound(GC.getUnitInfo((UnitTypes)info.getData3()).getUnitArtStylesArtInfo(0, NO_PROFESSION, GC.getCivilizationInfo(GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getCivilizationType()).getUnitArtStyleType())->getTrainSound());
-		//Androrc End
-		break;
-
-	case ORDER_CONSTRUCT:
-		gDLL->getInterfaceIFace()->playGeneralSound(GC.getBuildingInfo((BuildingTypes)info.getData3()).getConstructSound());
-		break;
-
-	default:
-		break;
-	}
+	wtpPlayProductionSound(info);
 
 	return (true);
 }
