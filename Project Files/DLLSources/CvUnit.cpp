@@ -12719,6 +12719,11 @@ void CvUnit::jumpTo(Coordinates toCoord, bool bGroup, bool bUpdate, bool bShow, 
 		m_coord.resetInvalid();
 		AI_setMovePriority(0);
 	}
+	// WTP: the unit came onto the map or left it: AI_desiredCityCount counts the colonists on the map again (after the change of m_coord, see wtpFoundersOnMap)
+	if ((pOldPlot == NULL) != (pNewPlot == NULL))
+	{
+		wtpNoteMapUnitsChange(getOwnerINLINE());
+	}
 
 	FAssertMsg(plot() == pNewPlot, "plot is expected to equal pNewPlot");
 
@@ -17314,6 +17319,7 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 
 		UnitTravelStates eFromState = getUnitTravelState();
 		m_eUnitTravelState = eState;
+		wtpNoteMapUnitsChange(getOwnerINLINE()); // WTP: on the map or not depends on the travel state too (see wtpFoundersOnMap)
 
 		if (pPlot != NULL)
 		{

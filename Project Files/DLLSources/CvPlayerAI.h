@@ -885,8 +885,11 @@ protected:
 
 // WTP: figures for the log WTP_AiStats.txt (CvPlayerAI.cpp): iKind 0 = ship refused by the ship limit, 1 = free AI immigrant given, 2 = free AI immigrant skipped by the bonus brake
 void wtpAiStatsNote(PlayerTypes ePlayer, int iKind);
-// WTP: gold income of a colonial player by source for WTP_AiStats.txt (iKind: 0 sales on ships to Europe / Africa / Port Royal, 1 sale of the overflow of a warehouse, 2 domestic market, 3 gold of a deal)
+// WTP: gold income of a colonial player by source for WTP_AiStats.txt (iKind: 0 sales on ships to Europe / Africa / Port Royal, 1 sale of the overflow of a warehouse, 2 domestic market, 3 gold of a deal,
+// 4 all gold the player receives, CvPlayer::changeGold)
 void wtpAiStatsIncome(PlayerTypes ePlayer, int iKind, int iAmount);
+// WTP: a unit of the player came onto the map or left it (CvUnit::jumpTo, CvUnit::setUnitTravelState): CvPlayerAI::AI_desiredCityCount counts the colonists on the map again
+void wtpNoteMapUnitsChange(PlayerTypes ePlayer);
 // WTP: the gold of a sale or a deal with the extra trade percent of the difficulty level for AI to AI (CvPlayer::getExtraTradeMultiplier); notes the amount and the bonus part
 int wtpTradeGoldNoted(const CvPlayer& kPlayer, int iAmount, PlayerTypes eOther, int iKind);
 // the state of all colonial players every 10 turns (called from CvGame::doTurn)

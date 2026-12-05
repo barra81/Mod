@@ -210,11 +210,24 @@
 // 28. WTP_AiStats.txt: new column 'gold income' per colonial player since the last line (total, goods sold in far ports (cargo of the ships), warehouse overflow sales, domestic market, deals, and the part of them that the AI trade
 //     bonus iAIExtraTradePercent added; CvPlayerAI.cpp wtpTradeGoldNoted / wtpAiStatsIncome). Only a log, changes nothing in the game.
 // 32. WTP_AiStats.txt: second line per colonial player 'bells | ...' (raw bells before the modifiers, colonists in bell professions, the parts of the bell modifier, biggest bell city; CvPlayerAI.cpp wtpLogAiStats). Only a log, changes nothing in the game.
+// 36. AI_desiredCityCount (2026-12-04, agreed with the tester): the loop over all units of the player (the colonists that can found a colony and stand on the
+//     map) ran at every call; the production of the cities, the settler gate and the AI of the units ask thousands of times per turn. Now CvPlayerAI.cpp
+//     wtpFoundersOnMap keeps the number until a unit of the player comes onto the map or leaves it (CvUnit::jumpTo with / without a plot, CvUnit::setUnitTravelState
+//     call wtpNoteMapUnitsChange) or another game starts; only there can the number change, so the wish for cities stays exactly the same. The two loops over the
+//     cities are one. Counters CNT_FOUNDERS_COUNTED / CNT_FOUNDERS_CACHED: their sum is the number of calls, the first one the loops that remain.
 // 35. Hannes' AI code (2026-12-04): AI_isFirstColonySiteAllowed looked at a square of 31 x 31 plots (and more after 12 turns of searching) for every plot of
 //     the map that the first colony site search rated, to find the way to Europe in the east; now a distance map of all plots (CvPlayerAI.cpp
 //     wtpEastEuropeDistances, built once per game and turn, breadth first over the 8 neighbours = the same squares) answers with one number; same sites.
 //     Its turn cache also compares WtpTiming::gameNumber now. AI_treasureRetreat sorts the own colonies once instead of in each of its 4 passes, and the
 //     move order uses the flags of the pass that found the plot instead of the loop variable iPass after the loop (only VC++ 2003 kept it alive); same orders.
+// 34. Review of 2026-12-04: the caches of the AI and of the automated transports that outlive a single call (function statics kept for a turn or longer:
+//     colony path cache and the old paths of note 19, goody memory of note 12, the counters of the halvings of notes 15 / 18 / 19, the served turns of the
+//     urgency of the transports, the soft limit of the settlement brake, the peace check of the warships) were only compared with the game turn. A savegame
+//     loaded in the same turn, or another game at the same turn number, used the values of the game before, and a machine that had loaded a game decided
+//     differently from one that had played on (network game: out of sync). Now they also compare WtpTiming::gameNumber (counted up by CvGame::reset, that is
+//     a new game and every load). The logs: WTP_AiStats.txt writes its 'run' line for every game ('counters from turn T'), the counters of both logs start new
+//     with every game, the 'gold income' total is counted by the log itself (the first line after a load showed the income since the start of the game), and the
+//     income by source is counted for the human players too (before only the domestic market). No change of the AI behavior in a game that is played without a load.
 // 33. WTP_AiStats.txt: third line per colonial player 'halls | ...' (cities per stage of the town hall line with their bell colonists and the output per worker, cities per stage of the printing line; CvPlayerAI.cpp wtpLogAiStats). Only a log, changes nothing in the game. It shows if the AI is further up the lines than a human player.
 // 31. The settlement brake was too strict (autoplay: 10 cities per AI with the options on, 17 without; the aim is about the middle, 13 to 14): new defaults AiBrakeStartPct 60 (before 50) and falloff 15 / 25 / 30 / 35 / 40
 //     (before 10 / 20 / 25 / 30 / 35); the leader cap stays 105 / 115 / 125 / 135 / 145. An existing WTP_Settings.txt keeps its own values.
@@ -394,6 +407,8 @@ namespace WtpTiming
 		CNT_WARSHIP_PEACE_SKIPPED,
 		CNT_WARSHIP_VICTIM_SKIPPED,
 		CNT_ROUTEPATH_STALE_USED,
+		CNT_FOUNDERS_COUNTED,
+		CNT_FOUNDERS_CACHED,
 		CNT_COUNT
 	};
 
@@ -418,7 +433,9 @@ namespace WtpTiming
 		"AI_doWfTask: waiting colonists that skipped the search for a new profession because it is the other half of the colonists' turn (only with 500 or more asked in the last turn)",
 		"CvUnitAI::AI_combatSeaMove: warships that skipped their move in peace because it is not their turn (game option AI Ship Limit, AiWarshipPeaceEvery)",
 		"CvUnitAI::AI_combatSeaMove: warships that did not search a target city (AI_moveTowardsVictimCity) in peace because it is not their turn (game option AI Ship Limit, AiWarshipVictimEvery)",
-		"AI_tradeRoutes: colony to colony paths taken from an earlier turn instead of a new search (other half of the pairs, only with 300 or more searches in the last turn)"
+		"AI_tradeRoutes: colony to colony paths taken from an earlier turn instead of a new search (other half of the pairs, only with 300 or more searches in the last turn)",
+		"AI_desiredCityCount: founders on the map counted with the loop over all units of the player (a unit came onto the map or left it since the last count)",
+		"AI_desiredCityCount: founders on the map taken from the last count (no unit of the player came onto the map or left it since)"
 	};
 
 	// buckets of the single updateMoves calls (ms, upper limits)

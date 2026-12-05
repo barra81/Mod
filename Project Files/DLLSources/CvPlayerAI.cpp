@@ -12972,15 +12972,22 @@ int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
 static int s_aiStatShipsRefused[MAX_PLAYERS];   // zero initialized
 static int s_aiStatImmigrantsGiven[MAX_PLAYERS];
 static int s_aiStatImmigrantsSkipped[MAX_PLAYERS];
-// gold income since the last line by source: 0 goods sold in far ports (cargo of the ships in Europe / Africa / Port Royal, not the sale of a ship), 1 warehouse overflow sales, 2 domestic market, 3 deals; the bonus part is what the extra trade percent of the level added to the sales and deals;
-// the total is the income that CvPlayer::changeGold counts (AI_getTotalIncome) at the last line
-static int s_aaiStatIncome[MAX_PLAYERS][4];
+// gold income since the last line by source: 0 goods sold in far ports (cargo of the ships in Europe / Africa / Port Royal, not the sale of a ship), 1 warehouse overflow sales, 2 domestic market, 3 deals,
+// 4 all gold the player received (every positive change of CvPlayer::changeGold); the bonus part is what the extra trade percent of the level added to the sales and deals.
+// The human players are counted the same way (reference); they get no trade bonus.
+static int s_aaiStatIncome[MAX_PLAYERS][5];
 static int s_aiStatTradeBonus[MAX_PLAYERS];
-static int s_aiStatTotalIncomeLast[MAX_PLAYERS];
+// the game the counters of the logs belong to (WtpTiming::gameNumber), the turn they count from (start of the game or load), and whether the 'run' line of the game is still to come
+static int s_iWtpLogGame = -1;
+static int s_iWtpStatsFromTurn = 0;
+static bool s_bWtpRunLinePending = true;
+
+static void wtpLogNewGameCheck(); // (defined below, after the figures of the brake log)
 
 void wtpAiStatsIncome(PlayerTypes ePlayer, int iKind, int iAmount)
 {
-	if ((int)ePlayer >= 0 && (int)ePlayer < MAX_PLAYERS && iKind >= 0 && iKind < 4)
+	wtpLogNewGameCheck();
+	if ((int)ePlayer >= 0 && (int)ePlayer < MAX_PLAYERS && iKind >= 0 && iKind < 5)
 	{
 		s_aaiStatIncome[(int)ePlayer][iKind] += iAmount;
 	}
@@ -12989,7 +12996,7 @@ void wtpAiStatsIncome(PlayerTypes ePlayer, int iKind, int iAmount)
 int wtpTradeGoldNoted(const CvPlayer& kPlayer, int iAmount, PlayerTypes eOther, int iKind)
 {
 	const int iGold = iAmount * kPlayer.getExtraTradeMultiplier(eOther) / 100;
-	if (!kPlayer.isHuman() && kPlayer.is(CIV_CATEGORY_COLONIAL))
+	if (kPlayer.is(CIV_CATEGORY_COLONIAL))
 	{
 		wtpAiStatsIncome(kPlayer.getID(), iKind, iAmount);
 		if ((int)kPlayer.getID() >= 0 && (int)kPlayer.getID() < MAX_PLAYERS)
@@ -13002,6 +13009,7 @@ int wtpTradeGoldNoted(const CvPlayer& kPlayer, int iAmount, PlayerTypes eOther, 
 
 void wtpAiStatsNote(PlayerTypes ePlayer, int iKind)
 {
+	wtpLogNewGameCheck();
 	if ((int)ePlayer < 0 || (int)ePlayer >= MAX_PLAYERS)
 	{
 		return;
@@ -13023,6 +13031,7 @@ void wtpAiStatsNote(PlayerTypes ePlayer, int iKind)
 void wtpLogAiStats()
 {
 	static bool s_bHeader = false;
+	wtpLogNewGameCheck();
 	const int iTurn = GC.getGameINLINE().getGameTurn();
 	if (iTurn < 1 || (iTurn != 1 && iTurn % 10 != 0))
 	{
@@ -13036,7 +13045,6 @@ void wtpLogAiStats()
 	if (!s_bHeader)
 	{
 		s_bHeader = true;
-		const WtpTiming::Data& kSet = WtpTiming::data();
 		fputs("# ---- legend (written once per game session) ----\n", f);
 		fputs("# WTP_AiStats.txt: the state of every colonial player every 10 turns, for the comparison of games with and without the brakes (options 'AI Settlement Brake', 'AI Ship Limit', 'AI Bonus Brake').\n", f);
 		fputs("# 'run | ...': difficulty, game speed, map size and which options are on. 'turn T | player P (AI / human) | cities | pop | units | ships (of them transport AI) | gold | rebel avg % | food / hammers / bells / crosses per turn (net) | score | since last line: ...'\n", f);
@@ -13046,9 +13054,15 @@ void wtpLogAiStats()
 		fputs("# 'bells | ...' (second line per player): where the bells come from. raw bells = the bells of the cities before the modifiers (CvCityYields::getBaseRawYieldProduced), colonists in a bell profession, citizens in the cities that make bells; modifier avg = average yield modifier of the bells of these cities (CvCity::getBaseYieldRateModifier) split into city buildings, area, player, tax, rebel (rebel percent x max rebel bonus: the bells raise the rebel sentiment, the sentiment raises all yields, the bells included) and health; biggest bell city. Code: CvPlayerAI.cpp wtpLogAiStats.\n", f);
 		fputs("# 'halls | ...' (third line per player): the bell buildings. 'without a bell building': cities that have no building of the town hall line (and the bell colonists in them); per building of the town hall line (the special building of the statesman: village hall, town hall, city hall, palace, colonial congress): cities with it, colonists that make bells in these cities, output per worker of the stage; per building of the printing line (bell yield modifier): cities with it. Shows how far up the lines the AI is (more raw bells per colonist). Code: CvPlayerAI.cpp wtpLogAiStats.\n", f);
 		fputs("# The human player is in the table as reference (how far the AIs are ahead of or behind). Code: CvPlayerAI.cpp wtpLogAiStats, called from CvGame::doTurn.\n", f);
+		fputs("# A 'run' line starts every game: a new game and every loaded savegame. 'counters from turn T': the turn of the start or of the load; the 'since last line' values of the first line after it count from there.\n", f);
 		fputs("# ---- end of legend ----\n", f);
-		fprintf(f, "run | difficulty=%S | speed=%S | world=%S | options: settlement brake %s, ship limit %s, bonus brake %s | ship floor %d base %d | AI kept units %d%% / growth %d%% / production %d%% / rebel %d%% / overflow sales %d%% (Conquistador column, see WTP_Settings.txt)\n",
-			GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getDescription(), GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getDescription(),
+	}
+	if (s_bWtpRunLinePending)
+	{
+		s_bWtpRunLinePending = false;
+		const WtpTiming::Data& kSet = WtpTiming::data();
+		fprintf(f, "run | counters from turn %d | difficulty=%S | speed=%S | world=%S | options: settlement brake %s, ship limit %s, bonus brake %s | ship floor %d base %d | AI kept units %d%% / growth %d%% / production %d%% / rebel %d%% / overflow sales %d%% (Conquistador column, see WTP_Settings.txt)\n",
+			s_iWtpStatsFromTurn, GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getDescription(), GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getDescription(),
 			NO_WORLDSIZE != GC.getMap().getWorldSize() ? GC.getWorldInfo(GC.getMap().getWorldSize()).getDescription() : L"?",
 			GC.getGameINLINE().isOption(GAMEOPTION_AI_CITY_BRAKE) ? "on" : "off", GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) ? "on" : "off",
 			GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) ? "on" : "off", kSet.iShipFloor, kSet.iShipBase,
@@ -13087,7 +13101,7 @@ void wtpLogAiStats()
 			iTurn, iID, kPlayer.isHuman() ? "human" : "AI", iCities, kPlayer.getTotalPopulation(), iUnits, iMilitary, iShips, kPlayer.AI_totalUnitAIs(UNITAI_TRANSPORT_SEA),
 			kPlayer.getGold(), iCities > 0 ? iRebel / iCities : 0, aiYields[YIELD_FOOD], aiYields[YIELD_HAMMERS], aiYields[YIELD_BELLS], aiYields[YIELD_CROSSES],
 			GC.getGameINLINE().getPlayerScore(ePlayer), s_aiStatShipsRefused[iID], s_aiStatImmigrantsGiven[iID], s_aiStatImmigrantsSkipped[iID],
-			kPlayer.AI_getTotalIncome() - s_aiStatTotalIncomeLast[iID], s_aaiStatIncome[iID][0], s_aaiStatIncome[iID][1], s_aaiStatIncome[iID][2], s_aaiStatIncome[iID][3], s_aiStatTradeBonus[iID]);
+			s_aaiStatIncome[iID][4], s_aaiStatIncome[iID][0], s_aaiStatIncome[iID][1], s_aaiStatIncome[iID][2], s_aaiStatIncome[iID][3], s_aiStatTradeBonus[iID]);
 		// WTP: where the bells come from (log only): the raw bells of the cities before the modifiers, the modifiers (average of the cities that make bells), how many
 		// colonists work in a profession that makes bells, and the biggest bell city. The yield modifier of a city is the sum of the parts below (CvCity::getBaseYieldRateModifier),
 		// the rebel part grows with the bells themselves (bells -> rebel sentiment -> modifier on all yields).
@@ -13223,8 +13237,7 @@ void wtpLogAiStats()
 			}
 			fprintf(f, "\n");
 		}
-		s_aiStatTotalIncomeLast[iID] = kPlayer.AI_getTotalIncome();
-		for (int i = 0; i < 4; i++)
+		for (int i = 0; i < 5; i++)
 		{
 			s_aaiStatIncome[iID][i] = 0;
 		}
@@ -13240,6 +13253,12 @@ void wtpLogAiStats()
 static void wtpLogAiBonus(CvPlayerAI& kPlayer)
 {
 	static int s_iLastTurn = -1;
+	static int s_iGame = -1; // (a new game or a loaded savegame writes a line at the first use again, see WtpTiming::gameNumber)
+	if (s_iGame != WtpTiming::gameNumber())
+	{
+		s_iGame = WtpTiming::gameNumber();
+		s_iLastTurn = -1;
+	}
 	const int iTurn = GC.getGameINLINE().getGameTurn();
 	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || kPlayer.isHuman() || !kPlayer.is(CIV_CATEGORY_COLONIAL) || s_iLastTurn == iTurn || (s_iLastTurn >= 0 && iTurn % 25 != 0))
 	{
@@ -13267,7 +13286,16 @@ static void wtpLogAiBonus(CvPlayerAI& kPlayer)
 // the log line of the ship limit (WTP_AiBrake.txt, every 25 turns per colonial AI and at the first use; called from AI_doPeaceWarships once per turn)
 static void wtpLogShipLimit(CvPlayerAI& kPlayer)
 {
-	static int s_aiLastTurn[MAX_PLAYERS]; // zero initialized
+	static int s_aiLastTurn[MAX_PLAYERS]; // -1: no line yet in this game
+	static int s_iGame = -1; // (a new game or a loaded savegame writes a line at the first use again, see WtpTiming::gameNumber)
+	if (s_iGame != WtpTiming::gameNumber())
+	{
+		s_iGame = WtpTiming::gameNumber();
+		for (int i = 0; i < MAX_PLAYERS; i++)
+		{
+			s_aiLastTurn[i] = -1;
+		}
+	}
 	const int iLimit = wtpTransportLimit(kPlayer);
 	const int iID = (int)kPlayer.getID();
 	if (iLimit < 0 || iID < 0 || iID >= MAX_PLAYERS)
@@ -13275,7 +13303,7 @@ static void wtpLogShipLimit(CvPlayerAI& kPlayer)
 		return;
 	}
 	const int iTurn = GC.getGameINLINE().getGameTurn();
-	if (s_aiLastTurn[iID] == iTurn || (s_aiLastTurn[iID] != 0 && iTurn % 25 != 0))
+	if (s_aiLastTurn[iID] == iTurn || (s_aiLastTurn[iID] >= 0 && iTurn % 25 != 0))
 	{
 		return;
 	}
@@ -13319,8 +13347,35 @@ struct WtpBrakeStats
 };
 static WtpBrakeStats s_aBrakeStats[MAX_PLAYERS]; // zero initialized
 
+// WTP: the counters of the logs WTP_AiStats.txt and WTP_AiBrake.txt start new with every game: a new game and every loaded savegame (see WtpTiming::gameNumber).
+// Before, the first lines after a load counted what had happened before the load (or in another game) since the last line, and the 'run' line of WTP_AiStats.txt
+// came only once per start of the program.
+static void wtpLogNewGameCheck()
+{
+	if (s_iWtpLogGame == WtpTiming::gameNumber())
+	{
+		return;
+	}
+	s_iWtpLogGame = WtpTiming::gameNumber();
+	s_iWtpStatsFromTurn = GC.getGameINLINE().getGameTurn();
+	s_bWtpRunLinePending = true;
+	for (int i = 0; i < MAX_PLAYERS; i++)
+	{
+		s_aiStatShipsRefused[i] = 0;
+		s_aiStatImmigrantsGiven[i] = 0;
+		s_aiStatImmigrantsSkipped[i] = 0;
+		s_aiStatTradeBonus[i] = 0;
+		for (int j = 0; j < 5; j++)
+		{
+			s_aaiStatIncome[i][j] = 0;
+		}
+		memset(&s_aBrakeStats[i], 0, sizeof(WtpBrakeStats));
+	}
+}
+
 void CvPlayerAI::AI_wtpNoteCityEvent(PlayerTypes ePlayer, int iEvent)
 {
+	wtpLogNewGameCheck();
 	if ((int)ePlayer < 0 || (int)ePlayer >= MAX_PLAYERS)
 	{
 		return;
@@ -13355,7 +13410,7 @@ static FILE* wtpOpenBrakeLog()
 		fputs("#   wtpLogBrakeMap (map lines), wtpBrakeNoteWish (turn lines). WtpTiming.h: readSettings / setBrakeLevelDefaults (values from WTP_Settings.txt, one pair per difficulty level).\n", f);
 		fputs("#   CvGame.cpp: CvGame::setInitialItems (the 'max European AIs' line). City events: CvPlayer::found (founded), CvPlayer::acquireCity (gained), CvCity::kill (lost).\n", f);
 		fputs("# 'max European AIs=A | European AIs left=B | converted to natives=C | removed=D | kings removed=K': at the start of the game: the chosen maximum, the European AIs that remain, those turned into free native tribes, those removed, and the kings of the removed (and converted) AIs that were removed with them.\n", f);
-		fputs("# 'map | ...': once per map and difficulty: script, fixed (world builder file) or random, size, plots, land plots, colonial powers (humans), game speed, difficulty (step from Conquistador, see below),\n", f);
+		fputs("# 'map | ...': once per map and difficulty, and again at the start of every game and after every load: script, fixed (world builder file) or random, size, plots, land plots, colonial powers (humans), game speed, difficulty (step from Conquistador, see below),\n", f);
 		fputs("#   and the values of the brake that are used: floor, plotsPerCity, humanPct, humanWeight, leaderPct, falloff, startPct.\n", f);
 		fputs("# 'turn T | player P | cities C | limit L (map M, speed S%, human max H, other AIs N with K cities) | ...': every 25 turns (and at the first use) per colonial AI. cities = its city count now, limit = the soft limit,\n", f);
 		fputs("#   map = the map term, speed = game speed in percent, human max = biggest human city count, other AIs N with K cities = the other colonial AIs and their cities together.\n", f);
@@ -13380,6 +13435,7 @@ static FILE* wtpOpenBrakeLog()
 // called from AI_desiredCityCount for a colonial player with the brake switched on: counts the checks and writes the turn line every 25 turns
 static void wtpBrakeNoteWish(CvPlayerAI& kPlayer, int iRaw, int iBraked)
 {
+	wtpLogNewGameCheck();
 	const int iID = (int)kPlayer.getID();
 	if (iID < 0 || iID >= MAX_PLAYERS)
 	{
@@ -13421,14 +13477,16 @@ static void wtpBrakeNoteWish(CvPlayerAI& kPlayer, int iRaw, int iBraked)
 static void wtpLogBrakeMap(int iColonial, int iHumans)
 {
 	static int iLastKey = 0;
+	static int iLastGame = -1; // (the line comes again after a load: it marks the start of every game in the file, see WtpTiming::gameNumber)
 	const CvMap& kMap = GC.getMap();
 	const CvWString szScript = GC.getInitCore().getMapScriptName();
 	int iKey = kMap.getGridWidthINLINE() * 100003 + kMap.getGridHeightINLINE() * 1009 + kMap.getLandPlots() + (int)szScript.length() + (int)GC.getGameINLINE().getHandicapType() * 7919;
-	if (iKey == iLastKey)
+	if (iKey == iLastKey && iLastGame == WtpTiming::gameNumber())
 	{
 		return;
 	}
 	iLastKey = iKey;
+	iLastGame = WtpTiming::gameNumber();
 
 	// the difficulty level and the values of the brake really used on it
 	const int iStep = wtpBrakeStep();
@@ -13455,6 +13513,65 @@ static void wtpLogBrakeMap(int iColonial, int iHumans)
 	}
 }
 
+// WTP: the changes of the units of a player on the map (a unit came onto the map or left it: CvUnit::jumpTo with a plot / without one, CvUnit::setUnitTravelState).
+// Only a counter for wtpFoundersOnMap: whenever it moved, the founders are counted again.
+static int s_aiWtpMapUnitsVersion[MAX_PLAYERS]; // zero initialized
+
+void wtpNoteMapUnitsChange(PlayerTypes ePlayer)
+{
+	if ((int)ePlayer >= 0 && (int)ePlayer < MAX_PLAYERS)
+	{
+		++s_aiWtpMapUnitsVersion[(int)ePlayer];
+	}
+}
+
+// WTP: the units of the player that can found a colony and stand on the map (not those in Europe, Africa, Port Royal or on their way), for AI_desiredCityCount.
+// The loop over all units of the player ran at every call (the production of the cities, the settler gate and the AI of the units ask very often: thousands of
+// times per turn, over 1,000 units and more); now it runs again only when a unit of the player came onto the map or left it since the last count
+// (wtpNoteMapUnitsChange), or in another game. Whether a unit is on the map changes only there (its plot, its travel state), and the type of a unit (isFound)
+// never changes, so the number is always the same as that of the loop.
+static int wtpFoundersOnMap(CvPlayerAI& kPlayer)
+{
+	static int aiCount[MAX_PLAYERS];
+	static int aiVersion[MAX_PLAYERS];
+	static int aiGame[MAX_PLAYERS];
+	static bool bInit = false;
+	if (!bInit)
+	{
+		for (int i = 0; i < MAX_PLAYERS; i++)
+		{
+			aiCount[i] = 0;
+			aiVersion[i] = 0;
+			aiGame[i] = -1;
+		}
+		bInit = true;
+	}
+	const int iID = (int)kPlayer.getID();
+	if (iID < 0 || iID >= MAX_PLAYERS)
+	{
+		return 0;
+	}
+	if (aiGame[iID] == WtpTiming::gameNumber() && aiVersion[iID] == s_aiWtpMapUnitsVersion[iID])
+	{
+		WtpTiming::count(WtpTiming::CNT_FOUNDERS_CACHED, 1);
+		return aiCount[iID];
+	}
+	WtpTiming::count(WtpTiming::CNT_FOUNDERS_COUNTED, 1);
+	int iFounders = 0;
+	int iLoop;
+	for (CvUnit* pLoopUnit = kPlayer.firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = kPlayer.nextUnit(&iLoop))
+	{
+		if (pLoopUnit->getUnitInfo().isFound() && pLoopUnit->isOnMap())
+		{
+			++iFounders;
+		}
+	}
+	aiCount[iID] = iFounders;
+	aiVersion[iID] = s_aiWtpMapUnitsVersion[iID];
+	aiGame[iID] = WtpTiming::gameNumber();
+	return iFounders;
+}
+
 int CvPlayerAI::AI_desiredCityCount()
 {
 	bool bDense = AI_isStrategy(STRATEGY_DENSE_CITY_SPACING);
@@ -13467,20 +13584,20 @@ int CvPlayerAI::AI_desiredCityCount()
 	int iStep = 4;
 
 	// WTP: only count colonists in the colonies and on the map, not those waiting in Europe
+	// (one loop over the cities: their population and the cities of 20 and more, used below; the founders on the map from wtpFoundersOnMap)
 	int iTotal = 0;
+	int iBigCities = 0;
 	int iLoop;
 	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 	{
 		iTotal += pLoopCity->getPopulation();
-	}
-	for (CvUnit* pLoopUnit = firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iLoop))
-	{
-		if (pLoopUnit->getUnitInfo().isFound() && pLoopUnit->isOnMap())
+		if (pLoopCity->getPopulation() >= 20)
 		{
-			++iTotal;
+			++iBigCities;
 		}
 	}
-	if (AI_isStrategy(STRATEGY_DENSE_CITY_SPACING))
+	iTotal += wtpFoundersOnMap(*this);
+	if (bDense) // (asked once above)
 	{
 		iTotal *= 133;
 		iTotal /= 100;
@@ -13510,13 +13627,7 @@ int CvPlayerAI::AI_desiredCityCount()
 		iCount++;
 	}
 
-	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
-	{
-		if (pLoopCity->getPopulation() >= 20)
-		{
-			iCount++;
-		}
-	}
+	iCount += iBigCities;
 
 	iCount = std::max(1, iCount);
 
@@ -13544,15 +13655,15 @@ int CvPlayerAI::AI_getCityBrakeLimit()
 {
 	static int aiTurn[MAX_PLAYERS];
 	static int aiLimit[MAX_PLAYERS];
-	static bool bInit = false;
-	if (!bInit)
+	static int iGame = -1; // (a loaded savegame or another game computes the limit again, see WtpTiming::gameNumber)
+	if (iGame != WtpTiming::gameNumber())
 	{
 		for (int i = 0; i < MAX_PLAYERS; i++)
 		{
 			aiTurn[i] = -1;
 			aiLimit[i] = 0;
 		}
-		bInit = true;
+		iGame = WtpTiming::gameNumber();
 	}
 
 	const int iTurn = GC.getGameINLINE().getGameTurn();
@@ -13649,6 +13760,7 @@ int CvPlayerAI::AI_getCityBrakeLimit()
 
 	wtpLogBrakeMap(iColonial, iHumans);
 	// the figures for the turn line of WTP_AiBrake.txt (written by wtpBrakeNoteWish, which also knows the wish before and after the brake)
+	wtpLogNewGameCheck();
 	WtpBrakeStats& kStat = s_aBrakeStats[getID()];
 	kStat.iLimitTurn = iTurn;
 	kStat.iLimit = iLimit;

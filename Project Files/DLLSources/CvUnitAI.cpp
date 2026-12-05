@@ -7083,11 +7083,13 @@ void CvUnitAI::AI_escortSeaMove()
 static bool wtpShipsAtPeace(PlayerTypes ePlayer)
 {
 	static int s_iTurn = -1;
+	static int s_iGame = -1; // (a loaded savegame or another game asks again, see WtpTiming::gameNumber)
 	static signed char s_aiPeace[MAX_PLAYERS];
 	const int iTurn = GC.getGameINLINE().getGameTurn();
-	if (s_iTurn != iTurn)
+	if (s_iTurn != iTurn || s_iGame != WtpTiming::gameNumber())
 	{
 		s_iTurn = iTurn;
+		s_iGame = WtpTiming::gameNumber();
 		for (int i = 0; i < MAX_PLAYERS; i++)
 		{
 			s_aiPeace[i] = -1;
