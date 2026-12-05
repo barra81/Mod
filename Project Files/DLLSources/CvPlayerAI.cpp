@@ -12668,7 +12668,8 @@ int CvPlayerAI::AI_unitAIValueMultipler(UnitAITypes eUnitAI)
 
 		case UNITAI_TRANSPORT_COAST:
 			{
-				const int iNeeded = countNumCoastalCities() / 2;
+				// WTP (user 2026-12-05): one per two coastal colonies, rounded up
+				const int iNeeded = (countNumCoastalCities() + 1) / 2;
 
 				if (iCount < iNeeded)
 				{

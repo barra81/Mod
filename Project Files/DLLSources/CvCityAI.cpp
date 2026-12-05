@@ -589,10 +589,12 @@ void CvCityAI::AI_chooseProduction()
 				}
 			}
 
-			// Erik: Only consider building a coastal transport if at least one other city is coastally reachable and the water area is valid
-			if (pWaterArea != NULL && AI_hasCoastalRoute())
+			// Erik: Only consider building a coastal transport if the water area is valid
+			// WTP (user 2026-12-05): one per two coastal colonies, rounded up, without the check of a coastal route within 5 turns
+			// through own territory (it kept the Swedes without a coastal transport for 80 turns)
+			if (pWaterArea != NULL)
 			{
-				if ((GET_PLAYER(getOwnerINLINE()).AI_totalWaterAreaUnitAIs(pWaterArea, UNITAI_TRANSPORT_COAST)) < kPlayer.countNumCoastalCities() / 2)
+				if ((GET_PLAYER(getOwnerINLINE()).AI_totalWaterAreaUnitAIs(pWaterArea, UNITAI_TRANSPORT_COAST)) < (kPlayer.countNumCoastalCities() + 1) / 2)
 				{
 					if (AI_chooseUnit(UNITAI_TRANSPORT_COAST))
 					{
@@ -752,10 +754,10 @@ UnitTypes CvCityAI::AI_bestUnit(bool bAsync, UnitAITypes* peBestUnitAI, bool bPi
 
 					int iValue = 0;
 
-					if (pWaterArea != NULL && AI_hasCoastalRoute())
+					// WTP (user 2026-12-05): the same need as in AI_chooseProduction (one per two coastal colonies, rounded up)
+					if (pWaterArea != NULL)
 					{
-						const int iAreaCities = area()->getCitiesPerPlayer(getOwnerINLINE());
-						if (GET_PLAYER(getOwnerINLINE()).AI_totalWaterAreaUnitAIs(pWaterArea, UNITAI_TRANSPORT_COAST) <= iAreaCities / 2)
+						if (GET_PLAYER(getOwnerINLINE()).AI_totalWaterAreaUnitAIs(pWaterArea, UNITAI_TRANSPORT_COAST) < (GET_PLAYER(getOwnerINLINE()).countNumCoastalCities() + 1) / 2)
 						{
 							iValue = GET_PLAYER(getOwnerINLINE()).AI_unitAIValueMultipler(eUnitAI);
 						}
