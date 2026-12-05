@@ -2590,6 +2590,33 @@ bool CvDLLButtonPopup::launchProductionPopup(CvPopup* pPopup, CvPopupInfo &info)
 		szArtFilename = ARTFILEMGR.getInterfaceArtInfo("INTERFACE_POPUPBUTTON_PRODUCTION")->getPath();
 	}
 
+	// WTP: next to the name of the city (the first line of the header) the current health, happiness and law of the city with their
+	// icons, coloured like in the city screen (green positive, red negative, yellow zero; happiness and law as the balance with
+	// unhappiness and crime, the icon of the side that wins). Only the values the city has stored (no update here: network game)
+	{
+		CvWString szStats;
+		const int iHealth = pCity->getCityHealth();
+		const int iHappy = pCity->getCityHappiness() - pCity->getCityUnHappiness();
+		const int iLaw = pCity->getCityLaw() - pCity->getCityCrime();
+		const int aiValue[3] = { iHealth, iHappy, iLaw };
+		const YieldTypes aeIcon[3] = { YIELD_HEALTH, (iHappy < 0) ? YIELD_UNHAPPINESS : YIELD_HAPPINESS, (iLaw < 0) ? YIELD_CRIME : YIELD_LAW };
+		for (int i = 0; i < 3; ++i)
+		{
+			const wchar_t* szColour = (aiValue[i] > 0) ? L"0,255,0" : ((aiValue[i] < 0) ? L"255,0,0" : L"255,255,0");
+			// (happiness and law: the number of the winning side, as in the city screen)
+			const int iShown = (i > 0) ? abs(aiValue[i]) : aiValue[i];
+			szStats += CvWString::format(L"  <color=%s>%d</color>%c", szColour, iShown, GC.getYieldInfo(aeIcon[i]).getChar());
+		}
+		const CvWString::size_type iLineEnd = szBuffer.find(L'\n');
+		if (iLineEnd == CvWString::npos)
+		{
+			szBuffer += szStats;
+		}
+		else
+		{
+			szBuffer.insert(iLineEnd, szStats);
+		}
+	}
 	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, szBuffer, DLL_FONT_LEFT_JUSTIFY);
 
 	pyCity = new CyCity(pCity);
