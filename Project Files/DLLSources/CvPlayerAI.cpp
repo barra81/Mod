@@ -19834,6 +19834,23 @@ bool CvPlayerAI::AI_isWfUnreachable(int iUnitID, int iCityID) const
 void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 {
 	MOD_PROFILE("CvPlayerAI::AI_wfUpdateTravel");
+	// WTP: memory: the colonists without a way to a colony are only remembered for 10 turns (AI_isWfUnreachable); older entries are taken
+	// out here (they stayed for good)
+	{
+		const int iTurn = GC.getGameINLINE().getGameTurn();
+		std::map<std::pair<int, int>, int>::iterator itOld = m_mapWfUnreachable.begin();
+		while (itOld != m_mapWfUnreachable.end())
+		{
+			if (iTurn - itOld->second >= 10)
+			{
+				m_mapWfUnreachable.erase(itOld++);
+			}
+			else
+			{
+				++itOld;
+			}
+		}
+	}
 	// WTP: the travel times (a Dijkstra over the map for every colony and a flood over the water for every port) change slowly, but cost
 	// most of the turn time of the workforce plan in the late game: they are calculated again after WF_TRAVEL_REFRESH_TURNS turns or when
 	// the speed of the colonist or the colonies change (a new road or transport is noticed a few turns later)
@@ -19856,17 +19873,33 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 		aiKey[0] = iNow;
 		m_aiWfTravelKey = aiKey;
 	}
-	m_mapWfLandCost.clear();
+	// WTP: memory: the tables of the colonies that still exist are filled again in their memory (a table of the whole map for every
+	// colony, newly allocated every few turns, broke up the memory of the game); the tables of colonies that are gone are taken out
+	{
+		std::map<int, WfLandCosts>::iterator itCost = m_mapWfLandCost.begin();
+		while (itCost != m_mapWfLandCost.end())
+		{
+			if (getCity(itCost->first) == NULL)
+			{
+				m_mapWfLandCost.erase(itCost++);
+			}
+			else
+			{
+				++itCost;
+			}
+		}
+	}
 	m_mapWfSeaTurns.clear();
 	const CvMap& kMap = GC.getMap();
 	const int iNumPlots = kMap.numPlotsINLINE();
 	m_iWfLandMoves = std::max(1, kColonist.maxMoves());
-	const int iMaxCost = 40 * m_iWfLandMoves;
+	// (the costs have to fit into the table: only with more than 27 moves per turn the 40 turns would not fit)
+	const int iMaxCost = std::min(40 * m_iWfLandMoves, WF_LAND_NO_WAY - 1);
 	int iLoop;
 	for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
 	{
-		std::vector<int>& aiCost = m_mapWfLandCost[pCity->getID()];
-		aiCost.assign(iNumPlots, MAX_INT);
+		WfLandCosts& aiCost = m_mapWfLandCost[pCity->getID()];
+		aiCost.assign(iNumPlots, (unsigned short)WF_LAND_NO_WAY);
 		// Dijkstra backwards from the colony: the cost of a plot is the cost of the way from it to the colony
 		std::priority_queue<std::pair<int, int> > aQueue; // (-cost, plot number)
 		const int iStart = kMap.plotNumINLINE(pCity->getX_INLINE(), pCity->getY_INLINE());
@@ -19877,7 +19910,7 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 			const int iCost = -aQueue.top().first;
 			const int iPlot = aQueue.top().second;
 			aQueue.pop();
-			if (iCost > aiCost[iPlot])
+			if (iCost > (int)aiCost[iPlot])
 			{
 				continue;
 			}
@@ -19892,9 +19925,9 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 				}
 				const int iNewCost = iCost + pTo->movementCost(&kColonist, pFrom);
 				const int iFrom = kMap.plotNumINLINE(pFrom->getX_INLINE(), pFrom->getY_INLINE());
-				if (iNewCost < aiCost[iFrom] && iNewCost <= iMaxCost)
+				if (iNewCost < (int)aiCost[iFrom] && iNewCost <= iMaxCost)
 				{
-					aiCost[iFrom] = iNewCost;
+					aiCost[iFrom] = (unsigned short)iNewCost;
 					aQueue.push(std::make_pair(-iNewCost, iFrom));
 				}
 			}
@@ -19981,15 +20014,33 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 	}
 }
 
+// WTP: timing log, memory line: the memory of the land cost tables in KB
+int CvPlayerAI::AI_wfLandCostKB() const
+{
+	unsigned int iBytes = 0;
+	for (std::map<int, WfLandCosts>::const_iterator it = m_mapWfLandCost.begin(); it != m_mapWfLandCost.end(); ++it)
+	{
+		iBytes += it->second.capacity() * sizeof(unsigned short);
+	}
+	return (int)(iBytes / 1024);
+}
+
+// WTP: the cost of a plot in the land cost table of a colony (see AI_wfUpdateTravel), MAX_INT: no way
+static int wfLandCost(const CvPlayerAI::WfLandCosts& aiCost, int iPlot)
+{
+	const int iCost = aiCost[iPlot];
+	return (iCost == CvPlayerAI::WF_LAND_NO_WAY) ? MAX_INT : iCost;
+}
+
 // WTP: turns a colonist on kFrom needs to the colony kTo: over land, or walking to a port, waiting for a transport there
 // and sailing (the faster way; the ship only if it saves 2 turns). piPortCityID gets the port (-1: over land). MAX_INT if
 // there is no way (or no travel times yet)
 // WTP: the land cost of the way from kFrom (see AI_wfUpdateTravel); a colonist on a peak without a road (it may climb peaks) is
 // not in the land costs: the way from the best land plot next to it, one plot's moves more (it stood there without a job)
-static int wfLandCostFrom(const std::vector<int>& aiCost, const CvPlot& kFrom, int iStepCost)
+static int wfLandCostFrom(const CvPlayerAI::WfLandCosts& aiCost, const CvPlot& kFrom, int iStepCost)
 {
 	const CvMap& kMap = GC.getMap();
-	const int iCost = aiCost[kMap.plotNumINLINE(kFrom.getX_INLINE(), kFrom.getY_INLINE())];
+	const int iCost = wfLandCost(aiCost, kMap.plotNumINLINE(kFrom.getX_INLINE(), kFrom.getY_INLINE()));
 	if (iCost != MAX_INT || !kFrom.isPeak() || kFrom.getRouteType() != NO_ROUTE)
 	{
 		return iCost;
@@ -20002,7 +20053,7 @@ static int wfLandCostFrom(const std::vector<int>& aiCost, const CvPlot& kFrom, i
 		{
 			continue;
 		}
-		const int iAdjacent = aiCost[kMap.plotNumINLINE(pAdjacent->getX_INLINE(), pAdjacent->getY_INLINE())];
+		const int iAdjacent = wfLandCost(aiCost, kMap.plotNumINLINE(pAdjacent->getX_INLINE(), pAdjacent->getY_INLINE()));
 		if (iAdjacent != MAX_INT && iAdjacent + iStepCost < iBest)
 		{
 			iBest = iAdjacent + iStepCost;
@@ -20021,7 +20072,7 @@ int CvPlayerAI::AI_wfTravelTurns(const CvPlot& kFrom, const CvCity& kTo, int* pi
 	}
 	const int iFrom = GC.getMap().plotNumINLINE(kFrom.getX_INLINE(), kFrom.getY_INLINE());
 	int iLand = MAX_INT;
-	const std::map<int, std::vector<int> >::const_iterator itTo = m_mapWfLandCost.find(kTo.getID());
+	const std::map<int, WfLandCosts>::const_iterator itTo = m_mapWfLandCost.find(kTo.getID());
 	if (itTo != m_mapWfLandCost.end() && wfLandCostFrom(itTo->second, kFrom, m_iWfLandMoves) != MAX_INT)
 	{
 		iLand = (wfLandCostFrom(itTo->second, kFrom, m_iWfLandMoves) + m_iWfLandMoves - 1) / m_iWfLandMoves;
@@ -20034,7 +20085,7 @@ int CvPlayerAI::AI_wfTravelTurns(const CvPlot& kFrom, const CvCity& kTo, int* pi
 		{
 			continue;
 		}
-		const std::map<int, std::vector<int> >::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
+		const std::map<int, WfLandCosts>::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
 		if (itPort == m_mapWfLandCost.end() || wfLandCostFrom(itPort->second, kFrom, m_iWfLandMoves) == MAX_INT)
 		{
 			continue;
@@ -20057,8 +20108,8 @@ int CvPlayerAI::AI_wfTravelTurns(const CvPlot& kFrom, const CvCity& kTo, int* pi
 			{
 				continue;
 			}
-			const int iOnFoot = itTo->second[GC.getMap().plotNumINLINE(pLanding->getX_INLINE(), pLanding->getY_INLINE())];
-			const std::map<int, std::vector<int> >::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
+			const int iOnFoot = wfLandCost(itTo->second, GC.getMap().plotNumINLINE(pLanding->getX_INLINE(), pLanding->getY_INLINE()));
+			const std::map<int, WfLandCosts>::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
 			if (iOnFoot == MAX_INT || itPort == m_mapWfLandCost.end() || wfLandCostFrom(itPort->second, kFrom, m_iWfLandMoves) == MAX_INT)
 			{
 				continue;
@@ -25614,6 +25665,61 @@ bool CvPlayerAI::AI_isInForeignColonyRadius(const CvPlot& kPlot) const
 	return false;
 }
 
+// WTP: the distance of every plot to the nearest plot of the way to Europe in the east, in steps to one of the 8 neighbours (the same as the smallest
+// square of plotXY around a plot that reaches such a plot; map edges and wrapping alike). bHasEast: the map has such a plot at all. Built once per game and
+// turn when it is needed: AI_isFirstColonySiteAllowed looked at a square of 31 x 31 plots and more for every plot of the map, now it reads one number.
+static const std::vector<int>& wtpEastEuropeDistances(EuropeTypes eEuropeEast, bool& bHasEast)
+{
+	static std::vector<int> aiDistance; // -1: no such plot reachable (none on the map)
+	static bool bMapHasEast = false;
+	static int iTurn = -1;
+	static int iGame = -1; // (a loaded savegame or another map builds it again, see WtpTiming::gameNumber)
+	const CvMap& kMap = GC.getMap();
+	const int iNumPlots = kMap.numPlotsINLINE();
+	if (iTurn != GC.getGameINLINE().getGameTurn() || iGame != WtpTiming::gameNumber() || (int)aiDistance.size() != iNumPlots)
+	{
+		iTurn = GC.getGameINLINE().getGameTurn();
+		iGame = WtpTiming::gameNumber();
+		aiDistance.assign(iNumPlots, -1);
+		bMapHasEast = false;
+		std::vector<int> aiQueue;
+		aiQueue.reserve(iNumPlots);
+		if (eEuropeEast != NO_EUROPE)
+		{
+			for (int iI = 0; iI < iNumPlots; ++iI)
+			{
+				if (kMap.plotByIndexINLINE(iI)->getEurope() == eEuropeEast)
+				{
+					aiDistance[iI] = 0;
+					aiQueue.push_back(iI);
+				}
+			}
+		}
+		bMapHasEast = !aiQueue.empty();
+		// breadth first: every step to one of the 8 neighbours is one more
+		for (uint iHead = 0; iHead < aiQueue.size(); ++iHead)
+		{
+			const CvPlot* const pPlot = kMap.plotByIndexINLINE(aiQueue[iHead]);
+			const int iNext = aiDistance[aiQueue[iHead]] + 1;
+			for (int iDir = 0; iDir < NUM_DIRECTION_TYPES; ++iDir)
+			{
+				const CvPlot* const pAdjacent = plotDirection(pPlot->getX_INLINE(), pPlot->getY_INLINE(), (DirectionTypes)iDir);
+				if (pAdjacent != NULL)
+				{
+					const int iAdjacent = kMap.plotNumINLINE(pAdjacent->getX_INLINE(), pAdjacent->getY_INLINE());
+					if (aiDistance[iAdjacent] < 0)
+					{
+						aiDistance[iAdjacent] = iNext;
+						aiQueue.push_back(iAdjacent);
+					}
+				}
+			}
+		}
+	}
+	bHasEast = bMapHasEast;
+	return aiDistance;
+}
+
 bool CvPlayerAI::AI_isFirstColonySiteAllowed(const CvPlot& kPlot) const
 {
 	// WTP: the longer we look for a first site, the more the soft rules are relaxed (the deep water coast rule always stays):
@@ -25637,32 +25743,16 @@ bool CvPlayerAI::AI_isFirstColonySiteAllowed(const CvPlot& kPlot) const
 	}
 
 	// WTP (user 2026-11-01): and it lies within 15 plots of the way to Europe in the east, not only of the one on the Pacific coast.
-	// Always applies, unless the map has no way to Europe in the east at all (checked once per turn, this runs for every plot)
+	// Always applies, unless the map has no way to Europe in the east at all. (The distances of all plots come from wtpEastEuropeDistances, once per
+	// game and turn: this runs for every plot; before, the turn alone was compared, so a loaded savegame of another map kept the answer of the map before)
 	static const EuropeTypes eEuropeEast = (EuropeTypes)GC.getInfoTypeForString("EUROPE_EAST");
-	static int iEastCheckTurn = -1;
-	static bool bMapHasEast = false;
-	if (iEastCheckTurn != GC.getGameINLINE().getGameTurn())
-	{
-		iEastCheckTurn = GC.getGameINLINE().getGameTurn();
-		bMapHasEast = false;
-		for (int iI = 0; iI < GC.getMap().numPlotsINLINE() && !bMapHasEast; ++iI)
-		{
-			bMapHasEast = GC.getMap().plotByIndexINLINE(iI)->getEurope() == eEuropeEast;
-		}
-	}
+	bool bMapHasEast = false;
+	const std::vector<int>& aiEastDistance = wtpEastEuropeDistances(eEuropeEast, bMapHasEast);
 	if (bMapHasEast)
 	{
 		const int iMaxEastDistance = 15 + iRelaxSteps;
-		bool bNearEast = false;
-		for (int iDX = -iMaxEastDistance; iDX <= iMaxEastDistance && !bNearEast; ++iDX)
-		{
-			for (int iDY = -iMaxEastDistance; iDY <= iMaxEastDistance && !bNearEast; ++iDY)
-			{
-				const CvPlot* const pLoopPlot = plotXY(kPlot.getX_INLINE(), kPlot.getY_INLINE(), iDX, iDY);
-				bNearEast = pLoopPlot != NULL && pLoopPlot->getEurope() == eEuropeEast;
-			}
-		}
-		if (!bNearEast)
+		const int iEastDistance = aiEastDistance[GC.getMap().plotNumINLINE(kPlot.getX_INLINE(), kPlot.getY_INLINE())];
+		if (iEastDistance < 0 || iEastDistance > iMaxEastDistance)
 		{
 			return false;
 		}

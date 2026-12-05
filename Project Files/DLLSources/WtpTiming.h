@@ -60,6 +60,12 @@
 // HOW TO READ A BLOCK (report format 2)
 // ===========================================================================================================================
 //   game:                        map size, living players by type (H human, A AI colony, K king, N native), cities, units.
+//   memory:                      the address space of the game process at the turn change: in use (committed + reserved) of the
+//                                total (about 2048 MB without the "large address aware" flag of Colonization.exe, about 4096 MB with
+//                                it on a 64 bit system), and the largest free block (big blocks fail first when it gets small: crash).
+//                                Then a few data of the DLL that grow in a long game: the stored messages (and how many of them belong
+//                                to players that are not human: the game shows nobody their turn log), the triggered
+//                                event data of all players and the land cost tables of the workforce plan (CvPlayerAI::m_mapWfLandCost).
 //   --- timed parts              ms, calls, ms/call and "max ms" (the longest single call) of the big parts of the turn
 //                                (see enum Slot / g_aszSlotNames). A long single call can freeze the screen (assumption, not verified in
 //                                the engine): the screen can probably only be redrawn between two calls of CvGame::updateMoves.
@@ -204,6 +210,11 @@
 // 28. WTP_AiStats.txt: new column 'gold income' per colonial player since the last line (total, goods sold in far ports (cargo of the ships), warehouse overflow sales, domestic market, deals, and the part of them that the AI trade
 //     bonus iAIExtraTradePercent added; CvPlayerAI.cpp wtpTradeGoldNoted / wtpAiStatsIncome). Only a log, changes nothing in the game.
 // 32. WTP_AiStats.txt: second line per colonial player 'bells | ...' (raw bells before the modifiers, colonists in bell professions, the parts of the bell modifier, biggest bell city; CvPlayerAI.cpp wtpLogAiStats). Only a log, changes nothing in the game.
+// 35. Hannes' AI code (2026-12-04): AI_isFirstColonySiteAllowed looked at a square of 31 x 31 plots (and more after 12 turns of searching) for every plot of
+//     the map that the first colony site search rated, to find the way to Europe in the east; now a distance map of all plots (CvPlayerAI.cpp
+//     wtpEastEuropeDistances, built once per game and turn, breadth first over the 8 neighbours = the same squares) answers with one number; same sites.
+//     Its turn cache also compares WtpTiming::gameNumber now. AI_treasureRetreat sorts the own colonies once instead of in each of its 4 passes, and the
+//     move order uses the flags of the pass that found the plot instead of the loop variable iPass after the loop (only VC++ 2003 kept it alive); same orders.
 // 33. WTP_AiStats.txt: third line per colonial player 'halls | ...' (cities per stage of the town hall line with their bell colonists and the output per worker, cities per stage of the printing line; CvPlayerAI.cpp wtpLogAiStats). Only a log, changes nothing in the game. It shows if the AI is further up the lines than a human player.
 // 31. The settlement brake was too strict (autoplay: 10 cities per AI with the options on, 17 without; the aim is about the middle, 13 to 14): new defaults AiBrakeStartPct 60 (before 50) and falloff 15 / 25 / 30 / 35 / 40
 //     (before 10 / 20 / 25 / 30 / 35); the leader cap stays 105 / 115 / 125 / 135 / 145. An existing WTP_Settings.txt keeps its own values.
@@ -575,6 +586,12 @@ namespace WtpTiming
 		char aszPlayerName[MAX_PLAYERS][40];
 		int iMapWidth;
 		int iMapHeight;
+		// the data of the DLL for the memory line (see noteMemory)
+		bool bMemoryInfo;
+		int iMemMessages;
+		int iMemMessagesNotHuman;
+		int iMemEvents;
+		int iMemWfTravelKB;
 		__int64 aiCounter[CNT_COUNT];
 		// identification of the log (see the comment at the top: session, game settings)
 		char szSession[48];
@@ -1272,6 +1289,17 @@ namespace WtpTiming
 		kData.iMapHeight = iHeight;
 	}
 
+	// called at the start of the turn change (CvGame::doTurn), before flush: data of the DLL for the memory line
+	inline void noteMemory(int iMessages, int iMessagesNotHuman, int iEvents, int iWfTravelKB)
+	{
+		Data& kData = data();
+		kData.bMemoryInfo = true;
+		kData.iMemMessages = iMessages;
+		kData.iMemMessagesNotHuman = iMessagesNotHuman;
+		kData.iMemEvents = iEvents;
+		kData.iMemWfTravelKB = iWfTravelKB;
+	}
+
 	inline void copyName(char* szTo, size_t iSize, const char* szFrom)
 	{
 		strncpy(szTo, (szFrom != NULL) ? szFrom : "", iSize - 1);
@@ -1316,6 +1344,7 @@ namespace WtpTiming
 	inline void noteUnitAI(int, int) {}
 	inline void notePlayer(int, char, int, int, const char*) {}
 	inline void noteMap(int, int) {}
+	inline void noteMemory(int, int, int, int) {}
 	inline void noteGame(const char*, const char*, const char*, const char*, const char*, bool) {}
 	inline void noteSaveLoaded() {}
 	inline void fightBegin() {}
@@ -2065,6 +2094,51 @@ namespace WtpTiming
 				}
 				fprintf(f, "game: map %d x %d, %d living players (H human, A AI colony, K king, N native), %d cities, %d units\n",
 					kData.iMapWidth, kData.iMapHeight, iNumPlayers, iCities, iUnits);
+				{
+					// the address space of the process (VirtualQuery over all regions, a few thousand: cheap once per turn)
+					SYSTEM_INFO kSystemInfo;
+					memset(&kSystemInfo, 0, sizeof(kSystemInfo));
+					GetSystemInfo(&kSystemInfo);
+					const char* pAddress = (const char*)kSystemInfo.lpMinimumApplicationAddress;
+					const char* const pEnd = (const char*)kSystemInfo.lpMaximumApplicationAddress;
+					unsigned __int64 iCommitted = 0;
+					unsigned __int64 iReserved = 0;
+					unsigned __int64 iLargestFree = 0;
+					MEMORY_BASIC_INFORMATION kRegion;
+					while (pAddress < pEnd && VirtualQuery(pAddress, &kRegion, sizeof(kRegion)) == sizeof(kRegion))
+					{
+						const unsigned __int64 iSize = (unsigned __int64)kRegion.RegionSize;
+						if (kRegion.State == MEM_COMMIT)
+						{
+							iCommitted += iSize;
+						}
+						else if (kRegion.State == MEM_RESERVE)
+						{
+							iReserved += iSize;
+						}
+						else if (kRegion.State == MEM_FREE && iSize > iLargestFree)
+						{
+							iLargestFree = iSize;
+						}
+						const char* const pNext = (const char*)kRegion.BaseAddress + kRegion.RegionSize;
+						if (pNext <= pAddress)
+						{
+							break;
+						}
+						pAddress = pNext;
+					}
+					// (as unsigned numbers: with the large address flag the difference of the pointers does not fit into an int)
+					const unsigned __int64 iTotal = (unsigned __int64)(DWORD_PTR)pEnd - (unsigned __int64)(DWORD_PTR)kSystemInfo.lpMinimumApplicationAddress + 1;
+					const unsigned __int64 iMB = 1024 * 1024;
+					fprintf(f, "memory: address space in use %I64u MB of %I64u MB (committed %I64u MB, reserved %I64u MB), largest free block %I64u MB",
+						(iCommitted + iReserved) / iMB, iTotal / iMB, iCommitted / iMB, iReserved / iMB, iLargestFree / iMB);
+					if (kData.bMemoryInfo)
+					{
+						fprintf(f, " | messages stored %d (of players that are not human %d) | triggered event data %d | workforce land cost tables %d KB",
+							kData.iMemMessages, kData.iMemMessagesNotHuman, kData.iMemEvents, kData.iMemWfTravelKB);
+					}
+					fprintf(f, "\n");
+				}
 
 				fprintf(f, "--- timed parts\nms\tcalls\tms/call\tmax ms (longest single call)\tfight overlap ms (part of ms that overlapped an animated fight with a human)\tname (inclusive, parts overlap)\tpath searches inside the part (inclusive)\n");
 				for (int i = 0; i < SLOT_COUNT; i++)
