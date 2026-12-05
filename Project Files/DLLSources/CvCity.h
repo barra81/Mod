@@ -809,13 +809,15 @@ public:
 		EXPERT_QUEUE_TOO_FAR,
 		EXPERT_QUEUE_NO_GOLD,
 		EXPERT_QUEUE_NO_TARGET_CITY,
+		EXPERT_QUEUE_OTHER_SCHOOL, // the entry is bound to the school of another city
 	};
 	// (city ID, travel turns) of the owner's cities a walking colonist reaches from here
 	typedef std::vector<std::pair<int, int> > ExpertTravelList;
 	void calculateExpertTravelTurns(ExpertTravelList& kResult, int iMaxTurns) const;
 	int getExpertTravelTurnsUI(int iCityID) const;
 	// bIgnoreTravel: leave out the travel limit of the school (forecasts only, nothing is computed)
-	int getExpertQueueSkipReason(UnitTypes eUnit, int iTargetCityID, const ExpertTravelList* pTravel, bool bIgnoreTravel = false) const;
+	// iSchoolOnly: the school the entry is bound to (-1 = any school): another school than this one: EXPERT_QUEUE_OTHER_SCHOOL
+	int getExpertQueueSkipReason(UnitTypes eUnit, int iTargetCityID, const ExpertTravelList* pTravel, bool bIgnoreTravel = false, int iSchoolOnly = -1) const;
 	bool doExpertQueueGraduation(int iStudentId);
 	bool trainExpertQueueEntry(int iStudentId, int iEntryID);
 	int getExpertQueueStudentTurns(const CvUnit& kUnit) const; // turns until kUnit graduates, -1 = not a student

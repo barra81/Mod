@@ -20415,15 +20415,18 @@ void CvPlayer::doAction(PlayerActionTypes eAction, int iData1, int iData2, int i
 				const UnitTypes eUnit = getExpertUnitForProfession(eProfession);
 				if (eUnit != NO_UNIT && kProfession.isCitizen())
 				{
-					// iData3 < 0 (Python screen): any plot, no rank. Otherwise 256 * rank (0 = none) + city plot index + 1 (0 = any plot)
-					const int iRank = (iData3 > 0) ? iData3 / 256 : 0;
-					const int iPlotData = (iData3 > 0) ? (iData3 % 256) - 1 : -1;
+					// iData3 < 0 (Python screen): any plot, no rank, any school. Otherwise 256 * rank (0 = none) + city plot index + 1 (0 = any plot),
+					// plus EXPERT_QUEUE_SCHOOL_ONLY_FLAG if only the school of the target city may train the expert
+					const int iBits = (iData3 > 0) ? (iData3 & (EXPERT_QUEUE_SCHOOL_ONLY_FLAG - 1)) : 0;
+					const bool bSchoolOnly = (iData3 > 0 && (iData3 & EXPERT_QUEUE_SCHOOL_ONLY_FLAG) != 0);
+					const int iRank = iBits / 256;
+					const int iPlotData = (iData3 > 0) ? (iBits % 256) - 1 : -1;
 					int iCityPlot = -1;
 					if (kProfession.isWorkPlot() && iPlotData > CITY_HOME_PLOT && iPlotData < NUM_CITY_PLOTS)
 					{
 						iCityPlot = iPlotData;
 					}
-					addExpertQueueEntry(eUnit, iData1, eProfession, iCityPlot, iRank);
+					addExpertQueueEntry(eUnit, iData1, eProfession, iCityPlot, iRank, bSchoolOnly ? iData1 : -1);
 				}
 			}
 		}
@@ -20432,7 +20435,9 @@ void CvPlayer::doAction(PlayerActionTypes eAction, int iData1, int iData2, int i
 		// no job: soldiers, pioneers, ... with an optional target colony (iData2, -1 = none)
 		if (iData2 == -1 || getCity(iData2) != NULL)
 		{
-			addExpertQueueEntry((UnitTypes)iData1, iData2, NO_PROFESSION, -1, std::max(0, iData3));
+			// iData3: rank (0 = none), plus EXPERT_QUEUE_SCHOOL_ONLY_FLAG if only the school of the target city may train the expert
+			const bool bSchoolOnly = (iData3 > 0 && (iData3 & EXPERT_QUEUE_SCHOOL_ONLY_FLAG) != 0);
+			addExpertQueueEntry((UnitTypes)iData1, iData2, NO_PROFESSION, -1, (iData3 > 0) ? (iData3 & (EXPERT_QUEUE_SCHOOL_ONLY_FLAG - 1)) : 0, (bSchoolOnly && iData2 != -1) ? iData2 : -1);
 		}
 		break;
 	case PLAYER_ACTION_EXPERT_QUEUE_REMOVE:
@@ -20651,7 +20656,7 @@ void CvPlayer::getExpertQueueStudentPlan(std::vector<std::pair<int, int> >& aPla
 			{
 				continue;
 			}
-			const int iReason = pSchool->getExpertQueueSkipReason(m_aExpertQueue[i].eUnit, m_aExpertQueue[i].iCityID, NULL, bIgnoreTravel);
+			const int iReason = pSchool->getExpertQueueSkipReason(m_aExpertQueue[i].eUnit, m_aExpertQueue[i].iCityID, NULL, bIgnoreTravel, m_aExpertQueue[i].iSchoolCity);
 			if (iReason == CvCity::EXPERT_QUEUE_FITS || iReason == CvCity::EXPERT_QUEUE_NO_GOLD)
 			{
 				aPlan[i] = std::make_pair(pSchool->getID(), aStudents[iStudent].first);
@@ -20676,11 +20681,20 @@ UnitTypes CvPlayer::getExpertUnitForProfession(ProfessionTypes eProfession) cons
 	return isExpertQueueTeachable(eUnit) ? eUnit : NO_UNIT;
 }
 
-void CvPlayer::addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank)
+void CvPlayer::addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank, int iSchoolCity)
 {
 	if (!isHuman() || !isExpertQueueTeachable(eUnit) || getExpertQueueSize() >= MAX_EXPERT_QUEUE_SIZE)
 	{
 		return;
+	}
+	if (iSchoolCity != -1)
+	{
+		// bound to one school: it must exist and be able to teach the expert
+		const CvCity* pSchool = getCity(iSchoolCity);
+		if (pSchool == NULL || !pSchool->canTeach(eUnit))
+		{
+			return;
+		}
 	}
 	ExpertQueueEntry kEntry;
 	kEntry.iID = m_iExpertQueueNextID++;
@@ -20690,9 +20704,10 @@ void CvPlayer::addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes
 	kEntry.iCityPlot = (kEntry.eProfession != NO_PROFESSION) ? iCityPlot : -1;
 	kEntry.iRank = 0;
 	kEntry.iRankCity = -1;
+	kEntry.iSchoolCity = iSchoolCity;
 	m_aExpertQueue.push_back(kEntry);
 	// the rank counts in the ranking of the school that will train it (a taken rank: the entry that holds it loses it)
-	const int iSchool = getExpertQueueRankSchool(iCityID, eUnit);
+	const int iSchool = getExpertQueueRankSchool(iCityID, eUnit, iSchoolCity);
 	if (iRank > 0 && iSchool != -1)
 	{
 		applyExpertQueueRank(getExpertQueueSize() - 1, iRank, iSchool);
@@ -20794,8 +20809,12 @@ int CvPlayer::getExpertQueueMaxRank(int iSchoolID, int iExceptID) const
 
 // The ranking an entry belongs to is that of one school: the target city itself if its school can teach the expert, otherwise the first
 // city of the player that can. Deterministic (needed in synced code).
-int CvPlayer::getExpertQueueRankSchool(int iTargetCityID, UnitTypes eUnit) const
+int CvPlayer::getExpertQueueRankSchool(int iTargetCityID, UnitTypes eUnit, int iSchoolOnly) const
 {
+	if (iSchoolOnly != -1)
+	{
+		return (getCity(iSchoolOnly) != NULL) ? iSchoolOnly : -1; // bound to one school: its ranking
+	}
 	const CvCity* pTarget = (iTargetCityID != -1) ? getCity(iTargetCityID) : NULL;
 	if (pTarget != NULL && pTarget->canTeach(eUnit))
 	{
@@ -20810,6 +20829,12 @@ int CvPlayer::getExpertQueueRankSchool(int iTargetCityID, UnitTypes eUnit) const
 		}
 	}
 	return -1;
+}
+
+bool CvPlayer::isExpertQueueEntryForSchool(int iIndex, int iSchoolID) const
+{
+	FAssert(iIndex >= 0 && iIndex < getExpertQueueSize());
+	return m_aExpertQueue[iIndex].iSchoolCity == -1 || m_aExpertQueue[iIndex].iSchoolCity == iSchoolID;
 }
 
 void CvPlayer::getExpertQueueOrderForSchool(int iSchoolID, std::vector<int>& aiIndices) const
@@ -20891,7 +20916,7 @@ void CvPlayer::setExpertQueueEntryRank(int iID, int iRank)
 	}
 	else
 	{
-		const int iSchool = getExpertQueueRankSchool(kEntry.iCityID, kEntry.eUnit);
+		const int iSchool = getExpertQueueRankSchool(kEntry.iCityID, kEntry.eUnit, kEntry.iSchoolCity);
 		if (iSchool == -1 || (kEntry.iRank == iRank && kEntry.iRankCity == iSchool))
 		{
 			return;
@@ -20911,6 +20936,12 @@ void CvPlayer::purgeExpertQueue()
 		if (m_aExpertQueue[i].iCityID != -1 && getCity(m_aExpertQueue[i].iCityID) == NULL)
 		{
 			m_aExpertQueue.erase(m_aExpertQueue.begin() + i);
+			bChanged = true;
+		}
+		else if (m_aExpertQueue[i].iSchoolCity != -1 && getCity(m_aExpertQueue[i].iSchoolCity) == NULL)
+		{
+			// the bound school is gone: any school may train the expert now
+			m_aExpertQueue[i].iSchoolCity = -1;
 			bChanged = true;
 		}
 	}

@@ -88,9 +88,9 @@ const bool defaultTaxMigrationDone = false;
 const int defaultExpertQueueNextID = 0;
 
 // expert queue: each entry is saved as this many ints (ID, unit, city ID, profession, city plot)
-static const int EXPERT_QUEUE_SAVE_INTS = 7; // per entry: ID, unit, city, profession, city plot, rank, school city of the rank. The data starts with EXPERT_QUEUE_SAVE_MARKER
-// (older test saves: marker -2 with 6 values per entry or no marker with 5; their ranks are dropped)
-static const int EXPERT_QUEUE_SAVE_MARKER = -3;
+static const int EXPERT_QUEUE_SAVE_INTS = 8; // per entry: ID, unit, city, profession, city plot, rank, school city of the rank, school the entry is bound to. The data starts with EXPERT_QUEUE_SAVE_MARKER
+// (older test saves: marker -3 with 7 values per entry (no bound school), marker -2 with 6 values (no ranks) or no marker with 5 (no ranks))
+static const int EXPERT_QUEUE_SAVE_MARKER = -4;
 
 const PlayerTypes defaultID = NO_PLAYER;
 const LeaderHeadTypes defaultPersonalityType = NO_LEADER;
@@ -1110,9 +1110,10 @@ void CvPlayer::read(CvSavegameReader reader)
 		{
 			std::vector<int> aiData;
 			reader.Read(aiData);
-			const bool bMarker = !aiData.empty() && aiData[0] == EXPERT_QUEUE_SAVE_MARKER;
+			const bool bNewMarker = !aiData.empty() && aiData[0] == EXPERT_QUEUE_SAVE_MARKER;
+			const bool bMarker = bNewMarker || (!aiData.empty() && aiData[0] == -3); // with ranks
 			const bool bOldMarker = !aiData.empty() && aiData[0] == -2;
-			const unsigned int iInts = bMarker ? EXPERT_QUEUE_SAVE_INTS : (bOldMarker ? 6 : 5);
+			const unsigned int iInts = bNewMarker ? EXPERT_QUEUE_SAVE_INTS : (bMarker ? 7 : (bOldMarker ? 6 : 5));
 			for (unsigned int i = (bMarker || bOldMarker) ? 1 : 0; i + iInts <= aiData.size(); i += iInts)
 			{
 				ExpertQueueEntry kEntry;
@@ -1123,6 +1124,7 @@ void CvPlayer::read(CvSavegameReader reader)
 				kEntry.iCityPlot = aiData[i + 4];
 				kEntry.iRank = bMarker ? std::max(0, aiData[i + 5]) : 0;
 				kEntry.iRankCity = (bMarker && kEntry.iRank > 0) ? aiData[i + 6] : -1;
+				kEntry.iSchoolCity = bNewMarker ? aiData[i + 7] : -1;
 				if (kEntry.iRankCity == -1)
 				{
 					kEntry.iRank = 0;
@@ -1479,6 +1481,7 @@ void CvPlayer::write(CvSavegameWriter writer)
 			aiData.push_back(kEntry.iCityPlot);
 			aiData.push_back(kEntry.iRank);
 			aiData.push_back(kEntry.iRankCity);
+			aiData.push_back(kEntry.iSchoolCity);
 		}
 		writer.Write(PlayerSave_ExpertQueue, aiData);
 	}

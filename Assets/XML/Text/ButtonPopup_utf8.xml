@@ -782,6 +782,12 @@
 		<Russian>невозможно</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_SCHOOL</Tag>
+		<English>only the school of another city trains it (set for "This city")</English>
+		<German>wird nur von der Schule einer anderen Stadt ausgebildet (für "Diese Stadt" eingestellt)</German>
+		<Russian>его обучает только школа другого города (задано для «Этот город»)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_PICK</Tag>
 		<English>Select from the expert queue... (ignores this school's limits)</English>
 		<German>Aus der Experten-Warteschlange wählen ... (ohne die Grenzen dieser Schule)</German>
@@ -843,15 +849,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_CITY</Tag>
-		<English>[COLOR_POSITIVE_TEXT]School of this city[COLOR_REVERT]</English>
-		<German>[COLOR_POSITIVE_TEXT]Schule dieser Stadt[COLOR_REVERT]</German>
-		<Russian>[COLOR_POSITIVE_TEXT]Школа этого города[COLOR_REVERT]</Russian>
+		<English>[COLOR_YELLOW]This city[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Diese Stadt[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]Этот город[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_ALL</Tag>
-		<English>[COLOR_YELLOW]All schools[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Alle Schulen[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]Все школы[COLOR_REVERT]</Russian>
+		<English>[COLOR_POSITIVE_TEXT]All cities[COLOR_REVERT]</English>
+		<German>[COLOR_POSITIVE_TEXT]Alle Städte[COLOR_REVERT]</German>
+		<Russian>[COLOR_POSITIVE_TEXT]Все города[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_OTHER_ALL</Tag>
@@ -969,9 +975,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_BODY</Tag>
-		<English>Set how many experts to queue for each job and confirm with OK. The first school that can teach one trains it and sends it here; you assign it when it arrives. The second number (rank) is the place in the queue: 0 = no rank.</English>
-		<German>Lege fest, wie viele Experten pro Arbeit eingeplant werden, und bestätige mit OK. Die erste Schule, die einen davon ausbilden kann, bildet ihn aus und schickt ihn hierher; bei Ankunft setzt du ihn selbst ein. Die zweite Zahl (Rang) ist der Platz in der Warteschlange: 0 = kein Rang.</German>
-		<Russian>Укажите, сколько экспертов поставить в очередь для каждой работы, и подтвердите кнопкой OK. Первая школа, которая может обучить эксперта, обучит его и отправит сюда; по прибытии вы назначаете его сами. Второе число (ранг) — место в очереди: 0 = без ранга.</Russian>
+		<English>Set how many experts to queue for each job and confirm with OK. All cities (button above): the first school of any of your cities that can teach an expert trains him and sends him here. This city: only the school of this city trains the experts you set here. You assign the expert yourself when he arrives. The second number (rank) is the place in the queue: 0 = no rank.</English>
+		<German>Lege fest, wie viele Experten pro Arbeit eingeplant werden, und bestätige mit OK. Alle Städte (Knopf oben): die erste Schule irgendeiner deiner Städte, die einen davon ausbilden kann, bildet ihn aus und schickt ihn hierher. Diese Stadt: nur die Schule dieser Stadt bildet die hier eingestellten Experten aus. Bei Ankunft setzt du den Experten selbst ein. Die zweite Zahl (Rang) ist der Platz in der Warteschlange: 0 = kein Rang.</German>
+		<Russian>Укажите, сколько экспертов поставить в очередь для каждой работы, и подтвердите кнопкой OK. Все города (кнопка вверху): первая школа любого из ваших городов, которая может обучить эксперта, обучит его и отправит сюда. Этот город: только школа этого города обучает указанных здесь экспертов. По прибытии вы назначаете эксперта сами. Второе число (ранг) — место в очереди: 0 = без ранга.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_NONE</Tag>

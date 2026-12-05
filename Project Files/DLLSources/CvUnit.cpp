@@ -17770,14 +17770,27 @@ bool CvUnit::isColonistLocked() const
 }
 
 // expert queue - start
-// Called in synced code right after a queued expert graduated in kSchool. Only gives a go-to
-// order; on arrival (or if the order breaks) the player decides what the unit does.
+// WTP: the message panel of the mod gets the ID of the unit after a marker (python: a right click on the line goes to the unit, where it is now); the game's
+// own message area would show the marker, so it is only added when the mod's panel takes the message
+static void wtpAddUnitMarker(CvWString& szBuffer, const CvUnit& kUnit, InterfaceMessageTypes eType)
+{
+	if (WtpHudMessages::isPanelMessage(kUnit.getOwnerINLINE(), eType))
+	{
+		szBuffer += WTP_HUD_UNIT_MARKER;
+		szBuffer += CvWString::format(L"%d", kUnit.getID());
+	}
+}
+
+// Called in synced code right after a queued expert graduated in kSchool. Sends the unit to its colony with the travel automation of
+// "Transport to City" (walk or automated transport); without an automated transport of the player the regular go-to order is the fallback.
+// On arrival (or if the order breaks) the player decides what the unit does.
 void CvUnit::startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTypes eProfession)
 {
 	if (pTarget == NULL)
 	{
 		// no target colony (soldiers, pioneers, ...): the unit waits in the school city
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_TARGET", getUnitInfo().getTextKeyWide(), kSchool.getNameKey());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
 		return;
 	}
@@ -17787,22 +17800,37 @@ void CvUnit::startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTy
 	if (pTarget == &kSchool)
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_HERE", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), szJob.GetCString());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
 		return;
 	}
 
-	if (generatePath(pTarget->plot(), 0, false))
+	// First choice: the travel automation of "Transport to City" (the expert walks or takes an automated transport, so other islands work too).
+	// It needs an automated transport of the player (canTransportTo); otherwise the regular go-to order below is the fallback.
+	bool bTravel = false;
+	if (canTransportTo())
 	{
-		// Appended, not started: human go-to orders execute when the player ends the turn.
-		getGroup()->pushMission(MISSION_MOVE_TO, pTarget->getX_INLINE(), pTarget->getY_INLINE(), 0, true, false);
+		static_cast<CvUnitAI*>(this)->AI_startTravel(pTarget->getX_INLINE(), pTarget->getY_INLINE());
+		bTravel = (getGroup()->getAutomateType() == AUTOMATE_TRAVEL);
+	}
+
+	if (bTravel || generatePath(pTarget->plot(), 0, false))
+	{
+		if (!bTravel)
+		{
+			// Fallback, the regular go-to order: appended, not started (human go-to orders execute when the player ends the turn).
+			getGroup()->pushMission(MISSION_MOVE_TO, pTarget->getX_INLINE(), pTarget->getY_INLINE(), 0, true, false);
+		}
 
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_HEADING", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
 	}
 	else
 	{
 		// no land route (other landmass, blocked): the unit stays in the school city
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_ROUTE", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_YELLOW, true, true);
 	}
 }
