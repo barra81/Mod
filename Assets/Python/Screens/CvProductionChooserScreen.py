@@ -34,6 +34,7 @@ class CvProductionChooserScreen:
 	def __init__(self):
 		self.SCREEN_NAME = "ProductionChooserScreen"
 		self.TABLE = "ProductionChooserTable"
+		self.ROW_HEIGHT = 34 # height of a row of the list (the icons are 32)
 		self.lPending = [] # (player, city ID, order, data, finish) of the colonies that wait
 		self.lRows = [] # table row -> (kind of row, data)
 		self.iPlayer = -1
@@ -249,7 +250,7 @@ class CvProductionChooserScreen:
 		self.W = min(iScreenW * 3 / 8, max(320, iTextW + 2 * iMargin + 8))
 
 		# the height: as much as the list needs, not more than 72% of the screen
-		iRowH = 26
+		iRowH = self.ROW_HEIGHT
 		iTitleH = 70
 		iRestH = 0
 		if len(szRest) > 0:
@@ -313,6 +314,8 @@ class CvProductionChooserScreen:
 	def addRow(self, screen, szText, szButton, eWidget, iData1, iData2, tRow):
 		iRow = len(self.lRows)
 		screen.appendTableRow(self.TABLE)
+		# (more room between the rows than the table gives by itself)
+		screen.setTableRowHeight(self.TABLE, iRow, self.ROW_HEIGHT)
 		screen.setTableText(self.TABLE, 0, iRow, u"<font=3>" + szText + u"</font>", szButton, eWidget, iData1, iData2, CvUtil.FONT_LEFT_JUSTIFY)
 		self.lRows.append(tRow)
 
