@@ -127,10 +127,12 @@ class CvExpertQueueScreen:
 
 	# ---------------------------------------------------------------- queue
 
-	def countSchools(self, lCities, iUnit, iCity):
-		# schools that can train this entry within their level and travel limits (gold aside)
+	def countSchools(self, lCities, iUnit, iCity, iSchoolOnly):
+		# schools that can train this entry within their level and travel limits (gold aside); iSchoolOnly: the entry is bound to the school of that city (-1: any school)
 		iCount = 0
 		for pSchool in lCities:
+			if iSchoolOnly != -1 and pSchool.getID() != iSchoolOnly:
+				continue
 			iReason = pSchool.getExpertQueueSkipReason(iUnit, iCity)
 			if iReason == SKIP_FITS or iReason == SKIP_NO_GOLD:
 				iCount += 1
@@ -188,7 +190,7 @@ class CvExpertQueueScreen:
 				else:
 					szJob = localText.getText("TXT_KEY_EXPERT_QUEUE_NO_JOB", ())
 
-			iSchools = self.countSchools(lCities, iUnit, iCity)
+			iSchools = self.countSchools(lCities, iUnit, iCity, player.getExpertQueueEntrySchool(i))
 			szSchools = u"%d" % iSchools
 			if iSchools == 0:
 				szSchools = localText.changeTextColor(szSchools, ColorTypes.COLOR_RED)

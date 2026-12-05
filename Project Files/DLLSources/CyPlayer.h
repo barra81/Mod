@@ -435,6 +435,7 @@ public:
 	int getExpertQueueCity(int iIndex) const;
 	int getExpertQueueProfession(int iIndex) const;
 	int getExpertQueuePlot(int iIndex) const;
+	int getExpertQueueEntrySchool(int iIndex) const; // the school the entry is bound to (mode "This city" of the request popup), -1 = any school
 	int countExpertQueueEntries(int iCityID, int iProfession, int iCityPlot) const;
 	int getExpertQueueRevision() const;
 	bool isExpertQueueTeachable(int iUnit) const;

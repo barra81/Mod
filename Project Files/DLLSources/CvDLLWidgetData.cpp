@@ -280,7 +280,8 @@ static void parseExpertQueueHelp(const CvWidgetDataStruct& widgetDataStruct, CvW
 	int iLoop;
 	for (const CvCity* pSchool = kPlayer.firstCity(&iLoop); pSchool != NULL; pSchool = kPlayer.nextCity(&iLoop))
 	{
-		const int iReason = pSchool->getExpertQueueSkipReason(kEntry.eUnit, kEntry.iCityID, NULL);
+		// (an entry that is bound to one school lists that one only)
+		const int iReason = pSchool->getExpertQueueSkipReason(kEntry.eUnit, kEntry.iCityID, NULL, false, kEntry.iSchoolCity);
 		if (iReason != CvCity::EXPERT_QUEUE_FITS && iReason != CvCity::EXPERT_QUEUE_NO_GOLD)
 		{
 			continue;

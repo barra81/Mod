@@ -786,8 +786,8 @@ public:
 	void setColonistLocked(bool bNewValue);
 
 	// expert queue - start
-	// Gives a freshly trained expert a go-to order to the colony it was queued for. Nothing is stored:
-	// on arrival (or if the order breaks) the player decides what the unit does.
+	// Sends a freshly trained expert to the colony it was queued for: travel automation of "Transport to City", the regular go-to order as
+	// fallback. Nothing is stored: on arrival (or if the order breaks) the player decides what the unit does.
 	void startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTypes eProfession);
 	// expert queue - end
 

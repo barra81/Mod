@@ -13607,9 +13607,14 @@ int CvCity::getExpertTravelTurnsUI(int iCityID) const
 
 // Why this school can't train eUnit for the target city right now (EXPERT_QUEUE_FITS = it can).
 // pTravel: result of calculateExpertTravelTurns (required in synced code), NULL = UI cache (UI only).
-int CvCity::getExpertQueueSkipReason(UnitTypes eUnit, int iTargetCityID, const ExpertTravelList* pTravel, bool bIgnoreTravel) const
+int CvCity::getExpertQueueSkipReason(UnitTypes eUnit, int iTargetCityID, const ExpertTravelList* pTravel, bool bIgnoreTravel, int iSchoolOnly) const
 {
 	const CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
+
+	if (iSchoolOnly != -1 && iSchoolOnly != getID())
+	{
+		return EXPERT_QUEUE_OTHER_SCHOOL;
+	}
 
 	const int iPrice = getSpecialistTuition(eUnit);
 	if (iPrice < 0)
@@ -13682,7 +13687,7 @@ bool CvCity::doExpertQueueGraduation(int iStudentId)
 	for (uint i = 0; i < aiOrder.size(); ++i)
 	{
 		const CvPlayer::ExpertQueueEntry& kEntry = kOwner.getExpertQueueEntry(aiOrder[i]);
-		if (getExpertQueueSkipReason(kEntry.eUnit, kEntry.iCityID, &kTravel) == EXPERT_QUEUE_FITS)
+		if (getExpertQueueSkipReason(kEntry.eUnit, kEntry.iCityID, &kTravel, false, kEntry.iSchoolCity) == EXPERT_QUEUE_FITS)
 		{
 			return trainExpertQueueEntry(iStudentId, kEntry.iID);
 		}
@@ -13697,6 +13702,11 @@ bool CvCity::trainExpertQueueEntry(int iStudentId, int iEntryID)
 	CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
 	const int iIndex = kOwner.getExpertQueueIndex(iEntryID);
 	if (iIndex < 0 || getPopulationUnitById(iStudentId) == NULL)
+	{
+		return false;
+	}
+	// an entry that is bound to the school of another city is not trained here
+	if (!kOwner.isExpertQueueEntryForSchool(iIndex, getID()))
 	{
 		return false;
 	}

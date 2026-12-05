@@ -1751,6 +1751,11 @@ int CyPlayer::getExpertQueuePlot(int iIndex) const
 	return (m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize()) ? m_pPlayer->getExpertQueueEntry(iIndex).iCityPlot : -1;
 }
 
+int CyPlayer::getExpertQueueEntrySchool(int iIndex) const
+{
+	return (m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize()) ? m_pPlayer->getExpertQueueEntry(iIndex).iSchoolCity : -1;
+}
+
 int CyPlayer::countExpertQueueEntries(int iCityID, int iProfession, int iCityPlot) const
 {
 	return m_pPlayer ? m_pPlayer->countExpertQueueEntries(iCityID, (ProfessionTypes)iProfession, iCityPlot) : 0;

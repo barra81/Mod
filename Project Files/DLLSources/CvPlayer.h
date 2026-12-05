@@ -852,7 +852,10 @@ public:
 		int iCityPlot;                 // city plot index for field jobs, -1 = any plot
 		int iRank;                     // 0 = no rank. The rank counts in the ranking of the school iRankCity: 1, 2, 3, ... without gaps, one entry each
 		int iRankCity;                 // ID of the school city the rank counts for (-1 = no rank)
+		int iSchoolCity;               // -1 = any school of the player may train it; otherwise only the school of this city (set in the request popup in the mode "this city")
 	};
+	// flag in iData3 of PLAYER_ACTION_EXPERT_QUEUE_ADD / _ADD_FREE: the entry is only for the school of its target city (iSchoolCity)
+	enum { EXPERT_QUEUE_SCHOOL_ONLY_FLAG = 0x1000000 };
 	int getExpertQueueSize() const;
 	const ExpertQueueEntry& getExpertQueueEntry(int iIndex) const;
 	int getExpertQueueIndex(int iID) const;
@@ -868,13 +871,16 @@ public:
 	// bIgnoreTravel: without the travel limits of the schools (for the message "student will graduate soon", no travel search)
 	void getExpertQueueStudentPlan(std::vector<std::pair<int, int> >& aPlan, int& iNumStudents, bool bIgnoreTravel = false) const;
 	// iRank: wanted rank (0 = none) in the ranking of the school (see getExpertQueueRankSchool). A rank above the highest rank in use + 1 becomes that; the entry that holds the rank takes over the (old) rank of the new entry, i.e. loses it.
-	void addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank = 0);
+	// iSchoolCity: -1 = any school, otherwise only the school of that city may train the expert (it must be able to teach him)
+	void addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank = 0, int iSchoolCity = -1);
 	void removeExpertQueueEntry(int iID);
 	void moveExpertQueueEntry(int iID, int iDelta);
 	void setExpertQueueEntryRank(int iID, int iRank);       // 0 = remove the rank; a rank another entry holds in the same ranking: that entry takes over the old rank of this one
 	int getExpertQueueMaxRank(int iSchoolID, int iExceptID) const; // highest rank in the ranking of a school, without entry iExceptID (0 = none)
-	// The school whose ranking an entry for target city iTargetCityID belongs to: the target city if its school can teach the expert, otherwise the first city that can (-1 = none)
-	int getExpertQueueRankSchool(int iTargetCityID, UnitTypes eUnit) const;
+	// The school whose ranking an entry for target city iTargetCityID belongs to: iSchoolOnly if the entry is bound to one school, else the target city if its school can teach the expert, otherwise the first city that can (-1 = none)
+	int getExpertQueueRankSchool(int iTargetCityID, UnitTypes eUnit, int iSchoolOnly = -1) const;
+	// true if the school of city iSchoolID may train the entry (no school bound, or this one)
+	bool isExpertQueueEntryForSchool(int iIndex, int iSchoolID) const;
 	// Indices of the entries in the order a student of this school takes them: the ones ranked for the school by rank, then all others in the order of the queue
 	void getExpertQueueOrderForSchool(int iSchoolID, std::vector<int>& aiIndices) const;
 	void purgeExpertQueue();
