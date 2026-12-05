@@ -648,6 +648,7 @@ void CvGame::uninit()
 void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 {
 	g_bWtpResourceLayerSynced = false; // WTP: a new or loaded game, the resource layer is set off again (see the top of the file)
+	WtpTiming::newGame(); // WTP: the caches of the AI and of the logs that live longer than one call start new (see WtpTiming::gameNumber)
 #ifndef CHECK_GLOBAL_CONSTANTS
 	GAME_IS_STARTING_UP = true;
 #endif
