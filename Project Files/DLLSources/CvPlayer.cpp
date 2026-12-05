@@ -25416,6 +25416,12 @@ void CvPlayer::doAILogicforUsedShipDeals()
 		}
 	}
 
+	// WTP: a warship that carries goods and colonists in peace (unit AI transport) is a warship still, as in the AI's other
+	// purchases; counted as a transport it made the AI buy one used warship after the other
+	const int iWarshipsAsTransports = GET_PLAYER(getID()).AI_numWarshipsAsTransports();
+	iNumTransportShips -= iWarshipsAsTransports;
+	iNumCombatShips += iWarshipsAsTransports;
+
 	// we count the Cities
 	int iNumCities = getNumCities();
 
@@ -25469,6 +25475,9 @@ void CvPlayer::doAILogicforUsedShipDeals()
 	// also reset the counter so AI will also have to wait for next bargain
 	if (bShipShouldBeAcquired)
 	{
+		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), "WTP decision: Player %d (%S) turn %d buys the used ship %S for %d gold (gold %d): %d transports, %d warships, %d colonies",
+			getID(), getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), GC.getUnitInfo(eUnit).getDescription(), iShipPrice, getGold(),
+			iNumTransportShips, iNumCombatShips, iNumCities);
 		acquireUsedShip(eShipClassTypeID, iShipPrice);
 		// WTP: the timer is kept per king (isKingWillingToTradeUsedShips checks the one of our parent); with getID() the AI's
 		// own entry was set and it could buy a used ship every turn (the Swedes bought war caravels in turns 66 and 67)
