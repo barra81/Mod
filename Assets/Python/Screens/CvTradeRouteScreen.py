@@ -1671,25 +1671,6 @@ class CvTradeRouteScreen:
 		self.dRawState[iYield] = iState
 		return iState
 
-	# the good whose picture is at a place of the screen (the picture and its frames), -1 if none
-	def getIconYieldAt(self, iCX, iCY):
-		try:
-			iCX = int(iCX / self.fScale)
-			iCY = int(iCY / self.fScale)
-			if self.bFinished or self.pHost == None:
-				return -1
-			for iSlot in range(self.iVisible):
-				iIndex = self.iFirst + iSlot
-				if iIndex >= len(self.aYields):
-					break
-				iX = self.OX + 22
-				iY = self.OY + self.LIST_Y + iSlot * self.ROW_H + (self.ROW_H - ICON_SIZE) / 2
-				if iCX >= iX - 8 and iCX < iX + ICON_SIZE + 8 and iCY >= iY - 8 and iCY < iY + ICON_SIZE + 8:
-					return self.aYields[iIndex]
-		except:
-			pass
-		return -1
-
 	# the note for the tooltip of a good with an outer frame (what the frame means, in its color); empty if the good has none
 	def getRawNote(self, iYield):
 		try:
