@@ -12146,11 +12146,11 @@ int CvPlayerAI::AI_desiredCityCount()
 		iTotal *= 133;
 		iTotal /= 100;
 	}
-	// WTP: colonial AIs need about 57% more population per wanted colony (43% before, raised by 10%)
+	// WTP: colonial AIs need about 75% more population per wanted colony (43% before, then 57%; user 2026-12-05: a few colonies less)
 	if (bColonial)
 	{
 		iTotal *= 100;
-		iTotal /= 157;
+		iTotal /= 175;
 	}
 
 	while (iTotal > 0)
@@ -12173,7 +12173,8 @@ int CvPlayerAI::AI_desiredCityCount()
 
 	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 	{
-		if (pLoopCity->getPopulation() >= 20)
+		// WTP (user 2026-12-05): one more colony for each colony of 35 or more (20 before)
+		if (pLoopCity->getPopulation() >= 35)
 		{
 			iCount++;
 		}
