@@ -732,7 +732,7 @@
 	</Define>
 	<Define>
 		<DefineName>SCORE_FATHER_FACTOR</DefineName>
-		<iDefineIntVal>1500</iDefineIntVal>
+		<iDefineIntVal>750</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>UNITCLASS_SMUGGLING_SHIP</DefineName>
