@@ -10924,7 +10924,22 @@ void CvPlayer::deleteEventTriggered(int iID)
 
 void CvPlayer::addMessage(const CvTalkingHeadMessage& message)
 {
+	// WTP: memory: the game shows only the turn log of the active player, but it kept the messages of every player, also of the AI
+	// colonies, natives and kings, and the major events (founding fathers, captured colonies, ...) never expire: in a late game on a
+	// big map tens of thousands of messages (about half of the data of a savegame), most of them copies of the same message for up to
+	// 49 players. Only a player whose log can be shown keeps them (see isMessageLogKept)
+	if (!isMessageLogKept())
+	{
+		return;
+	}
 	m_listGameMessages.push_back(message);
+}
+
+// WTP: memory: the messages are kept for a human player (the slot, so also while the AI plays for him with AI autoplay) and, in debug
+// mode, for every player (the log of another player can be looked at there)
+bool CvPlayer::isMessageLogKept() const
+{
+	return GC.getInitCore().getHuman(getID()) || GC.getGameINLINE().isDebugMode();
 }
 
 
@@ -10942,6 +10957,16 @@ const CvMessageQueue& CvPlayer::getGameMessages() const
 
 void CvPlayer::expireMessages()
 {
+	if (!isMessageLogKept())
+	{
+		// WTP: memory: a savegame of an older version still has the messages of this player (see addMessage)
+		if (!m_listGameMessages.empty())
+		{
+			m_listGameMessages.clear();
+			gDLL->getInterfaceIFace()->dirtyTurnLog(getID());
+		}
+		return;
+	}
 	CvMessageQueue::iterator it = m_listGameMessages.begin();
 	bool bFoundExpired = false;
 	while(it != m_listGameMessages.end())
@@ -14949,10 +14974,13 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 	{
 		// Fastpath for event trigger callbacks:
 		// Before we invoke the slow python callback, check if we can obtain the result directly
+		// WTP: memory: the triggered data is deleted when the trigger fails here (as after the python callback); it stayed in the list
+		// of the player for good (and in the savegame)
 		if (0 == strcmp(kTrigger.getPythonCanDo(), "isPlayable"))
 		{
 			if (!isPlayable())
 			{
+				deleteEventTriggered(pTriggerData->getID());
 				return NULL;
 			}
 		}
@@ -14960,6 +14988,7 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 		{
 			if (!isHuman())
 			{
+				deleteEventTriggered(pTriggerData->getID());
 				return NULL;
 			}
 		}
@@ -14969,6 +14998,7 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 			const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
 			if (GC.getGameINLINE().getSorenRandNum(1000, "(c) TAC 2010 Events") >= kEvent.getGenericParameter(3))
 			{
+				deleteEventTriggered(pTriggerData->getID());
 				return NULL;
 			}
 		}
@@ -15052,7 +15082,19 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 
 	if (bFire)
 	{
+		// WTP: an AI applies the event in trigger() (or finds none it can do) and the triggered data is deleted there. The random numbers
+		// below were then set in the deleted data (memory that was freed already). They are drawn all the same, so the random numbers of
+		// the game stay as they were.
+		const int iTriggeredId = pTriggerData->getID();
+		const EventTriggerTypes eTriggerDrawn = pTriggerData->m_eTrigger;
 		trigger(*pTriggerData);
+		if (getEventTriggered(iTriggeredId) == NULL)
+		{
+			EventTriggeredData kDrawn;
+			kDrawn.m_eTrigger = eTriggerDrawn;
+			kDrawn.setRandomNumbers();
+			return NULL;
+		}
 	}
 
 	// add random numbers in sync for use in async later
@@ -16239,6 +16281,12 @@ void CvPlayer::trigger(const EventTriggeredData& kData)
 		if (NO_EVENT != eEvent)
 		{
 			applyEvent(eEvent, kData);
+		}
+		else
+		{
+			// WTP: memory: no event of the trigger can be done: the triggered data is not needed. It stayed in the list for good, and a
+			// trigger that always fires (a quest the AI cannot take) left one more every turn (hundreds per player in a late game)
+			deleteEventTriggered(kData.getID());
 		}
 	}
 }
