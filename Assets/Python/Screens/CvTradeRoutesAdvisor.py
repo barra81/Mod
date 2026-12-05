@@ -112,10 +112,11 @@ class CvTradeRoutesAdvisor:
 			return
 
 		# WTP: opened from the trade routes tab of the domestic advisor: go back there when closed
-		self.bReturnToDomestic = (time.time() - getattr(self, "fReturnToDomesticTime", -100.0) < 5.0)
+		# (time.clock(), like the screens that set the times: time.time() of the game does not advance between the frames)
+		self.bReturnToDomestic = (time.clock() - getattr(self, "fReturnToDomesticTime", -100.0) < 5.0)
 		self.fReturnToDomesticTime = -100.0
 		# WTP: opened from the transport overview: go back there when closed
-		self.bReturnToOverview = (time.time() - getattr(self, "fReturnToOverviewTime", -100.0) < 5.0)
+		self.bReturnToOverview = (time.clock() - getattr(self, "fReturnToOverviewTime", -100.0) < 5.0)
 		self.fReturnToOverviewTime = -100.0
 		
 		# Cargo list
@@ -328,8 +329,13 @@ class CvTradeRoutesAdvisor:
 		def sortByDestinationCities(pRoute):
 			return pRoute.getDestinationCityName()
 		
-		# WTP: the routes to a harbor in Europe (far harbor: no city as destination) come first as a group of their own, then the others
-		self.CurrentList.sort(key=lambda r: (r.getDestinationCity().iID != self.EUROPE_CITY, r.getSourceCityName(), r.getYield(), r.getDestinationCityName()))
+		# WTP: the routes to a harbor in Europe (far harbor: no city as destination) come first as a group of their own, sorted by the good (the order of the
+		# goods of the game), then by the colony; the others after them by colony, good and destination
+		def sortRoutes(pRoute):
+			if pRoute.getDestinationCity().iID == self.EUROPE_CITY:
+				return (0, pRoute.getYield(), pRoute.getSourceCityName(), u"")
+			return (1, pRoute.getSourceCityName(), pRoute.getYield(), pRoute.getDestinationCityName())
+		self.CurrentList.sort(key=sortRoutes)
 		szTable = self.TableNames[self.CURRENT_TABLE]
 		
 		screen.modifyLabel(self.szTitle, u"<font=3b>" + self.TableLabel[self.CURRENT_TABLE] + u"</font>", CvUtil.FONT_LEFT_JUSTIFY)

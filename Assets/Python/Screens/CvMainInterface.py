@@ -1805,6 +1805,36 @@ class CvMainInterface:
 		except:
 			pass
 
+	# WTP: the automation functions of Hannes (and the path options) begin at the very left of the row of unit actions when they are there, in this order
+	# from left to right (see updateSelectionButtons): Transport to Plot, Transport to City, the path options, Patrol, the treasure automations, job
+	# assignment and Transport to Destination, native trade and supply, the pioneer automations. Transport to Plot is an interface mode (the button
+	# lets the player pick the plot, INTERFACEMODE_TRANSPORT_TO), the others are missions, commands or automations
+	WTP_LEFT_ACTION_TYPES = ("INTERFACEMODE_TRANSPORT_TO", "MISSION_TRANSPORT_TO", "COMMAND_TRANSPORT_TO_CITY", "COMMAND_ALLOW_DANGEROUS_PATH", "COMMAND_DISALLOW_DANGEROUS_PATH",
+		"COMMAND_ALLOW_DIRECT_PATH", "COMMAND_DISALLOW_DIRECT_PATH", "AUTOMATE_PATROL", "AUTOMATE_TREASURE", "AUTOMATE_TREASURE_SHIP", "COMMAND_ASSIGN_JOB",
+		"AUTOMATE_ASSIGN_JOB", "AUTOMATE_TRAVEL", "AUTOMATE_NATIVE_TRADE", "AUTOMATE_NATIVE_SUPPLY", "AUTOMATE_PIONEER_PLAN", "AUTOMATE_PRIVATE_BUILD")
+	dLeftActionRank = None # (kind, type number) -> place from the left, built at the first use
+
+	# the place of an action in WTP_LEFT_ACTION_TYPES (0 = the very left), -1 if it is not one of them
+	def getLeftActionRank(self, iAction):
+		try:
+			if self.dLeftActionRank is None:
+				dRank = {}
+				for iRank in range(len(self.WTP_LEFT_ACTION_TYPES)):
+					szType = self.WTP_LEFT_ACTION_TYPES[iRank]
+					iType = gc.getInfoTypeForString(szType)
+					if iType < 0 and szType.startswith("INTERFACEMODE_"):
+						iType = int(getattr(InterfaceModeTypes, szType, -1))
+					if iType >= 0:
+						dRank[(szType.split("_")[0], iType)] = iRank
+				self.dLeftActionRank = dRank
+			info = gc.getActionInfo(iAction)
+			for (szKind, iType) in (("INTERFACEMODE", info.getInterfaceModeType()), ("MISSION", info.getMissionType()), ("COMMAND", info.getCommandType()), ("AUTOMATE", info.getAutomateType())):
+				if iType >= 0 and self.dLeftActionRank.has_key((szKind, iType)):
+					return self.dLeftActionRank[(szKind, iType)]
+		except:
+			pass
+		return -1
+
 	# WTP: the automate type a HUD button stands for (R button: trade routes, C button: full automation), -1 for other buttons
 	def getAutomateTypeOfButton(self, iAction):
 		try:
@@ -2190,8 +2220,31 @@ class CvMainInterface:
 						screen.deleteWidget("WtpPortRing" + str(iRing))
 					screen.deleteWidget("WtpCycleLeft")
 					screen.deleteWidget("WtpCycleRight")
+					# WTP: the automation functions of Hannes always begin at the very left (getLeftActionRank). The row is built from the right, so they come
+					# last, the first of them at the very left; the buttons to create / split a group keep their place between them and the other actions
+					aNormalActions = []
+					aLeftActions = []
 					for i in actions:
+						iRank = self.getLeftActionRank(i)
+						if iRank >= 0:
+							aLeftActions.append((iRank, i))
+						else:
+							aNormalActions.append(i)
+					aLeftActions.sort()
+					aLeftActions.reverse()
+					aOrderedActions = aNormalActions + [tLeft[1] for tLeft in aLeftActions]
+					iGroupButtons = 0
+					if CyInterface().canCreateGroup():
+						iGroupButtons += 1
+					if CyInterface().canDeleteGroup():
+						iGroupButtons += 1
+					iGroupSlot = -1 # the place of the group buttons when automation functions follow them
+					for iOrder in range(len(aOrderedActions)):
+						i = aOrderedActions[iOrder]
 						if CyInterface().canHandleAction(i, True):
+							if iOrder >= len(aNormalActions) and iGroupSlot < 0:
+								iGroupSlot = iCount
+								iCount += iGroupButtons
 							Xcord = ACTION_BUTTON_X_BEGIN - iCount * ACTION_BUTTON_X_STEP - LARGE_BUTTON_SIZE
 							Ycord = yResolution - SADDLE_HEIGHT / 8
 							szName = "ActionButton" + str(iCount)
@@ -2232,6 +2285,9 @@ class CvMainInterface:
 
 							iCount += 1
 
+					# (WTP: their place before the automation functions, see above)
+					if iGroupSlot >= 0:
+						iCount = iGroupSlot
 					if (CyInterface().canCreateGroup()):
 						Xcord = ACTION_BUTTON_X_BEGIN - iCount * ACTION_BUTTON_X_STEP - LARGE_BUTTON_SIZE
 						Ycord = yResolution - SADDLE_HEIGHT / 8
@@ -4018,7 +4074,6 @@ class CvMainInterface:
 			pPlayer = gc.getPlayer(iPlayer)
 			iRoutes = int(AutomateTypes.AUTOMATE_TRANSPORT_ROUTES)
 			iFull = int(AutomateTypes.AUTOMATE_TRANSPORT_FULL)
-			fNow = time.time()
 			pSel = CyInterface().getHeadSelectedUnit()
 			iSel = -1
 			iSelAuto = -1

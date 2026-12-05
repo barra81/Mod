@@ -1147,7 +1147,7 @@ class CvDomesticAdvisor:
 			# trade routes tab: open the assign trade routes screen (R); it returns to the advisor when closed
 			if self.CurrentState == self.TRADEROUTE_STATE:
 				import CvScreensInterface
-				CvScreensInterface.tradeRoutesAdvisor.fReturnToDomesticTime = time.time()
+				CvScreensInterface.tradeRoutesAdvisor.fReturnToDomesticTime = time.clock() # (time.clock(): time.time() of the game does not advance between the frames)
 				popupInfo = CyPopupInfo()
 				popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
 				popupInfo.setText(u"showTradeRoutesAdvisor")

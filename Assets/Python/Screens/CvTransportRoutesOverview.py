@@ -63,7 +63,7 @@ def offerTransportName(iUnit, bAuto):
 	pUnit = player.getUnit(iUnit)
 	if pUnit == None or pUnit.isNone():
 		return
-	fNow = time.time()
+	fNow = time.clock() # (not time.time(): it does not advance between the frames of the game)
 	if fNow - g_RenameAsked.get(iUnit, -1000.0) < 10.0:
 		return
 	if bAuto:
@@ -685,7 +685,7 @@ class CvTransportRoutesOverview:
 		if iIndex < 0 or iIndex >= len(self.aVisible):
 			return
 		dTransport = self.Transports[self.aVisible[iIndex]]
-		g_RenameAsked[dTransport["unit"]] = time.time()
+		g_RenameAsked[dTransport["unit"]] = time.clock()
 		openNamePopup(dTransport["unit"], localText.getText("TXT_KEY_RENAME_UNIT", ()), dTransport["rawName"])
 		self.bRenameWatch = True
 
@@ -743,7 +743,7 @@ class CvTransportRoutesOverview:
 			CyInterface().selectUnit(pUnit, True, False, True)
 			pUnit.centerCamera()
 			import CvScreensInterface
-			CvScreensInterface.tradeRoutesAdvisor.fReturnToOverviewTime = time.time()
+			CvScreensInterface.tradeRoutesAdvisor.fReturnToOverviewTime = time.clock()
 			popupInfo = CyPopupInfo()
 			popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
 			popupInfo.setText(u"showTradeRoutesAdvisor")

@@ -301,7 +301,8 @@ class CvMilitaryAdvisor:
 			if (inputClass.getData1() == self.UNIT_TOGGLE):
 				self.toggleUnitCheckBox(inputClass.getData2())
 				# WTP: double click on a unit: jump to it on the map
-				fNow = time.time()
+				# (time.clock(): time.time() of the game does not advance between the frames, two clicks seconds apart counted as a double click)
+				fNow = time.clock()
 				if (inputClass.getData2() == getattr(self, "iLastUnitClick", -2) and fNow - getattr(self, "fLastUnitClick", 0.0) < 0.5):
 					self.iLastUnitClick = -2
 					self.jumpToUnit(inputClass.getData2())
