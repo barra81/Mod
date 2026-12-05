@@ -251,7 +251,7 @@ class CvProductionChooserScreen:
 				CyInterface().selectCity(pCity, True)
 		elif iKind == ROW_BUY:
 			# as the popup: the project goes back on the order queue, then only its missing goods are bought
-			eHurry = gc.getInfoTypeForString("HURRY_GOLD")
+			eHurry = int(HurryTypes.HURRY_GOLD)
 			if eHurry >= 0:
 				if self.iOrder == int(OrderTypes.ORDER_TRAIN):
 					CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_TRAIN_UNIT, self.iData, -1, False, False, False, False)
