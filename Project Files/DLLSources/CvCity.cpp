@@ -14219,9 +14219,9 @@ bool CvCity::educateStudent(int iUnitId, UnitTypes eUnit, CvUnit** ppNewUnit)
 	return true;
 }
 
-// WTP: free places in the school are taken by free colonists on the colony plot: units of the owner that are not on a ship, have the
-// default profession (no equipment), are not automated and have no orders (a unit on its way somewhere keeps going), and can study here.
-// The one that learns best first (student weight, then the lowest ID: the same choice on every machine). Returns how many joined.
+// WTP: free places in the school are taken by free colonists on the colony plot: only units of the class Free Colonist (UNITCLASS_COLONIST)
+// of the owner that are not on a ship, have the default profession (no equipment), are not automated and have no orders (a unit on its way
+// somewhere keeps going), and can study here; the lowest ID first (the same choice on every machine). Returns how many joined.
 int CvCity::wtpRefillSchool(const CvUnit* pExclude)
 {
 	CvPlot* const pCityPlot = plot();
@@ -14229,18 +14229,22 @@ int CvCity::wtpRefillSchool(const CvUnit* pExclude)
 	{
 		return 0;
 	}
-	const ProfessionTypes eDefault = (ProfessionTypes)GC.getCivilizationInfo(GET_PLAYER(getOwnerINLINE()).getCivilizationType()).getDefaultProfession();
+	const ProfessionTypes eDefault = GC.getCivilizationInfo(GET_PLAYER(getOwnerINLINE()).getCivilizationType()).getDefaultProfession();
+	const UnitClassTypes eFreeColonist = (UnitClassTypes)GC.getInfoTypeForString("UNITCLASS_COLONIST");
+	if (eFreeColonist == NO_UNITCLASS)
+	{
+		return 0;
+	}
 	int iJoined = 0;
 	for (;;)
 	{
 		CvUnit* pBest = NULL;
 		ProfessionTypes eBestProfession = NO_PROFESSION;
-		int iBestWeight = 0;
 		for (int i = 0; i < pCityPlot->getNumUnits(); ++i)
 		{
 			CvUnit* const pLoopUnit = pCityPlot->getUnitByIndex(i);
 			if (pLoopUnit == NULL || pLoopUnit == pExclude || pLoopUnit->getOwnerINLINE() != getOwnerINLINE() || pLoopUnit->isCargo()
-				|| pLoopUnit->getProfession() != eDefault)
+				|| pLoopUnit->getUnitClassType() != eFreeColonist || pLoopUnit->getProfession() != eDefault)
 			{
 				continue;
 			}
@@ -14249,8 +14253,7 @@ int CvCity::wtpRefillSchool(const CvUnit* pExclude)
 			{
 				continue;
 			}
-			const int iWeight = pLoopUnit->getUnitInfo().getStudentWeight();
-			if (iWeight <= 0 || iWeight < iBestWeight || (iWeight == iBestWeight && pBest != NULL && pLoopUnit->getID() > pBest->getID()))
+			if (pBest != NULL && pLoopUnit->getID() > pBest->getID())
 			{
 				continue;
 			}
@@ -14266,7 +14269,6 @@ int CvCity::wtpRefillSchool(const CvUnit* pExclude)
 				{
 					pBest = pLoopUnit;
 					eBestProfession = eProfession;
-					iBestWeight = iWeight;
 					break;
 				}
 			}
