@@ -248,6 +248,17 @@ class CvEventManager:
 		except:
 			pass
 
+		# WTP: Esc closes the production choice window (a frozen tooltip goes first)
+		try:
+			if eventType == self.EventKeyDown and int(key) == int(InputTypes.KB_ESCAPE) and CvScreensInterface.productionChooserScreen.isOpen() and not CvScreensInterface.tradeRouteScreen.isOpen() and not CvScreensInterface.yieldAmountScreen.isOpen():
+				if CvScreensInterface.mainInterface.isTipFrozen():
+					CvScreensInterface.mainInterface.unfreezeCursorTooltip()
+				else:
+					CvScreensInterface.productionChooserScreen.closeByKey()
+				return 1
+		except:
+			pass
+
 		# WTP: the import / export window of the city screen takes all keys while it is open (Esc closes it)
 		if (CvScreensInterface.tradeRouteScreen.isOpen()):
 			# WTP: nested tooltips in the window: X freezes the tooltip (a short press), unless the search field was clicked (then X is a
@@ -594,6 +605,12 @@ class CvEventManager:
 		try:
 			if bActive:
 				CvScreensInterface.yieldAmountScreen.windowActivated()
+		except:
+			pass
+		# the production choice window is drawn again (its widgets on the main interface are gone)
+		try:
+			if bActive:
+				CvScreensInterface.productionChooserScreen.windowActivated()
 		except:
 			pass
 

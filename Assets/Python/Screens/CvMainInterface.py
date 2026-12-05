@@ -1667,10 +1667,20 @@ class CvMainInterface:
 		except:
 			pass
 
+		# WTP: the same for the production choice window in the city screen (on the map the redraw does no harm)
+		try:
+			if CvScreensInterface.productionChooserScreen.isOpen() and CyInterface().isCityScreenUp():
+				return 0
+		except:
+			pass
+
 		# WTP: while the amount dialog is drawn on this screen the interface must not be redrawn: the redraw then treats the city
 		# screen like the map (minimap, date, money text, dark goods bar appear); the dirty bits stay set and are handled afterwards
+		try:
 			if CvScreensInterface.yieldAmountScreen.isHostMain():
 				return 0
+		except:
+			pass
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		if not INITIALIZED:
@@ -13378,6 +13388,11 @@ class CvMainInterface:
 		# the mouse wheel of the amount dialog (it has to run every frame, also when the message panel update has failed)
 		try:
 			CvScreensInterface.yieldAmountScreen.update(fDelta)
+		except:
+			pass
+		# the production choice window (drawn on this screen): hover, mouse wheel, closing
+		try:
+			CvScreensInterface.productionChooserScreen.update(fDelta)
 		except:
 			pass
 		self.updateBuildingUpgradePanel()

@@ -708,6 +708,11 @@ def handleInput (argsList):
 		if (tradeRouteScreen.handleEmbeddedInput(inputClass)):
 			return 0
 
+	# WTP: the rows and buttons of the production choice window (drawn on the main interface)
+	if (productionChooserScreen.isOpen()):
+		if (productionChooserScreen.handleInput(inputClass)):
+			return 0
+
 	# WTP: the buttons of the amount dialog when it is drawn on a harbor screen
 	if (yieldAmountScreen.isOpen() and yieldAmountScreen.isEmbedded()):
 		if (yieldAmountScreen.handleEmbeddedInput(inputClass)):
@@ -959,7 +964,6 @@ HandleCloseMap = {  DAWN_OF_MAN : dawnOfMan,
 					YIELD_AMOUNT : yieldAmountScreen,
 				# TAC - Trade Routes Advisor - koma13 - END
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
-					PRODUCTION_CHOOSER_SCREEN : productionChooserScreen, # WTP: production choice (the next colony of its queue)
 				}
 #######################################################################################
 ## Handle Mouseover Map
@@ -1038,7 +1042,6 @@ HandleInputMap = {  MAIN_INTERFACE : mainInterface,
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
 					XML_EDITOR : xmlEditor,
 					EXPERT_QUEUE_SCREEN : expertQueueScreen, # expert queue
-					PRODUCTION_CHOOSER_SCREEN : productionChooserScreen, # WTP: production choice
 				}
 
 #######################################################################################

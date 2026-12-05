@@ -8,6 +8,9 @@
 ## Colonies that finish at the same time wait in a queue and come one after the other. The window is as wide as its longest text
 ## (at most 3/8 of the screen) and as high as its list (at most 72% of the screen). The camera goes to the colony of the window.
 ##
+## The window is drawn on the main interface (as the import / export window), not on a screen of its own: so our tooltips (with
+## freezing, X) work for the units and buildings of the list; the redraw of the city screen waits while it is open there.
+##
 ## OOS safety: the units, buildings and father points of the list carry the same widgets as the buttons of the popup
 ## (WIDGET_TRAIN / WIDGET_CONSTRUCT / WIDGET_CONVINCE with the city ID): a click does exactly what a click in the popup did,
 ## and the window closes in the next frame. "Examine settlement" and "buy the missing goods" do what the popup did.
@@ -27,6 +30,7 @@ localText = CyTranslator()
 ROW_DATA_BASE = 7700
 ROW_EXAMINE = 1
 ROW_BUY = 2
+ROW_EXIT = 3
 # the light layer behind the row under the cursor (as in the import / export window)
 ROW_HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPRowHover.dds"
 # an (almost) invisible image over the whole window: the panels let the mouse through, so without it the map under the
@@ -50,16 +54,57 @@ class CvProductionChooserScreen:
 		self.bFinish = False
 		self.bClosePending = False
 		self.bNextQueued = False
+		self.bOpen = False
+		self.aWidgets = [] # the names of the widgets of the window (they are removed again when it closes)
+		self.OX = 0
+		self.OY = 0
 
+	# the window is drawn on the main interface
 	def getScreen(self):
-		return CyGInterfaceScreen(self.SCREEN_NAME, CvScreenEnums.PRODUCTION_CHOOSER_SCREEN)
+		return CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+
+	def isOpen(self):
+		return self.bOpen
+
+	def addWidget(self, szName):
+		if szName not in self.aWidgets:
+			self.aWidgets.append(szName)
+		return szName
+
+	# the widgets of the window are removed (closing it)
+	def close(self):
+		if not self.bOpen:
+			return
+		self.bOpen = False
+		self.releaseWheel()
+		screen = self.getScreen()
+		for szName in self.aWidgets:
+			screen.deleteWidget(szName)
+		self.aWidgets = []
+		self.iDrawnSlots = 0
+		self.iHoverSlot = -1
+		# (the redraw of the interface waited while the window was open: the parts of the city screen are drawn now)
+		for szBit in ("MiscButtons_DIRTY_BIT", "GameData_DIRTY_BIT", "ResourceTable_DIRTY_BIT", "Minimap_Section_DIRTY_BIT", "Help_DIRTY_BIT", "InfoPane_DIRTY_BIT", "SelectionButtons_DIRTY_BIT", "CityScreen_DIRTY_BIT"):
+			try:
+				CyInterface().setDirty(getattr(InterfaceDirtyBits, szBit), True)
+			except:
+				pass
+
+	# the game window was activated again (Alt+Tab): the widgets of the main interface are gone, the window is drawn again
+	def windowActivated(self):
+		if not self.bOpen:
+			return
+		tState = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
+		self.close()
+		if not self.show(tState[0], tState[1], tState[2], tState[3], tState[4]):
+			self.queueNext()
 
 	# called by the DLL instead of the popup: 1 = the window takes it (shown now or queued), 0 = the popup is used
 	def request(self, iCity, iOrder, iData, bFinish):
 		iPlayer = gc.getGame().getActivePlayer()
 		if iPlayer < 0:
 			return 0
-		if self.getScreen().isActive():
+		if self.bOpen:
 			self.lPending.append((iPlayer, iCity, iOrder, iData, bFinish))
 			return 1
 		if self.show(iPlayer, iCity, iOrder, iData, bFinish):
@@ -70,10 +115,8 @@ class CvProductionChooserScreen:
 	def showNext(self):
 		if len(self.lPending) == 0:
 			return
-		screen = self.getScreen()
-		if screen.isActive():
-			# (the window of the colony before is still there: it is replaced)
-			screen.hideScreen()
+		# (the window of the colony before is still there: it is replaced)
+		self.close()
 		iActive = gc.getGame().getActivePlayer()
 		while len(self.lPending) > 0:
 			(iPlayer, iCity, iOrder, iData, bFinish) = self.lPending.pop(0)
@@ -268,37 +311,38 @@ class CvProductionChooserScreen:
 		iRows = len(lBuildRows) + 2
 		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + iRows * iRowH + 12 + iCannotH + iFooterH)
 
-		screen.setRenderInterfaceOnly(False)
-		screen.showScreen(PopupStates.POPUPSTATE_IMMEDIATE, False)
-		screen.setDimensions((iScreenW - self.W) / 2, (iScreenH - self.H) / 2, self.W, self.H)
-		screen.showWindowBackground(False)
+		# (the place on the screen: all widgets get it added, the main interface has absolute coordinates)
+		self.OX = (iScreenW - self.W) / 2
+		self.OY = (iScreenH - self.H) / 2
+		OX = self.OX
+		OY = self.OY
+		self.bOpen = True
+		self.aWidgets = []
 		# the background of our tooltips (the dark variant: three layers of the semi-transparent HUD help panel, see CvMainInterface.drawTipWindow)
 		for i in range(3):
-			screen.addPanel("ProductionChooserBack%d" % i, u"", u"", True, False, 0, 0, self.W, self.H, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.setImageButton("ProductionChooserBlocker", BLOCKER_ART, 0, 0, self.W, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.addPanel(self.addWidget("ProductionChooserBack%d" % i), u"", u"", True, False, OX, OY, self.W, self.H, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setImageButton(self.addWidget("ProductionChooserBlocker"), BLOCKER_ART, OX, OY, self.W, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
-		screen.setText("ProductionChooserTitle", "Background", szTitle, CvUtil.FONT_LEFT_JUSTIFY, iMargin, 6, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setText(self.addWidget("ProductionChooserTitle"), "Background", szTitle, CvUtil.FONT_LEFT_JUSTIFY, OX + iMargin, OY + 6, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		# (the military values in a line of their own: harbour, barracks, defense)
-		screen.setText("ProductionChooserMilitary", "Background", szMilitary, CvUtil.FONT_LEFT_JUSTIFY, iMargin, 38, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setText(self.addWidget("ProductionChooserMilitary"), "Background", szMilitary, CvUtil.FONT_LEFT_JUSTIFY, OX + iMargin, OY + 38, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		iY = iTitleH
 		if iRestH > 0:
-			screen.addMultilineText("ProductionChooserText", u"<font=3>" + szRest + u"</font>", iMargin, iY, self.W - 2 * iMargin, iRestH, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+			screen.addMultilineText(self.addWidget("ProductionChooserText"), u"<font=3>" + szRest + u"</font>", OX + iMargin, OY + iY, self.W - 2 * iMargin, iRestH, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 			iY += iRestH
 
 		# what the colony lacks the goods for: above the bottom line
 		iListBottom = self.H - iFooterH
 		if iCannotH > 0:
 			iListBottom -= iCannotH
-			screen.addMultilineText("ProductionChooserCannot", u"<font=2>" + szCannot + u"</font>", iMargin, iListBottom + 4, self.W - 2 * iMargin, iCannotH - 4, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+			screen.addMultilineText(self.addWidget("ProductionChooserCannot"), u"<font=2>" + szCannot + u"</font>", OX + iMargin, OY + iListBottom + 4, self.W - 2 * iMargin, iCannotH - 4, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 
-		screen.setText("ProductionChooserExit", "Background", u"<font=3>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, self.W - iMargin, self.H - iFooterH + 12, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_CLOSE_SCREEN, -1, -1)
-		screen.setActivation("ProductionChooserExit", ActivationTypes.ACTIVATE_MIMICPARENTFOCUS)
+		# (not WIDGET_CLOSE_SCREEN: on the main interface that one deselects the cities)
+		screen.setText(self.addWidget("ProductionChooserExit"), "Background", u"<font=3>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, OX + self.W - iMargin, OY + self.H - iFooterH + 12, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_EXIT, -1)
 
 		# the list: own rows (icon and text) with the light layer behind the row under the cursor, as in the import / export window
 		# (ROW_HOVER_ART); the mouse wheel scrolls it while the cursor is in the window. The rows of the popup in its order.
-		self.OX = (iScreenW - self.W) / 2
-		self.OY = (iScreenH - self.H) / 2
 		self.LIST_X = iMargin
 		self.LIST_Y = iY
 		self.LIST_W = self.W - 2 * iMargin
@@ -334,6 +378,7 @@ class CvProductionChooserScreen:
 		for iSlot in range(self.iDrawnSlots):
 			for szPart in ("L", "I", "T"):
 				screen.deleteWidget("PCRow%s%d" % (szPart, iSlot))
+				# (the widgets of the row are kept in aWidgets anyway: removed on close)
 		screen.deleteWidget("PCRowPos")
 		self.iDrawnSlots = 0
 		self.iHoverSlot = -1
@@ -342,18 +387,19 @@ class CvProductionChooserScreen:
 			if iIndex >= len(self.aRows):
 				break
 			(szText, szButton, eWidget, iData1, iData2) = self.aRows[iIndex]
-			iY = self.LIST_Y + iSlot * self.ROW_HEIGHT
-			szLayer = "PCRowL%d" % iSlot
-			screen.setImageButton(szLayer, ROW_HOVER_ART, self.LIST_X, iY, self.LIST_W, self.ROW_HEIGHT, eWidget, iData1, iData2)
+			iX = self.OX + self.LIST_X
+			iY = self.OY + self.LIST_Y + iSlot * self.ROW_HEIGHT
+			szLayer = self.addWidget("PCRowL%d" % iSlot)
+			screen.setImageButton(szLayer, ROW_HOVER_ART, iX, iY, self.LIST_W, self.ROW_HEIGHT, eWidget, iData1, iData2)
 			screen.hide(szLayer)
-			screen.setImageButton("PCRowI%d" % iSlot, szButton, self.LIST_X + 2, iY + (self.ROW_HEIGHT - 32) / 2, 32, 32, eWidget, iData1, iData2)
-			screen.setText("PCRowT%d" % iSlot, "Background", u"<font=3>" + szText + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, self.LIST_X + 40, iY + (self.ROW_HEIGHT - 22) / 2, 0, FontTypes.GAME_FONT, eWidget, iData1, iData2)
+			screen.setImageButton(self.addWidget("PCRowI%d" % iSlot), szButton, iX + 2, iY + (self.ROW_HEIGHT - 32) / 2, 32, 32, eWidget, iData1, iData2)
+			screen.setText(self.addWidget("PCRowT%d" % iSlot), "Background", u"<font=3>" + szText + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, iX + 40, iY + (self.ROW_HEIGHT - 22) / 2, 0, FontTypes.GAME_FONT, eWidget, iData1, iData2)
 			self.iDrawnSlots += 1
 		# (where in the list: only when it does not fit)
 		if len(self.aRows) > self.iVisible:
 			iLast = min(len(self.aRows), self.iFirst + self.iVisible)
 			szPos = u"<font=2>%d-%d / %d</font>" % (self.iFirst + 1, iLast, len(self.aRows))
-			screen.setText("PCRowPos", "Background", szPos, CvUtil.FONT_LEFT_JUSTIFY, self.LIST_X, self.H - 32, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.setText(self.addWidget("PCRowPos"), "Background", szPos, CvUtil.FONT_LEFT_JUSTIFY, self.OX + self.LIST_X, self.OY + self.H - 32, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 	def scrollRows(self, iDelta):
 		iMaxFirst = max(0, len(self.aRows) - self.iVisible)
@@ -408,33 +454,38 @@ class CvProductionChooserScreen:
 			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_HURRY, eHurry, 1, False, False, False, False)
 		self.bClosePending = True
 
+	# the clicks on the main interface while the window is open (CvScreensInterface.handleInput gives them here first);
+	# returns 1 if the event was for the window and is done
 	def handleInput(self, inputClass):
-		if self.bClosePending:
+		if not self.bOpen or self.bClosePending:
 			return 0
 		if inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED:
 			eWidget = inputClass.getButtonType()
 			if eWidget in (WidgetTypes.WIDGET_TRAIN, WidgetTypes.WIDGET_CONSTRUCT, WidgetTypes.WIDGET_CONVINCE):
 				# (the widget gives the order, as the button of the popup; the window closes in the next frame)
 				self.bClosePending = True
+			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_EXIT:
+				self.bClosePending = True
+				return 1
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() > ROW_DATA_BASE and inputClass.getData1() <= ROW_DATA_BASE + ROW_BUY:
 				self.doRow(inputClass.getData1() - ROW_DATA_BASE)
 				return 1
 		return 0
 
+	# every frame (CvMainInterface.update)
 	def update(self, fDelta):
+		if not self.bOpen:
+			return 0
 		# closed one frame after the click, so the widget of the row still gives its order
 		if self.bClosePending:
 			self.bClosePending = False
-			self.releaseWheel()
-			screen = self.getScreen()
-			if screen.isActive():
-				screen.hideScreen()
-			# (hiding the screen does not always call onClose)
+			self.close()
 			self.queueNext()
 			return 0
 		self.updateRowHover()
-		# the mouse wheel scrolls the list while the cursor is in the window (the map zooms otherwise)
-		bInside = self.isCursorInside()
+		# the mouse wheel scrolls the list while the cursor is in the window (the map zooms otherwise); a tooltip that takes the wheel
+		# itself (Shift) has priority
+		bInside = self.isCursorInside() and not self.isTipWheel()
 		if bInside != self.bWheel:
 			self.bWheel = bInside
 			try:
@@ -448,10 +499,17 @@ class CvProductionChooserScreen:
 				self.scrollRows(-iNotches * 3)
 		return 0
 
-	def onClose(self):
-		self.releaseWheel()
-		self.queueNext()
-		return 0
+	def isTipWheel(self):
+		try:
+			import CvScreensInterface
+			return CvScreensInterface.mainInterface.isTipWheelActive()
+		except:
+			return False
+
+	# Esc: the window closes (the next colony of the queue follows)
+	def closeByKey(self):
+		if self.bOpen and not self.bClosePending:
+			self.bClosePending = True
 
 	# the next colony of the queue: through the popup queue of the game, after this window is gone (once per window)
 	def queueNext(self):
