@@ -55,4 +55,22 @@
 		<German>Spielgeschwindigkeits-Abhängigkeit des Militärunterhalts geändert. Die neue Einstellung wirkt ab dem Beginn der nächsten Runde oder nach dem Laden eines Spielstands.[NEWLINE][NEWLINE]Achtung: Der Unterhalt kann sich stark ändern (z. B. auf Marathon 35% mit der Abhängigkeit und 100% ohne). Wird er höher, kann das Gold plötzlich nicht mehr reichen und Einheiten können entlassen werden wie bei jedem Unterhalts-Engpass.</German>
 		<Russian>Зависимость военного содержания от скорости игры изменена. Новая настройка вступит в силу в начале следующего хода или при загрузке сохранённой игры.[NEWLINE][NEWLINE]Внимание: содержание может сильно измениться (например, на Марафоне оно составляет 35% с зависимостью и 100% без неё). Если оно вырастет, золота может внезапно не хватить, и юниты могут быть распущены, как при любой нехватке на содержание.</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPT_AI_TRADE</Tag>
+		<English>AI transports use the trade route logic</English>
+		<German>KI-Transporter nutzen die Handelsrouten-Logik</German>
+		<Russian>Транспорты ИИ используют логику торговых путей</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPT_AI_TRADE_HELP</Tag>
+		<English>On (default): the wagon trains and ships of the AI work like your automated transports: they fill the hold, stop at colonies on the way and serve the most urgent demand first. Off: they use the old transport logic of the AI (one destination per trip).[NEWLINE][NEWLINE]The change comes into effect at the start of the next turn or when a savegame is loaded.</English>
+		<German>An (Standard): Die Wagenzüge und Schiffe der KI arbeiten wie deine automatischen Transporter: Sie füllen den Laderaum, halten unterwegs in Kolonien und bedienen den dringendsten Bedarf zuerst. Aus: Sie nutzen die alte Transportlogik der KI (ein Ziel pro Fahrt).[NEWLINE][NEWLINE]Die Änderung wirkt ab dem Beginn der nächsten Runde oder nach dem Laden eines Spielstands.</German>
+		<Russian>Вкл. (по умолчанию): обозы и корабли ИИ работают как ваши автоматические транспорты: заполняют трюм, заходят в колонии по пути и сначала обслуживают самый срочный спрос. Выкл.: они используют старую логику перевозок ИИ (одна цель за рейс).[NEWLINE][NEWLINE]Изменение вступает в силу в начале следующего хода или при загрузке сохранённой игры.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPT_AI_TRADE_WARN</Tag>
+		<English>Trade route logic of the AI transports changed. The new setting comes into effect at the start of the next turn or when a savegame is loaded.</English>
+		<German>Handelsrouten-Logik der KI-Transporter geändert. Die neue Einstellung wirkt ab dem Beginn der nächsten Runde oder nach dem Laden eines Spielstands.</German>
+		<Russian>Логика торговых путей транспортов ИИ изменена. Новая настройка вступает в силу в начале следующего хода или при загрузке сохранённой игры.</Russian>
+	</TEXT>
 </Civ4GameText>

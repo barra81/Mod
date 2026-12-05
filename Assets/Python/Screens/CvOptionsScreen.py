@@ -361,6 +361,10 @@ class CvOptionsScreen:
 		tab.attachCheckBox("GameOuterVBox", "WtpUpkeepSpeedCheckBox", localText.getText("TXT_KEY_WTP_OPT_UPKEEP_SPEED", ()), self.callbackIFace, "handleWtpUpkeepSpeedClicked", "WtpUpkeepSpeedCheckBox", bWtpSpeed)
 		tab.setToolTip("WtpUpkeepSpeedCheckBox", localText.getText("TXT_KEY_WTP_OPT_UPKEEP_SPEED_HELP", ()))
 
+		bWtpAITrade = (aiWtpValues[3] == 1)
+		tab.attachCheckBox("GameOuterVBox", "WtpAITradeCheckBox", localText.getText("TXT_KEY_WTP_OPT_AI_TRADE", ()), self.callbackIFace, "handleWtpAITradeClicked", "WtpAITradeCheckBox", bWtpAITrade)
+		tab.setToolTip("WtpAITradeCheckBox", localText.getText("TXT_KEY_WTP_OPT_AI_TRADE_HELP", ()))
+
 		########## Lower Panel
 
 		tab.attachHSeparator("GameVBox", "GameExitSeparator")

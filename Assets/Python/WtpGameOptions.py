@@ -1,4 +1,4 @@
-## WTP: game options for the storage multiplier and the military upkeep multiplier.
+## WTP: game options for the storage multiplier, the military upkeep multiplier and the trade route logic of the AI transports.
 ## The choices are saved in WTP_GameOptions.ini (like the tooltip settings). They are applied to the defines of the game
 ## (WAREHOUSE_STORAGE_PERCENT, MILITARY_UPKEEP_SPEED_*) when a savegame is loaded, when a game starts and at the start of
 ## every turn - not at the moment the option is changed. In a network game the values of the first human player count (see below).
@@ -15,6 +15,8 @@ STORAGE_DEFAULT = 2
 # military upkeep multiplier in percent
 UPKEEP_PERCENTS = (50, 75, 100, 125, 150, 175, 200)
 UPKEEP_DEFAULT = 2
+# the AI transports use the trade route logic (define AI_TRADE_ROUTE_LOGIC, 1 = on)
+AI_TRADE_DEFAULT = 1
 
 SPEED_DEFINES = ("MILITARY_UPKEEP_SPEED_QUICK", "MILITARY_UPKEEP_SPEED_NORMAL", "MILITARY_UPKEEP_SPEED_EPIC", "MILITARY_UPKEEP_SPEED_MARATHON", "MILITARY_UPKEEP_SPEED_BUILDUP")
 NORMAL_DEFINE = "MILITARY_UPKEEP_SPEED_NORMAL"
@@ -38,8 +40,8 @@ def setDefine(szDefine, iValue):
 		dApplied[szDefine] = iValue
 
 def load():
-	"(storage index, upkeep index, game speed dependence 0/1)"
-	aiValues = [STORAGE_DEFAULT, UPKEEP_DEFAULT, 0]
+	"(storage index, upkeep index, game speed dependence 0/1, AI trade route logic 0/1)"
+	aiValues = [STORAGE_DEFAULT, UPKEEP_DEFAULT, 0, AI_TRADE_DEFAULT]
 	try:
 		f = open(OPTIONS_FILE, "r")
 		for szLine in f.readlines():
@@ -52,6 +54,8 @@ def load():
 						aiValues[1] = max(0, min(len(UPKEEP_PERCENTS) - 1, int(aszPart[1])))
 					elif aszPart[0] == "speed":
 						aiValues[2] = max(0, min(1, int(aszPart[1])))
+					elif aszPart[0] == "aitrade":
+						aiValues[3] = max(0, min(1, int(aszPart[1])))
 				except:
 					pass
 		f.close()
@@ -65,6 +69,7 @@ def save(aiValues):
 		f.write("storage=%d\n" % aiValues[0])
 		f.write("upkeep=%d\n" % aiValues[1])
 		f.write("speed=%d\n" % aiValues[2])
+		f.write("aitrade=%d\n" % aiValues[3])
 		f.close()
 	except:
 		pass
@@ -85,6 +90,14 @@ def setSpeedDependence(bValue):
 		aiValues[2] = 1
 	else:
 		aiValues[2] = 0
+	save(aiValues)
+
+def setAITradeRouteLogic(bValue):
+	aiValues = load()
+	if bValue:
+		aiValues[3] = 1
+	else:
+		aiValues[3] = 0
 	save(aiValues)
 
 # ---- network multiplayer: the values come from the first human player (usually the host) and are kept in the savegame ----
@@ -111,7 +124,7 @@ def getFirstHuman():
 	return -1
 
 def getSynced():
-	"(storage index, upkeep index, game speed dependence) from the savegame, None while nobody has sent them"
+	"(storage index, upkeep index, game speed dependence, AI trade route logic) from the savegame, None while nobody has sent them"
 	try:
 		szData = gc.getGame().getScriptData()
 		if szData is None:
@@ -124,7 +137,10 @@ def getSynced():
 		if iEnd == -1:
 			return None
 		aszPart = szData[iStart:iEnd].split(",")
-		aiValues = [int(aszPart[0]), int(aszPart[1]), int(aszPart[2])]
+		aiValues = [int(aszPart[0]), int(aszPart[1]), int(aszPart[2]), AI_TRADE_DEFAULT]
+		# (games synced before the AI trade route logic option have 3 values)
+		if len(aszPart) > 3:
+			aiValues[3] = max(0, min(1, int(aszPart[3])))
 		aiValues[0] = max(0, min(len(STORAGE_PERCENTS) - 1, aiValues[0]))
 		aiValues[1] = max(0, min(len(UPKEEP_PERCENTS) - 1, aiValues[1]))
 		aiValues[2] = max(0, min(1, aiValues[2]))
@@ -137,7 +153,7 @@ def current():
 	if isNetwork():
 		aiValues = getSynced()
 		if aiValues is None:
-			return [STORAGE_DEFAULT, UPKEEP_DEFAULT, 0]
+			return [STORAGE_DEFAULT, UPKEEP_DEFAULT, 0, AI_TRADE_DEFAULT]
 		return aiValues
 	return load()
 
@@ -152,7 +168,8 @@ def sendOptions():
 			return
 		aiValues = load()
 		bSent = True
-		CyMessageControl().sendModNetMessage(MSG_OPTIONS, iPlayer, aiValues[0], aiValues[1], aiValues[2])
+		# (iData5: game speed dependence + 2 * AI trade route logic)
+		CyMessageControl().sendModNetMessage(MSG_OPTIONS, iPlayer, aiValues[0], aiValues[1], aiValues[2] + 2 * aiValues[3])
 	except:
 		pass
 
@@ -164,7 +181,7 @@ def onNetMessage(iPlayer, iStorage, iUpkeep, iSpeed):
 		szData = gc.getGame().getScriptData()
 		if szData is None:
 			szData = ""
-		szData = szData + OPTIONS_TAG + str(iStorage) + "," + str(iUpkeep) + "," + str(iSpeed) + "]]"
+		szData = szData + OPTIONS_TAG + str(iStorage) + "," + str(iUpkeep) + "," + str(iSpeed % 2) + "," + str(iSpeed / 2) + "]]"
 		gc.getGame().setScriptData(szData)
 		applyToGame("NetMessage")
 	except:
@@ -184,5 +201,6 @@ def applyToGame(szWhere = ""):
 				# without the game speed dependence every speed uses the value of the normal speed
 				iBase = dSpeedBase[NORMAL_DEFINE]
 			setDefine(szDefine, max(1, (iBase * iUpkeep + 50) / 100))
+		setDefine("AI_TRADE_ROUTE_LOGIC", aiValues[3])
 	except:
 		pass

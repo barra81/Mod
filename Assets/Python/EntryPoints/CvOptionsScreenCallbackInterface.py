@@ -493,3 +493,11 @@ def handleWtpUpkeepSpeedClicked ( argsList ):
 	WtpGameOptions.setSpeedDependence(bValue)
 	wtpOptionWarning("TXT_KEY_WTP_OPT_UPKEEP_SPEED_WARN")
 	return 1
+
+def handleWtpAITradeClicked ( argsList ):
+	"WTP: the AI transports use the trade route logic (on / off)"
+	bValue, szName = argsList
+	import WtpGameOptions
+	WtpGameOptions.setAITradeRouteLogic(bValue)
+	wtpOptionWarning("TXT_KEY_WTP_OPT_AI_TRADE_WARN")
+	return 1
