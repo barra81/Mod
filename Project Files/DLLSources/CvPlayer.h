@@ -1259,6 +1259,7 @@ protected:
 	int getMilitaryUpkeepFreeUnits() const;
 	void getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) const;
 public:
+	bool isPayingMilitaryUpkeep() const; // WTP
 	int getMilitaryUpkeep() const;
 	// WTP: domestic market income of the last turn; gold stolen and earned through culture in this turn (one message)
 	int getDomesticMarketIncome() const { return m_iDomesticMarketIncome; }
