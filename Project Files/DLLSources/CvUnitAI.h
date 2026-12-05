@@ -270,6 +270,7 @@ protected:
 	bool AI_sailToEurope(bool bMove = true);
 	CvPlot* AI_europeTreasureTarget(CvPlot*& pArrival, bool& bFar);
 	bool AI_treasureTransportMove(); // WTP: fetching treasures and taking them to Europe (AI transports, human treasure ships)
+	void AI_mergeAndLoadTreasures(); // WTP: in an own colony: merge the treasures there with those aboard and load them
 	bool AI_sailToAfrica(bool bMove = true); /*** TRIANGLETRADE 10/28/08 by DPII ***/
 	bool AI_sailToPortRoyal(bool bMove = true); // R&R, ray, Port Royal
 

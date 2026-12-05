@@ -7887,6 +7887,94 @@ CvPlot* CvUnitAI::AI_europeTreasureTarget(CvPlot*& pArrival, bool& bFar)
 	return pBest;
 }
 
+// WTP (user 2026-12-05): a ship in an own colony merges the treasures there together with those aboard and loads them again
+// itself, the biggest first. The merge used to be done by a treasure on land: it took the treasures off the ship (the merge
+// counts all treasures on the plot) and the new treasures had not asked for a ship yet, so the ship loaded goods and sailed
+// without them (Swedish galleon, turns 77-80).
+void CvUnitAI::AI_mergeAndLoadTreasures()
+{
+	CvPlot* const pPlot = plot();
+	const CvCity* const pCity = pPlot->getPlotCity();
+	if (pCity == NULL || pCity->getOwnerINLINE() != getOwnerINLINE() || getDomainType() != DOMAIN_SEA)
+	{
+		return;
+	}
+	std::vector<CvUnit*> apTreasures;
+	CLLNode<IDInfo>* pUnitNode = pPlot->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		CvUnit* const pLoopUnit = pPlot->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getUnitInfo().isTreasure() && !pLoopUnit->isDelayedDeath()
+			&& (pLoopUnit->getTransportUnit() == this || !pLoopUnit->isCargo()))
+		{
+			apTreasures.push_back(pLoopUnit);
+		}
+	}
+	// nothing to do while all treasures here are aboard already
+	bool bAshore = false;
+	for (uint i = 0; i < apTreasures.size() && !bAshore; ++i)
+	{
+		bAshore = !apTreasures[i]->isCargo();
+	}
+	if (!bAshore)
+	{
+		return;
+	}
+	// only a ship that carries treasures or can take one of those waiting here
+	bool bUseful = getUnitAICargo(UNITAI_TREASURE) > 0;
+	for (uint i = 0; i < apTreasures.size() && !bUseful; ++i)
+	{
+		bUseful = apTreasures[i]->canLoadUnit(this, pPlot, true);
+	}
+	if (!bUseful)
+	{
+		return;
+	}
+	const int iAboardBefore = getUnitAICargo(UNITAI_TREASURE);
+	// the treasures aboard get off first: a merged treasure only dies at the end of the move (delayed death) and would keep its room aboard
+	for (uint i = 0; i < apTreasures.size(); ++i)
+	{
+		if (apTreasures[i]->getTransportUnit() == this)
+		{
+			apTreasures[i]->unload();
+		}
+	}
+	// (only with none left aboard: the merge would take it off the ship and keep its room taken until it dies)
+	const bool bMerge = getUnitAICargo(UNITAI_TREASURE) == 0 && apTreasures[0]->canMergeTreasures();
+	if (bMerge)
+	{
+		apTreasures[0]->mergeTreasures();
+	}
+	// load the treasures standing here, the biggest first, as long as they fit
+	std::vector<std::pair<int, CvUnit*> > aLoad;
+	pUnitNode = pPlot->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		CvUnit* const pLoopUnit = pPlot->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getUnitInfo().isTreasure() && !pLoopUnit->isDelayedDeath() && !pLoopUnit->isCargo())
+		{
+			aLoad.push_back(std::make_pair(-pLoopUnit->getYieldStored(), pLoopUnit));
+		}
+	}
+	std::sort(aLoad.begin(), aLoad.end());
+	int iLoaded = 0;
+	int iGoldLoaded = 0;
+	for (uint i = 0; i < aLoad.size(); ++i)
+	{
+		CvUnit* const pTreasure = aLoad[i].second;
+		if (pTreasure->canLoadUnit(this, pPlot, true))
+		{
+			pTreasure->loadUnit(this);
+			pTreasure->getGroup()->pushMission(MISSION_SKIP);
+			++iLoaded;
+			iGoldLoaded += pTreasure->getYieldStored();
+		}
+	}
+	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d ship %S in %S: %d treasures aboard before, %S, loads %d treasures (%d gold), %d stay ashore",
+		getOwnerINLINE(), GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(),
+		pCity->getName().GetCString(), iAboardBefore, bMerge ? L"merged" : L"not merged", iLoaded, iGoldLoaded, (int)aLoad.size() - iLoaded);
+}
+
 // WTP (user 2026-10-24): treasures right before the sail state of the AI's transports, and the treasure automation of a human
 // player's ship. A ship carrying treasures collects those waiting nearby (within 6 turns), then sails to Europe; a ship without
 // passengers fetches waiting treasures (an empty one wherever they wait, one with goods aboard within 10 turns). Only ships that
@@ -7894,6 +7982,7 @@ CvPlot* CvUnitAI::AI_europeTreasureTarget(CvPlot*& pArrival, bool& bFar)
 bool CvUnitAI::AI_treasureTransportMove()
 {
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+	AI_mergeAndLoadTreasures();
 	const bool bEmpty = !getGroup()->hasCargo();
 	if (getUnitAICargo(UNITAI_TREASURE) > 0)
 	{
