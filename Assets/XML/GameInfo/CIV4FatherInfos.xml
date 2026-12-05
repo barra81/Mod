@@ -92,11 +92,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>450</iCost>
+					<iCost>460</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>350</iCost>
+					<iCost>360</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait/>
@@ -122,11 +122,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>600</iCost>
+					<iCost>630</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>525</iCost>
+					<iCost>550</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PETER_MINUIT</Trait>
@@ -168,11 +168,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>850</iCost>
+					<iCost>920</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>800</iCost>
+					<iCost>860</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait/>
@@ -202,11 +202,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>950</iCost>
+					<iCost>1050</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>900</iCost>
+					<iCost>1000</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_HUMPHREY_GILBERT</Trait>
@@ -240,11 +240,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>1100</iCost>
+					<iCost>1260</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1000</iCost>
+					<iCost>1140</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JUAN_PONCE_DE_LEON</Trait>
@@ -274,11 +274,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>1250</iCost>
+					<iCost>1480</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1100</iCost>
+					<iCost>1300</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_GONZALO_JIMENEZ_DE_QUESADA</Trait>
@@ -299,11 +299,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>1500</iCost>
+					<iCost>1830</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1250</iCost>
+					<iCost>1530</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JUAN_DE_BERMUDEZ</Trait>
@@ -330,11 +330,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>1750</iCost>
+					<iCost>2220</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1450</iCost>
+					<iCost>1840</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PEDRO_ALVARES_CABRAL</Trait>
@@ -355,11 +355,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>2250</iCost>
+					<iCost>2970</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1700</iCost>
+					<iCost>2240</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_LEWIS_AND_CLARK</Trait>
@@ -389,11 +389,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>2500</iCost>
+					<iCost>3440</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2100</iCost>
+					<iCost>2890</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_CARL_VON_LINNES</Trait>
@@ -424,11 +424,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>2800</iCost>
+					<iCost>4010</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2500</iCost>
+					<iCost>3580</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JAMES_COOK</Trait>
@@ -454,11 +454,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>3500</iCost>
+					<iCost>5240</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3000</iCost>
+					<iCost>4490</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ALEXANDER_VON_HUMBOLDT</Trait>
@@ -479,11 +479,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>4000</iCost>
+					<iCost>6260</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3500</iCost>
+					<iCost>5470</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_VACO_NUNEZ_DE_BALBOA</Trait>
@@ -510,11 +510,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>7360</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4000</iCost>
+					<iCost>6540</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_FRANCIS_DRAKE</Trait>
@@ -544,11 +544,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>8550</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>7700</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_WILLIAM_DAMPIER</Trait>
@@ -574,11 +574,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>9850</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>8950</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_WILLEM_BARENTS</Trait>
@@ -605,11 +605,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>11240</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>10310</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JACQUES_CARTIER</Trait>
@@ -645,11 +645,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>6500</iCost>
+					<iCost>12750</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>11770</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PIET_HEYN</Trait>
@@ -676,11 +676,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>14380</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6500</iCost>
+					<iCost>13350</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_FERDINAND_MAGELLAN</Trait>
@@ -701,11 +701,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>7500</iCost>
+					<iCost>16120</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>15050</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PEDRO_MENENDEZ_DE_AVILES</Trait>
@@ -736,11 +736,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_EXPLORATION</FatherPointType>
-					<iCost>8000</iCost>
+					<iCost>18000</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>8500</iCost>
+					<iCost>19120</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_BLACKBEARD</Trait>
@@ -791,11 +791,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>600</iCost>
+					<iCost>610</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>550</iCost>
+					<iCost>560</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_NIKOLAI_REZANOV</Trait>
@@ -825,11 +825,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>720</iCost>
+					<iCost>740</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>630</iCost>
+					<iCost>650</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JEAN_TALON</Trait>
@@ -850,11 +850,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>1000</iCost>
+					<iCost>1040</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>850</iCost>
+					<iCost>890</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_SMITH</Trait>
@@ -880,11 +880,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>1300</iCost>
+					<iCost>1390</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>950</iCost>
+					<iCost>1010</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ROBERT_KING_CARTER_I</Trait>
@@ -916,11 +916,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>1500</iCost>
+					<iCost>1640</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1200</iCost>
+					<iCost>1310</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_VASCO_DA_GAMA</Trait>
@@ -950,11 +950,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>1800</iCost>
+					<iCost>2010</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1400</iCost>
+					<iCost>1560</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_JACOB_ASTOR</Trait>
@@ -984,11 +984,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>2200</iCost>
+					<iCost>2530</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1600</iCost>
+					<iCost>1840</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_ROLFE</Trait>
@@ -1018,11 +1018,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>2500</iCost>
+					<iCost>2960</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1800</iCost>
+					<iCost>2130</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ROBERT_BAKEWELL</Trait>
@@ -1052,11 +1052,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>2750</iCost>
+					<iCost>3350</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2000</iCost>
+					<iCost>2440</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_WILLIAM_BREWSTER</Trait>
@@ -1086,11 +1086,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>3000</iCost>
+					<iCost>3780</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2200</iCost>
+					<iCost>2770</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_WILLIAM_STRACHEY</Trait>
@@ -1120,11 +1120,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>3500</iCost>
+					<iCost>4560</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2500</iCost>
+					<iCost>3260</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ELI_WHITNEY</Trait>
@@ -1154,11 +1154,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>4000</iCost>
+					<iCost>5400</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2750</iCost>
+					<iCost>3710</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_NICOLAS_MONARDES</Trait>
@@ -1184,11 +1184,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>6300</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3000</iCost>
+					<iCost>4200</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_CYRUS_MCCORMICK</Trait>
@@ -1218,11 +1218,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>7270</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3500</iCost>
+					<iCost>5090</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_GABRIEL_DE_CLIEU</Trait>
@@ -1252,11 +1252,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>8300</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4000</iCost>
+					<iCost>6040</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JAKOB_FUGGER</Trait>
@@ -1286,11 +1286,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>9420</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>7060</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_SAMUEL_BLOMMAERT</Trait>
@@ -1320,11 +1320,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>6250</iCost>
+					<iCost>10200</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4750</iCost>
+					<iCost>7750</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JAMES_BAKER</Trait>
@@ -1354,11 +1354,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>6500</iCost>
+					<iCost>11040</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>8490</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_WINTHROP_THE_YOUNGER</Trait>
@@ -1388,11 +1388,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>6750</iCost>
+					<iCost>11930</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5250</iCost>
+					<iCost>9280</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JUAN_DE_PAREJA</Trait>
@@ -1413,11 +1413,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>12880</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>10120</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ALEXANDER_HAMILTON</Trait>
@@ -1443,11 +1443,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>7250</iCost>
+					<iCost>13890</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5750</iCost>
+					<iCost>11010</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_AUGUST_SUTTER</Trait>
@@ -1477,11 +1477,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>7500</iCost>
+					<iCost>14960</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>11970</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JAMES_LANCASTER</Trait>
@@ -1513,11 +1513,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>8000</iCost>
+					<iCost>16610</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6500</iCost>
+					<iCost>13500</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_MICHIEL_DE_RUYTER</Trait>
@@ -1551,11 +1551,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>8500</iCost>
+					<iCost>18370</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>15130</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ADAM_SMITH</Trait>
@@ -1576,11 +1576,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_TRADE</FatherPointType>
-					<iCost>9000</iCost>
+					<iCost>20250</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>7500</iCost>
+					<iCost>16880</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_SAMUEL_ADAMS</Trait>
@@ -1636,11 +1636,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>375</iCost>
+					<iCost>380</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>450</iCost>
+					<iCost>460</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_THOMAS_HOOKER</Trait>
@@ -1670,11 +1670,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>475</iCost>
+					<iCost>500</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>690</iCost>
+					<iCost>720</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_GEORGE_FOX</Trait>
@@ -1712,11 +1712,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>675</iCost>
+					<iCost>730</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1000</iCost>
+					<iCost>1080</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_TOME_DE_SOUSA</Trait>
@@ -1742,11 +1742,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>800</iCost>
+					<iCost>890</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1250</iCost>
+					<iCost>1390</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_BARTOLOME_DE_LAS_CASAS</Trait>
@@ -1767,11 +1767,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>1200</iCost>
+					<iCost>1390</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1500</iCost>
+					<iCost>1740</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_SOR_JUANA</Trait>
@@ -1801,11 +1801,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>1400</iCost>
+					<iCost>1700</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1750</iCost>
+					<iCost>2120</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_EUSEBIO_FRANCISO_KINO</Trait>
@@ -1826,11 +1826,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>1600</iCost>
+					<iCost>2040</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2000</iCost>
+					<iCost>2540</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ROGER_WILLIAMS</Trait>
@@ -1851,11 +1851,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>1800</iCost>
+					<iCost>2410</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2500</iCost>
+					<iCost>3350</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_ADAMS</Trait>
@@ -1876,11 +1876,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>2200</iCost>
+					<iCost>3110</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2800</iCost>
+					<iCost>3960</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_HARVARD</Trait>
@@ -1914,11 +1914,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>2600</iCost>
+					<iCost>3880</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3400</iCost>
+					<iCost>5080</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JUNIPERO_SERRA</Trait>
@@ -1939,11 +1939,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>3200</iCost>
+					<iCost>5060</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4000</iCost>
+					<iCost>6320</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_WINTHROP</Trait>
@@ -1977,11 +1977,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>3800</iCost>
+					<iCost>6360</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4600</iCost>
+					<iCost>7700</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_GABRIEL_LALLEMANT</Trait>
@@ -2011,11 +2011,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>7990</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>8880</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JUAN_DE_SEPULVEDA</Trait>
@@ -2045,11 +2045,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>9420</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>10360</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_NATHANIAL_HAWTHORNE</Trait>
@@ -2075,11 +2075,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>11990</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6500</iCost>
+					<iCost>12990</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_CHARLES_CARROLL</Trait>
@@ -2105,11 +2105,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>6500</iCost>
+					<iCost>13790</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>14850</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_HERMAN_OF_ALASKA</Trait>
@@ -2130,11 +2130,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_RELIGION</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>15750</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>7500</iCost>
+					<iCost>16880</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_MIGUEL_HIDALGO</Trait>
@@ -2220,11 +2220,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>300</iCost>
+					<iCost>310</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>500</iCost>
+					<iCost>510</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PEDRO_DE_VALDIVIA</Trait>
@@ -2250,11 +2250,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>350</iCost>
+					<iCost>370</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>600</iCost>
+					<iCost>630</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_FRANCISCO_DE_CORONADO</Trait>
@@ -2284,11 +2284,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>400</iCost>
+					<iCost>430</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>650</iCost>
+					<iCost>700</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_SIR_JOHN_HARVEY</Trait>
@@ -2314,11 +2314,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>450</iCost>
+					<iCost>490</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>700</iCost>
+					<iCost>770</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_HERNADO_DE_SOTO</Trait>
@@ -2348,11 +2348,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>500</iCost>
+					<iCost>560</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>750</iCost>
+					<iCost>840</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_MAURICE</Trait>
@@ -2383,11 +2383,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>550</iCost>
+					<iCost>640</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>800</iCost>
+					<iCost>930</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_CHIEF_POWHATAN</Trait>
@@ -2423,11 +2423,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>600</iCost>
+					<iCost>720</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>900</iCost>
+					<iCost>1080</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait/>
@@ -2453,11 +2453,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>700</iCost>
+					<iCost>860</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1000</iCost>
+					<iCost>1230</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_FRANCISCO_DE_ORELLANA</Trait>
@@ -2489,11 +2489,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>1200</iCost>
+					<iCost>1530</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1500</iCost>
+					<iCost>1920</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ADMIRAL_WILLIAM_PENN</Trait>
@@ -2528,11 +2528,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>1500</iCost>
+					<iCost>1990</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2000</iCost>
+					<iCost>2650</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_OTTO_FRIEDRICH_VON_DER_GROEBEN</Trait>
@@ -2558,11 +2558,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>2000</iCost>
+					<iCost>2750</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2500</iCost>
+					<iCost>3440</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PAUL_REVERE</Trait>
@@ -2588,11 +2588,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>2500</iCost>
+					<iCost>3570</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3000</iCost>
+					<iCost>4290</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ETHAN_ALLEN</Trait>
@@ -2613,11 +2613,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>3000</iCost>
+					<iCost>4460</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3500</iCost>
+					<iCost>5200</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_MAQUIS_DE_LA_FAYETTE</Trait>
@@ -2647,11 +2647,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>3200</iCost>
+					<iCost>4950</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3700</iCost>
+					<iCost>5720</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_SAMUEL_NICHOLAS</Trait>
@@ -2678,11 +2678,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>3500</iCost>
+					<iCost>5640</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4000</iCost>
+					<iCost>6440</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_DE_GRASSE</Trait>
@@ -2708,11 +2708,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>4000</iCost>
+					<iCost>6720</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>7550</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_DOM_PEDRO_I</Trait>
@@ -2738,11 +2738,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>7880</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>8750</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PAUL_CHOMEDEY_DE_MAISONNEUVE</Trait>
@@ -2776,11 +2776,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>9120</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>10040</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_VELAZQUEZ_DE_CUELLAR</Trait>
@@ -2810,11 +2810,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>10470</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>11420</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_HENRY_SHRAPNEL</Trait>
@@ -2841,11 +2841,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>11910</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6500</iCost>
+					<iCost>12900</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_WALTER_RALEIGH</Trait>
@@ -2883,11 +2883,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>14490</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>7500</iCost>
+					<iCost>15520</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_BENJAMIN_LINCOLN</Trait>
@@ -2917,11 +2917,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>8000</iCost>
+					<iCost>17260</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>8500</iCost>
+					<iCost>18340</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_FRIEDRICH_WILHELM_VON_STEUBEN</Trait>
@@ -2955,11 +2955,11 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_MILITARY</FatherPointType>
-					<iCost>9000</iCost>
+					<iCost>20250</iCost>
 				</FatherPointCost>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>9500</iCost>
+					<iCost>21380</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOSE_DE_SAN_MARTIN</Trait>
@@ -3011,7 +3011,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>800</iCost>
+					<iCost>810</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_NICOLAS_DE_VILLEGAGNON</Trait>
@@ -3037,7 +3037,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1000</iCost>
+					<iCost>1030</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_IVAN_KUSKOV</Trait>
@@ -3063,7 +3063,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1200</iCost>
+					<iCost>1260</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_GREGORIO_DE_MATTOS_E_GUERRA</Trait>
@@ -3093,7 +3093,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1600</iCost>
+					<iCost>1720</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_SIR_THOMAS_GATES</Trait>
@@ -3123,7 +3123,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>1800</iCost>
+					<iCost>1980</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_BETSY_ROSS</Trait>
@@ -3153,7 +3153,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2000</iCost>
+					<iCost>2270</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_THOMAS_WEST_DE_LA_WARR</Trait>
@@ -3189,7 +3189,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2250</iCost>
+					<iCost>2630</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_IVAN_KRUZENSHTERN</Trait>
@@ -3210,7 +3210,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2600</iCost>
+					<iCost>3140</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ROBERT_MORRIS</Trait>
@@ -3240,7 +3240,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>2900</iCost>
+					<iCost>3630</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_WILLIAM_TAILER</Trait>
@@ -3266,7 +3266,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3200</iCost>
+					<iCost>4150</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_BENJAMIN_KISSAM</Trait>
@@ -3287,7 +3287,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3500</iCost>
+					<iCost>4720</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_LORD_BALTIMORE</Trait>
@@ -3317,7 +3317,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>3800</iCost>
+					<iCost>5330</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_THOMAS_CHIPPENDALE</Trait>
@@ -3338,7 +3338,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4200</iCost>
+					<iCost>6140</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JOHN_JAY</Trait>
@@ -3364,7 +3364,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>4500</iCost>
+					<iCost>6850</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_COMTE_DE_VERGENNES</Trait>
@@ -3390,7 +3390,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5000</iCost>
+					<iCost>7940</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_BENJAMIN_RUSH</Trait>
@@ -3411,7 +3411,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>5500</iCost>
+					<iCost>9120</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JAMES_WILSON</Trait>
@@ -3437,7 +3437,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>6000</iCost>
+					<iCost>10390</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_ALEXIS_DE_TOCQUEVILLE</Trait>
@@ -3458,7 +3458,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>7000</iCost>
+					<iCost>12660</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_THOMAS_PAINE</Trait>
@@ -3479,7 +3479,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>8000</iCost>
+					<iCost>15110</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_JAMES_MADISON</Trait>
@@ -3500,7 +3500,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>9000</iCost>
+					<iCost>17760</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_PATRICK_HENRY</Trait>
@@ -3526,7 +3526,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>10000</iCost>
+					<iCost>20620</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_BEN_FRANKLIN</Trait>
@@ -3547,7 +3547,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>11000</iCost>
+					<iCost>23690</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_WASHINGTON_IRVING</Trait>
@@ -3573,7 +3573,7 @@
 			<FatherPointCosts>
 				<FatherPointCost>
 					<FatherPointType>FATHER_POINT_POLITICAL</FatherPointType>
-					<iCost>12000</iCost>
+					<iCost>27000</iCost>
 				</FatherPointCost>
 			</FatherPointCosts>
 			<Trait>TRAIT_THOMAS_JEFFERSON</Trait>
