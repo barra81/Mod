@@ -25368,7 +25368,8 @@ void CvPlayer::initCounterForUsedShipAndForeignImmigrants()
 
 		if (kPlayer.is(CIV_CATEGORY_KING))
 		{
-			bool bParent = getParent() == getID();
+			// WTP: the timer of our own king is the one of the used ships (getParent() == getID() was never true)
+			bool bParent = getParent() == ePlayer;
 			m_em_TimerUsedShipsAndImmigrants.set(ePlayer, bParent ? iFirstTurnForNewShips : iFirstTurnForForeignImmigrants);
 		}
 	}
@@ -25469,7 +25470,9 @@ void CvPlayer::doAILogicforUsedShipDeals()
 	if (bShipShouldBeAcquired)
 	{
 		acquireUsedShip(eShipClassTypeID, iShipPrice);
-		resetCounterForUsedShipDeals(getID());
+		// WTP: the timer is kept per king (isKingWillingToTradeUsedShips checks the one of our parent); with getID() the AI's
+		// own entry was set and it could buy a used ship every turn (the Swedes bought war caravels in turns 66 and 67)
+		resetCounterForUsedShipDeals(getParent());
 	}
 }
 
