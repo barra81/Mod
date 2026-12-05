@@ -46,10 +46,6 @@
 		<iDefineIntVal>2</iDefineIntVal>
 	</Define>
 	<Define>
-		<DefineName>SCORE_FATHER_FACTOR</DefineName>
-		<iDefineIntVal>2000</iDefineIntVal>
-	</Define>
-	<Define>
 		<DefineName>CITY_YIELD_DECAY_PERCENT</DefineName>
 		<iDefineIntVal>50</iDefineIntVal>
 	</Define>
@@ -736,7 +732,7 @@
 	</Define>
 	<Define>
 		<DefineName>SCORE_FATHER_FACTOR</DefineName>
-		<iDefineIntVal>3000</iDefineIntVal>
+		<iDefineIntVal>1500</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>UNITCLASS_SMUGGLING_SHIP</DefineName>
