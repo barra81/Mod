@@ -5,7 +5,7 @@
 ## The background of our tooltips; the name of the colony with its health, happiness and law stays at the top, below it the text of the
 ## popup (what was finished / what cannot go on), then the list of what the colony can build, which scrolls on its own.
 ## Colonies that finish at the same time wait in a queue and come one after the other. The window is as wide as its longest text
-## (at most half the screen) and as high as its list (at most 72% of the screen).
+## (at most 3/8 of the screen) and as high as its list (at most 72% of the screen). The camera goes to the colony of the window.
 ##
 ## OOS safety: the units, buildings and father points of the list carry the same widgets as the buttons of the popup
 ## (WIDGET_TRAIN / WIDGET_CONSTRUCT / WIDGET_CONVINCE with the city ID): a click does exactly what a click in the popup did,
@@ -41,6 +41,7 @@ class CvProductionChooserScreen:
 		self.iData = -1
 		self.bFinish = False
 		self.bClosePending = False
+		self.bNextQueued = False
 
 	def getScreen(self):
 		return CyGInterfaceScreen(self.SCREEN_NAME, CvScreenEnums.PRODUCTION_CHOOSER_SCREEN)
@@ -59,8 +60,12 @@ class CvProductionChooserScreen:
 
 	# the next colony of the queue (after the window was closed)
 	def showNext(self):
-		if self.getScreen().isActive():
+		if len(self.lPending) == 0:
 			return
+		screen = self.getScreen()
+		if screen.isActive():
+			# (the window of the colony before is still there: it is replaced)
+			screen.hideScreen()
 		iActive = gc.getGame().getActivePlayer()
 		while len(self.lPending) > 0:
 			(iPlayer, iCity, iOrder, iData, bFinish) = self.lPending.pop(0)
@@ -162,6 +167,10 @@ class CvProductionChooserScreen:
 		self.iData = iData
 		self.bFinish = bFinish
 		self.bClosePending = False
+		self.bNextQueued = False
+
+		# the camera goes to the colony, as with the popup (offset, so that the window does not cover it)
+		CyInterface().lookAtCityOffset(iCity)
 
 		screen = self.getScreen()
 		iScreenW = screen.getXResolution()
@@ -185,7 +194,7 @@ class CvProductionChooserScreen:
 			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szLine + u"</font>"))
 		for (szText, szButton, eWidget, iData1, iData2) in lBuildRows:
 			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szText + u"</font>") + iIconW)
-		self.W = min(iScreenW / 2, max(360, iTextW + 2 * iMargin + 24))
+		self.W = min(iScreenW * 3 / 8, max(320, iTextW + 2 * iMargin + 8))
 
 		# the height: as much as the list needs, not more than 72% of the screen
 		iRowH = 26
@@ -292,13 +301,20 @@ class CvProductionChooserScreen:
 			screen = self.getScreen()
 			if screen.isActive():
 				screen.hideScreen()
+			# (hiding the screen does not always call onClose)
+			self.queueNext()
 		return 0
 
 	def onClose(self):
-		# the next colony of the queue (through the popup queue of the game, after this window is gone)
-		if len(self.lPending) > 0:
-			popupInfo = CyPopupInfo()
-			popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
-			popupInfo.setText(u"showProductionChooserNext")
-			popupInfo.addPopup(gc.getGame().getActivePlayer())
+		self.queueNext()
 		return 0
+
+	# the next colony of the queue: through the popup queue of the game, after this window is gone (once per window)
+	def queueNext(self):
+		if self.bNextQueued or len(self.lPending) == 0:
+			return
+		self.bNextQueued = True
+		popupInfo = CyPopupInfo()
+		popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+		popupInfo.setText(u"showProductionChooserNext")
+		popupInfo.addPopup(gc.getGame().getActivePlayer())
