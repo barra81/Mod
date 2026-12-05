@@ -77121,7 +77121,7 @@
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_PREMIUM_FUR</YieldType>
-                    <iChange>5</iChange>
+                    <iChange>4</iChange>
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_COCA_LEAVES</YieldType>
@@ -77129,11 +77129,11 @@
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_COCOA_FRUITS</YieldType>
-                    <iChange>5</iChange>
+                    <iChange>4</iChange>
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_KAUTSCHUK</YieldType>
-                    <iChange>5</iChange>
+                    <iChange>2</iChange>
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_SILVER</YieldType>

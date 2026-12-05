@@ -2864,6 +2864,12 @@ int CvPlayer::calculateScore(bool bFinal, bool bVictory) const
 
 	int iTotal = iPopulationScore + iLandScore + iFatherScore;
 
+	// WTP: natives get only half the points for population and land
+	if (isNative())
+	{
+		iTotal -= (iPopulationScore + iLandScore) / 2;
+	}
+
 	if (is(CIV_CATEGORY_COLONIAL))
 	{
 		iTotal *= getScoreTaxFactor();
