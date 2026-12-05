@@ -1033,15 +1033,37 @@ static bool WTP_getRoutePathCached(CvSelectionGroupAI* pGroup, const CvCity* pSo
 	static const int WTP_ROUTE_PATH_HALF_MIN_SEARCHES = 300;
 	static const int WTP_ROUTE_PATH_MAX_AGE = 4;
 	static int iSearchTurn = -1;
+	static int iSearchGame = -1;
 	static int iSearchesLastTurn = 0;
 	static int iSearchesThisTurn = 0;
 	static std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, std::pair<std::pair<bool, int>, int> > aLastPaths; // result, turn
 	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (iSearchGame != WtpTiming::gameNumber())
+	{
+		// a loaded savegame or another game: no old paths, no count of the turn before (the same as after a start of the program)
+		iSearchGame = WtpTiming::gameNumber();
+		aLastPaths.clear();
+		iSearchTurn = -1;
+		iSearchesThisTurn = 0;
+	}
 	if (iSearchTurn != iTurn)
 	{
 		iSearchTurn = iTurn;
 		iSearchesLastTurn = iSearchesThisTurn;
 		iSearchesThisTurn = 0;
+		// memory: paths older than WTP_ROUTE_PATH_MAX_AGE turns are never used again (pairs of colonies that are gone, other ship types)
+		std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, std::pair<std::pair<bool, int>, int> >::iterator itOld = aLastPaths.begin();
+		while (itOld != aLastPaths.end())
+		{
+			if (iTurn - itOld->second.second > WTP_ROUTE_PATH_MAX_AGE)
+			{
+				aLastPaths.erase(itOld++);
+			}
+			else
+			{
+				++itOld;
+			}
+		}
 	}
 	if (!pGroup->isHuman() && iSearchesLastTurn >= WTP_ROUTE_PATH_HALF_MIN_SEARCHES && ((pSourceCity->getID() + pDestinationCity->getID() + iTurn) % 2) != 0)
 	{

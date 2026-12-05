@@ -21612,16 +21612,23 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 
 	// WTP: treasures go to the nearest own colony with a deep water harbour, where a galleon can pick them up; other
 	// colonies only if there is no such harbour within reach. Paths only to the 3 nearest colonies (by distance) of a pass
-	for (int iPass = 0; iPass < 4; iPass++)
+	// (the own colonies by distance are the same in every pass: sorted once)
+	std::vector<std::pair<int, int> > aCities; // (distance, city ID)
 	{
-		const bool bDeepWaterOnly = iPass < 2;
-		std::vector<std::pair<int, int> > aCities; // (distance, city ID)
 		int iLoop;
 		for (CvCity* pLoopCity = GET_PLAYER(getOwnerINLINE()).firstCity(&iLoop); pLoopCity != NULL; pLoopCity = GET_PLAYER(getOwnerINLINE()).nextCity(&iLoop))
 		{
 			aCities.push_back(std::make_pair(plotDistance(getX_INLINE(), getY_INLINE(), pLoopCity->getX_INLINE(), pLoopCity->getY_INLINE()), pLoopCity->getID()));
 		}
 		std::sort(aCities.begin(), aCities.end());
+	}
+	// the move flags of the pass that found the best plot (passes 1 and 3 ignore the danger). Before, the move order read the loop variable iPass
+	// after the loop, which only VC++ 2003 keeps alive (its value was the pass that found the plot, the loop ends with that pass)
+	int iBestMoveFlags = 0;
+	for (int iPass = 0; iPass < 4; iPass++)
+	{
+		const bool bDeepWaterOnly = iPass < 2;
+		const int iMoveFlags = (iPass % 2 > 0) ? MOVE_IGNORE_DANGER : 0;
 		int iSearched = 0;
 		for (uint iCity = 0; iCity < aCities.size() && iSearched < 3; ++iCity)
 		{
@@ -21639,7 +21646,7 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 					{
 						int iPathTurns = 0;
 						++iSearched;
-						if (atPlot(pLoopPlot) || generatePath(pLoopPlot, ((iPass % 2 > 0) ? MOVE_IGNORE_DANGER : 0), true, &iPathTurns, iMaxPathTurns))
+						if (atPlot(pLoopPlot) || generatePath(pLoopPlot, iMoveFlags, true, &iPathTurns, iMaxPathTurns))
 						{
 							int iValue = 3 + pLoopPlot->getDistanceToOcean();
 							iValue *= 3 + iPathTurns;
@@ -21661,6 +21668,7 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 								iBestValue = iValue;
 								pBestPlot = atPlot(pLoopPlot) ? pLoopPlot : getPathEndTurnPlot();
 								pBestMissionPlot = pLoopPlot;
+								iBestMoveFlags = iMoveFlags;
 							}
 						}
 					}
@@ -21688,7 +21696,7 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 		}
 		else
 		{
-			getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(), ((iPass % 2 > 0) ? MOVE_IGNORE_DANGER : 0), false, false, MISSIONAI_AWAIT_PICKUP, pBestMissionPlot);
+			getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(), iBestMoveFlags, false, false, MISSIONAI_AWAIT_PICKUP, pBestMissionPlot);
 			return true;
 		}
 	}
@@ -24771,8 +24779,16 @@ bool CvUnitAI::AI_doWfTask()
 					// second turn (half of them in one turn, the other half in the next: unit id + turn is even); one that waits changes its profession a turn later at most
 					static const int WTP_CHANGEAI_HALF_MIN_UNITS = 500;
 					static int iChangeAiTurn = -1;
+					static int iChangeAiGame = -1;
 					static int iChangeAiCallsLastTurn = 0;
 					static int iChangeAiCallsThisTurn = 0;
+					if (iChangeAiGame != WtpTiming::gameNumber())
+					{
+						// a loaded savegame or another game: no count of the turn before (the same as after a start of the program, see WtpTiming::gameNumber)
+						iChangeAiGame = WtpTiming::gameNumber();
+						iChangeAiTurn = -1;
+						iChangeAiCallsThisTurn = 0;
+					}
 					if (iChangeAiTurn != GC.getGameINLINE().getGameTurn())
 					{
 						iChangeAiTurn = GC.getGameINLINE().getGameTurn();

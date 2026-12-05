@@ -5473,6 +5473,26 @@ void CvGame::doTurn()
 			WtpTiming::notePlayer(iWtpPlayer, cWtpType, kWtpPlayer.getNumCities(), kWtpPlayer.getNumUnits(), szWtpCiv);
 		}
 	}
+	{
+		// WTP: the data of the DLL for the memory line of the timing report (all players, also dead ones: their lists stay)
+		int iWtpMessages = 0;
+		int iWtpMessagesNotHuman = 0;
+		int iWtpEvents = 0;
+		int iWtpLandCostKB = 0;
+		for (int iWtpPlayer = 0; iWtpPlayer < MAX_PLAYERS; ++iWtpPlayer)
+		{
+			const CvPlayerAI& kWtpPlayer = GET_PLAYER((PlayerTypes)iWtpPlayer);
+			const int iWtpPlayerMessages = (int)kWtpPlayer.getGameMessages().size();
+			iWtpMessages += iWtpPlayerMessages;
+			if (!GC.getInitCore().getHuman((PlayerTypes)iWtpPlayer))
+			{
+				iWtpMessagesNotHuman += iWtpPlayerMessages;
+			}
+			iWtpEvents += kWtpPlayer.getNumEventsTriggered();
+			iWtpLandCostKB += kWtpPlayer.AI_wfLandCostKB();
+		}
+		WtpTiming::noteMemory(iWtpMessages, iWtpMessagesNotHuman, iWtpEvents, iWtpLandCostKB);
+	}
 	WtpTiming::flush(getGameTurn());
 	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_GAME_DOTURN);
 	MOD_PROFILE("CvGame::doTurn");
