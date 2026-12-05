@@ -11738,7 +11738,9 @@ void CvPlayer::doGold()
 	// (all values of the military upkeep are defines in GlobalDefinesAlt.xml, MILITARY_UPKEEP_*)
 	const int MILITARY_UPKEEP_GRACE_TURNS = GC.getDefineINT("MILITARY_UPKEEP_GRACE_TURNS");
 	const int iMaxDismissals = GC.getDefineINT("MILITARY_UPKEEP_MAX_DISMISSALS");
-	if (isHuman())
+	// WTP (user 2026-12-05): the colonial AI players pay the upkeep too (at the AI difficulty level), but they never dismiss units:
+	// short of gold they pay what they have
+	if (isPayingMilitaryUpkeep())
 	{
 		std::vector<std::pair<int, int> > aPaid;
 		getMilitaryUpkeepUnits(aPaid);
@@ -11752,9 +11754,9 @@ void CvPlayer::doGold()
 		if (iUpkeep > getGold())
 		{
 			const int iTurn = GC.getGameINLINE().getGameTurn();
-			bDismiss = m_iMilitaryShortTurn >= 0 && iTurn - m_iMilitaryShortTurn <= MILITARY_UPKEEP_GRACE_TURNS;
+			bDismiss = isHuman() && m_iMilitaryShortTurn >= 0 && iTurn - m_iMilitaryShortTurn <= MILITARY_UPKEEP_GRACE_TURNS;
 			m_iMilitaryShortTurn = iTurn;
-			if (!bDismiss)
+			if (!bDismiss && isHuman())
 			{
 				const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_WARNING", iUpkeep, MILITARY_UPKEEP_GRACE_TURNS);
 				gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, Coordinates::invalidCoord(), "AS2D_POSITIVE_DINK",
@@ -11801,8 +11803,11 @@ void CvPlayer::doGold()
 				break;
 			}
 			CvUnit* const pUnit = getUnit(aPaid[iChosen].second);
-			const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_DISMISSED", pUnit->getName().GetCString());
-			gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MAJOR_EVENT, pUnit->getButton(), COLOR_RED, pUnit->getX_INLINE(), pUnit->getY_INLINE());
+			if (isHuman())
+			{
+				const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_DISMISSED", pUnit->getName().GetCString());
+				gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MAJOR_EVENT, pUnit->getButton(), COLOR_RED, pUnit->getX_INLINE(), pUnit->getY_INLINE());
+			}
 			if (pUnit->getProfession() != NO_PROFESSION)
 			{
 				// lays down the arms: back to a free colonist (the equipment stays in the colony if the unit is in one)
@@ -11979,7 +11984,7 @@ int CvPlayer::getMilitaryUpkeepFreeUnits() const
 void CvPlayer::getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) const
 {
 	aPaid.clear();
-	if (!isHuman())
+	if (!isPayingMilitaryUpkeep())
 	{
 		return;
 	}
@@ -12003,6 +12008,12 @@ void CvPlayer::getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) 
 	std::sort(aFreeableSea.begin(), aFreeableSea.end());
 	const int iPaidSea = std::max(0, (int)aFreeableSea.size() - 1);
 	aPaid.insert(aPaid.end(), aFreeableSea.begin(), aFreeableSea.begin() + iPaidSea);
+}
+
+// WTP: the human player and the colonial AI players pay the military upkeep (not the natives, kings, the church or the animals)
+bool CvPlayer::isPayingMilitaryUpkeep() const
+{
+	return isHuman() || is(CIV_CATEGORY_COLONIAL);
 }
 
 int CvPlayer::getMilitaryUpkeep() const
