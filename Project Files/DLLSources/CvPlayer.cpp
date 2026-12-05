@@ -7834,6 +7834,7 @@ void CvPlayer::changeGold(int iChange)
 	if (iChange > 0)
 	{
 		GET_PLAYER(getID()).AI_changeTotalIncome(iChange);
+		wtpAiStatsIncome(getID(), 4, iChange); // WTP: all gold income, for WTP_AiStats.txt (log only)
 	}
 }
 
