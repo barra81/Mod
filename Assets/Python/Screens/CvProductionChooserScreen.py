@@ -23,20 +23,23 @@ gc = CyGlobalContext()
 ArtFileMgr = CyArtFileMgr()
 localText = CyTranslator()
 
-# kinds of rows of the list
+# rows of the list that the window handles itself (WIDGET_GENERAL, data1 = ROW_DATA_BASE + kind)
+ROW_DATA_BASE = 7700
 ROW_EXAMINE = 1
 ROW_BUY = 2
-ROW_BUILD = 3
+# the light layer behind the row under the cursor (as in the import / export window)
+ROW_HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPRowHover.dds"
 
 class CvProductionChooserScreen:
 	"Production choice"
 
 	def __init__(self):
 		self.SCREEN_NAME = "ProductionChooserScreen"
-		self.TABLE = "ProductionChooserTable"
 		self.ROW_HEIGHT = 34 # height of a row of the list (the icons are 32)
 		self.lPending = [] # (player, city ID, order, data, finish) of the colonies that wait
-		self.lRows = [] # table row -> (kind of row, data)
+		self.aRows = [] # the rows of the list: (text, button, widget, data1, data2)
+		self.iDrawnSlots = 0
+		self.bWheel = False
 		self.iPlayer = -1
 		self.iCity = -1
 		self.iOrder = -1
@@ -288,14 +291,21 @@ class CvProductionChooserScreen:
 		screen.setText("ProductionChooserExit", "Background", u"<font=3>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, self.W - iMargin, self.H - iFooterH + 12, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_CLOSE_SCREEN, -1, -1)
 		screen.setActivation("ProductionChooserExit", ActivationTypes.ACTIVATE_MIMICPARENTFOCUS)
 
-		# the list (scrolls on its own; the rows of the popup in its order)
-		# (the empty style: the background of the window shows through, as in the tooltips)
-		screen.addTableControlGFC(self.TABLE, 1, iMargin, iY, self.W - 2 * iMargin, iListBottom - iY, False, False, 32, 32, TableStyles.TABLE_STYLE_EMPTY)
-		screen.enableSelect(self.TABLE, True)
-		screen.setTableColumnHeader(self.TABLE, 0, u"", self.W - 2 * iMargin - 20)
-		self.lRows = []
+		# the list: own rows (icon and text) with the light layer behind the row under the cursor, as in the import / export window
+		# (ROW_HOVER_ART); the mouse wheel scrolls it while the cursor is in the window. The rows of the popup in its order.
+		self.OX = (iScreenW - self.W) / 2
+		self.OY = (iScreenH - self.H) / 2
+		self.LIST_X = iMargin
+		self.LIST_Y = iY
+		self.LIST_W = self.W - 2 * iMargin
+		self.iVisible = max(1, (iListBottom - iY) / self.ROW_HEIGHT)
+		self.iFirst = 0
+		self.iHoverSlot = -1
+		self.iDrawnSlots = 0
+		self.aRows = []
 		if CvGameInterface.showExamineCityButton((pCity,)):
-			self.addRow(screen, localText.getText("TXT_KEY_POPUP_EXAMINE_CITY", ()), ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION").getPath(), WidgetTypes.WIDGET_GENERAL, -1, -1, (ROW_EXAMINE, -1))
+			szArt = ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION").getPath()
+			self.aRows.append((localText.getText("TXT_KEY_POPUP_EXAMINE_CITY", ()), szArt, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_EXAMINE, -1))
 			# buy the missing goods of the project that cannot go on (the prices of the hurry of the city screen)
 			if not bFinish and (iOrder == int(OrderTypes.ORDER_TRAIN) or iOrder == int(OrderTypes.ORDER_CONSTRUCT)):
 				eUnit = -1
@@ -306,23 +316,80 @@ class CvProductionChooserScreen:
 					eBuilding = iData
 				iPrice = pCity.wtpBuyMissingYieldsPrice(eUnit, eBuilding)
 				if iPrice > 0 and pPlayer.getGold() >= iPrice:
-					self.addRow(screen, localText.getText("TXT_KEY_POPUP_BUY_MISSING_YIELDS", (iPrice,)), ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION").getPath(), WidgetTypes.WIDGET_GENERAL, -1, -1, (ROW_BUY, -1))
-		for (szText, szButton, eWidget, iData1, iData2) in lBuildRows:
-			self.addRow(screen, szText, szButton, eWidget, iData1, iData2, (ROW_BUILD, -1))
+					self.aRows.append((localText.getText("TXT_KEY_POPUP_BUY_MISSING_YIELDS", (iPrice,)), szArt, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_BUY, -1))
+		for tRow in lBuildRows:
+			self.aRows.append(tRow)
+		self.drawRows()
+		self.bWheel = False
 		return True
 
-	def addRow(self, screen, szText, szButton, eWidget, iData1, iData2, tRow):
-		iRow = len(self.lRows)
-		screen.appendTableRow(self.TABLE)
-		# (more room between the rows than the table gives by itself)
-		screen.setTableRowHeight(self.TABLE, iRow, self.ROW_HEIGHT)
-		screen.setTableText(self.TABLE, 0, iRow, u"<font=3>" + szText + u"</font>", szButton, eWidget, iData1, iData2, CvUtil.FONT_LEFT_JUSTIFY)
-		self.lRows.append(tRow)
+	# the visible rows (from iFirst on): for each slot the light layer first (hidden), then the icon and the text, all with the widget of
+	# the row (a click anywhere on the row gives its order, the tooltip of the unit / building appears); drawn again when the list scrolls
+	def drawRows(self):
+		screen = self.getScreen()
+		for iSlot in range(self.iDrawnSlots):
+			for szPart in ("L", "I", "T"):
+				screen.deleteWidget("PCRow%s%d" % (szPart, iSlot))
+		screen.deleteWidget("PCRowPos")
+		self.iDrawnSlots = 0
+		self.iHoverSlot = -1
+		for iSlot in range(self.iVisible):
+			iIndex = self.iFirst + iSlot
+			if iIndex >= len(self.aRows):
+				break
+			(szText, szButton, eWidget, iData1, iData2) = self.aRows[iIndex]
+			iY = self.LIST_Y + iSlot * self.ROW_HEIGHT
+			szLayer = "PCRowL%d" % iSlot
+			screen.setImageButton(szLayer, ROW_HOVER_ART, self.LIST_X, iY, self.LIST_W, self.ROW_HEIGHT, eWidget, iData1, iData2)
+			screen.hide(szLayer)
+			screen.setImageButton("PCRowI%d" % iSlot, szButton, self.LIST_X + 2, iY + (self.ROW_HEIGHT - 32) / 2, 32, 32, eWidget, iData1, iData2)
+			screen.setText("PCRowT%d" % iSlot, "Background", u"<font=3>" + szText + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, self.LIST_X + 40, iY + (self.ROW_HEIGHT - 22) / 2, 0, FontTypes.GAME_FONT, eWidget, iData1, iData2)
+			self.iDrawnSlots += 1
+		# (where in the list: only when it does not fit)
+		if len(self.aRows) > self.iVisible:
+			iLast = min(len(self.aRows), self.iFirst + self.iVisible)
+			szPos = u"<font=2>%d-%d / %d</font>" % (self.iFirst + 1, iLast, len(self.aRows))
+			screen.setText("PCRowPos", "Background", szPos, CvUtil.FONT_LEFT_JUSTIFY, self.LIST_X, self.H - 32, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
-	def doRow(self, iRow):
-		if iRow < 0 or iRow >= len(self.lRows):
+	def scrollRows(self, iDelta):
+		iMaxFirst = max(0, len(self.aRows) - self.iVisible)
+		iNew = max(0, min(iMaxFirst, self.iFirst + iDelta))
+		if iNew != self.iFirst:
+			self.iFirst = iNew
+			self.drawRows()
+
+	def isCursorInside(self):
+		iX = CyGame().getCursorClientX() - self.OX
+		iY = CyGame().getCursorClientY() - self.OY
+		return iX >= 0 and iX < self.W and iY >= 0 and iY < self.H
+
+	# the light layer behind the row under the cursor (every frame)
+	def updateRowHover(self):
+		iSlot = -1
+		iX = CyGame().getCursorClientX() - self.OX - self.LIST_X
+		iY = CyGame().getCursorClientY() - self.OY - self.LIST_Y
+		if iX >= 0 and iX < self.LIST_W and iY >= 0:
+			iRow = iY / self.ROW_HEIGHT
+			if iRow < self.iDrawnSlots:
+				iSlot = iRow
+		if iSlot == self.iHoverSlot:
 			return
-		(iKind, iData) = self.lRows[iRow]
+		screen = self.getScreen()
+		if self.iHoverSlot >= 0 and self.iHoverSlot < self.iDrawnSlots:
+			screen.hide("PCRowL%d" % self.iHoverSlot)
+		self.iHoverSlot = iSlot
+		if iSlot >= 0:
+			screen.show("PCRowL%d" % iSlot)
+
+	def releaseWheel(self):
+		if self.bWheel:
+			self.bWheel = False
+			try:
+				CyGame().setWheelCapture(False)
+			except:
+				pass
+
+	def doRow(self, iKind):
 		pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
 		if iKind == ROW_EXAMINE:
 			if not pCity.isNone():
@@ -330,39 +397,55 @@ class CvProductionChooserScreen:
 		elif iKind == ROW_BUY:
 			# as the popup: the project goes back on the order queue, then only its missing goods are bought
 			eHurry = int(HurryTypes.HURRY_GOLD)
-			if eHurry >= 0:
-				if self.iOrder == int(OrderTypes.ORDER_TRAIN):
-					CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_TRAIN_UNIT, self.iData, -1, False, False, False, False)
-				else:
-					CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_CONSTRUCT_BUILDING, self.iData, -1, False, False, False, False)
-				CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_HURRY, eHurry, 1, False, False, False, False)
-		# ROW_BUILD: the widget of the row gives the order (as the button of the popup)
+			if self.iOrder == int(OrderTypes.ORDER_TRAIN):
+				CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_TRAIN_UNIT, self.iData, -1, False, False, False, False)
+			else:
+				CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_CONSTRUCT_BUILDING, self.iData, -1, False, False, False, False)
+			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_HURRY, eHurry, 1, False, False, False, False)
 		self.bClosePending = True
 
 	def handleInput(self, inputClass):
 		if self.bClosePending:
 			return 0
-		if inputClass.getNotifyCode() == NotifyCode.NOTIFY_LISTBOX_ITEM_SELECTED and inputClass.getFunctionName() == self.TABLE:
-			# tables report the clicked row in getMouseY
-			self.doRow(inputClass.getMouseY())
-			return 0
 		if inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED:
-			if inputClass.getButtonType() in (WidgetTypes.WIDGET_TRAIN, WidgetTypes.WIDGET_CONSTRUCT, WidgetTypes.WIDGET_CONVINCE):
+			eWidget = inputClass.getButtonType()
+			if eWidget in (WidgetTypes.WIDGET_TRAIN, WidgetTypes.WIDGET_CONSTRUCT, WidgetTypes.WIDGET_CONVINCE):
+				# (the widget gives the order, as the button of the popup; the window closes in the next frame)
 				self.bClosePending = True
+			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() > ROW_DATA_BASE and inputClass.getData1() <= ROW_DATA_BASE + ROW_BUY:
+				self.doRow(inputClass.getData1() - ROW_DATA_BASE)
+				return 1
 		return 0
 
 	def update(self, fDelta):
 		# closed one frame after the click, so the widget of the row still gives its order
 		if self.bClosePending:
 			self.bClosePending = False
+			self.releaseWheel()
 			screen = self.getScreen()
 			if screen.isActive():
 				screen.hideScreen()
 			# (hiding the screen does not always call onClose)
 			self.queueNext()
+			return 0
+		self.updateRowHover()
+		# the mouse wheel scrolls the list while the cursor is in the window (the map zooms otherwise)
+		bInside = self.isCursorInside()
+		if bInside != self.bWheel:
+			self.bWheel = bInside
+			try:
+				CyGame().setWheelCapture(bInside)
+			except:
+				pass
+		if bInside:
+			iNotches = CyGame().takeWheelNotches()
+			if iNotches != 0:
+				# (one notch: 3 rows; wheel up = towards the top)
+				self.scrollRows(-iNotches * 3)
 		return 0
 
 	def onClose(self):
+		self.releaseWheel()
 		self.queueNext()
 		return 0
 
