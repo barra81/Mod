@@ -533,6 +533,24 @@ namespace WtpTiming
 		return kData.iPathfinderParallel != 0 && (int)iNumChildren >= kData.iPathfinderMinChildren;
 	}
 
+	// WTP: the number of the game since the start of the program. CvGame::reset counts it up: a new game and every loaded savegame (CvGame::read calls
+	// reset). The caches of the AI, of the automated transports and of the logs that outlive a single call (function statics that are kept for a turn or
+	// longer) compare it as well as the game turn: without it a savegame that was loaded in the same turn (or another game at the same turn number) used the
+	// values of the game before, and a machine that loaded the game decided differently from one that had played on (in a network game: out of sync).
+	inline int& gameNumberRef()
+	{
+		static int iGameNumber = 0;
+		return iGameNumber;
+	}
+	inline int gameNumber()
+	{
+		return gameNumberRef();
+	}
+	inline void newGame()
+	{
+		++gameNumberRef();
+	}
+
 #ifdef WTP_TIMING
 	inline void addFreeze(__int64 iTicks, bool bFight)
 	{
