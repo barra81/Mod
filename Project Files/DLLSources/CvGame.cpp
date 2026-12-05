@@ -631,6 +631,7 @@ void CvGame::uninit()
 // Initializes data members that are serialized.
 void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 {
+	WtpTiming::newGame(); // WTP: the caches of the AI and of the logs that live longer than one call start new (see WtpTiming::gameNumber)
 #ifndef CHECK_GLOBAL_CONSTANTS
 	GAME_IS_STARTING_UP = true;
 #endif
@@ -5628,6 +5629,26 @@ void CvGame::doTurn()
 			}
 #endif
 		}
+	}
+	{
+		// WTP: the data of the DLL for the memory line of the timing report (all players, also dead ones: their lists stay)
+		int iWtpMessages = 0;
+		int iWtpMessagesNotHuman = 0;
+		int iWtpEvents = 0;
+		int iWtpLandCostKB = 0;
+		for (int iWtpPlayer = 0; iWtpPlayer < MAX_PLAYERS; ++iWtpPlayer)
+		{
+			const CvPlayerAI& kWtpPlayer = GET_PLAYER((PlayerTypes)iWtpPlayer);
+			const int iWtpPlayerMessages = (int)kWtpPlayer.getGameMessages().size();
+			iWtpMessages += iWtpPlayerMessages;
+			if (!GC.getInitCore().getHuman((PlayerTypes)iWtpPlayer))
+			{
+				iWtpMessagesNotHuman += iWtpPlayerMessages;
+			}
+			iWtpEvents += kWtpPlayer.getNumEventsTriggered();
+			iWtpLandCostKB += kWtpPlayer.AI_wfLandCostKB();
+		}
+		WtpTiming::noteMemory(iWtpMessages, iWtpMessagesNotHuman, iWtpEvents, iWtpLandCostKB);
 	}
 	WtpTiming::flush(getGameTurn());
 	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_GAME_DOTURN);

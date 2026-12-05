@@ -1009,10 +1009,12 @@ static bool WTP_timedPath(const CvSelectionGroupAI* pGroup, WtpTiming::Slot eSlo
 static bool WTP_getRoutePathCached(CvSelectionGroupAI* pGroup, const CvCity* pSourceCity, const CvCity* pDestinationCity, int iFlags, bool bIgnoreDanger, int* piTurns)
 {
 	static int iCacheTurn = -1;
+	static int iCacheGame = -1; // (a loaded savegame or another game starts with an empty cache, see WtpTiming::gameNumber)
 	static std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, std::pair<bool, int> > aRoutePaths;
-	if (iCacheTurn != GC.getGameINLINE().getGameTurn())
+	if (iCacheTurn != GC.getGameINLINE().getGameTurn() || iCacheGame != WtpTiming::gameNumber())
 	{
 		iCacheTurn = GC.getGameINLINE().getGameTurn();
+		iCacheGame = WtpTiming::gameNumber();
 		aRoutePaths.clear();
 	}
 	const std::pair<std::pair<int, int>, std::pair<int, int> > kRouteKey(
@@ -1031,15 +1033,37 @@ static bool WTP_getRoutePathCached(CvSelectionGroupAI* pGroup, const CvCity* pSo
 	static const int WTP_ROUTE_PATH_HALF_MIN_SEARCHES = 300;
 	static const int WTP_ROUTE_PATH_MAX_AGE = 4;
 	static int iSearchTurn = -1;
+	static int iSearchGame = -1;
 	static int iSearchesLastTurn = 0;
 	static int iSearchesThisTurn = 0;
 	static std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, std::pair<std::pair<bool, int>, int> > aLastPaths; // result, turn
 	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (iSearchGame != WtpTiming::gameNumber())
+	{
+		// a loaded savegame or another game: no old paths, no count of the turn before (the same as after a start of the program)
+		iSearchGame = WtpTiming::gameNumber();
+		aLastPaths.clear();
+		iSearchTurn = -1;
+		iSearchesThisTurn = 0;
+	}
 	if (iSearchTurn != iTurn)
 	{
 		iSearchTurn = iTurn;
 		iSearchesLastTurn = iSearchesThisTurn;
 		iSearchesThisTurn = 0;
+		// memory: paths older than WTP_ROUTE_PATH_MAX_AGE turns are never used again (pairs of colonies that are gone, other ship types)
+		std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, std::pair<std::pair<bool, int>, int> >::iterator itOld = aLastPaths.begin();
+		while (itOld != aLastPaths.end())
+		{
+			if (iTurn - itOld->second.second > WTP_ROUTE_PATH_MAX_AGE)
+			{
+				aLastPaths.erase(itOld++);
+			}
+			else
+			{
+				++itOld;
+			}
+		}
 	}
 	if (!pGroup->isHuman() && iSearchesLastTurn >= WTP_ROUTE_PATH_HALF_MIN_SEARCHES && ((pSourceCity->getID() + pDestinationCity->getID() + iTurn) % 2) != 0)
 	{
@@ -1082,10 +1106,17 @@ static const int WTP_URGENCY_DISTANCE_PERCENT = 8; // per turn of the way: the v
 // 1-2 turns apart, so the levels rise fast: +1 level after WTP_URGENCY_AGING_TURNS turns without a delivery (import) or a pick-up (export) of the good, +2 after twice that.
 static const int WTP_URGENCY_AGING_TURNS = 3;
 
-// the turn of the last delivery (side 0) or pick-up (side 1) of a good at a colony by a transport of the player (not saved: after loading a savegame everything starts new)
+// the turn of the last delivery (side 0) or pick-up (side 1) of a good at a colony by a transport of the player (not saved: after loading a savegame,
+// or in another game, everything starts new, see WtpTiming::gameNumber)
 static std::map<std::pair<std::pair<int, int>, int>, int>& wtpServedTurns()
 {
 	static std::map<std::pair<std::pair<int, int>, int>, int> aiServed;
+	static int iGame = -1;
+	if (iGame != WtpTiming::gameNumber())
+	{
+		iGame = WtpTiming::gameNumber();
+		aiServed.clear();
+	}
 	return aiServed;
 }
 
@@ -1258,10 +1289,12 @@ static int wtpUrgencyYieldValue(const CvPlayerAI& kOwner, YieldTypes eYield)
 static int wtpUrgencyProductValue(const CvPlayerAI& kOwner, YieldTypes eYield)
 {
 	static int iCacheTurn = -1;
+	static int iCacheGame = -1;
 	static std::map<std::pair<int, int>, int> aiValues;
-	if (iCacheTurn != GC.getGameINLINE().getGameTurn())
+	if (iCacheTurn != GC.getGameINLINE().getGameTurn() || iCacheGame != WtpTiming::gameNumber())
 	{
 		iCacheTurn = GC.getGameINLINE().getGameTurn();
+		iCacheGame = WtpTiming::gameNumber();
 		aiValues.clear();
 	}
 	const std::pair<int, int> kKey((int)kOwner.getID(), (int)eYield);
@@ -1302,10 +1335,12 @@ static int wtpUrgencyProductValue(const CvPlayerAI& kOwner, YieldTypes eYield)
 static int wtpUrgencyConsumption(const CvCity* pCity, YieldTypes eYield)
 {
 	static int iCacheTurn = -1;
+	static int iCacheGame = -1;
 	static std::map<std::pair<std::pair<int, int>, int>, int> aiConsumed;
-	if (iCacheTurn != GC.getGameINLINE().getGameTurn())
+	if (iCacheTurn != GC.getGameINLINE().getGameTurn() || iCacheGame != WtpTiming::gameNumber())
 	{
 		iCacheTurn = GC.getGameINLINE().getGameTurn();
+		iCacheGame = WtpTiming::gameNumber();
 		aiConsumed.clear();
 	}
 	const std::pair<std::pair<int, int>, int> kKey(std::make_pair((int)pCity->getOwnerINLINE(), pCity->getID()), (int)eYield);

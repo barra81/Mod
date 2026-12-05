@@ -707,13 +707,20 @@ protected:
 	std::map<int, int> m_mapWfRecentBuy; // WTP: (city ID * 10000 + unit class) -> turn the plan bought that expert for it (not saved)
 	std::map<std::pair<int, int>, int> m_mapWfUnreachable; // WTP: (unit ID, city ID) -> turn the unit found no way there (not saved)
 	// WTP: travel times of the workforce plan, made at the start of each plan (not saved)
-	std::map<int, std::vector<int> > m_mapWfLandCost; // city ID -> movement cost of a colonist from each plot to the colony (MAX_INT: no way)
+	// WTP: memory: 2 bytes per plot (the costs go up to 40 turns of a colonist, see AI_wfUpdateTravel): one table per colony of the whole map
+	// (Americas Gigantic: 34,816 plots, 68 KB per colony instead of 136 KB with 4 bytes per plot)
+public:
+	typedef std::vector<unsigned short> WfLandCosts;
+	static const int WF_LAND_NO_WAY = 0xFFFF; // the value of a plot without a way to the colony
+protected:
+	std::map<int, WfLandCosts> m_mapWfLandCost; // city ID -> movement cost of a colonist from each plot to the colony (WF_LAND_NO_WAY: no way)
 	std::map<std::pair<int, int>, int> m_mapWfSeaTurns; // (port city ID, city ID) -> turns of a transport from the port to the colony
 	int m_iWfLandMoves; // movement points of a colonist per turn
 	std::vector<int> m_aiWfTravelKey; // WTP: [0] turn of the last calculation of the travel times, then the speed of the colonist and the colonies it was made for (not saved)
 	int m_iWfTravelTurn; // WTP: turn the travel times were made for a human player's colonist (not saved)
 	void AI_wfUpdateTravel(const CvUnit& kColonist);
 public:
+	int AI_wfLandCostKB() const; // WTP: timing log, memory line: the size of the land cost tables
 	void AI_setWfUnreachable(int iUnitID, int iCityID);
 	bool AI_isWfUnreachable(int iUnitID, int iCityID) const;
 	int AI_wfTravelTurns(const CvPlot& kFrom, const CvCity& kTo, int* piPortCityID = NULL, bool bNoShip = false, bool bShipThenWalk = false) const;
