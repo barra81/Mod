@@ -87,6 +87,12 @@ class CvProductionChooserScreen:
 		self.aWidgets = []
 		self.iDrawnSlots = 0
 		self.iHoverSlot = -1
+		# (the message panel was not drawn again while the window lay over it: what came meanwhile is shown now)
+		try:
+			import CvScreensInterface
+			CvScreensInterface.mainInterface.updateMessagePanel()
+		except:
+			pass
 		# (the redraw of the interface waited while the window was open: the parts of the city screen are drawn now)
 		for szBit in ("MiscButtons_DIRTY_BIT", "GameData_DIRTY_BIT", "ResourceTable_DIRTY_BIT", "Minimap_Section_DIRTY_BIT", "Help_DIRTY_BIT", "InfoPane_DIRTY_BIT", "SelectionButtons_DIRTY_BIT", "CityScreen_DIRTY_BIT"):
 			try:

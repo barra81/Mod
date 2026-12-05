@@ -11941,6 +11941,10 @@ class CvMainInterface:
 
 	def updateMessagePanel(self):
 
+		# the production choice window lies over the panel: while it is open the panel is not drawn again (a widget drawn again comes to the
+		# front, its text stood over the window); the window draws it again when it closes
+		if self.isProductionChooserOpen():
+			return
 		try:
 			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 			game = gc.getGame()
