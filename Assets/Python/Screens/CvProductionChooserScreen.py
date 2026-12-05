@@ -2,7 +2,8 @@
 ##
 ## Replaces the popup "What would you like to build in this settlement?" (CvDLLButtonPopup::launchProductionPopup calls
 ## CvScreensInterface.showProductionChooser; the popup is only used when this window does not take the colony).
-## The background of our tooltips; the name of the colony with its health, happiness and law stays at the top, below it the text of the
+## The background of our tooltips; at the top, fixed: the name of the colony with health, happiness, law, production, bells, crosses,
+## education and culture, a line with harbour and barracks places and the defense bonus, below it the text of the
 ## popup (what was finished / what cannot go on), then the list of what the colony can build, which scrolls on its own.
 ## Colonies that finish at the same time wait in a queue and come one after the other. The window is as wide as its longest text
 ## (at most 3/8 of the screen) and as high as its list (at most 72% of the screen). The camera goes to the colony of the window.
@@ -129,8 +130,18 @@ class CvProductionChooserScreen:
 				lRows.append((kPoint.getDescription(), kPoint.getButton(), WidgetTypes.WIDGET_CONVINCE, i, iCity))
 		return lRows
 
-	# health, happiness and law of the colony with their icons, coloured like in the city screen (green / red / yellow); happiness and
-	# law as the balance with unhappiness and crime, with the icon of the side that wins (the values the city has stored)
+	# a value with its icon: green positive, red negative, yellow zero
+	def getValueText(self, iValue, iShown, iChar):
+		szColour = u"255,255,0"
+		if iValue > 0:
+			szColour = u"0,255,0"
+		elif iValue < 0:
+			szColour = u"255,0,0"
+		return u"   <color=%s>%d</color>%c" % (szColour, iShown, iChar)
+
+	# the line next to the name: health, happiness and law (happiness and law as the balance with unhappiness and crime, with the icon
+	# of the side that wins), then production, bells, crosses, education and culture per turn, as in the title bar of the city screen
+	# (the values the city has stored)
 	def getStatsText(self, pCity):
 		iHealth = pCity.getCityHealth()
 		iHappy = pCity.getCityHappiness() - pCity.getCityUnHappiness()
@@ -141,14 +152,54 @@ class CvProductionChooserScreen:
 		eLawIcon = YieldTypes.YIELD_LAW
 		if iLaw < 0:
 			eLawIcon = YieldTypes.YIELD_CRIME
+		szText = self.getValueText(iHealth, iHealth, gc.getYieldInfo(YieldTypes.YIELD_HEALTH).getChar())
+		szText += self.getValueText(iHappy, abs(iHappy), gc.getYieldInfo(eHappyIcon).getChar())
+		szText += self.getValueText(iLaw, abs(iLaw), gc.getYieldInfo(eLawIcon).getChar())
+		szText += u"  "
+		iHammers = pCity.getCurrentProductionDifference(True)
+		szText += self.getValueText(iHammers, iHammers, gc.getYieldInfo(YieldTypes.YIELD_HAMMERS).getChar())
+		netYields = list(pCity.calculateNetYieldList())
+		for eYield in (YieldTypes.YIELD_BELLS, YieldTypes.YIELD_CROSSES, YieldTypes.YIELD_EDUCATION):
+			iValue = netYields[int(eYield)]
+			szText += self.getValueText(iValue, iValue, gc.getYieldInfo(eYield).getChar())
+		iCulture = pCity.getCultureRate()
+		szText += self.getValueText(iCulture, iCulture, gc.getYieldInfo(YieldTypes.YIELD_CULTURE).getChar())
+		return szText
+
+	# used / available places: green up to half full, yellow above it, red when full (as the icons of the city screen)
+	def getSpaceText(self, iUsed, iMax, iChar):
+		szColour = u"255,255,0"
+		if iUsed <= iMax / 2:
+			szColour = u"0,255,0"
+		elif iUsed >= iMax:
+			szColour = u"255,0,0"
+		return u"<color=%s>%d/%d</color>%c   " % (szColour, iUsed, iMax, iChar)
+
+	# the military line: harbour places, barracks places (when the city screen shows them), the defense bonus (with the rest of the
+	# defense after a bombardment)
+	def getMilitaryText(self, pCity):
 		szText = u""
-		for (iValue, iShown, eIcon) in [(iHealth, iHealth, YieldTypes.YIELD_HEALTH), (iHappy, abs(iHappy), eHappyIcon), (iLaw, abs(iLaw), eLawIcon)]:
-			szColour = u"255,255,0"
-			if iValue > 0:
-				szColour = u"0,255,0"
-			elif iValue < 0:
-				szColour = u"255,0,0"
-			szText += u"   <color=%s>%d</color>%c" % (szColour, iShown, gc.getYieldInfo(eIcon).getChar())
+		if pCity.bShouldShowCityHarbourSystem():
+			iMax = pCity.getCityHarbourSpace()
+			iUsed = pCity.getCityHarbourSpaceUsed()
+			iChar = CyGame().getSymbolID(FontSymbols.ANCHOR_CHAR)
+			if iUsed >= iMax:
+				iChar = CyGame().getSymbolID(FontSymbols.NO_ANCHOR_CHAR)
+			szText += self.getSpaceText(iUsed, iMax, iChar)
+		if pCity.bShouldShowCityBarracksSystem():
+			iMax = pCity.getCityBarracksSpace()
+			iUsed = pCity.getCityBarracksSpaceUsed()
+			iChar = CyGame().getSymbolID(FontSymbols.BARRACKS_CHAR)
+			if iUsed >= iMax:
+				iChar = CyGame().getSymbolID(FontSymbols.NO_BARRACKS_CHAR)
+			szText += self.getSpaceText(iUsed, iMax, iChar)
+		iDefense = pCity.getDefenseModifier()
+		szDefense = u"<color=0,255,0>+%d%%</color>%c" % (iDefense, CyGame().getSymbolID(FontSymbols.DEFENSE_CHAR))
+		if iDefense <= 0:
+			szDefense = u"<color=255,255,0>+%d%%</color>%c" % (iDefense, CyGame().getSymbolID(FontSymbols.DEFENSE_CHAR))
+		if pCity.getDefenseDamage() > 0:
+			szDefense += u" (%d%%)" % (((gc.getMAX_CITY_DEFENSE_DAMAGE() - pCity.getDefenseDamage()) * 100) / gc.getMAX_CITY_DEFENSE_DAMAGE())
+		szText += szDefense
 		return szText
 
 	def show(self, iPlayer, iCity, iOrder, iData, bFinish):
@@ -184,12 +235,13 @@ class CvProductionChooserScreen:
 		if len(lLines) > 1:
 			szRest = lLines[1].strip()
 		szTitle = u"<font=4b>" + szName + u"</font><font=3>" + self.getStatsText(pCity) + u"</font>"
+		szMilitary = u"<font=3>" + self.getMilitaryText(pCity) + u"</font>"
 		szCannot = pCity.wtpProductionCannotBuildText()
 
 		# the width: as wide as the longest text at the top (title or the text of the popup) or of the list, not wider than half the screen
 		iMargin = 16
 		iIconW = 40 # icon of a row and the scroll bar of the list
-		iTextW = CyInterface().determineWidth(szTitle)
+		iTextW = max(CyInterface().determineWidth(szTitle), CyInterface().determineWidth(szMilitary))
 		for szLine in szRest.split(u"\n"):
 			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szLine + u"</font>"))
 		for (szText, szButton, eWidget, iData1, iData2) in lBuildRows:
@@ -198,7 +250,7 @@ class CvProductionChooserScreen:
 
 		# the height: as much as the list needs, not more than 72% of the screen
 		iRowH = 26
-		iTitleH = 44
+		iTitleH = 70
 		iRestH = 0
 		if len(szRest) > 0:
 			iRestH = (szRest.count(u"\n") + 1) * 24 + 10
@@ -218,6 +270,8 @@ class CvProductionChooserScreen:
 			screen.addPanel("ProductionChooserBack%d" % i, u"", u"", True, False, 0, 0, self.W, self.H, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		screen.setText("ProductionChooserTitle", "Background", szTitle, CvUtil.FONT_LEFT_JUSTIFY, iMargin, 6, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		# (the military values in a line of their own: harbour, barracks, defense)
+		screen.setText("ProductionChooserMilitary", "Background", szMilitary, CvUtil.FONT_LEFT_JUSTIFY, iMargin, 38, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		iY = iTitleH
 		if iRestH > 0:
