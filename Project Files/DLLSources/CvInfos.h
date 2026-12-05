@@ -2077,6 +2077,7 @@ public:
 
 	// TAC - AI Revolution - koma13 - START
 	int getWaveTurns() const;
+	int getMilitaryUpkeepPercent() const; // WTP
 	int getNumWaves();
 	int getWaves(int index);
 	// TAC - AI Revolution - koma13 - END
@@ -2147,6 +2148,7 @@ protected:
 
 	// TAC - AI Revolution - koma13 - START
 	int m_iWaveTurns;
+	int m_iMilitaryUpkeepPercent; // WTP
 	std::vector<int> m_aWaves;
 	// TAC - AI Revolution - koma13 - END
 

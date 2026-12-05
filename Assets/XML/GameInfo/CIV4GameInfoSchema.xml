@@ -228,6 +228,7 @@
 		<element type="Wave" maxOccurs="*"/>
 	</ElementType>
 	<ElementType name="iWaveTurns" content="textOnly" dt:type="int"/>
+	<ElementType name="iMilitaryUpkeepPercent" content="textOnly" dt:type="int"/>
 	<ElementType name="GoodyType" content="textOnly"/>
 	<ElementType name="Goodies" content="eltOnly">
 		<element type="GoodyType" maxOccurs="*"/>
@@ -280,6 +281,7 @@
 		<element type="iNBMOD_REF_Weight"/>
 		<element type="Waves"/>
 		<element type="iWaveTurns"/>
+		<element type="iMilitaryUpkeepPercent" minOccurs="0"/>
 		<element type="Goodies" maxOccurs="*"/>
 	</ElementType>
 	<ElementType name="HandicapInfos" content="eltOnly">

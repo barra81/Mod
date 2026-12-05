@@ -1086,6 +1086,11 @@ protected:
 	// WTP, Slave Emancipation - START
 	int m_iSlaveEmancipationCount;
 	int m_iSlaveEmancipationCooldownEndTurn;
+	int m_iMilitaryDismissTurn; // WTP: the turn in which no unit may be armed as a soldier (a unit was dismissed for lack of upkeep)
+	int m_iMilitaryShortTurn; // WTP: the last turn the gold did not cover the military upkeep (-1: never)
+	int m_iDomesticMarketIncome; // WTP: gold the domestic markets of the colonies brought in the player's last turn (saved)
+	int m_iTurnCrimeGold; // WTP: gold stolen in this turn because of low law (one message per turn, not saved)
+	int m_iTurnCultureGold; // WTP: gold earned in this turn through culture (entertainment buildings; not saved)
 	// WTP, Slave Emancipation - END
 	int m_iFatherPointMultiplier;
 	int m_iMissionaryRateModifier;
@@ -1253,6 +1258,21 @@ protected:
 	// TAC - Trade Messages - koma13 - END
 
 	void doGold();
+	// WTP: military upkeep (human player only)
+	int getMilitaryUpkeepCost(const CvUnit& kUnit, int& iFreePool) const;
+	int getMilitaryUpkeepFreeUnits() const;
+	void getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) const;
+public:
+	bool isPayingMilitaryUpkeep() const; // WTP
+	int getMilitaryUpkeep() const;
+	// WTP: domestic market income of the last turn; gold stolen and earned through culture in this turn (one message)
+	int getDomesticMarketIncome() const { return m_iDomesticMarketIncome; }
+	void changeDomesticMarketIncome(int iChange) { m_iDomesticMarketIncome += iChange; }
+	void changeTurnCrimeGold(int iChange) { m_iTurnCrimeGold += iChange; }
+	void changeTurnCultureGold(int iChange) { m_iTurnCultureGold += iChange; }
+	static int getMilitaryProfessionUpkeep(ProfessionTypes eProfession, int& iFreePool);
+	bool isMilitaryEquipBlocked() const;
+protected:
 	void doBells();
 	void doCrosses();
 	void doWarnings();

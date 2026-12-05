@@ -59,6 +59,7 @@
 				<Wave>40</Wave>
 			</Waves>
 			<iWaveTurns>5</iWaveTurns>
+			<iMilitaryUpkeepPercent>50</iMilitaryUpkeepPercent>
 			<Goodies>
 				<GoodyType>GOODY_SCOUT</GoodyType>
 				<GoodyType>GOODY_SCOUT</GoodyType>
@@ -231,6 +232,7 @@
 				<Wave>40</Wave>
 			</Waves>
 			<iWaveTurns>5</iWaveTurns>
+			<iMilitaryUpkeepPercent>50</iMilitaryUpkeepPercent>
 			<Goodies>
 				<GoodyType>GOODY_SCOUT</GoodyType>
 				<GoodyType>GOODY_SCOUT</GoodyType>
@@ -403,6 +405,7 @@
 				<Wave>30</Wave>
 			</Waves>
 			<iWaveTurns>5</iWaveTurns>
+			<iMilitaryUpkeepPercent>50</iMilitaryUpkeepPercent>
 			<Goodies>
 				<GoodyType>GOODY_SCOUT</GoodyType>
 				<GoodyType>GOODY_SCOUT</GoodyType>
@@ -575,6 +578,7 @@
 				<Wave>20</Wave>
 			</Waves>
 			<iWaveTurns>5</iWaveTurns>
+			<iMilitaryUpkeepPercent>63</iMilitaryUpkeepPercent>
 			<Goodies>
 				<GoodyType>GOODY_SCOUT</GoodyType>
 				<GoodyType>GOODY_SCOUT</GoodyType>
@@ -747,6 +751,7 @@
 				<Wave>20</Wave>
 			</Waves>
 			<iWaveTurns>5</iWaveTurns>
+			<iMilitaryUpkeepPercent>75</iMilitaryUpkeepPercent>
 			<Goodies>
 				<GoodyType>GOODY_SCOUT</GoodyType>
 				<GoodyType>GOODY_SCOUT</GoodyType>
@@ -919,6 +924,7 @@
 				<Wave>10</Wave>
 			</Waves>
 			<iWaveTurns>5</iWaveTurns>
+			<iMilitaryUpkeepPercent>88</iMilitaryUpkeepPercent>
 			<Goodies>
 				<GoodyType>GOODY_SCOUT</GoodyType>
 				<GoodyType>GOODY_SCOUT</GoodyType>
@@ -1091,6 +1097,7 @@
 				<Wave>10</Wave>
 			</Waves>
 			<iWaveTurns>5</iWaveTurns>
+			<iMilitaryUpkeepPercent>100</iMilitaryUpkeepPercent>
 			<Goodies>
 				<GoodyType>GOODY_SCOUT</GoodyType>
 				<GoodyType>GOODY_SCOUT</GoodyType>
