@@ -934,6 +934,10 @@ bool CyUnit::isCargo()
 {
 	return m_pUnit ? m_pUnit->isCargo() : false;
 }
+bool CyUnit::canTransportTo()
+{
+	return m_pUnit ? m_pUnit->canTransportTo() : false;
+}
 int CyUnit::getExtraDomainModifier(int /*DomainTypes*/ eIndex)
 {
 	return m_pUnit ? m_pUnit->getExtraDomainModifier((DomainTypes) eIndex) : -1;

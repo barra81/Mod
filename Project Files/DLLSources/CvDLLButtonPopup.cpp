@@ -722,7 +722,8 @@ void CvDLLButtonPopup::OnEscape(CvPopup& popup, CvPopupInfo &info)
 // WTP: the go-to menu (TAC Goto Menu) sends a single unit that the travel automation of "Transport to City / Plot" can take (a colonist or soldier of a player
 // with an automated transport: it walks, or the transport takes it, so colonies on other islands can be reached too) with that automation to a colony or a
 // waypoint on land. A group of several units (it would fall apart: every unit travels alone), a ship, or a unit without an automated transport of the player gets
-// the regular go-to order. Used by launchGotoMenuPopup (which targets are listed) and by the button of the menu (BUTTONPOPUP_GOTO_MENU).
+// the regular go-to order. Used by launchGotoMenuPopup (which targets are listed), by the button of the menu (BUTTONPOPUP_GOTO_MENU) and by the
+// question whether a new unit goes to the waypoint of its colony (WTP_UNIT_WAYPOINT_POPUP); the waypoint lists of Python do the same (sendUnitToPlot).
 static bool wtpGotoMenuUsesTransport(const CvUnit* pUnit, const CvPlot* pTarget)
 {
 	return pUnit != NULL && pTarget != NULL && !pTarget->isWater() && pUnit->getGroup() != NULL && pUnit->getGroup()->getNumUnits() == 1 && pUnit->canTransportTo();
@@ -996,7 +997,9 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			const CvPlot* pWpTarget = kUnitWpPlayer.getNativeWaypointPlot(info.getData3());
 			if (pPopupReturn->getButtonClicked() == 0 && pWpUnit != NULL && pWpTarget != NULL)
 			{
-				gDLL->sendPushMission(pWpUnit->getID(), MISSION_MOVE_TO, pWpTarget->getX_INLINE(), pWpTarget->getY_INLINE(), 0, false);
+				// WTP: with the travel automation of "Transport to City / Plot" where possible (wtpGotoMenuUsesTransport), else the regular order
+				const bool bWpTransport = wtpGotoMenuUsesTransport(pWpUnit, pWpTarget);
+				gDLL->sendPushMission(pWpUnit->getID(), bWpTransport ? MISSION_TRANSPORT_TO : MISSION_MOVE_TO, pWpTarget->getX_INLINE(), pWpTarget->getY_INLINE(), 0, false);
 			}
 			break;
 		}

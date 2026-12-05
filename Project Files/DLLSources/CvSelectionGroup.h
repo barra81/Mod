@@ -19,6 +19,11 @@ class CvSelectionGroup
 public:
 
 	__forceinline CvSelectionGroupAI& AI() { return (CvSelectionGroupAI&)*this; }
+
+	// WTP: the target of the last order to move that a player gave (pushMission with bManual), also when the order fails at once because
+	// there is no way (then the mission queue no longer has it): Python saves it as a waypoint (CvMainInterface.onWaypointMission)
+	static int s_iWtpLastManualMoveX;
+	static int s_iWtpLastManualMoveY;
 	__forceinline const CvSelectionGroupAI& AI() const { return (CvSelectionGroupAI&)*this; }
 
     /** NBMOD REF **/
