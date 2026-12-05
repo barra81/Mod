@@ -7371,6 +7371,7 @@ m_iNativePacifismPercent(0),
 m_iMissionFailureThresholdPercent(0),
 m_iKingNumUnitMultiplier(0),
 m_iWaveTurns(0),	// TAC - AI Revolution - koma13
+m_iMilitaryUpkeepPercent(100), // WTP
 m_aiGoodies(NULL)
 {
 }
@@ -7565,6 +7566,11 @@ int CvHandicapInfo::getKingGoldThresholdPercent() const
 }
 
 // TAC - AI Revolution - koma13 - START
+// WTP: the military upkeep of the human player in percent
+int CvHandicapInfo::getMilitaryUpkeepPercent() const
+{
+	return m_iMilitaryUpkeepPercent;
+}
 int CvHandicapInfo::getWaveTurns() const
 {
 	return m_iWaveTurns;
@@ -7653,6 +7659,7 @@ void CvHandicapInfo::read(FDataStreamBase* stream)
 
 	stream->ReadString(m_szHandicapName);
 	stream->Read(&m_iWaveTurns);	// TAC - AI Revolution - koma13
+	stream->Read(&m_iMilitaryUpkeepPercent); // WTP
 
 	// Arrays
 	SAFE_DELETE_ARRAY(m_aiGoodies);
@@ -7724,6 +7731,7 @@ void CvHandicapInfo::write(FDataStreamBase* stream)
 	stream->WriteString(m_szHandicapName);
 
 	stream->Write(m_iWaveTurns);	// TAC - AI Revolution - koma13
+	stream->Write(m_iMilitaryUpkeepPercent); // WTP
 
 	// Arrays
 	stream->Write(getNumGoodies(), m_aiGoodies);
@@ -7792,6 +7800,7 @@ bool CvHandicapInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetChildXmlValByName(&m_iKingNumUnitMultiplier, "iKingNumUnitMultiplier");
 	// TAC - AI Revolution - koma13 - START
 	pXML->GetChildXmlValByName(&m_iWaveTurns, "iWaveTurns");
+	pXML->GetChildXmlValByName(&m_iMilitaryUpkeepPercent, "iMilitaryUpkeepPercent", 100); // WTP
 	if(gDLL->getXMLIFace()->SetToChildByTagName(pXML->GetXML(), "Waves"))
 	{
 		if(gDLL->getXMLIFace()->SetToChildByTagName(pXML->GetXML(), "Wave"))
