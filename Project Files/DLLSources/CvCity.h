@@ -773,6 +773,7 @@ public:
 	bool canProduceYield(YieldTypes eYield) const;
 
 	bool educateStudent(int iUnitId, UnitTypes eUnit, CvUnit** ppNewUnit = NULL);
+	int wtpRefillSchool(const CvUnit* pExclude); // WTP: free school places taken by free colonists on the colony plot (see educateStudent)
 	bool canTeach(UnitTypes eUnit) const;
 	int getSpecialistTuition(UnitTypes eUnit) const;
 
