@@ -52,10 +52,9 @@ class CvDiplomacy:
 		# If this is the first time we are being contacted by the AI
 		elif (self.isComment(eComment, "AI_DIPLOCOMMENT_FIRST_CONTACT")):
 
-			# WTP: Escape takes the last answer, so peace (leaving the window) comes last, below the declaration of war
-			self.addDeclareWarCommentIfValid()
 			# We say hi and begin our peace
 			self.addUserComment("USER_DIPLOCOMMENT_PEACE", -1, -1)
+			self.addDeclareWarCommentIfValid()
 			self.diploScreen.endTrade()
 
 		# The AI refuses to talk
