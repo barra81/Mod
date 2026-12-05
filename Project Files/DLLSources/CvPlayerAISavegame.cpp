@@ -107,6 +107,7 @@ enum SavegameVariableTypes
 	PlayerSaveAI_WarMilitarySpent,
 	PlayerSaveAI_WarCivilianSpent,
 	PlayerSaveAI_NativeTraderTurn, // WTP: the turn the last native trader was equipped
+	PlayerSaveAI_WagonImpulseTurn, // WTP: the turn the last extra wagon for full inland storage was ordered
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -166,6 +167,7 @@ const char* getSavedEnumNamePlayerAi(SavegameVariableTypes eType)
 	case PlayerSaveAI_WarMilitarySpent: return "PlayerSaveAI_WarMilitarySpent";
 	case PlayerSaveAI_WarCivilianSpent: return "PlayerSaveAI_WarCivilianSpent";
 	case PlayerSaveAI_NativeTraderTurn: return "PlayerSaveAI_NativeTraderTurn";
+	case PlayerSaveAI_WagonImpulseTurn: return "PlayerSaveAI_WagonImpulseTurn";
 
 		case PlayerSaveAI_AICitySites: return "PlayerSaveAI_AICitySites";
 		case PlayerSaveAI_unitPriorityHeap: return "PlayerSaveAI_unitPriorityHeap";
@@ -272,6 +274,7 @@ void CvPlayerAI::AI_resetSavedData()
 	m_iWarMilitarySpent = defaultEarlyZero;
 	m_iWarCivilianSpent = defaultEarlyZero;
 	m_iNativeTraderTurn = defaultEarlyZero;
+	m_iWagonImpulseTurn = defaultEarlyZero;
 
 	m_aiAICitySites.clear();
 	m_unitPriorityHeap.clear();
@@ -365,6 +368,7 @@ void CvPlayerAI::read(CvSavegameReader reader)
 		case PlayerSaveAI_WarMilitarySpent: reader.Read(m_iWarMilitarySpent); break;
 		case PlayerSaveAI_WarCivilianSpent: reader.Read(m_iWarCivilianSpent); break;
 		case PlayerSaveAI_NativeTraderTurn: reader.Read(m_iNativeTraderTurn); break;
+		case PlayerSaveAI_WagonImpulseTurn: reader.Read(m_iWagonImpulseTurn); break;
 
 		case PlayerSaveAI_AICitySites: reader.Read(m_aiAICitySites); break;
 		case PlayerSaveAI_unitPriorityHeap: reader.Read(m_unitPriorityHeap); break;
@@ -452,6 +456,7 @@ void CvPlayerAI::write(CvSavegameWriter writer)
 	writer.Write(PlayerSaveAI_WarMilitarySpent, m_iWarMilitarySpent, defaultEarlyZero);
 	writer.Write(PlayerSaveAI_WarCivilianSpent, m_iWarCivilianSpent, defaultEarlyZero);
 	writer.Write(PlayerSaveAI_NativeTraderTurn, m_iNativeTraderTurn, defaultEarlyZero);
+	writer.Write(PlayerSaveAI_WagonImpulseTurn, m_iWagonImpulseTurn, defaultEarlyZero);
 
 	writer.Write(PlayerSaveAI_AICitySites, m_aiAICitySites);
 	writer.Write(PlayerSaveAI_unitPriorityHeap, m_unitPriorityHeap);

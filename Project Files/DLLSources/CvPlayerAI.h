@@ -532,6 +532,7 @@ public:
 	void AI_doWorkforcePlan(); // WTP
 	void AI_doPeaceWarships(); // WTP
 	void AI_updateFullStorage(); // WTP
+	void AI_doWagonImpulse(); // WTP
 	std::map<int, int> m_mapFullStorageSince; // WTP: city ID -> first turn its storage was more than 90% full (not saved)
 	int AI_numWarshipsAsTransports() const; // WTP
 	bool AI_isWorkforcePlanned() const; // WTP: the workforce plan places all colonists of this player (colonial AI)
@@ -685,6 +686,7 @@ protected:
 	int m_iWarMilitarySpent;
 	int m_iWarCivilianSpent;
 	int m_iNativeTraderTurn; // WTP: the turn the last native trader was equipped in Europe (one about every 8 turns); saved
+	int m_iWagonImpulseTurn; // WTP: the turn the last extra wagon for full inland storage was ordered (one every 10 turns at most); saved
 	int m_aiEarlySettlerIDs[2]; // settlers of Opportunistic Resources
 	void AI_startEarlyStrategy();
 	bool AI_doEarlyExplorer();

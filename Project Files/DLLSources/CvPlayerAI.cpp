@@ -268,6 +268,8 @@ void CvPlayerAI::AI_doTurnPre()
 
 	AI_updateFullStorage();
 
+	AI_doWagonImpulse();
+
 	AI_doWorkforcePlan();
 
 	AI_doReclaimTerritory();
@@ -277,6 +279,69 @@ void CvPlayerAI::AI_doTurnPre()
 	AI_doNativeMercDefense();
 
 	AI_logStatusSummary();
+}
+
+// WTP (user 2026-12-05): when the storage of 2 inland colonies of a land area is more than 70% full, one more wagon is ordered
+// there, in the colony of the area with the most hammers, in front of its build queue. At most one every 10 turns; the
+// 10 turns hold for this extra wagon only, the other wagon rules of AI_chooseProduction are unchanged
+void CvPlayerAI::AI_doWagonImpulse()
+{
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (isHuman() || isNative() || isEurope() || getNumCities() < 2 || iTurn - m_iWagonImpulseTurn < 10)
+	{
+		return;
+	}
+	std::map<int, int> mapFullInland; // land area ID -> inland colonies with more than 70% storage
+	int iLoop;
+	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+	{
+		if (!pLoopCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && pLoopCity->getMaxYieldCapacity() > 0
+			&& pLoopCity->getTotalYieldStored() * 10 > pLoopCity->getMaxYieldCapacity() * 7)
+		{
+			++mapFullInland[pLoopCity->getArea()];
+		}
+	}
+	for (std::map<int, int>::const_iterator it = mapFullInland.begin(); it != mapFullInland.end(); ++it)
+	{
+		if (it->second < 2)
+		{
+			continue;
+		}
+		CvArea* const pArea = GC.getMap().getArea(it->first);
+		// a wagon in production in the area already is the extra one
+		if (pArea == NULL || pArea->getNumTrainAIUnits(getID(), UNITAI_WAGON) > 0)
+		{
+			continue;
+		}
+		CvCityAI* pBestCity = NULL;
+		UnitTypes eBestUnit = NO_UNIT;
+		int iBestHammers = -1;
+		for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+		{
+			if (pLoopCity->getArea() != it->first)
+			{
+				continue;
+			}
+			CvCityAI* const pCityAI = static_cast<CvCityAI*>(pLoopCity);
+			const UnitTypes eUnit = pCityAI->AI_bestUnitAI(UNITAI_WAGON);
+			const int iHammers = pLoopCity->getYieldRate(YIELD_HAMMERS);
+			if (eUnit != NO_UNIT && iHammers > iBestHammers)
+			{
+				iBestHammers = iHammers;
+				pBestCity = pCityAI;
+				eBestUnit = eUnit;
+			}
+		}
+		if (pBestCity != NULL)
+		{
+			pBestCity->pushOrder(ORDER_TRAIN, eBestUnit, UNITAI_WAGON, false, false, false);
+			m_iWagonImpulseTurn = iTurn;
+			if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_PLAN, getID(), "WTP decision: Player %d (%S) turn %d orders an extra %S in %S: %d inland colonies of area %d have more than 70%% storage, %d wagons there",
+				getID(), getCivilizationDescription(0), iTurn, GC.getUnitInfo(eBestUnit).getDescription(), pBestCity->getName().GetCString(),
+				it->second, it->first, pArea->getNumAIUnits(getID(), UNITAI_WAGON));
+			return;
+		}
+	}
 }
 
 // WTP: per turn summary of a colonial AI, to find bad decisions (no expansion, no growth, ...) in BBAI.log
