@@ -375,6 +375,25 @@ void CvPlayerAI::AI_logStatusSummary()
 		logWTPCity(*pCity, "WTP status:   city %S pop %d food %+d (%d/%d) hammers %d lumber %d builds %S",
 			pCity->getName().GetCString(), pCity->getPopulation(), pCity->foodDifference(), pCity->getFood(), pCity->growthThreshold(),
 			pCity->getCurrentProductionDifference(false), pCity->getYieldStored(YIELD_LUMBER), pCity->getProductionName());
+
+		// WTP (user 2026-12-05): the storage of every colony, to see whether the wagons and ships move the goods away:
+		// every cargo yield in store or produced, as "stored (net per turn)"
+		CvWString szStorage;
+		for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+		{
+			const YieldTypes eYield = (YieldTypes)iYield;
+			if (!GC.getYieldInfo(eYield).isCargo())
+			{
+				continue;
+			}
+			const int iStored = pCity->getYieldStored(eYield);
+			const int iNet = pCity->calculateNetYield(eYield);
+			if (iStored > 0 || iNet != 0)
+			{
+				szStorage += CvWString::format(L" %s %d (%+d)", GC.getYieldInfo(eYield).getDescription(), iStored, iNet);
+			}
+		}
+		logWTPCity(*pCity, "WTP storage: %S capacity %d:%S", pCity->getName().GetCString(), pCity->getMaxYieldCapacity(), szStorage.GetCString());
 	}
 }
 
