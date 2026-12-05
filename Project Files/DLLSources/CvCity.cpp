@@ -14191,11 +14191,20 @@ bool CvCity::educateStudent(int iUnitId, UnitTypes eUnit, CvUnit** ppNewUnit)
 	OOS_LOG_3("educateStudent", CvString(getName()).c_str(), iPrice);
 	kPlayer.changeGold(-iPrice);
 
+	// WTP: the place the graduate left in the school is taken again by a free colonist on the colony plot (human players; the same for a
+	// graduation by hand and one of the expert queue). The message of the graduation says how many moved up.
+	const int iRefilled = kPlayer.isHuman() ? wtpRefillSchool(pLearnUnit) : 0;
+
 	BuildingTypes eSchoolBuilding = getYieldBuilding(YIELD_EDUCATION);
 	FAssert(eSchoolBuilding != NO_BUILDING);
 	if(eSchoolBuilding != NO_BUILDING)
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_STUDENT_GRADUATED", GC.getUnitInfo(eUnit).getTextKeyWide(), getNameKey(), GC.getBuildingInfo(eSchoolBuilding).getTextKeyWide());
+		if (iRefilled > 0)
+		{
+			szBuffer += L" ";
+			szBuffer += gDLL->getText("TXT_KEY_WTP_SCHOOL_REFILLED", iRefilled);
+		}
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(YIELD_EDUCATION).getButton(), COLOR_WHITE, true, true);
 	}
 
@@ -14208,6 +14217,67 @@ bool CvCity::educateStudent(int iUnitId, UnitTypes eUnit, CvUnit** ppNewUnit)
 	// Teacher List - end - Nightinggale
 
 	return true;
+}
+
+// WTP: free places in the school are taken by free colonists on the colony plot: units of the owner that are not on a ship, have the
+// default profession (no equipment), are not automated and have no orders (a unit on its way somewhere keeps going), and can study here.
+// The one that learns best first (student weight, then the lowest ID: the same choice on every machine). Returns how many joined.
+int CvCity::wtpRefillSchool(const CvUnit* pExclude)
+{
+	CvPlot* const pCityPlot = plot();
+	if (pCityPlot == NULL)
+	{
+		return 0;
+	}
+	const ProfessionTypes eDefault = (ProfessionTypes)GC.getCivilizationInfo(GET_PLAYER(getOwnerINLINE()).getCivilizationType()).getDefaultProfession();
+	int iJoined = 0;
+	for (;;)
+	{
+		CvUnit* pBest = NULL;
+		ProfessionTypes eBestProfession = NO_PROFESSION;
+		int iBestWeight = 0;
+		for (int i = 0; i < pCityPlot->getNumUnits(); ++i)
+		{
+			CvUnit* const pLoopUnit = pCityPlot->getUnitByIndex(i);
+			if (pLoopUnit == NULL || pLoopUnit == pExclude || pLoopUnit->getOwnerINLINE() != getOwnerINLINE() || pLoopUnit->isCargo()
+				|| pLoopUnit->getProfession() != eDefault)
+			{
+				continue;
+			}
+			const CvSelectionGroup* const pGroup = pLoopUnit->getGroup();
+			if (pGroup == NULL || pGroup->isAutomated() || pGroup->headMissionQueueNode() != NULL)
+			{
+				continue;
+			}
+			const int iWeight = pLoopUnit->getUnitInfo().getStudentWeight();
+			if (iWeight <= 0 || iWeight < iBestWeight || (iWeight == iBestWeight && pBest != NULL && pLoopUnit->getID() > pBest->getID()))
+			{
+				continue;
+			}
+			if (!pLoopUnit->canJoinCity(pCityPlot))
+			{
+				continue;
+			}
+			for (ProfessionTypes eProfession = FIRST_PROFESSION; eProfession < NUM_PROFESSION_TYPES; ++eProfession)
+			{
+				const CvProfessionInfo& kProfession = GC.getProfessionInfo(eProfession);
+				if (kProfession.isCitizen() && kProfession.getNumYieldsProduced() > 0 && kProfession.getYieldsProduced(0) == YIELD_EDUCATION
+					&& pLoopUnit->canHaveProfession(eProfession, false, pCityPlot))
+				{
+					pBest = pLoopUnit;
+					eBestProfession = eProfession;
+					iBestWeight = iWeight;
+					break;
+				}
+			}
+		}
+		if (pBest == NULL || !pBest->setProfession(eBestProfession))
+		{
+			break;
+		}
+		++iJoined;
+	}
+	return iJoined;
 }
 
 // expert queue - start
