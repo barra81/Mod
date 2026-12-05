@@ -287,8 +287,9 @@ std::wstring CyCity::wtpProductionHeaderText(int /*OrderTypes*/ iOrder, int iDat
 		return L"";
 	}
 	CvString szArt;
-	const UnitTypes eUnit = (iOrder == ORDER_TRAIN) ? (UnitTypes)iData : NO_UNIT;
-	const BuildingTypes eBuilding = (iOrder == ORDER_CONSTRUCT) ? (BuildingTypes)iData : NO_BUILDING;
+	const OrderTypes eOrder = (OrderTypes)iOrder;
+	const UnitTypes eUnit = (eOrder == ORDER_TRAIN) ? (UnitTypes)iData : NO_UNIT;
+	const BuildingTypes eBuilding = (eOrder == ORDER_CONSTRUCT) ? (BuildingTypes)iData : NO_BUILDING;
 	return CvDLLButtonPopup::getProductionHeaderText(*m_pCity, eUnit, eBuilding, bFinish, szArt).GetCString();
 }
 
