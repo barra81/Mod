@@ -2540,6 +2540,12 @@
 		<Spanish>%s1  (%d2)</Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_COMMAND_GOTO_MENU_SELECTION_SHIP</Tag>
+		<English>%s1  (by ship)</English>
+		<German>%s1  (per Schiff)</German>
+		<Russian>%s1  (на корабле)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EU_SAIL</Tag>
 		<English>Select destination in the [COLOR_HIGHLIGHT_TEXT]New World[COLOR_REVERT]</English>
 		<Portuguese>Selecione o destino no [COLOR_HIGHLIGHT_TEXT]Novo Mundo[COLOR_REVERT]</Portuguese>
