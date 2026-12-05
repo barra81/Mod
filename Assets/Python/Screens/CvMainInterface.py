@@ -11920,7 +11920,7 @@ class CvMainInterface:
 		("AS2D_WTP_48", 502), ("AS2D_WTP_09", 397), ("AS2D_WTP_69", 174), ("AS2D_WTP_55", 253), ("AS2D_WTP_27", 206), ("AS2D_WTP_17", 231),
 		("AS2D_WTP_67", 519), ("AS2D_WTP_74", 425), ("AS2D_WTP_39", 378))
 	iCityMusicHandle = -1 # the handle of the song that the mod plays (-1: none)
-	fCityMusicEnd = 0.0 # the time (time.time()) when it is over
+	fCityMusicEnd = 0.0 # the time (self.getTipNow() in seconds) when it is over
 	iCityMusicLast = -1 # index of the song of the last visit
 	bCityMusicScreen = False # the city screen was up at the last check
 
@@ -11931,7 +11931,7 @@ class CvMainInterface:
 				if not self.bCityMusicScreen:
 					self.bCityMusicScreen = True
 					self.playCityMusic()
-				elif self.iCityMusicHandle != -1 and time.time() > self.fCityMusicEnd:
+				elif self.iCityMusicHandle != -1 and self.getTipNow() / 1000.0 > self.fCityMusicEnd:
 					# (the song is over: the next one by chance)
 					self.playCityMusic()
 			elif self.bCityMusicScreen:
@@ -11951,7 +11951,7 @@ class CvMainInterface:
 			self.iCityMusicHandle = CyAudioGame().Play2DSound(szScript)
 			if self.iCityMusicHandle is None:
 				self.iCityMusicHandle = -1
-			self.fCityMusicEnd = time.time() + iSeconds
+			self.fCityMusicEnd = self.getTipNow() / 1000.0 + iSeconds # (not time.time(): it does not advance between the frames of the game)
 		except:
 			self.iCityMusicHandle = -1
 

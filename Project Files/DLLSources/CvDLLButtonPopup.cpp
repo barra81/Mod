@@ -507,6 +507,15 @@ void CvDLLButtonPopup::OnEscape(CvPopup& popup, CvPopupInfo &info)
 }
 
 
+// WTP: the go-to menu (TAC Goto Menu) sends a single unit that the travel automation of "Transport to City / Plot" can take (a colonist or soldier of a player
+// with an automated transport: it walks, or the transport takes it, so colonies on other islands can be reached too) with that automation to a colony or a
+// waypoint on land. A group of several units (it would fall apart: every unit travels alone), a ship, or a unit without an automated transport of the player gets
+// the regular go-to order. Used by launchGotoMenuPopup (which targets are listed) and by the button of the menu (BUTTONPOPUP_GOTO_MENU).
+static bool wtpGotoMenuUsesTransport(const CvUnit* pUnit, const CvPlot* pTarget)
+{
+	return pUnit != NULL && pTarget != NULL && !pTarget->isWater() && pUnit->getGroup() != NULL && pUnit->getGroup()->getNumUnits() == 1 && pUnit->canTransportTo();
+}
+
 void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, CvPopupInfo &info)
 {
 	CxDesyncMonitor StartAsyncExecution;
@@ -1405,16 +1414,19 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 	case BUTTONPOPUP_GOTO_MENU:
 		if (pPopupReturn->getButtonClicked() >= WP_BUTTON_BASE)
 		{
-			// WTP: a waypoint (the number is WP_BUTTON_BASE + x * 1000 + y)
+			// WTP: a waypoint (the number is WP_BUTTON_BASE + x * 1000 + y); with the travel automation of "Transport to Plot" where possible (wtpGotoMenuUsesTransport)
 			const int iWpCode = pPopupReturn->getButtonClicked() - WP_BUTTON_BASE;
-			gDLL->sendPushMission(info.getData1(), MISSION_MOVE_TO, iWpCode / 1000, iWpCode % 1000, 0, false);
+			const bool bTransport = wtpGotoMenuUsesTransport(GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getUnit(info.getData1()), GC.getMap().plotINLINE(iWpCode / 1000, iWpCode % 1000));
+			gDLL->sendPushMission(info.getData1(), bTransport ? MISSION_TRANSPORT_TO : MISSION_MOVE_TO, iWpCode / 1000, iWpCode % 1000, 0, false);
 		}
 		else if (pPopupReturn->getButtonClicked() >= 0)
 		{
 			CvCity* pCity = GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getCity(pPopupReturn->getButtonClicked());
 			if (pCity != NULL)
 			{
-				gDLL->sendPushMission(info.getData1(), MISSION_MOVE_TO, pCity->getX(), pCity->getY(), 0, false);
+				// WTP: with the travel automation of "Transport to City" where possible (wtpGotoMenuUsesTransport)
+				const bool bTransport = wtpGotoMenuUsesTransport(GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getUnit(info.getData1()), pCity->plot());
+				gDLL->sendPushMission(info.getData1(), bTransport ? MISSION_TRANSPORT_TO : MISSION_MOVE_TO, pCity->getX(), pCity->getY(), 0, false);
 			}
 		}
 		else if (pPopupReturn->getButtonClicked() == -5)
@@ -4175,6 +4187,12 @@ bool CvDLLButtonPopup::launchGotoMenuPopup(CvPopup* pPopup, CvPopupInfo &info)
 				gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"  " + gDLL->getText("TXT_KEY_COMMAND_GOTO_MENU_SELECTION", pLoopCity->getNameKey(), iPathTurns), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), pLoopCity->getID(), WIDGET_GENERAL, pUnit->getID(), -1);
 				bValid = true;
 			}
+			else if (wtpGotoMenuUsesTransport(pUnit, pLoopCity->plot()))
+			{
+				// WTP: no way on foot, but the travel automation takes the unit with an automated transport of the player
+				gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"  " + gDLL->getText("TXT_KEY_COMMAND_GOTO_MENU_SELECTION_SHIP", pLoopCity->getNameKey()), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), pLoopCity->getID(), WIDGET_GENERAL, pUnit->getID(), -1);
+				bValid = true;
+			}
 		}
 	}
 
@@ -4216,6 +4234,12 @@ bool CvDLLButtonPopup::launchGotoMenuPopup(CvPopup* pPopup, CvPopupInfo &info)
 					const int iPathTurns = wp_finder.GetPathTurns();
 					// the button number: WP_BUTTON_BASE + x * 1000 + y (the colonies have their number, the other entries are negative)
 					gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"  " + gDLL->getText("TXT_KEY_COMMAND_GOTO_MENU_SELECTION", szName.c_str(), iPathTurns), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), WP_BUTTON_BASE + iWpX * 1000 + iWpY, WIDGET_GENERAL, pUnit->getID(), -1);
+					bValid = true;
+				}
+				else if (wtpGotoMenuUsesTransport(pUnit, pWpPlot))
+				{
+					// WTP: a waypoint on land without a way on foot: the travel automation takes the unit with an automated transport of the player
+					gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"  " + gDLL->getText("TXT_KEY_COMMAND_GOTO_MENU_SELECTION_SHIP", szName.c_str()), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), WP_BUTTON_BASE + iWpX * 1000 + iWpY, WIDGET_GENERAL, pUnit->getID(), -1);
 					bValid = true;
 				}
 			}
