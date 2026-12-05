@@ -29,6 +29,9 @@ ROW_EXAMINE = 1
 ROW_BUY = 2
 # the light layer behind the row under the cursor (as in the import / export window)
 ROW_HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPRowHover.dds"
+# an (almost) invisible image over the whole window: the panels let the mouse through, so without it the map under the
+# window (above the list) showed its tooltips
+BLOCKER_ART = "Art/Interface/Screens/TradeRoutes/WTPBlocker.dds"
 
 class CvProductionChooserScreen:
 	"Production choice"
@@ -272,6 +275,7 @@ class CvProductionChooserScreen:
 		# the background of our tooltips (the dark variant: three layers of the semi-transparent HUD help panel, see CvMainInterface.drawTipWindow)
 		for i in range(3):
 			screen.addPanel("ProductionChooserBack%d" % i, u"", u"", True, False, 0, 0, self.W, self.H, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setImageButton("ProductionChooserBlocker", BLOCKER_ART, 0, 0, self.W, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		screen.setText("ProductionChooserTitle", "Background", szTitle, CvUtil.FONT_LEFT_JUSTIFY, iMargin, 6, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		# (the military values in a line of their own: harbour, barracks, defense)
