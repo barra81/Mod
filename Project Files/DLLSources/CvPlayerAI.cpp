@@ -18627,15 +18627,23 @@ namespace
 	// (at 5 gold, the price of exotic wood, an expert lumberjack in Sao Salvador cut exotic wood while the carpenters had 5 of
 	// the 22 lumber they need)
 	const int WF_LUMBER_SHORT_GOLD = 1000;
+	// WTP (user 2026-12-05): lumber beyond the carpenters' need is worth its full price up to a stock of 75, nothing from 100 on
+	const int WF_LUMBER_STOCK_FULL_VALUE = 75;
+	const int WF_LUMBER_STOCK_FULL = 100;
 
 	// gold x100 of one unit of a yield: the price Europe pays for it (AI_estimateYieldValue adds the AI base value of the
 	// XML, +2 per unit, which made cheap raw materials worth 40% more); yields Europe does not buy keep the estimate
 	int wfSellPrice(const CvCity& kCity, YieldTypes eYield)
 	{
 		// lumber at a fixed 3 gold (Europe pays 1, it is worth more as building material; user decision)
+		// WTP (user 2026-12-05): only up to a stock of 75; from there down to nothing at 100 (the stock was ignored: Fort Christina
+		// had 4 lumberjacks for 2 carpenters and 1833 lumber in store). The lumber the carpenters lack keeps its own value
+		// (WF_LUMBER_SHORT_GOLD), the plan counts a fifth of the stock as covering their need
 		if (eYield == YIELD_LUMBER)
 		{
-			return 300;
+			const int iStored = kCity.getYieldStored(YIELD_LUMBER);
+			return 300 * range(WF_LUMBER_STOCK_FULL - iStored, 0, WF_LUMBER_STOCK_FULL - WF_LUMBER_STOCK_FULL_VALUE)
+				/ (WF_LUMBER_STOCK_FULL - WF_LUMBER_STOCK_FULL_VALUE);
 		}
 		const PlayerTypes eParent = GET_PLAYER(kCity.getOwnerINLINE()).getParent();
 		const int iPrice = (eParent != NO_PLAYER) ? GET_PLAYER(eParent).getYieldBuyPrice(eYield) : 0;
