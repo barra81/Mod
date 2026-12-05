@@ -865,9 +865,9 @@ int CvTeamAI::AI_warPowerVersus(TeamTypes eOther) const
 // WTP (user 2026-12-05): the teams with a defensive pact with eTarget count with 40% of their power only (they are far away, at war
 // elsewhere, or do not come at all)
 static const int WTP_DEFENSIVE_PACT_POWER_PERCENT = 40;
-// WTP (user 2026-12-05): a total war is planned as before (the plan makes the AI build and buy military), but declared only with at
-// least 130% of the power of the target (pacts at 40%)
-static const int WTP_TOTAL_WAR_MIN_POWER_PERCENT = 130;
+// WTP (user 2026-12-05): a war (total or limited) is planned as before (the plan makes the AI build and buy military), but declared
+// only with at least 130% of the power of the target (pacts at 40%)
+static const int WTP_WAR_MIN_POWER_PERCENT = 130;
 
 int CvTeamAI::AI_defensiveWarPowerOf(TeamTypes eTarget) const
 {
@@ -885,14 +885,33 @@ int CvTeamAI::AI_defensiveWarPowerOf(TeamTypes eTarget) const
 	return iPower;
 }
 
-bool CvTeamAI::AI_isStrongEnoughForTotalWar(TeamTypes eTarget) const
+bool CvTeamAI::AI_isStrongEnoughForWar(TeamTypes eTarget) const
 {
 	// (natives keep their own rules)
 	if (!hasColonialPlayer())
 	{
 		return true;
 	}
-	return AI_warPowerVersus(eTarget) * 100 >= AI_defensiveWarPowerOf(eTarget) * WTP_TOTAL_WAR_MIN_POWER_PERCENT;
+	return AI_warPowerVersus(eTarget) * 100 >= AI_defensiveWarPowerOf(eTarget) * WTP_WAR_MIN_POWER_PERCENT;
+}
+
+// WTP: a prepared limited war (or a refused extortion) becomes a war only with 130% of the power of the target; if the AI is still
+// too weak after 30 turns (game speed scaled), it gives the plan up
+void CvTeamAI::AI_doPreparedLimitedWar(TeamTypes eTarget, int iTimeModifier)
+{
+	if (AI_isStrongEnoughForWar(eTarget))
+	{
+		AI_setWarPlan(eTarget, WARPLAN_LIMITED);
+	}
+	else if (AI_getWarPlanStateCounter(eTarget) > ((30 * iTimeModifier) / 100))
+	{
+		if (gTeamLogLevel >= 1)
+		{
+			logBBAI("Team %d (%S) gives up its limited war plan against team %d: power %d, needed %d%% of %d", getID(), GET_PLAYER(getLeaderID()).getCivilizationDescription(0),
+				eTarget, AI_warPowerVersus(eTarget), WTP_WAR_MIN_POWER_PERCENT, AI_defensiveWarPowerOf(eTarget));
+		}
+		AI_setWarPlan(eTarget, NO_WARPLAN);
+	}
 }
 
 int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
@@ -2578,16 +2597,17 @@ void CvTeamAI::AI_doWar()
 				{
 					FAssert(canDeclareWar((TeamTypes)iI));
 
+					// WTP: 130% of the power of the target as for a total war, else the AI goes on arming for up to 30 turns
 					if (AI_getWarPlanStateCounter((TeamTypes)iI) > ((5 * iTimeModifier) / 100))
 					{
-						AI_setWarPlan(((TeamTypes)iI), WARPLAN_LIMITED);
+						AI_doPreparedLimitedWar((TeamTypes)iI, iTimeModifier);
 					}
 				}
 				else if (eWarPlan == WARPLAN_EXTORTION)
 				{
 					if (AI_getWarPlanStateCounter((TeamTypes)iI) > ((6 * iTimeModifier) / 100))
 					{
-						AI_setWarPlan(((TeamTypes)iI), WARPLAN_LIMITED);
+						AI_doPreparedLimitedWar((TeamTypes)iI, iTimeModifier);
 					}
 				}
 				else if (eWarPlan == WARPLAN_PREPARING_TOTAL)
@@ -2624,7 +2644,7 @@ void CvTeamAI::AI_doWar()
 
 						// WTP: the declaration needs 130% of the power of the target; the AI goes on arming for up to 30 turns
 						// (game speed scaled), then it gives the plan up
-						const bool bStrongEnough = AI_isStrongEnoughForTotalWar((TeamTypes)iI);
+						const bool bStrongEnough = AI_isStrongEnoughForWar((TeamTypes)iI);
 						if ((bAreaValid || !bShareValid) && bStrongEnough)
 						{
 							AI_setWarPlan(((TeamTypes)iI), WARPLAN_TOTAL);
@@ -2634,7 +2654,7 @@ void CvTeamAI::AI_doWar()
 							if (gTeamLogLevel >= 1 && !bStrongEnough)
 							{
 								logBBAI("Team %d (%S) gives up its total war plan against team %d: power %d, needed %d%% of %d", getID(), GET_PLAYER(getLeaderID()).getCivilizationDescription(0),
-									iI, AI_warPowerVersus((TeamTypes)iI), WTP_TOTAL_WAR_MIN_POWER_PERCENT, AI_defensiveWarPowerOf((TeamTypes)iI));
+									iI, AI_warPowerVersus((TeamTypes)iI), WTP_WAR_MIN_POWER_PERCENT, AI_defensiveWarPowerOf((TeamTypes)iI));
 							}
 							AI_setWarPlan(((TeamTypes)iI), NO_WARPLAN);
 						}
