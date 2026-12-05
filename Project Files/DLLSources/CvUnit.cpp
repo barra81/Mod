@@ -1507,6 +1507,7 @@ void CvUnit::updateCombat(bool bQuick)
 			setCombatUnit(pDefender, true);
 			pDefender->setCombatUnit(this, false);
 
+				WtpTurnClock::fightBegin(); // WTP: interface: the turn time without fights
 			pDefender->getGroup()->clearMissionQueue();
 
 			bool bFocused = (bVisible && isCombatFocus() && gDLL->getInterfaceIFace()->isCombatFocus());
@@ -15023,6 +15024,7 @@ CvUnit* CvUnit::getCombatUnit() const
 
 void CvUnit::setCombatUnit(CvUnit* pCombatUnit, bool bAttacking)
 {
+		WtpTurnClock::fightEnd();
 	if (isCombatFocus())
 	{
 		gDLL->getInterfaceIFace()->setCombatFocus(false);

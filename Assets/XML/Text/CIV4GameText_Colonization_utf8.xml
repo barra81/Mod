@@ -246,6 +246,8 @@
 		<Russian>ttm: %s1</Russian>
 		<Hungarian>ttm: %s1</Hungarian>
 	</TEXT>
+		<Tag>TXT_KEY_WTP_TURNTIME_HELP</Tag>
+		<Tag>TXT_KEY_WTP_TURNTIME_HELP_NONE</Tag>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_CONFIRM</Tag>
 		<English>%s1_Unit in %s2_City: go to the waypoint %s3_Target?</English>

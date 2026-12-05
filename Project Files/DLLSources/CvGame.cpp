@@ -6664,6 +6664,7 @@ void CvGame::updateWar()
 
 void CvGame::updateMoves()
 {
+	WtpTurnClock::Scope wtpClock;
 	MOD_PROFILE("CvGame::updateMoves");
 
 	CvSelectionGroup* pLoopSelectionGroup;
@@ -7675,6 +7676,7 @@ uint CvGame::getNumReplayMessages() const
 
 void CvGame::read(FDataStreamBase* pStream)
 {
+	WtpTurnClock::reset(); // WTP: interface: the turn time collected so far is incomplete
 	CvSavegameReaderBase readerbase(pStream);
 	CvSavegameReader reader(readerbase);
 
