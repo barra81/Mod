@@ -66,6 +66,10 @@ class CvProductionChooserScreen:
 	def isOpen(self):
 		return self.bOpen
 
+	# the place of the window on the screen (x, y, width, height): the tooltips dock beside it (CvMainInterface.getTipAvoidRect)
+	def getScreenRect(self):
+		return (self.OX, self.OY, self.W, self.H)
+
 	def addWidget(self, szName):
 		if szName not in self.aWidgets:
 			self.aWidgets.append(szName)

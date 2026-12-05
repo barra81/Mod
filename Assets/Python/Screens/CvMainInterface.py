@@ -5565,7 +5565,7 @@ class CvMainInterface:
 	def getTipPlacement( self, iWidth, iHeight, iCursorX, iCursorY, xRes, yRes ):
 		if self.iTipMode == 1:
 			return (HELTTEXT_AREA_X_MARGIN, max(4, yRes - SADDLE_HEIGHT - iHeight))
-		if self.isPopupWidgetTip():
+		if self.isPopupWidgetTip() and not self.isProductionChooserOpen():
 			# the popup of the production of a city (1440p only; the popup is about 400 pixels wide, its left edge about 175 pixels left of the middle of the
 			# screen, measured at 2560 x 1440): the tooltip stands right beside it, on its left
 			try:
@@ -9865,6 +9865,12 @@ class CvMainInterface:
 	def getCursorBottom( self, yRes ):
 		return max(20, int(yRes * 0.025))
 
+	def isProductionChooserOpen( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isOpen()
+		except:
+			return False
+
 	def getTipAvoidRect( self, iCursorX, iCursorY ):
 		# the own windows whose elements have a tooltip: the tooltip appears beside the window, not over it
 		aRects = []
@@ -9879,6 +9885,12 @@ class CvMainInterface:
 			t = getattr(CvScreensInterface, "yieldAmountScreen", None)
 			if t is not None and t.isOpen():
 				aRects.append((t.iGX, t.iGY, t.W, t.H))
+		except:
+			pass
+		# (the production choice window: the tooltips of its units / buildings stand beside it, right or left of it)
+		try:
+			if self.isProductionChooserOpen():
+				aRects.append(CvScreensInterface.productionChooserScreen.getScreenRect())
 		except:
 			pass
 		aRects.append(self.tMsgRect)
