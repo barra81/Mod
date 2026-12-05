@@ -2,9 +2,10 @@
 ##
 ## Replaces the popup "What would you like to build in this settlement?" (CvDLLButtonPopup::launchProductionPopup calls
 ## CvScreensInterface.showProductionChooser; the popup is only used when this window does not take the colony).
-## Our red background; the name of the colony with its health, happiness and law stays at the top, below it the text of the
+## The background of our tooltips; the name of the colony with its health, happiness and law stays at the top, below it the text of the
 ## popup (what was finished / what cannot go on), then the list of what the colony can build, which scrolls on its own.
-## Colonies that finish at the same time wait in a queue and come one after the other.
+## Colonies that finish at the same time wait in a queue and come one after the other. The window is as wide as its longest text
+## (at most half the screen) and as high as its list (at most 72% of the screen).
 ##
 ## OOS safety: the units, buildings and father points of the list carry the same widgets as the buttons of the popup
 ## (WIDGET_TRAIN / WIDGET_CONSTRUCT / WIDGET_CONVINCE with the city ID): a click does exactly what a click in the popup did,
@@ -165,22 +166,6 @@ class CvProductionChooserScreen:
 		screen = self.getScreen()
 		iScreenW = screen.getXResolution()
 		iScreenH = screen.getYResolution()
-		self.W = min(iScreenW - 40, max(560, iScreenW * 34 / 100))
-		self.H = min(iScreenH - 80, max(600, iScreenH * 72 / 100))
-
-		screen.setRenderInterfaceOnly(False)
-		screen.showScreen(PopupStates.POPUPSTATE_IMMEDIATE, False)
-		screen.setDimensions((iScreenW - self.W) / 2, (iScreenH - self.H) / 2, self.W, self.H)
-		screen.showWindowBackground(False)
-		screen.addDDSGFC("ProductionChooserBackground", "Art/Interface/Screens/TradeRoutes/Background.dds", 0, 0, self.W, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.addDDSGFC("ProductionChooserTopPanel", ArtFileMgr.getInterfaceArtInfo("INTERFACE_SCREEN_TITLE").getPath(), 0, 0, self.W, 55, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.addDDSGFC("ProductionChooserBottomPanel", ArtFileMgr.getInterfaceArtInfo("INTERFACE_SCREEN_TAB_OFF").getPath(), 0, self.H - 55, self.W, 55, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		szBorder = "Art/Interface/Screens/TradeRoutes/Pixel.dds"
-		iBorder = 2
-		screen.addDDSGFC("ProductionChooserBorderTop", szBorder, 0, 0, self.W, iBorder, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.addDDSGFC("ProductionChooserBorderBottom", szBorder, 0, self.H - iBorder, self.W, iBorder, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.addDDSGFC("ProductionChooserBorderLeft", szBorder, 0, 0, iBorder, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.addDDSGFC("ProductionChooserBorderRight", szBorder, self.W - iBorder, 0, iBorder, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		# the header of the popup: the first line is the name of the colony (the title, with the values), the rest goes below it
 		szHeader = pCity.wtpProductionHeaderText(iOrder, iData, bFinish)
@@ -189,34 +174,61 @@ class CvProductionChooserScreen:
 		szRest = u""
 		if len(lLines) > 1:
 			szRest = lLines[1].strip()
-
-		iMargin = 20
 		szTitle = u"<font=4b>" + szName + u"</font><font=3>" + self.getStatsText(pCity) + u"</font>"
-		screen.setText("ProductionChooserTitle", "Background", szTitle, CvUtil.FONT_LEFT_JUSTIFY, iMargin, 12, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
-
-		iY = 64
-		if len(szRest) > 0:
-			iTextH = 72
-			screen.addMultilineText("ProductionChooserText", u"<font=3>" + szRest + u"</font>", iMargin, iY, self.W - 2 * iMargin, iTextH, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
-			iY += iTextH + 6
-
-		# what the colony lacks the goods for: above the bottom bar
-		iListBottom = self.H - 62
 		szCannot = pCity.wtpProductionCannotBuildText()
-		if len(szCannot) > 0:
-			iCannotH = 64
-			iListBottom -= iCannotH + 6
-			screen.addMultilineText("ProductionChooserCannot", u"<font=2>" + szCannot + u"</font>", iMargin, iListBottom + 6, self.W - 2 * iMargin, iCannotH, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 
-		screen.setText("ProductionChooserExit", "Background", u"<font=4>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, self.W - 30, self.H - 36, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_CLOSE_SCREEN, -1, -1)
+		# the width: as wide as the longest text at the top (title or the text of the popup) or of the list, not wider than half the screen
+		iMargin = 16
+		iIconW = 40 # icon of a row and the scroll bar of the list
+		iTextW = CyInterface().determineWidth(szTitle)
+		for szLine in szRest.split(u"\n"):
+			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szLine + u"</font>"))
+		for (szText, szButton, eWidget, iData1, iData2) in lBuildRows:
+			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szText + u"</font>") + iIconW)
+		self.W = min(iScreenW / 2, max(360, iTextW + 2 * iMargin + 24))
+
+		# the height: as much as the list needs, not more than 72% of the screen
+		iRowH = 26
+		iTitleH = 44
+		iRestH = 0
+		if len(szRest) > 0:
+			iRestH = (szRest.count(u"\n") + 1) * 24 + 10
+		iCannotH = 0
+		if len(szCannot) > 0:
+			iCannotH = 60
+		iFooterH = 44
+		iRows = len(lBuildRows) + 2
+		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + iRows * iRowH + 12 + iCannotH + iFooterH)
+
+		screen.setRenderInterfaceOnly(False)
+		screen.showScreen(PopupStates.POPUPSTATE_IMMEDIATE, False)
+		screen.setDimensions((iScreenW - self.W) / 2, (iScreenH - self.H) / 2, self.W, self.H)
+		screen.showWindowBackground(False)
+		# the background of our tooltips (the dark variant: three layers of the semi-transparent HUD help panel, see CvMainInterface.drawTipWindow)
+		for i in range(3):
+			screen.addPanel("ProductionChooserBack%d" % i, u"", u"", True, False, 0, 0, self.W, self.H, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+
+		screen.setText("ProductionChooserTitle", "Background", szTitle, CvUtil.FONT_LEFT_JUSTIFY, iMargin, 6, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+
+		iY = iTitleH
+		if iRestH > 0:
+			screen.addMultilineText("ProductionChooserText", u"<font=3>" + szRest + u"</font>", iMargin, iY, self.W - 2 * iMargin, iRestH, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+			iY += iRestH
+
+		# what the colony lacks the goods for: above the bottom line
+		iListBottom = self.H - iFooterH
+		if iCannotH > 0:
+			iListBottom -= iCannotH
+			screen.addMultilineText("ProductionChooserCannot", u"<font=2>" + szCannot + u"</font>", iMargin, iListBottom + 4, self.W - 2 * iMargin, iCannotH - 4, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+
+		screen.setText("ProductionChooserExit", "Background", u"<font=3>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, self.W - iMargin, self.H - iFooterH + 12, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_CLOSE_SCREEN, -1, -1)
 		screen.setActivation("ProductionChooserExit", ActivationTypes.ACTIVATE_MIMICPARENTFOCUS)
 
 		# the list (scrolls on its own; the rows of the popup in its order)
-		screen.addTableControlGFC(self.TABLE, 1, iMargin, iY, self.W - 2 * iMargin, iListBottom - iY, False, False, 32, 32, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setStyle(self.TABLE, "Table_StandardCiv_Style")
+		# (the empty style: the background of the window shows through, as in the tooltips)
+		screen.addTableControlGFC(self.TABLE, 1, iMargin, iY, self.W - 2 * iMargin, iListBottom - iY, False, False, 32, 32, TableStyles.TABLE_STYLE_EMPTY)
 		screen.enableSelect(self.TABLE, True)
 		screen.setTableColumnHeader(self.TABLE, 0, u"", self.W - 2 * iMargin - 20)
-
 		self.lRows = []
 		if CvGameInterface.showExamineCityButton((pCity,)):
 			self.addRow(screen, localText.getText("TXT_KEY_POPUP_EXAMINE_CITY", ()), ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION").getPath(), WidgetTypes.WIDGET_GENERAL, -1, -1, (ROW_EXAMINE, -1))

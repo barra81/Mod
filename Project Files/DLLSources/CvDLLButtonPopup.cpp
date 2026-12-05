@@ -2699,7 +2699,7 @@ bool CvDLLButtonPopup::launchProductionPopup(CvPopup* pPopup, CvPopupInfo &info)
 	}
 	bool bFinish = info.getOption1();
 
-	// WTP: the choice is shown in an own window (CvProductionChooserScreen.py, our red background: the name of the colony with its health,
+	// WTP: the choice is shown in an own window (CvProductionChooserScreen.py, the background of our tooltips: the name of the colony with its health,
 	// happiness and law stays at the top, only the list scrolls). This popup only when the window does not take it (it returns 0 when the
 	// colony can build nothing). Colonies that finish at the same time wait in the queue of the window.
 	{
