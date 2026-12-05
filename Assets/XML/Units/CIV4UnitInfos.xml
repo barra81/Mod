@@ -9186,19 +9186,15 @@
 			<YieldChanges>
 				<YieldChange>
 					<YieldType>YIELD_SILVER</YieldType>
-					<iChange>3</iChange>
+					<iChange>2</iChange>
 				</YieldChange>
 				<YieldChange>
 					<YieldType>YIELD_GOLD</YieldType>
-					<iChange>3</iChange>
+					<iChange>2</iChange>
 				</YieldChange>
 				<YieldChange>
 					<YieldType>YIELD_GEMS</YieldType>
-					<iChange>3</iChange>
-				</YieldChange>
-				<YieldChange>
-					<YieldType>YIELD_ORE</YieldType>
-					<iChange>1</iChange>
+					<iChange>2</iChange>
 				</YieldChange>
 				<YieldChange>
 					<YieldType>YIELD_COAL</YieldType>
