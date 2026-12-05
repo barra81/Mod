@@ -2124,4 +2124,9 @@
 		<DefineName>MILITARY_UPKEEP_SPEED_BUILDUP</DefineName>
 		<iDefineIntVal>100</iDefineIntVal>
 	</Define>
+	<Define>
+		<!-- WTP: the AI transports use the trade route logic (1) or the old transport logic (0); changed during a game by the options screen -->
+		<DefineName>AI_TRADE_ROUTE_LOGIC</DefineName>
+		<iDefineIntVal>1</iDefineIntVal>
+	</Define>
 </Civ4Defines>

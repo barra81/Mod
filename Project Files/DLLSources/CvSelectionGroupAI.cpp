@@ -999,6 +999,12 @@ void CvSelectionGroupAI::processTradeRoute(CvTradeRoute* pRoute, std::map<IDInfo
 // WTP: a human player's fully automated transport (Automate Transport) fills free cargo slots with yields for colonies that lie on
 // its way, and with mixed cargo it serves the nearest colony first. Set to false to get the old behavior (one destination per trip).
 static const bool WTP_TRADE_ROUTE_FILL_HOLD = true;
+// WTP (user 2026-12-05): the AI transports use the trade route logic (fill the hold, stops on the way, urgency) only while the define
+// AI_TRADE_ROUTE_LOGIC is not 0; it can be changed during a game (options screen, WtpGameOptions.py), so it is read every time
+static bool wtpIsAITradeRouteLogic()
+{
+	return GC.getDefineINT("AI_TRADE_ROUTE_LOGIC") != 0;
+}
 // a colony counts as on the way if the trip over it takes at most this many turns more than the direct trip
 static const int WTP_FILL_HOLD_MAX_DETOUR_TURNS = 2;
 // WTP: pick-up stop: with free cargo slots the transport stops at a colony on its way that has yields for its destination, if it can load at least
@@ -1203,7 +1209,7 @@ static void wtpCollectTradeClaims(const CvSelectionGroupAI* pSelf, WtpTradeClaim
 		// (only transports that are still automated: the orders of a group that was taken over are not rebuilt any more)
 		// WTP (user 2026-12-05): of an AI player the transports on a trade route trip (the orders of a transport that has turned to
 		// passengers, treasures or Europe are out of date)
-		const bool bOtherAITrade = !kOwner.isHuman() && pOther->AI_getMissionAIType_() == MISSIONAI_TRANSPORT;
+		const bool bOtherAITrade = !kOwner.isHuman() && pOther->AI_getMissionAIType_() == MISSIONAI_TRANSPORT && wtpIsAITradeRouteLogic();
 		if (!bOtherAITrade && pOther->getAutomateType() != AUTOMATE_TRANSPORT_FULL && pOther->getAutomateType() != AUTOMATE_TRANSPORT_ROUTES)
 		{
 			continue;
@@ -1622,7 +1628,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 	static const int LAND_TRANSPORT_MAX_TRIP_TURNS = 10;
 	// WTP (user 2026-12-05): the AI transports on trade routes too (fill the hold, stops on the way, urgency, 10 turns for wagons,
 	// unloading cargo without a destination)
-	const bool bAITransport = !isHuman();
+	const bool bAITransport = !isHuman() && wtpIsAITradeRouteLogic();
 	const bool bMaxTrip = (bAITransport || getAutomateType() == AUTOMATE_TRANSPORT_FULL) && getDomainType() == DOMAIN_LAND;
 	// WTP: Automate Transport and the assigned routes (R) fill the hold and stop at colonies on the way
 	const bool bFillHold = WTP_TRADE_ROUTE_FILL_HOLD && (bAITransport || getAutomateType() == AUTOMATE_TRANSPORT_FULL || getAutomateType() == AUTOMATE_TRANSPORT_ROUTES);
