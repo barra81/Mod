@@ -676,6 +676,7 @@ public:
 	void clearMessages();
 	DllExport const CvMessageQueue& getGameMessages() const;
 	void expireMessages();
+	bool isMessageLogKept() const; // WTP: memory: only these players keep their messages (see addMessage)
 	DllExport void addPopup(CvPopupInfo* pInfo, bool bFront = false);
 	void clearPopups();
 	DllExport CvPopupInfo* popFrontPopup();
