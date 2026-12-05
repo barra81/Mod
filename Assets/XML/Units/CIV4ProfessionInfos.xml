@@ -5989,7 +5989,7 @@
 			<bCanFound>0</bCanFound>
 			<bUnarmed>0</bUnarmed>
 			<bNoDefensiveBonus>0</bNoDefensiveBonus>
-			<iCombatChange>3</iCombatChange>
+			<iCombatChange>4</iCombatChange>
 			<iBarracksSpaceNeededChange>1</iBarracksSpaceNeededChange>
 			<iMovesChange>0</iMovesChange>
 			<bMoveIntoPeak>0</bMoveIntoPeak>
@@ -6007,7 +6007,7 @@
 			<YieldEquipedNums>
 				<YieldEquipedNum>
 					<YieldType>YIELD_BLADES</YieldType>
-					<iYieldAmount>50</iYieldAmount>
+					<iYieldAmount>40</iYieldAmount>
 				</YieldEquipedNum>
 				<YieldEquipedNum>
 					<YieldType>YIELD_BAKERY_GOODS</YieldType>

@@ -9138,19 +9138,15 @@
 			<YieldChanges>
 				<YieldChange>
 					<YieldType>YIELD_SILVER</YieldType>
-					<iChange>3</iChange>
+					<iChange>2</iChange>
 				</YieldChange>
 				<YieldChange>
 					<YieldType>YIELD_GOLD</YieldType>
-					<iChange>3</iChange>
+					<iChange>2</iChange>
 				</YieldChange>
 				<YieldChange>
 					<YieldType>YIELD_GEMS</YieldType>
-					<iChange>3</iChange>
-				</YieldChange>
-				<YieldChange>
-					<YieldType>YIELD_ORE</YieldType>
-					<iChange>1</iChange>
+					<iChange>2</iChange>
 				</YieldChange>
 				<YieldChange>
 					<YieldType>YIELD_COAL</YieldType>
@@ -76681,7 +76677,7 @@
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_PREMIUM_FUR</YieldType>
-                    <iChange>5</iChange>
+                    <iChange>4</iChange>
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_COCA_LEAVES</YieldType>
@@ -76689,11 +76685,11 @@
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_COCOA_FRUITS</YieldType>
-                    <iChange>5</iChange>
+                    <iChange>4</iChange>
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_KAUTSCHUK</YieldType>
-                    <iChange>5</iChange>
+                    <iChange>2</iChange>
                 </YieldChange>
                 <YieldChange>
                     <YieldType>YIELD_SILVER</YieldType>
@@ -81041,7 +81037,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>6</iHarbourSpaceNeeded>
 			<iAsset>5000</iAsset>
-			<iPower>5000</iPower>
+			<iPower>2750</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -81307,7 +81303,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>6</iHarbourSpaceNeeded>
 			<iAsset>6000</iAsset>
-			<iPower>6000</iPower>
+			<iPower>3000</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -81568,7 +81564,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>5</iHarbourSpaceNeeded>
 			<iAsset>5000</iAsset>
-			<iPower>5000</iPower>
+			<iPower>2750</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -81793,7 +81789,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>5</iHarbourSpaceNeeded>
 			<iAsset>4000</iAsset>
-			<iPower>4000</iPower>
+			<iPower>2500</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -82791,7 +82787,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>2</iHarbourSpaceNeeded>
 			<iAsset>3800</iAsset>
-			<iPower>3800</iPower>
+			<iPower>2450</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -83107,7 +83103,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>2</iHarbourSpaceNeeded>
 			<iAsset>3500</iAsset>
-			<iPower>3500</iPower>
+			<iPower>2375</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -83337,7 +83333,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>2</iHarbourSpaceNeeded>
 			<iAsset>4000</iAsset>
-			<iPower>4000</iPower>
+			<iPower>2500</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -83523,7 +83519,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>1</iHarbourSpaceNeeded>
 			<iAsset>3000</iAsset>
-			<iPower>3000</iPower>
+			<iPower>2250</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -83975,7 +83971,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>2</iHarbourSpaceNeeded>
 			<iAsset>4000</iAsset>
-			<iPower>3500</iPower>
+			<iPower>2375</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -84223,7 +84219,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>2</iHarbourSpaceNeeded>
 			<iAsset>4400</iAsset>
-			<iPower>3800</iPower>
+			<iPower>2450</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -84315,7 +84311,7 @@
 			<YieldCosts>
 				<YieldCost>
 					<YieldType>YIELD_SAILCLOTH</YieldType>
-					<iCost>80</iCost>
+					<iCost>70</iCost>
 				</YieldCost>
 				<YieldCost>
 					<YieldType>YIELD_ROPE</YieldType>
@@ -84466,7 +84462,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>3</iHarbourSpaceNeeded>
 			<iAsset>6000</iAsset>
-			<iPower>6000</iPower>
+			<iPower>3000</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -84708,7 +84704,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>3</iHarbourSpaceNeeded>
 			<iAsset>7000</iAsset>
-			<iPower>7000</iPower>
+			<iPower>3250</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -84914,7 +84910,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>3</iHarbourSpaceNeeded>
 			<iAsset>7000</iAsset>
-			<iPower>7000</iPower>
+			<iPower>3250</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -85157,7 +85153,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>5</iHarbourSpaceNeeded>
 			<iAsset>8000</iAsset>
-			<iPower>8000</iPower>
+			<iPower>3500</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -85363,7 +85359,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>5</iHarbourSpaceNeeded>
 			<iAsset>8000</iAsset>
-			<iPower>8000</iPower>
+			<iPower>3500</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -85605,7 +85601,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>6</iHarbourSpaceNeeded>
 			<iAsset>10000</iAsset>
-			<iPower>10000</iPower>
+			<iPower>4000</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>
@@ -85811,7 +85807,7 @@
 			<iBerthSize>1</iBerthSize>
 			<iHarbourSpaceNeeded>6</iHarbourSpaceNeeded>
 			<iAsset>10000</iAsset>
-			<iPower>10000</iPower>
+			<iPower>4000</iPower>
 			<iNativeLearnTime>-1</iNativeLearnTime>
 			<iStudentWeight>0</iStudentWeight>
 			<iTeacherWeight>0</iTeacherWeight>

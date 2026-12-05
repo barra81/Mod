@@ -26,8 +26,8 @@
 			<iAIWorkRateModifier>0</iAIWorkRateModifier>
 			<iAINativeCombatModifier>50</iAINativeCombatModifier>
 			<iAIKingCombatModifier>50</iAIKingCombatModifier>
-			<iAIRebelModifier>50</iAIRebelModifier>
-			<iAIGrowthPercent>160</iAIGrowthPercent>
+			<iAIRebelModifier>30</iAIRebelModifier>
+			<iAIGrowthPercent>130</iAIGrowthPercent>
 			<iAITrainPercent>160</iAITrainPercent>
 			<iAIConstructPercent>160</iAIConstructPercent>
 			<iAIUnitUpgradePercent>50</iAIUnitUpgradePercent>
@@ -198,8 +198,8 @@
 			<iAIWorkRateModifier>0</iAIWorkRateModifier>
 			<iAINativeCombatModifier>50</iAINativeCombatModifier>
 			<iAIKingCombatModifier>50</iAIKingCombatModifier>
-			<iAIRebelModifier>50</iAIRebelModifier>
-			<iAIGrowthPercent>110</iAIGrowthPercent>
+			<iAIRebelModifier>30</iAIRebelModifier>
+			<iAIGrowthPercent>105</iAIGrowthPercent>
 			<iAITrainPercent>110</iAITrainPercent>
 			<iAIConstructPercent>110</iAIConstructPercent>
 			<iAIUnitUpgradePercent>50</iAIUnitUpgradePercent>
@@ -370,7 +370,7 @@
 			<iAIWorkRateModifier>50</iAIWorkRateModifier>
 			<iAINativeCombatModifier>50</iAINativeCombatModifier>
 			<iAIKingCombatModifier>50</iAIKingCombatModifier>
-			<iAIRebelModifier>50</iAIRebelModifier>
+			<iAIRebelModifier>30</iAIRebelModifier>
 			<iAIGrowthPercent>100</iAIGrowthPercent>
 			<iAITrainPercent>100</iAITrainPercent>
 			<iAIConstructPercent>100</iAIConstructPercent>
@@ -542,10 +542,10 @@
 			<iAIWorkRateModifier>75</iAIWorkRateModifier>
 			<iAINativeCombatModifier>50</iAINativeCombatModifier>
 			<iAIKingCombatModifier>50</iAIKingCombatModifier>
-			<iAIRebelModifier>50</iAIRebelModifier>
-			<iAIGrowthPercent>90</iAIGrowthPercent>
+			<iAIRebelModifier>30</iAIRebelModifier>
+			<iAIGrowthPercent>95</iAIGrowthPercent>
 			<iAITrainPercent>90</iAITrainPercent>
-			<iAIConstructPercent>90</iAIConstructPercent>
+			<iAIConstructPercent>92</iAIConstructPercent>
 			<iAIUnitUpgradePercent>50</iAIUnitUpgradePercent>
 			<iAIHurryPercent>80</iAIHurryPercent>
 			<iAIImmigration>10</iAIImmigration>
@@ -714,10 +714,10 @@
 			<iAIWorkRateModifier>100</iAIWorkRateModifier>
 			<iAINativeCombatModifier>50</iAINativeCombatModifier>
 			<iAIKingCombatModifier>50</iAIKingCombatModifier>
-			<iAIRebelModifier>50</iAIRebelModifier>
-			<iAIGrowthPercent>75</iAIGrowthPercent>
+			<iAIRebelModifier>30</iAIRebelModifier>
+			<iAIGrowthPercent>88</iAIGrowthPercent>
 			<iAITrainPercent>75</iAITrainPercent>
-			<iAIConstructPercent>75</iAIConstructPercent>
+			<iAIConstructPercent>80</iAIConstructPercent>
 			<iAIUnitUpgradePercent>50</iAIUnitUpgradePercent>
 			<iAIHurryPercent>80</iAIHurryPercent>
 			<iAIImmigration>10</iAIImmigration>
@@ -886,10 +886,10 @@
 			<iAIWorkRateModifier>125</iAIWorkRateModifier>
 			<iAINativeCombatModifier>50</iAINativeCombatModifier>
 			<iAIKingCombatModifier>50</iAIKingCombatModifier>
-			<iAIRebelModifier>50</iAIRebelModifier>
-			<iAIGrowthPercent>60</iAIGrowthPercent>
+			<iAIRebelModifier>30</iAIRebelModifier>
+			<iAIGrowthPercent>80</iAIGrowthPercent>
 			<iAITrainPercent>60</iAITrainPercent>
-			<iAIConstructPercent>60</iAIConstructPercent>
+			<iAIConstructPercent>68</iAIConstructPercent>
 			<iAIUnitUpgradePercent>50</iAIUnitUpgradePercent>
 			<iAIHurryPercent>80</iAIHurryPercent>
 			<iAIImmigration>10</iAIImmigration>
@@ -1058,10 +1058,10 @@
 			<iAIWorkRateModifier>150</iAIWorkRateModifier>
 			<iAINativeCombatModifier>50</iAINativeCombatModifier>
 			<iAIKingCombatModifier>50</iAIKingCombatModifier>
-			<iAIRebelModifier>50</iAIRebelModifier>
-			<iAIGrowthPercent>50</iAIGrowthPercent>
+			<iAIRebelModifier>30</iAIRebelModifier>
+			<iAIGrowthPercent>75</iAIGrowthPercent>
 			<iAITrainPercent>50</iAITrainPercent>
-			<iAIConstructPercent>50</iAIConstructPercent>
+			<iAIConstructPercent>60</iAIConstructPercent>
 			<iAIUnitUpgradePercent>50</iAIUnitUpgradePercent>
 			<iAIHurryPercent>80</iAIHurryPercent>
 			<iAIImmigration>10</iAIImmigration>
