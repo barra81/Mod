@@ -1240,6 +1240,12 @@ class CvMainInterface:
 	# AUTOMATE PRODUCTION & CITIZEN BUTTON
 		screen.addCheckBoxGFC("AutomateProduction", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_PRODUCTION").getPath(), ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath(), CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) , yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2), SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_PRODUCTION, -1, -1, ButtonStyles.BUTTON_STYLE_LABEL )
 		self.appendtoHideState(screen, "AutomateProduction", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
+		# WTP: the production choice window from the city screen (left of the production automation)
+		self.tProductionChooserButton = (CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) - (SMALL_BUTTON_SIZE * 2) - 8, yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2), SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2)
+		(iPcX, iPcY, iPcW, iPcH) = self.tProductionChooserButton
+		screen.setImageButton("WtpProductionChooserButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_POPUPBUTTON_PRODUCTION").getPath(), iPcX, iPcY, iPcW, iPcH, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.hide("WtpProductionChooserButton")
+		self.appendtoHideState(screen, "WtpProductionChooserButton", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
 
 		screen.setImageButton("AutomateCitizens", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_CITIZENS").getPath(), CITIZEN_BAR_WIDTH - (SMALL_BUTTON_SIZE * 3), yResolution - BOTTOM_CENTER_HUD_HEIGHT - (STACK_BAR_HEIGHT * 2) - SMALL_BUTTON_SIZE, SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_CITIZENS, 1, -1)
 		self.appendtoHideState(screen, "AutomateCitizens", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
@@ -2330,6 +2336,7 @@ class CvMainInterface:
 		# All of the hides...
 		screen.clearMultiList("CityBuildingSelectionMultiList")
 		screen.hide("AutomateProduction")
+		screen.hide("WtpProductionChooserButton")
 		#screen.hide("CityTransportPanel")
 		#screen.hide("CityGarrisonPanel")
 		screen.hide("TradeRouteText")
@@ -2534,6 +2541,7 @@ class CvMainInterface:
 				screen.show("BuildHighlightButton")
 
 				screen.show("AutomateProduction")
+				screen.show("WtpProductionChooserButton")
 				screen.show("CityBuildingSelectionMultiList")
 #TAC --->
 				screen.show("CityProductionBar")
@@ -4370,7 +4378,7 @@ class CvMainInterface:
 				self.szSuppressHelp = u""
 				self.hideCursorTooltip(screen)
 				return
-			if (CyInterface().isCityScreenUp() and not (bWidget and (self.isTradeIconHover() or self.bForceTradeTip))) or len(szHelp) == 0:
+			if (CyInterface().isCityScreenUp() and not (bWidget and (self.isTradeIconHover() or self.bForceTradeTip or self.bProductionChooserTip or self.isCursorOnProductionChooser()))) or len(szHelp) == 0:
 				self.szSuppressHelp = u""
 				self.hideCursorTooltip(screen)
 				return
@@ -9895,6 +9903,21 @@ class CvMainInterface:
 		finally:
 			self.bProductionChooserTip = False
 
+	def updateProductionChooserButtonTip( self ):
+		t = getattr(self, "tProductionChooserButton", None)
+		bOn = False
+		if t is not None and CyInterface().isCityScreenUp() and BUILDING_MANAGMENT_PANEL_UP and not self.isProductionChooserOpen():
+			iX = gc.getGame().getCursorClientX()
+			iY = gc.getGame().getCursorClientY()
+			bOn = (iX >= t[0] and iX < t[0] + t[2] and iY >= t[1] and iY < t[1] + t[3])
+		if bOn == getattr(self, "bProductionChooserButtonTip", False):
+			return
+		self.bProductionChooserButtonTip = bOn
+		if bOn:
+			self.showProductionChooserTip(localText.getText("TXT_KEY_WTP_PCHOOSER_BUTTON_HELP", ()))
+		else:
+			self.hideCursorTooltip(CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE))
+
 	def isProductionChooserBusy( self ):
 		try:
 			return CvScreensInterface.productionChooserScreen.isBusy()
@@ -10842,7 +10865,7 @@ class CvMainInterface:
 			iDX = abs(gc.getGame().getCursorClientX() - self.tCursorTipAt[0])
 			iDY = abs(gc.getGame().getCursorClientY() - self.tCursorTipAt[1])
 			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
-			if iDX > 100 or iDY > 100 or (CyInterface().isCityScreenUp() and not self.isTradeIconHover()):
+			if iDX > 100 or iDY > 100 or (CyInterface().isCityScreenUp() and not self.isTradeIconHover() and not self.isCursorOnProductionChooser() and not getattr(self, "bProductionChooserButtonTip", False)):
 				self.hideCursorTooltip(screen)
 			elif self.iTipMode == 0:
 				self.followCursorTip(screen)
@@ -11079,6 +11102,14 @@ class CvMainInterface:
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED):
+
+			# WTP: the button of the production choice window in the city screen
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getFunctionName() == "WtpProductionChooserButton"):
+				try:
+					CvScreensInterface.productionChooserScreen.openFromCity()
+				except:
+					pass
+				return 1
 
 			# WTP: right click on the picture of a good of the import / export window with a line of its tooltip chosen (Shift + wheel): it is run
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_HELP_YIELD and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
@@ -13463,6 +13494,11 @@ class CvMainInterface:
 		# the production choice window (drawn on this screen): hover, mouse wheel, closing
 		try:
 			CvScreensInterface.productionChooserScreen.update(fDelta)
+		except:
+			pass
+		# the tooltip of the button of the production choice window in the city screen (it has no help of the game)
+		try:
+			self.updateProductionChooserButtonTip()
 		except:
 			pass
 		# our tooltips away once the own turn has ended (the end of turn event may come before the last tooltip, and nothing else

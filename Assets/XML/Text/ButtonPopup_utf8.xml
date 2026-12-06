@@ -896,6 +896,30 @@
 		<Russian>Покупает в Европе только недостающие товары проекта; проект продолжается.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_BUTTON_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Production choice window[COLOR_REVERT][NEWLINE]The list of all projects with filter and hurry buttons, the order queue at the top.</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Baumenü-Fenster[COLOR_REVERT][NEWLINE]Die Liste aller Bauprojekte mit Filter und Beschleunigen-Knöpfen, oben die Bauliste.</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Окно выбора производства[COLOR_REVERT][NEWLINE]Список всех проектов с фильтром и кнопками ускорения, вверху очередь.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_CITY_HEADER</Tag>
+		<English>[COLOR_CYAN]Click: replaces the current project. Shift+click: at the end of the queue. Ctrl+click: in front of the current one.[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Klick: ersetzt das aktuelle Projekt. Shift+Klick: ans Ende der Bauliste. Strg+Klick: vor das aktuelle Projekt.[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Щелчок: заменяет текущий проект. Shift+щелчок: в конец очереди. Ctrl+щелчок: перед текущим.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_QUEUE</Tag>
+		<English>In production:</English>
+		<German>In Produktion:</German>
+		<Russian>В производстве:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_QUEUE_EMPTY</Tag>
+		<English>[COLOR_RED]nothing[COLOR_REVERT]</English>
+		<German>[COLOR_RED]nichts[COLOR_REVERT]</German>
+		<Russian>[COLOR_RED]ничего[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_CITY</Tag>
 		<English>[COLOR_YELLOW]This city[COLOR_REVERT]</English>
 		<German>[COLOR_YELLOW]Diese Stadt[COLOR_REVERT]</German>
