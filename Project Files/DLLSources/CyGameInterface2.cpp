@@ -69,5 +69,7 @@ void CyGamePythonInterface2(python::class_<CyGame>& x)
 		.def("getReplayMessageText", &CyGame::getReplayMessageText)
 		.def("getNumReplayMessages", &CyGame::getNumReplayMessages)
 		.def("getReplayInfo", &CyGame::getReplayInfo, python::return_value_policy<python::manage_new_object>())
+		.def("wtpIsOtherPopupPending", &CyGame::wtpIsOtherPopupPending, "bool () - a popup or diplomacy screen is up or waits for the active player")
+		.def("wtpRefreshWeatherSymbols", &CyGame::wtpRefreshWeatherSymbols, "void () - the weather features shown / hidden again (city screen)")
 		;
 }

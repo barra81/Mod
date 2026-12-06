@@ -492,6 +492,12 @@ class CvEventManager:
 
 		CvAdvisorUtils.endTurnNags(iPlayer)
 		CvAdvisorUtils.endTurnFeats(iPlayer)
+		# WTP: our tooltips (frozen ones too) go away at the end of the own turn
+		if iPlayer == gc.getGame().getActivePlayer():
+			try:
+				CvScreensInterface.mainInterface.hideTipsAtTurnEnd()
+			except:
+				pass
 
 	def onEndTurnReady(self, argsList):
 		iGameTurn = argsList[0]

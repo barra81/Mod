@@ -275,6 +275,11 @@ int CyCity::wtpBuyMissingYieldsPrice(int /*UnitTypes*/ iUnit, int /*BuildingType
 	return (bPossible && iPrice > 0) ? iPrice : -1;
 }
 
+int CyCity::wtpHurryGoldFor(int /*UnitTypes*/ iUnit, int /*BuildingTypes*/ iBuilding)
+{
+	return m_pCity ? m_pCity->wtpHurryGoldFor((UnitTypes)iUnit, (BuildingTypes)iBuilding) : -1;
+}
+
 std::wstring CyCity::wtpProductionHeaderText(int /*OrderTypes*/ iOrder, int iData, bool bFinish)
 {
 	if (m_pCity == NULL)

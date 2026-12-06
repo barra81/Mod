@@ -193,6 +193,8 @@ public:
 	void setChurchPlayer(int /*PlayerTypes*/ eNewValue);
 	bool isChurchPlayer(int /*PlayerTypes*/ ePlayer);
 	// R&R, ray, the Church - END
+	bool wtpIsOtherPopupPending() const; // WTP: a popup or a diplomacy screen is up or waits for the active player (the production choice window waits for it)
+	void wtpRefreshWeatherSymbols(); // WTP: the weather features shown / hidden again (city screen up or not, CvPlot::updateFeatureSymbolVisibility)
 
 protected:
 	const CvGame* const m_pGame;

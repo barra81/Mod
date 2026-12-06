@@ -1710,8 +1710,44 @@ void CvGame::updateCitySight(bool bIncrement)
 }
 
 
+// WTP: a choice of production of the active player is still waiting in his popup queue (the production choice window comes at the start of
+// the turn, one colony after the other): until it is shown no jump to the next unit, the camera has to stay with the colony (the window itself
+// keeps the map click mode while it is open or more colonies wait, see CvMainInterface.update). The questions of the waypoints that use the same
+// popup type (WTP_*_WAYPOINT_POPUP) do not count.
+bool wtpProductionChoicePending(int iPlayer)
+{
+	const PlayerTypes ePlayer = (PlayerTypes)iPlayer;
+	if (ePlayer == NO_PLAYER)
+	{
+		return false;
+	}
+	const CvPopupQueue& kPopups = GET_PLAYER(ePlayer).getPopups();
+	for (CvPopupQueue::const_iterator it = kPopups.begin(); it != kPopups.end(); ++it)
+	{
+		const CvPopupInfo* pInfo = *it;
+		if (pInfo != NULL && pInfo->getButtonPopupType() == BUTTONPOPUP_CHOOSEPRODUCTION
+			&& pInfo->getData2() != WTP_NATIVE_WAYPOINT_POPUP && pInfo->getData2() != WTP_UNIT_WAYPOINT_POPUP)
+		{
+			return true;
+		}
+	}
+	// (the game moves the popups of the player into its own queue before it shows them; what lies there cannot be read, so any popup
+	// still waiting there counts: a production choice may be among them)
+	if (ePlayer == GC.getGameINLINE().getActivePlayer() && gDLL->getInterfaceIFace()->isPopupQueued())
+	{
+		return true;
+	}
+	return false;
+}
+
 void CvGame::updateSelectionList()
 {
+	// WTP: no unit is selected while a production choice is still waiting to be shown (start of the turn)
+	if (wtpProductionChoicePending(getActivePlayer()))
+	{
+		return;
+	}
+
 	if (GET_PLAYER(getActivePlayer()).isOption(PLAYEROPTION_NO_UNIT_CYCLING))
 	{
 		return;

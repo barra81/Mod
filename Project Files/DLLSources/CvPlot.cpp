@@ -8676,6 +8676,16 @@ void CvPlot::updateFeatureSymbolVisibility()
 		{
 			if(GC.getFeatureInfo(getFeatureType()).isVisibleAlways())
 				bVisible = true;
+			// WTP: the weather (features made every round, e.g. the drifting fog) is not shown on the plots of the colony in the city screen:
+			// it hides the plots, the units and the yields there (CyGame.wtpRefreshWeatherSymbols when the city screen comes up / goes)
+			if (bVisible && GC.getFeatureInfo(getFeatureType()).isGeneratedEveryRound() && gDLL->getInterfaceIFace()->isCityScreenUp())
+			{
+				const CvCity* pCity = gDLL->getInterfaceIFace()->getHeadSelectedCity();
+				if (pCity != NULL && plotDistance(getX_INLINE(), getY_INLINE(), pCity->getX_INLINE(), pCity->getY_INLINE()) <= static_cast<int>(CITY_PLOTS_RADIUS) + 1)
+				{
+					bVisible = false;
+				}
+			}
 		}
 
 		bool wasVisible = !gDLL->getFeatureIFace()->IsHidden(m_pFeatureSymbol);

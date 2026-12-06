@@ -526,4 +526,70 @@
 		<Russian>Европейские ИИ-игроки не обнаружены. Возможно, они были исключены по ошибке. "Открытые" слоты для игроков в мультиплеере не будут использоваться ИИ-игроками.</Russian>
 		<Hungarian>Nincsenek Európai MI játékosok. Lehetséges, hogy tévedésből kizártad őket. A többjátékos módban a "nyitott" játékos helyeket az MI játékosok nem fogják betölteni.</Hungarian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_LAND</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Land units[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Landeinheiten[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Сухопутные отряды[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_SEA</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Ships[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Schiffe[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Корабли[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_PRODUCTION</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Production buildings[COLOR_REVERT] (their workers make goods)</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Produktionsgebäude[COLOR_REVERT] (ihre Arbeiter stellen Waren her)</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Производственные здания[COLOR_REVERT] (работники производят товары)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_CITY</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]City buildings[COLOR_REVERT] (town hall, doctor, judge, tavern, market, storage, defense ...)</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Stadtgebäude[COLOR_REVERT] (Rathaus, Arzt, Richter, Taverne, Markt, Lager, Verteidigung ...)</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Городские здания[COLOR_REVERT] (ратуша, врач, судья, таверна, рынок, склад, оборона ...)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_HELP</Tag>
+		<English>[COLOR_CYAN]Click: show only these (on / off). Several: the list follows the order of the clicks.[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Klick: nur diese zeigen (an / aus). Mehrere: die Liste folgt der Reihenfolge der Klicks.[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Щелчок: показать только их (вкл. / выкл.). Несколько: список идёт в порядке щелчков.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_EXAMINE_HELP</Tag>
+		<English>Opens the city screen of this colony.</English>
+		<German>Öffnet die Stadtansicht dieser Kolonie.</German>
+		<Russian>Открывает экран этой колонии.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_BUY_HELP</Tag>
+		<English>Buys only the missing goods of the project in Europe; the project goes on.</English>
+		<German>Kauft nur die fehlenden Waren des Projekts in Europa; das Projekt läuft weiter.</German>
+		<Russian>Покупает в Европе только недостающие товары проекта; проект продолжается.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_BUTTON_HELP</Tag>
+		<English>Production list</English>
+		<German>Produktionsliste</German>
+		<Russian>Список производства</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_CITY_HEADER</Tag>
+		<English>[COLOR_CYAN]Click: replaces the current project. Shift+click: at the end of the queue. Ctrl+click: in front of the current one.[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Klick: ersetzt das aktuelle Projekt. Shift+Klick: ans Ende der Bauliste. Strg+Klick: vor das aktuelle Projekt.[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Щелчок: заменяет текущий проект. Shift+щелчок: в конец очереди. Ctrl+щелчок: перед текущим.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_QUEUE</Tag>
+		<English>In production:</English>
+		<German>In Produktion:</German>
+		<Russian>В производстве:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_QUEUE_EMPTY</Tag>
+		<English>[COLOR_RED]nothing[COLOR_REVERT]</English>
+		<German>[COLOR_RED]nichts[COLOR_REVERT]</German>
+		<Russian>[COLOR_RED]ничего[COLOR_REVERT]</Russian>
+	</TEXT>
 </Civ4GameText>
