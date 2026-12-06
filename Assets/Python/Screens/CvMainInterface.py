@@ -1245,7 +1245,7 @@ class CvMainInterface:
 		self.appendtoHideState(screen, "AutomateProduction", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
 		# WTP: the production choice window from the city screen (left of the production automation): a round button with the golden rim
 		# as the other buttons of the city screen (hurry, map, import / export), centred on the row of the automation button
-		iPcSize = SMALL_BUTTON_SIZE * 2 * 4 / 5 # (its ring appears as large as the one of the automation button)
+		iPcSize = SMALL_BUTTON_SIZE * 2 * 7 / 10 # (its ring appears as large as the one of the automation button)
 		iPcX = CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) - iPcSize - 12
 		iPcY = yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2) + SMALL_BUTTON_SIZE - iPcSize / 2
 		self.tProductionChooserButton = (iPcX, iPcY, iPcSize, iPcSize)
