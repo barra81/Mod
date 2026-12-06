@@ -109,7 +109,7 @@ class CvProductionChooserScreen:
 			return
 		tState = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
 		self.close()
-		if not self.show(tState[0], tState[1], tState[2], tState[3], tState[4]):
+		if not self.showSafe(tState[0], tState[1], tState[2], tState[3], tState[4]):
 			self.queueNext()
 
 	# called by the DLL instead of the popup: 1 = the window takes it (shown now or queued), 0 = the popup is used
@@ -120,9 +120,21 @@ class CvProductionChooserScreen:
 		if self.bOpen:
 			self.lPending.append((iPlayer, iCity, iOrder, iData, bFinish))
 			return 1
-		if self.show(iPlayer, iCity, iOrder, iData, bFinish):
+		if self.showSafe(iPlayer, iCity, iOrder, iData, bFinish):
 			return 1
 		return 0
+
+	# show, but an error while drawing leaves no half window behind: its widgets are removed and the DLL shows the old popup instead
+	# (the error still goes to PythonErr.log)
+	def showSafe(self, iPlayer, iCity, iOrder, iData, bFinish):
+		try:
+			return self.show(iPlayer, iCity, iOrder, iData, bFinish)
+		except:
+			self.bOpen = True
+			self.close()
+			import traceback
+			traceback.print_exc()
+			return False
 
 	# the next colony of the queue (after the window was closed)
 	def showNext(self):
@@ -135,7 +147,7 @@ class CvProductionChooserScreen:
 			(iPlayer, iCity, iOrder, iData, bFinish) = self.lPending.pop(0)
 			if iPlayer != iActive:
 				continue
-			if self.show(iPlayer, iCity, iOrder, iData, bFinish):
+			if self.showSafe(iPlayer, iCity, iOrder, iData, bFinish):
 				return
 
 	# the list of what the colony can build, as the popup has it: [(text, button, widget, data1, data2)]
@@ -400,6 +412,9 @@ class CvProductionChooserScreen:
 	# the price of the gold hurry of a project of the list (as the dollar button of the city screen, as if the project were the current one);
 	# -1: no button (cannot be hurried, nothing missing, or not a unit / building)
 	def getHurryPrice(self, pCity, eWidget, iData1):
+		# (a DLL without wtpHurryGoldFor: no buttons)
+		if not hasattr(pCity, "wtpHurryGoldFor"):
+			return -1
 		if eWidget == WidgetTypes.WIDGET_TRAIN:
 			return pCity.wtpHurryGoldFor(iData1, -1)
 		if eWidget == WidgetTypes.WIDGET_CONSTRUCT:
