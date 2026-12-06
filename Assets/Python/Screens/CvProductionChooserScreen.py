@@ -3,7 +3,8 @@
 ## Replaces the popup "What would you like to build in this settlement?" (CvDLLButtonPopup::launchProductionPopup calls
 ## CvScreensInterface.showProductionChooser; the popup is only used when this window does not take the colony).
 ## The background of our tooltips; at the top, fixed: the name of the colony with health, happiness, law, production, bells, crosses,
-## education and culture, a line with harbour and barracks places and the defense bonus, below it the text of the
+## education and culture, a line with the storage (stock, net per turn,
+## maximum, coloured as in the city screen), harbour and barracks places and the defense bonus, below it the text of the
 ## popup (what was finished / what cannot go on), then the list of what the colony can build, which scrolls on its own.
 ## Colonies that finish at the same time wait in a queue and come one after the other. The window is as wide as its longest text
 ## (at most 3/8 of the screen) and as high as its list (at most 72% of the screen). The camera goes to the colony of the window.
@@ -46,6 +47,16 @@ FILTER_ICON = 32
 CITY_MODE_TOP = 71 # place of the window opened from the city screen (as the import / export window)
 CITY_MODE_BOTTOM = 230
 QUEUE_ROW_H = 28 # a row of the order queue at the top (opened from the city screen)
+# 1440p: room between the colony (the middle of its plot) and the left edge of the window when the camera goes to the colony: the
+# banner stands right of the middle of the plot, so this is more than half of its width
+CAMERA_BANNER_MARGIN = 260
+# frames the shift waits at most for the camera to stand still at the colony
+CAMERA_SHIFT_MAX_FRAMES = 60
+# ... and at least (the camera may begin its glide a few frames after the jump)
+CAMERA_SHIFT_MIN_FRAMES = 4
+# shifts per jump at most (one more each time the camera stood still with the colony still under the window) and pixels that are close enough
+CAMERA_SHIFT_TRIES = 4
+CAMERA_SHIFT_TOLERANCE = 10
 # the light layer behind the row under the cursor (as in the import / export window)
 ROW_HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPRowHover.dds"
 # an (almost) invisible image over the whole window: the panels let the mouse through, so without it the map under the
@@ -88,6 +99,10 @@ class CvProductionChooserScreen:
 		self.bNextQueued = False
 		self.bOpen = False
 		self.iLookAgain = 0
+		self.iShiftCamera = 0
+		self.iStillFrames = 0
+		self.tLastLook = None
+		self.iShiftTries = 0
 		self.aWidgets = [] # the names of the widgets of the window (they are removed again when it closes)
 		self.OX = 0
 		self.OY = 0
@@ -344,10 +359,35 @@ class CvProductionChooserScreen:
 			szColour = u"255,0,0"
 		return u"<color=%s>%d/%d</color>%c   " % (szColour, iUsed, iMax, iChar)
 
-	# the military line: harbour places, barracks places (when the city screen shows them), the defense bonus (with the rest of the
-	# defense after a bombardment)
+	# the storage of the colony as in the title bar of the city screen: "(stock+net per turn/maximum)" with the trade goods icon; red when
+	# the next turn change goes beyond the maximum, yellow when the turn after it does, green otherwise (goods that are no cargo or are
+	# ignored for the storage capacity do not count)
+	def getStorageText(self, pCity):
+		# (the net yields of all goods in one call: calculateNetYield works out all yields of the colony for every single good)
+		netYields = list(pCity.calculateNetYieldList())
+		iNet = 0
+		for iYield in range(YieldTypes.NUM_YIELD_TYPES):
+			kYield = gc.getYieldInfo(iYield)
+			if kYield.isCargo() and not kYield.isIgnoredForStorageCapacity():
+				iNet += netYields[iYield]
+		iMax = pCity.getMaxYieldCapacity()
+		iTotal = pCity.getTotalYieldStored()
+		szColour = u"0,255,0"
+		if iTotal + iNet > iMax:
+			szColour = u"255,0,0"
+		elif iTotal + 2 * iNet > iMax:
+			szColour = u"255,255,0"
+		szNet = u""
+		if iNet > 0:
+			szNet = u"+%d" % iNet
+		elif iNet < 0:
+			szNet = u"%d" % iNet
+		return u"<color=%s>%d%s/%d</color>%c   " % (szColour, iTotal, szNet, iMax, gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar())
+
+	# the second line: the storage, harbour places, barracks places (when the city screen shows them), the defense bonus (with the rest
+	# of the defense after a bombardment)
 	def getMilitaryText(self, pCity):
-		szText = u""
+		szText = self.getStorageText(pCity)
 		if pCity.bShouldShowCityHarbourSystem():
 			iMax = pCity.getCityHarbourSpace()
 			iUsed = pCity.getCityHarbourSpaceUsed()
@@ -370,6 +410,49 @@ class CvProductionChooserScreen:
 			szDefense += u" (%d%%)" % (((gc.getMAX_CITY_DEFENSE_DAMAGE() - pCity.getDefenseDamage()) * 100) / gc.getMAX_CITY_DEFENSE_DAMAGE())
 		szText += szDefense
 		return szText
+
+	# 1440p: the camera moves so far that the colony and its banner stand left of the window (lookAtCityOffset puts the colony only a bit
+	# left of the middle of the screen, under the window). The place of the colony on the screen and the pixels per world unit come from the
+	# engine (worldPointToScreenPoint), the camera is moved by its look-at point. Other resolutions as before.
+	# the look-at point of the camera (GetLookAt fills a point that is handed over)
+	def getCameraLookAt(self):
+		kLook = NiPoint3(0.0, 0.0, 0.0)
+		CyCamera().GetLookAt(kLook)
+		return kLook
+
+	def startCameraShift(self):
+		self.iShiftTries = 1
+		self.iShiftCamera = CAMERA_SHIFT_MAX_FRAMES
+		self.iStillFrames = 0
+		self.tLastLook = None
+
+	def shiftCameraLeftOfWindow(self):
+		try:
+			if not self.bOpen or self.bCityMode:
+				return False
+			iScreenH = self.getScreen().getYResolution()
+			if iScreenH < 1400 or iScreenH >= 1600:
+				return False
+			pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
+			if pCity.isNone():
+				return False
+			kPoint = pCity.plot().getPoint()
+			kScreen = CyEngine().worldPointToScreenPoint(kPoint)
+			kRight = CyEngine().worldPointToScreenPoint(NiPoint3(kPoint.x + 100.0, kPoint.y, kPoint.z))
+			fPixelsPerUnit = (kRight.x - kScreen.x) / 100.0
+			if fPixelsPerUnit <= 0.01:
+				return False
+			# (the banner of the colony is about as wide as twice this margin, centred on the colony)
+			iTargetX = self.OX - CAMERA_BANNER_MARGIN
+			# (close enough: no move, the shift is done)
+			if kScreen.x <= iTargetX + CAMERA_SHIFT_TOLERANCE:
+				return False
+			kLook = self.getCameraLookAt()
+			CyCamera().JustLookAt(NiPoint3(kLook.x + (kScreen.x - iTargetX) / fPixelsPerUnit, kLook.y, kLook.z))
+			return True
+		except:
+			pass
+		return False
 
 	# bRefresh: the same colony drawn again (a filter was switched): no camera jump, the top edge stays where it was
 	def show(self, iPlayer, iCity, iOrder, iData, bFinish, bRefresh = False):
@@ -402,6 +485,8 @@ class CvProductionChooserScreen:
 			CyInterface().lookAtCityOffset(iCity)
 			# (once more a few frames later: a popup / diplomacy screen just closed or a unit that just moved can still take the camera away)
 			self.iLookAgain = 6
+			# (the colony to the left of the window once the camera stands still at it: shiftCameraLeftOfWindow)
+			self.startCameraShift()
 		# no automatic jump to the next unit while the window is open (at once, not only from the next frame on: CvMainInterface.update
 		# keeps it so until the window is closed)
 		try:
@@ -485,7 +570,7 @@ class CvProductionChooserScreen:
 		screen.setImageButton(self.addWidget("ProductionChooserBlocker"), BLOCKER_ART, OX, OY, self.W, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		screen.setText(self.addWidget("ProductionChooserTitle"), "Background", szTitle, CvUtil.FONT_LEFT_JUSTIFY, OX + iMargin, OY + 6, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		# (the military values in a line of their own: harbour, barracks, defense)
+		# (the storage and the military values in a line of their own: storage, harbour, barracks, defense)
 		screen.setText(self.addWidget("ProductionChooserMilitary"), "Background", szMilitary, CvUtil.FONT_LEFT_JUSTIFY, OX + iMargin, OY + 38, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 		iY = iTitleH
@@ -987,8 +1072,34 @@ class CvProductionChooserScreen:
 					if not pCity.isNone():
 						CyCamera().JustLookAtPlot(pCity.plot())
 						CyInterface().lookAtCityOffset(self.iCity)
+						self.startCameraShift()
 				except:
 					pass
+		# the colony to the left of the window (see shiftCameraLeftOfWindow): the camera glides to the colony over several frames, the shift
+		# waits until its look-at point stands still for two frames (at most CAMERA_SHIFT_MAX_FRAMES frames)
+		if self.iShiftCamera > 0:
+			self.iShiftCamera -= 1
+			try:
+				kLook = self.getCameraLookAt()
+				tLook = (int(kLook.x), int(kLook.y))
+			except:
+				tLook = None
+			if tLook is not None and tLook == self.tLastLook:
+				self.iStillFrames += 1
+			else:
+				self.iStillFrames = 0
+			self.tLastLook = tLook
+			# (not in the first CAMERA_SHIFT_MIN_FRAMES frames: the glide of the camera may not have begun yet)
+			bWaited = CAMERA_SHIFT_MAX_FRAMES - self.iShiftCamera >= CAMERA_SHIFT_MIN_FRAMES
+			if (self.iStillFrames >= 2 and bWaited) or self.iShiftCamera == 0:
+				self.iShiftCamera = 0
+				# the camera moved: check once more when it stands still again (a glide that was still going on takes the shift away;
+				# at most CAMERA_SHIFT_TRIES shifts per jump)
+				if self.shiftCameraLeftOfWindow() and self.iShiftTries < CAMERA_SHIFT_TRIES:
+					self.iShiftTries += 1
+					self.iShiftCamera = CAMERA_SHIFT_MAX_FRAMES
+					self.iStillFrames = 0
+					self.tLastLook = None
 		# another popup or a diplomacy screen comes up while the window is open (it would stand over the window or the window over it): the
 		# window goes away and comes back afterwards, with the same colony first
 		if not self.bClosePending and not self.bCityMode and self.isOtherPopupPending():
