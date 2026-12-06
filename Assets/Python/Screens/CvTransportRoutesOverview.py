@@ -354,9 +354,13 @@ class CvTransportRoutesOverview:
 			aRoutes.append((bAssigned, pRoute.getSourceCityName(), pRoute.getYield(), pRoute.getDestinationCityName(), iRoute, pRoute.getDistanceBetweenCities(), pRoute.isPrivate(), pRoute.isReserved(), pRoute.getDestinationCity().iID == -1))
 			dAssigned[iRoute] = bAssigned
 			dOriginal[iRoute] = bAssigned
-		# the routes to a far harbor (Europe, the last entry of the tuple) first as a group of their own, then the routes not activated yet, then the activated ones; each by
-		# source, yield and destination
-		aRoutes.sort(key=lambda t: (not t[8], t))
+		# the routes to a far harbor (Europe, the last entry of the tuple) first as a group of their own, sorted by the good (the order of the goods of the game) and then
+		# the colony, as in the window of the routes of a transport (R); then the routes not activated yet, then the activated ones, each by source, yield and destination
+		def sortRoutes(t):
+			if t[8]:
+				return (0, t[2], t[1], t)
+			return (1, t)
+		aRoutes.sort(key=sortRoutes)
 		dTransport["routes"] = aRoutes
 		dTransport["assigned"] = dAssigned
 		dTransport["original"] = dOriginal
