@@ -13446,6 +13446,13 @@ class CvMainInterface:
 			CvScreensInterface.productionChooserScreen.update(fDelta)
 		except:
 			pass
+		# our tooltips away once the own turn has ended (the end of turn event may come before the last tooltip, and nothing else
+		# removes it while the AI moves)
+		try:
+			if (self.bCursorTipShown or self.bTipFrozen) and not self.isOwnTurnActive():
+				self.hideTipsAtTurnEnd()
+		except:
+			pass
 		self.updateBuildingUpgradePanel()
 		self.updateAutomatedFollow()
 		return

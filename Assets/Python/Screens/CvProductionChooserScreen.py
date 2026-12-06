@@ -58,6 +58,7 @@ class CvProductionChooserScreen:
 		self.bClosePending = False
 		self.bNextQueued = False
 		self.bOpen = False
+		self.iLookAgain = 0
 		self.aWidgets = [] # the names of the widgets of the window (they are removed again when it closes)
 		self.OX = 0
 		self.OY = 0
@@ -314,6 +315,8 @@ class CvProductionChooserScreen:
 
 		# the camera goes to the colony, as with the popup (offset, so that the window does not cover it)
 		CyInterface().lookAtCityOffset(iCity)
+		# (once more a few frames later: a popup / diplomacy screen just closed or a unit that just moved can still take the camera away)
+		self.iLookAgain = 6
 		# no automatic jump to the next unit while the window is open (at once, not only from the next frame on: CvMainInterface.update
 		# keeps it so until the window is closed)
 		try:
@@ -596,6 +599,17 @@ class CvProductionChooserScreen:
 			if len(self.lPending) > 0 and not self.isOtherPopupPending():
 				self.showNext()
 			return 0
+		# the camera to the colony once more (see show)
+		if self.iLookAgain > 0:
+			self.iLookAgain -= 1
+			if self.iLookAgain == 0:
+				try:
+					pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
+					if not pCity.isNone():
+						CyCamera().JustLookAtPlot(pCity.plot())
+						CyInterface().lookAtCityOffset(self.iCity)
+				except:
+					pass
 		# another popup or a diplomacy screen comes up while the window is open (it would stand over the window or the window over it): the
 		# window goes away and comes back afterwards, with the same colony first
 		if not self.bClosePending and self.isOtherPopupPending():
