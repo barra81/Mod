@@ -9369,7 +9369,9 @@ class CvMainInterface:
 			"cursor": (gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()), "look": None, "zoom": None, "unit": None}
 		if tR["map"]:
 			try:
-				tR["look"] = CyCamera().GetLookAt()
+				# (GetLookAt fills a point that is handed over; without one it always failed)
+				tR["look"] = NiPoint3(0.0, 0.0, 0.0)
+				CyCamera().GetLookAt(tR["look"])
 			except:
 				tR["look"] = None
 			try:
