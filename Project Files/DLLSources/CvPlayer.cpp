@@ -2334,7 +2334,9 @@ void CvPlayer::doTurn()
 	EXTRA_POWER_CHECK
 
 	verifyCivics();
-	if (isEurope()) {
+	// WTP: a European player without a colony (alive, but no colonial player has it as parent, e.g. in a hotseat game whose players were
+	// changed at the start) has nobody to tax and nobody who trades with it: no prices and no tax raises for it (they use the colony player)
+	if (isEurope() && getColonyPlayer() != NULL) {
 		doPrices();
 		doAfricaPrices(); // R&R, ray, Africa
 		doPortRoyalPrices(); // R&R, ray, Port Royal
@@ -3371,7 +3373,12 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 	case DIPLOEVENT_REFUSE_TAX_RATE:
 		{
 			AI_changeMemoryCount(ePlayer, MEMORY_REFUSED_TAX, 1);
-			CvPlayer& kPlayer = *getColonyPlayer();
+			CvPlayer* pRefusingPlayer = getColonyPlayer();
+			if (pRefusingPlayer == NULL)
+			{
+				break; // WTP: no colony player, nobody refused
+			}
+			CvPlayer& kPlayer = *pRefusingPlayer;
 			YieldTypes eYield = (YieldTypes) iData1;
 			kPlayer.setYieldEuropeTradable(eYield, false);
 			// R&R, ray, Improvements to Tax Mechanism - START
@@ -4003,24 +4010,31 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 			int iGunsNeededToPayNatives = GC.getDefineINT("WEAPONS_DEMANDED_COLONIES_AND_NATIVE_ALLIES_WAR") * gamespeedMod / 100;
 			int iHorsesNeededToPayNatives = GC.getDefineINT("HORSES_DEMANDED_COLONIES_AND_NATIVE_ALLIES_WAR") * gamespeedMod / 100;
 
-			// add the guns and horses to the Native Capitol
-			int iLoop;
-			CvCity* pNativeAllyCapitolCity = firstCity(&iLoop);
-			if (pNativeAllyCapitolCity != NULL)
-			{
-				pNativeAllyCapitolCity->changeYieldStored(YIELD_MUSKETS, iGunsNeededToPayNatives);
-				pNativeAllyCapitolCity->changeYieldStored(YIELD_HORSES, iHorsesNeededToPayNatives);
-			}
-
-			// of course also remove them from our own capitol
+			// WTP: the guns and horses go from the own capitol to the capitol of the native ally. The offer checked the stock, but the answer
+			// can come later (the goods may be gone by then): only what the own capitol still has is paid. (Before, the limit was taken from the
+			// stock of the native capitol after it had got the goods, so the own capitol could get a negative stock.)
 			int iLoop2;
 			CvCity* pOurOwnCapitolCity = HumanPlayer.firstCity(&iLoop2);
 			if (pOurOwnCapitolCity != NULL)
 			{
-				// to be save and prevent negative values
-				iGunsNeededToPayNatives = std::min(iGunsNeededToPayNatives, pNativeAllyCapitolCity->getYieldStored(YIELD_MUSKETS));
-				iHorsesNeededToPayNatives = std::min(iHorsesNeededToPayNatives, pNativeAllyCapitolCity->getYieldStored(YIELD_HORSES));
+				iGunsNeededToPayNatives = std::max(0, std::min(iGunsNeededToPayNatives, pOurOwnCapitolCity->getYieldStored(YIELD_MUSKETS)));
+				iHorsesNeededToPayNatives = std::max(0, std::min(iHorsesNeededToPayNatives, pOurOwnCapitolCity->getYieldStored(YIELD_HORSES)));
+			}
+			else
+			{
+				iGunsNeededToPayNatives = 0;
+				iHorsesNeededToPayNatives = 0;
+			}
 
+			// add the guns and horses to the Native Capitol
+			int iLoop;
+			CvCity* pNativeAllyCapitolCity = firstCity(&iLoop);
+			if (pNativeAllyCapitolCity != NULL && pOurOwnCapitolCity != NULL)
+			{
+				pNativeAllyCapitolCity->changeYieldStored(YIELD_MUSKETS, iGunsNeededToPayNatives);
+				pNativeAllyCapitolCity->changeYieldStored(YIELD_HORSES, iHorsesNeededToPayNatives);
+
+				// of course also remove them from our own capitol
 				pOurOwnCapitolCity->changeYieldStored(YIELD_MUSKETS, -iGunsNeededToPayNatives);
 				pOurOwnCapitolCity->changeYieldStored(YIELD_HORSES, -iHorsesNeededToPayNatives);
 			}
@@ -10914,7 +10928,22 @@ void CvPlayer::deleteEventTriggered(int iID)
 
 void CvPlayer::addMessage(const CvTalkingHeadMessage& message)
 {
+	// WTP: memory: the game shows only the turn log of the active player, but it kept the messages of every player, also of the AI
+	// colonies, natives and kings, and the major events (founding fathers, captured colonies, ...) never expire: in a late game on a
+	// big map tens of thousands of messages (about half of the data of a savegame), most of them copies of the same message for up to
+	// 49 players. Only a player whose log can be shown keeps them (see isMessageLogKept)
+	if (!isMessageLogKept())
+	{
+		return;
+	}
 	m_listGameMessages.push_back(message);
+}
+
+// WTP: memory: the messages are kept for a human player (the slot, so also while the AI plays for him with AI autoplay) and, in debug
+// mode, for every player (the log of another player can be looked at there)
+bool CvPlayer::isMessageLogKept() const
+{
+	return GC.getInitCore().getHuman(getID()) || GC.getGameINLINE().isDebugMode();
 }
 
 
@@ -10932,6 +10961,16 @@ const CvMessageQueue& CvPlayer::getGameMessages() const
 
 void CvPlayer::expireMessages()
 {
+	if (!isMessageLogKept())
+	{
+		// WTP: memory: a savegame of an older version still has the messages of this player (see addMessage)
+		if (!m_listGameMessages.empty())
+		{
+			m_listGameMessages.clear();
+			gDLL->getInterfaceIFace()->dirtyTurnLog(getID());
+		}
+		return;
+	}
 	CvMessageQueue::iterator it = m_listGameMessages.begin();
 	bool bFoundExpired = false;
 	while(it != m_listGameMessages.end())
@@ -14939,10 +14978,13 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 	{
 		// Fastpath for event trigger callbacks:
 		// Before we invoke the slow python callback, check if we can obtain the result directly
+		// WTP: memory: the triggered data is deleted when the trigger fails here (as after the python callback); it stayed in the list
+		// of the player for good (and in the savegame)
 		if (0 == strcmp(kTrigger.getPythonCanDo(), "isPlayable"))
 		{
 			if (!isPlayable())
 			{
+				deleteEventTriggered(pTriggerData->getID());
 				return NULL;
 			}
 		}
@@ -14950,6 +14992,7 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 		{
 			if (!isHuman())
 			{
+				deleteEventTriggered(pTriggerData->getID());
 				return NULL;
 			}
 		}
@@ -14959,6 +15002,7 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 			const CvEventInfo& kEvent = GC.getEventInfo(eEvent);
 			if (GC.getGameINLINE().getSorenRandNum(1000, "(c) TAC 2010 Events") >= kEvent.getGenericParameter(3))
 			{
+				deleteEventTriggered(pTriggerData->getID());
 				return NULL;
 			}
 		}
@@ -15042,7 +15086,19 @@ EventTriggeredData* CvPlayer::initTriggeredData(EventTriggerTypes eEventTrigger,
 
 	if (bFire)
 	{
+		// WTP: an AI applies the event in trigger() (or finds none it can do) and the triggered data is deleted there. The random numbers
+		// below were then set in the deleted data (memory that was freed already). They are drawn all the same, so the random numbers of
+		// the game stay as they were.
+		const int iTriggeredId = pTriggerData->getID();
+		const EventTriggerTypes eTriggerDrawn = pTriggerData->m_eTrigger;
 		trigger(*pTriggerData);
+		if (getEventTriggered(iTriggeredId) == NULL)
+		{
+			EventTriggeredData kDrawn;
+			kDrawn.m_eTrigger = eTriggerDrawn;
+			kDrawn.setRandomNumbers();
+			return NULL;
+		}
 	}
 
 	// add random numbers in sync for use in async later
@@ -16229,6 +16285,12 @@ void CvPlayer::trigger(const EventTriggeredData& kData)
 		if (NO_EVENT != eEvent)
 		{
 			applyEvent(eEvent, kData);
+		}
+		else
+		{
+			// WTP: memory: no event of the trigger can be done: the triggered data is not needed. It stayed in the list for good, and a
+			// trigger that always fires (a quest the AI cannot take) left one more every turn (hundreds per player in a late game)
+			deleteEventTriggered(kData.getID());
 		}
 	}
 }
@@ -19082,6 +19144,10 @@ void CvPlayer::changeYieldTradedCounters(TradeLocationTypes eLocation, YieldType
 
 	FAssert(pColonial != NULL);
 	FAssert(pKing != NULL);
+	if (pColonial == NULL || pKing == NULL)
+	{
+		return; // WTP: a king without a colony player (see getColonyPlayer)
+	}
 
 	if (eLocation != TRADE_LOCATION_PORT_ROYAL)
 	{
@@ -19101,6 +19167,10 @@ void CvPlayer::wipeRoyalYieldScore()
 {
 	FAssert(isEurope());
 	FAssert(getColonyPlayer() != NULL);
+	if (getColonyPlayer() == NULL)
+	{
+		return; // WTP: no colony player, no embargo list to go by
+	}
 	for (YieldTypes eYieldCargo = FIRST_YIELD; eYieldCargo < NUM_CARGO_YIELD_TYPES; eYieldCargo++)
 	{
 		if (!getColonyPlayer()->isYieldEuropeTradable(eYieldCargo)) continue; //skip whatever is on embargo
@@ -19120,6 +19190,10 @@ const int CvPlayer::getFullYieldScore(bool fullCalculation)
 {
 	FAssert(isEurope());
 	FAssert(getColonyPlayer() != NULL);
+	if (getColonyPlayer() == NULL)
+	{
+		return 0; // WTP: no colony player, no score
+	}
 	int iGrandTotal = 0;
 	for (YieldTypes eYieldCargo = FIRST_YIELD; eYieldCargo < NUM_CARGO_YIELD_TYPES; eYieldCargo++)
 	{
@@ -19146,7 +19220,12 @@ const int CvPlayer::getTaxThresold()
 const int CvPlayer::getTaxThresold(bool fullCalculation)
 {
 	FAssert(is(CIV_CATEGORY_KING));
-	CvPlayerAI& pColony = *getColonyPlayer();
+	CvPlayerAI* pColonyPlayer = getColonyPlayer();
+	if (pColonyPlayer == NULL)
+	{
+		return 0; // WTP: no colony player, no threshold (nothing is taxed then)
+	}
+	CvPlayerAI& pColony = *pColonyPlayer;
 	int iMultiplier = 100;
 	for (TraitTypes eTrait = FIRST_TRAIT; eTrait < NUM_TRAIT_TYPES; ++eTrait)
 	{
@@ -19210,6 +19289,10 @@ YieldTypes CvPlayer::getHighestTradedYield(bool bCalledFrom_hasHighestTradedYiel
 
 	FAssert(pColony != NULL);
 	FAssert(pKing != NULL);
+	if (pColony == NULL || pKing == NULL)
+	{
+		return NO_YIELD; // WTP: a king without a colony player (see getColonyPlayer)
+	}
 
 	YieldTypes eBestYield = NO_YIELD;
 	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_CARGO_YIELD_TYPES; ++eYield)
@@ -20317,6 +20400,17 @@ bool CvPlayer::isProfessionValid(ProfessionTypes eProfession, UnitTypes eUnit) c
 		{
 			return false;
 		}
+
+		// WTP: natives employ no entertainers before turn 40
+		if (isNative() && GC.getGameINLINE().getGameTurn() < 40)
+		{
+			static const ProfessionTypes eEntertainer = (ProfessionTypes)GC.getInfoTypeForString("PROFESSION_ENTERTAINER");
+			if (eProfession == eEntertainer)
+			{
+				return false;
+			}
+		}
+
 		//TAC Whaling, ray
 		if (eUnit != NO_UNIT)
 		{
@@ -20399,6 +20493,10 @@ const int CvPlayer::getTaxRaiseChance()
 {
 	FAssertMsg(isEurope(), "Only the European Homeland player - i.e the King - should calculate tax raises on his colony");
 	FAssertMsg(getColonyPlayer() != NULL, "getColonyPlayer() is not initialized");
+	if (getColonyPlayer() == NULL)
+	{
+		return 0; // WTP: no colony player, no tax raise
+	}
 	CvPlayer& kColony = *getColonyPlayer();
 
 	FAssertMsg(getColony() == kColony.getID(), "The Europe player shall rise taxes on his own colonies only");
@@ -20430,6 +20528,10 @@ void CvPlayer::doTaxRaises()
 {
 	FAssertMsg(isEurope(), "Only the European Homeland player - i.e the King - should calculate tax raises on his colony");
 	FAssertMsg(getColonyPlayer() != NULL, "getColonyPlayer() is not initialized");
+	if (getColonyPlayer() == NULL)
+	{
+		return; // WTP: no colony player, no tax raise
+	}
 
 	CvPlayer& kColony = *getColonyPlayer();
 	FAssertMsg(getColony() == kColony.getID(), "The Europe player shall rise taxes on his own colonies only");
@@ -25557,7 +25659,7 @@ bool CvPlayer::isForeignKingWillingToTradeImmigrants(PlayerTypes eKing) const
 	}
 
 	// we need to check that we are not at war with its Colonies
-	if (GET_TEAM(getTeam()).isAtWar(kKing.getColonyPlayer()->getTeam()))
+	if (kKing.getColonyPlayer() != NULL && GET_TEAM(getTeam()).isAtWar(kKing.getColonyPlayer()->getTeam()))
 	{
 		return false;
 	}

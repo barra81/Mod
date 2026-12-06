@@ -36383,7 +36383,7 @@
 			<Description>TXT_KEY_UNIT_ECCENTRIC_ARCHITECT</Description>
 			<Civilopedia>TXT_KEY_UNIT_ECCENTRIC_ARCHITECT_PEDIA</Civilopedia>
 			<Strategy>TXT_KEY_UNIT_ECCENTRIC_ARCHITECT_STRATEGY</Strategy>
-			<iTeachLevel>3</iTeachLevel>
+			<iTeachLevel>100</iTeachLevel>
 			<fNBMOD_REF_StrengthWeight>1.0</fNBMOD_REF_StrengthWeight>
 			<bGraphicalOnly>0</bGraphicalOnly>
 			<bNoBadGoodies>0</bNoBadGoodies>
@@ -82689,7 +82689,7 @@
 			<iImmigrationWeightDecay>0</iImmigrationWeightDecay>
 			<iMinAreaSize>20</iMinAreaSize>
 			<iMoves>11</iMoves>
-			<iNavalControlCost>2</iNavalControlCost>
+			<iNavalControlCost>1</iNavalControlCost>
 			<iNavalControlRadius>2</iNavalControlRadius>
 			<bCapturesCargo>1</bCapturesCargo>
 			<bCapturesShips>1</bCapturesShips>
@@ -83005,7 +83005,7 @@
 			<iImmigrationWeightDecay>0</iImmigrationWeightDecay>
 			<iMinAreaSize>20</iMinAreaSize>
 			<iMoves>11</iMoves>
-			<iNavalControlCost>2</iNavalControlCost>
+			<iNavalControlCost>1</iNavalControlCost>
 			<iNavalControlRadius>2</iNavalControlRadius>
 			<bCapturesCargo>1</bCapturesCargo>
 			<bCapturesShips>1</bCapturesShips>

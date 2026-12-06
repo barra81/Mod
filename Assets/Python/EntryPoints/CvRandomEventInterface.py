@@ -5967,7 +5967,7 @@ def applyPirates1a(argsList):
 				),
 				None,
 				InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
-				None,
+				"",
 				ColorTypes(7),
 				iX,
 				iY,
@@ -5993,7 +5993,7 @@ def applyPirates1a(argsList):
 			),
 			None,
 			InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
-			None,
+			"",
 			ColorTypes(7),
 			city.getX(),
 			city.getY(),
@@ -12246,7 +12246,7 @@ def _nsgMaintainLockedPlot(player):
 				),
 				None,
 				InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
-				None,
+				"",
 				ColorTypes(7),
 				-1,
 				-1,
@@ -18638,7 +18638,7 @@ def _applyDirectSuccessfulCriminalRaid(city):
 			),
 			"AS2D_CITYRAID",
 			InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
-			None,
+			"",
 			gc.getInfoTypeForString("COLOR_RED"),
 			pCityPlot.getX(),
 			pCityPlot.getY(),
@@ -18685,7 +18685,7 @@ def _applyDirectSuccessfulCriminalRaid(city):
 		),
 		"AS2D_CITYRAID",
 		InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
-		None,
+		"",
 		gc.getInfoTypeForString("COLOR_RED"),
 		pCityPlot.getX(),
 		pCityPlot.getY(),
@@ -18728,7 +18728,7 @@ def applyCriminalsBlackmailCityRefuse(argsList):
 				),
 				"AS2D_GOODNEWS",
 				InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
-				None,
+				"",
 				gc.getInfoTypeForString("COLOR_GREEN"),
 				city.getX(),
 				city.getY(),
@@ -18748,7 +18748,7 @@ def applyCriminalsBlackmailCityRefuse(argsList):
 			),
 			"AS2D_CITYRAID",
 			InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
-			None,
+			"",
 			gc.getInfoTypeForString("COLOR_RED"),
 			city.getX(),
 			city.getY(),
@@ -23290,6 +23290,7 @@ def canTriggerMonasteryTradingFood(argsList):
 ECCENTRIC_ARCHITECT_COOLDOWN_TURNS = 40
 ECCENTRIC_ARCHITECT_COOLDOWN_PREFIX = "[[WTP_ECCENTRIC_ARCHITECT_READY_TURN="
 ECCENTRIC_ARCHITECT_COOLDOWN_SUFFIX = "]]"
+ECCENTRIC_ARCHITECT_AFTER_GOVERNOR_TURNS = 10
 
 
 def _getEccentricArchitectCooldown(player):
@@ -23367,7 +23368,25 @@ def canTriggerEccentricArchitect(argsList):
 	if CyGame().getGameTurn() < _getEccentricArchitectCooldown(player):
 		return False
 
+	# WTP (user 2026-11-23): both events need the same gold and came at the same time, so only one could be taken:
+	# the architect comes only after the governor event, at the earliest ECCENTRIC_ARCHITECT_AFTER_GOVERNOR_TURNS later
+	iGovernorTurn = _getGovernorEventTurn(player)
+	if iGovernorTurn < 0 or CyGame().getGameTurn() < iGovernorTurn + ECCENTRIC_ARCHITECT_AFTER_GOVERNOR_TURNS:
+		return False
+
 	return True
+
+# WTP: turn in which the player got the governor event (either answer), -1 if not yet
+def _getGovernorEventTurn(player):
+	iTurn = -1
+	for szEvent in ("EVENT_GOVERNOR_1", "EVENT_GOVERNOR_2"):
+		eEvent = gc.getInfoTypeForString(szEvent)
+		if eEvent < 0:
+			continue
+		kData = player.getEventOccured(eEvent)
+		if kData is not None and kData.iTurn > iTurn:
+			iTurn = kData.iTurn
+	return iTurn
 
 def _startEccentricArchitectCooldown(player):
 	if player.isNone():
@@ -26735,7 +26754,7 @@ def _sendNativeRefugeesMessage(receivingCity):
 			szMessage,
 			"AS2D_ANCESTORSCALL",
 			InterfaceMessageTypes.MESSAGE_TYPE_INFO,
-			None,
+			"",
 			ColorTypes(-1),
 			receivingCity.getX(),
 			receivingCity.getY(),
@@ -26867,7 +26886,7 @@ def _sendAncestorsCallMessage(city):
 			szMessage,
 			"AS2D_ANCESTORSCALL",
 			InterfaceMessageTypes.MESSAGE_TYPE_INFO,
-			None,
+			"",
 			ColorTypes(-1),
 			city.getX(),
 			city.getY(),

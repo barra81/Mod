@@ -91390,7 +91390,12 @@
 					<iEventTime>4</iEventTime>
 				</EventTime>
 			</EventTimes>
-			<ClearEvents/>
+			<ClearEvents>
+				<EventChance>
+					<Event>EVENT_REVOLUTIONARY_EVENTS_START_QUEST</Event>
+					<iEventChance>100</iEventChance>
+				</EventChance>
+			</ClearEvents>
 			<PythonCallback>applyKingAngry</PythonCallback>
 			<PythonExpireCheck/>
 			<PythonCanDo/>
@@ -91495,7 +91500,12 @@
 					<iEventTime>4</iEventTime>
 				</EventTime>
 			</EventTimes>
-			<ClearEvents/>
+			<ClearEvents>
+				<EventChance>
+					<Event>EVENT_REVOLUTIONARY_EVENTS_START_QUEST</Event>
+					<iEventChance>100</iEventChance>
+				</EventChance>
+			</ClearEvents>
 			<PythonCallback>ChangeFatherPoints</PythonCallback>
 			<PythonExpireCheck/>
 			<PythonCanDo/>
@@ -91582,7 +91592,12 @@
 			<iPopulationChange>0</iPopulationChange>
 			<AdditionalEvents/>
 			<EventTimes/>
-			<ClearEvents/>
+			<ClearEvents>
+				<EventChance>
+					<Event>EVENT_REVOLUTIONARY_EVENTS_START_QUEST</Event>
+					<iEventChance>100</iEventChance>
+				</EventChance>
+			</ClearEvents>
 			<PythonCallback>applyFestivity1</PythonCallback>
 			<PythonExpireCheck/>
 			<PythonCanDo/>
@@ -96874,7 +96889,12 @@
 			<iPopulationChange>0</iPopulationChange>
 			<AdditionalEvents/>
 			<EventTimes/>
-			<ClearEvents/>
+			<ClearEvents>
+				<EventChance>
+					<Event>EVENT_BUILD_MONASTERY_START</Event>
+					<iEventChance>100</iEventChance>
+				</EventChance>
+			</ClearEvents>
 			<PythonCallback>ChangeFatherPoints</PythonCallback>
 			<PythonExpireCheck/>
 			<PythonCanDo/>
@@ -96935,7 +96955,12 @@
 			<iPopulationChange>0</iPopulationChange>
 			<AdditionalEvents/>
 			<EventTimes/>
-			<ClearEvents/>
+			<ClearEvents>
+				<EventChance>
+					<Event>EVENT_BUILD_MONASTERY_START</Event>
+					<iEventChance>100</iEventChance>
+				</EventChance>
+			</ClearEvents>
 			<PythonCallback>ChangeFatherPoints</PythonCallback>
 			<PythonExpireCheck/>
 			<PythonCanDo/>
@@ -97127,7 +97152,12 @@
 			<iPopulationChange>0</iPopulationChange>
 			<AdditionalEvents/>
 			<EventTimes/>
-			<ClearEvents/>
+			<ClearEvents>
+				<EventChance>
+					<Event>EVENT_DRAGOONS_TO_FRONTIER_START</Event>
+					<iEventChance>100</iEventChance>
+				</EventChance>
+			</ClearEvents>
 			<PythonCallback>ChangeFatherPoints</PythonCallback>
 			<PythonExpireCheck/>
 			<PythonCanDo/>
@@ -97188,7 +97218,12 @@
 			<iPopulationChange>0</iPopulationChange>
 			<AdditionalEvents/>
 			<EventTimes/>
-			<ClearEvents/>
+			<ClearEvents>
+				<EventChance>
+					<Event>EVENT_DRAGOONS_TO_FRONTIER_START</Event>
+					<iEventChance>100</iEventChance>
+				</EventChance>
+			</ClearEvents>
 			<PythonCallback>ChangeFatherPoints</PythonCallback>
 			<PythonExpireCheck/>
 			<PythonCanDo/>
