@@ -9054,7 +9054,12 @@ void CvPlayer::setTurnActive(bool bNewValue, bool bDoTurn)
 					gDLL->getInterfaceIFace()->setCycleSelectionCounter(1);
 				}
 
-				gDLL->getInterfaceIFace()->setDirty(SelectionCamera_DIRTY_BIT, true);
+				// WTP: not to the unit still selected from the last turn when a production choice waits: the production choice window
+				// takes the camera to its colony (it would be pulled back to the unit after it)
+				if (!wtpProductionChoicePending(getID()))
+				{
+					gDLL->getInterfaceIFace()->setDirty(SelectionCamera_DIRTY_BIT, true);
+				}
 			}
 		}
 		else

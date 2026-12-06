@@ -2147,8 +2147,9 @@ void CvGame::keepSelectedAutomated(int iUnitId)
 // the turn, one colony after the other): until it is shown no jump to the next unit, the camera has to stay with the colony (the window itself
 // keeps the map click mode while it is open or more colonies wait, see CvMainInterface.update). The questions of the waypoints that use the same
 // popup type (WTP_*_WAYPOINT_POPUP) do not count.
-static bool wtpProductionChoicePending(PlayerTypes ePlayer)
+bool wtpProductionChoicePending(int iPlayer)
 {
+	const PlayerTypes ePlayer = (PlayerTypes)iPlayer;
 	if (ePlayer == NO_PLAYER)
 	{
 		return false;
@@ -2162,6 +2163,12 @@ static bool wtpProductionChoicePending(PlayerTypes ePlayer)
 		{
 			return true;
 		}
+	}
+	// (the game moves the popups of the player into its own queue before it shows them; what lies there cannot be read, so any popup
+	// still waiting there counts: a production choice may be among them)
+	if (ePlayer == GC.getGameINLINE().getActivePlayer() && gDLL->getInterfaceIFace()->isPopupQueued())
+	{
+		return true;
 	}
 	return false;
 }
