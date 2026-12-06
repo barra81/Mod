@@ -4013,24 +4013,31 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 			int iGunsNeededToPayNatives = GC.getDefineINT("WEAPONS_DEMANDED_COLONIES_AND_NATIVE_ALLIES_WAR") * gamespeedMod / 100;
 			int iHorsesNeededToPayNatives = GC.getDefineINT("HORSES_DEMANDED_COLONIES_AND_NATIVE_ALLIES_WAR") * gamespeedMod / 100;
 
-			// add the guns and horses to the Native Capitol
-			int iLoop;
-			CvCity* pNativeAllyCapitolCity = firstCity(&iLoop);
-			if (pNativeAllyCapitolCity != NULL)
-			{
-				pNativeAllyCapitolCity->changeYieldStored(YIELD_MUSKETS, iGunsNeededToPayNatives);
-				pNativeAllyCapitolCity->changeYieldStored(YIELD_HORSES, iHorsesNeededToPayNatives);
-			}
-
-			// of course also remove them from our own capitol
+			// WTP: the guns and horses go from the own capitol to the capitol of the native ally. The offer checked the stock, but the answer
+			// can come later (the goods may be gone by then): only what the own capitol still has is paid. (Before, the limit was taken from the
+			// stock of the native capitol after it had got the goods, so the own capitol could get a negative stock.)
 			int iLoop2;
 			CvCity* pOurOwnCapitolCity = HumanPlayer.firstCity(&iLoop2);
 			if (pOurOwnCapitolCity != NULL)
 			{
-				// to be save and prevent negative values
-				iGunsNeededToPayNatives = std::min(iGunsNeededToPayNatives, pNativeAllyCapitolCity->getYieldStored(YIELD_MUSKETS));
-				iHorsesNeededToPayNatives = std::min(iHorsesNeededToPayNatives, pNativeAllyCapitolCity->getYieldStored(YIELD_HORSES));
+				iGunsNeededToPayNatives = std::max(0, std::min(iGunsNeededToPayNatives, pOurOwnCapitolCity->getYieldStored(YIELD_MUSKETS)));
+				iHorsesNeededToPayNatives = std::max(0, std::min(iHorsesNeededToPayNatives, pOurOwnCapitolCity->getYieldStored(YIELD_HORSES)));
+			}
+			else
+			{
+				iGunsNeededToPayNatives = 0;
+				iHorsesNeededToPayNatives = 0;
+			}
 
+			// add the guns and horses to the Native Capitol
+			int iLoop;
+			CvCity* pNativeAllyCapitolCity = firstCity(&iLoop);
+			if (pNativeAllyCapitolCity != NULL && pOurOwnCapitolCity != NULL)
+			{
+				pNativeAllyCapitolCity->changeYieldStored(YIELD_MUSKETS, iGunsNeededToPayNatives);
+				pNativeAllyCapitolCity->changeYieldStored(YIELD_HORSES, iHorsesNeededToPayNatives);
+
+				// of course also remove them from our own capitol
 				pOurOwnCapitolCity->changeYieldStored(YIELD_MUSKETS, -iGunsNeededToPayNatives);
 				pOurOwnCapitolCity->changeYieldStored(YIELD_HORSES, -iHorsesNeededToPayNatives);
 			}
