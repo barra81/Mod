@@ -9936,21 +9936,6 @@ class CvMainInterface:
 		finally:
 			self.bProductionChooserTip = False
 
-	def updateProductionChooserButtonTip( self ):
-		t = getattr(self, "tProductionChooserButton", None)
-		bOn = False
-		if t is not None and CyInterface().isCityScreenUp() and BUILDING_MANAGMENT_PANEL_UP and not self.isProductionChooserOpen():
-			iX = gc.getGame().getCursorClientX()
-			iY = gc.getGame().getCursorClientY()
-			bOn = (iX >= t[0] and iX < t[0] + t[2] and iY >= t[1] and iY < t[1] + t[3])
-		if bOn == getattr(self, "bProductionChooserButtonTip", False):
-			return
-		self.bProductionChooserButtonTip = bOn
-		if bOn:
-			self.showProductionChooserTip(localText.getText("TXT_KEY_WTP_PCHOOSER_BUTTON_HELP", ()))
-		else:
-			self.hideCursorTooltip(CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE))
-
 	def isProductionChooserBusy( self ):
 		try:
 			return CvScreensInterface.productionChooserScreen.isBusy()
@@ -10898,7 +10883,7 @@ class CvMainInterface:
 			iDX = abs(gc.getGame().getCursorClientX() - self.tCursorTipAt[0])
 			iDY = abs(gc.getGame().getCursorClientY() - self.tCursorTipAt[1])
 			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
-			if iDX > 100 or iDY > 100 or (CyInterface().isCityScreenUp() and not self.isTradeIconHover() and not self.isCursorOnProductionChooser() and not getattr(self, "bProductionChooserButtonTip", False)):
+			if iDX > 100 or iDY > 100 or (CyInterface().isCityScreenUp() and not self.isTradeIconHover() and not self.isCursorOnProductionChooser()):
 				self.hideCursorTooltip(screen)
 			elif self.iTipMode == 0:
 				self.followCursorTip(screen)
@@ -13527,11 +13512,6 @@ class CvMainInterface:
 		# the production choice window (drawn on this screen): hover, mouse wheel, closing
 		try:
 			CvScreensInterface.productionChooserScreen.update(fDelta)
-		except:
-			pass
-		# the tooltip of the button of the production choice window in the city screen (it has no help of the game)
-		try:
-			self.updateProductionChooserButtonTip()
 		except:
 			pass
 		# our tooltips away once the own turn has ended (the end of turn event may come before the last tooltip, and nothing else

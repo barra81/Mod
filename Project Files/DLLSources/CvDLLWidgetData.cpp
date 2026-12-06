@@ -572,6 +572,14 @@ void CvDLLWidgetData::parseHelpInner(CvWStringBuffer &szBuffer, const CvWidgetDa
 
 	switch (widgetDataStruct.m_eWidgetType)
 	{
+	case WIDGET_GENERAL:
+		// WTP: the button of the production choice window in the city screen (CvMainInterface.py, data1 = PRODUCTION_CHOOSER_BUTTON_DATA)
+		if (widgetDataStruct.m_iData1 == 7790)
+		{
+			szBuffer.assign(gDLL->getText("TXT_KEY_WTP_PCHOOSER_BUTTON_HELP"));
+		}
+		break;
+
 	case WIDGET_PLOT_LIST:
 		parsePlotListHelp(widgetDataStruct, szBuffer);
 		break;
