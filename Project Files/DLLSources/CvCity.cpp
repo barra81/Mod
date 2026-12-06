@@ -2810,6 +2810,68 @@ int CvCity::getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, b
 	return iPrice;
 }
 
+// WTP: the price of the gold hurry (the dollar button of the city screen) for a project as if it stood at the front of the order queue: the
+// hammers still missing of exactly that project (its own stored production) and the missing goods, priced as in hurryGold; -1 if it cannot be
+// hurried (no gold hurry, disorder, nothing missing, a missing good that cannot be bought in Europe). For the production choice window: its
+// hurry button puts the project at the front of the queue and then sends the normal TASK_HURRY, so canHurry / hurry decide in the end.
+int CvCity::wtpHurryGoldFor(UnitTypes eUnit, BuildingTypes eBuilding) const
+{
+	if (eUnit == NO_UNIT && eBuilding == NO_BUILDING)
+	{
+		return -1;
+	}
+	const HurryTypes eHurry = (HurryTypes)GC.getInfoTypeForString("HURRY_GOLD");
+	if (eHurry == NO_HURRY || !GC.getHurryInfo(eHurry).isCity() || !GET_PLAYER(getOwnerINLINE()).canHurry(eHurry, -1) || isDisorder())
+	{
+		return -1;
+	}
+	const CvHurryInfo& kHurry = GC.getHurryInfo(eHurry);
+	const int iNeeded = (eUnit != NO_UNIT) ? getYieldProductionNeeded(eUnit, YIELD_HAMMERS) : getYieldProductionNeeded(eBuilding, YIELD_HAMMERS);
+	const int iDone = (eUnit != NO_UNIT) ? getUnitProduction(eUnit) : getBuildingProduction(eBuilding);
+	const int iLeft = std::max(0, iNeeded - iDone);
+	const int iHurryModifier = (eUnit != NO_UNIT) ? getHurryCostModifier(eUnit, false) : getHurryCostModifier(eBuilding, false);
+	const int iModifier = (eUnit != NO_UNIT) ? getProductionModifier(eUnit) : getProductionModifier(eBuilding);
+	const int iCost = getHurryCost(false, iLeft, iHurryModifier, iModifier);
+
+	bool bMissing = (iLeft > 0);
+	int iGold = iCost * kHurry.getGoldPerProduction();
+	iGold += kHurry.getFlatGold() * GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getGrowthPercent() / 100;
+
+	const PlayerTypes eParent = GET_PLAYER(getOwnerINLINE()).getParent();
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		if (!GC.getYieldInfo(eYield).isCargo())
+		{
+			continue;
+		}
+		int iYieldNeeded = (eUnit != NO_UNIT) ? getYieldProductionNeeded(eUnit, eYield) : getYieldProductionNeeded(eBuilding, eYield);
+		if (kHurry.getProductionYieldConsumed() == eYield)
+		{
+			iYieldNeeded += getHurryCost(false, iLeft, getHurryCostModifier(eUnit != NO_UNIT ? GC.getUnitInfo(eUnit).getHurryCostModifier() : GC.getBuildingInfo(eBuilding).getHurryCostModifier(), iDone, true), iModifier) * kHurry.getProductionYieldPercent() / 100;
+		}
+		const int iDeficit = iYieldNeeded - getYieldStored(eYield) - getYieldRushed(eYield);
+		if (iDeficit > 0)
+		{
+			if (eParent == NO_PLAYER || !GET_PLAYER(getOwnerINLINE()).isYieldEuropeTradable(eYield))
+			{
+				return -1;
+			}
+			bMissing = true;
+			iGold += iDeficit * GET_PLAYER(eParent).getYieldSellPrice(eYield) * kHurry.getYieldCostEuropePercent() / 100;
+		}
+	}
+	if (!bMissing)
+	{
+		return -1;
+	}
+	if (!isHuman())
+	{
+		iGold *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIHurryPercent(), WTP_AIBONUS_PRODUCTION);
+		iGold /= 100;
+	}
+	return std::max(0, iGold);
+}
+
 bool CvCity::buyMissingYields()
 {
 	const UnitTypes eUnit = getProductionUnit();

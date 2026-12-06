@@ -210,6 +210,7 @@ public:
 	// WTP: buying the missing materials (not the hammers) of a project with gold, at the prices of the hurry. aiExpected: the materials that
 	// will be added until the project is finished (may be NULL). bPossible is false if a missing material cannot be bought
 	int getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, bool& bPossible, const int* aiExpected = NULL) const;
+	int wtpHurryGoldFor(UnitTypes eUnit, BuildingTypes eBuilding) const; // WTP: price of HURRY_GOLD if the project were the current one (-1: not possible)
 	bool buyMissingYields();
 	bool isBuyMaterialsPanelWanted() const; // the end of the turn asks for it (WtpBuyMaterialsPanel)
 

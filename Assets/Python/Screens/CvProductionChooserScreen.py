@@ -31,6 +31,8 @@ ROW_DATA_BASE = 7700
 ROW_EXAMINE = 1
 ROW_BUY = 2
 ROW_EXIT = 3
+ROW_HURRY = 4 # the hurry button of a row (data2 = index of the row)
+HURRY_BUTTON_H = 26
 # the light layer behind the row under the cursor (as in the import / export window)
 ROW_HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPRowHover.dds"
 # an (almost) invisible image over the whole window: the panels let the mouse through, so without it the map under the
@@ -45,6 +47,7 @@ class CvProductionChooserScreen:
 		self.ROW_HEIGHT = 34 # height of a row of the list (the icons are 32)
 		self.lPending = [] # (player, city ID, order, data, finish) of the colonies that wait
 		self.aRows = [] # the rows of the list: (text, button, widget, data1, data2)
+		self.aHurry = [] # the price of the hurry button of each row (-1: none)
 		self.iDrawnSlots = 0
 		self.bWheel = False
 		self.iPlayer = -1
@@ -310,8 +313,13 @@ class CvProductionChooserScreen:
 		iTextW = max(CyInterface().determineWidth(szTitle), CyInterface().determineWidth(szMilitary))
 		for szLine in szRest.split(u"\n"):
 			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szLine + u"</font>"))
+		# (a row with a hurry button: the button with the price stands at the right end of the row)
 		for (szText, szButton, eWidget, iData1, iData2) in lBuildRows:
-			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szText + u"</font>") + iIconW)
+			iRowW = CyInterface().determineWidth(u"<font=3>" + szText + u"</font>") + iIconW
+			iPrice = self.getHurryPrice(pCity, eWidget, iData1)
+			if iPrice >= 0:
+				iRowW += self.getHurryButtonWidth(iPrice) + 12
+			iTextW = max(iTextW, iRowW)
 		self.W = min(iScreenW * 3 / 8, max(320, iTextW + 2 * iMargin + 8))
 
 		# the height: as much as the list needs, not more than 72% of the screen
@@ -383,16 +391,39 @@ class CvProductionChooserScreen:
 					self.aRows.append((localText.getText("TXT_KEY_POPUP_BUY_MISSING_YIELDS", (iPrice,)), szArt, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_BUY, -1))
 		for tRow in lBuildRows:
 			self.aRows.append(tRow)
+		# the prices of the hurry buttons (one per row, -1: none)
+		self.aHurry = []
+		for (szText, szButton, eWidget, iData1, iData2) in self.aRows:
+			self.aHurry.append(self.getHurryPrice(pCity, eWidget, iData1))
 		self.drawRows()
 		self.bWheel = False
 		return True
 
 	# the visible rows (from iFirst on): for each slot the light layer first (hidden), then the icon and the text, all with the widget of
 	# the row (a click anywhere on the row gives its order, the tooltip of the unit / building appears); drawn again when the list scrolls
+	# the price of the gold hurry of a project of the list (as the dollar button of the city screen, as if the project were the current one);
+	# -1: no button (cannot be hurried, nothing missing, or not a unit / building)
+	def getHurryPrice(self, pCity, eWidget, iData1):
+		if eWidget == WidgetTypes.WIDGET_TRAIN:
+			return pCity.wtpHurryGoldFor(iData1, -1)
+		if eWidget == WidgetTypes.WIDGET_CONSTRUCT:
+			return pCity.wtpHurryGoldFor(-1, iData1)
+		return -1
+
+	def getHurryButtonText(self, iPrice):
+		szText = u"%d%c" % (iPrice, CyGame().getSymbolID(FontSymbols.GOLD_CHAR))
+		if gc.getPlayer(self.iPlayer).getGold() < iPrice:
+			# (too expensive: red, the button does nothing)
+			szText = localText.changeTextColor(szText, ColorTypes.COLOR_RED)
+		return u"<font=3>" + szText + u"</font>"
+
+	def getHurryButtonWidth(self, iPrice):
+		return CyInterface().determineWidth(u"<font=3>%d%c</font>" % (iPrice, CyGame().getSymbolID(FontSymbols.GOLD_CHAR))) + 24
+
 	def drawRows(self):
 		screen = self.getScreen()
 		for iSlot in range(self.iDrawnSlots):
-			for szPart in ("L", "I", "T"):
+			for szPart in ("L", "I", "T", "H"):
 				screen.deleteWidget("PCRow%s%d" % (szPart, iSlot))
 				# (the widgets of the row are kept in aWidgets anyway: removed on close)
 		screen.deleteWidget("PCRowPos")
@@ -410,6 +441,14 @@ class CvProductionChooserScreen:
 			screen.hide(szLayer)
 			screen.setImageButton(self.addWidget("PCRowI%d" % iSlot), szButton, iX + 2, iY + (self.ROW_HEIGHT - 32) / 2, 32, 32, eWidget, iData1, iData2)
 			screen.setText(self.addWidget("PCRowT%d" % iSlot), "Background", u"<font=3>" + szText + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, iX + 40, iY + (self.ROW_HEIGHT - 22) / 2, 0, FontTypes.GAME_FONT, eWidget, iData1, iData2)
+			# the hurry button: the project goes to the front of the queue and is hurried with gold at once (as the dollar button of the city screen)
+			iPrice = self.aHurry[iIndex]
+			if iPrice >= 0:
+				iButtonW = self.getHurryButtonWidth(iPrice)
+				iHurryData = iIndex
+				if gc.getPlayer(self.iPlayer).getGold() < iPrice:
+					iHurryData = -1
+				screen.setButtonGFC(self.addWidget("PCRowH%d" % iSlot), self.getHurryButtonText(iPrice), "", iX + self.LIST_W - iButtonW - 4, iY + (self.ROW_HEIGHT - HURRY_BUTTON_H) / 2, iButtonW, HURRY_BUTTON_H, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_HURRY, iHurryData, ButtonStyles.BUTTON_STYLE_STANDARD)
 			self.iDrawnSlots += 1
 		# (where in the list: only when it does not fit)
 		if len(self.aRows) > self.iVisible:
@@ -455,6 +494,21 @@ class CvProductionChooserScreen:
 			except:
 				pass
 
+	# the hurry button of a row: the project goes to the front of the order queue, then the gold hurry of the city screen (TASK_HURRY; the DLL
+	# checks again whether it is possible and takes the price)
+	def doHurry(self, iIndex):
+		if iIndex < 0 or iIndex >= len(self.aRows):
+			return
+		(szText, szButton, eWidget, iData1, iData2) = self.aRows[iIndex]
+		if eWidget == WidgetTypes.WIDGET_TRAIN:
+			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_TRAIN_UNIT, iData1, -1, False, False, False, False)
+		elif eWidget == WidgetTypes.WIDGET_CONSTRUCT:
+			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_CONSTRUCT_BUILDING, iData1, -1, False, False, False, False)
+		else:
+			return
+		CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_HURRY, int(HurryTypes.HURRY_GOLD), 0, False, False, False, False)
+		self.bClosePending = True
+
 	def doRow(self, iKind):
 		pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
 		if iKind == ROW_EXAMINE:
@@ -482,6 +536,10 @@ class CvProductionChooserScreen:
 				self.bClosePending = True
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_EXIT:
 				self.bClosePending = True
+				return 1
+			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_HURRY:
+				if inputClass.getData2() >= 0:
+					self.doHurry(inputClass.getData2())
 				return 1
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() > ROW_DATA_BASE and inputClass.getData1() <= ROW_DATA_BASE + ROW_BUY:
 				self.doRow(inputClass.getData1() - ROW_DATA_BASE)
