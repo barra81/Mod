@@ -3942,6 +3942,12 @@ class CvMainInterface:
 
 	# WTP: a click on the map while territorial influence or the pioneer plan is on: the mode takes it (no unit is selected
 	# or moved). Returns True if the click was taken.
+	def isProductionChooserOpen( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isOpen()
+		except:
+			return False
+
 	def isMapClickMode(self):
 		return self.bTerritorialInfluenceMode or self.bPioneerPlanMode or self.bPrivateBuildMode
 
@@ -4016,7 +4022,9 @@ class CvMainInterface:
 		# WTP: while a map mode takes the clicks, the DLL selects no unit by the automatic unit cycling, and a unit
 		# selected anyway is deselected (a right click would move it)
 		bMapClickMode = self.isMapClickMode()
-		CyGame().setMapClickMode(bMapClickMode)
+		# (also while the production choice window is open: the camera stays at its colony until the choice is made; the selected
+		# unit stays selected there, only the automatic jump to the next unit waits)
+		CyGame().setMapClickMode(bMapClickMode or self.isProductionChooserOpen())
 		if bMapClickMode and not CyInterface().isCityScreenUp() and CyInterface().getHeadSelectedUnit() is not None:
 			CyInterface().clearSelectionList()
 		self.updateTerritorialInfluenceEditor()
