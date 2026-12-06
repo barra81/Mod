@@ -1244,8 +1244,8 @@ class CvMainInterface:
 		screen.addCheckBoxGFC("AutomateProduction", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_PRODUCTION").getPath(), ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath(), CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) , yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2), SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_PRODUCTION, -1, -1, ButtonStyles.BUTTON_STYLE_LABEL )
 		self.appendtoHideState(screen, "AutomateProduction", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
 		# WTP: the production choice window from the city screen (left of the production automation): a round button with the golden rim
-		# as the other buttons of the city screen (hurry, map, import / export), of their size, centred on the row of the automation button
-		iPcSize = CITY_MULTI_TAB_SIZE * 130 / 100
+		# as the other buttons of the city screen (hurry, map, import / export), centred on the row of the automation button
+		iPcSize = SMALL_BUTTON_SIZE * 2 * 6 / 5 # (the ring of its picture fills 5/6 of it: as large as the automation button)
 		iPcX = CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) - iPcSize - 12
 		iPcY = yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2) + SMALL_BUTTON_SIZE - iPcSize / 2
 		self.tProductionChooserButton = (iPcX, iPcY, iPcSize, iPcSize)
@@ -1836,6 +1836,7 @@ class CvMainInterface:
 					bHandled = True
 
 				screen.moveToFront("CityBuildQueue")
+				screen.moveToFront("WtpProductionChooserButton")
 				screen.moveToFront("SelectedUnitText")
 				screen.moveToFront("SelectedUnitName")
 
@@ -2570,6 +2571,7 @@ class CvMainInterface:
 							screen.hide("ProductionText")
 							screen.hide("AutomateProduction")
 						screen.show("CityBuildQueue")
+						screen.moveToFront("WtpProductionChooserButton")
 
 		# MAP MANAGMENT PANEL
 			elif MAP_MANAGMENT_PANEL_UP:
@@ -3993,6 +3995,8 @@ class CvMainInterface:
 		QueueWidth = (xResolution - CITIZEN_BAR_WIDTH) * 3 / 7
 		screen.addTableControlGFC("CityBuildQueue", 2, CITIZEN_BAR_WIDTH + 5, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2) + (STACK_BAR_HEIGHT * 3 / 2) + (MAP_EDGE_MARGIN_WIDTH / 2) - (CITY_MULTI_TAB_SIZE / 2) - ((CITY_MULTI_TAB_SIZE * 130 / 100) / 2) + (CITY_MULTI_TAB_SIZE / 2) - (STACK_BAR_HEIGHT / 2) + CITY_MULTI_TAB_SIZE * 130 / 100, QueueWidth, TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - SMALL_BUTTON_SIZE * 3 / 2 + 5, False, False, self.SELECTION_PANEL_ROW_HEIGHT, self.SELECTION_PANEL_ROW_HEIGHT, TableStyles.TABLE_STYLE_STANDARD)
 		screen.setStyle("CityBuildQueue", "Table_EmptyScroll_Style")
+		# WTP: the button of the production choice window lies in the area of the queue table: in front of it, or it gets no clicks
+		screen.moveToFront("WtpProductionChooserButton")
 		screen.hide("CityBuildQueue")
 
 	# UNIT HEALTH BAR
