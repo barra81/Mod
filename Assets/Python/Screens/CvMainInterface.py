@@ -422,6 +422,7 @@ class CvMainInterface:
 	aTradeReturn = [] # the views the jumps from the tooltips of the import / export window started from (the last one is the one to go back to)
 	dTraderLines = {} # the lines of the traders in the tooltips: text without colors -> id of the city
 	dTraderWin = {} # frozen windows with such lines: prefix -> the good
+	bProductionChooserTip = False # a tooltip of the production choice window itself is being shown (showProductionChooserTip)
 	bForceTradeTip = False # the tooltip of a good is made although the cursor is not on its picture (refreshTradeTips)
 	dWarLines = {} # the line "At war with ..." in the tooltips of units: text without colors -> the player (nation)
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
@@ -3712,6 +3713,14 @@ class CvMainInterface:
 	def showCursorTooltip( self, screen, szHelp, bWidget = False, bFromPending = False ):
 		if not self.bHoverTip:
 			return
+		# (on the production choice window only the help of its widgets and its own tips: the help of the plot behind it does not come through)
+		if not bWidget and tForce is None and not self.bProductionChooserTip and self.isCursorOnProductionChooser():
+			return
+		# (between the end of the own turn and the start of the next one: no tooltips)
+		if not self.isOwnTurnActive():
+			if self.bCursorTipShown:
+				self.hideCursorTooltip(screen)
+			return
 		# (the cursor on a frozen window: its lines have tooltips of their own, the plot under the window is not interesting)
 		if self.bTipFrozen and self.getFrozenAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) >= 0:
 			return
@@ -3724,7 +3733,7 @@ class CvMainInterface:
 				self.szSuppressHelp = u""
 				self.hideCursorTooltip(screen)
 				return
-			if (CyInterface().isCityScreenUp() and not (bWidget and (self.isTradeIconHover() or self.bForceTradeTip))) or len(szHelp) == 0:
+			if (CyInterface().isCityScreenUp() and not (bWidget and (self.isTradeIconHover() or self.bForceTradeTip or self.bProductionChooserTip or self.isCursorOnProductionChooser()))) or len(szHelp) == 0:
 				self.szSuppressHelp = u""
 				self.hideCursorTooltip(screen)
 				return
@@ -8992,6 +9001,42 @@ class CvMainInterface:
 		except:
 			return False
 
+	def isCursorOnProductionChooser( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isOpen() and CvScreensInterface.productionChooserScreen.isCursorInside()
+		except:
+			return False
+
+	# a tooltip of the production choice window itself (the names of the filter icons): shown as a widget tooltip
+	def showProductionChooserTip( self, szText ):
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		self.bProductionChooserTip = True
+		try:
+			self.showCursorTooltip(screen, szText, True)
+		finally:
+			self.bProductionChooserTip = False
+
+	# the end of the own turn: all our tooltips go away (frozen ones too), and none comes up again until the next own turn begins
+	# (showCursorTooltip asks isOwnTurnActive)
+	def hideTipsAtTurnEnd( self ):
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		try:
+			self.unfreezeAllTips()
+		except:
+			pass
+		try:
+			self.hideSecondTip(screen)
+		except:
+			pass
+		self.hideCursorTooltip(screen)
+
+	def isOwnTurnActive( self ):
+		try:
+			iPlayer = gc.getGame().getActivePlayer()
+			return iPlayer < 0 or gc.getPlayer(iPlayer).isTurnActive()
+		except:
+			return True
+
 	def getTipAvoidRect( self, iCursorX, iCursorY ):
 		# the own windows whose elements have a tooltip: the tooltip appears beside the window, not over it
 		aRects = []
@@ -9911,7 +9956,7 @@ class CvMainInterface:
 			iDX = abs(gc.getGame().getCursorClientX() - self.tCursorTipAt[0])
 			iDY = abs(gc.getGame().getCursorClientY() - self.tCursorTipAt[1])
 			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
-			if iDX > 100 or iDY > 100 or (CyInterface().isCityScreenUp() and not self.isTradeIconHover()):
+			if iDX > 100 or iDY > 100 or (CyInterface().isCityScreenUp() and not self.isTradeIconHover() and not self.isCursorOnProductionChooser()):
 				self.hideCursorTooltip(screen)
 			elif self.iTipMode == 0:
 				self.followCursorTip(screen)
@@ -12025,6 +12070,13 @@ class CvMainInterface:
 		self.updateMessageHover()
 		try:
 			self.updateMessageScroll()
+		except:
+			pass
+		# our tooltips away once the own turn has ended (the end of turn event may come before the last tooltip, and nothing else
+		# removes it while the AI moves; CvEventManager.onEndPlayerTurn hides them too)
+		try:
+			if (self.bCursorTipShown or self.bTipFrozen) and not self.isOwnTurnActive():
+				self.hideTipsAtTurnEnd()
 		except:
 			pass
 		return
