@@ -3284,7 +3284,9 @@ class CvMainInterface:
 	# frame stays). The distance of the camera is the define CAMERA_CITY_ZOOM_IN_DISTANCE (the DLL sets it from the radius of the cities,
 	# CvGlobalConstants); it is set again here (the city screen reads it when it comes up). Other resolutions: unchanged.
 	WTP_CITY_ZOOM_OUT_1440 = 1.10
+	WTP_CITY_VIEW_SHIFT_1440 = (20, -25) # the middle of the plots moved (pixels; + right, - up): with the zoom it sat left of and below the middle
 	fWtpCityZoom = 1.0
+	iWtpCityFog = -1
 
 	def wtpSetCityZoom(self, yResolution):
 		fFactor = 1.0
@@ -3300,6 +3302,18 @@ class CvMainInterface:
 			self.fWtpCityZoom = fFactor
 		except:
 			self.fWtpCityZoom = 1.0
+		# (the plots outside the colony are darkened in the city screen, CITY_SCREEN_FOG_ENABLED, CvPlot::updateFog; the darkened plots get
+		# the drifting mist of the fog of war, and the view farther away shows more of them: off at 1440p)
+		iFog = 1
+		if yResolution == 1440:
+			iFog = 0
+		if iFog != self.iWtpCityFog:
+			self.iWtpCityFog = iFog
+			try:
+				gc.setDefineINT("CITY_SCREEN_FOG_ENABLED", iFog)
+				CyMap().updateFog()
+			except:
+				pass
 
 	def wtpHideCityBonusIcons(self, screen):
 		for i in range(25):
@@ -3361,12 +3375,16 @@ class CvMainInterface:
 		mapFrameSize = CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2)
 		titleOverlap = int(CITY_TITLE_BAR_HEIGHT * 0.3)
 		resourcePad = MAP_EDGE_MARGIN_WIDTH * 2
-		x = (CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0)) / float(xResolution)
-		y = 1.00 - ((CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0)) / float(yResolution))
-		CyCamera().SetCityViewPortCenter(x, y)
+		# (1440p with the view farther away: the plots in the middle of the frame, WTP_CITY_VIEW_SHIFT_1440)
 		self.wtpSetCityZoom(yResolution)
-		iCityViewCenterX = int(CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0))
-		iCityViewCenterY = int(CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0))
+		(iShiftX, iShiftY) = (0, 0)
+		if yResolution == 1440:
+			(iShiftX, iShiftY) = self.WTP_CITY_VIEW_SHIFT_1440
+		x = (CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0) + iShiftX) / float(xResolution)
+		y = 1.00 - ((CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0) + iShiftY) / float(yResolution))
+		CyCamera().SetCityViewPortCenter(x, y)
+		iCityViewCenterX = int(CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0) + iShiftX)
+		iCityViewCenterY = int(CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0) + iShiftY)
 
 		screen.hide("ClockText")
 		screen.hide("TurnTimeText")
