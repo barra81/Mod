@@ -282,6 +282,12 @@ class CvProductionChooserScreen:
 
 		# the camera goes to the colony, as with the popup (offset, so that the window does not cover it)
 		CyInterface().lookAtCityOffset(iCity)
+		# no automatic jump to the next unit while the window is open (at once, not only from the next frame on: CvMainInterface.update
+		# keeps it so until the window is closed)
+		try:
+			CyGame().setMapClickMode(True)
+		except:
+			pass
 
 		screen = self.getScreen()
 		iScreenW = screen.getXResolution()
