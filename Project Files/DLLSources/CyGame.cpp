@@ -792,6 +792,39 @@ bool CyGame::isDiplomacyUp() const
 	return wtpIsDiplomacyUp();
 }
 
+// WTP: the production choice window (python, drawn on the main interface, not a popup) gives way to the popups and diplomacy screens of the
+// turn: as the old popup of the production did, it comes after them. True while a popup or a diplomacy screen is up, or one waits in the
+// queues of the active player (diplomacy, popups other than the production choices and the python screens).
+bool CyGame::wtpIsOtherPopupPending() const
+{
+	// (isPopupQueued: the popups the game has taken from the queue of the player and not shown yet, also the production choices: their
+	// windows come when they are all through)
+	if (gDLL->getInterfaceIFace()->isPopupUp() || gDLL->getInterfaceIFace()->isPopupQueued() || wtpIsDiplomacyUp())
+	{
+		return true;
+	}
+	const PlayerTypes ePlayer = GC.getGameINLINE().getActivePlayer();
+	if (ePlayer == NO_PLAYER)
+	{
+		return false;
+	}
+	const CvPlayer& kPlayer = GET_PLAYER(ePlayer);
+	if (!kPlayer.getDiplomacy().empty())
+	{
+		return true;
+	}
+	const CvPopupQueue& kPopups = kPlayer.getPopups();
+	for (CvPopupQueue::const_iterator it = kPopups.begin(); it != kPopups.end(); ++it)
+	{
+		const CvPopupInfo* pInfo = *it;
+		if (pInfo != NULL && pInfo->getButtonPopupType() != BUTTONPOPUP_CHOOSEPRODUCTION && pInfo->getButtonPopupType() != BUTTONPOPUP_PYTHON_SCREEN)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void CyGame::setHideGameHelp(bool bNewValue)
 {
 	wtpSetHideGameHelp(bNewValue);

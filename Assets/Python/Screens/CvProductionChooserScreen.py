@@ -71,7 +71,7 @@ class CvProductionChooserScreen:
 
 	# open, or more colonies wait for the window (also between two windows): no automatic jump to the next unit meanwhile
 	def isBusy(self):
-		return self.bOpen or self.bNextQueued or len(self.lPending) > 0
+		return self.bOpen or len(self.lPending) > 0
 
 	# the place of the window on the screen (x, y, width, height): the tooltips dock beside it (CvMainInterface.getTipAvoidRect)
 	def getScreenRect(self):
@@ -121,12 +121,25 @@ class CvProductionChooserScreen:
 		iPlayer = gc.getGame().getActivePlayer()
 		if iPlayer < 0:
 			return 0
-		if self.bOpen:
+		# (a window is open, or another popup / a diplomacy screen is up or waits: the colony waits, update shows it afterwards; the old
+		# popup of the production was modal and came after them as well)
+		if self.bOpen or len(self.lPending) > 0 or self.isOtherPopupPending():
 			self.lPending.append((iPlayer, iCity, iOrder, iData, bFinish))
 			return 1
 		if self.showSafe(iPlayer, iCity, iOrder, iData, bFinish):
 			return 1
 		return 0
+
+	# another popup or a diplomacy screen is up or waits for the active player (events, questions of the AI at the start of the turn)
+	def isOtherPopupPending(self):
+		try:
+			return CyGame().wtpIsOtherPopupPending()
+		except:
+			# (an older DLL)
+			try:
+				return CyGame().isDiplomacyUp()
+			except:
+				return False
 
 	# show, but an error while drawing leaves no half window behind: its widgets are removed and the DLL shows the old popup instead
 	# (the error still goes to PythonErr.log)
@@ -579,6 +592,16 @@ class CvProductionChooserScreen:
 	# every frame (CvMainInterface.update)
 	def update(self, fDelta):
 		if not self.bOpen:
+			# the next colony that waits: when nothing else (popup, diplomacy) is up or waiting
+			if len(self.lPending) > 0 and not self.isOtherPopupPending():
+				self.showNext()
+			return 0
+		# another popup or a diplomacy screen comes up while the window is open (it would stand over the window or the window over it): the
+		# window goes away and comes back afterwards, with the same colony first
+		if not self.bClosePending and self.isOtherPopupPending():
+			tState = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
+			self.close()
+			self.lPending.insert(0, tState)
 			return 0
 		# closed one frame after the click, so the widget of the row still gives its order
 		if self.bClosePending:
@@ -628,11 +651,6 @@ class CvProductionChooserScreen:
 			self.bClosePending = True
 
 	# the next colony of the queue: through the popup queue of the game, after this window is gone (once per window)
+	# (the next colony of the queue is shown by update as soon as no other popup / diplomacy screen is up or waiting)
 	def queueNext(self):
-		if self.bNextQueued or len(self.lPending) == 0:
-			return
-		self.bNextQueued = True
-		popupInfo = CyPopupInfo()
-		popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
-		popupInfo.setText(u"showProductionChooserNext")
-		popupInfo.addPopup(gc.getGame().getActivePlayer())
+		return

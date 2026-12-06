@@ -180,6 +180,7 @@ public:
 	std::wstring getWidgetHelpFor(int eWidgetType, int iData1, int iData2, bool bOption) const; // WTP: the help text of a widget (as parseHelp makes it)
 	std::wstring getCityBarHelpFor(int iPlayer, int iCityID) const; // WTP: the tooltip text of the banner of a city (tooltip of the cities list)
 	bool isDiplomacyUp() const; // WTP: is a diplomacy screen open
+	bool wtpIsOtherPopupPending() const; // WTP: a popup or a diplomacy screen is up or waits for the active player (the production choice window waits for it)
 	void setHideYieldHelp(bool bNewValue); // WTP: no game help for the goods pictures of the import / export window in the city screen (own tooltip)
 	void setHideGameHelp(bool bNewValue); // WTP: no game help text for HUD elements while the diplomacy screen is open (own tooltip on)
 	uint getNumReplayMessages() const;
