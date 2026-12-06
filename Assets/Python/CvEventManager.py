@@ -250,7 +250,7 @@ class CvEventManager:
 
 		# WTP: Esc closes the production choice window (a frozen tooltip goes first)
 		try:
-			if eventType == self.EventKeyDown and int(key) == int(InputTypes.KB_ESCAPE) and CvScreensInterface.productionChooserScreen.isOpen() and not CvScreensInterface.tradeRouteScreen.isOpen() and not CvScreensInterface.yieldAmountScreen.isOpen():
+			if eventType == self.EventKeyDown and int(key) == int(InputTypes.KB_ESCAPE) and CvScreensInterface.productionChooserScreen.isOpen() and not CvScreensInterface.productionChooserScreen.isOtherWindowOpen():
 				if CvScreensInterface.mainInterface.isTipFrozen():
 					CvScreensInterface.mainInterface.unfreezeCursorTooltip()
 				else:

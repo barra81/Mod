@@ -522,6 +522,18 @@ class CvProductionChooserScreen:
 		except:
 			return False
 
+	# the import / export window or the amount dialog is open (they take Esc themselves); absent windows count as closed
+	def isOtherWindowOpen(self):
+		import CvScreensInterface
+		for szName in ("tradeRouteScreen", "yieldAmountScreen"):
+			t = getattr(CvScreensInterface, szName, None)
+			try:
+				if t is not None and t.isOpen():
+					return True
+			except:
+				pass
+		return False
+
 	# Esc: the window closes (the next colony of the queue follows)
 	def closeByKey(self):
 		if self.bOpen and not self.bClosePending:
