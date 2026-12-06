@@ -421,8 +421,13 @@ class CvProductionChooserScreen:
 			self.aRows.append(tRow)
 		# the prices of the hurry buttons (one per row, -1: none)
 		self.aHurry = []
+		# (all buttons as wide as the widest one: the column looks tidy)
+		self.iHurryW = 0
 		for (szText, szButton, eWidget, iData1, iData2) in self.aRows:
-			self.aHurry.append(self.getHurryPrice(pCity, eWidget, iData1))
+			iPrice = self.getHurryPrice(pCity, eWidget, iData1)
+			self.aHurry.append(iPrice)
+			if iPrice >= 0:
+				self.iHurryW = max(self.iHurryW, self.getHurryButtonWidth(iPrice))
 		self.drawRows()
 		self.bWheel = False
 		return True
@@ -486,7 +491,7 @@ class CvProductionChooserScreen:
 			# the hurry button: the project goes to the front of the queue and is hurried with gold at once (as the dollar button of the city screen)
 			iPrice = self.aHurry[iIndex]
 			if iPrice >= 0:
-				iButtonW = self.getHurryButtonWidth(iPrice)
+				iButtonW = self.iHurryW
 				iHurryData = iIndex
 				if gc.getPlayer(self.iPlayer).getGold() < iPrice:
 					iHurryData = -1
