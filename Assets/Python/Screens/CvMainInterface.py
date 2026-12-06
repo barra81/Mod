@@ -90,6 +90,9 @@ CITY_TITLE_BAR_PERCENT_HEIGHT = 5
 TRANSPORT_AREA_HEIGHT = -1
 
 CITIZEN_BAR_WIDTH = -1
+# WTP: the button of the production choice window in the city screen
+PRODUCTION_CHOOSER_BUTTON_ART = "Art/Interface/Screens/City_Management/button_production_chooser.dds"
+PRODUCTION_CHOOSER_BUTTON_DATA = 7790
 CITIZEN_BAR_WIDTH_PERCENT = 80
 
 STACK_BAR_HEIGHT = -1
@@ -1240,10 +1243,13 @@ class CvMainInterface:
 	# AUTOMATE PRODUCTION & CITIZEN BUTTON
 		screen.addCheckBoxGFC("AutomateProduction", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_PRODUCTION").getPath(), ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath(), CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) , yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2), SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_PRODUCTION, -1, -1, ButtonStyles.BUTTON_STYLE_LABEL )
 		self.appendtoHideState(screen, "AutomateProduction", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
-		# WTP: the production choice window from the city screen (left of the production automation)
-		self.tProductionChooserButton = (CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) - (SMALL_BUTTON_SIZE * 2) - 8, yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2), SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2)
-		(iPcX, iPcY, iPcW, iPcH) = self.tProductionChooserButton
-		screen.setImageButton("WtpProductionChooserButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_POPUPBUTTON_PRODUCTION").getPath(), iPcX, iPcY, iPcW, iPcH, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		# WTP: the production choice window from the city screen (left of the production automation): a round button with the golden rim
+		# as the other buttons of the city screen (hurry, map, import / export), of their size, centred on the row of the automation button
+		iPcSize = CITY_MULTI_TAB_SIZE * 130 / 100
+		iPcX = CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) - iPcSize - 12
+		iPcY = yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2) + SMALL_BUTTON_SIZE - iPcSize / 2
+		self.tProductionChooserButton = (iPcX, iPcY, iPcSize, iPcSize)
+		screen.setImageButton("WtpProductionChooserButton", PRODUCTION_CHOOSER_BUTTON_ART, iPcX, iPcY, iPcSize, iPcSize, WidgetTypes.WIDGET_GENERAL, PRODUCTION_CHOOSER_BUTTON_DATA, -1)
 		screen.hide("WtpProductionChooserButton")
 		self.appendtoHideState(screen, "WtpProductionChooserButton", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
 
@@ -11104,7 +11110,7 @@ class CvMainInterface:
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED):
 
 			# WTP: the button of the production choice window in the city screen
-			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getFunctionName() == "WtpProductionChooserButton"):
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == PRODUCTION_CHOOSER_BUTTON_DATA or inputClass.getFunctionName() == "WtpProductionChooserButton")):
 				try:
 					CvScreensInterface.productionChooserScreen.openFromCity()
 				except:

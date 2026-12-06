@@ -990,7 +990,7 @@ class CvProductionChooserScreen:
 					pass
 		# another popup or a diplomacy screen comes up while the window is open (it would stand over the window or the window over it): the
 		# window goes away and comes back afterwards, with the same colony first
-		if not self.bClosePending and self.isOtherPopupPending():
+		if not self.bClosePending and not self.bCityMode and self.isOtherPopupPending():
 			tState = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
 			self.close()
 			self.lPending.insert(0, tState)
