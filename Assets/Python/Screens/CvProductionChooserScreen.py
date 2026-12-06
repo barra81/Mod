@@ -515,10 +515,11 @@ class CvProductionChooserScreen:
 	def drawFilterBar(self):
 		screen = self.getScreen()
 		for (iCat, iX, iY) in self.aFilterIcons:
-			for szPart in ("H", "I", "N"):
+			for szPart in ("H", "G", "I", "F", "N"):
 				screen.deleteWidget("PCFilt%s%d" % (szPart, iCat))
 		self.aFilterIcons = []
 		szHighlight = ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath()
+		szFrame = ArtFileMgr.getInterfaceArtInfo("BUTTON_HILITE_SQUARE").getPath()
 		iX = self.OX + self.LIST_X + 2
 		iY = self.OY + self.FILTER_Y + (FILTER_BAR_H - FILTER_ICON) / 2
 		for iCat in (FILTER_LAND, FILTER_SEA, FILTER_PRODUCTION, FILTER_CITY):
@@ -530,9 +531,14 @@ class CvProductionChooserScreen:
 			if szButton is None:
 				continue
 			if iCat in self.aFilter:
-				iPad = 5
-				screen.setImageButton(self.addWidget("PCFiltH%d" % iCat), szHighlight, iX - iPad, iY - iPad, FILTER_ICON + 2 * iPad, FILTER_ICON + 2 * iPad, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_FILTER, iCat)
+				# (twice, the glow is stronger)
+				iPad = 6
+				for szPart in ("H", "G"):
+					screen.setImageButton(self.addWidget("PCFilt%s%d" % (szPart, iCat)), szHighlight, iX - iPad, iY - iPad, FILTER_ICON + 2 * iPad, FILTER_ICON + 2 * iPad, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_FILTER, iCat)
 			screen.setImageButton(self.addWidget("PCFiltI%d" % iCat), szButton, iX, iY, FILTER_ICON, FILTER_ICON, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_FILTER, iCat)
+			if iCat in self.aFilter:
+				# (and the yellow frame of a selected button over the icon)
+				screen.setImageButton(self.addWidget("PCFiltF%d" % iCat), szFrame, iX - 2, iY - 2, FILTER_ICON + 4, FILTER_ICON + 4, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_FILTER, iCat)
 			if iCat in self.aFilter and len(self.aFilter) > 1:
 				# (the place in the order of the list)
 				szNumber = localText.changeTextColor(u"%d" % (self.aFilter.index(iCat) + 1), ColorTypes.COLOR_YELLOW)
@@ -567,7 +573,7 @@ class CvProductionChooserScreen:
 			try:
 				import CvScreensInterface
 				szText = localText.getText(FILTER_KEYS[iHover], ()) + u"\n" + localText.getText("TXT_KEY_WTP_PCHOOSER_FILTER_HELP", ())
-				CvScreensInterface.mainInterface.showCursorTooltip(self.getScreen(), szText)
+				CvScreensInterface.mainInterface.showProductionChooserTip(szText)
 			except:
 				pass
 

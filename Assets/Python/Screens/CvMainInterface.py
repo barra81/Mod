@@ -451,6 +451,7 @@ class CvMainInterface:
 	aTradeReturn = [] # the views the jumps from the tooltips of the import / export window started from (the last one is the one to go back to)
 	dTraderLines = {} # the lines of the traders in the tooltips: text without colors -> id of the city
 	dTraderWin = {} # frozen windows with such lines: prefix -> the good
+	bProductionChooserTip = False # a tooltip of the production choice window itself is being shown (showProductionChooserTip)
 	bForceTradeTip = False # the tooltip of a good is made although the cursor is not on its picture (refreshTradeTips)
 	dWarLines = {} # the line "At war with ..." in the tooltips of units: text without colors -> the player (nation)
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
@@ -4348,6 +4349,9 @@ class CvMainInterface:
 	# tForce = (x, y): the window is built at that place of the screen whatever the cursor does (showLoadedUnitTip)
 	def showCursorTooltip( self, screen, szHelp, bWidget = False, bFromPending = False, tForce = None ):
 		if not self.bHoverTip:
+			return
+		# (on the production choice window only the help of its widgets and its own tips: the help of the plot behind it does not come through)
+		if not bWidget and tForce is None and not self.bProductionChooserTip and self.isCursorOnProductionChooser():
 			return
 		# (between the end of the own turn and the start of the next one: no tooltips)
 		if not self.isOwnTurnActive():
@@ -9875,6 +9879,21 @@ class CvMainInterface:
 			return CvScreensInterface.productionChooserScreen.isOpen()
 		except:
 			return False
+
+	def isCursorOnProductionChooser( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isOpen() and CvScreensInterface.productionChooserScreen.isCursorInside()
+		except:
+			return False
+
+	# a tooltip of the production choice window itself (the names of the filter icons): shown as a widget tooltip
+	def showProductionChooserTip( self, szText ):
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		self.bProductionChooserTip = True
+		try:
+			self.showCursorTooltip(screen, szText, True)
+		finally:
+			self.bProductionChooserTip = False
 
 	def isProductionChooserBusy( self ):
 		try:
