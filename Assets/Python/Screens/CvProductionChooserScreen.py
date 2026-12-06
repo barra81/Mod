@@ -33,6 +33,16 @@ ROW_BUY = 2
 ROW_EXIT = 3
 ROW_HURRY = 4 # the hurry button of a row (data2 = index of the row)
 HURRY_BUTTON_H = 26
+ROW_FILTER = 5 # an icon of the filter bar (data2 = category)
+# the categories of the filter bar above the list: land units, ships, production buildings (their workers make goods), city buildings
+# (town hall, doctor, judge, tavern, market, storage, defense ...)
+FILTER_LAND = 0
+FILTER_SEA = 1
+FILTER_PRODUCTION = 2
+FILTER_CITY = 3
+FILTER_KEYS = ("TXT_KEY_WTP_PCHOOSER_FILTER_LAND", "TXT_KEY_WTP_PCHOOSER_FILTER_SEA", "TXT_KEY_WTP_PCHOOSER_FILTER_PRODUCTION", "TXT_KEY_WTP_PCHOOSER_FILTER_CITY")
+FILTER_BAR_H = 40
+FILTER_ICON = 32
 # the light layer behind the row under the cursor (as in the import / export window)
 ROW_HOVER_ART = "Art/Interface/Screens/TradeRoutes/WTPRowHover.dds"
 # an (almost) invisible image over the whole window: the panels let the mouse through, so without it the map under the
@@ -48,6 +58,14 @@ class CvProductionChooserScreen:
 		self.lPending = [] # (player, city ID, order, data, finish) of the colonies that wait
 		self.aRows = [] # the rows of the list: (text, button, widget, data1, data2)
 		self.aHurry = [] # the price of the hurry button of each row (-1: none)
+		# the filter bar: the active categories in the order they were clicked (the list shows only their rows, in that order); it stays
+		# for the next windows
+		self.aFilter = []
+		self.aFixedRows = []
+		self.aBuildRows = [] # (row, category, hurry price)
+		self.aFilterIcons = [] # (category, x, y) of the icons drawn
+		self.iFilterHover = -1
+		self.dProductionSpecial = None
 		self.iDrawnSlots = 0
 		self.bWheel = False
 		self.iPlayer = -1
@@ -88,6 +106,8 @@ class CvProductionChooserScreen:
 		if not self.bOpen:
 			return
 		self.bOpen = False
+		self.hideFilterTip()
+		self.aFilterIcons = []
 		self.releaseWheel()
 		screen = self.getScreen()
 		for szName in self.aWidgets:
@@ -361,7 +381,7 @@ class CvProductionChooserScreen:
 			iCannotH = 60
 		iFooterH = 44
 		iRows = len(lBuildRows) + 2
-		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + iRows * iRowH + 12 + iCannotH + iFooterH)
+		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + FILTER_BAR_H + iRows * iRowH + 12 + iCannotH + iFooterH)
 
 		# (the place on the screen: all widgets get it added, the main interface has absolute coordinates)
 		self.OX = (iScreenW - self.W) / 2
@@ -396,13 +416,17 @@ class CvProductionChooserScreen:
 		# the list: own rows (icon and text) with the light layer behind the row under the cursor, as in the import / export window
 		# (ROW_HOVER_ART); the mouse wheel scrolls it while the cursor is in the window. The rows of the popup in its order.
 		self.LIST_X = iMargin
+		# the filter bar above the list (above "examine the colony")
+		self.FILTER_Y = iY
+		iY += FILTER_BAR_H
 		self.LIST_Y = iY
 		self.LIST_W = self.W - 2 * iMargin
 		self.iVisible = max(1, (iListBottom - iY) / self.ROW_HEIGHT)
 		self.iFirst = 0
 		self.iHoverSlot = -1
 		self.iDrawnSlots = 0
-		self.aRows = []
+		self.aFixedRows = []
+		self.aRows = self.aFixedRows
 		if CvGameInterface.showExamineCityButton((pCity,)):
 			szArt = ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION").getPath()
 			self.aRows.append((localText.getText("TXT_KEY_POPUP_EXAMINE_CITY", ()), szArt, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_EXAMINE, -1))
@@ -417,20 +441,144 @@ class CvProductionChooserScreen:
 				iPrice = pCity.wtpBuyMissingYieldsPrice(eUnit, eBuilding)
 				if iPrice > 0 and pPlayer.getGold() >= iPrice:
 					self.aRows.append((localText.getText("TXT_KEY_POPUP_BUY_MISSING_YIELDS", (iPrice,)), szArt, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_BUY, -1))
-		for tRow in lBuildRows:
-			self.aRows.append(tRow)
-		# the prices of the hurry buttons (one per row, -1: none)
-		self.aHurry = []
-		# (all buttons as wide as the widest one: the column looks tidy)
+		# the rows to build with their category and the price of their hurry button (all buttons as wide as the widest one: the column
+		# looks tidy)
 		self.iHurryW = 0
-		for (szText, szButton, eWidget, iData1, iData2) in self.aRows:
+		self.aBuildRows = []
+		for tRow in lBuildRows:
+			(szText, szButton, eWidget, iData1, iData2) = tRow
 			iPrice = self.getHurryPrice(pCity, eWidget, iData1)
-			self.aHurry.append(iPrice)
 			if iPrice >= 0:
 				self.iHurryW = max(self.iHurryW, self.getHurryButtonWidth(iPrice))
-		self.drawRows()
+			self.aBuildRows.append((tRow, self.getRowCategory(pCity, eWidget, iData1), iPrice))
+		# (a category without rows in this colony is not active here)
+		self.drawFilterBar()
+		self.applyFilter()
 		self.bWheel = False
 		return True
+
+	# the category of a row of the list (-1: none, e.g. the points of the congress)
+	def getRowCategory(self, pCity, eWidget, iData1):
+		(eUnit, eBuilding) = self.getRowProject(pCity, eWidget, iData1)
+		if eUnit >= 0:
+			if gc.getUnitInfo(eUnit).getDomainType() == DomainTypes.DOMAIN_SEA:
+				return FILTER_SEA
+			return FILTER_LAND
+		if eBuilding >= 0:
+			if self.isProductionBuilding(eBuilding):
+				return FILTER_PRODUCTION
+			return FILTER_CITY
+		return -1
+
+	# a production building: the professions that work in it make goods that can be carried (the town hall makes bells, the doctor
+	# health: city buildings)
+	def isProductionBuilding(self, eBuilding):
+		if self.dProductionSpecial is None:
+			self.dProductionSpecial = {}
+			for iProf in range(gc.getNumProfessionInfos()):
+				kProf = gc.getProfessionInfo(iProf)
+				iSpecial = kProf.getSpecialBuilding()
+				if iSpecial < 0:
+					continue
+				for i in range(kProf.getNumYieldsProduced()):
+					iYield = kProf.getYieldsProduced(i)
+					if iYield >= 0 and gc.getYieldInfo(iYield).isCargo():
+						self.dProductionSpecial[iSpecial] = True
+		return self.dProductionSpecial.has_key(gc.getBuildingInfo(eBuilding).getSpecialBuildingType())
+
+	# the rows of the list: the fixed rows (examine, buy) and the rows to build; with active categories only theirs, in the order the
+	# categories were clicked (within a category in the order of the popup)
+	def applyFilter(self):
+		aActive = []
+		for iCat in self.aFilter:
+			for (tRow, iRowCat, iPrice) in self.aBuildRows:
+				if iRowCat == iCat:
+					aActive.append(iCat)
+					break
+		self.aRows = list(self.aFixedRows)
+		self.aHurry = [-1] * len(self.aFixedRows)
+		if len(aActive) == 0:
+			for (tRow, iRowCat, iPrice) in self.aBuildRows:
+				self.aRows.append(tRow)
+				self.aHurry.append(iPrice)
+		else:
+			for iCat in aActive:
+				for (tRow, iRowCat, iPrice) in self.aBuildRows:
+					if iRowCat == iCat:
+						self.aRows.append(tRow)
+						self.aHurry.append(iPrice)
+		self.iFirst = 0
+		self.drawRows()
+
+	# the filter bar: one icon per category the colony has rows of (the picture of its first row), an active one on the light frame of
+	# a highlighted button with its place in the order
+	def drawFilterBar(self):
+		screen = self.getScreen()
+		for (iCat, iX, iY) in self.aFilterIcons:
+			for szPart in ("H", "I", "N"):
+				screen.deleteWidget("PCFilt%s%d" % (szPart, iCat))
+		self.aFilterIcons = []
+		szHighlight = ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath()
+		iX = self.OX + self.LIST_X + 2
+		iY = self.OY + self.FILTER_Y + (FILTER_BAR_H - FILTER_ICON) / 2
+		for iCat in (FILTER_LAND, FILTER_SEA, FILTER_PRODUCTION, FILTER_CITY):
+			szButton = None
+			for (tRow, iRowCat, iPrice) in self.aBuildRows:
+				if iRowCat == iCat:
+					szButton = tRow[1]
+					break
+			if szButton is None:
+				continue
+			if iCat in self.aFilter:
+				iPad = 5
+				screen.setImageButton(self.addWidget("PCFiltH%d" % iCat), szHighlight, iX - iPad, iY - iPad, FILTER_ICON + 2 * iPad, FILTER_ICON + 2 * iPad, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_FILTER, iCat)
+			screen.setImageButton(self.addWidget("PCFiltI%d" % iCat), szButton, iX, iY, FILTER_ICON, FILTER_ICON, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_FILTER, iCat)
+			if iCat in self.aFilter and len(self.aFilter) > 1:
+				# (the place in the order of the list)
+				szNumber = localText.changeTextColor(u"%d" % (self.aFilter.index(iCat) + 1), ColorTypes.COLOR_YELLOW)
+				screen.setText(self.addWidget("PCFiltN%d" % iCat), "Background", u"<font=2>" + szNumber + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, iX + FILTER_ICON + 2, iY + FILTER_ICON - 14, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_FILTER, iCat)
+			self.aFilterIcons.append((iCat, iX, iY))
+			iX += FILTER_ICON + 16
+
+	# a click on an icon of the filter bar: the category on / off (a further one is added behind the ones before)
+	def toggleFilter(self, iCat):
+		if iCat in self.aFilter:
+			self.aFilter.remove(iCat)
+		else:
+			self.aFilter.append(iCat)
+		self.hideFilterTip()
+		self.drawFilterBar()
+		self.applyFilter()
+
+	# the name of the category under the cursor as our tooltip
+	def updateFilterHover(self):
+		iCursorX = CyGame().getCursorClientX()
+		iCursorY = CyGame().getCursorClientY()
+		iHover = -1
+		for (iCat, iX, iY) in self.aFilterIcons:
+			if iCursorX >= iX and iCursorX < iX + FILTER_ICON and iCursorY >= iY and iCursorY < iY + FILTER_ICON:
+				iHover = iCat
+				break
+		if iHover == self.iFilterHover:
+			return
+		self.hideFilterTip()
+		self.iFilterHover = iHover
+		if iHover >= 0:
+			try:
+				import CvScreensInterface
+				szText = localText.getText(FILTER_KEYS[iHover], ()) + u"\n" + localText.getText("TXT_KEY_WTP_PCHOOSER_FILTER_HELP", ())
+				CvScreensInterface.mainInterface.showCursorTooltip(self.getScreen(), szText)
+			except:
+				pass
+
+	def hideFilterTip(self):
+		if self.iFilterHover >= 0:
+			self.iFilterHover = -1
+			try:
+				import CvScreensInterface
+				CvScreensInterface.mainInterface.hideCursorTooltip(self.getScreen())
+			except:
+				pass
 
 	# the visible rows (from iFirst on): for each slot the light layer first (hidden), then the icon and the text, all with the widget of
 	# the row (a click anywhere on the row gives its order, the tooltip of the unit / building appears); drawn again when the list scrolls
@@ -588,6 +736,9 @@ class CvProductionChooserScreen:
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_EXIT:
 				self.bClosePending = True
 				return 1
+			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_FILTER:
+				self.toggleFilter(inputClass.getData2())
+				return 1
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_HURRY:
 				if inputClass.getData2() >= 0:
 					self.doHurry(inputClass.getData2())
@@ -629,6 +780,7 @@ class CvProductionChooserScreen:
 			self.queueNext()
 			return 0
 		self.updateRowHover()
+		self.updateFilterHover()
 		# the mouse wheel scrolls the list while the cursor is in the window (the map zooms otherwise); a tooltip that takes the wheel
 		# itself (Shift) has priority
 		bInside = self.isCursorInside() and not self.isTipWheel()
