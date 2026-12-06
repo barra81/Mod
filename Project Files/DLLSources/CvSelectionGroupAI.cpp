@@ -1506,6 +1506,242 @@ static int wtpUrgencyRouteValue(const CvPlayerAI& kOwner, const CvTradeRoute* pR
 	return (3 * iImport + iExport) / 4;
 }
 
+// WTP: diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt in the mod folder, switched by TradeRouteLog in
+// WTP_Settings.txt; default on). For every call of AI_tradeRoutes of an automated transport of the human player (Automate Transport and the
+// assigned routes R) a block of lines: where it is and what it carries, every route that had something to carry above the maintain level of
+// its source with the reason why it was not taken (claimed by another transport, too far, no path, import limit of the destination, too little
+// for a trip of its own) or its value, the destinations with their value and turns, and at the end what the transport does (its mission, a
+// pick-up stop, waiting for production, no order). Once per turn and player before the first block: the goods that pile up in the colonies
+// (at least 2 slots stored) with their export setting, the maintain level and the routes that could carry them away. The lines are collected
+// and written when the call ends (one file write per call). Only for reading: it changes nothing in the game.
+static const int WTP_TR_LOG_PILE_SLOTS = 2;
+
+static const char* wtpTrYieldName(YieldTypes eYield)
+{
+	const char* szType = GC.getYieldInfo(eYield).getType();
+	if (strncmp(szType, "YIELD_", 6) == 0)
+	{
+		return szType + 6;
+	}
+	return szType;
+}
+
+class WtpTrLog
+{
+public:
+	explicit WtpTrLog(CvSelectionGroupAI* pGroup) : m_pGroup(pGroup), m_bOn(false)
+	{
+		if (!pGroup->isHuman() || WtpTiming::data().iTradeRouteLog == 0)
+		{
+			return;
+		}
+		m_bOn = true;
+		static int s_aiLastTurn[MAX_PLAYERS];
+		static bool s_bInit = false;
+		if (!s_bInit)
+		{
+			s_bInit = true;
+			for (int i = 0; i < MAX_PLAYERS; ++i)
+			{
+				s_aiLastTurn[i] = -1;
+			}
+		}
+		const int iTurn = GC.getGameINLINE().getGameTurn();
+		const PlayerTypes eOwner = pGroup->getOwnerINLINE();
+		if (s_aiLastTurn[eOwner] != iTurn)
+		{
+			s_aiLastTurn[eOwner] = iTurn;
+			writeColonies(eOwner, iTurn);
+		}
+		const CvCity* pCity = pGroup->plot()->getPlotCity();
+		const CvUnit* pHead = pGroup->getHeadUnit();
+		line("turn %d | transport #%d %S | %s | at %S (%d,%d) | cargo:%s", iTurn, pHead != NULL ? pHead->getID() : -1,
+			pHead != NULL ? pHead->getName().GetCString() : L"?",
+			pGroup->getAutomateType() == AUTOMATE_TRANSPORT_FULL ? "Automate Transport" : (pGroup->getAutomateType() == AUTOMATE_TRANSPORT_ROUTES ? "assigned routes" : "other"),
+			pCity != NULL ? pCity->getName().GetCString() : L"-", pGroup->plot()->getX_INLINE(), pGroup->plot()->getY_INLINE(), cargoText().c_str());
+	}
+
+	~WtpTrLog()
+	{
+		if (!m_bOn)
+		{
+			return;
+		}
+		// the result: the mission the transport has now, a pick-up stop, waiting
+		std::string szResult;
+		CLLNode<MissionData>* pNode = m_pGroup->headMissionQueueNode();
+		if (pNode == NULL)
+		{
+			szResult = "no order (stays)";
+		}
+		else
+		{
+			char buf[256];
+			const MissionData& kMission = pNode->m_data;
+			if (kMission.eMissionType == MISSION_MOVE_TO)
+			{
+				const CvPlot* pTo = GC.getMap().plotINLINE(kMission.iData1, kMission.iData2);
+				const CvCity* pToCity = (pTo != NULL) ? pTo->getPlotCity() : NULL;
+				if (pToCity != NULL)
+				{
+					_snprintf(buf, sizeof(buf) - 1, "goes to %S", pToCity->getName().GetCString());
+				}
+				else
+				{
+					_snprintf(buf, sizeof(buf) - 1, "goes to the plot %d,%d", kMission.iData1, kMission.iData2);
+				}
+			}
+			else
+			{
+				_snprintf(buf, sizeof(buf) - 1, "mission %s", GC.getMissionInfo(kMission.eMissionType).getType());
+			}
+			buf[sizeof(buf) - 1] = 0;
+			szResult = buf;
+		}
+		if (m_pGroup->isTooltipWaiting())
+		{
+			szResult += " | waits for production";
+		}
+		const CvCity* pStop = ::getCity(m_pGroup->getTooltipStop());
+		if (pStop != NULL)
+		{
+			char buf[256];
+			_snprintf(buf, sizeof(buf) - 1, " | stop on the way: %S", pStop->getName().GetCString());
+			buf[sizeof(buf) - 1] = 0;
+			szResult += buf;
+		}
+		line("  => %s | cargo now:%s", szResult.c_str(), cargoText().c_str());
+		FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_TradeRoutes.txt").c_str(), "a");
+		if (f != NULL)
+		{
+			fputs(m_sz.c_str(), f);
+			fclose(f);
+		}
+	}
+
+	bool on() const { return m_bOn; }
+
+	void line(const char* szFormat, ...)
+	{
+		if (!m_bOn)
+		{
+			return;
+		}
+		char buf[1024];
+		va_list args;
+		va_start(args, szFormat);
+		_vsnprintf(buf, sizeof(buf) - 2, szFormat, args);
+		va_end(args);
+		buf[sizeof(buf) - 2] = 0;
+		m_sz += buf;
+		m_sz += "\n";
+	}
+
+	// one route: source > destination, yield, stock and maintain level of the source, what the other transports fetch there, the amount
+	// that was left, and the result (the reason why it was not taken, or its value)
+	void route(const CvTradeRoute* pRoute, int iClaimed, int iAmount, const char* szResult, int iValue = 0)
+	{
+		if (!m_bOn)
+		{
+			return;
+		}
+		const CvCity* pSource = ::getCity(pRoute->getSourceCity());
+		const CvCity* pDestination = ::getCity(pRoute->getDestinationCity());
+		const YieldTypes eYield = pRoute->getYield();
+		if (pSource == NULL)
+		{
+			return;
+		}
+		int iDestStored = -1;
+		int iDestLimit = -1;
+		if (pDestination != NULL)
+		{
+			iDestStored = pDestination->getYieldStored(eYield);
+			iDestLimit = pDestination->getMaxImportAmount(eYield);
+		}
+		line("  route %S > %S %s: stock %d, maintain %d, fetched by others %d, left %d | destination stock %d, import limit %d | %s %d",
+			pSource->getName().GetCString(), pDestination != NULL ? pDestination->getName().GetCString() : L"Europe", wtpTrYieldName(eYield),
+			pSource->getYieldStored(eYield), pSource->getAutoMaintainThreshold(eYield), iClaimed, iAmount, iDestStored, iDestLimit, szResult, iValue);
+	}
+
+private:
+	std::string cargoText() const
+	{
+		short aiLoaded[NUM_YIELD_TYPES];
+		std::fill(aiLoaded, aiLoaded + NUM_YIELD_TYPES, 0);
+		m_pGroup->AI_getYieldsLoaded(aiLoaded);
+		std::string sz;
+		for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+		{
+			if (aiLoaded[i] > 0)
+			{
+				char buf[64];
+				_snprintf(buf, sizeof(buf) - 1, " %s %d", wtpTrYieldName((YieldTypes)i), (int)aiLoaded[i]);
+				buf[sizeof(buf) - 1] = 0;
+				sz += buf;
+			}
+		}
+		if (sz.empty())
+		{
+			sz = " empty";
+		}
+		return sz;
+	}
+
+	// the goods that pile up in the colonies of the player: at least WTP_TR_LOG_PILE_SLOTS slots stored
+	void writeColonies(PlayerTypes eOwner, int iTurn)
+	{
+		CvPlayerAI& kOwner = GET_PLAYER(eOwner);
+		std::vector<CvTradeRoute*> aRoutes;
+		kOwner.getTradeRoutes(aRoutes);
+		line("=== turn %d: goods piling up in the colonies (at least %d slots): stock, export setting, maintain level, routes from there (of them: destination at its import limit) ===",
+			iTurn, WTP_TR_LOG_PILE_SLOTS);
+		const int iPile = WTP_TR_LOG_PILE_SLOTS * GC.getGameINLINE().getCargoYieldCapacity();
+		int iLoop;
+		for (CvCity* pCity = kOwner.firstCity(&iLoop); pCity != NULL; pCity = kOwner.nextCity(&iLoop))
+		{
+			std::string szPiles;
+			for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+			{
+				const YieldTypes eYield = (YieldTypes)i;
+				if (!GC.getYieldInfo(eYield).isCargo() || pCity->getYieldStored(eYield) < iPile)
+				{
+					continue;
+				}
+				int iRoutes = 0;
+				int iAtLimit = 0;
+				for (uint r = 0; r < aRoutes.size(); ++r)
+				{
+					if (aRoutes[r]->getSourceCity() != pCity->getIDInfo() || aRoutes[r]->getYield() != eYield)
+					{
+						continue;
+					}
+					++iRoutes;
+					const CvCity* pDestination = ::getCity(aRoutes[r]->getDestinationCity());
+					if (pDestination != NULL && (pDestination->isAutoImportStopped(eYield)
+						|| (pDestination->getMaxImportAmount(eYield) > 0 && pDestination->getYieldStored(eYield) >= pDestination->getMaxImportAmount(eYield))))
+					{
+						++iAtLimit;
+					}
+				}
+				char buf[160];
+				_snprintf(buf, sizeof(buf) - 1, " %s %d (%s, maintain %d, routes %d, at limit %d)", wtpTrYieldName(eYield), pCity->getYieldStored(eYield),
+					pCity->isExport(eYield) ? "export" : "no export", pCity->getAutoMaintainThreshold(eYield), iRoutes, iAtLimit);
+				buf[sizeof(buf) - 1] = 0;
+				szPiles += buf;
+			}
+			if (!szPiles.empty())
+			{
+				line("  %S (storage %d/%d):%s", pCity->getName().GetCString(), pCity->getTotalYieldStored(), pCity->getMaxYieldCapacity(), szPiles.c_str());
+			}
+		}
+	}
+
+	CvSelectionGroupAI* m_pGroup;
+	bool m_bOn;
+	std::string m_sz;
+};
+
 // WTP: rebuilds the orders of the transport after it has decided where to go (and loaded here): every yield on board is brought from
 // its source to its destination colony; an empty transport on its way to a source colony will fetch the yields of the best route from there
 void CvSelectionGroupAI::updateTradeOrders(const std::vector<CvTradeRoute*>& routes, const std::vector<int>& routeValues, const IDInfo& kBestDestination, int iTurnsToBest)
@@ -1634,6 +1870,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 	m_kTooltipStop = IDInfo();
 	m_bTooltipWaiting = false;
 	m_aiTooltipStopYields.clear();
+	WtpTrLog kTrLog(this); // WTP: diagnosis log of the human player's transports (WTP_TradeRoutes.txt), written when this call ends
 	WtpTiming::Lap wtpTradeLap(WtpTiming::SLOT_TR_SETUP); // WTP: timing log of the parts of this function (each part ends where the next one begins)
 
 	const IDInfo kEurope(getOwnerINLINE(), CvTradeRoute::EUROPE_CITY_ID);
@@ -1956,6 +2193,10 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 			//int iAmount = pSourceCity->getYieldStored(eYield) - pSourceCity->getMaintainLevel(eYield);
 			int iAmount = pSourceCity->getYieldStored(eYield) - pSourceCity->getAutoMaintainThreshold(eYield);
 			// transport feeder - end - Nightinggale
+			// WTP: for the trade route log (only the routes with something above the maintain level of the source are written)
+			const bool bTrLogRoute = kTrLog.on() && iAmount > 0;
+			int iTrClaimed = 0;
+			bool bTrDone = false; // (a line of this route is written already)
 			if (bUrgency && pSourceCity != pPlotCity)
 			{
 				// WTP: what another transport is on its way to fetch there is no job for this one, unless this one is there at least 2 turns earlier (in a colony
@@ -1976,7 +2217,8 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 					}
 					kClaims.iMyTurns = iMyTurns;
 				}
-				iAmount -= kClaims.outgoing(routes[i]->getSourceCity(), eYield);
+				iTrClaimed = kClaims.outgoing(routes[i]->getSourceCity(), eYield);
+				iAmount -= iTrClaimed;
 			}
 			else
 			{
@@ -2010,6 +2252,10 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				if ((pSourceCity != pPlotCity && (!bToSourceOk || iToSource > LAND_TRANSPORT_MAX_TRIP_TURNS))
 					|| !WTP_getRoutePathCached(this, pSourceCity, pDestinationCity, iFlags, bIgnoreDanger, &iToDestination) || iToDestination > LAND_TRANSPORT_MAX_TRIP_TURNS)
 				{
+					if (bTrLogRoute)
+					{
+						kTrLog.route(routes[i], iTrClaimed, iAmount, "not taken: no path, or more than 10 turns to the source or from there to the destination", 0);
+					}
 					continue;
 				}
 			}
@@ -2037,8 +2283,14 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				const bool bDestOk = WTP_getRoutePathCached(this, pSourceCity, pDestinationCity, iFlags, bIgnoreDanger, &turnsToReachFromSourceToDest);
 
 				if (!(bSourceOk && bDestOk))
+				{
 					// We require both of these paths to be valid. If not, we skip this route
+					if (bTrLogRoute)
+					{
+						kTrLog.route(routes[i], iTrClaimed, iAmount, "not taken: no path to the source or from there to the destination", 0);
+					}
 					continue;
+				}
 
 				// At least one destination is reachable
 				bNoRoute = false;
@@ -2060,7 +2312,13 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 					turnsRequired = std::max(turnsToReachToSource, turnsToReachFromSourceToDest);
 				}
 
+				const int iTrBeforeLimit = iAmount;
 				iAmount = estimateYieldsToLoad(pDestinationCity, iAmount, eYield, turnsRequired, aiYieldsLoaded[eYield]);
+				if (bTrLogRoute && iTrBeforeLimit > 0 && iAmount <= 0)
+				{
+					kTrLog.route(routes[i], iTrClaimed, iTrBeforeLimit, "not taken: the destination reaches its import limit (with what it gets until arrival)", 0);
+					bTrDone = true;
+				}
 			}
 			// WTP: a private route between colonies: no import limit, the route counts as viable
 			else if (pDestinationCity != NULL && routes[i]->isPrivate())
@@ -2081,6 +2339,11 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				// WTP: too little for a trip of its own (the stock grows meanwhile); after the waiting time of the aging it is carried anyway
 				if (wtpAgingLevels(pSourceCity, eYield, 1) <= 0)
 				{
+					if (bTrLogRoute)
+					{
+						kTrLog.route(routes[i], iTrClaimed, iAmount, "not taken: too little for a trip of its own (less than a quarter of a slot, not waiting long enough yet)", 0);
+						bTrDone = true;
+					}
 					iAmount = 0;
 				}
 			}
@@ -2109,6 +2372,14 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				}
 
 				routeValues[i] = iRouteValue;
+				if (bTrLogRoute)
+				{
+					kTrLog.route(routes[i], iTrClaimed, iAmount, "value", iRouteValue);
+				}
+			}
+			else if (bTrLogRoute && !bTrDone && iTrClaimed > 0 && iAmount <= 0)
+			{
+				kTrLog.route(routes[i], iTrClaimed, iAmount, "not taken: another transport is on its way to fetch it", 0);
 			}
 		}
 	}
@@ -2118,6 +2389,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 	// Transports with cargo should carry on because they might need to drop it off somewhere before they can start on normal traderoutes
 	if (bNoRoute && bNoCargo)
 	{
+		kTrLog.line("  no route with anything to carry that can be reached");
 		m_aTradeOrders.clear();
 		m_iNoDestinationSince = -1;
 		return false;
@@ -2253,6 +2525,14 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				}
 			}
 
+			if (kTrLog.on())
+			{
+				const CvCity* pTrCity = ::getCity(it->first);
+				const std::map<IDInfo, std::pair<bool, int> >::const_iterator itTrPath = aGroupToDestPaths.find(it->first);
+				kTrLog.line("  destination %S: value %d -> %d (%s, %d turns)", pTrCity != NULL ? pTrCity->getName().GetCString() : L"?", it->second, iValue,
+					itTrPath == aGroupToDestPaths.end() ? "no path search" : (itTrPath->second.first ? "reachable" : "not reachable"),
+					itTrPath == aGroupToDestPaths.end() ? -1 : itTrPath->second.second);
+			}
 			if (iValue > iBestDestinationValue)
 			{
 				iBestDestinationValue = iValue;

@@ -260,6 +260,8 @@
 //                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
+//   TradeRouteLog=1          1 = WTP_TradeRoutes.txt: what the automated transports of the human player considered and decided in every turn, and the goods that
+//                            pile up in the colonies (CvSelectionGroupAI.cpp WtpTrLog), 0 = off
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
 // values are used, see forceNetworkDefaults.
 //
@@ -653,6 +655,8 @@ namespace WtpTiming
 		char szShiftLoadExclude[512];
 		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
 		char szShiftLoadInclude[512];
+		// the diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt, CvSelectionGroupAI.cpp WtpTrLog): 1 = on, 0 = off
+		int iTradeRouteLog;
 	};
 
 	// the built-in list of the goods that Shift + load leaves on the quay: food, trade goods, building material and military goods (livestock and the raw
@@ -811,6 +815,13 @@ namespace WtpTiming
 		fprintf(f, "AiWarshipVictimEvery=%d\n", kData.iWarshipVictimEvery);
 	}
 
+	// the switch of the trade route log (WTP_TradeRoutes.txt), with its explanation
+	inline void writeTradeRouteLogLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- Trade route log WTP_TradeRoutes.txt: every turn, what each automated transport of the human player (Automate Transport and assigned routes R) considered and decided (with the reason why a route was not taken), and which goods pile up in the colonies. 1 = on, 0 = off ---\n");
+		fprintf(f, "TradeRouteLog=%d\n", kData.iTradeRouteLog);
+	}
+
 	// the start of the soft ramp of the settlement brake (one value for all levels)
 	inline void writeBrakeStartLine(FILE* f, const Data& kData)
 	{
@@ -867,6 +878,7 @@ namespace WtpTiming
 			setBonusLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
+			kData.iTradeRouteLog = 1;
 			LARGE_INTEGER kFreq;
 			kFreq.QuadPart = 0;
 			QueryPerformanceFrequency(&kFreq);
@@ -1679,6 +1691,8 @@ namespace WtpTiming
 				writeBonusLines(f, kData);
 				fprintf(f, "\n");
 				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
+				fprintf(f, "\n");
+				writeTradeRouteLogLine(f, kData);
 				fclose(f);
 			}
 			return;
@@ -1693,6 +1707,7 @@ namespace WtpTiming
 		bool bFoundWarshipView = false; // the file has the view of the AI on its warships
 		bool bFoundWarshipPeace = false; // ... and how often a warship acts in peace
 		bool bFoundWarshipVictim = false; // ... and how often it searches target cities in peace
+		bool bFoundTradeRouteLog = false; // the file has the switch of the trade route log
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1705,6 +1720,11 @@ namespace WtpTiming
 			{
 				bFoundShiftInclude = true;
 				readListValue(szLine + 17, kData.szShiftLoadInclude, sizeof(kData.szShiftLoadInclude));
+			}
+			else if (sscanf(szLine, "TradeRouteLog=%d", &iValue) == 1)
+			{
+				bFoundTradeRouteLog = true;
+				kData.iTradeRouteLog = (iValue != 0) ? 1 : 0;
 			}
 			else if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
 			{
@@ -1869,6 +1889,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeLevelLines(f, kData, false);
+				fclose(f);
+			}
+		}
+		if (!bFoundTradeRouteLog)
+		{
+			// an older settings file without the switch of the trade route log: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeTradeRouteLogLine(f, kData);
 				fclose(f);
 			}
 		}
