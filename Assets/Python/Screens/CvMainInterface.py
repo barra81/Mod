@@ -4571,10 +4571,16 @@ class CvMainInterface:
 		return self.normTipText(localText.getText(szKey, aArgs)).split(u":")[0].strip()
 
 	# the player (nation) that a unit header names at its end (the name of the owner in the color of the owner; own units and units of hidden
-	# nationality have none); -1 if there is none
-	def getHeaderOwner( self, szHeader ):
+	# nationality have none); -1 if there is none. aNext: the lines after the header (a unit led by a commander has the line "Unit is commanded
+	# by ..." inside its header, the owner follows in a line of its own that begins with the comma)
+	def getHeaderOwner( self, szHeader, aNext = None ):
 		try:
 			tM = re.search(u",\\s*<color=[0-9,]+>([^<]+)</color>\\s*$", szHeader)
+			if tM is None and aNext is not None:
+				for szNext in aNext[:5]:
+					tM = re.match(u"^\\s*,\\s*<color=[0-9,]+>([^<]+)</color>\\s*$", szNext)
+					if tM is not None:
+						break
 			if tM is None:
 				return -1
 			szName = tM.group(1).strip()
@@ -4603,7 +4609,7 @@ class CvMainInterface:
 				iEnd = len(aFinal)
 				if h + 1 < len(aHeaders):
 					iEnd = aHeaders[h + 1]
-				ePlayer = self.getHeaderOwner(aFinal[iStart][0])
+				ePlayer = self.getHeaderOwner(aFinal[iStart][0], [aFinal[j][0] for j in range(iStart + 1, iEnd)])
 				if ePlayer < 0 or ePlayer == eActive:
 					continue
 				pOwner = gc.getPlayer(ePlayer)
@@ -9017,6 +9023,8 @@ class CvMainInterface:
 	# the text of the second window: what a right click opens, and all the hits of the line (the chosen one in yellow)
 	# the player (not the own one) whose unit is named in the first line of a tooltip (the leader is the last part of the line): -1 if none or
 	# if he cannot be talked to
+	# (a unit led by a commander has the line "Unit is commanded by ..." inside its first line, and the leader follows in a line of its own that
+	# begins with the comma: such a line is taken from the next few lines)
 	def getTalkPlayer( self, aszParas, iPara ):
 		try:
 			if iPara != 0 or len(aszParas) == 0:
@@ -9026,6 +9034,11 @@ class CvMainInterface:
 			szHead = re.sub(u"<[^>]*>", u"", aszParas[0])
 			szHead = u"".join([c for c in szHead if ord(c) < 0x2000])
 			aParts = [x.strip() for x in szHead.split(u",") if len(x.strip()) > 0]
+			for k in range(1, min(len(aszParas), 6)):
+				szNext = u"".join([c for c in re.sub(u"<[^>]*>", u"", aszParas[k]) if ord(c) < 0x2000]).strip()
+				if szNext.startswith(u",") and len(szNext[1:].strip()) > 0:
+					aParts.append(szNext[1:].strip())
+					break
 			if len(aParts) < 2:
 				return -1
 			szLeader = aParts[-1]
@@ -9037,6 +9050,17 @@ class CvMainInterface:
 					if pActive.canContact(ePlayer):
 						return ePlayer
 					return -1
+		except:
+			pass
+		return -1
+
+	# the player that a right click on a line of a unit of another nation talks to (its owner): -1 for an own unit or if he cannot be talked to
+	def getUnitTalkPlayer( self, pUnit ):
+		try:
+			eOwner = pUnit.getOwner()
+			eActive = gc.getGame().getActivePlayer()
+			if eOwner != eActive and gc.getPlayer(eActive).canContact(eOwner):
+				return eOwner
 		except:
 			pass
 		return -1
@@ -9366,8 +9390,9 @@ class CvMainInterface:
 						else:
 							dShiftStats[kStat] = dStats[kStat]
 					dStats = dShiftStats
-			elif iHead == 0:
-				eTalk = self.getTalkPlayer(aszParas, 0)
+			else:
+				# (every unit of another nation in the stack, not only the first one)
+				eTalk = self.getUnitTalkPlayer(pUnit)
 				if eTalk >= 0:
 					szHint = localText.getText("TXT_KEY_WTP_TIP_TALK", (gc.getPlayer(eTalk).getCivilizationShortDescription(0),))
 			self.showSecondTip(screen, u"\n".join(aLines), iCursorY, tAnchor, iLevel, None, szHint, szTail)
@@ -9843,14 +9868,14 @@ class CvMainInterface:
 				pSelect = None
 				tBlock = None
 				if not (iPara == self.iTipSelPara and iLevel == self.iTipSelLevel):
-					# a line of a unit of a stack: right click selects the unit (the first unit of the tooltip of another nation: talks); the
+					# a line of a unit of a stack: right click selects the unit (a unit of another nation: talks to its nation); the
 					# Colopedia is not opened from these lines, it begins with the child window of the unit
 					tBlock = self.getBlockUnit(iLevel, aszParas, iPara)
 					if tBlock is not None:
 						if tBlock[0].getOwner() == gc.getGame().getActivePlayer():
 							pSelect = tBlock[0]
-						elif tBlock[1] == 0:
-							eTalk = self.getTalkPlayer(aszParas, 0)
+						else:
+							eTalk = self.getUnitTalkPlayer(tBlock[0])
 					else:
 						eTalk = self.getTalkPlayer(aszParas, iPara)
 						if eTalk < 0:
