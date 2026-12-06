@@ -3269,8 +3269,8 @@ class CvMainInterface:
 	# Will update the selection Data Strings
 	# WTP: the bonus resources of the plots around the city in the city view. The bubbles of the resource layer (Alt+R) that the exe draws
 	# are too big there and hide the yields; the DLL hides them while the city screen is up and these small icons replace them. The
-	# city is always the plot in the middle of 5 x 5 plots and the view has no zoom, so the position of a plot follows from the pixel of
-	# the middle (the same as the one of SetCityViewPortCenter) and the size of one plot (a fifth of the map frame)
+	# city is always the plot in the middle of 5 x 5 plots, so the position of a plot follows from the pixel of the middle (the same as the
+	# one of SetCityViewPortCenter) and the size of one plot (a fifth of the map frame, smaller by the zoom of wtpSetCityZoom)
 	# The icons are round textures made from the button of the bonus (Art/Interface/WTP/BonusRound/<BONUS_TYPE>.tga, a gold ring, the
 	# white square frame of the button cut off). A bonus in WTP_CITY_BONUS_NO_ROUND (none now) gets the original square button.
 	WTP_CITY_BONUS_SIZE = 34 # the diameter of the icon in pixels (the textures have 60% opacity, the yields behind them stay readable)
@@ -3279,6 +3279,27 @@ class CvMainInterface:
 	WTP_CITY_BONUS_NO_ROUND = ()
 	WTP_CITY_BONUS_SHIFT_X = 0 # the shift of the whole grid in pixels (for the fine tuning)
 	WTP_CITY_BONUS_SHIFT_Y = 0
+
+	# WTP: the city view a little farther away at 1440p, so the units and circles of the outer plots fit into the frame (the size of the
+	# frame stays). The distance of the camera is the define CAMERA_CITY_ZOOM_IN_DISTANCE (the DLL sets it from the radius of the cities,
+	# CvGlobalConstants); it is set again here (the city screen reads it when it comes up). Other resolutions: unchanged.
+	WTP_CITY_ZOOM_OUT_1440 = 1.10
+	fWtpCityZoom = 1.0
+
+	def wtpSetCityZoom(self, yResolution):
+		fFactor = 1.0
+		if yResolution == 1440:
+			fFactor = self.WTP_CITY_ZOOM_OUT_1440
+		szBase = "CAMERA_CITY_ZOOM_IN_DISTANCE_TWO_PLOT"
+		if gc.getNUM_CITY_PLOTS() <= 9:
+			szBase = "CAMERA_CITY_ZOOM_IN_DISTANCE_ONE_PLOT"
+		try:
+			fDistance = gc.getDefineFLOAT(szBase) * fFactor
+			if abs(gc.getDefineFLOAT("CAMERA_CITY_ZOOM_IN_DISTANCE") - fDistance) > 0.5:
+				gc.setDefineFLOAT("CAMERA_CITY_ZOOM_IN_DISTANCE", fDistance)
+			self.fWtpCityZoom = fFactor
+		except:
+			self.fWtpCityZoom = 1.0
 
 	def wtpHideCityBonusIcons(self, screen):
 		for i in range(25):
@@ -3289,7 +3310,8 @@ class CvMainInterface:
 		if pCity is None or pCity.isNone():
 			return
 		iTeam = gc.getGame().getActiveTeam()
-		iPlot = mapFrameSize / 5.0
+		# (a plot is smaller when the view is farther away: wtpSetCityZoom)
+		iPlot = mapFrameSize / 5.0 / self.fWtpCityZoom
 		iSize = self.WTP_CITY_BONUS_SIZE
 		iCityX = pCity.getX()
 		iCityY = pCity.getY()
@@ -3342,6 +3364,7 @@ class CvMainInterface:
 		x = (CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0)) / float(xResolution)
 		y = 1.00 - ((CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0)) / float(yResolution))
 		CyCamera().SetCityViewPortCenter(x, y)
+		self.wtpSetCityZoom(yResolution)
 		iCityViewCenterX = int(CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0))
 		iCityViewCenterY = int(CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0))
 
