@@ -135,6 +135,53 @@ static bool wtpCrashIsCode(DWORD uiAddress)
 	return (kInfo.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
 }
 
+// the return addresses on the stack from puiStack on (crash log, negative cargo log)
+#ifdef _X86_
+static void wtpCrashWriteCallChain(HANDLE hFile, const DWORD* puiStack)
+{
+	char acLine[40];
+	// the return addresses on the stack (the code is built without frame pointers, so the stack is searched for values that lie in
+	// executable code of a module; some of them are leftovers, the first ones are the calls that led here)
+	wtpCrashWrite(hFile, "call chain (return addresses found on the stack):\r\n");
+	int iFound = 0;
+	for (int i = 0; i < 2048 && iFound < 80; ++i)
+	{
+		if (IsBadReadPtr(puiStack + i, sizeof(DWORD)))
+		{
+			break;
+		}
+		const DWORD uiValue = puiStack[i];
+		// (a return address is behind a call instruction: the value must lie in code and the bytes before it must be a call: E8 with a target that
+		// lies in code, FF 15 (call of a pointer), or FF with the modrm byte of a call (register, 2 bytes); a text of the stack, e.g. the letters of
+		// a path, is not taken for an address by chance this way)
+		if (uiValue > 0x10000 && wtpCrashIsCode(uiValue) && !IsBadReadPtr((const void*)(uiValue - 6), 6))
+		{
+			const unsigned char* pucCode = (const unsigned char*)uiValue;
+			bool bCall = false;
+			if (pucCode[-5] == 0xE8)
+			{
+				bCall = wtpCrashIsCode(uiValue + *(const int*)(pucCode - 4));
+			}
+			else if (pucCode[-6] == 0xFF && pucCode[-5] == 0x15)
+			{
+				bCall = true;
+			}
+			else if (pucCode[-2] == 0xFF && (pucCode[-1] & 0x38) == 0x10 && (pucCode[-1] & 0xC0) == 0xC0)
+			{
+				bCall = true;
+			}
+			if (bCall)
+			{
+				wsprintfA(acLine, "[esp+%03X]", i * 4);
+				wtpCrashWrite(hFile, acLine);
+				wtpCrashWriteAddress(hFile, uiValue);
+				++iFound;
+			}
+		}
+	}
+}
+#endif
+
 static LONG WINAPI wtpCrashFilter(EXCEPTION_POINTERS* pException)
 {
 	if (InterlockedExchange((LONG*)&g_iWtpCrashBusy, 1) == 0 && g_acWtpCrashLogPath[0] != 0 && pException != NULL && pException->ExceptionRecord != NULL && pException->ContextRecord != NULL)
@@ -162,46 +209,7 @@ static LONG WINAPI wtpCrashFilter(EXCEPTION_POINTERS* pException)
 #ifdef _X86_
 			wsprintfA(acLine, "eax %08X ebx %08X ecx %08X edx %08X esi %08X edi %08X ebp %08X esp %08X\r\n", pContext->Eax, pContext->Ebx, pContext->Ecx, pContext->Edx, pContext->Esi, pContext->Edi, pContext->Ebp, pContext->Esp);
 			wtpCrashWrite(hFile, acLine);
-			// the return addresses on the stack (the code is built without frame pointers, so the stack is searched for values that lie in
-			// executable code of a module; some of them are leftovers, the first ones are the calls that led here)
-			wtpCrashWrite(hFile, "call chain (return addresses found on the stack):\r\n");
-			const DWORD* puiStack = (const DWORD*)pContext->Esp;
-			int iFound = 0;
-			for (int i = 0; i < 2048 && iFound < 80; ++i)
-			{
-				if (IsBadReadPtr(puiStack + i, sizeof(DWORD)))
-				{
-					break;
-				}
-				const DWORD uiValue = puiStack[i];
-				// (a return address is behind a call instruction: the value must lie in code and the bytes before it must be a call: E8 with a target that
-				// lies in code, FF 15 (call of a pointer), or FF with the modrm byte of a call (register, 2 bytes); a text of the stack, e.g. the letters of
-				// a path, is not taken for an address by chance this way)
-				if (uiValue > 0x10000 && wtpCrashIsCode(uiValue) && !IsBadReadPtr((const void*)(uiValue - 6), 6))
-				{
-					const unsigned char* pucCode = (const unsigned char*)uiValue;
-					bool bCall = false;
-					if (pucCode[-5] == 0xE8)
-					{
-						bCall = wtpCrashIsCode(uiValue + *(const int*)(pucCode - 4));
-					}
-					else if (pucCode[-6] == 0xFF && pucCode[-5] == 0x15)
-					{
-						bCall = true;
-					}
-					else if (pucCode[-2] == 0xFF && (pucCode[-1] & 0x38) == 0x10 && (pucCode[-1] & 0xC0) == 0xC0)
-					{
-						bCall = true;
-					}
-					if (bCall)
-					{
-						wsprintfA(acLine, "[esp+%03X]", i * 4);
-						wtpCrashWrite(hFile, acLine);
-						wtpCrashWriteAddress(hFile, uiValue);
-						++iFound;
-					}
-				}
-			}
+			wtpCrashWriteCallChain(hFile, (const DWORD*)pContext->Esp);
 #endif
 			wtpCrashWrite(hFile, "\r\n");
 			CloseHandle(hFile);
@@ -233,6 +241,52 @@ static void wtpInstallCrashLog(HANDLE hModule)
 	}
 	lstrcpyA(pcName, "CrashLog.txt");
 	g_pWtpPrevCrashFilter = SetUnhandledExceptionFilter(wtpCrashFilter);
+}
+
+// WTP: a colony would store a negative amount of a good (CvCity::setYieldStored; a bug that is rare and hard to find): the line pcText (colony,
+// good, amounts, turn) and the call chain (as in the crash log: module + offset, looked up with the PDB of exactly this DLL) are added to
+// NegativeCargoLog.txt next to CvGameCoreDLL.dll
+void wtpLogNegativeYield(const char* pcText)
+{
+	if (g_acWtpCrashLogPath[0] == 0)
+	{
+		return;
+	}
+	char acPath[MAX_PATH];
+	lstrcpyA(acPath, g_acWtpCrashLogPath);
+	char* pcName = acPath;
+	for (char* pc = acPath; *pc != 0; ++pc)
+	{
+		if (*pc == '\\' || *pc == '/')
+		{
+			pcName = pc + 1;
+		}
+	}
+	if ((pcName - acPath) + 24 >= MAX_PATH)
+	{
+		return;
+	}
+	lstrcpyA(pcName, "NegativeCargoLog.txt");
+	HANDLE hFile = CreateFileA(acPath, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (hFile == INVALID_HANDLE_VALUE)
+	{
+		return;
+	}
+	SetFilePointer(hFile, 0, NULL, FILE_END);
+	char acLine[200];
+	SYSTEMTIME kTime;
+	GetLocalTime(&kTime);
+	wsprintfA(acLine, "==== %04d-%02d-%02d %02d:%02d:%02d  CvGameCoreDLL built %s %s\r\n", kTime.wYear, kTime.wMonth, kTime.wDay, kTime.wHour, kTime.wMinute, kTime.wSecond, __DATE__, __TIME__);
+	wtpCrashWrite(hFile, acLine);
+	wtpCrashWrite(hFile, pcText);
+	wtpCrashWrite(hFile, "\r\n");
+#ifdef _X86_
+	DWORD uiEsp = 0;
+	__asm mov uiEsp, esp
+	wtpCrashWriteCallChain(hFile, (const DWORD*)uiEsp);
+#endif
+	wtpCrashWrite(hFile, "\r\n");
+	CloseHandle(hFile);
 }
 
 // WTP: test of the crash log. If a file CrashLogTest.txt lies next to CvGameCoreDLL.dll the game dies once on purpose (the file is deleted first, so

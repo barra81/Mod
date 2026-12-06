@@ -4949,6 +4949,17 @@ void CvCity::setYieldStored(YieldTypes eYield, int iValue)
 
 	if (iValue < 0 && eYield != YIELD_FOOD)
 	{
+		// WTP: what happened and who called (NegativeCargoLog.txt next to the DLL, with the call chain), so the cause can be found without
+		// a savegame
+		{
+			const CvPlayer& kLogOwner = GET_PLAYER(getOwnerINLINE());
+			CvString szLog;
+			szLog.Format("turn %d, colony %S (id %d, player %d %s%s), %s: stored %d, new value %d (change %d), total stored %d, active player %d%s",
+				GC.getGameINLINE().getGameTurn(), getName().GetCString(), getID(), (int)getOwnerINLINE(), kLogOwner.isHuman() ? "human" : "AI",
+				kLogOwner.isNative() ? " native" : "", GC.getYieldInfo(eYield).getType(), getYieldStored(eYield), iValue, iValue - getYieldStored(eYield),
+				getTotalYieldStored(), (int)GC.getGameINLINE().getActivePlayer(), GC.getGameINLINE().isFinalInitialized() ? "" : " (game not initialized)");
+			wtpLogNegativeYield(szLog.c_str());
+		}
 		// this is such a critical bug that we want people to be alert to it even without having asserts enabled
 		// this is the best chance we have of getting an autosave from the turn before it happened.
 		//    Nightinggale
