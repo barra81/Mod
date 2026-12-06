@@ -897,9 +897,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_BUTTON_HELP</Tag>
-		<English>[COLOR_HIGHLIGHT_TEXT]Production list[COLOR_REVERT][NEWLINE]All projects with filter and hurry buttons, the order queue at the top.</English>
-		<German>[COLOR_HIGHLIGHT_TEXT]Produktionsliste[COLOR_REVERT][NEWLINE]Alle Bauprojekte mit Filter und Beschleunigen-Knöpfen, oben die Bauliste.</German>
-		<Russian>[COLOR_HIGHLIGHT_TEXT]Список производства[COLOR_REVERT][NEWLINE]Все проекты с фильтром и кнопками ускорения, вверху очередь.</Russian>
+		<English>Production list</English>
+		<German>Produktionsliste</German>
+		<Russian>Список производства</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_CITY_HEADER</Tag>
