@@ -478,8 +478,9 @@ class CvProductionChooserScreen:
 		OY = self.OY
 		self.bOpen = True
 		self.aWidgets = []
-		# the background of our tooltips (the dark variant: three layers of the semi-transparent HUD help panel, see CvMainInterface.drawTipWindow)
-		for i in range(3):
+		# the background of our tooltips, darker (five layers of the semi-transparent HUD help panel; the tooltips have three, see
+		# CvMainInterface.drawTipWindow): the list stays readable over the city screen and the map
+		for i in range(5):
 			screen.addPanel(self.addWidget("ProductionChooserBack%d" % i), u"", u"", True, False, OX, OY, self.W, self.H, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		screen.setImageButton(self.addWidget("ProductionChooserBlocker"), BLOCKER_ART, OX, OY, self.W, self.H, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
