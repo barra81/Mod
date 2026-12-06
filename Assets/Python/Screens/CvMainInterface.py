@@ -4349,6 +4349,11 @@ class CvMainInterface:
 	def showCursorTooltip( self, screen, szHelp, bWidget = False, bFromPending = False, tForce = None ):
 		if not self.bHoverTip:
 			return
+		# (between the end of the own turn and the start of the next one: no tooltips)
+		if not self.isOwnTurnActive():
+			if self.bCursorTipShown:
+				self.hideCursorTooltip(screen)
+			return
 		# (the cursor on a frozen window: its lines have tooltips of their own, the plot under the window is not interesting)
 		if tForce is None and self.bTipFrozen and self.getFrozenAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) >= 0:
 			return
@@ -9871,6 +9876,33 @@ class CvMainInterface:
 		except:
 			return False
 
+	def isProductionChooserBusy( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isBusy()
+		except:
+			return False
+
+	# the end of the own turn: all our tooltips go away (frozen ones too), and none comes up again until the next own turn begins
+	# (showCursorTooltip asks isOwnTurnActive)
+	def hideTipsAtTurnEnd( self ):
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		try:
+			self.unfreezeAllTips()
+		except:
+			pass
+		try:
+			self.hideSecondTip(screen)
+		except:
+			pass
+		self.hideCursorTooltip(screen)
+
+	def isOwnTurnActive( self ):
+		try:
+			iPlayer = gc.getGame().getActivePlayer()
+			return iPlayer < 0 or gc.getPlayer(iPlayer).isTurnActive()
+		except:
+			return True
+
 	def getTipAvoidRect( self, iCursorX, iCursorY ):
 		# the own windows whose elements have a tooltip: the tooltip appears beside the window, not over it
 		aRects = []
@@ -13371,9 +13403,10 @@ class CvMainInterface:
 		# WTP: while a map mode takes the clicks, the DLL selects no unit by the automatic unit cycling, and a unit
 		# selected anyway is deselected (a right click would move it)
 		bMapClickMode = self.isMapClickMode()
-		# (also while the production choice window is open: the camera stays at its colony until the choice is made; the selected
-		# unit stays selected there, only the automatic jump to the next unit waits)
-		CyGame().setMapClickMode(bMapClickMode or self.isProductionChooserOpen())
+		# (also while the production choice window is open or more colonies wait for it: the camera stays at its colony until the choices
+		# are made; the selected unit stays selected there, only the automatic jump to the next unit waits. Before the first window of
+		# the turn the DLL waits by itself: CvGame::updateSelectionList)
+		CyGame().setMapClickMode(bMapClickMode or self.isProductionChooserBusy())
 		if bMapClickMode and not CyInterface().isCityScreenUp() and CyInterface().getHeadSelectedUnit() is not None:
 			CyInterface().clearSelectionList()
 		self.checkReopenTradeWindow()

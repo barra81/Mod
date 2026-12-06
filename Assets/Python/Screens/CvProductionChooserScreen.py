@@ -69,6 +69,10 @@ class CvProductionChooserScreen:
 	def isOpen(self):
 		return self.bOpen
 
+	# open, or more colonies wait for the window (also between two windows): no automatic jump to the next unit meanwhile
+	def isBusy(self):
+		return self.bOpen or self.bNextQueued or len(self.lPending) > 0
+
 	# the place of the window on the screen (x, y, width, height): the tooltips dock beside it (CvMainInterface.getTipAvoidRect)
 	def getScreenRect(self):
 		return (self.OX, self.OY, self.W, self.H)
