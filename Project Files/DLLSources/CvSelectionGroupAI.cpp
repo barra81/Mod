@@ -1037,6 +1037,39 @@ static bool WTP_getRoutePathCached(CvSelectionGroupAI* pGroup, const CvCity* pSo
 	return bOk;
 }
 
+// WTP: the path from the position of a transport to a colony, and from a colony to the position of a transport. A transport that stands in a
+// colony takes the kept path of that pair of colonies (WTP_getRoutePathCached: once per turn and unit type, for the AI players of a big game
+// every second turn per pair): the transports standing in the same colony, and every AI transport every turn, searched the same paths again
+// (since the AI transports use the trade route logic as well, about 1,000 searches and 2 s per turn change on a massive map). The path finder
+// starts with the moves left of the group that searches first, as the colony to colony paths always did. A transport outside of a colony, or
+// a target that is no colony, searches as before.
+static bool WTP_pathFromGroup(CvSelectionGroupAI* pGroup, const CvPlot* pToPlot, bool bIgnoreDanger, int* piTurns = NULL)
+{
+	int iTurns = 0;
+	const CvCity* pHereCity = pGroup->plot()->getPlotCity();
+	const CvCity* pToCity = pToPlot->getPlotCity();
+	if (pHereCity != NULL && pToCity != NULL && pHereCity != pToCity)
+	{
+		const bool bOk = WTP_getRoutePathCached(pGroup, pHereCity, pToCity, (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), bIgnoreDanger, &iTurns);
+		if (piTurns != NULL)
+		{
+			*piTurns = iTurns;
+		}
+		return bOk;
+	}
+	return WTP_timedPath(pGroup, WtpTiming::SLOT_TR_PATH_POS, pGroup->plot(), pToPlot, (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, piTurns);
+}
+
+static bool WTP_pathToGroup(CvSelectionGroupAI* pGroup, const CvCity* pSourceCity, bool bIgnoreDanger, int* piTurns)
+{
+	const CvCity* pHereCity = pGroup->plot()->getPlotCity();
+	if (pHereCity != NULL && pHereCity != pSourceCity)
+	{
+		return WTP_getRoutePathCached(pGroup, pSourceCity, pHereCity, (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), bIgnoreDanger, piTurns);
+	}
+	return WTP_timedPath(pGroup, WtpTiming::SLOT_TR_PATH_ROUTE, pSourceCity->plot(), pGroup->plot(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, piTurns);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 // WTP: urgency of the trade routes of a human player's automated transports (Automate Transport and the assigned routes).
 // The next job of a transport is not the nearest one any more but the most urgent one, the way only decides between similar jobs:
@@ -1683,7 +1716,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 					{
 						// Due to the introduction of the large river feature, the area check may not be sufficient. This is the case
 						// if the source city is in a different area, connected by river fords \ ferry stations
-						const bool res = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pSourceCity->plot(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true);
+						const bool res = WTP_pathFromGroup(this, pSourceCity->plot(), bIgnoreDanger);
 
 						if (res)
 						{
@@ -1773,7 +1806,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 					}
 					else
 					{
-						const bool bToDestOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pDestinationCity->plot(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, &turnsToReach);
+						const bool bToDestOk = WTP_pathFromGroup(this, pDestinationCity->plot(), bIgnoreDanger, &turnsToReach);
 						aGroupToDestPaths[routes[i]->getDestinationCity()] = std::make_pair(bToDestOk, turnsToReach);
 					}
 					yieldsToUnload = std::min(yieldsToUnload, estimateYieldsToLoad(pDestinationCity, 9999, eYield, turnsToReach, 0));
@@ -1878,7 +1911,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 					}
 					else
 					{
-						const bool bMyOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_ROUTE, pSourceCity->plot(), plot(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, &iMyTurns);
+						const bool bMyOk = WTP_pathToGroup(this, pSourceCity, bIgnoreDanger, &iMyTurns);
 						aSourcePaths[pSourceCity->getID()] = std::make_pair(bMyOk, iMyTurns);
 					}
 					kClaims.iMyTurns = iMyTurns;
@@ -1910,7 +1943,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 					}
 					else
 					{
-						bToSourceOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pSourceCity->plot(), iFlags, true, &iToSource);
+						bToSourceOk = WTP_pathFromGroup(this, pSourceCity->plot(), bIgnoreDanger, &iToSource);
 						aMaxTripSourcePaths[pSourceCity->getID()] = std::make_pair(bToSourceOk, iToSource);
 					}
 				}
@@ -1938,7 +1971,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				}
 				else
 				{
-					bSourceOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_ROUTE, pSourceCity->plot(), plot(), iFlags, true, &turnsToReachToSource);
+					bSourceOk = WTP_pathToGroup(this, pSourceCity, bIgnoreDanger, &turnsToReachToSource);
 					aSourcePaths[pSourceCity->getID()] = std::make_pair(bSourceOk, turnsToReachToSource);
 				}
 				const bool bDestOk = WTP_getRoutePathCached(this, pSourceCity, pDestinationCity, iFlags, bIgnoreDanger, &turnsToReachFromSourceToDest);
@@ -2099,7 +2132,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				}
 				else
 				{
-					bDestinationReachable = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pDestinationCityPlot, (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, &iTurns);
+					bDestinationReachable = WTP_pathFromGroup(this, pDestinationCityPlot, bIgnoreDanger, &iTurns);
 					aGroupToDestPaths[it->first] = std::make_pair(bDestinationReachable, iTurns);
 				}
 				if (bDestinationReachable
@@ -2189,7 +2222,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 			else
 			{
 				int iPriorityTurns = 0;
-				bPriorityOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pPriorityCity->plot(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, &iPriorityTurns);
+				bPriorityOk = WTP_pathFromGroup(this, pPriorityCity->plot(), bIgnoreDanger, &iPriorityTurns);
 				aGroupToDestPaths[m_kPriorityTarget] = std::make_pair(bPriorityOk, iPriorityTurns);
 			}
 			if (bPriorityOk)
@@ -2237,7 +2270,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 			}
 			else
 			{
-				bBestOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pBestCity->plot(), iFillFlags, true, &iToBest);
+				bBestOk = WTP_pathFromGroup(this, pBestCity->plot(), bIgnoreDanger, &iToBest);
 				aGroupToDestPaths[kBestDestination] = std::make_pair(bBestOk, iToBest);
 			}
 			if (!bBestOk)
@@ -2267,7 +2300,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				}
 				else
 				{
-					bFillOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pFillCity->plot(), iFillFlags, true, &iToFill);
+					bFillOk = WTP_pathFromGroup(this, pFillCity->plot(), bIgnoreDanger, &iToFill);
 					aGroupToDestPaths[kFillDestination] = std::make_pair(bFillOk, iToFill);
 				}
 				int iFillToBest = 0;
@@ -2446,7 +2479,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 				if (itOver == aGroupToDestPaths.end())
 				{
 					int iOverTurns = 0;
-					const bool bOverOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pOverCity->plot(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, &iOverTurns);
+					const bool bOverOk = WTP_pathFromGroup(this, pOverCity->plot(), bIgnoreDanger, &iOverTurns);
 					aGroupToDestPaths[routes[i]->getDestinationCity()] = std::make_pair(bOverOk, iOverTurns);
 					itOver = aGroupToDestPaths.find(routes[i]->getDestinationCity());
 				}
@@ -2509,7 +2542,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 		{
 			// check that the city is reachable
 			int iTurns = 0;
-			if (!WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pCity->plot(), (bIgnoreDanger ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY), true, &iTurns))
+			if (!WTP_pathFromGroup(this, pCity->plot(), bIgnoreDanger, &iTurns))
 			{
 				// no path. Bail out instead of trying to add a movement command
 				// if the command to move is given, then movement will fail and this function is called again
@@ -2541,7 +2574,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 			}
 			else
 			{
-				bTargetOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pTargetCity->plot(), iPickupFlags, true, &iToTarget);
+				bTargetOk = WTP_pathFromGroup(this, pTargetCity->plot(), bIgnoreDanger, &iToTarget);
 				aGroupToDestPaths[kBestDestination] = std::make_pair(bTargetOk, iToTarget);
 			}
 			if (bTargetOk)
@@ -2623,7 +2656,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 					}
 					else
 					{
-						bCandidateOk = WTP_timedPath(this, WtpTiming::SLOT_TR_PATH_POS, plot(), pCandidate->plot(), iPickupFlags, true, &iToCandidate);
+						bCandidateOk = WTP_pathFromGroup(this, pCandidate->plot(), bIgnoreDanger, &iToCandidate);
 						aGroupToDestPaths[kCandidate] = std::make_pair(bCandidateOk, iToCandidate);
 					}
 					int iCandidateToTarget = 0;
