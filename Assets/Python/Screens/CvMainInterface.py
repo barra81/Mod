@@ -3284,7 +3284,7 @@ class CvMainInterface:
 	# frame stays). The distance of the camera is the define CAMERA_CITY_ZOOM_IN_DISTANCE (the DLL sets it from the radius of the cities,
 	# CvGlobalConstants); it is set again here (the city screen reads it when it comes up). Other resolutions: unchanged.
 	WTP_CITY_ZOOM_OUT_1440 = 1.05 # (1.10 brought the cloud layer of the far camera over the view)
-	WTP_CITY_VIEW_SHIFT_1440 = (20, -13) # the middle of the plots moved (pixels; + right, - up): with the zoom it sat left of and below the middle
+	WTP_CITY_VIEW_SHIFT_1440 = (8, -13) # the middle of the plots moved (pixels; + right, - up): with the zoom it sat left of and below the middle
 	fWtpCityZoom = 1.0
 
 	def wtpSetCityZoom(self, yResolution):
