@@ -531,7 +531,11 @@ void CvPlayerAI::AI_logStatusSummary()
 
 		// WTP (user 2026-12-05): the storage of every colony, to see whether the wagons and ships move the goods away:
 		// every cargo yield in store or produced, as "stored (net per turn)"
+		// (the net yields of the colony are calculated once: calculateNetYield(eYield) works out all yields of the colony for every
+		// single yield, which took about 1.5 s per turn change on a massive map with 200 colonies; the same values)
 		CvWString szStorage;
+		int aiNetYields[NUM_YIELD_TYPES];
+		pCity->calculateNetYields(aiNetYields);
 		for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
 		{
 			const YieldTypes eYield = (YieldTypes)iYield;
@@ -540,7 +544,7 @@ void CvPlayerAI::AI_logStatusSummary()
 				continue;
 			}
 			const int iStored = pCity->getYieldStored(eYield);
-			const int iNet = pCity->calculateNetYield(eYield);
+			const int iNet = aiNetYields[iYield];
 			if (iStored > 0 || iNet != 0)
 			{
 				szStorage += CvWString::format(L" %s %d (%+d)", GC.getYieldInfo(eYield).getDescription(), iStored, iNet);
