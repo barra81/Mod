@@ -415,11 +415,22 @@ class CvProductionChooserScreen:
 		# (a DLL without wtpHurryGoldFor: no buttons)
 		if not hasattr(pCity, "wtpHurryGoldFor"):
 			return -1
+		(eUnit, eBuilding) = self.getRowProject(pCity, eWidget, iData1)
+		if eUnit < 0 and eBuilding < 0:
+			return -1
+		return pCity.wtpHurryGoldFor(eUnit, eBuilding)
+
+	# the unit / building of a row: data1 of WIDGET_TRAIN / WIDGET_CONSTRUCT is the unit CLASS / building CLASS (as the DLL reads it in
+	# CvDLLWidgetData::doTrain / doConstruct), the unit / building comes from the civilization
+	def getRowProject(self, pCity, eWidget, iData1):
+		if iData1 < 0:
+			return (-1, -1)
+		kCiv = gc.getCivilizationInfo(pCity.getCivilizationType())
 		if eWidget == WidgetTypes.WIDGET_TRAIN:
-			return pCity.wtpHurryGoldFor(iData1, -1)
+			return (kCiv.getCivilizationUnits(iData1), -1)
 		if eWidget == WidgetTypes.WIDGET_CONSTRUCT:
-			return pCity.wtpHurryGoldFor(-1, iData1)
-		return -1
+			return (-1, kCiv.getCivilizationBuildings(iData1))
+		return (-1, -1)
 
 	def getHurryButtonText(self, iPrice):
 		szText = u"%d%c" % (iPrice, CyGame().getSymbolID(FontSymbols.GOLD_CHAR))
@@ -511,10 +522,14 @@ class CvProductionChooserScreen:
 		if iIndex < 0 or iIndex >= len(self.aRows):
 			return
 		(szText, szButton, eWidget, iData1, iData2) = self.aRows[iIndex]
-		if eWidget == WidgetTypes.WIDGET_TRAIN:
-			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_TRAIN_UNIT, iData1, -1, False, False, False, False)
-		elif eWidget == WidgetTypes.WIDGET_CONSTRUCT:
-			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_CONSTRUCT_BUILDING, iData1, -1, False, False, False, False)
+		pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
+		if pCity.isNone():
+			return
+		(eUnit, eBuilding) = self.getRowProject(pCity, eWidget, iData1)
+		if eUnit >= 0:
+			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_TRAIN_UNIT, eUnit, -1, False, False, False, False)
+		elif eBuilding >= 0:
+			CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_PUSH_CONSTRUCT_BUILDING, eBuilding, -1, False, False, False, False)
 		else:
 			return
 		CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_HURRY, int(HurryTypes.HURRY_GOLD), 0, False, False, False, False)
