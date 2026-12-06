@@ -3286,7 +3286,6 @@ class CvMainInterface:
 	WTP_CITY_ZOOM_OUT_1440 = 1.10
 	WTP_CITY_VIEW_SHIFT_1440 = (20, -13) # the middle of the plots moved (pixels; + right, - up): with the zoom it sat left of and below the middle
 	fWtpCityZoom = 1.0
-	iWtpCityFog = -1
 
 	def wtpSetCityZoom(self, yResolution):
 		fFactor = 1.0
@@ -3302,18 +3301,7 @@ class CvMainInterface:
 			self.fWtpCityZoom = fFactor
 		except:
 			self.fWtpCityZoom = 1.0
-		# (the plots outside the colony are darkened in the city screen, CITY_SCREEN_FOG_ENABLED, CvPlot::updateFog; the darkened plots get
-		# the drifting mist of the fog of war, and the view farther away shows more of them: off at 1440p)
-		iFog = 1
-		if yResolution == 1440:
-			iFog = 0
-		if iFog != self.iWtpCityFog:
-			self.iWtpCityFog = iFog
-			try:
-				gc.setDefineINT("CITY_SCREEN_FOG_ENABLED", iFog)
-				CyMap().updateFog()
-			except:
-				pass
+
 
 	def wtpHideCityBonusIcons(self, screen):
 		for i in range(25):
