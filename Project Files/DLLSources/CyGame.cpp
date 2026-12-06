@@ -812,7 +812,7 @@ bool CyGame::wtpIsOtherPopupPending() const
 {
 	// (isPopupQueued: the popups the game has taken from the queue of the player and not shown yet, also the production choices: their
 	// windows come when they are all through)
-	if (gDLL->getInterfaceIFace()->isPopupUp() || gDLL->getInterfaceIFace()->isPopupQueued() || wtpIsDiplomacyUp())
+	if (gDLL->getInterfaceIFace()->isPopupUp() || gDLL->getInterfaceIFace()->isPopupQueued() || gDLL->isDiplomacy() || gDLL->isMPDiplomacyScreenUp())
 	{
 		return true;
 	}

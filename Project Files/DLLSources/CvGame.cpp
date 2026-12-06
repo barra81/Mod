@@ -2181,7 +2181,7 @@ void CvGame::updateSelectionList()
 		return;
 	}
 
-	// WTP: nor while a production choice is still waiting to be shown (start of the turn)
+	// WTP: no unit is selected while a production choice is still waiting to be shown (start of the turn)
 	if (wtpProductionChoicePending(getActivePlayer()))
 	{
 		return;
