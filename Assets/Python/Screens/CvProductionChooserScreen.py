@@ -67,6 +67,8 @@ class CvProductionChooserScreen:
 		self.iFilterHover = -1
 		self.bRowTip = False
 		self.dProductionSpecial = None
+		self.tReopen = None # the window taken away by Alt+Tab (drawn again a few frames later)
+		self.iReopenWait = 0
 		self.iDrawnSlots = 0
 		self.bWheel = False
 		self.iPlayer = -1
@@ -91,7 +93,7 @@ class CvProductionChooserScreen:
 
 	# open, or more colonies wait for the window (also between two windows): no automatic jump to the next unit meanwhile
 	def isBusy(self):
-		return self.bOpen or len(self.lPending) > 0
+		return self.bOpen or len(self.lPending) > 0 or self.tReopen is not None
 
 	# the place of the window on the screen (x, y, width, height): the tooltips dock beside it (CvMainInterface.getTipAvoidRect)
 	def getScreenRect(self):
@@ -131,13 +133,27 @@ class CvProductionChooserScreen:
 				pass
 
 	# the game window was activated again (Alt+Tab): the widgets of the main interface are gone, the window is drawn again
+	# (a few frames later, as the import / export window: the interface is drawn again after the activation and would take it away)
 	def windowActivated(self):
-		if not self.bOpen:
+		if not self.bOpen and self.tReopen is None:
 			return
-		tState = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
-		self.close()
-		if not self.showSafe(tState[0], tState[1], tState[2], tState[3], tState[4]):
+		if self.bOpen:
+			self.tReopen = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
+			self.close()
+		self.iReopenWait = 4
+
+	# the window taken away by the activation comes back (from update)
+	def checkReopen(self):
+		if self.tReopen is None:
+			return False
+		if self.iReopenWait > 0:
+			self.iReopenWait -= 1
+			return True
+		tState = self.tReopen
+		self.tReopen = None
+		if not self.showSafe(tState[0], tState[1], tState[2], tState[3], tState[4], True):
 			self.queueNext()
+		return True
 
 	# called by the DLL instead of the popup: 1 = the window takes it (shown now or queued), 0 = the popup is used
 	def request(self, iCity, iOrder, iData, bFinish):
@@ -166,9 +182,9 @@ class CvProductionChooserScreen:
 
 	# show, but an error while drawing leaves no half window behind: its widgets are removed and the DLL shows the old popup instead
 	# (the error still goes to PythonErr.log)
-	def showSafe(self, iPlayer, iCity, iOrder, iData, bFinish):
+	def showSafe(self, iPlayer, iCity, iOrder, iData, bFinish, bRefresh = False):
 		try:
-			return self.show(iPlayer, iCity, iOrder, iData, bFinish)
+			return self.show(iPlayer, iCity, iOrder, iData, bFinish, bRefresh)
 		except:
 			self.bOpen = True
 			self.close()
@@ -819,6 +835,8 @@ class CvProductionChooserScreen:
 
 	# every frame (CvMainInterface.update)
 	def update(self, fDelta):
+		if self.checkReopen():
+			return 0
 		if not self.bOpen:
 			# the next colony that waits: when nothing else (popup, diplomacy) is up or waiting
 			if len(self.lPending) > 0 and not self.isOtherPopupPending():
