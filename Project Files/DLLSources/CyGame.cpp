@@ -792,6 +792,19 @@ bool CyGame::isDiplomacyUp() const
 	return wtpIsDiplomacyUp();
 }
 
+void CyGame::wtpRefreshWeatherSymbols()
+{
+	CvMap& kMap = GC.getMap();
+	for (int iI = 0; iI < kMap.numPlotsINLINE(); ++iI)
+	{
+		CvPlot* pPlot = kMap.plotByIndexINLINE(iI);
+		if (pPlot != NULL && pPlot->getFeatureType() != NO_FEATURE && GC.getFeatureInfo(pPlot->getFeatureType()).isGeneratedEveryRound())
+		{
+			pPlot->updateFeatureSymbolVisibility();
+		}
+	}
+}
+
 // WTP: the production choice window (python, drawn on the main interface, not a popup) gives way to the popups and diplomacy screens of the
 // turn: as the old popup of the production did, it comes after them. True while a popup or a diplomacy screen is up, or one waits in the
 // queues of the active player (diplomacy, popups other than the production choices and the python screens).

@@ -3284,7 +3284,7 @@ class CvMainInterface:
 	# frame stays). The distance of the camera is the define CAMERA_CITY_ZOOM_IN_DISTANCE (the DLL sets it from the radius of the cities,
 	# CvGlobalConstants); it is set again here (the city screen reads it when it comes up). Other resolutions: unchanged.
 	WTP_CITY_ZOOM_OUT_1440 = 1.10
-	WTP_CITY_VIEW_SHIFT_1440 = (20, -25) # the middle of the plots moved (pixels; + right, - up): with the zoom it sat left of and below the middle
+	WTP_CITY_VIEW_SHIFT_1440 = (20, -13) # the middle of the plots moved (pixels; + right, - up): with the zoom it sat left of and below the middle
 	fWtpCityZoom = 1.0
 	iWtpCityFog = -1
 
@@ -9954,6 +9954,26 @@ class CvMainInterface:
 		finally:
 			self.bProductionChooserTip = False
 
+	# WTP: when the city screen comes up, goes or shows another colony, the DLL shows / hides the weather features again
+	# (CvPlot::updateFeatureSymbolVisibility hides them around the colony of the city screen)
+	tWtpWeatherKey = None
+
+	def updateCityWeather( self ):
+		bUp = CyInterface().isCityScreenUp()
+		iCity = -1
+		if bUp:
+			pCity = CyInterface().getHeadSelectedCity()
+			if pCity is not None and not pCity.isNone():
+				iCity = pCity.getID()
+		tKey = (bUp, iCity)
+		if tKey == self.tWtpWeatherKey:
+			return
+		self.tWtpWeatherKey = tKey
+		try:
+			CyGame().wtpRefreshWeatherSymbols()
+		except:
+			pass
+
 	def isProductionChooserBusy( self ):
 		try:
 			return CvScreensInterface.productionChooserScreen.isBusy()
@@ -13530,6 +13550,11 @@ class CvMainInterface:
 		# the production choice window (drawn on this screen): hover, mouse wheel, closing
 		try:
 			CvScreensInterface.productionChooserScreen.update(fDelta)
+		except:
+			pass
+		# the weather (drifting fog) over the plots of the colony goes away in the city screen and comes back on the map
+		try:
+			self.updateCityWeather()
 		except:
 			pass
 		# our tooltips away once the own turn has ended (the end of turn event may come before the last tooltip, and nothing else
