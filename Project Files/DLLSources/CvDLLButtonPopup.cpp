@@ -713,7 +713,9 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			const CvPlot* pWpTarget = kUnitWpPlayer.getNativeWaypointPlot(info.getData3());
 			if (pPopupReturn->getButtonClicked() == 0 && pWpUnit != NULL && pWpTarget != NULL)
 			{
-				gDLL->sendPushMission(pWpUnit->getID(), MISSION_MOVE_TO, pWpTarget->getX_INLINE(), pWpTarget->getY_INLINE(), 0, false);
+				// WTP: with the travel automation of "Transport to City / Plot" where possible (wtpGotoMenuUsesTransport), else the regular order
+				const bool bWpTransport = wtpGotoMenuUsesTransport(pWpUnit, pWpTarget);
+				gDLL->sendPushMission(pWpUnit->getID(), bWpTransport ? MISSION_TRANSPORT_TO : MISSION_MOVE_TO, pWpTarget->getX_INLINE(), pWpTarget->getY_INLINE(), 0, false);
 			}
 			break;
 		}
