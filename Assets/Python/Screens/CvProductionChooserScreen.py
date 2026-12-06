@@ -313,13 +313,9 @@ class CvProductionChooserScreen:
 		iTextW = max(CyInterface().determineWidth(szTitle), CyInterface().determineWidth(szMilitary))
 		for szLine in szRest.split(u"\n"):
 			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szLine + u"</font>"))
-		# (a row with a hurry button: the button with the price stands at the right end of the row)
+		# (the hurry button of a row stands at its right end, in the room the window has anyway: it does not make it wider)
 		for (szText, szButton, eWidget, iData1, iData2) in lBuildRows:
-			iRowW = CyInterface().determineWidth(u"<font=3>" + szText + u"</font>") + iIconW
-			iPrice = self.getHurryPrice(pCity, eWidget, iData1)
-			if iPrice >= 0:
-				iRowW += self.getHurryButtonWidth(iPrice) + 12
-			iTextW = max(iTextW, iRowW)
+			iTextW = max(iTextW, CyInterface().determineWidth(u"<font=3>" + szText + u"</font>") + iIconW)
 		self.W = min(iScreenW * 3 / 8, max(320, iTextW + 2 * iMargin + 8))
 
 		# the height: as much as the list needs, not more than 72% of the screen
