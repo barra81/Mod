@@ -11,6 +11,7 @@ import CvAchieveAdvisor
 # TAC - Trade Route Advisor - koma13 - START
 import CvTradeRoutesAdvisor
 # TAC - Trade Route Advisor - koma13 - END
+import CvProductionChooserScreen # WTP: production choice
 
 import CvRevolutionAdvisor
 import CvMilitaryAdvisor
@@ -118,6 +119,16 @@ def showTradeRoutesAdvisor(argsList):
 	if (-1 != CyGame().getActivePlayer()):
 		tradeRoutesAdvisor.interfaceScreen()
 # TAC - Trade Routes Advisor - koma13 - END
+
+# WTP: window of the production choice: called by CvDLLButtonPopup::launchProductionPopup instead of the popup
+# (argsList: city ID, order type, data, finished); 1 = the window takes it, 0 = the popup is used
+productionChooserScreen = CvProductionChooserScreen.CvProductionChooserScreen()
+def showProductionChooser(argsList):
+	if (-1 == CyGame().getActivePlayer()):
+		return 0
+	return productionChooserScreen.request(argsList[0], argsList[1], argsList[2], argsList[3] != 0)
+def showProductionChooserNext(argsList):
+	productionChooserScreen.showNext()
 
 revolutionAdvisor = CvRevolutionAdvisor.CvRevolutionAdvisor()
 def showRevolutionAdvisorScreen(argsList):
@@ -580,6 +591,11 @@ def mouseOverPlot (argsList):
 def handleInput (argsList):
 	' handle input is called when a screen is up '
 	inputClass = PyScreenInput.ScreenInput(argsList)
+
+	# WTP: the rows and buttons of the production choice window (drawn on the main interface)
+	if (productionChooserScreen.isOpen()):
+		if (productionChooserScreen.handleInput(inputClass)):
+			return 0
 
 	# allows overides for mods
 	ret = CvScreenUtilsInterface.getScreenUtils().handleInput( (inputClass.getPythonFile(),inputClass) )

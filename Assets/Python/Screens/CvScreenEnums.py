@@ -43,6 +43,9 @@ AFRICA_SCREEN = 32
 # RaR, ray, Port Royal
 PORT_ROYAL_SCREEN = 33
 
+# WTP: window of the production choice (replaces the popup 'What would you like to build')
+PRODUCTION_CHOOSER_SCREEN = 37
+
 MAIN_INTERFACE = 99
 
 ### XML editor - start - Nightinggale

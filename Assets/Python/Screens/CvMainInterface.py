@@ -1274,6 +1274,14 @@ class CvMainInterface:
 	# Will redraw the interface
 	def redraw( self ):
 
+		# WTP: while the production choice window (drawn on this screen) is open in the city screen the interface must not be redrawn: the
+		# redraw then treats the city screen like the map (minimap, date, money text appear); the dirty bits stay set and are handled afterwards
+		try:
+			if CvScreensInterface.productionChooserScreen.isOpen() and CyInterface().isCityScreenUp():
+				return 0
+		except:
+			pass
+
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		if not INITIALIZED:
@@ -3828,6 +3836,11 @@ class CvMainInterface:
 	# Updates the Screen
 	def update( self, fDelta ):
 		self.updateTerritorialInfluenceEditor()
+		# WTP: the production choice window (drawn on this screen): hover, mouse wheel, closing
+		try:
+			CvScreensInterface.productionChooserScreen.update(fDelta)
+		except:
+			pass
 		return
 
 	# Adds Mouse Over Help to General Widgets

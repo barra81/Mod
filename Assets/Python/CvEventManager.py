@@ -217,6 +217,17 @@ class CvEventManager:
 		eventType,key,mx,my,px,py = argsList
 		game = gc.getGame()
 
+		# WTP: Esc closes the production choice window (a frozen tooltip goes first)
+		try:
+			if eventType == self.EventKeyDown and int(key) == int(InputTypes.KB_ESCAPE) and CvScreensInterface.productionChooserScreen.isOpen() and not CvScreensInterface.productionChooserScreen.isOtherWindowOpen():
+				if CvScreensInterface.mainInterface.isTipFrozen():
+					CvScreensInterface.mainInterface.unfreezeCursorTooltip()
+				else:
+					CvScreensInterface.productionChooserScreen.closeByKey()
+				return 1
+		except:
+			pass
+
 		if (self.bAllowCheats):
 			# notify debug tools of input to allow it to override the control
 			argsList = (eventType,key,self.bCtrl,self.bShift,self.bAlt,mx,my,px,py,gc.getGame().isNetworkMultiPlayer())
@@ -395,6 +406,12 @@ class CvEventManager:
 	def onWindowActivation(self, argsList):
 		'Called when the game window activates or deactivates'
 		bActive = argsList[0]
+		# the production choice window is drawn again (its widgets on the main interface are gone)
+		try:
+			if bActive:
+				CvScreensInterface.productionChooserScreen.windowActivated()
+		except:
+			pass
 
 	def onCityScreenOpen(self, argsList):
 		'Called when the game window activates or deactivates'
