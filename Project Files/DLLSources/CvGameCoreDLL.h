@@ -122,6 +122,7 @@ namespace boost
 // this is usually not needed as it's the working directory
 std::string GetDLLPath(bool bLoadDLLPath = true);
 void wtpCrashLogSelfTest(); // WTP: crash log test (file CrashLogTest.txt next to the DLL)
+void wtpLogNegativeYield(const char* pcText); // WTP: NegativeCargoLog.txt next to the DLL (the text and the call chain)
 
 #include "NiColorA.h"
 #include "NiPoint2.h"
