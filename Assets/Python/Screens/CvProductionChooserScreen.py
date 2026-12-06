@@ -65,6 +65,7 @@ class CvProductionChooserScreen:
 		self.aBuildRows = [] # (row, category, hurry price)
 		self.aFilterIcons = [] # (category, x, y) of the icons drawn
 		self.iFilterHover = -1
+		self.bRowTip = False
 		self.dProductionSpecial = None
 		self.iDrawnSlots = 0
 		self.bWheel = False
@@ -107,6 +108,7 @@ class CvProductionChooserScreen:
 			return
 		self.bOpen = False
 		self.hideFilterTip()
+		self.hideRowTip()
 		self.aFilterIcons = []
 		self.releaseWheel()
 		screen = self.getScreen()
@@ -315,7 +317,8 @@ class CvProductionChooserScreen:
 		szText += szDefense
 		return szText
 
-	def show(self, iPlayer, iCity, iOrder, iData, bFinish):
+	# bRefresh: the same colony drawn again (a filter was switched): no camera jump, the top edge stays where it was
+	def show(self, iPlayer, iCity, iOrder, iData, bFinish, bRefresh = False):
 		pPlayer = gc.getPlayer(iPlayer)
 		pCity = pPlayer.getCity(iCity)
 		if pCity.isNone() or pCity.isProductionAutomated():
@@ -334,9 +337,10 @@ class CvProductionChooserScreen:
 		self.bNextQueued = False
 
 		# the camera goes to the colony, as with the popup (offset, so that the window does not cover it)
-		CyInterface().lookAtCityOffset(iCity)
-		# (once more a few frames later: a popup / diplomacy screen just closed or a unit that just moved can still take the camera away)
-		self.iLookAgain = 6
+		if not bRefresh:
+			CyInterface().lookAtCityOffset(iCity)
+			# (once more a few frames later: a popup / diplomacy screen just closed or a unit that just moved can still take the camera away)
+			self.iLookAgain = 6
 		# no automatic jump to the next unit while the window is open (at once, not only from the next frame on: CvMainInterface.update
 		# keeps it so until the window is closed)
 		try:
@@ -380,12 +384,16 @@ class CvProductionChooserScreen:
 		if len(szCannot) > 0:
 			iCannotH = 60
 		iFooterH = 44
-		iRows = len(lBuildRows) + 2
+		# (as many rows as the active filter shows: the window shrinks with it)
+		iRows = self.countFilteredRows(pCity, lBuildRows) + 2
 		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + FILTER_BAR_H + iRows * iRowH + 12 + iCannotH + iFooterH)
 
 		# (the place on the screen: all widgets get it added, the main interface has absolute coordinates)
+		iOldY = self.OY
 		self.OX = (iScreenW - self.W) / 2
 		self.OY = (iScreenH - self.H) / 2
+		if bRefresh:
+			self.OY = max(0, min(iOldY, iScreenH - self.H))
 		OX = self.OX
 		OY = self.OY
 		self.bOpen = True
@@ -546,15 +554,43 @@ class CvProductionChooserScreen:
 			self.aFilterIcons.append((iCat, iX, iY))
 			iX += FILTER_ICON + 16
 
-	# a click on an icon of the filter bar: the category on / off (a further one is added behind the ones before)
+	# a click on an icon of the filter bar: the category on / off (a further one is added behind the ones before); the window is drawn
+	# again, as high as the rows shown
 	def toggleFilter(self, iCat):
 		if iCat in self.aFilter:
 			self.aFilter.remove(iCat)
 		else:
 			self.aFilter.append(iCat)
 		self.hideFilterTip()
-		self.drawFilterBar()
-		self.applyFilter()
+		tState = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
+		self.close()
+		try:
+			if self.show(tState[0], tState[1], tState[2], tState[3], tState[4], True):
+				return
+		except:
+			import traceback
+			traceback.print_exc()
+		self.bOpen = True
+		self.close()
+		self.queueNext()
+
+	# the number of rows to build the active filter shows (all without a filter)
+	def countFilteredRows(self, pCity, lBuildRows):
+		aCats = []
+		for (szText, szButton, eWidget, iData1, iData2) in lBuildRows:
+			aCats.append(self.getRowCategory(pCity, eWidget, iData1))
+		bAny = False
+		for iCat in self.aFilter:
+			if iCat in aCats:
+				bAny = True
+				break
+		if not bAny:
+			return len(lBuildRows)
+		iCount = 0
+		for iCat in aCats:
+			if iCat in self.aFilter:
+				iCount += 1
+		return iCount
 
 	# the name of the category under the cursor as our tooltip
 	def updateFilterHover(self):
@@ -686,6 +722,33 @@ class CvProductionChooserScreen:
 		self.iHoverSlot = iSlot
 		if iSlot >= 0:
 			screen.show("PCRowL%d" % iSlot)
+		# the rows of the window itself (examine, buy) have no help of the game: our own text (otherwise the help of the row before stayed)
+		self.hideRowTip()
+		if iSlot >= 0:
+			iIndex = self.iFirst + iSlot
+			if iIndex < len(self.aRows):
+				(szText, szButton, eWidget, iData1, iData2) = self.aRows[iIndex]
+				szKey = None
+				if eWidget == WidgetTypes.WIDGET_GENERAL and iData1 == ROW_DATA_BASE + ROW_EXAMINE:
+					szKey = "TXT_KEY_WTP_PCHOOSER_EXAMINE_HELP"
+				elif eWidget == WidgetTypes.WIDGET_GENERAL and iData1 == ROW_DATA_BASE + ROW_BUY:
+					szKey = "TXT_KEY_WTP_PCHOOSER_BUY_HELP"
+				if szKey is not None:
+					try:
+						import CvScreensInterface
+						CvScreensInterface.mainInterface.showProductionChooserTip(localText.getText(szKey, ()))
+						self.bRowTip = True
+					except:
+						pass
+
+	def hideRowTip(self):
+		if self.bRowTip:
+			self.bRowTip = False
+			try:
+				import CvScreensInterface
+				CvScreensInterface.mainInterface.hideCursorTooltip(self.getScreen())
+			except:
+				pass
 
 	def releaseWheel(self):
 		if self.bWheel:

@@ -884,6 +884,18 @@
 		<Russian>[COLOR_CYAN]Щелчок: показать только их (вкл. / выкл.). Несколько: список идёт в порядке щелчков.[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_EXAMINE_HELP</Tag>
+		<English>Opens the city screen of this colony.</English>
+		<German>Öffnet die Stadtansicht dieser Kolonie.</German>
+		<Russian>Открывает экран этой колонии.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_BUY_HELP</Tag>
+		<English>Buys only the missing goods of the project in Europe; the project goes on.</English>
+		<German>Kauft nur die fehlenden Waren des Projekts in Europa; das Projekt läuft weiter.</German>
+		<Russian>Покупает в Европе только недостающие товары проекта; проект продолжается.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_CITY</Tag>
 		<English>[COLOR_YELLOW]This city[COLOR_REVERT]</English>
 		<German>[COLOR_YELLOW]Diese Stadt[COLOR_REVERT]</German>
