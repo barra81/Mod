@@ -303,6 +303,12 @@ std::wstring CyCity::wtpProductionCannotBuildText()
 	return m_pCity ? CvDLLButtonPopup::getProductionCannotBuildText(*m_pCity).GetCString() : L"";
 }
 
+// what the next stage of a building of the colony still lacks (CvCity::wtpLockedUpgradeText), empty: not such a stage
+std::wstring CyCity::wtpLockedUpgradeText(int /*BuildingTypes*/ iBuilding)
+{
+	return m_pCity ? m_pCity->wtpLockedUpgradeText((BuildingTypes)iBuilding).GetCString() : L"";
+}
+
 void CyCity::setProduction(int iNewValue)
 {
 	if (m_pCity)
@@ -1812,6 +1818,18 @@ int CyCity::getExportDomains(int /*YieldTypes*/ eYield) const
 bool CyCity::isAutoMarketImport() const
 {
 	return m_pCity ? m_pCity->isAutoMarketImport() : false;
+}
+
+// WTP: deliveries into the full warehouse allowed (trade route preset 2, the switch of the import/export window)
+bool CyCity::isStorageOverfillOk() const
+{
+	return m_pCity ? m_pCity->isStorageOverfillOk() : false;
+}
+
+// WTP: the percent of the price at which the warehouse overflow is sold (0: the colony has no building for it, the overflow is lost)
+int CyCity::getStorageLossSellPercentage() const
+{
+	return m_pCity ? m_pCity->getStorageLossSellPercentage() : 0;
 }
 
 // the domestic market asks for the good (the goods of the preset 'market automatic', see CvCity::updateAutoMarketImport)

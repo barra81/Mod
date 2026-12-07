@@ -29,6 +29,7 @@ BTN_WARN_RESET = 41330 # the notice in the middle of the window: reset the good 
 BTN_WARN_OK = 41331 # the notice: ignore / OK
 BTN_WARN_SAVE = 41332 # the notice of unsaved changes: apply them (OK)
 BTN_WARN_DISCARD = 41333 # the same: close the window and discard them
+BTN_OVERFILL = 41334 # the switch: deliveries into the full warehouse of the colony (trade route preset 2)
 MOVE_STEP = 60
 MOVE_DELAY = 18 # frames until the key repeats
 MOVE_REPEAT = 3 # frames between the steps
@@ -1324,8 +1325,29 @@ class CvTradeRouteScreen:
 		szMarket = "TXT_KEY_WTP_TRADEROUTE_PRESET4_SHORT"
 		if pCity.isAutoMarketImport():
 			szMarket = "TXT_KEY_WTP_TRADEROUTE_PRESET4_SHORT_ON"
-		# on top of the three buttons clear all / import all / auto-export all, as wide as these together
-		self.addButton("TRSPreset4", localText.getText(szMarket, ()), pCity.isAutoMarketImport(), self.OX + 20, self.OY + 62, self.W - 40, 28, BTN_PRESET + 4)
+		# on top of the three buttons clear all / import all / auto-export all: market automatic on the left two thirds, the switch of the
+		# deliveries into the full warehouse on the right third
+		iThird = (self.W - 40 - 20) / 3
+		self.addButton("TRSPreset4", localText.getText(szMarket, ()), pCity.isAutoMarketImport(), self.OX + 20, self.OY + 62, 2 * iThird + 10, 28, BTN_PRESET + 4)
+		self.drawOverfillButton(pCity)
+
+	# the switch of the deliveries into the full warehouse (only matters if the colony has no building that sells the overflow)
+	def drawOverfillButton(self, pCity):
+		if not hasattr(pCity, "isStorageOverfillOk"):
+			return # (an older DLL)
+		bOn = pCity.isStorageOverfillOk()
+		szKey = "TXT_KEY_WTP_TRADEROUTE_OVERFILL_OFF"
+		if bOn:
+			szKey = "TXT_KEY_WTP_TRADEROUTE_OVERFILL_ON"
+		iThird = (self.W - 40 - 20) / 3
+		self.addButton("TRSOverfill", localText.getText(szKey, ()), bOn, self.OX + 20 + 2 * iThird + 20, self.OY + 62, self.W - 40 - 2 * iThird - 20, 28, BTN_OVERFILL)
+
+	def toggleOverfill(self):
+		pCity = self.getCity()
+		if pCity == None or pCity.isNone():
+			return
+		CyMessageControl().sendDoTask(self.iCity, TaskTypes.TASK_TRADEROUTE_PRESET, 2, 0, False, False, False, False)
+		self.iReload = 60
 
 	# opens the window (1: it is open, 0: the DLL shows its own popup instead)
 	def open(self, iCity, bCondensed, bInternal = False):
@@ -2120,6 +2142,8 @@ class CvTradeRouteScreen:
 				except:
 					pass
 				return szHelp
+		if iCode == BTN_OVERFILL:
+			return localText.getText("TXT_KEY_WTP_TRADEROUTE_OVERFILL_HELP", ())
 		if iCode >= BTN_PRESET and iCode < BTN_PRESET + 7:
 			aszKey = ["TXT_KEY_WTP_TRADEROUTE_PRESET0_HELP", "TXT_KEY_WTP_TRADEROUTE_PRESET1_HELP", "TXT_KEY_WTP_TRADEROUTE_PRESET2_HELP", "TXT_KEY_WTP_TRADEROUTE_WIN_PRESET_BUILD_HELP", "TXT_KEY_TRADEROUTE_PRESET_MARKET_AUTO", "TXT_KEY_WTP_TRADEROUTE_PRESET5_HELP", "TXT_KEY_WTP_TRADEROUTE_PRESET6_HELP"]
 			if iCode - BTN_PRESET == 4:
@@ -2526,6 +2550,8 @@ class CvTradeRouteScreen:
 			self.scroll(1)
 		elif iData >= BTN_PRESET and iData < BTN_PRESET + 7:
 			self.runPreset(iData - BTN_PRESET)
+		elif iData == BTN_OVERFILL:
+			self.toggleOverfill()
 		elif iData >= BTN_FAV_IMP and iData < BTN_FAV_IMP + 80:
 			self.favClicked(iData - BTN_FAV_IMP)
 		elif iData >= BTN_FAV_EXP and iData < BTN_FAV_EXP + 80:

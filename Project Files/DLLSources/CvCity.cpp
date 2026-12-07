@@ -2810,6 +2810,149 @@ int CvCity::getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, b
 	return iPrice;
 }
 
+// WTP: the production choice window (CvProductionChooserScreen.py) shows the next stage of a building of the colony greyed when the list leaves it out
+// because a precondition is missing: another building in the colony (BuildingClassNeededs, e.g. the town hall for the lumber mill), a number of
+// buildings in all colonies, a number of colonies, a unit level or a year. Returns what is missing ("Town Hall, 2 colonies"), empty if eBuilding is
+// not the next stage above the highest stage of its group (SpecialBuildingType) in the colony, if it can be built (it is in the list) or only waits
+// in the order queue, or if it can never be built here (other civilization, terrain, latitude, water, no cost, special building not valid, ...).
+CvWString CvCity::wtpLockedUpgradeText(BuildingTypes eBuilding) const
+{
+	if (eBuilding < 0 || eBuilding >= GC.getNumBuildingInfos())
+	{
+		return L"";
+	}
+	const CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
+	const SpecialBuildingTypes eSpecial = (SpecialBuildingTypes)kBuilding.getSpecialBuildingType();
+	if (eSpecial == NO_SPECIALBUILDING)
+	{
+		return L"";
+	}
+	const CvCivilizationInfo& kCiv = GC.getCivilizationInfo(getCivilizationType());
+	if (kCiv.getCivilizationBuildings((BuildingClassTypes)kBuilding.getBuildingClassType()) != eBuilding)
+	{
+		return L"";
+	}
+	// the next stage: above the highest stage of the group in the colony, and no stage of this civilization in between
+	const BuildingTypes eHave = getDominantBuilding(eSpecial);
+	if (eHave == NO_BUILDING)
+	{
+		return L"";
+	}
+	const int iHave = GC.getBuildingInfo(eHave).getSpecialBuildingPriority();
+	const int iPriority = kBuilding.getSpecialBuildingPriority();
+	if (iPriority <= iHave)
+	{
+		return L"";
+	}
+	const InfoArray<BuildingTypes, int>& iaBuildings = GC.getSpecialBuildingInfo(eSpecial).getBuildings();
+	for (int i = 0; i < iaBuildings.getLength(); ++i)
+	{
+		const BuildingTypes eLoop = iaBuildings.getBuilding(i);
+		const int iLoop = iaBuildings.getInt(i);
+		if (iLoop > iHave && iLoop < iPriority && kCiv.getCivilizationBuildings((BuildingClassTypes)GC.getBuildingInfo(eLoop).getBuildingClassType()) == eLoop)
+		{
+			return L"";
+		}
+	}
+	// in the list, or only in the order queue already
+	if (canConstruct(eBuilding, true, false, false))
+	{
+		return L"";
+	}
+
+	// what can never be here (the same checks as canConstruct / CvPlayer::canConstruct, without the preconditions collected below)
+	const CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
+	if (kBuilding.isGraphicalOnly() || !isValidBuildingLocation(kBuilding) || plot()->getLatitude() > kBuilding.getMaxLatitude()
+		|| plot()->getLatitude() < kBuilding.getMinLatitude() || !plot()->hasNearbyPlotWith(kBuilding.getRequiredAdjacentTerrains())
+		|| !plot()->hasNearbyPlotWith(kBuilding.getRequiredCatchmentAreaTerrains(), CITY_PLOTS_RADIUS)
+		|| !plot()->hasNearbyPlotWith(kBuilding.getRequiredCatchmentAreaFeatures(), CITY_PLOTS_RADIUS)
+		|| !GC.getGameINLINE().isSpecialBuildingValid(eSpecial)
+		|| GC.getGameINLINE().countCivTeamsEverAlive() < kBuilding.getNumTeamsPrereq())
+	{
+		return L"";
+	}
+	if (kBuilding.getVictoryPrereq() != NO_VICTORY && !GC.getGameINLINE().isVictoryValid((VictoryTypes)kBuilding.getVictoryPrereq()))
+	{
+		return L"";
+	}
+	if (kBuilding.getMaxStartEra() != NO_ERA && GC.getGameINLINE().getStartEra() > kBuilding.getMaxStartEra())
+	{
+		return L"";
+	}
+	if (kBuilding.isNationalWonder() && kOwner.getBuildingClassCount((BuildingClassTypes)kBuilding.getBuildingClassType()) >= 1)
+	{
+		return L"";
+	}
+	bool bCost = false;
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		if (kBuilding.getYieldCost(eYield) > 0)
+		{
+			bCost = true;
+			break;
+		}
+	}
+	if (!bCost)
+	{
+		return L"";
+	}
+
+	// the preconditions that are missing
+	CvWString szList;
+	for (BuildingClassTypes eClass = FIRST_BUILDINGCLASS; eClass < NUM_BUILDINGCLASS_TYPES; ++eClass)
+	{
+		const BuildingTypes eNeed = kCiv.getCivilizationBuildings(eClass);
+		if (eNeed == NO_BUILDING)
+		{
+			continue;
+		}
+		CvWString szItem;
+		if (kBuilding.isBuildingClassNeededInCity(eClass) && !isHasConceptualBuilding(eNeed))
+		{
+			szItem = GC.getBuildingInfo(eNeed).getDescription();
+		}
+		const int iNeeded = kOwner.getBuildingClassPrereqBuilding(eBuilding, eClass, 0);
+		if (szItem.empty() && iNeeded > kOwner.getBuildingClassCount(eClass))
+		{
+			szItem.Format(L"%s (%d/%d)", GC.getBuildingInfo(eNeed).getDescription(), kOwner.getBuildingClassCount(eClass), iNeeded);
+		}
+		if (!szItem.empty())
+		{
+			if (!szList.empty())
+			{
+				szList += L", ";
+			}
+			szList += szItem;
+		}
+	}
+	if (kOwner.getNumCities() < kBuilding.getNumCitiesPrereq())
+	{
+		if (!szList.empty())
+		{
+			szList += L", ";
+		}
+		szList += gDLL->getText("TXT_KEY_WTP_PCHOOSER_LOCKED_CITIES", kOwner.getNumCities(), kBuilding.getNumCitiesPrereq());
+	}
+	if (kOwner.getHighestUnitLevel() < kBuilding.getUnitLevelPrereq())
+	{
+		if (!szList.empty())
+		{
+			szList += L", ";
+		}
+		szList += gDLL->getText("TXT_KEY_WTP_PCHOOSER_LOCKED_LEVEL", kBuilding.getUnitLevelPrereq());
+	}
+	if (!kOwner.isBuildingAvailableByGameYear(eBuilding))
+	{
+		if (!szList.empty())
+		{
+			szList += L", ";
+		}
+		szList += gDLL->getText("TXT_KEY_WTP_PCHOOSER_LOCKED_YEAR", kBuilding.getGameYearAvailable());
+	}
+	// (nothing of these: something else keeps it out, not shown)
+	return szList;
+}
+
 // WTP: the price of the gold hurry (the dollar button of the city screen) for a project as if it stood at the front of the order queue: the
 // hammers still missing of exactly that project (its own stored production) and the missing goods, priced as in hurryGold; -1 if it cannot be
 // hurried (no gold hurry, disorder, nothing missing, a missing good that cannot be bought in Europe). For the production choice window: its
@@ -17087,7 +17230,8 @@ int CvCity::getExportAvailable(YieldTypes eYield) const
 
 // WTP: trade route presets of the city screen (TASK_TRADEROUTE_PRESET). 0: building material: clay, stone and tools imported
 // with the feeder (at least 100, at most 150); horses, sailcloth, hardwood and rope imported with the feeder, their levels
-// unchanged; 1: switches the automatic market imports on or off (see updateAutoMarketImport). Export settings stay as they are
+// unchanged; 1: switches the automatic market imports on or off (see updateAutoMarketImport); 2: switches on or off whether the automated
+// transports go on delivering into the full warehouse (isStorageOverfillOk). Export settings stay as they are
 void CvCity::applyTradeRoutePreset(int iPreset)
 {
 	if (iPreset == 0)
@@ -17110,6 +17254,10 @@ void CvCity::applyTradeRoutePreset(int iPreset)
 		{
 			updateAutoMarketImport();
 		}
+	}
+	else if (iPreset == 2)
+	{
+		m_bStorageOverfillOk = !m_bStorageOverfillOk;
 	}
 }
 

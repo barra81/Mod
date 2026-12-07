@@ -1144,6 +1144,7 @@ static const bool WTP_TRADE_ROUTE_URGENCY = true;
 // an empty transport does not set out for less than this part of a slot (of 200: 50), however urgent: a trip like that would not even cover what the colony
 // uses in a turn or two. A job that has waited for the aging time is served anyway, and a transport with cargo takes small amounts on its way.
 static const int WTP_URGENCY_MIN_TRIP_SLOT_DIVISOR = 4;
+static const int WTP_EXPORT_PILE_SLOTS = 2; // a pile of a finished good set to export: from this many slots its export is one level more urgent
 static const int WTP_URGENCY_TIER = 100000; // one level of urgency (0..3)
 static const int WTP_URGENCY_MAGNITUDE = 39999; // the grading inside of a level (value of the goods, amount)
 static const int WTP_URGENCY_RAW_BONUS = 40000; // an exported raw material is graded above every finished good of the same level
@@ -1404,6 +1405,51 @@ static int wtpUrgencyConsumption(const CvCity* pCity, YieldTypes eYield)
 	return iConsumed;
 }
 
+// WTP: what the production of a colony needs of a good beyond its stock to last WTP_ACUTE_NEED_TURNS turns (0 if it does not consume it or
+// has enough): such a delivery goes into a full warehouse too (estimateYieldsToLoad)
+static const int WTP_ACUTE_NEED_TURNS = 3;
+static int wtpAcuteNeed(const CvCity* pCity, YieldTypes eYield)
+{
+	const int iConsumed = wtpUrgencyConsumption(pCity, eYield);
+	if (iConsumed <= 0)
+	{
+		return 0;
+	}
+	return std::max(0, WTP_ACUTE_NEED_TURNS * iConsumed - pCity->getYieldStored(eYield));
+}
+
+// WTP: the production of the colony is short of one of its raw materials now (a consumed good whose stock does not last the turn; cached per turn)
+static bool wtpCityShortOfInputs(const CvCity* pCity)
+{
+	static int iCacheTurn = -1;
+	static int iCacheGame = -1;
+	static std::map<std::pair<int, int>, bool> abShort;
+	if (iCacheTurn != GC.getGameINLINE().getGameTurn() || iCacheGame != WtpTiming::gameNumber())
+	{
+		iCacheTurn = GC.getGameINLINE().getGameTurn();
+		iCacheGame = WtpTiming::gameNumber();
+		abShort.clear();
+	}
+	const std::pair<int, int> kKey((int)pCity->getOwnerINLINE(), pCity->getID());
+	std::map<std::pair<int, int>, bool>::const_iterator it = abShort.find(kKey);
+	if (it != abShort.end())
+	{
+		return it->second;
+	}
+	bool bShort = false;
+	for (int i = 0; i < NUM_YIELD_TYPES && !bShort; ++i)
+	{
+		const YieldTypes eYield = (YieldTypes)i;
+		if (GC.getYieldInfo(eYield).isCargo())
+		{
+			const int iConsumed = wtpUrgencyConsumption(pCity, eYield);
+			bShort = (iConsumed > 0 && pCity->getYieldStored(eYield) < iConsumed);
+		}
+	}
+	abShort[kKey] = bShort;
+	return bShort;
+}
+
 // the urgency of a delivery of iAmount of a good to a colony: 0..3 levels (3: the production of the colony is short of it now, 2: it lasts only a few turns, or the
 // colony needs it for its construction, 1: the store is below the level the player wants to keep, 0: it would only be stored) x WTP_URGENCY_TIER, plus the grading
 // inside of the level: the value of what the colony cannot produce without it, the larger it is the more urgent. Colonies that cannot be found: 0.
@@ -1464,8 +1510,9 @@ static int wtpImportUrgency(const CvPlayerAI& kOwner, const IDInfo& kDestination
 	return iTier * WTP_URGENCY_TIER + std::min(WTP_URGENCY_MAGNITUDE, iMagnitude);
 }
 
-// the urgency of fetching iAmount of a good from a colony: the fuller its store, the more urgent (above 85 percent goods are lost), then the amount that could be
-// fetched; raw materials before finished goods. The amounts that other transports are on their way to fetch are subtracted.
+// the urgency of fetching iAmount of a good from a colony: the fuller its store, the more urgent (above 85 percent goods are sold or lost; full without the
+// sale of the overflow: the highest level), a pile of a finished good set to export and a nearly full colony that lacks a raw material one level more, then
+// the amount that could be fetched; raw materials before finished goods. The amounts that other transports are on their way to fetch are subtracted.
 static int wtpExportUrgency(const CvPlayerAI& kOwner, const IDInfo& kSource, YieldTypes eYield, int iAmount, const WtpTradeClaims& kClaims)
 {
 	const CvCity* pCity = ::getCity(kSource);
@@ -1478,13 +1525,30 @@ static int wtpExportUrgency(const CvPlayerAI& kOwner, const IDInfo& kSource, Yie
 	const int iTotal = pCity->getTotalYieldStored();
 	const int iFill = std::max((100 * iStock) / iCapacity, (100 * iTotal) / iCapacity);
 	int iTier = 0;
-	if (iFill >= 85)
+	if (iFill >= 100 && pCity->getStorageLossSellPercentage() <= 0)
+	{
+		// WTP: full, and the colony cannot sell its overflow: goods are destroyed every turn
+		iTier = 3;
+	}
+	else if (iFill >= 85)
 	{
 		iTier = 2;
 	}
 	else if (iFill >= 50)
 	{
 		iTier = 1;
+	}
+	// WTP: a pile of a finished good set to export (at least WTP_EXPORT_PILE_SLOTS slots): one level more, so that a full load to the
+	// collecting colony is not left behind by small deliveries
+	if (pCity->isExport(eYield) && !wtpIsRawYield(eYield) && iAmount >= WTP_EXPORT_PILE_SLOTS * GC.getGameINLINE().getCargoYieldCapacity())
+	{
+		++iTier;
+	}
+	// WTP: a nearly full colony whose production is short of a raw material: its exports one level more, so that room is made for the
+	// goods it needs
+	if (iFill >= 85 && wtpCityShortOfInputs(pCity))
+	{
+		++iTier;
 	}
 	// (waiting: more urgent by levels, at most the highest)
 	iTier = std::min(3, iTier + wtpAgingLevels(pCity, eYield, 1));
@@ -1498,12 +1562,14 @@ static int wtpExportUrgency(const CvPlayerAI& kOwner, const IDInfo& kSource, Yie
 	return iTier * WTP_URGENCY_TIER + iMagnitude;
 }
 
-// the value of a route: imports count three times, exports once
+// the value of a route: the more urgent side counts (the export at 90%, so that a delivery the production lacks stays ahead of an export of the
+// same level), the other side adds a quarter. Before, imports counted three times and exports once: a few pieces of a raw material for a
+// production went before thousands of finished goods piling up for the collecting colony (WTP_TradeRoutes.txt, turns 524-540)
 static int wtpUrgencyRouteValue(const CvPlayerAI& kOwner, const CvTradeRoute* pRoute, int iAmount, const WtpTradeClaims& kClaims)
 {
 	const int iImport = wtpImportUrgency(kOwner, pRoute->getDestinationCity(), pRoute->getYield(), iAmount, kClaims);
 	const int iExport = wtpExportUrgency(kOwner, pRoute->getSourceCity(), pRoute->getYield(), iAmount, kClaims);
-	return (3 * iImport + iExport) / 4;
+	return std::max(iImport, iExport * 9 / 10) + std::min(iImport, iExport) / 4;
 }
 
 // WTP: diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt in the mod folder, switched by TradeRouteLog in
@@ -1732,7 +1798,18 @@ private:
 			}
 			if (!szPiles.empty())
 			{
-				line("  %S (storage %d/%d):%s", pCity->getName().GetCString(), pCity->getTotalYieldStored(), pCity->getMaxYieldCapacity(), szPiles.c_str());
+				char szOverflow[64];
+				if (pCity->getStorageLossSellPercentage() > 0)
+				{
+					_snprintf(szOverflow, sizeof(szOverflow) - 1, "overflow sold at %d%%", pCity->getStorageLossSellPercentage());
+				}
+				else
+				{
+					_snprintf(szOverflow, sizeof(szOverflow) - 1, "overflow lost");
+				}
+				szOverflow[sizeof(szOverflow) - 1] = 0;
+				line("  %S (storage %d/%d, %s%s):%s", pCity->getName().GetCString(), pCity->getTotalYieldStored(), pCity->getMaxYieldCapacity(), szOverflow,
+					pCity->isStorageOverfillOk() ? ", deliveries into the full warehouse allowed" : "", szPiles.c_str());
 			}
 		}
 	}
@@ -3263,6 +3340,14 @@ int CvSelectionGroupAI::estimateYieldsToLoad(const CvCity* pDestinationCity, int
 	int yieldsToLoad = maxYieldsToLoad;
 
 	int importLimit = pDestinationCity->getMaxImportAmount(eYield);
+	// WTP: a full warehouse (getMaxImportAmount is then 0 or negative, the free storage, which this check used to read as "no limit"):
+	// nothing more is brought, except raw materials the production needs to last WTP_ACUTE_NEED_TURNS turns (wtpAcuteNeed);
+	// the player can switch this off per colony in the import/export window (isStorageOverfillOk: deliveries go on)
+	// (a good that does not count for the storage capacity is not limited by it)
+	if (importLimit <= 0 && !GC.getYieldInfo(eYield).isIgnoredForStorageCapacity() && !pDestinationCity->isStorageOverfillOk())
+	{
+		return std::max(0, std::min(yieldsToLoad, wtpAcuteNeed(pDestinationCity, eYield) - alreadyLoaded));
+	}
 	if(importLimit > 0)
 	{
 		int stored = pDestinationCity->getYieldStored(eYield);

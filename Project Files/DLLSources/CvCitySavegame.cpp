@@ -56,6 +56,7 @@
 	const bool defaultPopulationRankValid = false;
 	const bool defaultHasHurried = false;
 	const bool defaultAutoMarketImport = false; // WTP
+	const bool defaultStorageOverfillOk = false; // WTP
 	const bool defaultAutoAssignTarget = false; // WTP
 
 	const PlayerTypes defaultOwner = NO_PLAYER;
@@ -204,6 +205,7 @@ enum SavegameVariableTypes
 	CitySave_ExpertMinTeachLevel,
 	CitySave_ExpertMaxTravelTurns,
 	// expert queue - end
+	CitySave_StorageOverfillOk, // WTP: deliveries into the full warehouse allowed (trade route preset 2)
 	NUM_CITYSAVE_ENUM_VALUES,
 };
 
@@ -339,6 +341,7 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		// expert queue - start
 		case CitySave_ExpertMinTeachLevel: return "CitySave_ExpertMinTeachLevel";
 		case CitySave_ExpertMaxTravelTurns: return "CitySave_ExpertMaxTravelTurns";
+		case CitySave_StorageOverfillOk: return "CitySave_StorageOverfillOk";
 		// expert queue - end
 	}
 	FAssertMsg(0, "Missing case");
@@ -420,6 +423,7 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	m_bHasHurried = defaultHasHurried;
 	m_eBesieger = defaultBesieger;
 	m_bAutoMarketImport = defaultAutoMarketImport;
+	m_bStorageOverfillOk = defaultStorageOverfillOk;
 	m_bAutoAssignTarget = defaultAutoAssignTarget;
 
 	m_eOwner = eOwner;
@@ -550,6 +554,7 @@ void CvCity::read(CvSavegameReader reader)
 		}
 		case CitySave_Besieger                                   : reader.Read(m_eBesieger)                                 ; break;
 		case CitySave_AutoMarketImport                           : reader.Read(m_bAutoMarketImport)                         ; break;
+		case CitySave_StorageOverfillOk                          : reader.Read(m_bStorageOverfillOk)                        ; break;
 		case CitySave_AutoAssignTarget                           : reader.Read(m_bAutoAssignTarget)                         ; break;
 		case CitySave_CultureUpdateTimer                         : reader.Read(m_iCultureUpdateTimer)                       ; break;
 		case CitySave_CitySizeBoost                              : reader.Read(m_iCitySizeBoost)                            ; break;
@@ -718,6 +723,7 @@ void CvCity::write(CvSavegameWriter writer)
 	writer.Write(CitySave_ForeignBuildingBurnTimer, m_iForeignBuildingBurnTimer, defaultForeignBuildingBurnTimer);
 	writer.Write(CitySave_Besieger, m_eBesieger, defaultBesieger);
 	writer.Write(CitySave_AutoMarketImport, m_bAutoMarketImport, defaultAutoMarketImport);
+	writer.Write(CitySave_StorageOverfillOk, m_bStorageOverfillOk, defaultStorageOverfillOk);
 	writer.Write(CitySave_AutoAssignTarget, m_bAutoAssignTarget, defaultAutoAssignTarget);
 	writer.Write(CitySave_CultureUpdateTimer, m_iCultureUpdateTimer, defaultCultureUpdateTimer);
 	writer.Write(CitySave_CitySizeBoost, m_iCitySizeBoost, defaultCitySizeBoost);

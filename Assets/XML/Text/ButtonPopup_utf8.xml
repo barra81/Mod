@@ -884,6 +884,36 @@
 		<Russian>[COLOR_CYAN]Щелчок: показать только их (вкл. / выкл.). Несколько: список идёт в порядке щелчков.[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED</Tag>
+		<English>%s1 (missing: %s2)</English>
+		<German>%s1 (fehlt: %s2)</German>
+		<Russian>%s1 (не хватает: %s2)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Next stage of a building of this colony[COLOR_REVERT]: it cannot be built yet, what is missing is in brackets.</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Nächste Ausbaustufe eines Gebäudes dieser Kolonie[COLOR_REVERT]: Sie kann noch nicht gebaut werden, was fehlt, steht in Klammern.</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Следующая ступень здания этой колонии[COLOR_REVERT]: её пока нельзя построить, недостающее указано в скобках.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_CITIES</Tag>
+		<English>%d2 colonies (have %d1)</English>
+		<German>%d2 Kolonien (vorhanden %d1)</German>
+		<Russian>%d2 колоний (есть %d1)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_LEVEL</Tag>
+		<English>a unit of level %d1</English>
+		<German>eine Einheit der Stufe %d1</German>
+		<Russian>юнит уровня %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_YEAR</Tag>
+		<English>the year %d1</English>
+		<German>das Jahr %d1</German>
+		<Russian>%d1 год</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_EXAMINE_HELP</Tag>
 		<English>Opens the city screen of this colony.</English>
 		<German>Öffnet die Stadtansicht dieser Kolonie.</German>

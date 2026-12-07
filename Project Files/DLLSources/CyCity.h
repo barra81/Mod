@@ -84,6 +84,7 @@ public:
 	int wtpHurryGoldFor(int /*UnitTypes*/ iUnit, int /*BuildingTypes*/ iBuilding);
 	std::wstring wtpProductionHeaderText(int /*OrderTypes*/ iOrder, int iData, bool bFinish);
 	std::wstring wtpProductionCannotBuildText();
+	std::wstring wtpLockedUpgradeText(int /*BuildingTypes*/ iBuilding);
 	int getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int iNum);								
 	void setProduction(int iNewValue);
 	void changeProduction(int iChange);
@@ -402,6 +403,8 @@ public:
 	int getImportDomains(int /*YieldTypes*/ eYield) const;
 	int getExportDomains(int /*YieldTypes*/ eYield) const;
 	bool isAutoMarketImport() const;
+	bool isStorageOverfillOk() const; // WTP
+	int getStorageLossSellPercentage() const; // WTP
 	bool isMarketDemandYield(int /*YieldTypes*/ eYield) const;
 	int getMarketImportMaintain(int /*YieldTypes*/ eYield) const; // WTP: the level the automatic market import keeps in the colony (-1: the market does not ask for the good)
 	int getMarketImportLimit(int /*YieldTypes*/ eYield) const; // WTP: the import limit the automatic market import sets (-1: same)

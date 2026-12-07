@@ -3742,6 +3742,24 @@
 		<Russian>Рыночная автоматика: ВКЛ.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_OVERFILL_OFF</Tag>
+		<English>Full warehouse: hold back</English>
+		<German>Volles Lager: zurückhalten</German>
+		<Russian>Склад полон: не везти</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_OVERFILL_ON</Tag>
+		<English>Full warehouse: deliver</English>
+		<German>Volles Lager: liefern</German>
+		<Russian>Склад полон: везти</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_OVERFILL_HELP</Tag>
+		<English>On: the colony goes on being supplied even with a full warehouse.[NEWLINE]Off (default): while the warehouse is full, the transports only bring raw materials the production here is running out of, and only as much as it needs for the next 3 turns. Everything else waits until there is room again.</English>
+		<German>An: Die Kolonie wird trotz vollem Lager weiter beliefert.[NEWLINE]Aus (Standard): Solange das Lager voll ist, bringen die Transporter nur Rohstoffe, die der Produktion hier ausgehen, und davon nur so viel, wie sie für die nächsten 3 Runden braucht. Alles andere wartet, bis wieder Platz ist.</German>
+		<Russian>Вкл.: колонию снабжают и при полном складе.[NEWLINE]Выкл. (по умолчанию): пока склад полон, транспорты везут только сырьё, которого не хватает здешнему производству, и лишь столько, сколько нужно на 3 следующих хода. Всё остальное ждёт, пока не освободится место.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRADEROUTE_SEARCH_CLEAR_HELP</Tag>
 		<English>Clear the search</English>
 		<German>Suche löschen</German>

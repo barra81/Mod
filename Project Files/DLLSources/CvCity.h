@@ -211,6 +211,7 @@ public:
 	// will be added until the project is finished (may be NULL). bPossible is false if a missing material cannot be bought
 	int getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, bool& bPossible, const int* aiExpected = NULL) const;
 	int wtpHurryGoldFor(UnitTypes eUnit, BuildingTypes eBuilding) const; // WTP: price of HURRY_GOLD if the project were the current one (-1: not possible)
+	CvWString wtpLockedUpgradeText(BuildingTypes eBuilding) const; // WTP: what the next stage of a building of the colony still lacks (empty: not such a stage)
 	bool buyMissingYields();
 	bool isBuyMaterialsPanelWanted() const; // the end of the turn asks for it (WtpBuyMaterialsPanel)
 
@@ -850,6 +851,9 @@ public:
 	bool isAutoMarketImport() const { return m_bAutoMarketImport; }
 	// WTP: the colony takes colonists of the job automation (switch of the city screen, off by default)
 	bool isAutoAssignTarget() const { return m_bAutoAssignTarget; }
+	// WTP: deliveries go on when the warehouse is full (switch in the import/export window, trade route preset 2); off: the automated
+	// transports bring nothing more into a full warehouse, except what the production needs urgently
+	bool isStorageOverfillOk() const { return m_bStorageOverfillOk; }
 	void setAutoAssignTarget(bool bNewValue) { m_bAutoAssignTarget = bNewValue; }
 	void updateAutoMarketImport();
 	int getImportsLimit(YieldTypes eYield) const;
@@ -1004,6 +1008,7 @@ protected:
 	PlayerTypes m_eBesieger; // WTP: siege: the player who started it, NO_PLAYER: none
 	bool m_bAutoMarketImport; // WTP: trade route preset 1, the market goods imports are updated every few turns
 	bool m_bAutoAssignTarget; // WTP: the colony takes colonists of the job automation
+	bool m_bStorageOverfillOk; // WTP: deliveries into the full warehouse allowed (trade route preset 2)
 	bool m_bHasHurried; // Needed to remember (cache) if a hurry was conducted and we should complete the current build
 	int m_iSlaveWorkerProductionBonus;
 

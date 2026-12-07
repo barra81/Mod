@@ -5,7 +5,9 @@
 ## The background of our tooltips; at the top, fixed: the name of the colony with health, happiness, law, production, bells, crosses,
 ## education and culture, a line with the storage (stock, net per turn,
 ## maximum, coloured as in the city screen), harbour and barracks places and the defense bonus, below it the text of the
-## popup (what was finished / what cannot go on), then the list of what the colony can build, which scrolls on its own.
+## popup (what was finished / what cannot go on), then the list of what the colony can build, which scrolls on its own. After the
+## buildings, greyed: the next stage of a building of the colony that the list leaves out because a precondition is missing (another
+## building, colonies, ...), with what is missing (CyCity.wtpLockedUpgradeText).
 ## Colonies that finish at the same time wait in a queue and come one after the other. The window is as wide as its longest text
 ## (at most 3/8 of the screen) and as high as its list (at most 72% of the screen). The camera goes to the colony of the window.
 ##
@@ -35,6 +37,10 @@ ROW_EXIT = 3
 ROW_HURRY = 4 # the hurry button of a row (data2 = index of the row)
 HURRY_BUTTON_H = 26
 ROW_FILTER = 5 # an icon of the filter bar (data2 = category)
+# a greyed row: the next stage of a building of the colony that cannot be built yet (WIDGET_GENERAL, data1 = LOCKED_DATA_BASE + building class;
+# the class is in data1, as data2 is -1 in the rows opened from the city screen); a click does nothing, the tooltip is our own
+LOCKED_DATA_BASE = 7800
+LOCKED_COLOR = u"<color=140,140,140>"
 # the categories of the filter bar above the list: land units, ships, production buildings (their workers make goods), city buildings
 # (town hall, doctor, judge, tavern, market, storage, defense ...)
 FILTER_LAND = 0
@@ -308,6 +314,18 @@ class CvProductionChooserScreen:
 			szText = u"%s (%d)" % (gc.getBuildingInfo(eBuilding).getDescription(), pCity.getBuildingProductionTurnsLeft(eBuilding, 0))
 			lRows.append((szText, gc.getBuildingInfo(eBuilding).getButton(), WidgetTypes.WIDGET_CONSTRUCT, iClass, iCity))
 
+		# greyed: the next stage of a building of the colony that cannot be built yet, with what is missing (a DLL without the function: none)
+		if hasattr(pCity, "wtpLockedUpgradeText"):
+			for iClass in range(gc.getNumBuildingClassInfos()):
+				eBuilding = kCiv.getCivilizationBuildings(iClass)
+				if eBuilding < 0:
+					continue
+				szMissing = pCity.wtpLockedUpgradeText(eBuilding)
+				if len(szMissing) == 0:
+					continue
+				szText = localText.getText("TXT_KEY_WTP_PCHOOSER_LOCKED", (gc.getBuildingInfo(eBuilding).getDescription(), szMissing))
+				lRows.append((LOCKED_COLOR + szText + u"</color>", gc.getBuildingInfo(eBuilding).getButton(), WidgetTypes.WIDGET_GENERAL, LOCKED_DATA_BASE + iClass, iCity))
+
 		for i in range(gc.getNumFatherPointInfos()):
 			if pCity.canConvince(i, False, False):
 				kPoint = gc.getFatherPointInfo(i)
@@ -510,7 +528,6 @@ class CvProductionChooserScreen:
 			szRest = localText.getText("TXT_KEY_WTP_PCHOOSER_CITY_HEADER", ())
 		szTitle = u"<font=4b>" + szName + u"</font><font=3>" + self.getStatsText(pCity) + u"</font>"
 		szMilitary = u"<font=3>" + self.getMilitaryText(pCity) + u"</font>"
-		szCannot = pCity.wtpProductionCannotBuildText()
 
 		# the width: as wide as the longest text at the top (title or the text of the popup) or of the list, not wider than half the screen
 		iMargin = 16
@@ -529,9 +546,6 @@ class CvProductionChooserScreen:
 		iRestH = 0
 		if len(szRest) > 0:
 			iRestH = (szRest.count(u"\n") + 1) * 24 + 10
-		iCannotH = 0
-		if len(szCannot) > 0:
-			iCannotH = 60
 		iFooterH = 44
 		# the order queue (opened from the city screen): at the top, before the list, in every filter
 		lQueue = []
@@ -545,7 +559,7 @@ class CvProductionChooserScreen:
 		self.W = min(iScreenW * 3 / 8, max(320, iTextW + 2 * iMargin + 8))
 		# (as many rows as the active filter shows: the window shrinks with it)
 		iRows = self.countFilteredRows(pCity, lBuildRows) + 2
-		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + iQueueH + FILTER_BAR_H + iRows * iRowH + 12 + iCannotH + iFooterH)
+		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + iQueueH + FILTER_BAR_H + iRows * iRowH + 12 + iFooterH)
 
 		# (the place on the screen: all widgets get it added, the main interface has absolute coordinates)
 		iOldY = self.OY
@@ -578,11 +592,9 @@ class CvProductionChooserScreen:
 			screen.addMultilineText(self.addWidget("ProductionChooserText"), u"<font=3>" + szRest + u"</font>", OX + iMargin, OY + iY, self.W - 2 * iMargin, iRestH, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 			iY += iRestH
 
-		# what the colony lacks the goods for: above the bottom line
+		# (the line "Cannot build: ..." of the popup is left out: it named the projects of the order queue that lack goods, which was confusing
+		# here; the greyed rows show what cannot be built yet)
 		iListBottom = self.H - iFooterH
-		if iCannotH > 0:
-			iListBottom -= iCannotH
-			screen.addMultilineText(self.addWidget("ProductionChooserCannot"), u"<font=2>" + szCannot + u"</font>", OX + iMargin, OY + iListBottom + 4, self.W - 2 * iMargin, iCannotH - 4, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 
 		# (not WIDGET_CLOSE_SCREEN: on the main interface that one deselects the cities)
 		screen.setText(self.addWidget("ProductionChooserExit"), "Background", u"<font=3>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, OX + self.W - iMargin, OY + self.H - iFooterH + 12, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, ROW_DATA_BASE + ROW_EXIT, -1)
@@ -842,8 +854,8 @@ class CvProductionChooserScreen:
 	# the price of the gold hurry of a project of the list (as the dollar button of the city screen, as if the project were the current one);
 	# -1: no button (cannot be hurried, nothing missing, or not a unit / building)
 	def getHurryPrice(self, pCity, eWidget, iData1):
-		# (a DLL without wtpHurryGoldFor: no buttons)
-		if not hasattr(pCity, "wtpHurryGoldFor"):
+		# (a DLL without wtpHurryGoldFor: no buttons; a greyed row cannot be built)
+		if not hasattr(pCity, "wtpHurryGoldFor") or self.isLockedRow(eWidget, iData1):
 			return -1
 		(eUnit, eBuilding) = self.getRowProject(pCity, eWidget, iData1)
 		if eUnit < 0 and eBuilding < 0:
@@ -860,7 +872,13 @@ class CvProductionChooserScreen:
 			return (kCiv.getCivilizationUnits(iData1), -1)
 		if eWidget == WidgetTypes.WIDGET_CONSTRUCT:
 			return (-1, kCiv.getCivilizationBuildings(iData1))
+		if self.isLockedRow(eWidget, iData1):
+			return (-1, kCiv.getCivilizationBuildings(iData1 - LOCKED_DATA_BASE))
 		return (-1, -1)
+
+	# a greyed row (the next stage of a building that cannot be built yet)
+	def isLockedRow(self, eWidget, iData1):
+		return eWidget == WidgetTypes.WIDGET_GENERAL and iData1 >= LOCKED_DATA_BASE and iData1 < LOCKED_DATA_BASE + gc.getNumBuildingClassInfos()
 
 	def getHurryButtonText(self, iPrice):
 		szText = u"%d%c" % (iPrice, CyGame().getSymbolID(FontSymbols.GOLD_CHAR))
@@ -892,6 +910,9 @@ class CvProductionChooserScreen:
 			screen.setImageButton(szLayer, ROW_HOVER_ART, iX, iY, self.LIST_W, self.ROW_HEIGHT, eWidget, iData1, iData2)
 			screen.hide(szLayer)
 			screen.setImageButton(self.addWidget("PCRowI%d" % iSlot), szButton, iX + 2, iY + (self.ROW_HEIGHT - 32) / 2, 32, 32, eWidget, iData1, iData2)
+			if self.isLockedRow(eWidget, iData1):
+				# (greyed as a button that cannot be clicked)
+				screen.enable("PCRowI%d" % iSlot, False)
 			screen.setText(self.addWidget("PCRowT%d" % iSlot), "Background", u"<font=3>" + szText + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, iX + 40, iY + (self.ROW_HEIGHT - 22) / 2, 0, FontTypes.GAME_FONT, eWidget, iData1, iData2)
 			# the hurry button: the project goes to the front of the queue and is hurried with gold at once (as the dollar button of the city screen)
 			iPrice = self.aHurry[iIndex]
@@ -948,10 +969,23 @@ class CvProductionChooserScreen:
 					szKey = "TXT_KEY_WTP_PCHOOSER_EXAMINE_HELP"
 				elif eWidget == WidgetTypes.WIDGET_GENERAL and iData1 == ROW_DATA_BASE + ROW_BUY:
 					szKey = "TXT_KEY_WTP_PCHOOSER_BUY_HELP"
+				szTip = None
 				if szKey is not None:
+					szTip = localText.getText(szKey, ())
+				elif self.isLockedRow(eWidget, iData1):
+					# the greyed row: what it is and the help of the building (with its requirements, red what the colony lacks)
+					szTip = localText.getText("TXT_KEY_WTP_PCHOOSER_LOCKED_HELP", ())
+					try:
+						pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
+						(eUnit, eBuilding) = self.getRowProject(pCity, eWidget, iData1)
+						if eBuilding >= 0:
+							szTip += u"\n\n" + CyGameTextMgr().getBuildingHelp(eBuilding, False, False, pCity)
+					except:
+						pass
+				if szTip is not None:
 					try:
 						import CvScreensInterface
-						CvScreensInterface.mainInterface.showProductionChooserTip(localText.getText(szKey, ()))
+						CvScreensInterface.mainInterface.showProductionChooserTip(szTip)
 						self.bRowTip = True
 					except:
 						pass
@@ -1020,6 +1054,9 @@ class CvProductionChooserScreen:
 				self.finishClick()
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_EXIT:
 				self.bClosePending = True
+				return 1
+			elif self.isLockedRow(eWidget, inputClass.getData1()):
+				# (a greyed row: cannot be built, nothing happens)
 				return 1
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_FILTER:
 				self.toggleFilter(inputClass.getData2())
