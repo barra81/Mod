@@ -172,6 +172,8 @@
 // changed while the game is running:
 //   PathfinderParallel=1     1 = child nodes of the path search are expanded with TBB, 0 = always serial (default, faster in the measurements)
 //   PathfinderMinChildren=0  parallel only when at least this many child nodes have to be expanded in one step
+//   TradeRouteLog=1          1 = WTP_TradeRoutes.txt: what the automated transports of the human player considered and decided in every turn, and the goods that
+//                            pile up in the colonies (CvSelectionGroupAI.cpp WtpTrLog), 0 = off
 //
 // This logging is meant to stay in the mod permanently: it is the basis for judging performance changes and for evaluating logs
 // sent in by other players. It is cheap (a few clock reads per call, main thread only, one file write per turn change).
@@ -497,7 +499,16 @@ namespace WtpTiming
 		char szSeaLevel[48];
 		int iPathfinderParallel;
 		int iPathfinderMinChildren;
+		// the diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt, CvSelectionGroupAI.cpp WtpTrLog): 1 = on, 0 = off
+		int iTradeRouteLog;
 	};
+
+	// the switch of the trade route log (WTP_TradeRoutes.txt), with its explanation
+	inline void writeTradeRouteLogLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- Trade route log WTP_TradeRoutes.txt: every turn, what each automated transport of the human player (Automate Transport and assigned routes R) considered and decided (with the reason why a route was not taken), and which goods pile up in the colonies. 1 = on, 0 = off ---\n");
+		fprintf(f, "TradeRouteLog=%d\n", kData.iTradeRouteLog);
+	}
 
 	inline Data& data()
 	{
@@ -510,6 +521,7 @@ namespace WtpTiming
 			kData.iLastTurn = -1;
 			kData.iPathfinderParallel = 0; // measured: serial is about 25-30% faster in the late game
 			kData.iPathfinderMinChildren = 0;
+			kData.iTradeRouteLog = 1;
 			LARGE_INTEGER kFreq;
 			kFreq.QuadPart = 0;
 			QueryPerformanceFrequency(&kFreq);
@@ -1243,15 +1255,22 @@ namespace WtpTiming
 			{
 				fprintf(f, "PathfinderParallel=%d\n", kData.iPathfinderParallel);
 				fprintf(f, "PathfinderMinChildren=%d\n", kData.iPathfinderMinChildren);
+				writeTradeRouteLogLine(f, kData);
 				fclose(f);
 			}
 			return;
 		}
 		char szLine[256];
+		bool bFoundTradeRouteLog = false; // the file has the switch of the trade route log
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
-			if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
+			if (sscanf(szLine, "TradeRouteLog=%d", &iValue) == 1)
+			{
+				bFoundTradeRouteLog = true;
+				kData.iTradeRouteLog = (iValue != 0) ? 1 : 0;
+			}
+			else if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
 			{
 				kData.iPathfinderParallel = iValue;
 			}
@@ -1261,6 +1280,17 @@ namespace WtpTiming
 			}
 		}
 		fclose(f);
+		if (!bFoundTradeRouteLog)
+		{
+			// an older settings file without the switch of the trade route log: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeTradeRouteLogLine(f, kData);
+				fclose(f);
+			}
+		}
 	}
 
 	// Call at the start of CvGame::doTurn (main thread): writes the report for everything since the last call, resets, reloads settings.
