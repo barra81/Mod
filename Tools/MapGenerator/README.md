@@ -77,7 +77,7 @@ Writes `Random New World Massive.ColonizationWBSave`, `preview.png`, `heightmap.
 - Europe plots (`europe_plots`): all open sea at least `EUROPE_DIST` = 7 tiles from the nearest land that is joined to a map edge through such sea, flooded from the east edge (Atlantic, `EUROPE_EAST`) and the west edge (Pacific, `EUROPE_WEST`) at once; each plot goes to the nearer edge. The access follows the coast, an island only pushes it back around itself. On the Atlantic side small islands (fewer than `ISLE_MAX_TILES` = 60 land tiles) keep Europe only `ISLE_EUROPE_DIST` = 3 tiles away, so an island in front of the coast does not push the Atlantic far from the mainland.
 - Final checks: features that a late carving put onto a new coast or a changed terrain, or that lost their river, are fixed (rules from `CIV4FeatureInfos.xml`); small water bodies cut off from the sea become lakes.
 
-The game plays this generator through the map script `PrivateMaps/Random_New_World.py` (below). The fixed Worldbuilder worlds of seeds 1-6 are no longer part of the mod (user 2026-11-23; the last ones are kept outside the mod in `Old mods/Random New World maps 2026-11-23`). After each change to the generator run
+The game plays this generator through the map script `PrivateMaps/A_Random_New_World.py` (below). The fixed Worldbuilder worlds of seeds 1-6 are no longer part of the mod (user 2026-11-23; the last ones are kept outside the mod in `Old mods/Random New World maps 2026-11-23`). After each change to the generator run
 
 ```
 python Tools/MapGenerator/publish_random.py     # gen_random.py and validate.py for seeds 1 to 6 into out_random/seed<N>, then make_mapscript.py
@@ -95,7 +95,7 @@ The world and the previews of each seed are in `Tools/MapGenerator/out_random/se
 
 ### In-game map script (`make_mapscript.py`)
 
-`PrivateMaps/Random_New_World.py` makes a new world with this generator in every game (map script list in Custom Game, grid by world size as above, two plot colony radius). The game runs Python 2.4, so `make_mapscript.py` rewrites `noise.py`, `place_names.py` and `gen_random.py` (without its output part) into Python 2.4 code with the `ast` module and packs it, with `CIV4FeatureInfos.xml` and `CIV4BonusInfos.xml`, into the map script built from `mapscript_template.py`:
+`PrivateMaps/A_Random_New_World.py` makes a new world with this generator in every game (map script list in Custom Game, grid by world size as above, two plot colony radius). The game runs Python 2.4, so `make_mapscript.py` rewrites `noise.py`, `place_names.py` and `gen_random.py` (without its output part) into Python 2.4 code with the `ast` module and packs it, with `CIV4FeatureInfos.xml` and `CIV4BonusInfos.xml`, into the map script built from `mapscript_template.py`:
 
 ```
 python Tools/MapGenerator/make_mapscript.py [--test=1,2,3] [--dump]   # --test: the rewritten code must give the same map as gen_random.py; --dump: out_random/mapscript_code.py
@@ -110,7 +110,7 @@ Rewrites: conditional expressions, set literals, set/dict comprehensions, `math.
 ```
 cl /O2 pyhost.c /link kernel32.lib      (INCLUDE/LIB: the Toolkit 2003 and the Windows SDK v6.0 in Mods/Compiler)
 set PYTHONPATH=<Civ4Colonization>/Assets/Python/System
-pyhost.exe run24.py "<Mod>/PrivateMaps/Random_New_World.py" 1 2 3
+pyhost.exe run24.py "<Mod>/PrivateMaps/A_Random_New_World.py" 1 2 3
 ```
 
 `run24.py` runs the generator of the map script like the game does and prints the progress with times; a seed that never finishes shows an endless loop (for example 2026-11-23: the pass carving looped when two parts of a landmass only touched at a corner).

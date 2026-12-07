@@ -741,7 +741,7 @@ CvWString CvInitCore::getMapScriptName() const
 void CvInitCore::setMapScriptName(const CvWString & szMapScriptName)
 {
 	// WTP: the exe's default map script A_New_World is not part of the mod (no public maps): Random New World instead
-	m_szMapScriptName = (szMapScriptName == L"A_New_World") ? CvWString(L"Random_New_World") : szMapScriptName;
+	m_szMapScriptName = (szMapScriptName == L"A_New_World") ? CvWString(L"A_Random_New_World") : szMapScriptName;
 	refreshCustomMapOptions();
 }
 

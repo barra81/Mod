@@ -2,9 +2,9 @@
 
 python Tools/MapGenerator/publish_random.py
 
-The worlds are not part of the mod any more (user 2026-11-23: the in-game map script PrivateMaps/Random_New_World.py
+The worlds are not part of the mod any more (user 2026-11-23: the in-game map script PrivateMaps/A_Random_New_World.py
 replaced them): each seed is written with its previews to Tools/MapGenerator/out_random/seed<N> and validated there; a seed whose map gen_random.py rejects goes on with the next seed (exit code 3).
-Afterwards PrivateMaps/Random_New_World.py is rebuilt (make_mapscript.py, with its self test on seed 1).
+Afterwards PrivateMaps/A_Random_New_World.py is rebuilt (make_mapscript.py, with its self test on seed 1).
 """
 import os, subprocess, sys
 
