@@ -573,11 +573,14 @@ class CvProductionChooserScreen:
 		# (as many rows as the active filter shows: the window shrinks with it)
 		iRows = self.countFilteredRows(pCity, lBuildRows) + 2
 		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + iQueueH + FILTER_BAR_H + iRows * iRowH + 12 + iFooterH)
+		# (the height of the whole list of this colony, without the filter: the top of the window stays where the unfiltered window
+		# would begin, so a filter that keeps only a few rows does not put the window far down in the next colony)
+		iFullH = min(iScreenH * 72 / 100, iTitleH + iRestH + iQueueH + FILTER_BAR_H + (len(lBuildRows) + 2) * iRowH + 12 + iFooterH)
 
 		# (the place on the screen: all widgets get it added, the main interface has absolute coordinates)
 		iOldY = self.OY
 		self.OX = (iScreenW - self.W) / 2
-		self.OY = (iScreenH - self.H) / 2
+		self.OY = (iScreenH - iFullH) / 2
 		if bRefresh:
 			self.OY = max(0, min(iOldY, iScreenH - self.H))
 		if self.bCityMode:
