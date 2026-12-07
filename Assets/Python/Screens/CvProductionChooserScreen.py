@@ -107,6 +107,7 @@ class CvProductionChooserScreen:
 		self.bNextQueued = False
 		self.bOpen = False
 		self.iLookAgain = 0
+		self.iExamineWait = 0 # frames the next colony waits for the city screen that "examine" opens (it waits as long as the city screen is up)
 		self.iShiftCamera = 0
 		self.iStillFrames = 0
 		self.tLastLook = None
@@ -1049,6 +1050,8 @@ class CvProductionChooserScreen:
 		if iKind == ROW_EXAMINE:
 			if not pCity.isNone():
 				CyInterface().selectCity(pCity, True)
+				# (the next colony waits until the city screen is closed again: it took the screen away before it was drawn)
+				self.iExamineWait = 60
 		elif iKind == ROW_BUY:
 			# as the popup: the project goes back on the order queue, then only its missing goods are bought
 			eHurry = int(HurryTypes.HURRY_GOLD)
@@ -1117,7 +1120,15 @@ class CvProductionChooserScreen:
 					self.bCityMode = False
 			return 0
 		if not self.bOpen:
-			# the next colony that waits: when nothing else (popup, diplomacy) is up or waiting
+			# the next colony that waits: when nothing else (popup, diplomacy) is up or waiting, and not while the city screen opened
+			# with "examine" is up (or still coming: iExamineWait frames)
+			if self.iExamineWait > 0:
+				if CyInterface().isCityScreenUp():
+					# (a few frames more once it is closed again)
+					self.iExamineWait = 3
+					return 0
+				self.iExamineWait -= 1
+				return 0
 			if len(self.lPending) > 0 and not self.isOtherPopupPending():
 				self.showNext()
 			return 0
