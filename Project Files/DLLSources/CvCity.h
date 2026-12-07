@@ -790,6 +790,9 @@ public:
 	void applyTradeRoutePreset(int iPreset);
 	void setImportFeeder(YieldTypes eYield, int iMaintainLevel, int iImportLimit);
 	bool isAutoMarketImport() const { return m_bAutoMarketImport; }
+	// WTP: deliveries go on when the warehouse is full (switch in the import/export window, trade route preset 2); off: the automated
+	// transports bring nothing more into a full warehouse, except what the production needs urgently
+	bool isStorageOverfillOk() const { return m_bStorageOverfillOk; }
 	void updateAutoMarketImport();
 	int getImportsLimit(YieldTypes eYield) const;
 	// R&R mod, vetiarvind, max yield import limit - End
@@ -932,6 +935,7 @@ protected:
 	mutable EnumMap<YieldTypes,bool> m_em_bYieldRankValid;
 
 	bool m_bAutoMarketImport; // WTP: trade route preset 1, the market goods imports are updated every few turns
+	bool m_bStorageOverfillOk; // WTP: deliveries into the full warehouse allowed (trade route preset 2)
 	bool m_bHasHurried; // Needed to remember (cache) if a hurry was conducted and we should complete the current build
 	int m_iSlaveWorkerProductionBonus;
 

@@ -15695,7 +15695,8 @@ int CvCity::getExportAvailable(YieldTypes eYield) const
 
 // WTP: trade route presets of the city screen (TASK_TRADEROUTE_PRESET). 0: building material: clay, stone and tools imported
 // with the feeder (at least 100, at most 150); horses, sailcloth, hardwood and rope imported with the feeder, their levels
-// unchanged; 1: switches the automatic market imports on or off (see updateAutoMarketImport). Export settings stay as they are
+// unchanged; 1: switches the automatic market imports on or off (see updateAutoMarketImport); 2: switches on or off whether the automated
+// transports go on delivering into the full warehouse (isStorageOverfillOk). Export settings stay as they are
 void CvCity::applyTradeRoutePreset(int iPreset)
 {
 	if (iPreset == 0)
@@ -15718,6 +15719,10 @@ void CvCity::applyTradeRoutePreset(int iPreset)
 		{
 			updateAutoMarketImport();
 		}
+	}
+	else if (iPreset == 2)
+	{
+		m_bStorageOverfillOk = !m_bStorageOverfillOk;
 	}
 }
 
