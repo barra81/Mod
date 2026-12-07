@@ -895,7 +895,8 @@ int pathDestValid(int iToX, int iToY, const void* pointer, FAStar* finder)
 	if (bAIControl)
 	{	/*  BETTER_BTS_AI_MOD, Efficiency, 11/04/09, jdog5000: START
 		switch order as AI_getAnyPlotDanger is more expensive */
-		if (pSelectionGroup->getDomainType() == DOMAIN_LAND)
+		// WTP: MOVE_ANY_AREA: the way starts on another landmass (transport to a plot: on foot from the landing plot)
+		if (pSelectionGroup->getDomainType() == DOMAIN_LAND && !(iFlags & MOVE_ANY_AREA))
 		{
 			CvArea const& kGroupArea = *pSelectionGroup->area();
 			if (!kToPlot.isArea(kGroupArea) &&

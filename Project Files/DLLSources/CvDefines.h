@@ -37,6 +37,7 @@
 #define MOVE_DIRECT_RAID									(0x00010000) // WTP : Changed value due to clashing with a K-Mod flag
 #define MOVE_NO_PEAK										(0x00020000) // WTP: no way over peaks without a road (units that may climb them: colonists going to their job)
 // R&R, ray, Natives raiding party - END
+#define MOVE_ANY_AREA										(0x00040000) // WTP: the way from a plot of another landmass (where a ship puts the unit ashore), also for AI controlled groups
 
 #define RANDPLOT_LAND										(0x00000001)
 #define RANDPLOT_UNOWNED									(0x00000002)

@@ -23531,8 +23531,9 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 			std::sort(aNear.begin(), aNear.end());
 			for (uint i = 0; i < aNear.size() && i < 8 && (int)aDrops.size() < TRAVEL_MAX_DROPS; ++i)
 			{
+				// (MOVE_ANY_AREA: the traveller is still on another landmass, the way of an automated group would end there)
 				int iFoot;
-				if (getGroup()->generatePath(aNear[i].second, pTarget, 0, false, &iFoot, -1, true))
+				if (getGroup()->generatePath(aNear[i].second, pTarget, MOVE_ANY_AREA, false, &iFoot, -1, true))
 				{
 					aDrops.push_back(std::make_pair(iFoot, aNear[i].second));
 				}
@@ -23606,6 +23607,10 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 				const int iApproach = AI_travelShipApproach(*pShip, *pPort);
 				if (iApproach == MAX_INT)
 				{
+					// WTP: why the ship does not come (full of goods or passengers, or no sea way to the port)
+					if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d %S cannot travel with %S from %d,%d: room %d (needs %d) or no sea way to the port",
+						getOwnerINLINE(), kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pShip->getName().GetCString(), pPort->getX_INLINE(), pPort->getY_INLINE(),
+						pShip->cargoSpaceAvailable(getSpecialUnitType(), getDomainType()), getUnitInfo().getBerthSize());
 					continue;
 				}
 				for (uint d = 0; d < aDrops.size(); ++d)
@@ -23615,6 +23620,9 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 					int iSail;
 					if ((bLong && bCoastal) || travelShipPlot(*pShip, *pPort, *pLoopDrop, iSail) == NULL)
 					{
+						if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d %S cannot travel with %S from %d,%d to %d,%d: %s",
+							getOwnerINLINE(), kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pShip->getName().GetCString(), pPort->getX_INLINE(), pPort->getY_INLINE(),
+							pLoopDrop->getX_INLINE(), pLoopDrop->getY_INLINE(), (bLong && bCoastal) ? "too far for a coastal transport" : "no sea way to the landing plot");
 						continue;
 					}
 					const int iTotal = std::max(aPorts[p].first, iApproach) + iSail + aDrops[d].first;
