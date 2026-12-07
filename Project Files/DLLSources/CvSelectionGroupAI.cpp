@@ -1026,12 +1026,14 @@ static bool WTP_getRoutePathCached(CvSelectionGroupAI* pGroup, const CvCity* pSo
 		*piTurns = itRoute->second.second;
 		return itRoute->second.first;
 	}
-	// WTP: with many searches (WTP_ROUTE_PATH_HALF_MIN_SEARCHES and more in the last turn change) the AI players' paths are made only every second turn: half of the
-	// pairs of source and destination colony (source id + destination id + turn is even) are searched in a turn, for the other half the result of the turn before
-	// (or of up to WTP_ROUTE_PATH_MAX_AGE turns before) is used. A coastal path of a colony pair hardly ever changes; the pairs are only used to estimate how much to load.
+	// WTP: with many searches (WTP_ROUTE_PATH_HALF_MIN_SEARCHES and more in the last turn change) the AI players' paths are made only every
+	// WTP_ROUTE_PATH_EVERY-th turn: a quarter of the pairs of source and destination colony ((source id + destination id + turn) % 4 is 0) are searched
+	// in a turn, for the others the result of up to WTP_ROUTE_PATH_MAX_AGE turns before is used (every second turn before 2026-12-07: still about
+	// 840 searches and up to 3.5 s per turn change in the late game). A coastal path of a colony pair hardly ever changes; the pairs are only used to estimate how much to load.
 	// The human player's transports always search.
 	static const int WTP_ROUTE_PATH_HALF_MIN_SEARCHES = 300;
-	static const int WTP_ROUTE_PATH_MAX_AGE = 4;
+	static const int WTP_ROUTE_PATH_EVERY = 4;
+	static const int WTP_ROUTE_PATH_MAX_AGE = 8;
 	static int iSearchTurn = -1;
 	static int iSearchGame = -1;
 	static int iSearchesLastTurn = 0;
@@ -1065,7 +1067,7 @@ static bool WTP_getRoutePathCached(CvSelectionGroupAI* pGroup, const CvCity* pSo
 			}
 		}
 	}
-	if (!pGroup->isHuman() && iSearchesLastTurn >= WTP_ROUTE_PATH_HALF_MIN_SEARCHES && ((pSourceCity->getID() + pDestinationCity->getID() + iTurn) % 2) != 0)
+	if (!pGroup->isHuman() && iSearchesLastTurn >= WTP_ROUTE_PATH_HALF_MIN_SEARCHES && ((pSourceCity->getID() + pDestinationCity->getID() + iTurn) % WTP_ROUTE_PATH_EVERY) != 0)
 	{
 		std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, std::pair<std::pair<bool, int>, int> >::const_iterator itLast = aLastPaths.find(kRouteKey);
 		if (itLast != aLastPaths.end() && iTurn - itLast->second.second <= WTP_ROUTE_PATH_MAX_AGE)

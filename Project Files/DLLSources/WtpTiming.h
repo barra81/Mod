@@ -179,7 +179,8 @@
 // 19. Turn 532: AI_tradeRoutes 19.5 s, of it 8.2 s colony to colony path searches (1,384 cache misses, 6 ms; the first coastal transport of a nation pays all of them, one
 //     ship 6.2 s). Change (agreed with the tester, "spread over several turns"): AI players only, with 300 or more searches in the last turn: half of the pairs
 //     (source id + destination id + turn even) are searched per turn, for the others the result of an earlier turn (at most 4 turns old) is used; counter
-//     CNT_ROUTEPATH_STALE_USED.
+//     CNT_ROUTEPATH_STALE_USED. (2026-12-07: every 4th turn per pair, kept up to 8 turns; empty coastal transports of the AI in their own colony plan
+//     their trips every second turn, CNT_COAST_PLAN_SKIPPED, agreed with the tester)
 // 20. Governor game, turns 235-255 (1,900 units, 220 cities, 4 AIs; compared with two longer games): turn time 8.8 s (older Governor game 10.6 s, Conquistador
 //     game 7.8 s with fewer units). The 100,000-300,000 tiny searches per turn of the transports are AI_europeUpdate (80-95% of all searches, 10,000 per call at
 //     15-25 calls), but they cost only 0.2-0.6 s together (2-4 microseconds each, so cache hits or searches that end at once): they only inflate the counter.
@@ -428,6 +429,7 @@ namespace WtpTiming
 		CNT_ROUTEPATH_STALE_USED,
 		CNT_FOUNDERS_COUNTED,
 		CNT_FOUNDERS_CACHED,
+		CNT_COAST_PLAN_SKIPPED,
 		CNT_COUNT
 	};
 
@@ -452,9 +454,10 @@ namespace WtpTiming
 		"AI_doWfTask: waiting colonists that skipped the search for a new profession because it is the other half of the colonists' turn (only with 500 or more asked in the last turn)",
 		"CvUnitAI::AI_combatSeaMove: warships that skipped their move in peace because it is not their turn (game option AI Ship Limit, AiWarshipPeaceEvery)",
 		"CvUnitAI::AI_combatSeaMove: warships that did not search a target city (AI_moveTowardsVictimCity) in peace because it is not their turn (game option AI Ship Limit, AiWarshipVictimEvery)",
-		"AI_tradeRoutes: colony to colony paths taken from an earlier turn instead of a new search (other half of the pairs, only with 300 or more searches in the last turn)",
+		"AI_tradeRoutes: colony to colony paths taken from an earlier turn instead of a new search (three of four pairs, each pair is searched every 4th turn, only with 300 or more searches in the last turn)",
 		"AI_desiredCityCount: founders on the map counted with the loop over all units of the player (a unit came onto the map or left it since the last count)",
-		"AI_desiredCityCount: founders on the map taken from the last count (no unit of the player came onto the map or left it since)"
+		"AI_desiredCityCount: founders on the map taken from the last count (no unit of the player came onto the map or left it since)",
+		"AI_transportCoastMove: empty coastal transports of the AI in their own colony that did not plan a trip because it is the other half of them (every second turn)"
 	};
 
 	// buckets of the single updateMoves calls (ms, upper limits)

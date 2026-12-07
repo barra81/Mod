@@ -5219,6 +5219,20 @@ void CvUnitAI::AI_transportCoastMove()
 		}
 	}
 
+	// WTP (user 2026-12-07, performance): an empty coastal transport of the AI in its own colony plans its next trip only every second turn
+	// (half of them in a turn, unit id + turn): the planning (paths to many colonies) cost the AI about 2 s per turn change on a massive map,
+	// 85 ms per transport. One with cargo always plans (it unloads there), the human player's transports are not touched.
+	if (!isHuman() && getCargo() == 0 && ((getID() + GC.getGameINLINE().getGameTurn()) % 2) != 0)
+	{
+		const CvCity* const pHere = plot()->getPlotCity();
+		if (pHere != NULL && pHere->getOwnerINLINE() == getOwnerINLINE())
+		{
+			WtpTiming::count(WtpTiming::CNT_COAST_PLAN_SKIPPED, 1);
+			getGroup()->pushMission(MISSION_SKIP);
+			return;
+		}
+	}
+
 	if (getGroup()->AI_tradeRoutes())
 	{
 		return;
