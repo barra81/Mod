@@ -26,6 +26,9 @@ g_FromHotkey = False
 
 BTN_UNIT = 33000 # + the slot of the column (the unit icon: show the transport on the map)
 BTN_SELECT_ALL = 34000 # + the slot of the column (all listed routes for this transport; a second click takes it back)
+BTN_DANGER_ALL_SEA = 30007 # all ships: enemies stop / evade
+BTN_DANGER_ALL_LAND = 30008 # all land transports: the same
+BTN_DANGER = 35000 # + the slot of the column: enemies near: the transport stops (waits for orders) / goes on and only evades them (COMMAND_IGNORE_DANGER)
 
 # transports that were asked for a name lately (unit id -> time), and the numbers of the names that are offered but not answered yet
 g_RenameAsked = {}
@@ -253,6 +256,50 @@ class CvTransportRoutesOverview:
 		screen.addPanel("TROSearchBG", u"", u"", False, False, self.iSearchX, iY - 2, self.iSearchW, 34, PanelStyles.PANEL_STYLE_IN, WidgetTypes.WIDGET_GENERAL, BTN_SEARCH, -1)
 		screen.setButtonGFC("TROClearSearch", u"<font=3b>X</font>", "", self.iSearchX + self.iSearchW + 8, iY - 2, 40, 34, WidgetTypes.WIDGET_GENERAL, BTN_CLEAR_SEARCH, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 		self.drawSearchText()
+		self.drawDangerAllButtons()
+
+	# right of the search: enemies stop / evade for all ships and for all land transports at once (every transport of the list, whatever the filters show)
+	def drawDangerAllButtons(self):
+		screen = self.getScreen()
+		iX = self.iSearchX + self.iSearchW + 64
+		for (szName, bLand, iData, szDomainKey) in (("TRODangerSea", False, BTN_DANGER_ALL_SEA, "TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_ALL_SEA"), ("TRODangerLand", True, BTN_DANGER_ALL_LAND, "TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_ALL_LAND")):
+			szState = self.getDangerAllState(bLand)
+			screen.setButtonGFC(szName, u"<font=2>" + localText.getText(szDomainKey, (szState,)) + u"</font>", "", iX, self.TOOLBAR_Y - 2, 300, 34, WidgetTypes.WIDGET_GENERAL, iData, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+			iX += 310
+
+	# the setting of all transports of a domain: stop, evade or mixed
+	def getDangerAllState(self, bLand):
+		iEvade = 0
+		iAll = 0
+		for dTransport in self.Transports:
+			if dTransport["land"] == bLand:
+				iAll += 1
+				if dTransport.get("evade", False):
+					iEvade += 1
+		if iAll > 0 and iEvade == iAll:
+			return localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STATE_EVADE", ())
+		if iEvade > 0:
+			return localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STATE_MIXED", ())
+		return localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STATE_STOP", ())
+
+	# a click: all of the domain evade, or (when all evade already) all stop
+	def setDangerAll(self, bLand):
+		bAllEvade = True
+		for dTransport in self.Transports:
+			if dTransport["land"] == bLand and not dTransport.get("evade", False):
+				bAllEvade = False
+				break
+		bNew = not bAllEvade
+		iNew = 0
+		if bNew:
+			iNew = 1
+		for dTransport in self.Transports:
+			if dTransport["land"] != bLand or dTransport.get("evade", False) == bNew:
+				continue
+			CyMessageControl().sendDoCommand(dTransport["unit"], CommandTypes.COMMAND_IGNORE_DANGER, iNew, -1, False)
+			dTransport["evade"] = bNew
+		self.drawDangerAllButtons()
+		self.drawColumns()
 
 	def drawSearchText(self):
 		screen = self.getScreen()
@@ -337,6 +384,7 @@ class CvTransportRoutesOverview:
 		dTransport["land"] = (pHead.getDomainType() == DomainTypes.DOMAIN_LAND)
 		dTransport["auto"] = (int(pGroup.getAutomateType()) == int(AutomateTypes.AUTOMATE_TRANSPORT_FULL))
 		dTransport["rawName"] = pHead.getNameNoDesc()
+		dTransport["evade"] = pHead.isIgnoreDanger()
 		pPlot = pHead.plot()
 		szWhere = u"(%d, %d)" % (pHead.getX(), pHead.getY())
 		if pPlot != None and not pPlot.isNone() and pPlot.isCity():
@@ -401,6 +449,7 @@ class CvTransportRoutesOverview:
 			screen.hide("TROManual" + str(iSlot))
 			screen.hide("TROManualDone" + str(iSlot))
 			screen.hide("TROSelectAll" + str(iSlot))
+			screen.hide("TRODanger" + str(iSlot))
 			screen.hide(self.getTableName(iSlot))
 		self.iUsedSlots = iShown
 
@@ -461,6 +510,14 @@ class CvTransportRoutesOverview:
 			screen.show(szAll)
 		else:
 			screen.hide(szAll)
+		# right of it: what the transport does when enemies of its own kind come near (ships, or land units for wagons): stop and wait for
+		# orders, or go on with its routes and only keep out of their way
+		szDanger = "TRODanger" + str(iSlot)
+		szKey = "TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STOP"
+		if dTransport.get("evade", False):
+			szKey = "TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_EVADE"
+		screen.setButtonGFC(szDanger, u"<font=2>" + localText.getText(szKey, ()) + u"</font>", "", iX + 56 + 178, self.HEAD_Y + 46, 170, 26, WidgetTypes.WIDGET_GENERAL, BTN_DANGER + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		screen.show(szDanger)
 
 	def drawTable(self, iSlot, dTransport, iX):
 		screen = self.getScreen()
@@ -586,6 +643,12 @@ class CvTransportRoutesOverview:
 				elif iData >= BTN_SELECT_ALL and iData < BTN_SELECT_ALL + 100:
 					self.selectAll(iData - BTN_SELECT_ALL)
 					return 0
+				elif iData == BTN_DANGER_ALL_SEA or iData == BTN_DANGER_ALL_LAND:
+					self.setDangerAll(iData == BTN_DANGER_ALL_LAND)
+					return 0
+				elif iData >= BTN_DANGER and iData < BTN_DANGER + 100:
+					self.toggleDanger(iData - BTN_DANGER)
+					return 0
 				elif iData >= BTN_UNIT and iData < BTN_UNIT + 100:
 					self.showOnMap(iData - BTN_UNIT)
 					return 0
@@ -682,6 +745,25 @@ class CvTransportRoutesOverview:
 		iX = self.aColumnX[iSlot]
 		self.drawInfo(iSlot, dTransport, iX)
 		self.drawTable(iSlot, dTransport, iX)
+
+	# enemies near: stop (wait for orders) or go on and only evade them (the flag of the head unit, which runs the automation, see
+	# CvUnitAI::AI_breakAutomation; the command only works for the head of a group)
+	def toggleDanger(self, iSlot):
+		iIndex = self.iFirst + iSlot
+		if iIndex < 0 or iIndex >= len(self.aVisible):
+			return
+		dTransport = self.Transports[self.aVisible[iIndex]]
+		bNew = not dTransport.get("evade", False)
+		pHead = self.player.getUnit(dTransport["unit"])
+		if pHead is None or pHead.isNone():
+			return
+		iNew = 0
+		if bNew:
+			iNew = 1
+		CyMessageControl().sendDoCommand(pHead.getID(), CommandTypes.COMMAND_IGNORE_DANGER, iNew, -1, False)
+		dTransport["evade"] = bNew
+		self.drawInfo(iSlot, dTransport, self.aColumnX[iSlot])
+		self.drawDangerAllButtons()
 
 	# the popup that renames a transport (the same one as for the name suggestion, with the current name)
 	def renameTransport(self, iSlot):
