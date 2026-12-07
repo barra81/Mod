@@ -213,6 +213,8 @@ DllExport float directionAngle(DirectionTypes eDirection);
 int getDirectionDiff(DirectionTypes direction1, DirectionTypes direction2);
 DirectionTypes getDirectionFrom_dX_dY(int dX, int dY);
 bool atWar(TeamTypes eTeamA, TeamTypes eTeamB);
+// WTP: whether an enemy unit of eDomain can attack kTarget next turn (its full moves, terrain and roads, a colony of eTeam blocks the way)
+bool wtpEnemyThreatensPlot(const CvPlot& kTarget, TeamTypes eTeam, DomainTypes eDomain, int iSearchRange, bool bCivilian);
 bool isPotentialEnemy(TeamTypes eOurTeam, TeamTypes eTheirTeam);
 
 DllExport CvCity* getCity(const IDInfo& city);

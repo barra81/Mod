@@ -807,6 +807,139 @@ bool PUF_isMissionAIType(CvUnit const* pUnit, int iMissionAI, int iDummy)
 	return (pUnit->AI().AI_getGroup()->AI_getMissionAIType_() == eMissionAI);
 }
 
+// WTP: can kEnemy attack kTarget in its next turn? A search over the plots around kTarget (iRange plots in each direction) with the real
+// movement costs (terrain, roads, rivers) and the full moves of the unit: it can attack when it reaches a plot next to kTarget with moves
+// left. A colony of eTeam cannot be passed (it would have to be taken first), a land unit stays on land, a ship on water.
+static bool wtpEnemyReaches(const CvUnit& kEnemy, const CvPlot& kTarget, TeamTypes eTeam, int iRange)
+{
+	const int iSide = 2 * iRange + 1;
+	const int iNodes = iSide * iSide;
+	std::vector<int> aiCost(iNodes, MAX_INT);
+	std::vector<bool> abDone(iNodes, false);
+	const int iTX = kTarget.getX_INLINE();
+	const int iTY = kTarget.getY_INLINE();
+	const CvPlot* const pStart = kEnemy.plot();
+	// (the offset of the start from the target, the map may wrap)
+	int iStart = -1;
+	for (int iDX = -iRange; iDX <= iRange && iStart < 0; ++iDX)
+	{
+		for (int iDY = -iRange; iDY <= iRange; ++iDY)
+		{
+			if (plotXY(iTX, iTY, iDX, iDY) == pStart)
+			{
+				iStart = (iDX + iRange) * iSide + (iDY + iRange);
+				break;
+			}
+		}
+	}
+	if (iStart < 0)
+	{
+		return false;
+	}
+	const int iMoves = kEnemy.maxMoves();
+	const bool bLand = kEnemy.getDomainType() == DOMAIN_LAND;
+	aiCost[iStart] = 0;
+	for (;;)
+	{
+		int iCur = -1;
+		for (int i = 0; i < iNodes; ++i)
+		{
+			if (!abDone[i] && aiCost[i] < MAX_INT && (iCur < 0 || aiCost[i] < aiCost[iCur]))
+			{
+				iCur = i;
+			}
+		}
+		if (iCur < 0 || aiCost[iCur] >= iMoves)
+		{
+			return false; // (no plot left from which it can still move or attack)
+		}
+		abDone[iCur] = true;
+		const int iCX = iCur / iSide - iRange;
+		const int iCY = iCur % iSide - iRange;
+		const CvPlot* const pCur = plotXY(iTX, iTY, iCX, iCY);
+		for (int iNX = iCX - 1; iNX <= iCX + 1; ++iNX)
+		{
+			for (int iNY = iCY - 1; iNY <= iCY + 1; ++iNY)
+			{
+				if ((iNX == iCX && iNY == iCY) || iNX < -iRange || iNX > iRange || iNY < -iRange || iNY > iRange)
+				{
+					continue;
+				}
+				if (iNX == 0 && iNY == 0)
+				{
+					return true; // next to the target with moves left: it can attack
+				}
+				const int iNext = (iNX + iRange) * iSide + (iNY + iRange);
+				if (abDone[iNext])
+				{
+					continue;
+				}
+				const CvPlot* const pNext = plotXY(iTX, iTY, iNX, iNY);
+				if (pNext == NULL || pCur == NULL || pNext->isImpassable() || (bLand ? pNext->isWater() : !pNext->isWater()))
+				{
+					continue;
+				}
+				const CvCity* const pCity = pNext->getPlotCity();
+				if (pCity != NULL && pCity->getTeam() == eTeam)
+				{
+					continue; // our colony stands in its way
+				}
+				const int iCost = aiCost[iCur] + std::max(1, pNext->movementCost(&kEnemy, pCur, true));
+				if (iCost < aiCost[iNext])
+				{
+					aiCost[iNext] = iCost;
+				}
+			}
+		}
+	}
+}
+
+// WTP: whether an enemy unit of eDomain that can attack is able to attack kTarget next turn (wtpEnemyReaches); a colony of eTeam on kTarget is
+// always safe. Enemy: at war with eTeam, or a ship of hidden nationality (privateer). bCivilian: hostile natives and other barbarians do not
+// count (too weak for an escort to matter, as AI_getPlotDanger with bCivilian). Animals never count.
+bool wtpEnemyThreatensPlot(const CvPlot& kTarget, TeamTypes eTeam, DomainTypes eDomain, int iSearchRange, bool bCivilian)
+{
+	const CvCity* const pHere = kTarget.getPlotCity();
+	if (pHere != NULL && pHere->getTeam() == eTeam)
+	{
+		return false;
+	}
+	for (int iDX = -iSearchRange; iDX <= iSearchRange; ++iDX)
+	{
+		for (int iDY = -iSearchRange; iDY <= iSearchRange; ++iDY)
+		{
+			const CvPlot* const pLoopPlot = plotXY(kTarget.getX_INLINE(), kTarget.getY_INLINE(), iDX, iDY);
+			if (pLoopPlot == NULL || (iDX == 0 && iDY == 0))
+			{
+				continue;
+			}
+			CLLNode<IDInfo>* pUnitNode = pLoopPlot->headUnitNode();
+			while (pUnitNode != NULL)
+			{
+				const CvUnit* const pLoopUnit = pLoopPlot->getUnitNodeLoop(pUnitNode);
+				if (pLoopUnit == NULL || pLoopUnit->getDomainType() != eDomain || pLoopUnit->isCargo() || pLoopUnit->getTeam() == eTeam
+					|| !pLoopUnit->canAttack() || pLoopUnit->getUnitInfo().isAnimal() || pLoopUnit->isInvisible(eTeam, false))
+				{
+					continue;
+				}
+				if (!atWar(pLoopUnit->getTeam(), eTeam) && !pLoopUnit->getUnitInfo().isHiddenNationality())
+				{
+					continue;
+				}
+				if (bCivilian && (pLoopUnit->isBarbarian() || GET_TEAM(pLoopUnit->getTeam()).isBarbarian()))
+				{
+					continue;
+				}
+				if (wtpEnemyReaches(*pLoopUnit, kTarget, eTeam, iSearchRange))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 namespace
 {
 	// Returns true if no enemy was found near the kGroup's potential target plot x,y. False otherwise
@@ -822,6 +955,15 @@ namespace
 		{
 			CvPlot* const pPlot = GC.getMap().plotINLINE(x, y);
 
+			// WTP (user 2026-12-07): a colony of the own team is the safest plot a unit can reach: the defenders protect it there, so it
+			// counts as safe as destination and on the way, whatever enemies stand near it (before, an automated transport waited outside
+			// a colony with an enemy nearby instead of going into it)
+			const CvCity* const pCity = (pPlot != NULL) ? pPlot->getPlotCity() : NULL;
+			if (pCity != NULL && pCity->getTeam() == kGroup.getTeam())
+			{
+				return true;
+			}
+
 			if (kGroup.getDomainType() == DOMAIN_SEA)
 			{
 				if (kPlayer.AI_getWaterDanger(pPlot, -1, true, true, false) > 0)
@@ -830,8 +972,10 @@ namespace
 
 			if (kGroup.getDomainType() == DOMAIN_LAND)
 			{
-				// WTP: only hostile tribes and colonies count: animals and hostile natives are too weak
-				if (kPlayer.AI_getPlotDanger(pPlot, 2, false, false, true) > 0)
+				// WTP: only hostile tribes and colonies count: animals and hostile natives are too weak. An enemy counts only if it can
+				// attack the plot next turn with its moves (terrain, roads; up to 4 plots away), and a colony of ours in between stops it
+				// (wtpEnemyThreatensPlot; before: any enemy within 2 plots, enemy borders next to the plot too)
+				if (kPlayer.AI_getPlotDanger(pPlot, 4, false, false, true) > 0 && wtpEnemyThreatensPlot(*pPlot, kGroup.getTeam(), DOMAIN_LAND, 4, true))
 					return false;
 			}
 		}
