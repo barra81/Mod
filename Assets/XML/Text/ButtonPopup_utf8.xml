@@ -879,9 +879,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_HELP</Tag>
-		<English>[COLOR_CYAN]Click: show only these (on / off). Several: the list follows the order of the clicks.[COLOR_REVERT]</English>
-		<German>[COLOR_CYAN]Klick: nur diese zeigen (an / aus). Mehrere: die Liste folgt der Reihenfolge der Klicks.[COLOR_REVERT]</German>
-		<Russian>[COLOR_CYAN]Щелчок: показать только их (вкл. / выкл.). Несколько: список идёт в порядке щелчков.[COLOR_REVERT]</Russian>
+		<English>[COLOR_CYAN]Click: show only these (on / off). Several: the list follows the order of the clicks. Right click: all filters off.[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Klick: nur diese zeigen (an / aus). Mehrere: die Liste folgt der Reihenfolge der Klicks. Rechtsklick: alle Filter aus.[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Щелчок: показать только их (вкл. / выкл.). Несколько: список идёт в порядке щелчков. Правый щелчок: все фильтры выкл.[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED</Tag>
@@ -933,9 +933,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_CITY_HEADER</Tag>
-		<English>[COLOR_CYAN]Click: replaces the current project. Shift+click: at the end of the queue. Ctrl+click: in front of the current one.[COLOR_REVERT]</English>
-		<German>[COLOR_CYAN]Klick: ersetzt das aktuelle Projekt. Shift+Klick: ans Ende der Bauliste. Strg+Klick: vor das aktuelle Projekt.[COLOR_REVERT]</German>
-		<Russian>[COLOR_CYAN]Щелчок: заменяет текущий проект. Shift+щелчок: в конец очереди. Ctrl+щелчок: перед текущим.[COLOR_REVERT]</Russian>
+		<English>[COLOR_CYAN]Click: replaces the current project. Shift+click: at the end of the queue. Ctrl+click: in front of the current one. Alt+click: repeat the unit.[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Klick: ersetzt das aktuelle Projekt. Shift+Klick: ans Ende der Bauliste. Strg+Klick: vor das aktuelle Projekt. Alt+Klick: Einheit dauerhaft wiederholen.[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Щелчок: заменяет текущий проект. Shift+щелчок: в конец очереди. Ctrl+щелчок: перед текущим. Alt+щелчок: повторять юнит.[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_QUEUE</Tag>

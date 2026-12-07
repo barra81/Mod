@@ -3308,28 +3308,12 @@ CvUnit* CvSelectionGroupAI::AI_ejectBestDefender(CvPlot* pDefendPlot)
 // Protected Functions...
 
 // R&R mod, vetiarvind, max yield import limit - start
+// WTP: the flag (Trade Route Manager: 'Enemies: evade') no longer makes the paths of the routes go through danger: the transport only does not
+// stop for enemies (CvUnitAI::AI_breakAutomation) and keeps out of their way, so the paths are always searched without MOVE_IGNORE_DANGER
 bool CvSelectionGroupAI::getIgnoreDangerStatus() const
 {
-	bool bIgnoreDanger = false;
-
-	CLLNode<IDInfo>* pUnitNode = headUnitNode();
-	while (pUnitNode != NULL)
-	{
-		CvUnit* pLoopUnit = ::getUnit(pUnitNode->m_data);
-		pUnitNode = nextUnitNode(pUnitNode);
-
-		if (pLoopUnit != NULL && !pLoopUnit->isCargo())
-		{
-			if (pLoopUnit->isIgnoreDanger())
-			{
-				bIgnoreDanger = true;
-				break;
-			}
-		}
-	}
-	return bIgnoreDanger;
+	return false;
 }
-
 
 // R&R mod, vetiarvind, max yield import limit - end
 // Private Functions...

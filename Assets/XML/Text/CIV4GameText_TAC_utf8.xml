@@ -1765,6 +1765,78 @@
 		<Russian>[COLOR_CYAN]Остановка в пути: %s1_city[NEWLINE]загружает%s2_yields[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_TO</Tag>
+		<English>[COLOR_CYAN]Transport to %s1_place[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Transport nach %s1_place[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Транспорт в %s1_place[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_ABOARD</Tag>
+		<English>[COLOR_CYAN]Aboard %s1_ship, goes ashore at %s2_place[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]An Bord von %s1_ship, geht in %s2_place an Land[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]На борту %s1_ship, высадка: %s2_place[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_WAITS</Tag>
+		<English>[COLOR_CYAN]Waits in %s1_place for %s2_ship[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Wartet in %s1_place auf %s2_ship[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Ждёт в %s1_place: %s2_ship[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_TO_PORT</Tag>
+		<English>[COLOR_CYAN]On the way to %s1_place, %s2_ship picks it up there[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Unterwegs nach %s1_place, dort holt %s2_ship sie ab[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]В пути в %s1_place, там заберёт %s2_ship[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_WALKS</Tag>
+		<English>[COLOR_CYAN]Walks there (no transport needed)[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Läuft zu Fuß (kein Transport nötig)[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Идёт пешком (транспорт не нужен)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_ALL_SEA</Tag>
+		<English>All ships, enemies: %s1</English>
+		<German>Alle Schiffe, Feinde: %s1</German>
+		<Russian>Все корабли, враги: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_ALL_LAND</Tag>
+		<English>All land transports, enemies: %s1</English>
+		<German>Alle Landtransporter, Feinde: %s1</German>
+		<Russian>Весь наземный транспорт, враги: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STATE_STOP</Tag>
+		<English>stop</English>
+		<German>anhalten</German>
+		<Russian>стоять</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STATE_EVADE</Tag>
+		<English>evade</English>
+		<German>ausweichen</German>
+		<Russian>обходить</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STATE_MIXED</Tag>
+		<English>mixed</English>
+		<German>gemischt</German>
+		<Russian>по-разному</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STOP</Tag>
+		<English>Enemies: stop</English>
+		<German>Feinde: anhalten</German>
+		<Russian>Враги: стоять</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_EVADE</Tag>
+		<English>Enemies: evade</English>
+		<German>Feinde: ausweichen</German>
+		<Russian>Враги: обходить</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRADE_ORDER_WAIT</Tag>
 		<English>[COLOR_CYAN]Waits in %s1_city[NEWLINE]for the production of%s2_yields[COLOR_REVERT]</English>
 		<German>[COLOR_CYAN]Wartet in %s1_city[NEWLINE]auf die Produktion von%s2_yields[COLOR_REVERT]</German>

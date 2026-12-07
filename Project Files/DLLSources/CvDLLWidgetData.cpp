@@ -1729,7 +1729,8 @@ void CvDLLWidgetData::doTrain(const CvWidgetDataStruct &widgetDataStruct)
 
 	if (widgetDataStruct.m_iData2 != FFreeList::INVALID_INDEX)
 	{
-		gDLL->sendPushOrder(widgetDataStruct.m_iData2, ORDER_TRAIN, eUnit, false, false, false);
+		// WTP: Alt + click repeats the unit (as in the city screen), also in the production popup and the production list window at the start of the turn
+		gDLL->sendPushOrder(widgetDataStruct.m_iData2, ORDER_TRAIN, eUnit, gDLL->altKey(), false, false);
 	}
 	else
 	{

@@ -12090,6 +12090,42 @@ bool CvUnitAI::AI_continueMission(int iAbortDistance, MissionAITypes eValidMissi
 	return false;
 }
 
+// WTP: danger for an automated transport (trade routes): only enemy units of its own domain that can attack it count. A ship cannot be attacked by
+// land units (and is safe from them in a colony as long as the colony holds), a wagon not by ships; enemy borders nearby do not count either.
+// AI_getUnitDanger counted all of them (and the land units around a colony for a ship in it), so the routes stopped for nothing.
+static bool wtpTransportDanger(const CvUnit& kUnit, int iRange)
+{
+	const CvPlot* const pPlot = kUnit.plot();
+	const TeamTypes eTeam = kUnit.getTeam();
+	if (pPlot == NULL)
+	{
+		return false;
+	}
+	for (int iDX = -iRange; iDX <= iRange; ++iDX)
+	{
+		for (int iDY = -iRange; iDY <= iRange; ++iDY)
+		{
+			CvPlot* const pLoopPlot = plotXY(pPlot->getX_INLINE(), pPlot->getY_INLINE(), iDX, iDY);
+			if (pLoopPlot == NULL)
+			{
+				continue;
+			}
+			CLLNode<IDInfo>* pUnitNode = pLoopPlot->headUnitNode();
+			while (pUnitNode != NULL)
+			{
+				const CvUnit* const pLoopUnit = pLoopPlot->getUnitNodeLoop(pUnitNode);
+				if (pLoopUnit == NULL || pLoopUnit->getDomainType() != kUnit.getDomainType() || pLoopUnit->isCargo() || !atWar(pLoopUnit->getTeam(), eTeam)
+					|| !pLoopUnit->canAttack() || pLoopUnit->getUnitInfo().isAnimal() || pLoopUnit->isInvisible(eTeam, false))
+				{
+					continue;
+				}
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 bool CvUnitAI::AI_breakAutomation()
 {
 	if (!isAutomated())
@@ -12121,7 +12157,9 @@ bool CvUnitAI::AI_breakAutomation()
 		}
 	}
 
-	if (!bBreak && GET_PLAYER(getOwnerINLINE()).AI_getUnitDanger(this, visibilityRange(), false, false))
+	// WTP: automated transports only stop for enemies of their own domain (wtpTransportDanger)
+	const bool bTransportAutomation = getGroup()->getAutomateType() == AUTOMATE_TRANSPORT_ROUTES || getGroup()->getAutomateType() == AUTOMATE_TRANSPORT_FULL;
+	if (!bBreak && (bTransportAutomation ? wtpTransportDanger(*this, visibilityRange()) : GET_PLAYER(getOwnerINLINE()).AI_getUnitDanger(this, visibilityRange(), false, false) != 0))
 	{
 		// TAC - Trade Routes Advisor - koma13 - START
 		//bBreak = true;

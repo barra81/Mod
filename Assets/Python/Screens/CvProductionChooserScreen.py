@@ -788,6 +788,16 @@ class CvProductionChooserScreen:
 			self.aFilter.remove(iCat)
 		else:
 			self.aFilter.append(iCat)
+		self.redrawForFilter()
+
+	# a right click on an icon of the filter bar: all categories off (the whole list again)
+	def clearFilter(self):
+		if len(self.aFilter) == 0:
+			return
+		self.aFilter = []
+		self.redrawForFilter()
+
+	def redrawForFilter(self):
 		self.hideFilterTip()
 		tState = (self.iPlayer, self.iCity, self.iOrder, self.iData, self.bFinish)
 		self.close()
@@ -1059,7 +1069,10 @@ class CvProductionChooserScreen:
 				# (a greyed row: cannot be built, nothing happens)
 				return 1
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_FILTER:
-				self.toggleFilter(inputClass.getData2())
+				if inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP:
+					self.clearFilter()
+				else:
+					self.toggleFilter(inputClass.getData2())
 				return 1
 			elif eWidget == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ROW_DATA_BASE + ROW_HURRY:
 				if inputClass.getData2() >= 0:
