@@ -11311,7 +11311,8 @@ bool CvUnit::canAssignTradeRoute(int iRouteID, bool bReusePath) const
 		return false;
 
 	KmodPathFinder pf;
-	const int iFlags = isIgnoreDanger() ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY;
+	// WTP: the flag 'Enemies: evade' does not make the path go through danger (see CvSelectionGroupAI::getIgnoreDangerStatus)
+	const int iFlags = MOVE_NO_ENEMY_TERRITORY;
 	pf.SetSettings(getGroup(), iFlags);
 
 	// Must be able to reach source
