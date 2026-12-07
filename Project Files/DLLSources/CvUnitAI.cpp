@@ -5418,6 +5418,20 @@ void CvUnitAI::AI_transportCoastMove()
 		}
 	}
 
+	// WTP (user 2026-12-07, performance): an empty coastal transport of the AI in its own colony plans its next trip only every second turn
+	// (half of them in a turn, unit id + turn): the planning (paths to many colonies) cost the AI about 2 s per turn change on a massive map,
+	// 85 ms per transport. One with cargo always plans (it unloads there), the human player's transports are not touched.
+	if (!isHuman() && getCargo() == 0 && ((getID() + GC.getGameINLINE().getGameTurn()) % 2) != 0)
+	{
+		const CvCity* const pHere = plot()->getPlotCity();
+		if (pHere != NULL && pHere->getOwnerINLINE() == getOwnerINLINE())
+		{
+			WtpTiming::count(WtpTiming::CNT_COAST_PLAN_SKIPPED, 1);
+			getGroup()->pushMission(MISSION_SKIP);
+			return;
+		}
+	}
+
 	if (getGroup()->AI_tradeRoutes())
 	{
 		return;
@@ -12090,40 +12104,18 @@ bool CvUnitAI::AI_continueMission(int iAbortDistance, MissionAITypes eValidMissi
 	return false;
 }
 
-// WTP: danger for an automated transport (trade routes): only enemy units of its own domain that can attack it count. A ship cannot be attacked by
-// land units (and is safe from them in a colony as long as the colony holds), a wagon not by ships; enemy borders nearby do not count either.
+// WTP: danger for an automated transport (trade routes): only an enemy unit of its own domain that can attack it next turn counts (its moves
+// with terrain and roads, up to 4 plots away; a colony of ours between it and the transport stops it; in a colony of ours the transport is
+// safe), see wtpEnemyThreatensPlot. A ship cannot be attacked by land units, a wagon not by ships; enemy borders do not count either.
 // AI_getUnitDanger counted all of them (and the land units around a colony for a ship in it), so the routes stopped for nothing.
-static bool wtpTransportDanger(const CvUnit& kUnit, int iRange)
+static bool wtpTransportDanger(const CvUnit& kUnit, int /*iRange*/)
 {
 	const CvPlot* const pPlot = kUnit.plot();
-	const TeamTypes eTeam = kUnit.getTeam();
 	if (pPlot == NULL)
 	{
 		return false;
 	}
-	for (int iDX = -iRange; iDX <= iRange; ++iDX)
-	{
-		for (int iDY = -iRange; iDY <= iRange; ++iDY)
-		{
-			CvPlot* const pLoopPlot = plotXY(pPlot->getX_INLINE(), pPlot->getY_INLINE(), iDX, iDY);
-			if (pLoopPlot == NULL)
-			{
-				continue;
-			}
-			CLLNode<IDInfo>* pUnitNode = pLoopPlot->headUnitNode();
-			while (pUnitNode != NULL)
-			{
-				const CvUnit* const pLoopUnit = pLoopPlot->getUnitNodeLoop(pUnitNode);
-				if (pLoopUnit == NULL || pLoopUnit->getDomainType() != kUnit.getDomainType() || pLoopUnit->isCargo() || !atWar(pLoopUnit->getTeam(), eTeam)
-					|| !pLoopUnit->canAttack() || pLoopUnit->getUnitInfo().isAnimal() || pLoopUnit->isInvisible(eTeam, false))
-				{
-					continue;
-				}
-				return true;
-			}
-		}
-	}
-	return false;
+	return wtpEnemyThreatensPlot(*pPlot, kUnit.getTeam(), kUnit.getDomainType(), 4, false);
 }
 
 bool CvUnitAI::AI_breakAutomation()
