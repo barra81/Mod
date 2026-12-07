@@ -1685,6 +1685,18 @@ bool CyCity::isAutoMarketImport() const
 	return m_pCity ? m_pCity->isAutoMarketImport() : false;
 }
 
+// WTP: deliveries into the full warehouse allowed (trade route preset 2, the switch of the import/export window)
+bool CyCity::isStorageOverfillOk() const
+{
+	return m_pCity ? m_pCity->isStorageOverfillOk() : false;
+}
+
+// WTP: the percent of the price at which the warehouse overflow is sold (0: the colony has no building for it, the overflow is lost)
+int CyCity::getStorageLossSellPercentage() const
+{
+	return m_pCity ? m_pCity->getStorageLossSellPercentage() : 0;
+}
+
 // the domestic market asks for the good (the goods of the preset 'market automatic', see CvCity::updateAutoMarketImport)
 bool CyCity::isMarketDemandYield(int /*YieldTypes*/ eYield) const
 {
