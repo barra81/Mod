@@ -58,6 +58,8 @@ QUEUE_ROW_H = 28 # a row of the order queue at the top (opened from the city scr
 CAMERA_BANNER_MARGIN = 260
 # 720p: the same, closer to the banner (the banner is about half as wide there)
 CAMERA_BANNER_MARGIN_720 = 110
+# 1080p: in between
+CAMERA_BANNER_MARGIN_1080 = 185
 # frames the shift waits at most for the camera to stand still at the colony
 CAMERA_SHIFT_MAX_FRAMES = 60
 # ... and at least (the camera may begin its glide a few frames after the jump)
@@ -432,9 +434,9 @@ class CvProductionChooserScreen:
 		szText += szDefense
 		return szText
 
-	# 1440p and 720p: the camera moves so far that the colony and its banner stand left of the window (lookAtCityOffset puts the colony only a bit
+	# 1440p, 1080p and 720p: the camera moves so far that the colony and its banner stand left of the window (lookAtCityOffset puts the colony only a bit
 	# left of the middle of the screen, under the window). The place of the colony on the screen and the pixels per world unit come from the
-	# engine (worldPointToScreenPoint), the camera is moved by its look-at point. 720p keeps less room to the banner. Other resolutions as before.
+	# engine (worldPointToScreenPoint), the camera is moved by its look-at point. 1080p and 720p keep less room to the banner. Other resolutions as before.
 	# the look-at point of the camera (GetLookAt fills a point that is handed over)
 	def getCameraLookAt(self):
 		kLook = NiPoint3(0.0, 0.0, 0.0)
@@ -451,13 +453,15 @@ class CvProductionChooserScreen:
 		try:
 			if not self.bOpen or self.bCityMode:
 				return False
-			# (1440p and 720p; the other resolutions keep the plain jump of lookAtCityOffset)
+			# (1440p, 1080p and 720p; the other resolutions keep the plain jump of lookAtCityOffset)
 			iScreenH = self.getScreen().getYResolution()
 			iMargin = -1
 			if iScreenH >= 1400 and iScreenH < 1600:
 				iMargin = CAMERA_BANNER_MARGIN
 			elif iScreenH >= 700 and iScreenH < 800:
 				iMargin = CAMERA_BANNER_MARGIN_720
+			elif iScreenH >= 1000 and iScreenH < 1200:
+				iMargin = CAMERA_BANNER_MARGIN_1080
 			if iMargin < 0:
 				return False
 			pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
