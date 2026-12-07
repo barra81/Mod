@@ -7650,7 +7650,8 @@ int CvPlayer::immigrationThreshold() const
 
 	if (!isHuman())
 	{
-		iThreshold *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent(), WTP_AIBONUS_UNITS);
+		// WTP: the immigration threshold belongs to the growth group of the AI bonus brake (WtpTiming.h note 37)
+		iThreshold *= wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIGrowthPercent(), WTP_AIBONUS_GROWTH);
 		iThreshold /= 100;
 	}
 

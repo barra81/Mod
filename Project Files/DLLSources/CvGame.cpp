@@ -5690,7 +5690,7 @@ void CvGame::doTurn()
 				{
 					if (!kPlayer.isHuman() && !kPlayer.isEurope() && !kPlayer.isNative())
 					{
-						// WTP: AI bonus brake (game option): each AI gets the free immigrant only with the units percentage of its difficulty level (100 = always, as before)
+						// WTP: AI bonus brake (game option): each AI gets the free immigrant only with the growth percentage of its difficulty level (100 = always, as before; WtpTiming.h note 37)
 						const int iKeptPercent = kPlayer.wtpAiImmigrantPercent();
 						if (iKeptPercent < 100 && getSorenRandNum(100, "WTP AI immigrant brake") >= iKeptPercent)
 						{

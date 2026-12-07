@@ -12229,7 +12229,8 @@ static bool wtpTransportLimitReached(CvPlayerAI& kPlayer)
 // changed (below 100 percent); the ones that the AI logic itself reads (how many defenders it wants, ...) stay as they are in the XML.
 int CvPlayer::wtpAiBonusPercent(int iXmlPercent, int iGroup) const
 {
-	if (iXmlPercent >= 100 || iGroup < 0 || iGroup > 2 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	// (only the colonial AIs: the natives and the kings keep their bonuses, some callers only ask !isHuman())
+	if (iXmlPercent >= 100 || iGroup < 0 || iGroup > 2 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || isHuman() || !is(CIV_CATEGORY_COLONIAL))
 	{
 		return iXmlPercent;
 	}
@@ -12240,7 +12241,7 @@ int CvPlayer::wtpAiBonusPercent(int iXmlPercent, int iGroup) const
 // the bonus per era (iAIPerEraModifier, negative = cheaper with every era) in the same way
 int CvPlayer::wtpAiBonusEra(int iXmlEraModifier, int iGroup) const
 {
-	if (iXmlEraModifier >= 0 || iGroup < 0 || iGroup > 2 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	if (iXmlEraModifier >= 0 || iGroup < 0 || iGroup > 2 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || isHuman() || !is(CIV_CATEGORY_COLONIAL))
 	{
 		return iXmlEraModifier;
 	}
@@ -12248,21 +12249,22 @@ int CvPlayer::wtpAiBonusEra(int iXmlEraModifier, int iGroup) const
 	return (iXmlEraModifier * iKept) / 100;
 }
 
-// the free immigrants of the AI (CvGame::doTurn, TAC - AI More Immigrants): with the option every AI gets its immigrant only with the units percentage (AiBonusUnitsPct) of the level
+// the free immigrants of the AI (CvGame::doTurn, TAC - AI More Immigrants): with the option every AI gets its immigrant only with the growth percentage (AiBonusGrowthPct) of the level
+// (the units percentage before WtpTiming.h note 37: immigration belongs to the growth group now)
 int CvPlayer::wtpAiImmigrantPercent() const
 {
-	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || isHuman() || !is(CIV_CATEGORY_COLONIAL))
 	{
 		return 100;
 	}
-	return std::min(100, std::max(0, WtpTiming::data().aiBonusKept[WTP_AIBONUS_UNITS][wtpBrakeStep() + 1]));
+	return std::min(100, std::max(0, WtpTiming::data().aiBonusKept[WTP_AIBONUS_GROWTH][wtpBrakeStep() + 1]));
 }
 
 // the price of the goods that overflow a warehouse of an AI city (they are sold at once, CvCity: m_iStorageLossSellPercentage, from iAIMinimumStorageLossSellPercentage of the level, 75 at
 // Conquistador, 100 from Patriot): with the option the AI gets only AiBonusOverflowPct percent of that (the AI earned a quarter of its income that way, a human player only through buildings)
 int CvPlayer::wtpAiStorageSellPercent(int iXmlPercent) const
 {
-	if (iXmlPercent <= 0 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	if (iXmlPercent <= 0 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || isHuman() || !is(CIV_CATEGORY_COLONIAL))
 	{
 		return iXmlPercent;
 	}
@@ -12273,12 +12275,174 @@ int CvPlayer::wtpAiStorageSellPercent(int iXmlPercent) const
 // the rebel sentiment bonus of the AI cities (iAIRebelModifier, +50: the bells make 50% more sentiment) in the same way: the AI keeps AiBonusRebelPct percent of it
 int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
 {
-	if (iXmlModifier <= 0 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE))
+	if (iXmlModifier <= 0 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || isHuman() || !is(CIV_CATEGORY_COLONIAL))
 	{
 		return iXmlModifier;
 	}
 	const int iKept = std::min(100, std::max(0, WtpTiming::data().aiBonusKept[WTP_AIBONUS_REBEL][wtpBrakeStep() + 1]));
 	return (iXmlModifier * iKept) / 100;
+}
+
+// WTP: AI military limit (game option GAMEOPTION_AI_BONUS_BRAKE, WtpTiming.h note 37). The army of a colonial AI: its land units that can attack (soldiers, dragoons, artillery,
+// mercenaries, scouts; not the unarmed colonists, pioneers and missionaries, nor wagons, treasures and great generals, which are 'only defensive'), each weighted as the units
+// of the expeditionary force are (NBMOD_GetEuropeMilitaryValue: strength x strength weight). The same measure for the human players, so the two can be compared.
+static int wtpMilitaryArmy(const CvPlayer& kPlayer)
+{
+	double fArmy = 0.0;
+	int iLoop;
+	for (CvUnit* pLoopUnit = kPlayer.firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = kPlayer.nextUnit(&iLoop))
+	{
+		if (pLoopUnit->getDomainType() == DOMAIN_LAND && pLoopUnit->canAttack())
+		{
+			fArmy += (double)pLoopUnit->baseCombatStr() * GC.getUnitInfo(pLoopUnit->getUnitType()).NBMOD_GetStrengthWeight();
+		}
+	}
+	return (int)(fArmy + 0.5);
+}
+
+// the figures of the military limit of one AI in this turn (kept for the turn, see wtpMilitaryLimit)
+struct WtpMilitaryLimit
+{
+	int iTurn;
+	int iGame;        // WtpTiming::gameNumber() + 1 of the turn above
+	int iPercent;     // the wish for military units that is kept, 0..100 (100 = no limit)
+	int iArmy;        // own army (wtpMilitaryArmy)
+	int iArmyVsKing;  // the same with the combat bonus against the king (AI_getColonialMilitaryModifier), as the AI compares it when it declares independence
+	int iKing;        // the expeditionary force as the AI compares it (getEuropeMilitary)
+	int iKingTarget;  // target against the king (ramp and AiMilitaryRefPct applied)
+	int iHuman;       // army of the strongest human player
+	int iHumanTarget; // target against him (AiMilitaryHumanPct applied)
+	int iRamp;        // part of the target against the king that is wanted now, percent
+	int iRatio;       // own army against the target, percent (the lower of the two ratios: the target is the higher of the two)
+	bool bFree;       // no limit now: war of independence, option off
+	bool bWar;        // at war with a European nation: both targets are raised by AiMilitaryWarPct
+};
+
+// The part of its wish for military units (unit AIs DEFENSIVE, OFFENSIVE, COUNTER) that a colonial AI keeps: 100 up to its target, then falling linearly to 0 at AiMilitaryStopPct
+// percent of it. The target is the higher of: the own expeditionary force (as AI_doStrategy compares it before the declaration of independence: getEuropeMilitary against the own
+// army with AI_getColonialMilitaryModifier) times AiMilitaryRefPct and a ramp (AiMilitaryStartPct at the start, 100 at the estimated end turn or once the revolution is prepared),
+// and the army of the strongest human player times AiMilitaryHumanPct. Why the target follows the king: the expeditionary force grows whenever the colony gets stronger than it
+// (CvPlayer doBells, NBMOD), so an army without a target only makes the king grow. Counted once per turn and AI (the game state only, the same on every machine of a network game).
+static const WtpMilitaryLimit& wtpMilitaryLimit(CvPlayerAI& kPlayer)
+{
+	static WtpMilitaryLimit s_aLimit[MAX_PLAYERS]; // zero initialized
+	static const WtpMilitaryLimit s_kFree = { -1, -1, 100, 0, 0, 0, 0, 0, 0, 0, 0, true, false };
+	const int iID = (int)kPlayer.getID();
+	if (iID < 0 || iID >= MAX_PLAYERS || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || kPlayer.isHuman() || !kPlayer.is(CIV_CATEGORY_COLONIAL)
+		|| kPlayer.getParent() == NO_PLAYER || kPlayer.getNumCities() == 0)
+	{
+		return s_kFree;
+	}
+	WtpMilitaryLimit& kLimit = s_aLimit[iID];
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	// (iGame is the game number + 1: the zero initialized entries never count as filled)
+	if (kLimit.iTurn == iTurn && kLimit.iGame == WtpTiming::gameNumber() + 1)
+	{
+		return kLimit;
+	}
+	kLimit.iTurn = iTurn;
+	kLimit.iGame = WtpTiming::gameNumber() + 1;
+	kLimit.iPercent = 100;
+	kLimit.iRatio = 0;
+
+	// war of independence: no limit. A war with another European nation raises the target by AiMilitaryWarPct (150): it lifted the limit before,
+	// and an AI with a lot of gold (40000 to 400000 in the late game) could buy an army of any size the moment a war began
+	const CvTeam& kTeam = GET_TEAM(kPlayer.getTeam());
+	const bool bFree = kTeam.isInRevolution() || kPlayer.AI_isStrategy(STRATEGY_REVOLUTION);
+	bool bWar = false;
+	for (int iI = 0; iI < MAX_PLAYERS && !bWar; iI++)
+	{
+		const CvPlayer& kOther = GET_PLAYER((PlayerTypes)iI);
+		if (kOther.isAlive() && kOther.getTeam() != kPlayer.getTeam() && kOther.is(CIV_CATEGORY_COLONIAL) && kTeam.isAtWar(kOther.getTeam()))
+		{
+			bWar = true;
+		}
+	}
+	kLimit.bFree = bFree;
+	kLimit.bWar = bWar;
+
+	const WtpTiming::Data& kSet = WtpTiming::data();
+	const int iLevel = wtpBrakeStep() + 1;
+	kLimit.iArmy = wtpMilitaryArmy(kPlayer);
+	kLimit.iArmyVsKing = (kLimit.iArmy * std::max(1, kPlayer.AI_getColonialMilitaryModifier())) / 100;
+	kLimit.iKing = kPlayer.getEuropeMilitary();
+	const int iEndTurn = std::max(1, GC.getGameINLINE().getEstimateEndTurn());
+	int iRamp = kSet.iMilitaryStartPct + ((100 - kSet.iMilitaryStartPct) * std::min(iTurn, iEndTurn)) / iEndTurn;
+	if (kPlayer.AI_isStrategy(STRATEGY_REVOLUTION_PREPARING))
+	{
+		iRamp = 100;
+	}
+	kLimit.iRamp = std::min(100, std::max(0, iRamp));
+	kLimit.iKingTarget = (kLimit.iKing * kSet.aiMilitaryRefPct[iLevel] / 100) * kLimit.iRamp / 100;
+	kLimit.iHuman = 0;
+	for (int iI = 0; iI < MAX_PLAYERS; iI++)
+	{
+		const CvPlayer& kOther = GET_PLAYER((PlayerTypes)iI);
+		if (kOther.isAlive() && kOther.isHuman() && kOther.is(CIV_CATEGORY_COLONIAL))
+		{
+			kLimit.iHuman = std::max(kLimit.iHuman, wtpMilitaryArmy(kOther));
+		}
+	}
+	kLimit.iHumanTarget = kLimit.iHuman * kSet.aiMilitaryHumanPct[iLevel] / 100;
+	if (bWar)
+	{
+		kLimit.iKingTarget = kLimit.iKingTarget * kSet.iMilitaryWarPct / 100;
+		kLimit.iHumanTarget = kLimit.iHumanTarget * kSet.iMilitaryWarPct / 100;
+	}
+
+	// the AI is above its target only when it is above both parts of it (the target is the higher one)
+	const int iRatioKing = (kLimit.iKingTarget > 0) ? (kLimit.iArmyVsKing * 100) / kLimit.iKingTarget : MAX_INT / 2;
+	const int iRatioHuman = (kLimit.iHumanTarget > 0) ? (kLimit.iArmy * 100) / kLimit.iHumanTarget : MAX_INT / 2;
+	kLimit.iRatio = std::min(iRatioKing, iRatioHuman);
+	if (kLimit.iRatio >= MAX_INT / 2)
+	{
+		kLimit.iRatio = 0; // no target at all (no king, no human army): no limit
+	}
+	if (!bFree && kLimit.iRatio > 100)
+	{
+		const int iStop = std::max(101, kSet.iMilitaryStopPct);
+		kLimit.iPercent = std::max(0, (100 * (iStop - kLimit.iRatio)) / (iStop - 100));
+	}
+	return kLimit;
+}
+
+// the log line of the military limit (WTP_AiBrake.txt, every 25 turns per colonial AI and at the first use; called from AI_doPeaceWarships once per turn)
+static void wtpLogMilitary(CvPlayerAI& kPlayer)
+{
+	static int s_aiLastTurn[MAX_PLAYERS];
+	static int s_iGame = -1; // (a new game or a loaded savegame writes a line at the first use again, see WtpTiming::gameNumber)
+	if (s_iGame != WtpTiming::gameNumber())
+	{
+		s_iGame = WtpTiming::gameNumber();
+		for (int i = 0; i < MAX_PLAYERS; i++)
+		{
+			s_aiLastTurn[i] = -1;
+		}
+	}
+	const int iID = (int)kPlayer.getID();
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || kPlayer.isHuman() || !kPlayer.is(CIV_CATEGORY_COLONIAL) || iID < 0 || iID >= MAX_PLAYERS)
+	{
+		return;
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (s_aiLastTurn[iID] == iTurn || (s_aiLastTurn[iID] >= 0 && iTurn % 25 != 0))
+	{
+		return;
+	}
+	s_aiLastTurn[iID] = iTurn;
+	const WtpMilitaryLimit& kLimit = wtpMilitaryLimit(kPlayer);
+	FILE* f = wtpOpenBrakeLog();
+	if (f != NULL)
+	{
+		const char* szRevolution = kPlayer.AI_isStrategy(STRATEGY_REVOLUTION) ? "declared" : (kPlayer.AI_isStrategy(STRATEGY_REVOLUTION_DECLARING) ? "declaring"
+			: (kPlayer.AI_isStrategy(STRATEGY_REVOLUTION_PREPARING) ? "preparing" : "no"));
+		fprintf(f, "military | turn %d | player %d | cities %d | army %d (vs king %d) | king %d, target %d (ramp %d%%) | human army %d, target %d | at %d%% of the target | wish kept %d%%%s | units: defensive %d, offensive %d, counter %d | rebels %d%% (needed %d%%), revolution: %s | gold %d\n",
+			iTurn, iID, kPlayer.getNumCities(), kLimit.iArmy, kLimit.iArmyVsKing, kLimit.iKing, kLimit.iKingTarget, kLimit.iRamp, kLimit.iHuman, kLimit.iHumanTarget,
+			kLimit.iRatio, kLimit.iPercent, kLimit.bFree ? " (no limit: war of independence)" : (kLimit.bWar ? " (war with a European nation: targets raised)" : ""),
+			kPlayer.AI_totalUnitAIs(UNITAI_DEFENSIVE), kPlayer.AI_totalUnitAIs(UNITAI_OFFENSIVE), kPlayer.AI_totalUnitAIs(UNITAI_COUNTER),
+			GET_TEAM(kPlayer.getTeam()).getRebelPercent(), GC.getAI_REBELS_FOR_REVOLUTION(), szRevolution, kPlayer.getGold());
+		fclose(f);
+	}
 }
 
 // WTP: the state of all colonial players for the before / after comparison of the brakes (WTP_AiStats.txt, every 10 turns, one line per player, the human players too as reference).
@@ -12737,9 +12901,15 @@ static FILE* wtpOpenBrakeLog()
 		fputs("# Difficulty: leaderPct and falloff depend on the level (step -1 = Explorer and easier, 0 = Conquistador, +1 Governor, +2 Patriot, +3 Revolutionary), the other values do not, so logs of different levels can be compared.\n", f);
 		fputs("# 'ships | turn T | player P | cities C | transport ships N (warships among them: W) | limit L (base B + cities x P%, floor F, step S from Conquistador) | coast transports K | units U': the game option 'AI Ship Limit', every 25 turns per colonial AI and at the first use.\n", f);
 		fputs("#   N = ships with the transport AI (UNITAI_TRANSPORT_SEA, warships that carry goods in peace included: they count for the limit and a warship becomes a transport only below it), L = the limit (max(floor, B + C * P / 100); values per difficulty level in WTP_Settings.txt, AiShip*). Code: CvPlayerAI.cpp wtpTransportLimit / wtpTransportLimitReached / wtpLogShipLimit,\n", f);
-		fputs("#   used in AI_unitAIValueMultipler (built in cities, bought) and AI_doColonyTransportPurchase. Without the limit a colonial AI could have about two ships per city.\n", f);
+		fputs("#   used in AI_unitAIValueMultipler (built in cities, bought), AI_doColonyTransportPurchase and AI_doTransportPurchase. Without the limit a colonial AI could have about two ships per city.\n", f);
 		fputs("# 'bonus | turn T | step S from Conquistador | kept: units U%, growth G%, production P%, rebel R% | unit cost a -> b, growth ... (XML -> in use)': the game option 'AI Bonus Brake' (once per 25 turns): the part of the difficulty bonus the AI keeps and the values from CIV4HandicapInfo.xml and the ones used.\n", f);
 		fputs("#   Code: CvPlayerAI.cpp CvPlayer::wtpAiBonusPercent / wtpAiBonusEra (used where the AI bonuses make costs cheaper: CvPlayer getYieldProductionNeeded / getGrowthThreshold / buy prices, CvCity, CvUnit). Values per level: WTP_Settings.txt AiBonus*Pct.\n", f);
+		fputs("# 'military | turn T | player P | cities C | army A (vs king V) | king K, target KT (ramp R%) | human army H, target HT | at X% of the target | wish kept W% | units ...': the military limit of the\n", f);
+		fputs("#   game option 'AI Bonus Brake' (every 25 turns per colonial AI). A = strength of its land units with arms (weighted as the expeditionary force), V = the same with its bonus against the king, K = its expeditionary\n", f);
+		fputs("#   force as the AI compares it before declaring independence, KT = K x AiMilitaryRefPct x R (R rises from AiMilitaryStartPct to 100 over the game, 100 once the revolution is prepared), H = army of\n", f);
+		fputs("#   the strongest human player, HT = H x AiMilitaryHumanPct. X = the lower of V/KT and A/HT. Above 100 the wish for military units falls, at AiMilitaryStopPct it is 0 (defenders of a colony\n", f);
+		fputs("#   without one excepted). In a war with a European nation both targets are raised by AiMilitaryWarPct (150); the war of independence has no limit. 'rebels R% (needed N%), revolution: no / preparing / declaring / declared': the rebel percentage of the team and the share the AI needs before it\n", f);
+		fputs("#   prepares its revolution (AI_REBELS_FOR_REVOLUTION), and how far it is. Code: CvPlayerAI.cpp wtpMilitaryArmy / wtpMilitaryLimit / wtpLogMilitary, used in AI_unitAIValueMultipler and AI_doWarMilitaryPurchase.\n", f);
 		fputs("# The cost of the AI per player (turn time, cities, units) and the units by AI type are in WTP_Timing.txt ('per player' and 'units by AI type' tables): compare by game turn.\n", f);
 		fputs("# ---- end of legend ----\n", f);
 	}
@@ -13537,6 +13707,7 @@ int CvPlayerAI::AI_unitAIValueMultipler(UnitAITypes eUnitAI)
 	// adjustment for UNITAI_TRADER
 	int iPopulation = AI_getPopulation() + AI_getNumRetiredAIUnits(UNITAI_MISSIONARY) + AI_getNumRetiredAIUnits(UNITAI_TRADER);
 	int iValue = 0;
+	int iWtpUndefended = 0; // WTP: colonies without defender (counted in the case UNITAI_DEFENSIVE, read by the military limit at the end)
 	switch (eUnitAI)
 	{
 		case UNITAI_UNKNOWN:
@@ -13732,6 +13903,7 @@ int CvPlayerAI::AI_unitAIValueMultipler(UnitAITypes eUnitAI)
 
 				int iUndefended = 0;
 				int iNeeded = AI_totalDefendersNeeded(&iUndefended, NULL, true);
+				iWtpUndefended = iUndefended;
 
 				if (iNeeded <= 0)
 				{
@@ -13950,6 +14122,17 @@ int CvPlayerAI::AI_unitAIValueMultipler(UnitAITypes eUnitAI)
 
 	iValue *= 100 + m_em_iUnitAIStrategyWeights.get(eUnitAI);
 	iValue /= 100;
+
+	// WTP: military limit of the colonial AI (game option AI Bonus Brake, WtpTiming.h note 37): above its target the wish for military units falls; a defender for a
+	// colony without one is always wanted
+	if (iValue > 0 && (eUnitAI == UNITAI_DEFENSIVE || eUnitAI == UNITAI_OFFENSIVE || eUnitAI == UNITAI_COUNTER) && !isHuman() && is(CIV_CATEGORY_COLONIAL))
+	{
+		const int iKept = wtpMilitaryLimit(*this).iPercent;
+		if (iKept < 100 && (eUnitAI != UNITAI_DEFENSIVE || iWtpUndefended == 0))
+		{
+			iValue = (iValue * iKept) / 100;
+		}
+	}
 
 	return iValue;
 }
@@ -19825,6 +20008,7 @@ void CvPlayerAI::AI_doPeaceWarships()
 {
 	wtpLogShipLimit(*this); // (log line of the ship limit, only with the game option)
 	wtpLogAiBonus(*this); // (log line of the AI bonus brake, only with the game option)
+	wtpLogMilitary(*this); // (log line of the military limit, the same option)
 	const bool bGuardCoast = GC.getGameINLINE().getGameTurn() >= 60;
 	if (!AI_isWorkforcePlanned())
 	{
@@ -23917,6 +24101,11 @@ bool CvPlayerAI::AI_doTransportPurchase()
 	{
 		return false;
 	}
+	// WTP: and not above the ship limit (game option AI Ship Limit, see wtpTransportLimit): this purchase did not ask, the AIs had about one transport per colony with a limit of one per two
+	if (wtpTransportLimitReached(*this))
+	{
+		return false;
+	}
 
 	const UnitTypes eShip = AI_transportToBuy();
 	if (eShip == NO_UNIT)
@@ -24006,6 +24195,12 @@ bool CvPlayerAI::AI_doWarMilitaryPurchase()
 	int iUndefended = 0;
 	const int iNeeded = AI_totalDefendersNeeded(&iUndefended, NULL, true);
 	if (iNeeded <= 0)
+	{
+		return false;
+	}
+	// WTP: military limit (game option AI Bonus Brake, WtpTiming.h note 37; in a war with a European nation the target is raised by AiMilitaryWarPct): at the
+	// stop of the limit only a colony without defender gets one
+	if (iUndefended == 0 && wtpMilitaryLimit(*this).iPercent <= 0)
 	{
 		return false;
 	}

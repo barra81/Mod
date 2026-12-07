@@ -190,12 +190,14 @@
 //     (2.9 s of 5.1 s at turns 235-255, 126 ships for 64 colonies, 23 ms per ship, 33 ms with 185 ships; the other unit types cost 1-3 ms per unit). A colonial AI
 //     buys / builds no further transport ship at max(AiShipFloor, AiShipBase + cities * AiShipPct / 100) (Conquistador 50%, +2; staggered by difficulty like the
 //     brake). Ships that exist stay. Log: the 'ships |' lines of WTP_AiBrake.txt. To judge it: compare the transport ship count and UNITAI_TRANSPORT_SEA time by turn.
+//     Review 2026-12-07: AI_doTransportPurchase (units waiting in Europe, goods piling up) did not ask the limit; the AIs had about one transport per colony (19 with
+//     18 colonies, limit 11). It asks wtpTransportLimitReached now like the other purchases.
 // 22. AI bonus brake (agreed with the tester, behavior change, game option GAMEOPTION_AI_BONUS_BRAKE, off by default): fewer colonists and cities of the AI by taking part of the
 //     difficulty bonuses (CIV4HandicapInfo.xml) away: groups units (AITrainPercent: unit costs, prices in Europe/Africa/Port Royal, equipment, education; AIUnitUpgradePercent; the
-//     immigration threshold AIGrowthPercent), growth (AIGrowthPercent in CvPlayer::getGrowthThreshold) and production (AIConstructPercent, AIHurryPercent), each with the per-era
+//     immigration threshold AIGrowthPercent, in the growth group since note 37), growth (AIGrowthPercent in CvPlayer::getGrowthThreshold) and production (AIConstructPercent, AIHurryPercent), each with the per-era
 //     bonus. The AI keeps AiBonus<Group>Pct percent of its bonus (Conquistador 50, Governor 60, Patriot 70, Revolutionary 80, easier levels 100 = unchanged). The wish for cities
 //     (AI_desiredCityCount) follows the population of the cities and the founders on the map, not the military units: fewer colonists and slower growth lower it indirectly.
-//     Free immigrants of the AI (CvGame::doTurn, TAC - AI More Immigrants, about 5% per turn on Epic for all AIs): each AI gets its immigrant only with the AiBonusUnitsPct chance of its level (Conquistador 50%, Governor 60%, ...).
+//     Free immigrants of the AI (CvGame::doTurn, TAC - AI More Immigrants, about 5% per turn on Epic for all AIs): each AI gets its immigrant only with the AiBonusGrowthPct chance of its level (AiBonusUnitsPct before note 37) (Conquistador 50%, Governor 60%, ...).
 //     Rebel group (AiBonusRebelPct): the +50% rebel sentiment of the AI cities (iAIRebelModifier, CvCity::doRebelSentiment) is kept at 0% at Conquistador, 20/40/60% above (the sentiment gives a
 //     city up to MAX_REBEL_YIELD_MODIFIER% on all yields; a lower sentiment of the AI also delays its own revolution).
 //     Not changed: the places where the AI logic reads AITrainPercent as a measure (defenders wanted, ...), the missionary / trade rates, the worker speed.
@@ -210,6 +212,21 @@
 // 28. WTP_AiStats.txt: new column 'gold income' per colonial player since the last line (total, goods sold in far ports (cargo of the ships), warehouse overflow sales, domestic market, deals, and the part of them that the AI trade
 //     bonus iAIExtraTradePercent added; CvPlayerAI.cpp wtpTradeGoldNoted / wtpAiStatsIncome). Only a log, changes nothing in the game.
 // 32. WTP_AiStats.txt: second line per colonial player 'bells | ...' (raw bells before the modifiers, colonists in bell professions, the parts of the bell modifier, biggest bell city; CvPlayerAI.cpp wtpLogAiStats). Only a log, changes nothing in the game.
+// 37. AI military limit and stricter growth brake (2026-12-07, agreed with the tester, behavior change, game option GAMEOPTION_AI_BONUS_BRAKE): game turn 530 (Conquistador, all
+//     brakes on) the AIs had 290-670 military units, the human 237. A colonial AI now wants an army (CvPlayerAI.cpp wtpMilitaryArmy: land units with a combat strength, weighted like the
+//     expeditionary force of the king, NBMOD) that beats its own expeditionary force (CvPlayer::getEuropeMilitary, the value AI_doStrategy compares when it declares independence,
+//     with its combat bonus against the king AI_getColonialMilitaryModifier) by AiMilitaryRefPct (110 / 120 / 130 / 140 percent from Conquistador up, 100 below), and at least the
+//     army of the strongest human player by AiMilitaryHumanPct. The part of the target it wants grows with the game from AiMilitaryStartPct (30) to 100 percent at the estimated
+//     end turn, and is 100 percent once the AI prepares its revolution. Above the target the value of the military unit AIs (AI_unitAIValueMultipler: built in cities, bought in
+//     Europe, colonists that take up arms) falls linearly to 0 at AiMilitaryStopPct (130) percent; defenders of a colony without defender and anything after the
+//     declaration of independence are not limited; in a war with a European nation both targets are raised by AiMilitaryWarPct (150; it lifted the limit at first,
+//     and an AI with a lot of gold could then buy an army of any size at once). Why the target follows the king: the expeditionary force grows whenever the colony
+//     gets stronger than it, so an army without a target only makes the king grow. Growth group of the bonus brake: 25 / 40 / 55 / 70 percent from Conquistador up (before 50 / 60
+//     / 70 / 80); the immigration threshold and the free immigrants of the AI moved from the units group to the growth group. A settings file that still has the old growth
+//     values gets the new ones appended. Log: 'military |' lines of WTP_AiBrake.txt (wtpLogMilitary, every 25 turns per colonial AI).
+//     Review 2026-12-07: the army counts only units that can attack (wagons, treasures and great generals have a combat strength too, but are 'only defensive');
+//     the bonus brake reduces the bonuses of the colonial AIs only (production costs and the overflow sales of the natives were reduced too, as some callers
+//     only ask !isHuman()).
 // 36. AI_desiredCityCount (2026-12-04, agreed with the tester): the loop over all units of the player (the colonists that can found a colony and stand on the
 //     map) ran at every call; the production of the cities, the settler gate and the AI of the units ask thousands of times per turn. Now CvPlayerAI.cpp
 //     wtpFoundersOnMap keeps the number until a unit of the player comes onto the map or leaves it (CvUnit::jumpTo with / without a plot, CvUnit::setUnitTravelState
@@ -258,6 +275,8 @@
 //                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
 //   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct, AiBonusRebelPct,
 //                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
+//   AiMilitary*              the military limit of the colonial AI (same game option, note 37): AiMilitaryStartPct, AiMilitaryStopPct and per difficulty level AiMilitaryRefPct /
+//                            AiMilitaryHumanPct (target against the own expeditionary force / against the strongest human army)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -649,6 +668,12 @@ namespace WtpTiming
 		int aiShipPct[5];         // transport ships per 100 cities
 		// AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): percentage of the difficulty bonus of the AI that it keeps, [group][level] (level index as above)
 		int aiBonusKept[5][5]; // groups: units, growth, production, rebel sentiment, sales of the overflow of the warehouses
+		// AI military limit (same game option, note 37): the army the AI wants against its own expeditionary force and against the strongest human army, per level (index as above)
+		int aiMilitaryRefPct[5];   // percent of the own expeditionary force (as the AI compares it when it declares independence)
+		int aiMilitaryHumanPct[5]; // percent of the army of the strongest human player
+		int iMilitaryStartPct;     // the part of the target wanted at the start of the game (up to 100 at the estimated end turn, 100 once the revolution is prepared)
+		int iMilitaryStopPct;      // above the target the wish for military units falls to 0 at this percentage of it
+		int iMilitaryWarPct;       // in a war with a European nation both targets are raised to this percentage
 		// Shift + load (CvUnit::loadAllYieldsByValue): the goods that are never loaded, as a comma separated list of YIELD_ names (ShiftLoadExclude in WTP_Settings.txt)
 		char szShiftLoadExclude[512];
 		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
@@ -745,12 +770,19 @@ namespace WtpTiming
 		fprintf(f, "AiShipPct_Revolutionary=%d\n", kData.aiShipPct[4]);
 	}
 
-	// the groups of the AI bonus brake: the bonus on the costs of units (and the immigration), on the growth of the cities, on the production costs of the cities
+	// the groups of the AI bonus brake: the bonus on the costs of units, on the growth of the cities (and the immigration), on the production costs of the cities
 #define WTP_AIBONUS_UNITS 0
 #define WTP_AIBONUS_GROWTH 1
 #define WTP_AIBONUS_PRODUCTION 2
 #define WTP_AIBONUS_REBEL 3 // the +50% rebel sentiment of the AI cities (iAIRebelModifier): bells count more for the AI than for a human player
 #define WTP_AIBONUS_OVERFLOW 4 // the price of the goods that overflow a warehouse of an AI city and are sold at once (iAIMinimumStorageLossSellPercentage): the AI gets this part of the price in Europe
+
+	// the built-in values of the growth group (growth and immigration), stricter since note 37 (the AI had two to three times the population of the human player)
+	inline int bonusGrowthDefault(int iLevel)
+	{
+		static const int aiKeptGrowth[5] = { 100, 25, 40, 55, 70 };
+		return aiKeptGrowth[std::min(4, std::max(0, iLevel))];
+	}
 
 	// the built-in values: the brake starts at Conquistador (easier levels keep the whole bonus, which is small there anyway), harder levels keep a little more of theirs
 	inline void setBonusLevelDefaults(Data& kData)
@@ -764,8 +796,51 @@ namespace WtpTiming
 		{
 			for (int i = 0; i < 5; i++)
 			{
-				kData.aiBonusKept[g][i] = (g == WTP_AIBONUS_REBEL) ? aiKeptRebel[i] : ((g == WTP_AIBONUS_OVERFLOW) ? aiKeptOverflow[i] : aiKept[i]);
+				kData.aiBonusKept[g][i] = (g == WTP_AIBONUS_REBEL) ? aiKeptRebel[i] : ((g == WTP_AIBONUS_OVERFLOW) ? aiKeptOverflow[i] : ((g == WTP_AIBONUS_GROWTH) ? bonusGrowthDefault(i) : aiKept[i]));
 			}
+		}
+	}
+
+	// the built-in values of the military limit (note 37): Conquistador is the first level with a limit, harder levels let the AI keep a bigger margin
+	inline void setMilitaryLevelDefaults(Data& kData)
+	{
+		static const int aiRef[5]   = { 100, 110, 120, 130, 140 };
+		static const int aiHuman[5] = { 100, 110, 115, 120, 130 };
+		for (int i = 0; i < 5; i++)
+		{
+			kData.aiMilitaryRefPct[i] = aiRef[i];
+			kData.aiMilitaryHumanPct[i] = aiHuman[i];
+		}
+		kData.iMilitaryStartPct = 30;
+		kData.iMilitaryStopPct = 130;
+		kData.iMilitaryWarPct = 150;
+	}
+
+	inline void writeMilitaryWarLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# AI military limit: in a war with a European nation both targets are raised to this percentage (100 = no change). The war of independence has no limit.\n");
+		fprintf(f, "AiMilitaryWarPct=%d\n", kData.iMilitaryWarPct);
+	}
+
+	inline void writeMilitaryLines(FILE* f, const Data& kData)
+	{
+		static const char* const aszLevel[5] = { "_EasierLevels", "", "_Governor", "_Patriot", "_Revolutionary" };
+		fprintf(f, "# --- AI military limit (game option 'AI Bonus Brake'): how big an army a colonial AI wants ---\n");
+		fprintf(f, "# Target: its own expeditionary force (the troops the king sends after the declaration of independence; it grows whenever the colony gets stronger than it) times AiMilitaryRefPct,\n");
+		fprintf(f, "# measured as the AI does when it decides to declare independence (with its combat bonus against the king), and at least the army of the strongest human player times AiMilitaryHumanPct.\n");
+		fprintf(f, "# The AI wants AiMilitaryStartPct percent of the target at the start of the game, rising to 100 at the estimated end turn, and 100 once it prepares its revolution.\n");
+		fprintf(f, "# Above the target its wish for military units falls and reaches 0 at AiMilitaryStopPct percent of the target. Defenders for a colony without one and the war of\n");
+		fprintf(f, "# independence are not limited, in a war with a European nation the targets are raised (AiMilitaryWarPct). Units that exist stay. RefPct and HumanPct for every difficulty level (Conquistador without suffix).\n");
+		fprintf(f, "AiMilitaryStartPct=%d\n", kData.iMilitaryStartPct);
+		fprintf(f, "AiMilitaryStopPct=%d\n", kData.iMilitaryStopPct);
+		fprintf(f, "AiMilitaryWarPct=%d\n", kData.iMilitaryWarPct);
+		for (int i = 0; i < 5; i++)
+		{
+			fprintf(f, "AiMilitaryRefPct%s=%d\n", aszLevel[i], kData.aiMilitaryRefPct[i]);
+		}
+		for (int i = 0; i < 5; i++)
+		{
+			fprintf(f, "AiMilitaryHumanPct%s=%d\n", aszLevel[i], kData.aiMilitaryHumanPct[i]);
 		}
 	}
 
@@ -783,8 +858,8 @@ namespace WtpTiming
 		fprintf(f, "# --- AI bonus brake: how much of the difficulty bonus the AI keeps ---\n");
 		fprintf(f, "# The brake is a game option (Game tab of the options). The AI gets bonuses from the difficulty level (CIV4HandicapInfo.xml): cheaper units and prices in Europe, faster growth of\n");
 		fprintf(f, "# the cities and of the immigration, cheaper buildings. Fewer colonists and cities of the AI follow from it. The values are the percentage of that bonus the AI keeps:\n");
-		fprintf(f, "# 100 = the bonus of the XML as it is, 50 = half of it, 0 = no bonus. Units: unit costs, prices in Europe / Africa / Port Royal, equipment, upgrades, education, immigration threshold.\n");
-		fprintf(f, "# Growth: the food a city needs to grow. Production: the cost of buildings and the price of hurrying. The bonus per era is reduced in the same way as the group it belongs to.\n");
+		fprintf(f, "# 100 = the bonus of the XML as it is, 50 = half of it, 0 = no bonus. Units: unit costs, prices in Europe / Africa / Port Royal, equipment, upgrades, education.\n");
+		fprintf(f, "# Growth: the food a city needs to grow, the immigration threshold and the chance of the free immigrants of the AI. Production: the cost of buildings and the price of hurrying. The bonus per era is reduced in the same way as the group it belongs to.\n");
 		fprintf(f, "# Rebel: the AI cities get +50%% on the rebel sentiment that their bells make (the sentiment gives a city bonuses on all its yields). Rebel 100 = that +50%%, 0 = no bonus (as for a human player).\n");
 		fprintf(f, "# Overflow: when a warehouse of an AI city is full, the goods that do not fit are sold at once; the AI gets the part of the price in Europe that the XML says (75 at Conquistador, 90 at Governor, 100 from Patriot), a human player only gets that from buildings. Overflow 60 = 60 percent of that part (45 at Conquistador), 100 = as in the XML.\n");
 		fprintf(f, "# The brake starts at Conquistador (easier levels keep everything, their bonus is small); harder levels keep a little more of their bigger bonus.\n");
@@ -865,6 +940,7 @@ namespace WtpTiming
 			setBrakeLevelDefaults(kData);
 			setShipLevelDefaults(kData);
 			setBonusLevelDefaults(kData);
+			setMilitaryLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
 			LARGE_INTEGER kFreq;
@@ -893,6 +969,7 @@ namespace WtpTiming
 		setBrakeLevelDefaults(kData);
 		setShipLevelDefaults(kData);
 		setBonusLevelDefaults(kData);
+		setMilitaryLevelDefaults(kData);
 		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 		kData.szShiftLoadInclude[0] = 0;
 	}
@@ -1678,6 +1755,8 @@ namespace WtpTiming
 				fprintf(f, "\n");
 				writeBonusLines(f, kData);
 				fprintf(f, "\n");
+				writeMilitaryLines(f, kData);
+				fprintf(f, "\n");
 				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
 				fclose(f);
 			}
@@ -1693,6 +1772,8 @@ namespace WtpTiming
 		bool bFoundWarshipView = false; // the file has the view of the AI on its warships
 		bool bFoundWarshipPeace = false; // ... and how often a warship acts in peace
 		bool bFoundWarshipVictim = false; // ... and how often it searches target cities in peace
+		bool bFoundMilitary = false; // the file has the military limit (note 37)
+		bool bFoundMilitaryWar = false; // ... and the raise of its targets in a war
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1798,6 +1879,40 @@ namespace WtpTiming
 			else if (sscanf(szLine, "AiBrakeLeaderPct_Revolutionary=%d", &iValue) == 1)
 			{
 				kData.aiBrakeLeaderPct[4] = std::max(100, iValue);
+			}
+			else if (strncmp(szLine, "AiMilitary", 10) == 0)
+			{
+				static const char* const aszLevel[5] = { "_EasierLevels", "", "_Governor", "_Patriot", "_Revolutionary" };
+				if (sscanf(szLine, "AiMilitaryStartPct=%d", &iValue) == 1)
+				{
+					kData.iMilitaryStartPct = std::min(100, std::max(0, iValue));
+					bFoundMilitary = true;
+				}
+				else if (sscanf(szLine, "AiMilitaryStopPct=%d", &iValue) == 1)
+				{
+					kData.iMilitaryStopPct = std::min(1000, std::max(101, iValue));
+				}
+				else if (sscanf(szLine, "AiMilitaryWarPct=%d", &iValue) == 1)
+				{
+					kData.iMilitaryWarPct = std::min(1000, std::max(100, iValue));
+					bFoundMilitaryWar = true;
+				}
+				for (int i = 0; i < 5; i++)
+				{
+					char szKey[64];
+					_snprintf(szKey, sizeof(szKey) - 1, "AiMilitaryRefPct%s=", aszLevel[i]);
+					szKey[sizeof(szKey) - 1] = 0;
+					if (strncmp(szLine, szKey, strlen(szKey)) == 0 && sscanf(szLine + strlen(szKey), "%d", &iValue) == 1)
+					{
+						kData.aiMilitaryRefPct[i] = std::min(1000, std::max(10, iValue));
+					}
+					_snprintf(szKey, sizeof(szKey) - 1, "AiMilitaryHumanPct%s=", aszLevel[i]);
+					szKey[sizeof(szKey) - 1] = 0;
+					if (strncmp(szLine, szKey, strlen(szKey)) == 0 && sscanf(szLine + strlen(szKey), "%d", &iValue) == 1)
+					{
+						kData.aiMilitaryHumanPct[i] = std::min(1000, std::max(0, iValue));
+					}
+				}
 			}
 			else if (strncmp(szLine, "AiBonus", 7) == 0)
 			{
@@ -1915,6 +2030,46 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeStartLine(f, kData);
+				fclose(f);
+			}
+		}
+		if (bFoundMilitary && !bFoundMilitaryWar)
+		{
+			// a settings file with the first version of the military limit (without the raise in a war): the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeMilitaryWarLine(f, kData);
+				fclose(f);
+			}
+		}
+		if (!bFoundMilitary)
+		{
+			// an older settings file without the military limit (note 37): the lines are appended; if it still has the old growth values of the bonus
+			// brake (50 / 60 / 70 / 80 from Conquistador up), the new stricter ones are appended too (a later line wins)
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeMilitaryLines(f, kData);
+				static const int aiOldGrowth[5] = { 100, 50, 60, 70, 80 };
+				bool bOldGrowth = bFoundBonus;
+				for (int i = 0; i < 5; i++)
+				{
+					bOldGrowth = bOldGrowth && kData.aiBonusKept[WTP_AIBONUS_GROWTH][i] == aiOldGrowth[i];
+				}
+				if (bOldGrowth)
+				{
+					fprintf(f, "# New growth values of the AI bonus brake (stricter; growth now also covers the immigration of the AI). They replace the AiBonusGrowthPct lines above.\n");
+					for (int i = 0; i < 5; i++)
+					{
+						char szKey[64];
+						bonusKey(szKey, sizeof(szKey), WTP_AIBONUS_GROWTH, i);
+						kData.aiBonusKept[WTP_AIBONUS_GROWTH][i] = bonusGrowthDefault(i);
+						fprintf(f, "%s%d\n", szKey, kData.aiBonusKept[WTP_AIBONUS_GROWTH][i]);
+					}
+				}
 				fclose(f);
 			}
 		}
