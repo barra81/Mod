@@ -83,6 +83,7 @@ public:
 	int wtpHurryGoldFor(int /*UnitTypes*/ iUnit, int /*BuildingTypes*/ iBuilding);
 	std::wstring wtpProductionHeaderText(int /*OrderTypes*/ iOrder, int iData, bool bFinish);
 	std::wstring wtpProductionCannotBuildText();
+	std::wstring wtpLockedUpgradeText(int /*BuildingTypes*/ iBuilding);
 	int getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int iNum);								
 	void setProduction(int iNewValue);
 	void changeProduction(int iChange);

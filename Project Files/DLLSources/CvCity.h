@@ -209,6 +209,7 @@ public:
 	// will be added until the project is finished (may be NULL). bPossible is false if a missing material cannot be bought
 	int getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, bool& bPossible, const int* aiExpected = NULL) const;
 	int wtpHurryGoldFor(UnitTypes eUnit, BuildingTypes eBuilding) const; // WTP: price of HURRY_GOLD if the project were the current one (-1: not possible)
+	CvWString wtpLockedUpgradeText(BuildingTypes eBuilding) const; // WTP: what the next stage of a building of the colony still lacks (empty: not such a stage)
 	bool buyMissingYields();
 	bool isBuyMaterialsPanelWanted() const; // the end of the turn asks for it (WtpBuyMaterialsPanel)
 
