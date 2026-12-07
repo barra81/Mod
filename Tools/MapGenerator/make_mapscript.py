@@ -1,4 +1,4 @@
-"""Build the in-game map script "PrivateMaps/Random_New_World.py" from gen_random.py.
+"""Build the in-game map script "PrivateMaps/A_Random_New_World.py" from gen_random.py.
 
 python Tools/MapGenerator/make_mapscript.py
 
@@ -22,7 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.normpath(os.path.join(HERE, '..', '..'))
-TARGET = os.path.join(MOD, 'PrivateMaps', 'Random_New_World.py')
+TARGET = os.path.join(MOD, 'PrivateMaps', 'A_Random_New_World.py')
 OUTPUT_MARK = '# ---------------------------------------------------------------- output'
 XML_FILES = {
     'CIV4FeatureInfos.xml': os.path.join(MOD, 'Assets', 'XML', 'Terrain', 'CIV4FeatureInfos.xml'),
