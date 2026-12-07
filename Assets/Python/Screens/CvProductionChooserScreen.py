@@ -56,6 +56,8 @@ QUEUE_ROW_H = 28 # a row of the order queue at the top (opened from the city scr
 # 1440p: room between the colony (the middle of its plot) and the left edge of the window when the camera goes to the colony: the
 # banner stands right of the middle of the plot, so this is more than half of its width
 CAMERA_BANNER_MARGIN = 260
+# 720p: the same, closer to the banner (the banner is about half as wide there)
+CAMERA_BANNER_MARGIN_720 = 110
 # frames the shift waits at most for the camera to stand still at the colony
 CAMERA_SHIFT_MAX_FRAMES = 60
 # ... and at least (the camera may begin its glide a few frames after the jump)
@@ -429,9 +431,9 @@ class CvProductionChooserScreen:
 		szText += szDefense
 		return szText
 
-	# 1440p: the camera moves so far that the colony and its banner stand left of the window (lookAtCityOffset puts the colony only a bit
+	# 1440p and 720p: the camera moves so far that the colony and its banner stand left of the window (lookAtCityOffset puts the colony only a bit
 	# left of the middle of the screen, under the window). The place of the colony on the screen and the pixels per world unit come from the
-	# engine (worldPointToScreenPoint), the camera is moved by its look-at point. Other resolutions as before.
+	# engine (worldPointToScreenPoint), the camera is moved by its look-at point. 720p keeps less room to the banner. Other resolutions as before.
 	# the look-at point of the camera (GetLookAt fills a point that is handed over)
 	def getCameraLookAt(self):
 		kLook = NiPoint3(0.0, 0.0, 0.0)
@@ -448,8 +450,14 @@ class CvProductionChooserScreen:
 		try:
 			if not self.bOpen or self.bCityMode:
 				return False
+			# (1440p and 720p; the other resolutions keep the plain jump of lookAtCityOffset)
 			iScreenH = self.getScreen().getYResolution()
-			if iScreenH < 1400 or iScreenH >= 1600:
+			iMargin = -1
+			if iScreenH >= 1400 and iScreenH < 1600:
+				iMargin = CAMERA_BANNER_MARGIN
+			elif iScreenH >= 700 and iScreenH < 800:
+				iMargin = CAMERA_BANNER_MARGIN_720
+			if iMargin < 0:
 				return False
 			pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
 			if pCity.isNone():
@@ -461,7 +469,7 @@ class CvProductionChooserScreen:
 			if fPixelsPerUnit <= 0.01:
 				return False
 			# (the banner of the colony is about as wide as twice this margin, centred on the colony)
-			iTargetX = self.OX - CAMERA_BANNER_MARGIN
+			iTargetX = self.OX - iMargin
 			# (close enough: no move, the shift is done)
 			if kScreen.x <= iTargetX + CAMERA_SHIFT_TOLERANCE:
 				return False
