@@ -56,6 +56,10 @@ QUEUE_ROW_H = 28 # a row of the order queue at the top (opened from the city scr
 # 1440p: room between the colony (the middle of its plot) and the left edge of the window when the camera goes to the colony: the
 # banner stands right of the middle of the plot, so this is more than half of its width
 CAMERA_BANNER_MARGIN = 260
+# 720p: the same, closer to the banner (the banner is about half as wide there)
+CAMERA_BANNER_MARGIN_720 = 110
+# 1080p: in between
+CAMERA_BANNER_MARGIN_1080 = 185
 # frames the shift waits at most for the camera to stand still at the colony
 CAMERA_SHIFT_MAX_FRAMES = 60
 # ... and at least (the camera may begin its glide a few frames after the jump)
@@ -105,6 +109,7 @@ class CvProductionChooserScreen:
 		self.bNextQueued = False
 		self.bOpen = False
 		self.iLookAgain = 0
+		self.iExamineWait = 0 # frames the next colony waits for the city screen that "examine" opens (it waits as long as the city screen is up)
 		self.iShiftCamera = 0
 		self.iStillFrames = 0
 		self.tLastLook = None
@@ -429,9 +434,9 @@ class CvProductionChooserScreen:
 		szText += szDefense
 		return szText
 
-	# 1440p: the camera moves so far that the colony and its banner stand left of the window (lookAtCityOffset puts the colony only a bit
+	# 1440p, 1080p and 720p: the camera moves so far that the colony and its banner stand left of the window (lookAtCityOffset puts the colony only a bit
 	# left of the middle of the screen, under the window). The place of the colony on the screen and the pixels per world unit come from the
-	# engine (worldPointToScreenPoint), the camera is moved by its look-at point. Other resolutions as before.
+	# engine (worldPointToScreenPoint), the camera is moved by its look-at point. 1080p and 720p keep less room to the banner. Other resolutions as before.
 	# the look-at point of the camera (GetLookAt fills a point that is handed over)
 	def getCameraLookAt(self):
 		kLook = NiPoint3(0.0, 0.0, 0.0)
@@ -448,8 +453,16 @@ class CvProductionChooserScreen:
 		try:
 			if not self.bOpen or self.bCityMode:
 				return False
+			# (1440p, 1080p and 720p; the other resolutions keep the plain jump of lookAtCityOffset)
 			iScreenH = self.getScreen().getYResolution()
-			if iScreenH < 1400 or iScreenH >= 1600:
+			iMargin = -1
+			if iScreenH >= 1400 and iScreenH < 1600:
+				iMargin = CAMERA_BANNER_MARGIN
+			elif iScreenH >= 700 and iScreenH < 800:
+				iMargin = CAMERA_BANNER_MARGIN_720
+			elif iScreenH >= 1000 and iScreenH < 1200:
+				iMargin = CAMERA_BANNER_MARGIN_1080
+			if iMargin < 0:
 				return False
 			pCity = gc.getPlayer(self.iPlayer).getCity(self.iCity)
 			if pCity.isNone():
@@ -461,7 +474,7 @@ class CvProductionChooserScreen:
 			if fPixelsPerUnit <= 0.01:
 				return False
 			# (the banner of the colony is about as wide as twice this margin, centred on the colony)
-			iTargetX = self.OX - CAMERA_BANNER_MARGIN
+			iTargetX = self.OX - iMargin
 			# (close enough: no move, the shift is done)
 			if kScreen.x <= iTargetX + CAMERA_SHIFT_TOLERANCE:
 				return False
@@ -560,11 +573,14 @@ class CvProductionChooserScreen:
 		# (as many rows as the active filter shows: the window shrinks with it)
 		iRows = self.countFilteredRows(pCity, lBuildRows) + 2
 		self.H = min(iScreenH * 72 / 100, iTitleH + iRestH + iQueueH + FILTER_BAR_H + iRows * iRowH + 12 + iFooterH)
+		# (the height of the whole list of this colony, without the filter: the top of the window stays where the unfiltered window
+		# would begin, so a filter that keeps only a few rows does not put the window far down in the next colony)
+		iFullH = min(iScreenH * 72 / 100, iTitleH + iRestH + iQueueH + FILTER_BAR_H + (len(lBuildRows) + 2) * iRowH + 12 + iFooterH)
 
 		# (the place on the screen: all widgets get it added, the main interface has absolute coordinates)
 		iOldY = self.OY
 		self.OX = (iScreenW - self.W) / 2
-		self.OY = (iScreenH - self.H) / 2
+		self.OY = (iScreenH - iFullH) / 2
 		if bRefresh:
 			self.OY = max(0, min(iOldY, iScreenH - self.H))
 		if self.bCityMode:
@@ -1041,6 +1057,8 @@ class CvProductionChooserScreen:
 		if iKind == ROW_EXAMINE:
 			if not pCity.isNone():
 				CyInterface().selectCity(pCity, True)
+				# (the next colony waits until the city screen is closed again: it took the screen away before it was drawn)
+				self.iExamineWait = 60
 		elif iKind == ROW_BUY:
 			# as the popup: the project goes back on the order queue, then only its missing goods are bought
 			eHurry = int(HurryTypes.HURRY_GOLD)
@@ -1109,7 +1127,15 @@ class CvProductionChooserScreen:
 					self.bCityMode = False
 			return 0
 		if not self.bOpen:
-			# the next colony that waits: when nothing else (popup, diplomacy) is up or waiting
+			# the next colony that waits: when nothing else (popup, diplomacy) is up or waiting, and not while the city screen opened
+			# with "examine" is up (or still coming: iExamineWait frames)
+			if self.iExamineWait > 0:
+				if CyInterface().isCityScreenUp():
+					# (a few frames more once it is closed again)
+					self.iExamineWait = 3
+					return 0
+				self.iExamineWait -= 1
+				return 0
 			if len(self.lPending) > 0 and not self.isOtherPopupPending():
 				self.showNext()
 			return 0
