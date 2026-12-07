@@ -582,7 +582,13 @@ class CvYieldAmountScreen:
 	def handleInput(self, inputClass):
 		iCode = int(inputClass.getNotifyCode())
 		if iCode == int(NotifyCode.NOTIFY_CHARACTER):
-			return 0 # (the keys are handled in CvEventManager.onKbdEvent)
+			# the own screen (diplomacy): the diplomacy screen of the game takes the keyboard, CvEventManager.onKbdEvent does not get the
+			# keys there, only this screen does (a copy from onKbdEvent is dropped by handleKey); the arrow keys are asked in updateMove
+			if self.pHost == None and not self.bFinished:
+				iKey = int(inputClass.getData())
+				if not iKey in self.aKeyArrows:
+					self.handleKey(iKey, inputClass.isCtrlKeyDown(), inputClass.isShiftKeyDown(), inputClass.isAltKeyDown(), "screen")
+			return 0
 		if iCode in self.aWheelUp:
 			self.step(1, inputClass.isCtrlKeyDown())
 			return 0
