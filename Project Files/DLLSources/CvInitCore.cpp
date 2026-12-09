@@ -740,7 +740,9 @@ CvWString CvInitCore::getMapScriptName() const
 
 void CvInitCore::setMapScriptName(const CvWString & szMapScriptName)
 {
-	m_szMapScriptName = szMapScriptName;
+	// WTP: the exe's default map script A_New_World is not part of the mod (no public maps): Random New World instead;
+	// Random_New_World is the old name of A_Random_New_World (games started before the rename)
+	m_szMapScriptName = (szMapScriptName == L"A_New_World" || szMapScriptName == L"Random_New_World") ? CvWString(L"A_Random_New_World") : szMapScriptName;
 	refreshCustomMapOptions();
 }
 
@@ -1876,6 +1878,10 @@ void CvInitCore::read(FDataStreamBase* pStream)
 	reader.Read(m_szGamePassword);
 	reader.Read(m_szAdminPassword);
 	reader.Read(m_szMapScriptName);
+	if (m_szMapScriptName == L"Random_New_World") // WTP: old name of A_Random_New_World in saves from before the rename
+	{
+		m_szMapScriptName = L"A_Random_New_World";
+	}
 
 	reader.Read(m_bWBMapNoPlayers);
 
