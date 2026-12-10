@@ -377,6 +377,15 @@ int CyPlayer::getGold()
 {
 	return m_pPlayer ? m_pPlayer->getGold() : -1;
 }
+int CyPlayer::getMilitaryUpkeepUnitCount()
+{
+	if (!m_pPlayer)
+	{
+		return 0;
+	}
+	return m_pPlayer->getMilitaryUpkeepUnitCount();
+}
+
 void CyPlayer::setGold(int iNewValue)
 {
 	if (m_pPlayer)
@@ -1741,6 +1750,139 @@ CyInfoArray* CyPlayer::getTeachUnitTypes(int iTeachLevel) const
 		}
 	}
 	return new CyInfoArray(em);
+}
+
+extern CvWString wtpTransportStatsSumText(const std::vector<const CvUnit*>& aUnits);
+extern CvWString wtpTransportChartDataSumText(const std::vector<const CvUnit*>& aUnits);
+
+// WTP: the own units of a text "12,40,7" (the extraction of numbers from a Python list is not available in this boost build)
+static std::vector<const CvUnit*> wtpUnitsOfIds(const CvPlayer* pPlayer, const std::wstring& szUnitIds)
+{
+	std::vector<const CvUnit*> aUnits;
+	int iValue = 0;
+	bool bDigits = false;
+	for (size_t i = 0; i <= szUnitIds.size(); ++i)
+	{
+		if (i < szUnitIds.size() && szUnitIds[i] >= L'0' && szUnitIds[i] <= L'9')
+		{
+			iValue = iValue * 10 + (szUnitIds[i] - L'0');
+			bDigits = true;
+		}
+		else if (bDigits)
+		{
+			const CvUnit* pUnit = pPlayer->getUnit(iValue);
+			if (pUnit != NULL)
+			{
+				aUnits.push_back(pUnit);
+			}
+			iValue = 0;
+			bDigits = false;
+		}
+	}
+	return aUnits;
+}
+
+// WTP: the statistics of several own transports added up (window of the trade route manager)
+std::wstring CyPlayer::getTransportStatsSumText(const std::wstring& szUnitIds) const
+{
+	if (m_pPlayer == NULL)
+	{
+		return L"";
+	}
+	return std::wstring(wtpTransportStatsSumText(wtpUnitsOfIds(m_pPlayer, szUnitIds)).GetCString());
+}
+
+std::wstring CyPlayer::getTransportChartDataSum(const std::wstring& szUnitIds) const
+{
+	if (m_pPlayer == NULL)
+	{
+		return L"";
+	}
+	return std::wstring(wtpTransportChartDataSumText(wtpUnitsOfIds(m_pPlayer, szUnitIds)).GetCString());
+}
+
+extern void wtpSetTransportStatsRecent(bool b);
+extern CvWString wtpTransportDetailText(const std::vector<const CvUnit*>& aUnits, bool bRecent);
+void CyPlayer::setTransportStatsRecent(bool bRecent) const
+{
+	wtpSetTransportStatsRecent(bRecent);
+}
+
+int CyPlayer::getTransportStatsRecentStart() const
+{
+	return wtpStatsRecentStartTurn();
+}
+
+std::wstring CyPlayer::getTransportDetailData(const std::wstring& szUnitIds, bool bRecent) const
+{
+	if (m_pPlayer == NULL)
+	{
+		return L"";
+	}
+	return std::wstring(wtpTransportDetailText(wtpUnitsOfIds(m_pPlayer, szUnitIds), bRecent).GetCString());
+}
+
+std::wstring CyPlayer::getUpkeepHistoryData() const
+{
+	CvWString szText;
+	if (m_pPlayer == NULL || m_pPlayer->getUpkeepHistoryBlock() < 0)
+	{
+		return std::wstring();
+	}
+	const std::vector<int>& aiHistory = m_pPlayer->getUpkeepHistory();
+	const int iBlocks = (int)aiHistory.size() / CvPlayer::UPH_SIZE;
+	for (int iEntry = 0; iEntry <= iBlocks; ++iEntry)
+	{
+		szText += CvWString::format(L"%d", (m_pPlayer->getUpkeepHistoryBlock() - iBlocks + iEntry) * WTP_STATS_HISTORY_BLOCK);
+		for (int iValue = 0; iValue < CvPlayer::UPH_SIZE; ++iValue)
+		{
+			szText += CvWString::format(L"\t%d", (iEntry < iBlocks) ? aiHistory[iEntry * CvPlayer::UPH_SIZE + iValue] : m_pPlayer->getUpkeepHistoryCurrent(iValue));
+		}
+		szText += L"\n";
+	}
+	return std::wstring(szText.GetCString());
+}
+
+std::wstring CyPlayer::getGoldTurnData() const
+{
+	CvWString szText;
+	if (m_pPlayer == NULL || m_pPlayer->getGoldTurnLast() < 0)
+	{
+		return std::wstring();
+	}
+	const std::vector<int>& aiTurns = m_pPlayer->getGoldTurns();
+	const int iCount = (int)aiTurns.size();
+	for (int i = 0; i < iCount; ++i)
+	{
+		szText += CvWString::format(L"%d\t%d\n", m_pPlayer->getGoldTurnLast() - iCount + 1 + i, aiTurns[i]);
+	}
+	return std::wstring(szText.GetCString());
+}
+
+std::wstring CyPlayer::getGoldHistoryData() const
+{
+	CvWString szText;
+	if (m_pPlayer == NULL || m_pPlayer->getGoldHistoryBlock() < 0)
+	{
+		return std::wstring();
+	}
+	const std::vector<int>& aiHistory = m_pPlayer->getGoldHistory();
+	const int iBlocks = (int)aiHistory.size();
+	for (int iEntry = 0; iEntry <= iBlocks; ++iEntry)
+	{
+		szText += CvWString::format(L"%d\t%d\n", (m_pPlayer->getGoldHistoryBlock() - iBlocks + iEntry) * WTP_STATS_HISTORY_BLOCK, (iEntry < iBlocks) ? aiHistory[iEntry] : std::max(1, m_pPlayer->getGold()));
+	}
+	return std::wstring(szText.GetCString());
+}
+
+python::list CyPlayer::getTransportLossData(bool bRecent) const
+{
+	python::list kList;
+	for (int i = 0; i < CvPlayer::NUM_TSL; ++i)
+	{
+		kList.append(m_pPlayer != NULL ? m_pPlayer->getTransportLoss(i, bRecent) : 0);
+	}
+	return kList;
 }
 
 int CyPlayer::getMaxTeachLevel() const

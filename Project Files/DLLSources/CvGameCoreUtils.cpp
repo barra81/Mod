@@ -2409,3 +2409,64 @@ bool generatePathForHypotheticalUnit(const CvPlot* pFrom, const CvPlot* pTo, Pla
 	FAssert(iPower == kPlayer.getPower());
 	FAssert(iAssets == kPlayer.getAssets());
 }
+
+// WTP: the counters of the statistics windows with a view of the last turns and a history (see CvGameCoreUtils.h)
+int wtpStatsRecentStartTurn()
+{
+	return std::max(0, (GC.getGameINLINE().getGameTurn() / WTP_STATS_RECENT_BLOCK - 1) * WTP_STATS_RECENT_BLOCK);
+}
+
+int wtpStatsRecentStep(int& iBlock)
+{
+	const int iNewBlock = GC.getGameINLINE().getGameTurn() / WTP_STATS_RECENT_BLOCK;
+	if (iBlock == iNewBlock)
+	{
+		return 0;
+	}
+	const int iStep = (iBlock >= 0 && iBlock == iNewBlock - 1) ? 1 : 2;
+	iBlock = iNewBlock;
+	return iStep;
+}
+
+void wtpStatsRecentApply(int iStep, const std::vector<int>& aiNow, std::vector<int>& aiCur, std::vector<int>& aiPrev)
+{
+	if (iStep == 1)
+	{
+		aiPrev = aiCur;
+	}
+	else if (iStep == 2)
+	{
+		aiPrev = aiNow;
+	}
+	if (iStep != 0)
+	{
+		aiCur = aiNow;
+	}
+}
+
+void wtpStatsRollHistory(const std::vector<int>& aiNow, std::vector<int>& aiBase, std::vector<int>& aiHistory, int& iBlock, int iValues)
+{
+	const int iNewBlock = GC.getGameINLINE().getGameTurn() / WTP_STATS_HISTORY_BLOCK;
+	if (iBlock == iNewBlock)
+	{
+		return;
+	}
+	if (iBlock >= 0 && iBlock < iNewBlock)
+	{
+		// the block that just ended, then empty blocks for the ones in which the counters were not looked at
+		for (int i = 0; i < iValues; ++i)
+		{
+			aiHistory.push_back((i < (int)aiNow.size() ? aiNow[i] : 0) - (i < (int)aiBase.size() ? aiBase[i] : 0));
+		}
+		for (int iGap = std::min(iNewBlock - iBlock - 1, (int)WTP_STATS_HISTORY_BLOCKS); iGap > 0; --iGap)
+		{
+			aiHistory.insert(aiHistory.end(), iValues, 0);
+		}
+		if ((int)aiHistory.size() > WTP_STATS_HISTORY_BLOCKS * iValues)
+		{
+			aiHistory.erase(aiHistory.begin(), aiHistory.end() - WTP_STATS_HISTORY_BLOCKS * iValues);
+		}
+	}
+	aiBase = aiNow;
+	iBlock = iNewBlock;
+}

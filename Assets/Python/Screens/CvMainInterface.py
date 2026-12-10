@@ -1838,6 +1838,10 @@ class CvMainInterface:
 	# WTP: the automate type a HUD button stands for (R button: trade routes, C button: full automation), -1 for other buttons
 	def getAutomateTypeOfButton(self, iAction):
 		try:
+			# the buttons of the native trade and native supply automation get the arrows too (their ships are cycled by the automate type)
+			iAutomate = int(gc.getActionInfo(iAction).getAutomateType())
+			if iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_TRADE) or iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_SUPPLY):
+				return iAutomate
 			szButton = gc.getActionInfo(iAction).getButton().lower()
 			if "automate_city_high_res" in szButton:
 				return int(AutomateTypes.AUTOMATE_TRANSPORT_ROUTES)
@@ -1896,15 +1900,11 @@ class CvMainInterface:
 		except:
 			pass
 
-	# WTP: is the selected transport automated the way this button does it? R button (trade routes) / Shift+Alt+C button (full automation)
+	# WTP: is the selected transport automated the way this button does it? R button (trade routes) / Shift+Alt+C button (full automation) / native trade and native supply button
 	def isAutomateMarked(self, iAction, pUnit):
 		try:
-			szButton = gc.getActionInfo(iAction).getButton().lower()
-			if "automate_city_high_res" in szButton:
-				iType = int(AutomateTypes.AUTOMATE_TRANSPORT_ROUTES)
-			elif "automate_transport_high_res" in szButton:
-				iType = int(AutomateTypes.AUTOMATE_TRANSPORT_FULL)
-			else:
+			iType = self.getAutomateTypeOfButton(iAction)
+			if iType == -1:
 				return False
 			return int(pUnit.getGroup().getAutomateType()) == iType
 		except:

@@ -127,6 +127,9 @@ void CyCityPythonInterface5(python::class_<CyCity>& x)
 		// R&R mod, vetiarvind, max yield import limit - end
 		// transport feeder - start - Nightinggale
 		.def("isImportFeeder", &CyCity::isImportFeeder, "bool isImportFeeder(int /*YieldTypes*/ eYield) const")
+		.def("getMarketStatsData", &CyCity::getMarketStatsData, "str (bool bRecent) - WTP: market and custom house per good, lines yield<tab>numbers")
+		.def("getMarketAmountHistoryData", &CyCity::getMarketAmountHistoryData, "str () - WTP: the history of the amounts of goods, lines start turn<tab>numbers")
+		.def("getMarketHistoryData", &CyCity::getMarketHistoryData, "str () - WTP: the history of the market and the custom house, lines start turn<tab>numbers")
 		.def("isAutoImportStopped", &CyCity::isAutoImportStopped, "bool isAutoImportStopped(int /*YieldTypes*/ eYield) const")
 		.def("getAutoMaintainThreshold", &CyCity::getAutoMaintainThreshold, "int getAutoMaintainThreshold(int /*YieldTypes*/ eYield) const")
 		// transport feeder - end - Nightinggale

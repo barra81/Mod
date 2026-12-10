@@ -379,6 +379,9 @@ public:
 	int getImportsLimit(int /*YieldTypes*/ eYield) const;	// R&R mod, vetiarvind, max yield import limit
 	// transport feeder - start - Nightinggale
 	bool isImportFeeder(int /*YieldTypes*/ eYield) const;
+	std::wstring getMarketStatsData(bool bRecent) const; // WTP: market and custom house per good, lines "yield\tnumbers" (CvCity::MarketStats), only goods with numbers
+	std::wstring getMarketAmountHistoryData() const; // WTP: the same for the amounts of goods (CvCity::MSA_...)
+	std::wstring getMarketHistoryData() const; // WTP: the history of the market and the custom house, lines "start turn\tnumbers" (CvCity::MSH_...), the last line is the block that runs now
 	bool isAutoImportStopped(int /*YieldTypes*/ eYield) const;
 	int getAutoMaintainThreshold(int /*YieldTypes*/ eYield) const;
 	// transport feeder - end - Nightinggale

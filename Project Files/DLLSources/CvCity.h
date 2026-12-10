@@ -394,6 +394,22 @@ public:
 	int getYieldRushed(YieldTypes eYield) const;
 	void changeYieldRushed(YieldTypes eYield, int iChange);
 	void calculateNetYields(int aiYields[], int* aiProducedYields = NULL, int* aiConsumedYields = NULL, bool bPrintWarning = false) const;
+	// WTP: the statistics of the market and the custom house of the colony (the window "Markets and custom houses" of the trade route manager), NUM_MS numbers per
+	// yield: sold to the colonists on the market (amount, gold), sold by the custom house (amount, gold, the part of the gold that came from Africa), surplus
+	// of the warehouse sold without a custom house (amount, gold), surplus lost (amount, its value at the price of Europe); with the view of the last turns
+	// (wtpStatsRecentStep) and a history (MSH_... per block of WTP_STATS_HISTORY_BLOCK turns: gold of the market, of the custom house, of the surplus sold, value lost)
+	enum MarketStats { MS_MARKET_AMOUNT, MS_MARKET_GOLD, MS_CUSTOM_AMOUNT, MS_CUSTOM_GOLD, MS_CUSTOM_AFRICA_GOLD, MS_SURPLUS_AMOUNT, MS_SURPLUS_GOLD, MS_LOST_AMOUNT, MS_LOST_VALUE, NUM_MS };
+	enum { MSH_MARKET, MSH_CUSTOM, MSH_SURPLUS, MSH_LOST, MSH_SIZE };
+	// the history of the amounts of goods per block (own history, so that older savegames keep theirs): sold on the market, by the custom house, as surplus; lost
+	enum { MSA_MARKET, MSA_CUSTOM, MSA_SURPLUS, MSA_LOST, MSA_SIZE };
+	int getMarketStat(YieldTypes eYield, int iMs, bool bRecent) const;
+	const std::vector<int>& getMarketHistory() const { return m_aiMsHistory; }
+	int getMarketHistoryBlock() const { return m_iMsHistBlock; }
+	int getMarketHistoryCurrent(int iValue) const;
+	const std::vector<int>& getMarketAmountHistory() const { return m_aiMsAmtHistory; }
+	int getMarketAmountHistoryBlock() const { return m_iMsAmtHistBlock; }
+	int getMarketAmountHistoryCurrent(int iValue) const;
+	bool hasMarketStats() const { return !m_aiMarketStats.empty(); }
 	int calculateNetYield(YieldTypes eYield) const;
 	int calculateActualYieldProduced(YieldTypes eYield) const;
 	int calculateActualYieldConsumed(YieldTypes eYield) const;
@@ -897,6 +913,21 @@ protected:
 	EnumMap<UnitTypes,int> m_em_iOrderedStudents;
 	EnumMap<UnitTypes,bool> m_em_bOrderedStudentsRepeat;
 	// Teacher List - end - Nightinggale
+	// WTP: see getMarketStat
+	std::vector<int> m_aiMarketStats;
+	std::vector<int> m_aiMsSnapCur;
+	std::vector<int> m_aiMsSnapPrev;
+	int m_iMsRecentBlock;
+	std::vector<int> m_aiMsHistBase;
+	std::vector<int> m_aiMsHistory;
+	int m_iMsHistBlock;
+	std::vector<int> m_aiMsAmtHistBase;
+	std::vector<int> m_aiMsAmtHistory;
+	int m_iMsAmtHistBlock;
+	void addMarketStat(YieldTypes eYield, int iMs, int iChange);
+	void getMarketHistoryNow(std::vector<int>& aiNow) const;
+	void getMarketAmountHistoryNow(std::vector<int>& aiNow) const;
+	void rollMarketStats();
 	EnumMap<DomainTypes,int> m_em_iDomainFreeExperience;
 	EnumMap<DomainTypes,int> m_em_iDomainProductionModifier;
 	EnumMap<PlayerTypes,int> m_em_iCulture;

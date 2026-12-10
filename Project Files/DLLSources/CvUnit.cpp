@@ -626,6 +626,12 @@ void CvUnit::kill(bool bDelay, CvUnit* pAttacker)
 	FAssertMsg(pPlot != NULL, "Plot is not assigned a valid value");
 	FAssert(GET_PLAYER(getOwnerINLINE()).checkPopulation());
 
+	// WTP: statistics of the transports: a transport killed or captured by an enemy (once: the delayed death calls kill again without the attacker)
+	if (!isDelayedDeath() && (pAttacker != NULL || getCapturingPlayer() != NO_PLAYER))
+	{
+		noteTransportLost();
+	}
+
 	const CvCity* pCity = pPlot->getPlotCity();
 	// WTP, Schmiddie, Maritime Wrecks and Salvage - START
 	if (getDomainType() == DOMAIN_SEA
@@ -2747,7 +2753,8 @@ bool CvUnit::canDoCommand(CommandTypes eCommand, int iData1, int iData2, bool bT
 		// WTP: NO_AUTOMATE switches the automation of an automated unit off (transport overview)
 		if ((AutomateTypes)iData1 == NO_AUTOMATE)
 		{
-			if (isAutomated())
+			// (a native trade ship on a voyage to or from Europe has lost its automation but keeps its home colony: it is stopped too)
+			if (isAutomated() || static_cast<const CvUnitAI*>(this)->AI_hasNativeTradeAutomation())
 			{
 				return true;
 			}
@@ -3196,6 +3203,7 @@ void CvUnit::doCommand(CommandTypes eCommand, int iData1, int iData2)
 			if ((AutomateTypes)iData1 == NO_AUTOMATE)
 			{
 				getGroup()->setAutomateType(NO_AUTOMATE); // WTP: back to manual
+				static_cast<CvUnitAI*>(this)->AI_clearNativeTradeHome(); // (a native trade ship on a voyage has only its home colony left: no automation when it is back)
 			}
 			else
 			{
@@ -11282,7 +11290,7 @@ int CvUnit::getUnitAICargo(UnitAITypes eUnitAI) const
 	return iCount;
 }
 
-bool CvUnit::canAssignTradeRoute(int iRouteID, bool bReusePath) const
+bool CvUnit::canAssignTradeRoute(int iRouteID, bool bReusePath, KmodPathFinder* pSharedPf) const
 {
 	PROFILE_FUNC();
 
@@ -11325,9 +11333,15 @@ bool CvUnit::canAssignTradeRoute(int iRouteID, bool bReusePath) const
 	if (pSource == NULL)
 		return false;
 
-	KmodPathFinder pf;
 	const int iFlags = isIgnoreDanger() ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY;
-	pf.SetSettings(getGroup(), iFlags);
+	// A shared path finder (settings already made by the caller, same flags) keeps the explored map for the next route of the same unit
+	KmodPathFinder ownPf;
+	if (pSharedPf == NULL)
+	{
+		const int iFlags = MOVE_NO_ENEMY_TERRITORY;
+		ownPf.SetSettings(getGroup(), iFlags);
+	}
+	KmodPathFinder& pf = (pSharedPf != NULL) ? *pSharedPf : ownPf;
 
 	// Must be able to reach source
 	if (!pf.GeneratePath(pSource->plot()))
@@ -12313,10 +12327,33 @@ void CvUnit::setMoves(int iNewValue)
 			if (pPlot != NULL)
 			{
 				pPlot->setFlagDirty(true);
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || isCargo() || cargoSpace() <= 0)
+			m_aiTsYield.clear();
+			m_aiTsPlaces.clear();
+			m_aiTsSnapCur.clear();
+			m_aiTsSnapPrev.clear();
+			m_aiTsPlacesSnapCur.clear();
+			m_aiTsPlacesSnapPrev.clear();
+			m_iTsRecentBlock = -1;
+			m_aiTsHistBase.clear();
+			m_aiTsHistory.clear();
+			m_iTsHistBlock = -1;
+			m_aiTsxHistBase.clear();
+			m_aiTsxHistory.clear();
+			m_iTsxHistBlock = -1;
+	// the snapshots for the last turns and the history (also while the ship is not in service, so that its blocks stay in step)
+	rollTransportStats();
+	// (an enemy of its domain near that can attack it next turn)
+	if (isOnMap_() && wtpEnemyThreatensPlot(*plot(), getTeam(), getDomainType(), 4, false))
+	{
+		++m_aiTransportStat[TS_DANGER_TURNS];
+	}
+		addTransportPlace(wtpTransportPlace(this), 0, 0, 1);
 			}
 		}
 
 		if (IsSelected())
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || isCargo() || cargoSpace() <= 0)
 		{
 			gDLL->getFAStarIFace()->ForceReset(&GC.getInterfacePathFinder());
 
@@ -12333,25 +12370,56 @@ void CvUnit::setMoves(int iNewValue)
 
 void CvUnit::changeMoves(int iChange)
 {
-	setMoves(getMoves() + iChange);
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield == NO_YIELD || iAmount <= 0)
+	{
+		return;
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	const int iPlace = wtpTransportPlace(this);
+	for (int i = (int)m_aiTransportBatches.size() - 4; i >= 0; i -= 4)
+	{
+		if (m_aiTransportBatches[i] == (int)eYield && m_aiTransportBatches[i + 2] == iTurn && m_aiTransportBatches[i + 3] == iPlace)
+		{
+			m_aiTransportBatches[i + 1] += iAmount;
+			return;
+		}
+	}
+	m_aiTransportBatches.push_back((int)eYield);
+	m_aiTransportBatches.push_back(iAmount);
+	m_aiTransportBatches.push_back(iTurn);
+	m_aiTransportBatches.push_back(iPlace);
+	if ((int)m_aiTransportBatches.size() > 4 * 64)
+	{
+		m_aiTransportBatches.erase(m_aiTransportBatches.begin(), m_aiTransportBatches.begin() + 4);
+	}
 }
 
 
 void CvUnit::finishMoves()
 {
-	setMoves(maxMoves());
+	if (GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay())
+	{
+		m_aiTransportStat[TS_DELIVERED_SLOTS] += 100;
+	}
 }
 
-
-int CvUnit::getExperience() const
+void CvUnit::noteTransportPurchase(int iGold, YieldTypes eYield, int iAmount)
 {
-	return m_iExperience;
+	if (GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() && iGold > 0)
+	{
+		m_aiTransportStat[TS_COST_SUM] += iGold;
+		if (eYield != NO_YIELD && iAmount > 0)
+		{
+			addTransportYieldStat(eYield, TSY_BOUGHT_AMOUNT, iAmount);
+			addTransportYieldStat(eYield, TSY_BOUGHT_GOLD, iGold);
+		}
+	}
 }
 
 
 void CvUnit::setExperience(int iNewValue, int iMax)
 {
-	if ((getExperience() != iNewValue) && (getExperience() < ((iMax == -1) ? MAX_INT : iMax)))
+	if (GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() && iGold != 0) // (a swap at a loss gives a negative value)
 	{
 		m_iExperience = std::min(((iMax == -1) ? MAX_INT : iMax), iNewValue);
 		FAssert(getExperience() >= 0);
@@ -12360,15 +12428,23 @@ void CvUnit::setExperience(int iNewValue, int iMax)
 		{
 			gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
 		}
+		addTransportPlace(wtpTransportPlace(this), 0, iGold, 0);
 	}
 }
 
 
 void CvUnit::changeExperience(int iChange, int iMax, bool bFromCombat, bool bInBorders, bool bUpdateGlobal)
 {
-	int iUnitExperience = iChange;
-
-	if (bFromCombat)
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield == NO_YIELD || iAmount <= 0)
+	{
+		return;
+	}
+	// the value of what was unloaded, at the moment of the unloading (not by comparing the cargo at the turn changes: a ship that is empty after selling and not
+	// automated is not in service at the turn change, and goods that are sold and loaded again in a turn would not show): what the player really got when the
+	// good was sold in Europe, otherwise (unloaded in a colony) what Europe would pay for it
+	// the slots (in hundredths: a good counts with its amount against the capacity of a slot)
+	m_aiTransportStat[TS_DELIVERED_SLOTS] += iAmount * 100 / std::max(1, GC.getGameINLINE().getCargoYieldCapacity());
+	if (iSoldFor >= 0)
 	{
 		CvPlayer& kPlayer = GET_PLAYER(getOwnerINLINE());
 
@@ -12381,6 +12457,19 @@ void CvUnit::changeExperience(int iChange, int iMax, bool bFromCombat, bool bInB
 		}
 
 		if (bUpdateGlobal)
+		addTransportYieldStat(eYield, TSY_SOLD_AMOUNT, iAmount);
+		addTransportYieldStat(eYield, TSY_SOLD_GOLD, iSoldFor);
+		addTransportYieldStat(eYield, TSY_SOLD_TAX, std::max(0, iGross - iSoldFor));
+		addTransportPlace(wtpTransportPlace(this), iAmount, iSoldFor, 0);
+		addTransportYieldStat(eYield, TSY_COLONY_AMOUNT, iAmount);
+		addTransportYieldStat(eYield, TSY_COLONY_VALUE, iEstimate);
+		addTransportPlace(wtpTransportPlace(this), iAmount, iEstimate, 0);
+	}
+	else
+	{
+		// (a deal: the gold comes afterwards for all goods together, noteTransportDeliveredValue)
+		addTransportYieldStat(eYield, TSY_DEAL_AMOUNT, iAmount);
+		addTransportPlace(wtpTransportPlace(this), iAmount, 0, 0);
 		{
 			// R&R, ray, Great Admirals - START
 			if (getDomainType() == DOMAIN_SEA)
@@ -12440,6 +12529,257 @@ void CvUnit::changeLevel(int iChange)
 int CvUnit::getCargo() const
 {
 	return m_iCargo;
+}
+
+void CvUnit::noteTransportDangerStop()
+{
+	if (GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() && cargoSpace() > 0)
+	{
+		++m_aiTransportStat[TS_DANGER_STOPS];
+	}
+}
+
+void CvUnit::noteTransportAttacked()
+{
+	if (GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() && cargoSpace() > 0 && !isCargo())
+	{
+		++m_aiTransportStat[TS_ATTACKED];
+	}
+}
+
+// (at the first call of kill: the cargo is still on board)
+void CvUnit::noteTransportLost()
+{
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || cargoSpace() <= 0 || isCargo() || m_aiTransportStat[TS_TURNS] <= 0)
+	{
+		return;
+	}
+	int iAmount = 0;
+	int iValue = 0;
+	if (getCargo() > 0)
+	{
+		std::vector<int> aiAmount(NUM_YIELD_TYPES, 0);
+		std::vector<int> aiYieldSlots(NUM_YIELD_TYPES, 0);
+		wtpCollectCargoYields(this, aiAmount, aiYieldSlots);
+		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+		{
+			if (aiAmount[eYield] > 0)
+			{
+				iAmount += aiAmount[eYield];
+				iValue += GET_PLAYER(getOwnerINLINE()).getSellToEuropeProfit(eYield, aiAmount[eYield]);
+			}
+		}
+	}
+	GET_PLAYER(getOwnerINLINE()).noteTransportLost(getDomainType() == DOMAIN_SEA, iAmount, iValue);
+}
+
+bool CvUnit::isTransportStatSum(int iStat)
+{
+	switch (iStat)
+	{
+	case TS_PREV_SLOTS: case TS_PREV_VALUE: case TS_LAST_X: case TS_LAST_Y:
+	case TS_TRIP_TURN: case TS_TRIP_PLACE: case TS_TRIP_LEFT: case TS_TRIP_SNAP_VALUE: case TS_TRIP_SNAP_COST: case TS_TRIP_SNAP_SLOTS:
+	case TS_LAST_BAL: case TS_LAST_TURNS: case TS_LAST_COST: case TS_LAST_PLACE:
+	case TS_BEST_BAL: case TS_BEST_TURNS: case TS_BEST_PLACE: case TS_WORST_BAL: case TS_WORST_TURNS: case TS_WORST_PLACE:
+		return false;
+	default:
+		return iStat >= 0 && iStat < NUM_TRANSPORT_STATS;
+	}
+}
+
+// the snapshots: the 3 sizes (stats, yields, numbers per yield), the stats, the slots per yield summed over the turns, the numbers per yield (only when there are any)
+void CvUnit::getTransportFlatStats(std::vector<int>& aiFlat) const
+{
+	aiFlat.clear();
+	aiFlat.push_back(NUM_TRANSPORT_STATS);
+	aiFlat.push_back(NUM_YIELD_TYPES);
+	aiFlat.push_back(NUM_TSY);
+	aiFlat.insert(aiFlat.end(), m_aiTransportStat, m_aiTransportStat + NUM_TRANSPORT_STATS);
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		aiFlat.push_back(m_em_iTransportYieldTurns.get(eYield));
+	}
+	aiFlat.insert(aiFlat.end(), m_aiTsYield.begin(), m_aiTsYield.end());
+}
+
+int CvUnit::getTransportStatRecent(int iStat) const
+{
+	const int iNow = getTransportStat(iStat);
+	if (!isTransportStatSum(iStat))
+	{
+		return iNow;
+	}
+	const std::vector<int>& aiSnap = m_aiTsSnapPrev;
+	if (aiSnap.size() < 3 || iStat >= aiSnap[0] || 3 + iStat >= (int)aiSnap.size())
+	{
+		return iNow;
+	}
+	return iNow - aiSnap[3 + iStat];
+}
+
+int CvUnit::getTransportYieldTurnsRecent(YieldTypes eYield) const
+{
+	const int iNow = getTransportYieldTurns(eYield);
+	const std::vector<int>& aiSnap = m_aiTsSnapPrev;
+	if (aiSnap.size() < 3 || (int)eYield >= aiSnap[1])
+	{
+		return iNow;
+	}
+	const int iIndex = 3 + aiSnap[0] + (int)eYield;
+	return (iIndex < (int)aiSnap.size()) ? iNow - aiSnap[iIndex] : iNow;
+}
+
+int CvUnit::getTransportYieldStat(YieldTypes eYield, int iTsy, bool bRecent) const
+{
+	if (eYield < 0 || eYield >= NUM_YIELD_TYPES || iTsy < 0 || iTsy >= NUM_TSY)
+	{
+		return 0;
+	}
+	const int iNow = m_aiTsYield.empty() ? 0 : m_aiTsYield[eYield * NUM_TSY + iTsy];
+	if (!bRecent)
+	{
+		return iNow;
+	}
+	const std::vector<int>& aiSnap = m_aiTsSnapPrev;
+	if (aiSnap.size() < 3 || (int)eYield >= aiSnap[1] || iTsy >= aiSnap[2])
+	{
+		return iNow;
+	}
+	const int iIndex = 3 + aiSnap[0] + aiSnap[1] + (int)eYield * aiSnap[2] + iTsy;
+	return (iIndex < (int)aiSnap.size()) ? iNow - aiSnap[iIndex] : iNow;
+}
+
+int CvUnit::getTransportPlaceRecent(int iIndex, int iValue) const
+{
+	if (iIndex < 0 || (iIndex + 1) * TSP_SIZE > (int)m_aiTsPlaces.size() || iValue <= TSP_PLACE || iValue >= TSP_SIZE)
+	{
+		return 0;
+	}
+	const int iPlace = m_aiTsPlaces[iIndex * TSP_SIZE + TSP_PLACE];
+	int iNow = m_aiTsPlaces[iIndex * TSP_SIZE + iValue];
+	for (int i = 0; i + TSP_SIZE <= (int)m_aiTsPlacesSnapPrev.size(); i += TSP_SIZE)
+	{
+		if (m_aiTsPlacesSnapPrev[i + TSP_PLACE] == iPlace)
+		{
+			iNow -= m_aiTsPlacesSnapPrev[i + iValue];
+			break;
+		}
+	}
+	return iNow;
+}
+
+void CvUnit::getTransportExtraHistoryNow(std::vector<int>& aiNow) const
+{
+	aiNow.assign(TSX_SIZE, 0);
+	aiNow[TSX_SLOTS] = m_aiTransportStat[TS_SLOT_SUM];
+	aiNow[TSX_CAPACITY] = m_aiTransportStat[TS_CAPACITY_SUM];
+	aiNow[TSX_EMPTY] = m_aiTransportStat[TS_EMPTY];
+	aiNow[TSX_IDLE] = m_aiTransportStat[TS_IDLE];
+	for (int iYield = 0; iYield < NUM_YIELD_TYPES && (iYield + 1) * NUM_TSY <= (int)m_aiTsYield.size(); ++iYield)
+	{
+		const int* piYield = &m_aiTsYield[iYield * NUM_TSY];
+		aiNow[TSX_AMOUNT] += piYield[TSY_SOLD_AMOUNT] + piYield[TSY_COLONY_AMOUNT] + piYield[TSY_DEAL_AMOUNT];
+	}
+}
+
+int CvUnit::getTransportExtraHistoryCurrent(int iValue) const
+{
+	if (iValue < 0 || iValue >= TSX_SIZE)
+	{
+		return 0;
+	}
+	std::vector<int> aiNow;
+	getTransportExtraHistoryNow(aiNow);
+	return aiNow[iValue] - (iValue < (int)m_aiTsxHistBase.size() ? m_aiTsxHistBase[iValue] : 0);
+}
+
+void CvUnit::getTransportHistoryNow(std::vector<int>& aiNow) const
+{
+	aiNow.assign(TSH_SIZE, 0);
+	aiNow[TSH_EARNINGS] = m_aiTransportStat[TS_DELIVERED_VALUE] - m_aiTransportStat[TS_REV_COLONY] - m_aiTransportStat[TS_COST_SUM];
+	aiNow[TSH_SLOTS] = m_aiTransportStat[TS_DELIVERED_SLOTS];
+	aiNow[TSH_COLONY] = m_aiTransportStat[TS_REV_COLONY];
+	aiNow[TSH_TURNS] = m_aiTransportStat[TS_TURNS];
+}
+
+int CvUnit::getTransportHistoryCurrent(int iValue) const
+{
+	if (iValue < 0 || iValue >= TSH_SIZE)
+	{
+		return 0;
+	}
+	std::vector<int> aiNow;
+	getTransportHistoryNow(aiNow);
+	return aiNow[iValue] - (iValue < (int)m_aiTsHistBase.size() ? m_aiTsHistBase[iValue] : 0);
+}
+
+void CvUnit::addTransportPlace(int iPlace, int iAmount, int iValue, int iIdle)
+{
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay())
+	{
+		return;
+	}
+	int i = 0;
+	for (; i + TSP_SIZE <= (int)m_aiTsPlaces.size(); i += TSP_SIZE)
+	{
+		if (m_aiTsPlaces[i + TSP_PLACE] == iPlace)
+		{
+			break;
+		}
+	}
+	if (i + TSP_SIZE > (int)m_aiTsPlaces.size())
+	{
+		if ((int)m_aiTsPlaces.size() >= TSP_MAX_PLACES * TSP_SIZE)
+		{
+			// (too many places: the rest is summed up as place 0, "other places")
+			iPlace = 0;
+			for (i = 0; i + TSP_SIZE <= (int)m_aiTsPlaces.size(); i += TSP_SIZE)
+			{
+				if (m_aiTsPlaces[i + TSP_PLACE] == 0)
+				{
+					break;
+				}
+			}
+		}
+		if (i + TSP_SIZE > (int)m_aiTsPlaces.size())
+		{
+			m_aiTsPlaces.push_back(iPlace);
+			m_aiTsPlaces.insert(m_aiTsPlaces.end(), TSP_SIZE - 1, 0);
+		}
+	}
+	m_aiTsPlaces[i + TSP_AMOUNT] += iAmount;
+	m_aiTsPlaces[i + TSP_VALUE] += iValue;
+	m_aiTsPlaces[i + TSP_IDLE] += iIdle;
+}
+
+void CvUnit::addTransportYieldStat(YieldTypes eYield, int iTsy, int iChange)
+{
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield < 0 || eYield >= NUM_YIELD_TYPES || iTsy < 0 || iTsy >= NUM_TSY || iChange == 0)
+	{
+		return;
+	}
+	if (m_aiTsYield.empty())
+	{
+		m_aiTsYield.assign(NUM_YIELD_TYPES * NUM_TSY, 0);
+	}
+	m_aiTsYield[eYield * NUM_TSY + iTsy] += iChange;
+}
+
+void CvUnit::rollTransportStats()
+{
+	const int iStep = wtpStatsRecentStep(m_iTsRecentBlock);
+	if (iStep != 0)
+	{
+		std::vector<int> aiFlat;
+		getTransportFlatStats(aiFlat);
+		wtpStatsRecentApply(iStep, aiFlat, m_aiTsSnapCur, m_aiTsSnapPrev);
+		wtpStatsRecentApply(iStep, m_aiTsPlaces, m_aiTsPlacesSnapCur, m_aiTsPlacesSnapPrev);
+	}
+	std::vector<int> aiNow;
+	getTransportHistoryNow(aiNow);
+	wtpStatsRollHistory(aiNow, m_aiTsHistBase, m_aiTsHistory, m_iTsHistBlock, TSH_SIZE);
+	getTransportExtraHistoryNow(aiNow);
+	wtpStatsRollHistory(aiNow, m_aiTsxHistBase, m_aiTsxHistory, m_iTsxHistBlock, TSX_SIZE);
 }
 
 
@@ -13978,6 +14318,10 @@ void CvUnit::setCombatUnit(CvUnit* pCombatUnit, bool bAttacking)
 
 	if (pCombatUnit != NULL)
 	{
+		if (!bAttacking)
+		{
+			noteTransportAttacked(); // WTP: statistics of the transport
+		}
 		if (bAttacking)
 		{
 			if (GC.getLogging())
