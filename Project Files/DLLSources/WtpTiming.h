@@ -228,6 +228,10 @@
 //     Review 2026-12-07: the army counts only units that can attack (wagons, treasures and great generals have a combat strength too, but are 'only defensive');
 //     the bonus brake reduces the bonuses of the colonial AIs only (production costs and the overflow sales of the natives were reduced too, as some callers
 //     only ask !isHuman()).
+// 39. Map reveal of the AI (2026-12-08, agreed with the tester): AI_doSuppressRevolution revealed the whole map for every AI from turn 1 (upstream refactoring of May 2025, commit
+//     2cf24c2a, moved the reveal in front of the checks; the Original TAC code revealed it for the king only, once he was at war with a colony and had ships in Europe). The reveal
+//     is back behind these checks and only until the first wave is sent. Colony AIs and kings in peace explore the map themselves now. Applies to new games; a savegame that was
+//     played with the old code keeps the map the AIs already have.
 // 36. AI_desiredCityCount (2026-12-04, agreed with the tester): the loop over all units of the player (the colonists that can found a colony and stand on the
 //     map) ran at every call; the production of the cities, the settler gate and the AI of the units ask thousands of times per turn. Now CvPlayerAI.cpp
 //     wtpFoundersOnMap keeps the number until a unit of the player comes onto the map or leaves it (CvUnit::jumpTo with / without a plot, CvUnit::setUnitTravelState

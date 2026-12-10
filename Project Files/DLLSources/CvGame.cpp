@@ -261,16 +261,17 @@ void doNewGameErrorTesting();
 //
 // Set initial items (units, techs, etc...)
 //
-// WTP: game options "Max. European AI players": smallest chosen value, -1 if none is chosen
+// WTP: game options "Max. European AI players" (3 to 7; 8 is not offered: with 8 European AI players the same nation can be drawn twice,
+// each nation exists with two leaders): smallest chosen value, -1 if none is chosen
 static int wtpMaxEuropeanAIs()
 {
 	static const struct { GameOptionTypes eOption; int iMax; } aOptions[] =
 	{
-		{ GAMEOPTION_MAX_EUROPEAN_AI_2, 2 },
 		{ GAMEOPTION_MAX_EUROPEAN_AI_3, 3 },
 		{ GAMEOPTION_MAX_EUROPEAN_AI_4, 4 },
+		{ GAMEOPTION_MAX_EUROPEAN_AI_5, 5 },
 		{ GAMEOPTION_MAX_EUROPEAN_AI_6, 6 },
-		{ GAMEOPTION_MAX_EUROPEAN_AI_8, 8 },
+		{ GAMEOPTION_MAX_EUROPEAN_AI_7, 7 },
 	};
 	int iMax = -1;
 	for (int i = 0; i < (int)(sizeof(aOptions) / sizeof(aOptions[0])); i++)
