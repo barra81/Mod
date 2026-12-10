@@ -18336,10 +18336,52 @@ int CvUnitAI::AI_nativeTradeCargoCount(bool bGoods, bool* pbMuskets) const
 	return iCount;
 }
 
+// WTP: goods aboard that the king does not buy at the moment (boycott): AI_sellYieldUnits leaves them aboard in Europe, and
+// the villages do not take them from the ship either
+int CvUnitAI::AI_nativeTradeBoycottedCount() const
+{
+	const CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
+	int iCount = 0;
+	CLLNode<IDInfo>* pUnitNode = plot()->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		const CvUnit* const pLoopUnit = plot()->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getTransportUnit() == this && pLoopUnit->isGoods()
+			&& pLoopUnit->getYield() != NO_YIELD && !kOwner.isYieldEuropeTradable(pLoopUnit->getYield()))
+		{
+			++iCount;
+		}
+	}
+	return iCount;
+}
+
+// WTP: puts the boycotted goods (AI_nativeTradeBoycottedCount) ashore in the colony the ship is in
+void CvUnitAI::AI_unloadBoycottedGoods()
+{
+	const CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
+	std::vector<CvUnit*> apGoods;
+	CLLNode<IDInfo>* pUnitNode = plot()->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		CvUnit* const pLoopUnit = plot()->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getTransportUnit() == this && pLoopUnit->isGoods()
+			&& pLoopUnit->getYield() != NO_YIELD && !kOwner.isYieldEuropeTradable(pLoopUnit->getYield()))
+		{
+			apGoods.push_back(pLoopUnit);
+		}
+	}
+	for (uint i = 0; i < apGoods.size(); ++i)
+	{
+		apGoods[i]->unload();
+	}
+}
+
 // WTP: native trade ship on the map, called when it has no mission (it is at its target or idle). Buying: visits the villages
 // and buys goods; with a hold full to the brim, 2 turns after all cargo slots were taken or 12 turns after its arrival from
 // Europe it sails to Europe (with goods aboard; the checks run when it reaches a target). Selling: brings the goods from
-// Europe to the villages. Passengers come first: they are put ashore in the nearest colony.
+// Europe to the villages. Passengers come first: they are put ashore in the nearest colony. The same goes for goods the king
+// boycotts (they stay aboard in Europe and no village buys them): without this the ship would sail between Europe and the
+// villages with them for ever.
 void CvUnitAI::AI_nativeTradeShipMove()
 {
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
@@ -18359,12 +18401,13 @@ void CvUnitAI::AI_nativeTradeShipMove()
 	CvCity* const pHere = plot()->getPlotCity();
 	const bool bAtVillage = pHere != NULL && GET_PLAYER(pHere->getOwnerINLINE()).isNative();
 
-	if (AI_nativeTradeCargoCount(false, NULL) > 0)
+	if (AI_nativeTradeCargoCount(false, NULL) > 0 || AI_nativeTradeBoycottedCount() > 0)
 	{
 		if (pHere != NULL && pHere->getOwnerINLINE() == getOwnerINLINE())
 		{
 			AI_unloadPassengers(true);
-			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_TRADE, getOwnerINLINE(), "WTP native trade: Player %d (%S) turn %d %S puts its passengers ashore in %S",
+			AI_unloadBoycottedGoods();
+			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_TRADE, getOwnerINLINE(), "WTP native trade: Player %d (%S) turn %d %S puts its passengers and boycotted goods ashore in %S",
 				getOwnerINLINE(), kOwner.getCivilizationDescription(0), iTurn, getName().GetCString(), pHere->getName().GetCString());
 		}
 		else
@@ -18384,9 +18427,9 @@ void CvUnitAI::AI_nativeTradeShipMove()
 			if (pNearest != NULL)
 			{
 				getGroup()->pushMission(MISSION_MOVE_TO, pNearest->getX_INLINE(), pNearest->getY_INLINE(), 0, false, false, MISSIONAI_TRANSPORT_SEA, pNearest->plot());
-				s_szWtpShipReason = "native trade: brings passengers to the nearest colony";
-				if (gUnitLogLevel >= 1) logWTP(WTP_LOG_TRADE, getOwnerINLINE(), "WTP native trade: Player %d (%S) turn %d %S brings %d passengers to %S (%d turns)",
-					getOwnerINLINE(), kOwner.getCivilizationDescription(0), iTurn, getName().GetCString(), AI_nativeTradeCargoCount(false, NULL), pNearest->getName().GetCString(), iNearestTurns);
+				s_szWtpShipReason = "native trade: brings passengers / boycotted goods to the nearest colony";
+				if (gUnitLogLevel >= 1) logWTP(WTP_LOG_TRADE, getOwnerINLINE(), "WTP native trade: Player %d (%S) turn %d %S brings %d passengers and %d boycotted goods to %S (%d turns)",
+					getOwnerINLINE(), kOwner.getCivilizationDescription(0), iTurn, getName().GetCString(), AI_nativeTradeCargoCount(false, NULL), AI_nativeTradeBoycottedCount(), pNearest->getName().GetCString(), iNearestTurns);
 				return;
 			}
 		}
