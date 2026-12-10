@@ -196,6 +196,26 @@ enum SavegameVariableTypes
 	UnitSave_TransportStat36,
 	UnitSave_TransportStat37,
 	UnitSave_TransportStat38,
+	// (the danger: stats 39 to 41; the statistics per good and per place, the snapshots for the last turns, the history)
+	UnitSave_TransportStat39,
+	UnitSave_TransportStat40,
+	UnitSave_TransportStat41,
+	UnitSave_TsYield,
+	UnitSave_TsPlaces,
+	UnitSave_TsSnapCur,
+	UnitSave_TsSnapPrev,
+	UnitSave_TsPlacesSnapCur,
+	UnitSave_TsPlacesSnapPrev,
+	UnitSave_TsHistBase,
+	UnitSave_TsHistory,
+	UnitSave_TsRecentBlock,
+	UnitSave_TsHistBlock,
+	UnitSave_TsxHistBase, // WTP: the second history of the transport statistics (see CvUnit::TSX_...)
+	UnitSave_TsxHistory,
+	UnitSave_TsxHistBlock, // (the first version with 4 numbers per block: no longer used, read and thrown away)
+	UnitSave_Tsx2HistBase, // WTP: the second history of the transport statistics (see CvUnit::TSX_...)
+	UnitSave_Tsx2History,
+	UnitSave_Tsx2HistBlock,
 
 	NUM_SAVE_ENUM_VALUES,
 };
@@ -321,6 +341,25 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_TransportStat36: return "UnitSave_TransportStat36";
 	case UnitSave_TransportStat37: return "UnitSave_TransportStat37";
 	case UnitSave_TransportStat38: return "UnitSave_TransportStat38";
+	case UnitSave_TransportStat39: return "UnitSave_TransportStat39";
+	case UnitSave_TransportStat40: return "UnitSave_TransportStat40";
+	case UnitSave_TransportStat41: return "UnitSave_TransportStat41";
+	case UnitSave_TsYield: return "UnitSave_TsYield";
+	case UnitSave_TsPlaces: return "UnitSave_TsPlaces";
+	case UnitSave_TsSnapCur: return "UnitSave_TsSnapCur";
+	case UnitSave_TsSnapPrev: return "UnitSave_TsSnapPrev";
+	case UnitSave_TsPlacesSnapCur: return "UnitSave_TsPlacesSnapCur";
+	case UnitSave_TsPlacesSnapPrev: return "UnitSave_TsPlacesSnapPrev";
+	case UnitSave_TsHistBase: return "UnitSave_TsHistBase";
+	case UnitSave_TsHistory: return "UnitSave_TsHistory";
+	case UnitSave_TsRecentBlock: return "UnitSave_TsRecentBlock";
+	case UnitSave_TsHistBlock: return "UnitSave_TsHistBlock";
+	case UnitSave_TsxHistBase: return "UnitSave_TsxHistBase";
+	case UnitSave_TsxHistory: return "UnitSave_TsxHistory";
+	case UnitSave_TsxHistBlock: return "UnitSave_TsxHistBlock";
+	case UnitSave_Tsx2HistBase: return "UnitSave_Tsx2HistBase";
+	case UnitSave_Tsx2History: return "UnitSave_Tsx2History";
+	case UnitSave_Tsx2HistBlock: return "UnitSave_Tsx2HistBlock";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -388,6 +427,19 @@ void CvUnit::resetSavedData(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool b
 	m_aiTransportLog.clear();
 	m_aiTransportUnloaded.clear();
 	m_aiTransportBatches.clear();
+	m_aiTsYield.clear();
+	m_aiTsPlaces.clear();
+	m_aiTsSnapCur.clear();
+	m_aiTsSnapPrev.clear();
+	m_aiTsPlacesSnapCur.clear();
+	m_aiTsPlacesSnapPrev.clear();
+	m_aiTsHistBase.clear();
+	m_aiTsHistory.clear();
+	m_iTsRecentBlock = -1;
+	m_iTsHistBlock = -1;
+	m_aiTsxHistBase.clear();
+	m_aiTsxHistory.clear();
+	m_iTsxHistBlock = -1;
 
 	m_bBarbarian = defaultBarbarian;
 
@@ -559,6 +611,25 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_TransportStat36: reader.Read(m_aiTransportStat[36]); break;
 		case UnitSave_TransportStat37: reader.Read(m_aiTransportStat[37]); break;
 		case UnitSave_TransportStat38: reader.Read(m_aiTransportStat[38]); break;
+		case UnitSave_TransportStat39: reader.Read(m_aiTransportStat[39]); break;
+		case UnitSave_TransportStat40: reader.Read(m_aiTransportStat[40]); break;
+		case UnitSave_TransportStat41: reader.Read(m_aiTransportStat[41]); break;
+		case UnitSave_TsYield: reader.Read(m_aiTsYield); break;
+		case UnitSave_TsPlaces: reader.Read(m_aiTsPlaces); break;
+		case UnitSave_TsSnapCur: reader.Read(m_aiTsSnapCur); break;
+		case UnitSave_TsSnapPrev: reader.Read(m_aiTsSnapPrev); break;
+		case UnitSave_TsPlacesSnapCur: reader.Read(m_aiTsPlacesSnapCur); break;
+		case UnitSave_TsPlacesSnapPrev: reader.Read(m_aiTsPlacesSnapPrev); break;
+		case UnitSave_TsHistBase: reader.Read(m_aiTsHistBase); break;
+		case UnitSave_TsHistory: reader.Read(m_aiTsHistory); break;
+		case UnitSave_TsRecentBlock: reader.Read(m_iTsRecentBlock); break;
+		case UnitSave_TsHistBlock: reader.Read(m_iTsHistBlock); break;
+		case UnitSave_TsxHistBase: { std::vector<int> aiOld; reader.Read(aiOld); break; } // (the first version, 4 numbers per block: thrown away)
+		case UnitSave_TsxHistory: { std::vector<int> aiOld; reader.Read(aiOld); break; }
+		case UnitSave_TsxHistBlock: { int iOld; reader.Read(iOld); break; }
+		case UnitSave_Tsx2HistBase: reader.Read(m_aiTsxHistBase); break;
+		case UnitSave_Tsx2History: reader.Read(m_aiTsxHistory); break;
+		case UnitSave_Tsx2HistBlock: reader.Read(m_iTsxHistBlock); break;
 		case UnitSave_TransportYieldTurns: reader.Read(m_em_iTransportYieldTurns); break;
 		case UnitSave_TransportLog:
 			{
@@ -749,6 +820,52 @@ void CvUnit::write(CvSavegameWriter writer)
 	writer.Write(UnitSave_TransportStat36, m_aiTransportStat[36], 0);
 	writer.Write(UnitSave_TransportStat37, m_aiTransportStat[37], 0);
 	writer.Write(UnitSave_TransportStat38, m_aiTransportStat[38], 0);
+	writer.Write(UnitSave_TransportStat39, m_aiTransportStat[39], 0);
+	writer.Write(UnitSave_TransportStat40, m_aiTransportStat[40], 0);
+	writer.Write(UnitSave_TransportStat41, m_aiTransportStat[41], 0);
+	if (!m_aiTsYield.empty())
+	{
+		writer.Write(UnitSave_TsYield, m_aiTsYield);
+	}
+	if (!m_aiTsPlaces.empty())
+	{
+		writer.Write(UnitSave_TsPlaces, m_aiTsPlaces);
+	}
+	if (!m_aiTsSnapCur.empty())
+	{
+		writer.Write(UnitSave_TsSnapCur, m_aiTsSnapCur);
+	}
+	if (!m_aiTsSnapPrev.empty())
+	{
+		writer.Write(UnitSave_TsSnapPrev, m_aiTsSnapPrev);
+	}
+	if (!m_aiTsPlacesSnapCur.empty())
+	{
+		writer.Write(UnitSave_TsPlacesSnapCur, m_aiTsPlacesSnapCur);
+	}
+	if (!m_aiTsPlacesSnapPrev.empty())
+	{
+		writer.Write(UnitSave_TsPlacesSnapPrev, m_aiTsPlacesSnapPrev);
+	}
+	if (!m_aiTsHistBase.empty())
+	{
+		writer.Write(UnitSave_TsHistBase, m_aiTsHistBase);
+	}
+	if (!m_aiTsHistory.empty())
+	{
+		writer.Write(UnitSave_TsHistory, m_aiTsHistory);
+	}
+	writer.Write(UnitSave_TsRecentBlock, m_iTsRecentBlock, -1);
+	writer.Write(UnitSave_TsHistBlock, m_iTsHistBlock, -1);
+	if (!m_aiTsxHistBase.empty())
+	{
+		writer.Write(UnitSave_Tsx2HistBase, m_aiTsxHistBase);
+	}
+	if (!m_aiTsxHistory.empty())
+	{
+		writer.Write(UnitSave_Tsx2History, m_aiTsxHistory);
+	}
+	writer.Write(UnitSave_Tsx2HistBlock, m_iTsxHistBlock, -1);
 	writer.Write(UnitSave_TransportYieldTurns, m_em_iTransportYieldTurns);
 	if (!m_aiTransportLog.empty())
 	{

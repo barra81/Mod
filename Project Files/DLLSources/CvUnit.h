@@ -411,7 +411,9 @@ public:
 	bool canCargoAllMove() const;
 	bool canCargoEnterArea(PlayerTypes ePlayer, const CvArea* pArea, bool bIgnoreRightOfPassage) const;
 	int getUnitAICargo(UnitAITypes eUnitAI) const;
-	bool canAssignTradeRoute(int iRouteId, bool bReusePath = false) const;
+	// WTP: pSharedPf: a path finder (with its settings made for this unit) that several calls for the same unit share, so that the map is explored once for all
+	// routes and not once per route (see CvPlayer::getViableTradeRoutesForUnit); without it the call makes its own
+	bool canAssignTradeRoute(int iRouteId, bool bReusePath = false, KmodPathFinder* pSharedPf = NULL) const;
 
 	DllExport int getID() const;
 	int getIndex() const;
@@ -534,12 +536,54 @@ public:
 		TS_WORST_BAL,
 		TS_WORST_TURNS,
 		TS_WORST_PLACE,
+		// the danger: turns in service with an enemy of its domain near (that can attack it next turn), automation stopped because of an enemy, attacked by an enemy
+		TS_DANGER_TURNS,
+		TS_DANGER_STOPS,
+		TS_ATTACKED,
 		NUM_TRANSPORT_STATS
 	};
+	// WTP: the statistics of a transport per good (m_aiTsYield, NUM_TSY numbers per yield): sold in Europe, Africa or Port Royal (amount, gold received, taxes and fees),
+	// bought there (amount, gold paid), unloaded in a colony (amount, value at the price of Europe), given in a deal (amount; the gold of a deal is not known per good)
+	enum TransportYieldStats
+	{
+		TSY_SOLD_AMOUNT,
+		TSY_SOLD_GOLD,
+		TSY_SOLD_TAX,
+		TSY_BOUGHT_AMOUNT,
+		TSY_BOUGHT_GOLD,
+		TSY_COLONY_AMOUNT,
+		TSY_COLONY_VALUE,
+		TSY_DEAL_AMOUNT,
+		NUM_TSY
+	};
+	// the places of the statistics (m_aiTsPlaces, TSP_SIZE numbers per place: the place as in the log, then the numbers): unloaded there (amount, value: sold, deal or
+	// colony), turns standing still there
+	enum { TSP_PLACE, TSP_AMOUNT, TSP_VALUE, TSP_IDLE, TSP_SIZE, TSP_MAX_PLACES = 64 };
+	// the history of a transport (m_aiTsHistory, TSH_SIZE numbers per block of WTP_STATS_HISTORY_BLOCK turns): earnings (gold received in sales and deals minus gold paid
+	// for goods), slots unloaded (hundredths), value unloaded in colonies, turns in service
+	enum { TSH_EARNINGS, TSH_SLOTS, TSH_COLONY, TSH_TURNS, TSH_SIZE };
+	// a second history (own vectors, so that older savegames keep theirs) for the tiles of the statistics window in the last turns: slots used and cargo space (summed over
+	// the turns), turns without cargo, turns standing still, goods delivered (amount sold, unloaded in colonies and given in deals)
+	enum { TSX_SLOTS, TSX_CAPACITY, TSX_EMPTY, TSX_IDLE, TSX_AMOUNT, TSX_SIZE };
 	enum { TS_LOG_ENTRIES = 15, TS_LOG_PAIRS = 8, TS_LOG_PAIR_SIZE = 7, TS_LOG_RECORD = 4 + TS_LOG_PAIR_SIZE * TS_LOG_PAIRS, TS_LOG_UNLOADED = -2 };
 	void noteTransportLoad(YieldTypes eYield, int iAmount);
 	void updateTransportTrip(bool bLoading); // starts, ends and records the round trips of the ship (a load, doTransportStats)
-	void noteTransportPurchase(int iGold); // gold paid for goods loaded onto this ship (CvPlayer::buyYieldUnit, CvDeal::addTrades)
+	void noteTransportPurchase(int iGold, YieldTypes eYield = NO_YIELD, int iAmount = 0); // gold paid for goods loaded onto this ship (CvPlayer::buyYieldUnit with the good, CvDeal::addTrades without)
+	void noteTransportDangerStop(); // the automation stopped because of an enemy (CvUnitAI::AI_breakAutomation)
+	void noteTransportAttacked(); // an enemy attacks this transport (setCombatUnit)
+	void noteTransportLost(); // this transport is killed or captured by an enemy (kill): noted at the owner (CvPlayer::noteTransportLost)
+	int getTransportStatRecent(int iStat) const; // the counter in the last turns (wtpStatsRecentStartTurn); the stats that are no sums: as getTransportStat
+	static bool isTransportStatSum(int iStat);
+	int getTransportYieldTurnsRecent(YieldTypes eYield) const;
+	int getTransportYieldStat(YieldTypes eYield, int iTsy, bool bRecent) const;
+	const std::vector<int>& getTransportPlaces() const { return m_aiTsPlaces; }
+	int getTransportPlaceRecent(int iIndex, int iValue) const; // a number of the place at iIndex (TSP_...) in the last turns
+	const std::vector<int>& getTransportHistory() const { return m_aiTsHistory; }
+	int getTransportHistoryBlock() const { return m_iTsHistBlock; } // the block that runs now (the history ends with the one before)
+	int getTransportHistoryCurrent(int iValue) const; // the block that runs now, so far
+	const std::vector<int>& getTransportExtraHistory() const { return m_aiTsxHistory; }
+	int getTransportExtraHistoryBlock() const { return m_iTsxHistBlock; }
+	int getTransportExtraHistoryCurrent(int iValue) const;
 	void noteTransportUnloadPassenger(); // a unit left the ship: a whole slot unloaded
 	void noteTransportDeliveredValue(int iGold); // gold received for goods of this ship in a deal with a native or another player (CvDeal::addTrades)
 	void noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor = -1, int iRevenueStat = -1, int iGross = 0); // iSoldFor: the gold received if the good was sold in Europe, else -1 (value = what Europe would pay)
@@ -1096,6 +1140,26 @@ protected:
 	std::vector<int> m_aiTransportLog;
 	// the goods unloaded since the last turn change (not saved: a save game within a turn loses them), 5 numbers each: yield, amount, turn of the loading, place of the loading, place of the unloading
 	std::vector<int> m_aiTransportUnloaded;
+	// WTP: the statistics per good and per place, the snapshots for the last turns and the history (see TransportYieldStats, TSP_..., TSH_...)
+	std::vector<int> m_aiTsYield; // NUM_TSY numbers per yield (empty until a good is noted)
+	std::vector<int> m_aiTsPlaces;
+	std::vector<int> m_aiTsSnapCur; // the counters at the start of the current and of the previous block (getTransportFlatStats)
+	std::vector<int> m_aiTsSnapPrev;
+	std::vector<int> m_aiTsPlacesSnapCur;
+	std::vector<int> m_aiTsPlacesSnapPrev;
+	int m_iTsRecentBlock;
+	std::vector<int> m_aiTsHistBase;
+	std::vector<int> m_aiTsHistory;
+	int m_iTsHistBlock;
+	std::vector<int> m_aiTsxHistBase;
+	std::vector<int> m_aiTsxHistory;
+	int m_iTsxHistBlock;
+	void getTransportFlatStats(std::vector<int>& aiFlat) const; // stats, yield turns, yield stats, with the 3 sizes first
+	void getTransportHistoryNow(std::vector<int>& aiNow) const;
+	void getTransportExtraHistoryNow(std::vector<int>& aiNow) const;
+	void addTransportPlace(int iPlace, int iAmount, int iValue, int iIdle);
+	void addTransportYieldStat(YieldTypes eYield, int iTsy, int iChange);
+	void rollTransportStats(); // the snapshots and the history at the turn change (doTransportStats)
 
 	UnitTravelStates m_eUnitTravelState;
 
