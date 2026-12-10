@@ -407,6 +407,7 @@ class CvMainInterface:
 	szSuppressHelp = u"" # the text of the window that was just frozen: the tooltip of the same thing does not appear again at once
 	iTipSelLevel = -1
 	iPreviewParent = -1
+	bPreviewDark = False # the window of the preview is the darker variant (the log of a transport)
 	tScoreRect = None
 	tPreviewLayout = None # the window beside the top frozen window (it can be frozen too): layout, paragraphs, widget name prefix
 	aszPreviewParas = []
@@ -426,6 +427,8 @@ class CvMainInterface:
 	iTipMode = aiTipSettings[0] # Ctrl+Shift+T: 0 hover tooltip at the cursor, 1 own window at the place of the game tooltip, 2 off (the game tooltip)
 	aiTipIndent = []
 	dTipDetails = {}
+	dNestedDetails = {} # the text of a child window -> the lines of it that have a child window of their own (line -> text), e.g. Statistics -> Logs
+	dWideTips = {} # the text of a child window -> 1: the window gets the double maximum width (the log of a transport: long lines)
 	aiWrapIndent = []
 	bSecondTipShown = False # the window with the Colopedia hint of the line under the cursor in the frozen tooltip
 	bExplainShown = False # the window that explains the colored label of a folded line (Stored..., Produced...), on the other side of the parent
@@ -4748,6 +4751,8 @@ class CvMainInterface:
 						szLastHeader = aEntry[0]
 					elif szLastHeader is not None and len(szCargo) > 3 and self.normTipText(aEntry[0]).find(szCargo) == 0:
 						aEntry[1] = self.getCargoRulesText(szLastHeader)
+			# the statistics of a transport: the rows marked with \u00ab are the child window of the line Statistics
+			aFinal = self.foldTransportStats(aFinal)
 			# a unit of a nation that is at war with us: the line "At war" (a right click on it opens the diplomacy with the nation)
 			aFinal = self.addAtWarLines(aFinal)
 			# the lines of the commands of a stack of units in one line
@@ -4779,6 +4784,109 @@ class CvMainInterface:
 
 	# the sell prices of a cargo slot (the lines Europe / Africa / Port Royal and the line Total): only the line Total stays, the three markets are its
 	# the line "Total value" of a loaded sea transport: the lines of the goods on board (marked with >> by the DLL) become its child window
+	# the line "Statistics" of a transport of the player (DLL): the rows after it (marked with \u00ab) become its child window; its rows Logs (\u00aa lines), Balance (\u00a4 lines)
+	# and Last trip (\u00a3 lines) have a child window of their own
+	def foldTransportStats( self, aFinal ):
+		try:
+			szPrefix = self.getTipPrefix("TXT_KEY_WTP_TRANSPORT_STATS", ())
+			if len(szPrefix) < 3:
+				return aFinal
+			aNewFinal = []
+			k = 0
+			while k < len(aFinal):
+				if aFinal[k][1] is None and self.normTipText(aFinal[k][0]).find(szPrefix) == 0:
+					aRows = []
+					j = k + 1
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00ab") == 0:
+						aRows.append(aFinal[j][0].replace(u"\u00ab", u"", 1))
+						j += 1
+					# the log lines (marked with \u00aa): the child window of the first row (Logs); the legend (\u00ba): the child window of the last line of the log window
+					aLog = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00aa") == 0:
+						aLog.append(aFinal[j][0].replace(u"\u00aa", u"", 1))
+						j += 1
+					# the legend of the log (marked with \u00ba): the child window of the last line of the log window (Legend)
+					aLegend = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00ba") == 0:
+						aLegend.append(aFinal[j][0].replace(u"\u00ba", u"", 1))
+						j += 1
+					# the rows of the balance (marked with \u00a4): the child window of the line "Balance" (per turn, per slot, margin, taxes, revenue by place)
+					aBalance = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00a4") == 0:
+						aBalance.append(aFinal[j][0].replace(u"\u00a4", u"", 1))
+						j += 1
+					# the rows of the last trip (marked with \u00a3): the child window of the line "Last trip" (start, paid, margin, per turn, best and worst trip)
+					aTrip = []
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00a3") == 0:
+						aTrip.append(aFinal[j][0].replace(u"\u00a3", u"", 1))
+						j += 1
+					# the explanations (marked with \u00ac): group (S = row of the statistics, B = row of the balance window, T = row of the last trip window), the text of the row,
+					# \u00ad, the explanation (lines separated by "|"): the child window of the row
+					dExplain = {}
+					while j < len(aFinal) and aFinal[j][1] is None and self.normTipText(aFinal[j][0]).find(u"\u00ac") == 0:
+						szExplainRow = aFinal[j][0].replace(u"\u00ac", u"", 1)
+						j += 1
+						iSep = szExplainRow.find(u"\u00ad")
+						if iSep > 1:
+							dExplain[(szExplainRow[0], self.normTipText(szExplainRow[1:iSep]))] = szExplainRow[iSep + 1:].replace(u"|", u"\n")
+					if len(aRows) > 0:
+						szRows = u"\n".join(aRows)
+						if len(aLog) > 0 or len(aLegend) > 0 or len(aBalance) > 0 or len(aTrip) > 0 or len(dExplain) > 0:
+							if len(self.dNestedDetails) > 200:
+								self.dNestedDetails = {}
+							dRowDetails = {}
+							if len(aLog) > 0:
+								dRowDetails[0] = u"\n".join(aLog)
+								if len(self.dWideTips) > 200:
+									self.dWideTips = {}
+								self.dWideTips[dRowDetails[0]] = 1
+							if len(aLegend) > 0 and len(aLog) > 0:
+								self.dNestedDetails[dRowDetails[0]] = {len(aLog) - 1: u"\n".join(aLegend)}
+							if len(aBalance) > 0:
+								szBalancePrefix = self.getTipPrefix("TXT_KEY_WTP_TS_BALANCE", (0, 0))
+								for iRow in range(len(aRows)):
+									if len(szBalancePrefix) > 2 and self.normTipText(aRows[iRow]).find(szBalancePrefix) == 0:
+										dRowDetails[iRow] = self.makeExplainedChild(aRows[iRow], aBalance, u"B", dExplain)
+										break
+							if len(aTrip) > 0:
+								szTripPrefix = self.getTipPrefix("TXT_KEY_WTP_TS_LAST_TRIP", (0, 0))
+								for iRow in range(len(aRows)):
+									if len(szTripPrefix) > 2 and self.normTipText(aRows[iRow]).find(szTripPrefix) == 0:
+										dRowDetails[iRow] = self.makeExplainedChild(aRows[iRow], aTrip, u"T", dExplain)
+										break
+							# the other rows of the statistics: the child window is the explanation of the row (the logic and the math)
+							for iRow in range(len(aRows)):
+								if iRow not in dRowDetails:
+									szExplain = dExplain.get((u"S", self.normTipText(aRows[iRow])))
+									if szExplain is not None:
+										dRowDetails[iRow] = szExplain
+							self.dNestedDetails[szRows] = dRowDetails
+						aNewFinal.append([aFinal[k][0], szRows])
+						k = j
+						continue
+				aNewFinal.append(aFinal[k])
+				k += 1
+			return aNewFinal
+		except:
+			return aFinal
+
+	# the child window of the line "Balance" or "Last trip": first the explanation of the line itself (the logic and the math, plain lines), then its rows, each
+	# with its own child window (the explanation of the row, group B or T); returns the text of the window, the nested windows are noted for it
+	def makeExplainedChild( self, szRow, aChildRows, szGroup, dExplain ):
+		aLines = []
+		szOwn = dExplain.get((u"S", self.normTipText(szRow)))
+		if szOwn is not None:
+			aLines = szOwn.split(u"\n")
+		dNested = {}
+		for iChild in range(len(aChildRows)):
+			szChildExplain = dExplain.get((szGroup, self.normTipText(aChildRows[iChild])))
+			if szChildExplain is not None:
+				dNested[len(aLines) + iChild] = szChildExplain
+		szChild = u"\n".join(aLines + aChildRows)
+		if len(dNested) > 0:
+			self.dNestedDetails[szChild] = dNested
+		return szChild
+
 	def foldCargoValue( self, aFinal ):
 		try:
 			szPrefix = self.getTipPrefix("TXT_KEY_WTP_CARGO_VALUE_HELP", (u"",))
@@ -7812,7 +7920,7 @@ class CvMainInterface:
 			self.tPreviewWp = None
 			self.tPreviewUnit = None
 			self.tPreviewDetails = None
-			self.addFrozenWindow(screen, tLayout, self.aszPreviewParas, aiIndent, dict(dPreviewDetails), None, iParent)
+			self.addFrozenWindow(screen, tLayout, self.aszPreviewParas, aiIndent, dict(dPreviewDetails), None, iParent, self.bPreviewDark)
 			try:
 				# (the child window of the line "all colonies, net per turn" in the tooltip of a good: its lines of colonies can be clicked, the jump)
 				if iParent >= 0 and self.dTraderWin.has_key(self.aFrozen[iParent][0]):
@@ -7965,6 +8073,9 @@ class CvMainInterface:
 			yRes = screen.getYResolution()
 			iChar = iLine * 0.32
 			iMaxWidth = self.getTipMaxWidth(xRes, iChar, False)
+			if self.dWideTips.has_key(szText):
+				# the log of a transport: double width (long lines), but not wider than the screen allows
+				iMaxWidth = min(iMaxWidth * 2, int((xRes - 40) / 1.15))
 			iCharsPerLine = max(20, int((iMaxWidth - 2 * iPad) / iChar))
 			aszLines = []
 			aiPara = []
@@ -8036,7 +8147,9 @@ class CvMainInterface:
 			self.iPreviewParent = iParent
 			self.aszPreviewParas = aszParas
 			self.iSecondTipLines = len(aszLines)
-			self.drawTipWindow(screen, self.szPreviewPrefix, self.tPreviewLayout, False, 0, [])
+			# (the log of a transport always opens in the darker variant, also over the map)
+			self.bPreviewDark = self.dWideTips.has_key(szText)
+			self.drawTipWindow(screen, self.szPreviewPrefix, self.tPreviewLayout, False, 0, [], self.bPreviewDark)
 			self.bSecondTipShown = True
 		except:
 			self.bSecondTipShown = False
@@ -8454,6 +8567,8 @@ class CvMainInterface:
 								break
 						szDetail = u", ".join(aSegs)
 				self.showSecondTip(screen, szDetail, iCY, tTop, iFz)
+				if self.bSecondTipShown and self.dNestedDetails.has_key(szDetail):
+					self.tPreviewDetails = self.dNestedDetails[szDetail]
 				if tWp is not None and iPara == tWp["cmd"] and self.bSecondTipShown:
 					# the child window of the line "Commands" of a unit: its first line is "Set waypoint..."
 					self.tPreviewWp = {"unit": tWp["unit"], "sea": tWp["sea"], "paras": {0: "row"}, "cmd": -1, "marked": iMarkCmd, "markedText": szMarkOrig}
@@ -9183,6 +9298,18 @@ class CvMainInterface:
 			szUnit = self.stripCarries(CyGameTextMgr().getSpecificUnitHelp(pUnit, False, True)).strip()
 			if len(szUnit) == 0:
 				return False
+			# the statistics of a transport (rows marked by the DLL): the child window of the line Statistics, as in the tooltip of the unit alone
+			dStats = {}
+			try:
+				aStatFinal = self.foldTransportStats([[x, None] for x in szUnit.split(u"\n")])
+				aStatParas = []
+				for aStatEntry in aStatFinal:
+					if aStatEntry[1] is not None:
+						dStats[len(aStatParas)] = aStatEntry[1]
+					aStatParas.append(aStatEntry[0])
+				szUnit = u"\n".join(aStatParas)
+			except:
+				dStats = {}
 			aLines = [szUnit]
 			szSetRow = localText.getText("TXT_KEY_WTP_TIP_WAYPOINT_SET", ())
 			iSetSlot = -1
@@ -9240,6 +9367,14 @@ class CvMainInterface:
 					aUnitParas = list(aLines[0].split(u"\n"))
 					aUnitParas.insert(iSetSlot, localText.getText("TXT_KEY_WTP_TIP_WAYPOINT_SET_ROW", ()))
 					aLines[0] = u"\n".join(aUnitParas)
+					# (the paragraphs behind the new line move down by one)
+					dShiftStats = {}
+					for kStat in dStats.keys():
+						if kStat >= iSetSlot:
+							dShiftStats[kStat + 1] = dStats[kStat]
+						else:
+							dShiftStats[kStat] = dStats[kStat]
+					dStats = dShiftStats
 			else:
 				# (every unit of another nation in the stack, not only the first one)
 				eTalk = self.getUnitTalkPlayer(pUnit)
@@ -9249,6 +9384,14 @@ class CvMainInterface:
 			if self.bSecondTipShown and tRowWp is not None:
 				self.tPreviewWp = tRowWp
 				self.tPreviewDetails = dDetails
+			if self.bSecondTipShown and len(dStats) > 0:
+				dAll = {}
+				for kStat in dStats.keys():
+					dAll[kStat] = dStats[kStat]
+				if self.tPreviewDetails is not None:
+					for kDet in self.tPreviewDetails.keys():
+						dAll[kDet] = self.tPreviewDetails[kDet]
+				self.tPreviewDetails = dAll
 			return self.bSecondTipShown
 		except:
 			pass

@@ -514,6 +514,63 @@ public:
 	void setLevel(int iNewValue);
 	void changeLevel(int iChange);
 	int getCargo() const;
+
+	// WTP: statistics of a transport of a human player (shown in the tooltip, line "Statistics")
+	enum TransportStats
+	{
+		TS_TURNS, // turns in service (loaded or automated)
+		TS_SLOT_SUM, // slots used, summed over the turns
+		TS_CAPACITY_SUM, // cargo space, summed over the turns
+		TS_EMPTY, // turns without cargo
+		TS_FULL, // turns with all slots used
+		TS_HALF_OR_LESS, // turns with at most half of the slots used (empty runs included)
+		TS_VALUE_SUM, // value of the goods on board (Europe), summed over the turns
+		TS_DELIVERED_SLOTS, // slots unloaded in hundredths (noteTransportUnload: amount against the capacity of a slot; noteTransportUnloadPassenger: 100 per unit), summed
+		TS_DELIVERED_VALUE, // value of the goods unloaded: the gold received when sold (Europe, Africa, Port Royal), the gold or the difference to the goods received (at the price of Europe) in a deal, else what Europe would pay (a colony), summed
+		TS_IDLE, // turns at the same place as at the last turn change
+		TS_PREV_SLOTS, // (no longer used: kept so that saved statistics keep their places)
+		TS_PREV_VALUE,
+		TS_LAST_X,
+		TS_LAST_Y,
+		TS_AMOUNT_SUM, // units of goods on board, summed over the turns
+		TS_TAX_SUM, // gold lost to taxes and fees in sales in Europe, Africa and Port Royal (price before the cut minus gold received), summed
+		TS_REV_EUROPE, // gold received for goods sold in Europe
+		TS_REV_AFRICA, // ... in Africa
+		TS_REV_ROYAL, // ... in Port Royal
+		TS_REV_DEAL, // value of goods given in deals (gold received or the difference of a swap)
+		TS_REV_COLONY, // value (price of Europe) of goods unloaded in colonies
+		TS_COST_SUM, // gold paid for goods that were loaded onto the ship (bought in Europe, Africa, Port Royal or in a deal), summed; the balance is the delivered value minus this
+		// the trips (a round trip from the place where the ship was loaded back to that place, see updateTransportTrip)
+		TS_TRIP_TURN,
+		TS_TRIP_PLACE,
+		TS_TRIP_LEFT,
+		TS_TRIP_SNAP_VALUE,
+		TS_TRIP_SNAP_COST,
+		TS_TRIP_SNAP_SLOTS,
+		TS_TRIPS,
+		TS_LAST_BAL,
+		TS_LAST_TURNS,
+		TS_LAST_COST,
+		TS_LAST_PLACE,
+		TS_BEST_BAL,
+		TS_BEST_TURNS,
+		TS_BEST_PLACE,
+		TS_WORST_BAL,
+		TS_WORST_TURNS,
+		TS_WORST_PLACE,
+		NUM_TRANSPORT_STATS
+	};
+	enum { TS_LOG_ENTRIES = 15, TS_LOG_PAIRS = 8, TS_LOG_PAIR_SIZE = 7, TS_LOG_RECORD = 4 + TS_LOG_PAIR_SIZE * TS_LOG_PAIRS, TS_LOG_UNLOADED = -2 };
+	void noteTransportLoad(YieldTypes eYield, int iAmount);
+	void updateTransportTrip(bool bLoading); // starts, ends and records the round trips of the ship (a load, doTransportStats)
+	void noteTransportUnloadPassenger(); // a unit left the ship: a whole slot unloaded
+	void noteTransportDeliveredValue(int iGold); // gold received for goods of this ship in a deal with a native or another player (CvDeal::addTrades)
+	void noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor = -1, int iRevenueStat = -1, int iGross = 0); // iSoldFor: the gold received if the good was sold in Europe, else -1 (value = what Europe would pay)
+	void addTransportUnloaded(YieldTypes eYield, int iAmount, int iLoadTurn, int iLoadPlace, int iPlace);
+	void doTransportStats();
+	const std::vector<int>& getTransportLog() const { return m_aiTransportLog; }
+	int getTransportStat(int iStat) const;
+	int getTransportYieldTurns(YieldTypes eYield) const;
 	void changeCargo(int iChange);
 
 	CvPlot* getAttackPlot() const;
@@ -1065,7 +1122,21 @@ protected:
 
 	int m_iPowderUsed; // WTP: black powder the artillery has fired, in hundredths
 
+	// WTP: statistics of the transports of a human player (see doTransportStats), sampled at every turn change
+	int m_aiTransportStat[NUM_TRANSPORT_STATS];
+	EnumMap<YieldTypes, int> m_em_iTransportYieldTurns; // slots of the goods on board, summed over the turns
+	// the goods on board by load: 4 numbers each (yield, amount, turn of the loading, place of the loading; packed place, see doTransportStats), the oldest first. A good that is
+	// loaded in the same place in the same turn is one entry; unloaded goods leave the oldest entry of their yield first (noteTransportUnload)
+	std::vector<int> m_aiTransportBatches;
+	// the last turns in service, TS_LOG_RECORD numbers each: turn (the turn after the one that the line describes: the record is written at the turn change), place (x + 2 | (y + 2) << 12; off the map: 1 | travel state << 12), number of goods, then per
+	// good (TS_LOG_PAIR_SIZE numbers): yield, amount, turn of the loading, place of the loading, place of the destination (0: none), distance to it (-1: unknown), turns it still takes at that time (-1: unknown)
+	// A good that was unloaded in that turn (first in the record, before the goods on board) has the same numbers, but: place of the destination = place of the unloading,
+	// distance = TS_LOG_UNLOADED (marks the pair), turns = -1
+	std::vector<int> m_aiTransportLog;
+	// the goods unloaded since the last turn change (not saved: a save game within a turn loses them), 5 numbers each: yield, amount, turn of the loading, place of the loading, place of the unloading
+	std::vector<int> m_aiTransportUnloaded;
 	int m_iGarrisonTurns; // see getGarrisonTurns
+
 	UnitTravelStates m_eUnitTravelState;
 
 	IDInfo m_combatUnit;

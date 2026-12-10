@@ -153,7 +153,55 @@ enum SavegameVariableTypes
 	// WTP: black powder of land artillery
 	UnitSave_PowderUsed,
 
+	// WTP: statistics of the transports of a human player
+	UnitSave_TransportStat0,
+	UnitSave_TransportStat1,
+	UnitSave_TransportStat2,
+	UnitSave_TransportStat3,
+	UnitSave_TransportStat4,
+	UnitSave_TransportStat5,
+	UnitSave_TransportStat6,
+	UnitSave_TransportStat7,
+	UnitSave_TransportStat8,
+	UnitSave_TransportStat9,
+	UnitSave_TransportStat10,
+	UnitSave_TransportStat11,
+	UnitSave_TransportStat12,
+	UnitSave_TransportStat13,
+	UnitSave_TransportYieldTurns,
+	UnitSave_TransportLog, // (old format of a wip version, read and dropped)
+	UnitSave_TransportLoadTurn,
+	UnitSave_TransportLoadPlace,
+	UnitSave_TransportLog2,
+	UnitSave_TransportStat14,
+	UnitSave_TransportLog3, // (the log with the turns to the destination per good; UnitSave_TransportLog2 is read and converted)
+	UnitSave_TransportBatches, // (the goods on board by load; UnitSave_TransportLoadTurn and UnitSave_TransportLoadPlace are read and dropped)
+	UnitSave_TransportStat15, // (taxes and fees, revenue by place, gold paid for goods loaded onto the ship: stats 15 to 21)
+	UnitSave_TransportStat16,
+	UnitSave_TransportStat17,
+	UnitSave_TransportStat18,
+	UnitSave_TransportStat19,
+	UnitSave_TransportStat20,
+	UnitSave_TransportStat21,
+	UnitSave_TransportStat22,
+	UnitSave_TransportStat23,
+	UnitSave_TransportStat24,
+	UnitSave_TransportStat25,
+	UnitSave_TransportStat26,
+	UnitSave_TransportStat27,
+	UnitSave_TransportStat28,
+	UnitSave_TransportStat29,
+	UnitSave_TransportStat30,
+	UnitSave_TransportStat31,
+	UnitSave_TransportStat32,
+	UnitSave_TransportStat33,
+	UnitSave_TransportStat34,
+	UnitSave_TransportStat35,
+	UnitSave_TransportStat36,
+	UnitSave_TransportStat37,
+	UnitSave_TransportStat38,
 	UnitSave_GarrisonTurns, // WTP: new tags only at the END
+
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -233,6 +281,52 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_AttachedLeaderInitialBonusGranted: return "UnitSave_AttachedLeaderInitialBonusGranted";
 	case UnitSave_LeaderReadyTurn: return "UnitSave_LeaderReadyTurn";
 	case UnitSave_PowderUsed: return "UnitSave_PowderUsed";
+	case UnitSave_TransportStat0: return "UnitSave_TransportStat0";
+	case UnitSave_TransportStat1: return "UnitSave_TransportStat1";
+	case UnitSave_TransportStat2: return "UnitSave_TransportStat2";
+	case UnitSave_TransportStat3: return "UnitSave_TransportStat3";
+	case UnitSave_TransportStat4: return "UnitSave_TransportStat4";
+	case UnitSave_TransportStat5: return "UnitSave_TransportStat5";
+	case UnitSave_TransportStat6: return "UnitSave_TransportStat6";
+	case UnitSave_TransportStat7: return "UnitSave_TransportStat7";
+	case UnitSave_TransportStat8: return "UnitSave_TransportStat8";
+	case UnitSave_TransportStat9: return "UnitSave_TransportStat9";
+	case UnitSave_TransportStat10: return "UnitSave_TransportStat10";
+	case UnitSave_TransportStat11: return "UnitSave_TransportStat11";
+	case UnitSave_TransportStat12: return "UnitSave_TransportStat12";
+	case UnitSave_TransportStat13: return "UnitSave_TransportStat13";
+	case UnitSave_TransportYieldTurns: return "UnitSave_TransportYieldTurns";
+	case UnitSave_TransportLog: return "UnitSave_TransportLog";
+	case UnitSave_TransportLoadTurn: return "UnitSave_TransportLoadTurn";
+	case UnitSave_TransportLoadPlace: return "UnitSave_TransportLoadPlace";
+	case UnitSave_TransportLog2: return "UnitSave_TransportLog2";
+	case UnitSave_TransportLog3: return "UnitSave_TransportLog3";
+	case UnitSave_TransportStat14: return "UnitSave_TransportStat14";
+	case UnitSave_TransportBatches: return "UnitSave_TransportBatches";
+	case UnitSave_TransportStat15: return "UnitSave_TransportStat15";
+	case UnitSave_TransportStat16: return "UnitSave_TransportStat16";
+	case UnitSave_TransportStat17: return "UnitSave_TransportStat17";
+	case UnitSave_TransportStat18: return "UnitSave_TransportStat18";
+	case UnitSave_TransportStat19: return "UnitSave_TransportStat19";
+	case UnitSave_TransportStat20: return "UnitSave_TransportStat20";
+	case UnitSave_TransportStat21: return "UnitSave_TransportStat21";
+	case UnitSave_TransportStat22: return "UnitSave_TransportStat22";
+	case UnitSave_TransportStat23: return "UnitSave_TransportStat23";
+	case UnitSave_TransportStat24: return "UnitSave_TransportStat24";
+	case UnitSave_TransportStat25: return "UnitSave_TransportStat25";
+	case UnitSave_TransportStat26: return "UnitSave_TransportStat26";
+	case UnitSave_TransportStat27: return "UnitSave_TransportStat27";
+	case UnitSave_TransportStat28: return "UnitSave_TransportStat28";
+	case UnitSave_TransportStat29: return "UnitSave_TransportStat29";
+	case UnitSave_TransportStat30: return "UnitSave_TransportStat30";
+	case UnitSave_TransportStat31: return "UnitSave_TransportStat31";
+	case UnitSave_TransportStat32: return "UnitSave_TransportStat32";
+	case UnitSave_TransportStat33: return "UnitSave_TransportStat33";
+	case UnitSave_TransportStat34: return "UnitSave_TransportStat34";
+	case UnitSave_TransportStat35: return "UnitSave_TransportStat35";
+	case UnitSave_TransportStat36: return "UnitSave_TransportStat36";
+	case UnitSave_TransportStat37: return "UnitSave_TransportStat37";
+	case UnitSave_TransportStat38: return "UnitSave_TransportStat38";
 	case UnitSave_GarrisonTurns: return "UnitSave_GarrisonTurns";
 	}
 	FAssertMsg(0, "Missing case");
@@ -294,6 +388,14 @@ void CvUnit::resetSavedData(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool b
 	m_bAllowDangerousPath = defaultAllowDangerousPath;
 	m_bAllowDirectPath = defaultAllowDirectPath;
 	m_iPowderUsed = defaultPowderUsed;
+	for (int iStat = 0; iStat < NUM_TRANSPORT_STATS; ++iStat)
+	{
+		m_aiTransportStat[iStat] = 0;
+	}
+	m_em_iTransportYieldTurns.reset();
+	m_aiTransportLog.clear();
+	m_aiTransportUnloaded.clear();
+	m_aiTransportBatches.clear();
 	m_iGarrisonTurns = 0;
 
 	m_bBarbarian = defaultBarbarian;
@@ -428,8 +530,92 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_AllowDangerousPath: reader.Read(m_bAllowDangerousPath); break;
 		case UnitSave_AllowDirectPath: reader.Read(m_bAllowDirectPath); break;
 		case UnitSave_PowderUsed: reader.Read(m_iPowderUsed); break;
+		case UnitSave_TransportStat0: reader.Read(m_aiTransportStat[0]); break;
+		case UnitSave_TransportStat1: reader.Read(m_aiTransportStat[1]); break;
+		case UnitSave_TransportStat2: reader.Read(m_aiTransportStat[2]); break;
+		case UnitSave_TransportStat3: reader.Read(m_aiTransportStat[3]); break;
+		case UnitSave_TransportStat4: reader.Read(m_aiTransportStat[4]); break;
+		case UnitSave_TransportStat5: reader.Read(m_aiTransportStat[5]); break;
+		case UnitSave_TransportStat6: reader.Read(m_aiTransportStat[6]); break;
+		case UnitSave_TransportStat7: reader.Read(m_aiTransportStat[7]); break;
+		case UnitSave_TransportStat8: reader.Read(m_aiTransportStat[8]); break;
+		case UnitSave_TransportStat9: reader.Read(m_aiTransportStat[9]); break;
+		case UnitSave_TransportStat10: reader.Read(m_aiTransportStat[10]); break;
+		case UnitSave_TransportStat11: reader.Read(m_aiTransportStat[11]); break;
+		case UnitSave_TransportStat12: reader.Read(m_aiTransportStat[12]); break;
+		case UnitSave_TransportStat13: reader.Read(m_aiTransportStat[13]); break;
+		case UnitSave_TransportStat14: reader.Read(m_aiTransportStat[14]); break;
+		case UnitSave_TransportStat15: reader.Read(m_aiTransportStat[15]); break;
+		case UnitSave_TransportStat16: reader.Read(m_aiTransportStat[16]); break;
+		case UnitSave_TransportStat17: reader.Read(m_aiTransportStat[17]); break;
+		case UnitSave_TransportStat18: reader.Read(m_aiTransportStat[18]); break;
+		case UnitSave_TransportStat19: reader.Read(m_aiTransportStat[19]); break;
+		case UnitSave_TransportStat20: reader.Read(m_aiTransportStat[20]); break;
+		case UnitSave_TransportStat21: reader.Read(m_aiTransportStat[21]); break;
+		case UnitSave_TransportStat22: reader.Read(m_aiTransportStat[22]); break;
+		case UnitSave_TransportStat23: reader.Read(m_aiTransportStat[23]); break;
+		case UnitSave_TransportStat24: reader.Read(m_aiTransportStat[24]); break;
+		case UnitSave_TransportStat25: reader.Read(m_aiTransportStat[25]); break;
+		case UnitSave_TransportStat26: reader.Read(m_aiTransportStat[26]); break;
+		case UnitSave_TransportStat27: reader.Read(m_aiTransportStat[27]); break;
+		case UnitSave_TransportStat28: reader.Read(m_aiTransportStat[28]); break;
+		case UnitSave_TransportStat29: reader.Read(m_aiTransportStat[29]); break;
+		case UnitSave_TransportStat30: reader.Read(m_aiTransportStat[30]); break;
+		case UnitSave_TransportStat31: reader.Read(m_aiTransportStat[31]); break;
+		case UnitSave_TransportStat32: reader.Read(m_aiTransportStat[32]); break;
+		case UnitSave_TransportStat33: reader.Read(m_aiTransportStat[33]); break;
+		case UnitSave_TransportStat34: reader.Read(m_aiTransportStat[34]); break;
+		case UnitSave_TransportStat35: reader.Read(m_aiTransportStat[35]); break;
+		case UnitSave_TransportStat36: reader.Read(m_aiTransportStat[36]); break;
+		case UnitSave_TransportStat37: reader.Read(m_aiTransportStat[37]); break;
+		case UnitSave_TransportStat38: reader.Read(m_aiTransportStat[38]); break;
 		case UnitSave_GarrisonTurns: reader.Read(m_iGarrisonTurns); break;
+		case UnitSave_TransportYieldTurns: reader.Read(m_em_iTransportYieldTurns); break;
+		case UnitSave_TransportLog:
+			{
+				std::vector<int> aiOldLog;
+				reader.Read(aiOldLog);
+			}
+			break;
+		case UnitSave_TransportLoadTurn:
+		case UnitSave_TransportLoadPlace:
+		{
+			// (old format of a wip version: one turn and place per good, read and dropped)
+			EnumMap<YieldTypes, int> em_iDropped;
+			reader.Read(em_iDropped);
+			break;
 		}
+		case UnitSave_TransportBatches: reader.Read(m_aiTransportBatches); break;
+		case UnitSave_TransportLog2:
+			{
+				// the old log has six numbers per good (no turns to the destination): converted, the turns are unknown (-1)
+				std::vector<int> aiOldLog;
+				reader.Read(aiOldLog);
+				const int iOldPairSize = 6;
+				const int iOldRecord = 4 + iOldPairSize * TS_LOG_PAIRS;
+				m_aiTransportLog.clear();
+				for (int iStart = 0; iStart + iOldRecord <= (int)aiOldLog.size(); iStart += iOldRecord)
+				{
+					for (int i = 0; i < 4; ++i)
+					{
+						m_aiTransportLog.push_back(aiOldLog[iStart + i]);
+					}
+					for (int iPair = 0; iPair < TS_LOG_PAIRS; ++iPair)
+					{
+						for (int i = 0; i < iOldPairSize; ++i)
+						{
+							m_aiTransportLog.push_back(aiOldLog[iStart + 4 + iPair * iOldPairSize + i]);
+						}
+						m_aiTransportLog.push_back(-1);
+					}
+				}
+			}
+			break;
+		case UnitSave_TransportLog3: reader.Read(m_aiTransportLog); break;
+		}
+	}
+
+	{
 	}
 
 	// The unit is loaded. Now set up the cache according to the read data.
@@ -540,6 +726,54 @@ void CvUnit::write(CvSavegameWriter writer)
 	writer.Write(UnitSave_AllowDangerousPath, m_bAllowDangerousPath, defaultAllowDangerousPath);
 	writer.Write(UnitSave_AllowDirectPath, m_bAllowDirectPath, defaultAllowDirectPath);
 	writer.Write(UnitSave_PowderUsed, m_iPowderUsed, defaultPowderUsed);
+	writer.Write(UnitSave_TransportStat0, m_aiTransportStat[0], 0);
+	writer.Write(UnitSave_TransportStat1, m_aiTransportStat[1], 0);
+	writer.Write(UnitSave_TransportStat2, m_aiTransportStat[2], 0);
+	writer.Write(UnitSave_TransportStat3, m_aiTransportStat[3], 0);
+	writer.Write(UnitSave_TransportStat4, m_aiTransportStat[4], 0);
+	writer.Write(UnitSave_TransportStat5, m_aiTransportStat[5], 0);
+	writer.Write(UnitSave_TransportStat6, m_aiTransportStat[6], 0);
+	writer.Write(UnitSave_TransportStat7, m_aiTransportStat[7], 0);
+	writer.Write(UnitSave_TransportStat8, m_aiTransportStat[8], 0);
+	writer.Write(UnitSave_TransportStat9, m_aiTransportStat[9], 0);
+	writer.Write(UnitSave_TransportStat10, m_aiTransportStat[10], 0);
+	writer.Write(UnitSave_TransportStat11, m_aiTransportStat[11], 0);
+	writer.Write(UnitSave_TransportStat12, m_aiTransportStat[12], 0);
+	writer.Write(UnitSave_TransportStat13, m_aiTransportStat[13], 0);
+	writer.Write(UnitSave_TransportStat14, m_aiTransportStat[14], 0);
+	writer.Write(UnitSave_TransportStat15, m_aiTransportStat[15], 0);
+	writer.Write(UnitSave_TransportStat16, m_aiTransportStat[16], 0);
+	writer.Write(UnitSave_TransportStat17, m_aiTransportStat[17], 0);
+	writer.Write(UnitSave_TransportStat18, m_aiTransportStat[18], 0);
+	writer.Write(UnitSave_TransportStat19, m_aiTransportStat[19], 0);
+	writer.Write(UnitSave_TransportStat20, m_aiTransportStat[20], 0);
+	writer.Write(UnitSave_TransportStat21, m_aiTransportStat[21], 0);
+	writer.Write(UnitSave_TransportStat22, m_aiTransportStat[22], 0);
+	writer.Write(UnitSave_TransportStat23, m_aiTransportStat[23], 0);
+	writer.Write(UnitSave_TransportStat24, m_aiTransportStat[24], 0);
+	writer.Write(UnitSave_TransportStat25, m_aiTransportStat[25], 0);
+	writer.Write(UnitSave_TransportStat26, m_aiTransportStat[26], 0);
+	writer.Write(UnitSave_TransportStat27, m_aiTransportStat[27], 0);
+	writer.Write(UnitSave_TransportStat28, m_aiTransportStat[28], 0);
+	writer.Write(UnitSave_TransportStat29, m_aiTransportStat[29], 0);
+	writer.Write(UnitSave_TransportStat30, m_aiTransportStat[30], 0);
+	writer.Write(UnitSave_TransportStat31, m_aiTransportStat[31], 0);
+	writer.Write(UnitSave_TransportStat32, m_aiTransportStat[32], 0);
+	writer.Write(UnitSave_TransportStat33, m_aiTransportStat[33], 0);
+	writer.Write(UnitSave_TransportStat34, m_aiTransportStat[34], 0);
+	writer.Write(UnitSave_TransportStat35, m_aiTransportStat[35], 0);
+	writer.Write(UnitSave_TransportStat36, m_aiTransportStat[36], 0);
+	writer.Write(UnitSave_TransportStat37, m_aiTransportStat[37], 0);
+	writer.Write(UnitSave_TransportStat38, m_aiTransportStat[38], 0);
+	writer.Write(UnitSave_TransportYieldTurns, m_em_iTransportYieldTurns);
+	if (!m_aiTransportLog.empty())
+	{
+		writer.Write(UnitSave_TransportLog3, m_aiTransportLog);
+	}
+	if (!m_aiTransportBatches.empty())
+	{
+		writer.Write(UnitSave_TransportBatches, m_aiTransportBatches);
+	}
 
 	writer.Write(UnitSave_END);
 }

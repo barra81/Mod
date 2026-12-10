@@ -12,6 +12,7 @@
 #include "CvGameAI.h"
 #include "CvMap.h"
 #include "CvPlayerAI.h"
+#include "CvSelectionGroupAI.h"
 #include "CvRandom.h"
 #include "CvTeamAI.h"
 #include "CyUnit.h"
@@ -1013,6 +1014,9 @@ void CvUnit::doTurn()
 	FAssert(getGroup() != NULL || GET_PLAYER(getOwnerINLINE()).getPopulationUnitCity(getID()) != NULL);
 
 	testPromotionReady();
+
+	// WTP: statistics of the transports of a human player
+	doTransportStats();
 
 	// WTP (user 2026-12-21): the turns in the garrison (a land unit on the plot of an own city, not on a ship, not a citizen at work)
 	if (isOnMap_() && !isCargo() && getDomainType() == DOMAIN_LAND && plot()->isCity() && plot()->getOwnerINLINE() == getOwnerINLINE())
@@ -6630,6 +6634,11 @@ void CvUnit::doUnloadYield(int iAmount)
 	CvCity* pCity = plot()->getPlotCity();
 	if (pCity != NULL)
 	{
+		// WTP: statistics of the transport: a part of its cargo goes into the city (the complete unloading by setTransportUnit is noted there, the ship is no longer set here)
+		if (getTransportUnit() != NULL)
+		{
+			getTransportUnit()->noteTransportUnload(eYield, iAmount);
+		}
 		// R&R mod, vetiarvind, max yield import limit - start (bug fix of native code)
 		//pCity->changeYieldStored(eYield, pUnloadingUnit->getYieldStored());
 		pCity->changeYieldStored(eYield, iAmount);
@@ -13346,6 +13355,483 @@ int CvUnit::getCargo() const
 	return m_iCargo;
 }
 
+// WTP: the goods on board of a transport: amount and number of slots per yield (a ship in Europe has no plot: the units of its owner are looked at)
+static void wtpCollectCargoYields(const CvUnit* pShip, std::vector<int>& aiAmount, std::vector<int>& aiSlots)
+{
+	CvPlot* pPlot = pShip->plot();
+	if (pPlot != NULL)
+	{
+		CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+		while (pNode != NULL)
+		{
+			const CvUnit* pLoop = ::getUnit(pNode->m_data);
+			pNode = pPlot->nextUnitNode(pNode);
+			if (pLoop != NULL && pLoop->getTransportUnit() == pShip && pLoop->getYield() != NO_YIELD && pLoop->getYieldStored() > 0)
+			{
+				aiAmount[pLoop->getYield()] += pLoop->getYieldStored();
+				aiSlots[pLoop->getYield()] += 1;
+			}
+		}
+		return;
+	}
+	const CvPlayer& kOwner = GET_PLAYER(pShip->getOwnerINLINE());
+	int iLoop;
+	for (const CvUnit* pLoop = kOwner.firstUnit(&iLoop); pLoop != NULL; pLoop = kOwner.nextUnit(&iLoop))
+	{
+		if (pLoop->getTransportUnit() == pShip && pLoop->getYield() != NO_YIELD && pLoop->getYieldStored() > 0)
+		{
+			aiAmount[pLoop->getYield()] += pLoop->getYieldStored();
+			aiSlots[pLoop->getYield()] += 1;
+		}
+	}
+}
+
+// WTP: the place of a transport as one number: x + 2 | (y + 2) << 12 on the map, 1 | travel state << 12 off the map (Europe, Africa, Port Royal, on the way)
+static int wtpTransportPlace(const CvUnit* pShip)
+{
+	if (pShip->isOnMap_())
+	{
+		return (pShip->getX_INLINE() + 2) | ((pShip->getY_INLINE() + 2) << 12);
+	}
+	return 1 | (((int)pShip->getUnitTravelState()) << 12);
+}
+
+// WTP: where the goods of a transport go and how far that is: a ship on its way to Europe, Africa or Port Royal goes there; an automated transport
+// goes to the destination of the trade order for the good; otherwise the target of the move order of the group. No distance off the map.
+static void wtpTransportDestination(const CvUnit* pShip, YieldTypes eYield, int& iPlace, int& iDistance, int& iTurns)
+{
+	iPlace = 0;
+	iDistance = -1;
+	iTurns = -1;
+	switch (pShip->getUnitTravelState())
+	{
+	case UNIT_TRAVEL_STATE_TO_EUROPE: iPlace = 1 | (((int)UNIT_TRAVEL_STATE_IN_EUROPE) << 12); iTurns = pShip->getUnitTravelTimer(); return;
+	case UNIT_TRAVEL_STATE_TO_AFRICA: iPlace = 1 | (((int)UNIT_TRAVEL_STATE_IN_AFRICA) << 12); iTurns = pShip->getUnitTravelTimer(); return;
+	case UNIT_TRAVEL_STATE_TO_PORT_ROYAL: iPlace = 1 | (((int)UNIT_TRAVEL_STATE_IN_PORT_ROYAL) << 12); iTurns = pShip->getUnitTravelTimer(); return;
+	default: break;
+	}
+	const CvSelectionGroup* pGroup = pShip->getGroup();
+	if (pGroup == NULL || !pShip->isOnMap_())
+	{
+		return;
+	}
+	CvPlot* pTarget = NULL;
+	if (pGroup->isAutomated())
+	{
+		const CvSelectionGroupAI* pGroupAI = static_cast<const CvSelectionGroupAI*>(pGroup);
+		const std::vector<CvSelectionGroupAI::WtpTradeOrder>& aOrders = pGroupAI->getTradeOrders();
+		for (uint i = 0; i < aOrders.size(); ++i)
+		{
+			if (aOrders[i].bLoaded && aOrders[i].eYield == eYield)
+			{
+				const CvCity* pDestination = ::getCity(aOrders[i].kDestination);
+				if (pDestination != NULL)
+				{
+					pTarget = pDestination->plot();
+				}
+				break;
+			}
+		}
+	}
+	if (pTarget == NULL && pGroup->getLengthMissionQueue() > 0 && pGroup->getMissionType(0) == MISSION_MOVE_TO)
+	{
+		pTarget = GC.getMap().plotINLINE(pGroup->getMissionData1(0), pGroup->getMissionData2(0));
+	}
+	if (pTarget != NULL)
+	{
+		iPlace = (pTarget->getX_INLINE() + 2) | ((pTarget->getY_INLINE() + 2) << 12);
+		iDistance = plotDistance(pShip->getX_INLINE(), pShip->getY_INLINE(), pTarget->getX_INLINE(), pTarget->getY_INLINE());
+		// the turns the way to it takes from here, with the full moves of the group (the log is written at the turn change, when the transport has
+		// used its moves: with the moves it has then, every way took one turn more than it really takes: nearly always "2")
+		int iPathTurns = 0;
+		if (pGroup->generatePath(pShip->plot(), pTarget, MOVE_MAX_MOVES, true, &iPathTurns))
+		{
+			iTurns = iPathTurns;
+		}
+	}
+}
+
+// WTP: statistics of a transport of a human player, sampled at every turn change (cheap: one look at the cargo). A turn counts when the transport
+// is automated or loaded. "Unloaded" is what the cargo has lost since the last turn change (goods loaded and unloaded within one turn are not seen).
+void CvUnit::doTransportStats()
+{
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || isCargo() || cargoSpace() <= 0)
+	{
+		return;
+	}
+	{
+		{
+			m_aiTsYield.clear();
+			m_aiTsPlaces.clear();
+			m_aiTsSnapCur.clear();
+			m_aiTsSnapPrev.clear();
+			m_aiTsPlacesSnapCur.clear();
+			m_aiTsPlacesSnapPrev.clear();
+			m_iTsRecentBlock = -1;
+			m_aiTsHistBase.clear();
+			m_aiTsHistory.clear();
+			m_iTsHistBlock = -1;
+			m_aiTsxHistBase.clear();
+			m_aiTsxHistory.clear();
+			m_iTsxHistBlock = -1;
+		}
+	}
+	// the snapshots for the last turns and the history (also while the ship is not in service, so that its blocks stay in step)
+	rollTransportStats();
+	// the round trips (also while the ship is not in service: an empty ship that is back at its start place ends the trip)
+	updateTransportTrip(false);
+	const int iSlots = getCargo();
+	const int iCapacity = cargoSpace();
+	const bool bService = iSlots > 0 || (getGroup() != NULL && getGroup()->isAutomated());
+	if (!bService)
+	{
+		// (not in service: the next turn in service starts without a comparison)
+		m_aiTransportStat[TS_PREV_SLOTS] = 0;
+		m_aiTransportStat[TS_PREV_VALUE] = 0;
+		m_aiTransportStat[TS_LAST_X] = 0;
+		m_aiTransportStat[TS_LAST_Y] = 0;
+		m_aiTransportUnloaded.clear();
+		m_aiTransportBatches.clear();
+		return;
+	}
+	int iValue = 0;
+	std::vector<int> aiAmount(NUM_YIELD_TYPES, 0);
+	if (iSlots > 0)
+	{
+		std::vector<int> aiYieldSlots(NUM_YIELD_TYPES, 0);
+		wtpCollectCargoYields(this, aiAmount, aiYieldSlots);
+		const CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
+		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+		{
+			if (aiAmount[eYield] > 0)
+			{
+				iValue += kOwner.getSellToEuropeProfit(eYield, aiAmount[eYield]);
+				m_em_iTransportYieldTurns.add(eYield, aiYieldSlots[eYield]);
+			}
+		}
+	}
+	++m_aiTransportStat[TS_TURNS];
+	// (an enemy of its domain near that can attack it next turn)
+	if (isOnMap_() && wtpEnemyThreatensPlot(*plot(), getTeam(), getDomainType(), 4, false))
+	{
+		++m_aiTransportStat[TS_DANGER_TURNS];
+	}
+	m_aiTransportStat[TS_SLOT_SUM] += iSlots;
+	m_aiTransportStat[TS_CAPACITY_SUM] += iCapacity;
+	if (iSlots <= 0)
+	{
+		++m_aiTransportStat[TS_EMPTY];
+	}
+	else if (iSlots >= iCapacity)
+	{
+		++m_aiTransportStat[TS_FULL];
+	}
+	// (empty runs are included: at most half of the slots used)
+	if (iSlots * 2 <= iCapacity)
+	{
+		++m_aiTransportStat[TS_HALF_OR_LESS];
+	}
+	m_aiTransportStat[TS_VALUE_SUM] += iValue;
+	{
+		int iAmountTotal = 0;
+		for (YieldTypes eAmountYield = FIRST_YIELD; eAmountYield < NUM_YIELD_TYPES; ++eAmountYield)
+		{
+			iAmountTotal += aiAmount[eAmountYield];
+		}
+		m_aiTransportStat[TS_AMOUNT_SUM] += iAmountTotal;
+	}
+	// (what is unloaded - slots and value - is added when it is unloaded, noteTransportUnload / noteTransportUnloadPassenger, not by comparing the cargo here: that
+	// would miss goods that are loaded and unloaded in one turn and everything that a ship unloads before it leaves the service)
+	m_aiTransportStat[TS_PREV_SLOTS] = iSlots;
+	m_aiTransportStat[TS_PREV_VALUE] = iValue;
+	{
+		++m_aiTransportStat[TS_IDLE];
+		addTransportPlace(wtpTransportPlace(this), 0, 0, 1);
+	}
+	m_aiTransportStat[TS_LAST_X] = iX + 2;
+	m_aiTransportStat[TS_LAST_Y] = iY + 2;
+
+	// the log of the last turns: where the transport was, which goods (and amounts) were on board, where they were loaded, where they go and how far
+	// that was
+	// (the goods on board by load: made to fit the cargo that is really on board; what left the ship in another way than noted - sold, killed - leaves
+	// the oldest entry first, a good that came on board unseen is an entry without turn and place)
+	for (YieldTypes eBatchYield = FIRST_YIELD; eBatchYield < NUM_YIELD_TYPES; ++eBatchYield)
+	{
+		int iBatchSum = 0;
+		for (int i = 0; i + 4 <= (int)m_aiTransportBatches.size(); i += 4)
+		{
+			if (m_aiTransportBatches[i] == (int)eBatchYield)
+			{
+				iBatchSum += m_aiTransportBatches[i + 1];
+			}
+		}
+		if (iBatchSum < aiAmount[eBatchYield])
+		{
+			m_aiTransportBatches.push_back((int)eBatchYield);
+			m_aiTransportBatches.push_back(aiAmount[eBatchYield] - iBatchSum);
+			m_aiTransportBatches.push_back(0);
+			m_aiTransportBatches.push_back(0);
+		}
+		else if (iBatchSum > aiAmount[eBatchYield])
+		{
+			int iSurplus = iBatchSum - aiAmount[eBatchYield];
+			for (int i = 0; i + 4 <= (int)m_aiTransportBatches.size() && iSurplus > 0;)
+			{
+				if (m_aiTransportBatches[i] == (int)eBatchYield)
+				{
+					const int iTake = std::min(iSurplus, m_aiTransportBatches[i + 1]);
+					m_aiTransportBatches[i + 1] -= iTake;
+					iSurplus -= iTake;
+					if (m_aiTransportBatches[i + 1] <= 0)
+					{
+						m_aiTransportBatches.erase(m_aiTransportBatches.begin() + i, m_aiTransportBatches.begin() + i + 4);
+						continue;
+					}
+				}
+				i += 4;
+			}
+		}
+	}
+	std::vector<int> aiRecord(TS_LOG_RECORD, 0);
+	aiRecord[0] = GC.getGameINLINE().getGameTurn();
+	aiRecord[1] = wtpTransportPlace(this);
+	int iPairs = 0;
+	// the goods unloaded in this turn first (the destination of such a pair is the place of the unloading, see m_aiTransportLog)
+	for (int iUnloaded = 0; iUnloaded + 5 <= (int)m_aiTransportUnloaded.size() && iPairs < TS_LOG_PAIRS; iUnloaded += 5)
+	{
+		int* piPair = &aiRecord[4 + TS_LOG_PAIR_SIZE * iPairs];
+		piPair[0] = m_aiTransportUnloaded[iUnloaded];
+		piPair[1] = m_aiTransportUnloaded[iUnloaded + 1];
+		piPair[2] = m_aiTransportUnloaded[iUnloaded + 2];
+		piPair[3] = m_aiTransportUnloaded[iUnloaded + 3];
+		piPair[4] = m_aiTransportUnloaded[iUnloaded + 4];
+		piPair[5] = TS_LOG_UNLOADED;
+		piPair[6] = -1;
+		++iPairs;
+	}
+	m_aiTransportUnloaded.clear();
+	// then the goods on board, one pair per load (the same good loaded in another turn or place is another pair)
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES && iPairs < TS_LOG_PAIRS; ++eYield)
+	{
+		if (aiAmount[eYield] > 0)
+		{
+			int iDestination = 0;
+			int iDistance = -1;
+			int iTurnsToGo = -1;
+			wtpTransportDestination(this, eYield, iDestination, iDistance, iTurnsToGo);
+			for (int iBatch = 0; iBatch + 4 <= (int)m_aiTransportBatches.size() && iPairs < TS_LOG_PAIRS; iBatch += 4)
+			{
+				if (m_aiTransportBatches[iBatch] != (int)eYield || m_aiTransportBatches[iBatch + 1] <= 0)
+				{
+					continue;
+				}
+				int* piPair = &aiRecord[4 + TS_LOG_PAIR_SIZE * iPairs];
+				piPair[0] = (int)eYield;
+				piPair[1] = m_aiTransportBatches[iBatch + 1];
+				piPair[2] = m_aiTransportBatches[iBatch + 2];
+				piPair[3] = m_aiTransportBatches[iBatch + 3];
+				piPair[4] = iDestination;
+				piPair[5] = iDistance;
+				piPair[6] = iTurnsToGo;
+				++iPairs;
+			}
+		}
+	}
+	aiRecord[3] = iPairs;
+	m_aiTransportLog.insert(m_aiTransportLog.end(), aiRecord.begin(), aiRecord.end());
+	if ((int)m_aiTransportLog.size() > TS_LOG_ENTRIES * TS_LOG_RECORD)
+	{
+		m_aiTransportLog.erase(m_aiTransportLog.begin(), m_aiTransportLog.begin() + TS_LOG_RECORD);
+	}
+}
+
+// WTP: the round trips of a transport of a human player (statistics, line "Last trip"). A trip begins when something is loaded and no trip runs: the place of the
+// loading is the start. It ends when the ship has left that place, has unloaded or sold something, and is at that place again (at the next load there or at a
+// turn change), or after 30 turns at the latest. The balance of a trip is what was unloaded minus what was paid for goods loaded since the start. The last, best
+// and worst trip are kept.
+void CvUnit::updateTransportTrip(bool bLoading)
+{
+	{
+		return;
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	const int iPlace = wtpTransportPlace(this);
+	int& iStartTurn = m_aiTransportStat[TS_TRIP_TURN]; // the turn of the start + 1, 0 = no trip runs
+	if (iStartTurn > 0)
+	{
+		if (iPlace != m_aiTransportStat[TS_TRIP_PLACE])
+		{
+			m_aiTransportStat[TS_TRIP_LEFT] = 1;
+		}
+		const bool bDelivered = (m_aiTransportStat[TS_DELIVERED_SLOTS] != m_aiTransportStat[TS_TRIP_SNAP_SLOTS]);
+		const bool bBack = (m_aiTransportStat[TS_TRIP_LEFT] != 0 && iPlace == m_aiTransportStat[TS_TRIP_PLACE] && bDelivered);
+		const int iTurns = iTurn - (iStartTurn - 1);
+		if (bBack || iTurns >= 30)
+		{
+			const int iCost = m_aiTransportStat[TS_COST_SUM] - m_aiTransportStat[TS_TRIP_SNAP_COST];
+			const int iBalance = (m_aiTransportStat[TS_DELIVERED_VALUE] - m_aiTransportStat[TS_TRIP_SNAP_VALUE]) - iCost;
+			const int iStartPlace = m_aiTransportStat[TS_TRIP_PLACE];
+			m_aiTransportStat[TS_LAST_BAL] = iBalance;
+			m_aiTransportStat[TS_LAST_TURNS] = iTurns;
+			m_aiTransportStat[TS_LAST_COST] = iCost;
+			m_aiTransportStat[TS_LAST_PLACE] = iStartPlace;
+			if (m_aiTransportStat[TS_TRIPS] == 0 || iBalance > m_aiTransportStat[TS_BEST_BAL])
+			{
+				m_aiTransportStat[TS_BEST_BAL] = iBalance;
+				m_aiTransportStat[TS_BEST_TURNS] = iTurns;
+				m_aiTransportStat[TS_BEST_PLACE] = iStartPlace;
+			}
+			if (m_aiTransportStat[TS_TRIPS] == 0 || iBalance < m_aiTransportStat[TS_WORST_BAL])
+			{
+				m_aiTransportStat[TS_WORST_BAL] = iBalance;
+				m_aiTransportStat[TS_WORST_TURNS] = iTurns;
+				m_aiTransportStat[TS_WORST_PLACE] = iStartPlace;
+			}
+			++m_aiTransportStat[TS_TRIPS];
+			iStartTurn = 0;
+		}
+	}
+	// a new trip: at a load, or at a turn change with cargo on board
+	if (iStartTurn == 0 && (bLoading || getCargo() > 0))
+	{
+		iStartTurn = iTurn + 1;
+		m_aiTransportStat[TS_TRIP_PLACE] = iPlace;
+		m_aiTransportStat[TS_TRIP_LEFT] = 0;
+		m_aiTransportStat[TS_TRIP_SNAP_VALUE] = m_aiTransportStat[TS_DELIVERED_VALUE];
+		m_aiTransportStat[TS_TRIP_SNAP_COST] = m_aiTransportStat[TS_COST_SUM];
+		m_aiTransportStat[TS_TRIP_SNAP_SLOTS] = m_aiTransportStat[TS_DELIVERED_SLOTS];
+	}
+}
+
+// WTP: a good was loaded onto this transport (CvUnit::setTransportUnit): the amount, the turn and the place are kept for the log (the same good loaded in the same place in the same turn is one entry)
+void CvUnit::noteTransportLoad(YieldTypes eYield, int iAmount)
+{
+	{
+		return;
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	const int iPlace = wtpTransportPlace(this);
+	for (int i = (int)m_aiTransportBatches.size() - 4; i >= 0; i -= 4)
+	{
+		if (m_aiTransportBatches[i] == (int)eYield && m_aiTransportBatches[i + 2] == iTurn && m_aiTransportBatches[i + 3] == iPlace)
+		{
+			m_aiTransportBatches[i + 1] += iAmount;
+			return;
+		}
+	}
+	m_aiTransportBatches.push_back((int)eYield);
+	m_aiTransportBatches.push_back(iAmount);
+	m_aiTransportBatches.push_back(iTurn);
+	m_aiTransportBatches.push_back(iPlace);
+	if ((int)m_aiTransportBatches.size() > 4 * 64)
+	{
+		m_aiTransportBatches.erase(m_aiTransportBatches.begin(), m_aiTransportBatches.begin() + 4);
+	}
+}
+
+// WTP: a good was unloaded from this transport (CvUnit::setTransportUnit, CvUnit::doUnloadYield): kept for the next line of the log. It comes from the oldest loads of that good
+// on board; the same good unloaded at the same place from the same load is summed up.
+// set by CvDeal::addTrades while the items of a deal are carried out: the goods that leave the ship in the deal are not valued by the price of Europe, the
+// gold that the player receives in the deal is added afterwards (noteTransportDeliveredValue)
+bool g_bWtpTransportInDeal = false;
+
+// WTP: a unit (colonist, soldier, ...) left this transport: a whole slot
+void CvUnit::noteTransportUnloadPassenger()
+{
+	{
+		m_aiTransportStat[TS_DELIVERED_SLOTS] += 100;
+	}
+}
+
+
+void CvUnit::noteTransportDeliveredValue(int iGold)
+{
+	{
+		m_aiTransportStat[TS_DELIVERED_VALUE] += iGold;
+		m_aiTransportStat[TS_REV_DEAL] += iGold;
+	}
+}
+
+void CvUnit::noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor, int iRevenueStat, int iGross)
+{
+	{
+		return;
+	}
+	// the value of what was unloaded, at the moment of the unloading (not by comparing the cargo at the turn changes: a ship that is empty after selling and not
+	// automated is not in service at the turn change, and goods that are sold and loaded again in a turn would not show): what the player really got when the
+	// good was sold in Europe, otherwise (unloaded in a colony) what Europe would pay for it
+	// the slots (in hundredths: a good counts with its amount against the capacity of a slot)
+	m_aiTransportStat[TS_DELIVERED_SLOTS] += iAmount * 100 / std::max(1, GC.getGameINLINE().getCargoYieldCapacity());
+	if (iSoldFor >= 0)
+	{
+		m_aiTransportStat[TS_DELIVERED_VALUE] += iSoldFor;
+		if (iRevenueStat >= 0 && iRevenueStat < NUM_TRANSPORT_STATS)
+		{
+			m_aiTransportStat[iRevenueStat] += iSoldFor;
+		}
+		// (the price before the taxes and fees minus the gold received)
+		m_aiTransportStat[TS_TAX_SUM] += std::max(0, iGross - iSoldFor);
+	}
+	else if (!g_bWtpTransportInDeal)
+	{
+		const int iEstimate = GET_PLAYER(getOwnerINLINE()).getSellToEuropeProfit(eYield, iAmount);
+		m_aiTransportStat[TS_DELIVERED_VALUE] += iEstimate;
+		m_aiTransportStat[TS_REV_COLONY] += iEstimate;
+	}
+	{
+	}
+	const int iPlace = wtpTransportPlace(this);
+	int iLeft = iAmount;
+	for (int iBatch = 0; iBatch + 4 <= (int)m_aiTransportBatches.size() && iLeft > 0;)
+	{
+		if (m_aiTransportBatches[iBatch] == (int)eYield && m_aiTransportBatches[iBatch + 1] > 0)
+		{
+			const int iTake = std::min(iLeft, m_aiTransportBatches[iBatch + 1]);
+			addTransportUnloaded(eYield, iTake, m_aiTransportBatches[iBatch + 2], m_aiTransportBatches[iBatch + 3], iPlace);
+			iLeft -= iTake;
+			m_aiTransportBatches[iBatch + 1] -= iTake;
+			if (m_aiTransportBatches[iBatch + 1] <= 0)
+			{
+				m_aiTransportBatches.erase(m_aiTransportBatches.begin() + iBatch, m_aiTransportBatches.begin() + iBatch + 4);
+				continue;
+			}
+		}
+		iBatch += 4;
+	}
+	if (iLeft > 0)
+	{
+		// (a good of an unknown load)
+		addTransportUnloaded(eYield, iLeft, 0, 0, iPlace);
+	}
+}
+
+void CvUnit::addTransportUnloaded(YieldTypes eYield, int iAmount, int iLoadTurn, int iLoadPlace, int iPlace)
+{
+	for (int i = 0; i + 5 <= (int)m_aiTransportUnloaded.size(); i += 5)
+	{
+		if (m_aiTransportUnloaded[i] == (int)eYield && m_aiTransportUnloaded[i + 2] == iLoadTurn && m_aiTransportUnloaded[i + 3] == iLoadPlace && m_aiTransportUnloaded[i + 4] == iPlace)
+		{
+			m_aiTransportUnloaded[i + 1] += iAmount;
+			return;
+		}
+	}
+	m_aiTransportUnloaded.push_back((int)eYield);
+	m_aiTransportUnloaded.push_back(iAmount);
+	m_aiTransportUnloaded.push_back(iLoadTurn);
+	m_aiTransportUnloaded.push_back(iLoadPlace);
+	m_aiTransportUnloaded.push_back(iPlace);
+}
+
+int CvUnit::getTransportStat(int iStat) const
+{
+	return (iStat >= 0 && iStat < NUM_TRANSPORT_STATS) ? m_aiTransportStat[iStat] : 0;
+}
+
+int CvUnit::getTransportYieldTurns(YieldTypes eYield) const
+{
+	return m_em_iTransportYieldTurns.get(eYield);
+}
+
 
 void CvUnit::changeCargo(int iChange)
 {
@@ -15163,6 +15649,9 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 		{
 			FAssertMsg(pTransportUnit->cargoSpaceAvailable(getSpecialUnitType(), getDomainType()) > 0 || getYield() != NO_YIELD, "Cargo space is expected to be available");
 
+			// WTP: statistics of the transport: the amount that comes on board (kept for the log where and when this good was loaded, see the exits below)
+			const int iLoadedAmount = (getYield() != NO_YIELD) ? getYieldStored() : 0;
+
 			setUnitTravelState(pTransportUnit->getUnitTravelState(), false);
 
 			//check if combining cargo
@@ -15191,6 +15680,7 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 									//all yields have been transferred to another unit
 									if (getYieldStored() == 0)
 									{
+										pTransportUnit->noteTransportLoad(eYield, iLoadedAmount);
 										kill(true);
 										return false;
 									}
@@ -15198,6 +15688,8 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 									//check if load anymore of this cargo
 									if (pTransportUnit->getLoadYieldAmount(eYield) == 0)
 									{
+										// (what is left stays off the ship)
+										pTransportUnit->noteTransportLoad(eYield, iLoadedAmount - getYieldStored());
 										return true;
 									}
 								}
@@ -15215,6 +15707,7 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 			joinGroup(NULL, true); // Because what if a group of 3 tries to get in a transport which can hold 2...
 
 			m_transportUnit = pTransportUnit->getIDInfo();
+			pTransportUnit->updateTransportTrip(true); // WTP: statistics of the transport: a load starts a trip (or ends the one that is back at its start)
 
 			if (eKeepAutomate != NO_AUTOMATE)
 			{
@@ -15233,6 +15726,11 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 			//pTransportUnit->changeCargo(1);
 			// PatchMod: Berth Size END
 			pTransportUnit->getGroup()->setActivityType(ACTIVITY_AWAKE);
+			if (getYield() != NO_YIELD)
+			{
+				// WTP: statistics of the transport: what came on board (the rest of a good that was merged is on board in this unit)
+				pTransportUnit->noteTransportLoad(getYield(), iLoadedAmount);
+			}
 		}
 		else //dropped off of vehicle
 		{
@@ -15249,6 +15747,16 @@ bool CvUnit::setTransportUnit(CvUnit* pTransportUnit, bool bUnload)
 				{
 					getGroup()->setActivityType(ACTIVITY_AWAKE);
 				}
+			}
+
+			// WTP: statistics of the transport: the good that leaves the ship (for the log)
+			if (pOldTransportUnit != NULL && getYield() != NO_YIELD)
+			{
+				pOldTransportUnit->noteTransportUnload(getYield(), getYieldStored());
+			}
+			else if (pOldTransportUnit != NULL)
+			{
+				pOldTransportUnit->noteTransportUnloadPassenger();
 			}
 
 			//place yields into city

@@ -5227,6 +5227,281 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Hungarian>[COLOR:140:255:40:255]Útpont beállítása...[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_STATS</Tag>
+		<English>[COLOR_CAT_TERRAIN]Statistics[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CAT_TERRAIN]Estatísticas[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_TERRAIN]Statistiques[COLOR_REVERT]</French>
+		<German>[COLOR_CAT_TERRAIN]Statistik[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_TERRAIN]Statistiche[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Estadísticas[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CAT_TERRAIN]Статистика[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Statisztika[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TURNS</Tag>
+		<English>Turns in service: %d1</English>
+		<Portuguese>Turnos em serviço: %d1</Portuguese>
+		<French>Tours en service : %d1</French>
+		<German>Runden im Dienst: %d1</German>
+		<Italian>Turni in servizio: %d1</Italian>
+		<Spanish>Turnos en servicio: %d1</Spanish>
+		<Russian>Ходов на службе: %d1</Russian>
+		<Hungarian>Szolgálati körök: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_SLOTS</Tag>
+		<English>Average slots used: %s1 of %d2 (%d3%%)</English>
+		<Portuguese>Média de espaços usados: %s1 de %d2 (%d3%%)</Portuguese>
+		<French>Places utilisées en moyenne : %s1 sur %d2 (%d3%%)</French>
+		<German>Durchschnittlich belegte Slots: %s1 von %d2 (%d3%%)</German>
+		<Italian>Spazi usati in media: %s1 di %d2 (%d3%%)</Italian>
+		<Spanish>Media de espacios usados: %s1 de %d2 (%d3%%)</Spanish>
+		<Russian>В среднем занято мест: %s1 из %d2 (%d3%%)</Russian>
+		<Hungarian>Átlagosan használt helyek: %s1 / %d2 (%d3%%)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_EMPTY</Tag>
+		<English>Empty runs: %d1 turns (%d2%%)</English>
+		<Portuguese>Viagens vazias: %d1 turnos (%d2%%)</Portuguese>
+		<French>Trajets à vide : %d1 tours (%d2%%)</French>
+		<German>Leerfahrten: %d1 Runden (%d2%%)</German>
+		<Italian>Viaggi a vuoto: %d1 turni (%d2%%)</Italian>
+		<Spanish>Viajes vacíos: %d1 turnos (%d2%%)</Spanish>
+		<Russian>Пустые рейсы: %d1 ходов (%d2%%)</Russian>
+		<Hungarian>Üres utak: %d1 kör (%d2%%)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_FULL</Tag>
+		<English>Fully loaded: %d1 turns (%d2%%)</English>
+		<Portuguese>Carga completa: %d1 turnos (%d2%%)</Portuguese>
+		<French>Pleine charge : %d1 tours (%d2%%)</French>
+		<German>Voll beladen: %d1 Runden (%d2%%)</German>
+		<Italian>A pieno carico: %d1 turni (%d2%%)</Italian>
+		<Spanish>A plena carga: %d1 turnos (%d2%%)</Spanish>
+		<Russian>Полная загрузка: %d1 ходов (%d2%%)</Russian>
+		<Hungarian>Teljesen megrakva: %d1 kör (%d2%%)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_HALF_OR_LESS</Tag>
+		<English>At most half loaded (incl. empty runs): %d1 turns (%d2%%)</English>
+		<Portuguese>No máximo meia carga (incl. viagens vazias): %d1 turnos (%d2%%)</Portuguese>
+		<French>Au plus à moitié plein (trajets à vide compris) : %d1 tours (%d2%%)</French>
+		<German>Höchstens halb beladen (inkl. Leerfahrten): %d1 Runden (%d2%%)</German>
+		<Italian>Al massimo a metà carico (viaggi a vuoto compresi): %d1 turni (%d2%%)</Italian>
+		<Spanish>Como mucho a media carga (incl. viajes vacíos): %d1 turnos (%d2%%)</Spanish>
+		<Russian>Загружено не больше половины (включая пустые рейсы): %d1 ходов (%d2%%)</Russian>
+		<Hungarian>Legfeljebb félig megrakva (üres utakkal együtt): %d1 kör (%d2%%)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_AMOUNT</Tag>
+		<English>Average total amount on board: %d1</English>
+		<Portuguese>Quantidade total média a bordo: %d1</Portuguese>
+		<French>Quantité totale moyenne à bord : %d1</French>
+		<German>Durchschnittliche Gesamtmenge an Bord: %d1</German>
+		<Italian>Quantità totale media a bordo: %d1</Italian>
+		<Spanish>Cantidad total media a bordo: %d1</Spanish>
+		<Russian>Среднее общее количество груза на борту: %d1</Russian>
+		<Hungarian>Átlagos összmennyiség a fedélzeten: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_VALUE</Tag>
+		<English>Average value on board: %d1[ICON_GOLD]</English>
+		<Portuguese>Valor médio a bordo: %d1[ICON_GOLD]</Portuguese>
+		<French>Valeur moyenne à bord : %d1[ICON_GOLD]</French>
+		<German>Durchschnittlicher Warenwert an Bord: %d1[ICON_GOLD]</German>
+		<Italian>Valore medio a bordo: %d1[ICON_GOLD]</Italian>
+		<Spanish>Valor medio a bordo: %d1[ICON_GOLD]</Spanish>
+		<Russian>Средняя стоимость груза на борту: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Átlagos érték a fedélzeten: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_UNLOADED</Tag>
+		<English>Unloaded: %d1 slots (%s2 per turn)</English>
+		<Portuguese>Descarregado: %d1 espaços (%s2 por turno)</Portuguese>
+		<French>Déchargé : %d1 places (%s2 par tour)</French>
+		<German>Entladen: %d1 Slots (%s2 pro Runde)</German>
+		<Italian>Scaricato: %d1 spazi (%s2 per turno)</Italian>
+		<Spanish>Descargado: %d1 espacios (%s2 por turno)</Spanish>
+		<Russian>Выгружено: %d1 мест (%s2 за ход)</Russian>
+		<Hungarian>Kirakodva: %d1 hely (%s2 körönként)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_UNLOADED_VALUE</Tag>
+		<English>Unloaded value: %d1[ICON_GOLD] (%d2[ICON_GOLD] per turn)</English>
+		<Portuguese>Valor descarregado: %d1[ICON_GOLD] (%d2[ICON_GOLD] por turno)</Portuguese>
+		<French>Valeur déchargée : %d1[ICON_GOLD] (%d2[ICON_GOLD] par tour)</French>
+		<German>Entladener Warenwert: %d1[ICON_GOLD] (%d2[ICON_GOLD] pro Runde)</German>
+		<Italian>Valore scaricato: %d1[ICON_GOLD] (%d2[ICON_GOLD] per turno)</Italian>
+		<Spanish>Valor descargado: %d1[ICON_GOLD] (%d2[ICON_GOLD] por turno)</Spanish>
+		<Russian>Стоимость выгруженного: %d1[ICON_GOLD] (%d2[ICON_GOLD] за ход)</Russian>
+		<Hungarian>Kirakodott érték: %d1[ICON_GOLD] (%d2[ICON_GOLD] körönként)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BALANCE</Tag>
+		<English>Balance: %d1[ICON_GOLD] (paid for goods: %d2[ICON_GOLD])</English>
+		<Portuguese>Balanço: %d1[ICON_GOLD] (pago por mercadorias: %d2[ICON_GOLD])</Portuguese>
+		<French>Bilan : %d1[ICON_GOLD] (payé pour les marchandises : %d2[ICON_GOLD])</French>
+		<German>Bilanz: %d1[ICON_GOLD] (für Waren bezahlt: %d2[ICON_GOLD])</German>
+		<Italian>Bilancio: %d1[ICON_GOLD] (pagato per le merci: %d2[ICON_GOLD])</Italian>
+		<Spanish>Balance: %d1[ICON_GOLD] (pagado por mercancías: %d2[ICON_GOLD])</Spanish>
+		<Russian>Баланс: %d1[ICON_GOLD] (уплачено за товары: %d2[ICON_GOLD])</Russian>
+		<Hungarian>Mérleg: %d1[ICON_GOLD] (árukért fizetve: %d2[ICON_GOLD])</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_PER_TURN</Tag>
+		<English>Per turn in service: %d1[ICON_GOLD]</English>
+		<Portuguese>Por turno em serviço: %d1[ICON_GOLD]</Portuguese>
+		<French>Par tour de service : %d1[ICON_GOLD]</French>
+		<German>Pro Runde im Dienst: %d1[ICON_GOLD]</German>
+		<Italian>Per turno in servizio: %d1[ICON_GOLD]</Italian>
+		<Spanish>Por turno en servicio: %d1[ICON_GOLD]</Spanish>
+		<Russian>За ход в рейсе: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Szolgálati körönként: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_PER_SLOT</Tag>
+		<English>Per used slot: %d1[ICON_GOLD]</English>
+		<Portuguese>Por espaço usado: %d1[ICON_GOLD]</Portuguese>
+		<French>Par place utilisée : %d1[ICON_GOLD]</French>
+		<German>Pro genutztem Slot: %d1[ICON_GOLD]</German>
+		<Italian>Per spazio usato: %d1[ICON_GOLD]</Italian>
+		<Spanish>Por espacio usado: %d1[ICON_GOLD]</Spanish>
+		<Russian>За занятую ячейку: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Használt helyenként: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_TAX</Tag>
+		<English>Taxes and fees taken: %d1[ICON_GOLD]</English>
+		<Portuguese>Impostos e taxas cobrados: %d1[ICON_GOLD]</Portuguese>
+		<French>Taxes et frais prélevés : %d1[ICON_GOLD]</French>
+		<German>Steuern und Abgaben abgezogen: %d1[ICON_GOLD]</German>
+		<Italian>Tasse e oneri prelevati: %d1[ICON_GOLD]</Italian>
+		<Spanish>Impuestos y tasas cobrados: %d1[ICON_GOLD]</Spanish>
+		<Russian>Удержано налогов и сборов: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Levont adók és díjak: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_EUROPE</Tag>
+		<English>Revenue Europe: %d1[ICON_GOLD]</English>
+		<Portuguese>Receita Europa: %d1[ICON_GOLD]</Portuguese>
+		<French>Revenu Europe : %d1[ICON_GOLD]</French>
+		<German>Erlös Europa: %d1[ICON_GOLD]</German>
+		<Italian>Ricavi Europa: %d1[ICON_GOLD]</Italian>
+		<Spanish>Ingresos Europa: %d1[ICON_GOLD]</Spanish>
+		<Russian>Выручка в Европе: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Európai bevétel: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_AFRICA</Tag>
+		<English>Revenue Africa: %d1[ICON_GOLD]</English>
+		<Portuguese>Receita África: %d1[ICON_GOLD]</Portuguese>
+		<French>Revenu Afrique : %d1[ICON_GOLD]</French>
+		<German>Erlös Afrika: %d1[ICON_GOLD]</German>
+		<Italian>Ricavi Africa: %d1[ICON_GOLD]</Italian>
+		<Spanish>Ingresos África: %d1[ICON_GOLD]</Spanish>
+		<Russian>Выручка в Африке: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Afrikai bevétel: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_ROYAL</Tag>
+		<English>Revenue Port Royal: %d1[ICON_GOLD]</English>
+		<Portuguese>Receita Port Royal: %d1[ICON_GOLD]</Portuguese>
+		<French>Revenu Port Royal : %d1[ICON_GOLD]</French>
+		<German>Erlös Port Royal: %d1[ICON_GOLD]</German>
+		<Italian>Ricavi Port Royal: %d1[ICON_GOLD]</Italian>
+		<Spanish>Ingresos Port Royal: %d1[ICON_GOLD]</Spanish>
+		<Russian>Выручка в Порт-Рояле: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Port Royal-i bevétel: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_DEAL</Tag>
+		<English>Deals (natives, other players): %d1[ICON_GOLD]</English>
+		<Portuguese>Negócios (nativos, outros jogadores): %d1[ICON_GOLD]</Portuguese>
+		<French>Échanges (indigènes, autres joueurs) : %d1[ICON_GOLD]</French>
+		<German>Handel (Ureinwohner, andere Spieler): %d1[ICON_GOLD]</German>
+		<Italian>Accordi (nativi, altri giocatori): %d1[ICON_GOLD]</Italian>
+		<Spanish>Tratos (nativos, otros jugadores): %d1[ICON_GOLD]</Spanish>
+		<Russian>Сделки (туземцы, другие игроки): %d1[ICON_GOLD]</Russian>
+		<Hungarian>Üzletek (Indiánok, más játékosok): %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_BAL_REV_COLONY</Tag>
+		<English>Unloaded in colonies (value of Europe): %d1[ICON_GOLD]</English>
+		<Portuguese>Descarregado em colônias (valor da Europa): %d1[ICON_GOLD]</Portuguese>
+		<French>Déchargé dans les colonies (valeur de l'Europe) : %d1[ICON_GOLD]</French>
+		<German>In Kolonien entladen (Europa-Wert): %d1[ICON_GOLD]</German>
+		<Italian>Scaricato nelle colonie (valore dell'Europa): %d1[ICON_GOLD]</Italian>
+		<Spanish>Descargado en colonias (valor de Europa): %d1[ICON_GOLD]</Spanish>
+		<Russian>Выгружено в колониях (цена Европы): %d1[ICON_GOLD]</Russian>
+		<Hungarian>Kolóniákban kirakodva (európai érték): %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LAST_TRIP</Tag>
+		<English>Last trip: %d1[ICON_GOLD] in %d2 turns</English>
+		<Portuguese>Última viagem: %d1[ICON_GOLD] em %d2 turnos</Portuguese>
+		<French>Dernier voyage : %d1[ICON_GOLD] en %d2 tours</French>
+		<German>Letzte Fahrt: %d1[ICON_GOLD] in %d2 Runden</German>
+		<Italian>Ultimo viaggio: %d1[ICON_GOLD] in %d2 turni</Italian>
+		<Spanish>Último viaje: %d1[ICON_GOLD] en %d2 turnos</Spanish>
+		<Russian>Последний рейс: %d1[ICON_GOLD] за %d2 ходов</Russian>
+		<Hungarian>Utolsó út: %d1[ICON_GOLD] %d2 kör alatt</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_ROUTE</Tag>
+		<English>Round trip from: %s1</English>
+		<Portuguese>Ida e volta a partir de: %s1</Portuguese>
+		<French>Aller-retour depuis : %s1</French>
+		<German>Rundreise ab: %s1</German>
+		<Italian>Andata e ritorno da: %s1</Italian>
+		<Spanish>Viaje de ida y vuelta desde: %s1</Spanish>
+		<Russian>Круговой рейс из: %s1</Russian>
+		<Hungarian>Körút innen: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_PAID</Tag>
+		<English>Paid for goods: %d1[ICON_GOLD]</English>
+		<Portuguese>Pago por mercadorias: %d1[ICON_GOLD]</Portuguese>
+		<French>Payé pour les marchandises : %d1[ICON_GOLD]</French>
+		<German>Für Waren bezahlt: %d1[ICON_GOLD]</German>
+		<Italian>Pagato per le merci: %d1[ICON_GOLD]</Italian>
+		<Spanish>Pagado por mercancías: %d1[ICON_GOLD]</Spanish>
+		<Russian>Уплачено за товары: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Árukért fizetve: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_BEST</Tag>
+		<English>Best trip: %d1[ICON_GOLD] in %d2 turns (from %s3)</English>
+		<Portuguese>Melhor viagem: %d1[ICON_GOLD] em %d2 turnos (de %s3)</Portuguese>
+		<French>Meilleur voyage : %d1[ICON_GOLD] en %d2 tours (depuis %s3)</French>
+		<German>Beste Fahrt: %d1[ICON_GOLD] in %d2 Runden (ab %s3)</German>
+		<Italian>Viaggio migliore: %d1[ICON_GOLD] in %d2 turni (da %s3)</Italian>
+		<Spanish>Mejor viaje: %d1[ICON_GOLD] en %d2 turnos (desde %s3)</Spanish>
+		<Russian>Лучший рейс: %d1[ICON_GOLD] за %d2 ходов (из %s3)</Russian>
+		<Hungarian>Legjobb út: %d1[ICON_GOLD] %d2 kör alatt (innen: %s3)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_WORST</Tag>
+		<English>Worst trip: %d1[ICON_GOLD] in %d2 turns (from %s3)</English>
+		<Portuguese>Pior viagem: %d1[ICON_GOLD] em %d2 turnos (de %s3)</Portuguese>
+		<French>Pire voyage : %d1[ICON_GOLD] en %d2 tours (depuis %s3)</French>
+		<German>Schlechteste Fahrt: %d1[ICON_GOLD] in %d2 Runden (ab %s3)</German>
+		<Italian>Viaggio peggiore: %d1[ICON_GOLD] in %d2 turni (da %s3)</Italian>
+		<Spanish>Peor viaje: %d1[ICON_GOLD] en %d2 turnos (desde %s3)</Spanish>
+		<Russian>Худший рейс: %d1[ICON_GOLD] за %d2 ходов (из %s3)</Russian>
+		<Hungarian>Legrosszabb út: %d1[ICON_GOLD] %d2 kör alatt (innen: %s3)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TRIP_COUNT</Tag>
+		<English>Trips counted: %d1</English>
+		<Portuguese>Viagens contadas: %d1</Portuguese>
+		<French>Voyages comptés : %d1</French>
+		<German>Gezählte Fahrten: %d1</German>
+		<Italian>Viaggi contati: %d1</Italian>
+		<Spanish>Viajes contados: %d1</Spanish>
+		<Russian>Учтено рейсов: %d1</Russian>
+		<Hungarian>Megszámolt utak: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_PLOT_WITHOUT_FOREST</Tag>
 		<English>Without %s1: %s2</English>
 		<Portuguese>Sem %s1: %s2</Portuguese>
@@ -5247,6 +5522,457 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Spanish>nada</Spanish>
 		<Russian>ничего</Russian>
 		<Hungarian>semmi</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TURNS</Tag>
+		<English>Counted at every turn change if the ship carries cargo or is automated.[NEWLINE]Empty and not automated: not counted.[NEWLINE]All values here are per turn in service: %d1 turns so far.</English>
+		<Portuguese>Contado a cada mudança de turno se o navio leva carga ou está automatizado.[NEWLINE]Vazio e não automatizado: não contado.[NEWLINE]Todos os valores aqui são por turno em serviço: %d1 turnos até agora.</Portuguese>
+		<French>Compté à chaque changement de tour si le navire porte une cargaison ou est automatisé.[NEWLINE]Vide et non automatisé : non compté.[NEWLINE]Toutes les valeurs ici sont par tour de service : %d1 tours jusqu'ici.</French>
+		<German>Wird bei jedem Rundenwechsel gezählt, wenn das Schiff Fracht hat oder automatisiert ist.[NEWLINE]Leer und nicht automatisiert: zählt nicht.[NEWLINE]Alle Werte hier gelten pro Einsatzrunde: bisher %d1 Runden.</German>
+		<Italian>Contato a ogni cambio di turno se la nave porta un carico o è automatizzata.[NEWLINE]Vuota e non automatizzata: non contata.[NEWLINE]Tutti i valori qui sono per turno in servizio: finora %d1 turni.</Italian>
+		<Spanish>Se cuenta en cada cambio de turno si el barco lleva carga o está automatizado.[NEWLINE]Vacío y sin automatizar: no se cuenta.[NEWLINE]Todos los valores de aquí son por turno en servicio: %d1 turnos hasta ahora.</Spanish>
+		<Russian>Считается при каждой смене хода, если на корабле есть груз или он автоматизирован.[NEWLINE]Пустой и не автоматизированный: не считается.[NEWLINE]Все значения даны на ход службы: пока %d1 ходов.</Russian>
+		<Hungarian>Minden körváltáskor számít, ha a hajó rakományt szállít vagy automatizált.[NEWLINE]Üres és nem automatizált: nem számít.[NEWLINE]Itt minden érték szolgálati körönként értendő: eddig %d1 kör.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_SLOTS</Tag>
+		<English>Slots in use at every turn change, summed up:[NEWLINE]%d1 / %d2 turns = %s3 slots per turn[NEWLINE]Average capacity %d4 slots: %d5%% used</English>
+		<Portuguese>Espaços em uso a cada mudança de turno, somados:[NEWLINE]%d1 / %d2 turnos = %s3 espaços por turno[NEWLINE]Capacidade média de %d4 espaços: %d5%% usados</Portuguese>
+		<French>Places utilisées à chaque changement de tour, additionnées :[NEWLINE]%d1 / %d2 tours = %s3 places par tour[NEWLINE]Capacité moyenne %d4 places : %d5%% utilisées</French>
+		<German>Belegte Plätze bei jedem Rundenwechsel, aufsummiert:[NEWLINE]%d1 / %d2 Runden = %s3 Plätze pro Runde[NEWLINE]Durchschnittliche Kapazität %d4 Plätze: %d5%% belegt</German>
+		<Italian>Spazi in uso a ogni cambio di turno, sommati:[NEWLINE]%d1 / %d2 turni = %s3 spazi per turno[NEWLINE]Capacità media %d4 spazi: %d5%% usati</Italian>
+		<Spanish>Espacios en uso en cada cambio de turno, sumados:[NEWLINE]%d1 / %d2 turnos = %s3 espacios por turno[NEWLINE]Capacidad media de %d4 espacios: %d5%% usados</Spanish>
+		<Russian>Занятые места при каждой смене хода, сумма:[NEWLINE]%d1 / %d2 ходов = %s3 мест за ход[NEWLINE]Средняя вместимость %d4 мест: занято %d5%%</Russian>
+		<Hungarian>A körváltáskor használt helyek összeadva:[NEWLINE]%d1 / %d2 kör = %s3 hely körönként[NEWLINE]Átlagos kapacitás %d4 hely: %d5%% kihasználva</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_EMPTY</Tag>
+		<English>Turns in service with nothing on board.[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<Portuguese>Turnos em serviço sem nada a bordo.[NEWLINE]%d1 de %d2 turnos = %d3%%</Portuguese>
+		<French>Tours de service sans rien à bord.[NEWLINE]%d1 sur %d2 tours = %d3%%</French>
+		<German>Einsatzrunden ohne Ladung an Bord.[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Italian>Turni in servizio senza niente a bordo.[NEWLINE]%d1 di %d2 turni = %d3%%</Italian>
+		<Spanish>Turnos en servicio sin nada a bordo.[NEWLINE]%d1 de %d2 turnos = %d3%%</Spanish>
+		<Russian>Ходы службы без груза на борту.[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+		<Hungarian>Szolgálati körök üres fedélzettel.[NEWLINE]%d1 / %d2 kör = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_FULL</Tag>
+		<English>Turns in which every slot was in use.[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<Portuguese>Turnos em que todos os espaços estavam em uso.[NEWLINE]%d1 de %d2 turnos = %d3%%</Portuguese>
+		<French>Tours où toutes les places étaient utilisées.[NEWLINE]%d1 sur %d2 tours = %d3%%</French>
+		<German>Runden, in denen jeder Platz belegt war.[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Italian>Turni in cui erano in uso tutti gli spazi.[NEWLINE]%d1 di %d2 turni = %d3%%</Italian>
+		<Spanish>Turnos en los que se usaron todos los espacios.[NEWLINE]%d1 de %d2 turnos = %d3%%</Spanish>
+		<Russian>Ходы, когда были заняты все места.[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+		<Hungarian>Körök, amelyekben minden hely foglalt volt.[NEWLINE]%d1 / %d2 kör = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_HALF_OR_LESS</Tag>
+		<English>Turns with at most half of the slots used (empty runs included).[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<Portuguese>Turnos com no máximo metade dos espaços usados (viagens vazias incluídas).[NEWLINE]%d1 de %d2 turnos = %d3%%</Portuguese>
+		<French>Tours avec au plus la moitié des places utilisées (trajets à vide compris).[NEWLINE]%d1 sur %d2 tours = %d3%%</French>
+		<German>Runden mit höchstens der Hälfte der Plätze belegt (leere Fahrten eingeschlossen).[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Italian>Turni con al massimo metà degli spazi usati (viaggi a vuoto compresi).[NEWLINE]%d1 di %d2 turni = %d3%%</Italian>
+		<Spanish>Turnos con la mitad de los espacios usados como máximo (viajes vacíos incluidos).[NEWLINE]%d1 de %d2 turnos = %d3%%</Spanish>
+		<Russian>Ходы, когда занято не более половины мест (включая пустые рейсы).[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+		<Hungarian>Körök, amelyekben legfeljebb a helyek fele volt foglalt (üres utakkal együtt).[NEWLINE]%d1 / %d2 kör = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_VALUE</Tag>
+		<English>Value of the cargo at every turn change at the price of Europe (before tax), summed up:[NEWLINE]%d1[ICON_GOLD] / %d2 turns = %d3[ICON_GOLD] per turn</English>
+		<Portuguese>Valor da carga a cada mudança de turno ao preço da Europa (antes do imposto), somado:[NEWLINE]%d1[ICON_GOLD] / %d2 turnos = %d3[ICON_GOLD] por turno</Portuguese>
+		<French>Valeur de la cargaison à chaque changement de tour au prix de l'Europe (avant taxes), additionnée :[NEWLINE]%d1[ICON_GOLD] / %d2 tours = %d3[ICON_GOLD] par tour</French>
+		<German>Wert der Fracht bei jedem Rundenwechsel zum Europapreis (vor Steuer), aufsummiert:[NEWLINE]%d1[ICON_GOLD] / %d2 Runden = %d3[ICON_GOLD] pro Runde</German>
+		<Italian>Valore del carico a ogni cambio di turno al prezzo dell'Europa (prima delle tasse), sommato:[NEWLINE]%d1[ICON_GOLD] / %d2 turni = %d3[ICON_GOLD] per turno</Italian>
+		<Spanish>Valor de la carga en cada cambio de turno al precio de Europa (antes de impuestos), sumado:[NEWLINE]%d1[ICON_GOLD] / %d2 turnos = %d3[ICON_GOLD] por turno</Spanish>
+		<Russian>Стоимость груза при каждой смене хода по цене Европы (до налога), сумма:[NEWLINE]%d1[ICON_GOLD] / %d2 ходов = %d3[ICON_GOLD] за ход</Russian>
+		<Hungarian>A rakomány értéke minden körváltáskor, európai áron (adózás előtt), összeadva:[NEWLINE]%d1[ICON_GOLD] / %d2 kör = %d3[ICON_GOLD] körönként</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_AMOUNT</Tag>
+		<English>Units of goods on board at every turn change, summed up:[NEWLINE]%d1 / %d2 turns = %d3 per turn</English>
+		<Portuguese>Unidades de mercadoria a bordo a cada mudança de turno, somadas:[NEWLINE]%d1 / %d2 turnos = %d3 por turno</Portuguese>
+		<French>Unités de marchandises à bord à chaque changement de tour, additionnées :[NEWLINE]%d1 / %d2 tours = %d3 par tour</French>
+		<German>Wareneinheiten an Bord bei jedem Rundenwechsel, aufsummiert:[NEWLINE]%d1 / %d2 Runden = %d3 pro Runde</German>
+		<Italian>Unità di merce a bordo a ogni cambio di turno, sommate:[NEWLINE]%d1 / %d2 turni = %d3 per turno</Italian>
+		<Spanish>Unidades de mercancía a bordo en cada cambio de turno, sumadas:[NEWLINE]%d1 / %d2 turnos = %d3 por turno</Spanish>
+		<Russian>Единиц товаров на борту при каждой смене хода, сумма:[NEWLINE]%d1 / %d2 ходов = %d3 за ход</Russian>
+		<Hungarian>A fedélzeten lévő áruegységek minden körváltáskor, összeadva:[NEWLINE]%d1 / %d2 kör = %d3 körönként</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_UNLOADED</Tag>
+		<English>Counted when unloading: a colonist or other unit is one slot, a good counts its amount against the capacity of a slot (%d1 units).[NEWLINE]%s2 slots / %d3 turns = %s4 per turn</English>
+		<Portuguese>Contado ao descarregar: um colono ou outra unidade é um espaço, uma mercadoria conta a sua quantidade em relação à capacidade de um espaço (%d1 unidades).[NEWLINE]%s2 espaços / %d3 turnos = %s4 por turno</Portuguese>
+		<French>Compté au déchargement : un colon ou une autre unité vaut une place, une marchandise compte sa quantité par rapport à la capacité d'une place (%d1 unités).[NEWLINE]%s2 places / %d3 tours = %s4 par tour</French>
+		<German>Wird beim Ausladen gezählt: ein Kolonist oder eine andere Einheit ist ein Platz, eine Ware zählt mit ihrer Menge gegen die Kapazität eines Platzes (%d1 Einheiten).[NEWLINE]%s2 Plätze / %d3 Runden = %s4 pro Runde</German>
+		<Italian>Contato allo scarico: un colono o un'altra unità è uno spazio, una merce conta la sua quantità rispetto alla capacità di uno spazio (%d1 unità).[NEWLINE]%s2 spazi / %d3 turni = %s4 per turno</Italian>
+		<Spanish>Se cuenta al descargar: un colono u otra unidad es un espacio, una mercancía cuenta su cantidad frente a la capacidad de un espacio (%d1 unidades).[NEWLINE]%s2 espacios / %d3 turnos = %s4 por turno</Spanish>
+		<Russian>Считается при выгрузке: колонист или другой юнит - одно место, товар считается своим количеством от вместимости места (%d1 единиц).[NEWLINE]%s2 мест / %d3 ходов = %s4 за ход</Russian>
+		<Hungarian>Kirakodáskor számít: egy telepes vagy más egység egy hely, az áru a mennyiségével számít egy hely kapacitásához képest (%d1 egység).[NEWLINE]%s2 hely / %d3 kör = %s4 körönként</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_UNLOADED_VALUE</Tag>
+		<English>Gold really received at sales (Europe, Africa, Port Royal, natives, other players), after taxes.[NEWLINE]Goods unloaded in a colony: price of Europe.[NEWLINE]Swaps: difference to the price of Europe (can be negative).[NEWLINE]%d1[ICON_GOLD] / %d2 turns = %d3[ICON_GOLD] per turn</English>
+		<Portuguese>Ouro realmente recebido nas vendas (Europa, África, Port Royal, nativos, outros jogadores), já sem impostos.[NEWLINE]Mercadorias descarregadas em uma colônia: preço da Europa.[NEWLINE]Trocas: diferença para o preço da Europa (pode ser negativa).[NEWLINE]%d1[ICON_GOLD] / %d2 turnos = %d3[ICON_GOLD] por turno</Portuguese>
+		<French>Or réellement reçu lors des ventes (Europe, Afrique, Port Royal, indigènes, autres joueurs), après taxes.[NEWLINE]Marchandises déchargées dans une colonie : prix de l'Europe.[NEWLINE]Trocs : différence avec le prix de l'Europe (peut être négative).[NEWLINE]%d1[ICON_GOLD] / %d2 tours = %d3[ICON_GOLD] par tour</French>
+		<German>Wirklich erhaltenes Gold bei Verkäufen (Europa, Afrika, Port Royal, Ureinwohner, andere Spieler), nach Steuern.[NEWLINE]In einer Kolonie ausgeladene Waren: Europapreis.[NEWLINE]Tausch: Differenz zum Europapreis (kann negativ sein).[NEWLINE]%d1[ICON_GOLD] / %d2 Runden = %d3[ICON_GOLD] pro Runde</German>
+		<Italian>Oro davvero ricevuto dalle vendite (Europa, Africa, Port Royal, nativi, altri giocatori), al netto delle tasse.[NEWLINE]Merci scaricate in una colonia: prezzo dell'Europa.[NEWLINE]Scambi: differenza rispetto al prezzo dell'Europa (può essere negativa).[NEWLINE]%d1[ICON_GOLD] / %d2 turni = %d3[ICON_GOLD] per turno</Italian>
+		<Spanish>Oro realmente recibido en las ventas (Europa, África, Port Royal, nativos, otros jugadores), después de impuestos.[NEWLINE]Mercancías descargadas en una colonia: precio de Europa.[NEWLINE]Trueques: diferencia con el precio de Europa (puede ser negativa).[NEWLINE]%d1[ICON_GOLD] / %d2 turnos = %d3[ICON_GOLD] por turno</Spanish>
+		<Russian>Реально полученное золото при продажах (Европа, Африка, Порт-Ройал, туземцы, другие игроки) после налогов.[NEWLINE]Выгруженные в колонии товары: цена Европы.[NEWLINE]Обмен: разница с ценой Европы (может быть отрицательной).[NEWLINE]%d1[ICON_GOLD] / %d2 ходов = %d3[ICON_GOLD] за ход</Russian>
+		<Hungarian>Az eladásokért ténylegesen kapott arany (Európa, Afrika, Port Royal, Indiánok, más játékosok), adók után.[NEWLINE]Kolóniában kirakodott áru: európai ár.[NEWLINE]Csere: eltérés az európai ártól (negatív is lehet).[NEWLINE]%d1[ICON_GOLD] / %d2 kör = %d3[ICON_GOLD] körönként</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BALANCE</Tag>
+		<English>Unloaded value %d1[ICON_GOLD] - paid for goods %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Paid for goods: gold spent on buying the goods that the ship carried.</English>
+		<Portuguese>Valor descarregado %d1[ICON_GOLD] - pago por mercadorias %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Pago por mercadorias: ouro gasto na compra das mercadorias que o navio levou.</Portuguese>
+		<French>Valeur déchargée %d1[ICON_GOLD] - payé pour les marchandises %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Payé pour les marchandises : or dépensé pour acheter les marchandises que le navire a transportées.</French>
+		<German>Entladewert %d1[ICON_GOLD] - bezahlte Waren %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Bezahlte Waren: Gold, das für den Kauf der Waren ausgegeben wurde, die das Schiff geladen hatte.</German>
+		<Italian>Valore scaricato %d1[ICON_GOLD] - pagato per le merci %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Pagato per le merci: oro speso per comprare le merci che la nave ha portato.</Italian>
+		<Spanish>Valor descargado %d1[ICON_GOLD] - pagado por mercancías %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Pagado por mercancías: oro gastado en comprar las mercancías que llevó el barco.</Spanish>
+		<Russian>Стоимость выгрузки %d1[ICON_GOLD] - оплаченные товары %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Оплаченные товары: золото, потраченное на покупку товаров, которые вёз корабль.</Russian>
+		<Hungarian>Kirakodott érték %d1[ICON_GOLD] - árukért fizetve %d2[ICON_GOLD] = %d3[ICON_GOLD][NEWLINE]Árukért fizetve: a hajó által szállított áruk vásárlására költött arany.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_LAST_TRIP</Tag>
+		<English>Value unloaded during the trip minus the goods paid during the trip: %d1[ICON_GOLD] in %d2 turns.[NEWLINE]Details in the lines below.</English>
+		<Portuguese>Valor descarregado durante a viagem menos as mercadorias pagas durante a viagem: %d1[ICON_GOLD] em %d2 turnos.[NEWLINE]Detalhes nas linhas abaixo.</Portuguese>
+		<French>Valeur déchargée pendant le voyage moins les marchandises payées pendant le voyage : %d1[ICON_GOLD] en %d2 tours.[NEWLINE]Détails dans les lignes ci-dessous.</French>
+		<German>Während der Fahrt entladener Wert minus während der Fahrt bezahlte Waren: %d1[ICON_GOLD] in %d2 Runden.[NEWLINE]Details in den Zeilen darunter.</German>
+		<Italian>Valore scaricato durante il viaggio meno le merci pagate durante il viaggio: %d1[ICON_GOLD] in %d2 turni.[NEWLINE]Dettagli nelle righe sotto.</Italian>
+		<Spanish>Valor descargado durante el viaje menos las mercancías pagadas durante el viaje: %d1[ICON_GOLD] en %d2 turnos.[NEWLINE]Detalles en las líneas de abajo.</Spanish>
+		<Russian>Выгруженная за рейс стоимость минус оплаченные за рейс товары: %d1[ICON_GOLD] за %d2 ходов.[NEWLINE]Подробности в строках ниже.</Russian>
+		<Hungarian>Az út során kirakodott érték mínusz az út során kifizetett áruk: %d1[ICON_GOLD] %d2 kör alatt.[NEWLINE]Részletek az alábbi sorokban.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_IDLE</Tag>
+		<English>Turns in which the ship was at the same place as at the last turn change.[NEWLINE]Crossings to Europe, Africa and Port Royal do not count.[NEWLINE]%d1 of %d2 turns = %d3%%</English>
+		<Portuguese>Turnos em que o navio estava no mesmo lugar da última mudança de turno.[NEWLINE]Travessias para a Europa, a África e Port Royal não contam.[NEWLINE]%d1 de %d2 turnos = %d3%%</Portuguese>
+		<French>Tours où le navire était au même endroit qu'au dernier changement de tour.[NEWLINE]Les traversées vers l'Europe, l'Afrique et Port Royal ne comptent pas.[NEWLINE]%d1 sur %d2 tours = %d3%%</French>
+		<German>Runden, in denen das Schiff am selben Ort war wie beim letzten Rundenwechsel.[NEWLINE]Überfahrten nach Europa, Afrika und Port Royal zählen nicht.[NEWLINE]%d1 von %d2 Runden = %d3%%</German>
+		<Italian>Turni in cui la nave era nello stesso luogo dell'ultimo cambio di turno.[NEWLINE]Le traversate verso Europa, Africa e Port Royal non contano.[NEWLINE]%d1 di %d2 turni = %d3%%</Italian>
+		<Spanish>Turnos en los que el barco estaba en el mismo lugar que en el último cambio de turno.[NEWLINE]No cuentan las travesías a Europa, África y Port Royal.[NEWLINE]%d1 de %d2 turnos = %d3%%</Spanish>
+		<Russian>Ходы, когда корабль был в том же месте, что и при прошлой смене хода.[NEWLINE]Переходы в Европу, Африку и Порт-Ройал не считаются.[NEWLINE]%d1 из %d2 ходов = %d3%%</Russian>
+		<Hungarian>Körök, amelyekben a hajó ugyanott volt, mint az előző körváltáskor.[NEWLINE]Az Európába, Afrikába és Port Royalba vezető átkelések nem számítanak.[NEWLINE]%d1 / %d2 kör = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TOP_YIELD</Tag>
+		<English>Slots this good occupied, summed over all turns in service, compared with all occupied slots.[NEWLINE]%d1 / %d2 = %d3%%</English>
+		<Portuguese>Espaços que esta mercadoria ocupou, somados em todos os turnos em serviço, comparados com todos os espaços ocupados.[NEWLINE]%d1 / %d2 = %d3%%</Portuguese>
+		<French>Places occupées par cette marchandise, additionnées sur tous les tours de service, comparées à toutes les places occupées.[NEWLINE]%d1 / %d2 = %d3%%</French>
+		<German>Plätze, die diese Ware belegt hat, aufsummiert über alle Einsatzrunden, im Vergleich zu allen belegten Plätzen.[NEWLINE]%d1 / %d2 = %d3%%</German>
+		<Italian>Spazi occupati da questa merce, sommati su tutti i turni in servizio, rispetto a tutti gli spazi occupati.[NEWLINE]%d1 / %d2 = %d3%%</Italian>
+		<Spanish>Espacios que ocupó esta mercancía, sumados en todos los turnos en servicio, comparados con todos los espacios ocupados.[NEWLINE]%d1 / %d2 = %d3%%</Spanish>
+		<Russian>Места, занятые этим товаром, сумма за все ходы службы, по сравнению со всеми занятыми местами.[NEWLINE]%d1 / %d2 = %d3%%</Russian>
+		<Hungarian>Az áru által elfoglalt helyek az összes szolgálati körre összeadva, az összes foglalt helyhez képest.[NEWLINE]%d1 / %d2 = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TOP_YIELD_LOG</Tag>
+		<English>Amount of this good in the last %d4 logged turns compared with all goods in them.[NEWLINE]%d1 / %d2 = %d3%%</English>
+		<Portuguese>Quantidade desta mercadoria nos últimos %d4 turnos registrados, comparada com todas as mercadorias neles.[NEWLINE]%d1 / %d2 = %d3%%</Portuguese>
+		<French>Quantité de cette marchandise dans les %d4 derniers tours du journal, comparée à toutes les marchandises de ces tours.[NEWLINE]%d1 / %d2 = %d3%%</French>
+		<German>Menge dieser Ware in den letzten %d4 protokollierten Runden im Vergleich zu allen Waren darin.[NEWLINE]%d1 / %d2 = %d3%%</German>
+		<Italian>Quantità di questa merce negli ultimi %d4 turni registrati rispetto a tutte le merci di quei turni.[NEWLINE]%d1 / %d2 = %d3%%</Italian>
+		<Spanish>Cantidad de esta mercancía en los últimos %d4 turnos registrados comparada con todas las mercancías de esos turnos.[NEWLINE]%d1 / %d2 = %d3%%</Spanish>
+		<Russian>Количество этого товара за последние %d4 записанных ходов по сравнению со всеми товарами.[NEWLINE]%d1 / %d2 = %d3%%</Russian>
+		<Hungarian>Az áru mennyisége az utolsó %d4 naplózott körben, az összes bennük szereplő áruhoz képest.[NEWLINE]%d1 / %d2 = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TOP_DEST</Tag>
+		<English>Every logged turn counts once for each destination of its goods.[NEWLINE]%d1 of the last %d2 turns in service</English>
+		<Portuguese>Cada turno registrado conta uma vez para cada destino das suas mercadorias.[NEWLINE]%d1 dos últimos %d2 turnos em serviço</Portuguese>
+		<French>Chaque tour du journal compte une fois pour chaque destination de ses marchandises.[NEWLINE]%d1 des %d2 derniers tours de service</French>
+		<German>Jede protokollierte Runde zählt einmal für jedes Ziel ihrer Waren.[NEWLINE]%d1 der letzten %d2 Einsatzrunden</German>
+		<Italian>Ogni turno registrato conta una volta per ogni destinazione delle sue merci.[NEWLINE]%d1 degli ultimi %d2 turni in servizio</Italian>
+		<Spanish>Cada turno registrado cuenta una vez por cada destino de sus mercancías.[NEWLINE]%d1 de los últimos %d2 turnos en servicio</Spanish>
+		<Russian>Каждый записанный ход считается один раз для каждого пункта назначения его товаров.[NEWLINE]%d1 из последних %d2 ходов службы</Russian>
+		<Hungarian>Minden naplózott kör egyszer számít az áruk minden úti céljánál.[NEWLINE]%d1 az utolsó %d2 szolgálati körből</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BAL_PER_TURN</Tag>
+		<English>Balance %d1[ICON_GOLD] / %d2 turns in service = %d3[ICON_GOLD]</English>
+		<Portuguese>Balanço %d1[ICON_GOLD] / %d2 turnos em serviço = %d3[ICON_GOLD]</Portuguese>
+		<French>Bilan %d1[ICON_GOLD] / %d2 tours de service = %d3[ICON_GOLD]</French>
+		<German>Bilanz %d1[ICON_GOLD] / %d2 Einsatzrunden = %d3[ICON_GOLD]</German>
+		<Italian>Bilancio %d1[ICON_GOLD] / %d2 turni in servizio = %d3[ICON_GOLD]</Italian>
+		<Spanish>Balance %d1[ICON_GOLD] / %d2 turnos en servicio = %d3[ICON_GOLD]</Spanish>
+		<Russian>Баланс %d1[ICON_GOLD] / %d2 ходов службы = %d3[ICON_GOLD]</Russian>
+		<Hungarian>Mérleg %d1[ICON_GOLD] / %d2 szolgálati kör = %d3[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BAL_PER_SLOT</Tag>
+		<English>Balance %d1[ICON_GOLD] / %d2 used slots (slots in use, summed over all turns) = %d3[ICON_GOLD]</English>
+		<Portuguese>Balanço %d1[ICON_GOLD] / %d2 espaços usados (somados em todos os turnos) = %d3[ICON_GOLD]</Portuguese>
+		<French>Bilan %d1[ICON_GOLD] / %d2 places utilisées (additionnées sur tous les tours) = %d3[ICON_GOLD]</French>
+		<German>Bilanz %d1[ICON_GOLD] / %d2 belegte Plätze (belegte Plätze, über alle Runden summiert) = %d3[ICON_GOLD]</German>
+		<Italian>Bilancio %d1[ICON_GOLD] / %d2 spazi usati (sommati su tutti i turni) = %d3[ICON_GOLD]</Italian>
+		<Spanish>Balance %d1[ICON_GOLD] / %d2 espacios usados (sumados en todos los turnos) = %d3[ICON_GOLD]</Spanish>
+		<Russian>Баланс %d1[ICON_GOLD] / %d2 занятых мест (занятые места, сумма за все ходы) = %d3[ICON_GOLD]</Russian>
+		<Hungarian>Mérleg %d1[ICON_GOLD] / %d2 használt hely (foglalt helyek, az összes körre összeadva) = %d3[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_BAL_TAX</Tag>
+		<English>Price before tax minus the gold received, summed over all sales.[NEWLINE]Already deducted: the revenue lines show the gold after taxes and fees.</English>
+		<Portuguese>Preço antes do imposto menos o ouro recebido, somado em todas as vendas.[NEWLINE]Já descontado: as linhas de receita mostram o ouro sem impostos e taxas.</Portuguese>
+		<French>Prix avant taxes moins l'or reçu, additionné sur toutes les ventes.[NEWLINE]Déjà déduit : les lignes des revenus montrent l'or après taxes et frais.</French>
+		<German>Preis vor Steuer minus erhaltenes Gold, über alle Verkäufe summiert.[NEWLINE]Schon abgezogen: die Erlöszeilen zeigen das Gold nach Steuern und Gebühren.</German>
+		<Italian>Prezzo prima delle tasse meno l'oro ricevuto, sommato su tutte le vendite.[NEWLINE]Già detratto: le righe dei ricavi mostrano l'oro al netto di tasse e oneri.</Italian>
+		<Spanish>Precio antes de impuestos menos el oro recibido, sumado en todas las ventas.[NEWLINE]Ya descontado: las líneas de ingresos muestran el oro después de impuestos y tasas.</Spanish>
+		<Russian>Цена до налога минус полученное золото, сумма по всем продажам.[NEWLINE]Уже вычтено: строки выручки показывают золото после налогов и сборов.</Russian>
+		<Hungarian>Az adózás előtti ár mínusz a kapott arany, az összes eladásra összeadva.[NEWLINE]Már levonva: a bevételi sorok az adók és díjak utáni aranyat mutatják.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_EUROPE</Tag>
+		<English>Gold received for goods sold in Europe, after taxes and fees.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<Portuguese>Ouro recebido por mercadorias vendidas na Europa, já sem impostos e taxas.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descarregado = %d3%%</Portuguese>
+		<French>Or reçu pour les marchandises vendues en Europe, après taxes et frais.[NEWLINE]%d1[ICON_GOLD] sur %d2[ICON_GOLD] de valeur déchargée = %d3%%</French>
+		<German>Erhaltenes Gold für in Europa verkaufte Waren, nach Steuern und Gebühren.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Italian>Oro ricevuto per merci vendute in Europa, al netto di tasse e oneri.[NEWLINE]%d1[ICON_GOLD] di %d2[ICON_GOLD] di valore scaricato = %d3%%</Italian>
+		<Spanish>Oro recibido por mercancías vendidas en Europa, después de impuestos y tasas.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descargado = %d3%%</Spanish>
+		<Russian>Золото за товары, проданные в Европе, после налогов и сборов.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+		<Hungarian>Az Európában eladott árukért kapott arany, adók és díjak után.[NEWLINE]%d1[ICON_GOLD] / %d2[ICON_GOLD] kirakodott érték = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_AFRICA</Tag>
+		<English>Gold received for goods sold in Africa, after taxes and fees.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<Portuguese>Ouro recebido por mercadorias vendidas na África, já sem impostos e taxas.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descarregado = %d3%%</Portuguese>
+		<French>Or reçu pour les marchandises vendues en Afrique, après taxes et frais.[NEWLINE]%d1[ICON_GOLD] sur %d2[ICON_GOLD] de valeur déchargée = %d3%%</French>
+		<German>Erhaltenes Gold für in Afrika verkaufte Waren, nach Steuern und Gebühren.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Italian>Oro ricevuto per merci vendute in Africa, al netto di tasse e oneri.[NEWLINE]%d1[ICON_GOLD] di %d2[ICON_GOLD] di valore scaricato = %d3%%</Italian>
+		<Spanish>Oro recibido por mercancías vendidas en África, después de impuestos y tasas.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descargado = %d3%%</Spanish>
+		<Russian>Золото за товары, проданные в Африке, после налогов и сборов.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+		<Hungarian>Az Afrikában eladott árukért kapott arany, adók és díjak után.[NEWLINE]%d1[ICON_GOLD] / %d2[ICON_GOLD] kirakodott érték = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_ROYAL</Tag>
+		<English>Gold received for goods sold in Port Royal, after taxes and fees.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<Portuguese>Ouro recebido por mercadorias vendidas em Port Royal, já sem impostos e taxas.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descarregado = %d3%%</Portuguese>
+		<French>Or reçu pour les marchandises vendues à Port Royal, après taxes et frais.[NEWLINE]%d1[ICON_GOLD] sur %d2[ICON_GOLD] de valeur déchargée = %d3%%</French>
+		<German>Erhaltenes Gold für in Port Royal verkaufte Waren, nach Steuern und Gebühren.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Italian>Oro ricevuto per merci vendute a Port Royal, al netto di tasse e oneri.[NEWLINE]%d1[ICON_GOLD] di %d2[ICON_GOLD] di valore scaricato = %d3%%</Italian>
+		<Spanish>Oro recibido por mercancías vendidas en Port Royal, después de impuestos y tasas.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descargado = %d3%%</Spanish>
+		<Russian>Золото за товары, проданные в Порт-Ройале, после налогов и сборов.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+		<Hungarian>A Port Royalban eladott árukért kapott arany, adók és díjak után.[NEWLINE]%d1[ICON_GOLD] / %d2[ICON_GOLD] kirakodott érték = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_DEAL</Tag>
+		<English>Gold received in deals with natives and other players (in swaps the difference to the price of Europe, can be negative).[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<Portuguese>Ouro recebido em negócios com nativos e outros jogadores (nas trocas, a diferença para o preço da Europa, pode ser negativa).[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descarregado = %d3%%</Portuguese>
+		<French>Or reçu dans les échanges avec les indigènes et les autres joueurs (pour les trocs, la différence avec le prix de l'Europe, peut être négative).[NEWLINE]%d1[ICON_GOLD] sur %d2[ICON_GOLD] de valeur déchargée = %d3%%</French>
+		<German>Erhaltenes Gold bei Handel mit Ureinwohnern und anderen Spielern (beim Tausch die Differenz zum Europapreis, kann negativ sein).[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Italian>Oro ricevuto in accordi con nativi e altri giocatori (negli scambi la differenza rispetto al prezzo dell'Europa, può essere negativa).[NEWLINE]%d1[ICON_GOLD] di %d2[ICON_GOLD] di valore scaricato = %d3%%</Italian>
+		<Spanish>Oro recibido en tratos con nativos y otros jugadores (en los trueques, la diferencia con el precio de Europa; puede ser negativa).[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descargado = %d3%%</Spanish>
+		<Russian>Золото от сделок с туземцами и другими игроками (при обмене разница с ценой Европы, может быть отрицательной).[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+		<Hungarian>Az Indiánokkal és más játékosokkal kötött üzletekben kapott arany (cserénél az európai ártól való eltérés, negatív is lehet).[NEWLINE]%d1[ICON_GOLD] / %d2[ICON_GOLD] kirakodott érték = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_REV_COLONY</Tag>
+		<English>Goods unloaded in a colony (not sold): valued at the price of Europe at the moment of unloading.[NEWLINE]%d1[ICON_GOLD] of %d2[ICON_GOLD] unloaded value = %d3%%</English>
+		<Portuguese>Mercadorias descarregadas em uma colônia (não vendidas): avaliadas ao preço da Europa no momento da descarga.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descarregado = %d3%%</Portuguese>
+		<French>Marchandises déchargées dans une colonie (non vendues) : évaluées au prix de l'Europe au moment du déchargement.[NEWLINE]%d1[ICON_GOLD] sur %d2[ICON_GOLD] de valeur déchargée = %d3%%</French>
+		<German>In einer Kolonie ausgeladene Waren (nicht verkauft): bewertet mit dem Europapreis beim Ausladen.[NEWLINE]%d1[ICON_GOLD] von %d2[ICON_GOLD] Entladewert = %d3%%</German>
+		<Italian>Merci scaricate in una colonia (non vendute): valutate al prezzo dell'Europa al momento dello scarico.[NEWLINE]%d1[ICON_GOLD] di %d2[ICON_GOLD] di valore scaricato = %d3%%</Italian>
+		<Spanish>Mercancías descargadas en una colonia (no vendidas): valoradas al precio de Europa en el momento de descargar.[NEWLINE]%d1[ICON_GOLD] de %d2[ICON_GOLD] de valor descargado = %d3%%</Spanish>
+		<Russian>Товары, выгруженные в колонии (не проданные): оцениваются по цене Европы в момент выгрузки.[NEWLINE]%d1[ICON_GOLD] из %d2[ICON_GOLD] стоимости выгрузки = %d3%%</Russian>
+		<Hungarian>Kolóniában kirakodott (nem eladott) áruk: a kirakodáskori európai áron értékelve.[NEWLINE]%d1[ICON_GOLD] / %d2[ICON_GOLD] kirakodott érték = %d3%%</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_ROUTE</Tag>
+		<English>A trip starts with the first loading (or at a turn change with cargo on board).[NEWLINE]It ends when the ship is back at its start place %s1 after having unloaded something, or after 30 turns.</English>
+		<Portuguese>Uma viagem começa com a primeira carga (ou em uma mudança de turno com carga a bordo).[NEWLINE]Termina quando o navio volta ao lugar de partida %s1 depois de ter descarregado algo, ou após 30 turnos.</Portuguese>
+		<French>Un voyage commence au premier chargement (ou à un changement de tour avec une cargaison à bord).[NEWLINE]Il se termine quand le navire est revenu à son point de départ %s1 après avoir déchargé quelque chose, ou après 30 tours.</French>
+		<German>Eine Fahrt beginnt mit dem ersten Beladen (oder bei einem Rundenwechsel mit Fracht an Bord).[NEWLINE]Sie endet, wenn das Schiff nach dem Ausladen wieder an seinem Startort %s1 ist, oder nach 30 Runden.</German>
+		<Italian>Un viaggio inizia con il primo carico (o a un cambio di turno con un carico a bordo).[NEWLINE]Termina quando la nave è tornata al punto di partenza %s1 dopo aver scaricato qualcosa, o dopo 30 turni.</Italian>
+		<Spanish>Un viaje empieza con la primera carga (o en un cambio de turno con carga a bordo).[NEWLINE]Termina cuando el barco vuelve a su punto de partida %s1 tras haber descargado algo, o a los 30 turnos.</Spanish>
+		<Russian>Рейс начинается с первой погрузки (или при смене хода с грузом на борту).[NEWLINE]Он заканчивается, когда корабль после выгрузки вернулся в пункт старта %s1, или через 30 ходов.</Russian>
+		<Hungarian>Egy út az első berakodással kezdődik (vagy körváltáskor, ha van rakomány a fedélzeten).[NEWLINE]Akkor ér véget, amikor a hajó kirakodás után visszaért a kiindulási helyére: %s1, vagy 30 kör után.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_PAID</Tag>
+		<English>Gold spent on goods since the start of the trip: %d1[ICON_GOLD]</English>
+		<Portuguese>Ouro gasto em mercadorias desde o início da viagem: %d1[ICON_GOLD]</Portuguese>
+		<French>Or dépensé pour des marchandises depuis le début du voyage : %d1[ICON_GOLD]</French>
+		<German>Seit Fahrtbeginn für Waren ausgegebenes Gold: %d1[ICON_GOLD]</German>
+		<Italian>Oro speso in merci dall'inizio del viaggio: %d1[ICON_GOLD]</Italian>
+		<Spanish>Oro gastado en mercancías desde el inicio del viaje: %d1[ICON_GOLD]</Spanish>
+		<Russian>Золото, потраченное на товары с начала рейса: %d1[ICON_GOLD]</Russian>
+		<Hungarian>Árukra költött arany az út kezdete óta: %d1[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_PER_TURN</Tag>
+		<English>Balance of the trip %d1[ICON_GOLD] / %d2 turns = %d3[ICON_GOLD]</English>
+		<Portuguese>Balanço da viagem %d1[ICON_GOLD] / %d2 turnos = %d3[ICON_GOLD]</Portuguese>
+		<French>Bilan du voyage %d1[ICON_GOLD] / %d2 tours = %d3[ICON_GOLD]</French>
+		<German>Bilanz der Fahrt %d1[ICON_GOLD] / %d2 Runden = %d3[ICON_GOLD]</German>
+		<Italian>Bilancio del viaggio %d1[ICON_GOLD] / %d2 turni = %d3[ICON_GOLD]</Italian>
+		<Spanish>Balance del viaje %d1[ICON_GOLD] / %d2 turnos = %d3[ICON_GOLD]</Spanish>
+		<Russian>Баланс рейса %d1[ICON_GOLD] / %d2 ходов = %d3[ICON_GOLD]</Russian>
+		<Hungarian>Az út mérlege %d1[ICON_GOLD] / %d2 kör = %d3[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_BEST</Tag>
+		<English>The highest balance of all finished trips.[NEWLINE]Balance = value unloaded in the trip - goods paid in the trip.</English>
+		<Portuguese>O maior balanço de todas as viagens concluídas.[NEWLINE]Balanço = valor descarregado na viagem - mercadorias pagas na viagem.</Portuguese>
+		<French>Le bilan le plus élevé de tous les voyages terminés.[NEWLINE]Bilan = valeur déchargée pendant le voyage - marchandises payées pendant le voyage.</French>
+		<German>Die höchste Bilanz aller beendeten Fahrten.[NEWLINE]Bilanz = in der Fahrt entladener Wert - in der Fahrt bezahlte Waren.</German>
+		<Italian>Il bilancio più alto di tutti i viaggi conclusi.[NEWLINE]Bilancio = valore scaricato nel viaggio - merci pagate nel viaggio.</Italian>
+		<Spanish>El balance más alto de todos los viajes terminados.[NEWLINE]Balance = valor descargado en el viaje - mercancías pagadas en el viaje.</Spanish>
+		<Russian>Наибольший баланс среди всех завершённых рейсов.[NEWLINE]Баланс = выгруженная за рейс стоимость - оплаченные за рейс товары.</Russian>
+		<Hungarian>Az összes befejezett út közül a legmagasabb mérleg.[NEWLINE]Mérleg = az út során kirakodott érték - az út során kifizetett áruk.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_WORST</Tag>
+		<English>The lowest balance of all finished trips.[NEWLINE]Balance = value unloaded in the trip - goods paid in the trip.</English>
+		<Portuguese>O menor balanço de todas as viagens concluídas.[NEWLINE]Balanço = valor descarregado na viagem - mercadorias pagas na viagem.</Portuguese>
+		<French>Le bilan le plus bas de tous les voyages terminés.[NEWLINE]Bilan = valeur déchargée pendant le voyage - marchandises payées pendant le voyage.</French>
+		<German>Die niedrigste Bilanz aller beendeten Fahrten.[NEWLINE]Bilanz = in der Fahrt entladener Wert - in der Fahrt bezahlte Waren.</German>
+		<Italian>Il bilancio più basso di tutti i viaggi conclusi.[NEWLINE]Bilancio = valore scaricato nel viaggio - merci pagate nel viaggio.</Italian>
+		<Spanish>El balance más bajo de todos los viajes terminados.[NEWLINE]Balance = valor descargado en el viaje - mercancías pagadas en el viaje.</Spanish>
+		<Russian>Наименьший баланс среди всех завершённых рейсов.[NEWLINE]Баланс = выгруженная за рейс стоимость - оплаченные за рейс товары.</Russian>
+		<Hungarian>Az összes befejezett út közül a legalacsonyabb mérleg.[NEWLINE]Mérleg = az út során kirakodott érték - az út során kifizetett áruk.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TSX_TRIP_COUNT</Tag>
+		<English>Every finished trip counts once (back at the start place after unloading, or after 30 turns).</English>
+		<Portuguese>Cada viagem concluída conta uma vez (de volta ao lugar de partida após descarregar, ou após 30 turnos).</Portuguese>
+		<French>Chaque voyage terminé compte une fois (retour au point de départ après déchargement, ou après 30 tours).</French>
+		<German>Jede beendete Fahrt zählt einmal (nach dem Ausladen zurück am Startort, oder nach 30 Runden).</German>
+		<Italian>Ogni viaggio concluso conta una volta (ritorno al punto di partenza dopo lo scarico, o dopo 30 turni).</Italian>
+		<Spanish>Cada viaje terminado cuenta una vez (de vuelta en el punto de partida tras descargar, o a los 30 turnos).</Spanish>
+		<Russian>Каждый завершённый рейс считается один раз (возвращение в пункт старта после выгрузки или через 30 ходов).</Russian>
+		<Hungarian>Minden befejezett út egyszer számít (kirakodás után vissza a kiindulási helyre, vagy 30 kör után).</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_IDLE</Tag>
+		<English>Standing still: %d1 turns (%d2%%)</English>
+		<Portuguese>Parado: %d1 turnos (%d2%%)</Portuguese>
+		<French>À l'arrêt : %d1 tours (%d2%%)</French>
+		<German>Stillstand: %d1 Runden (%d2%%)</German>
+		<Italian>Da fermo: %d1 turni (%d2%%)</Italian>
+		<Spanish>Parado: %d1 turnos (%d2%%)</Spanish>
+		<Russian>Простой: %d1 ходов (%d2%%)</Russian>
+		<Hungarian>Állás: %d1 kör (%d2%%)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TOP_YIELD</Tag>
+		<English>Most carried good (overall): %s1 (%d2%% of the slots)</English>
+		<Portuguese>Mercadoria mais levada (no geral): %s1 (%d2%% dos espaços)</Portuguese>
+		<French>Marchandise la plus transportée (en tout) : %s1 (%d2%% des places)</French>
+		<German>Am meisten transportierte Ware (gesamt): %s1 (%d2%% der Slots)</German>
+		<Italian>Merce più trasportata (in tutto): %s1 (%d2%% degli spazi)</Italian>
+		<Spanish>Mercancía más transportada (en total): %s1 (%d2%% de los espacios)</Spanish>
+		<Russian>Чаще всего перевозилось (всего): %s1 (%d2%% мест)</Russian>
+		<Hungarian>Legtöbbet szállított áru (összesen): %s1 (a helyek %d2%%-a)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CARGO_FILL</Tag>
+		<English>(%d1%% loaded)</English>
+		<Portuguese>(%d1%% carregado)</Portuguese>
+		<French>(rempli à %d1%%)</French>
+		<German>(%d1%% beladen)</German>
+		<Italian>(carico al %d1%%)</Italian>
+		<Spanish>(%d1%% cargado)</Spanish>
+		<Russian>(загружено на %d1%%)</Russian>
+		<Hungarian>(%d1%% megrakva)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TOP_YIELD_LOG</Tag>
+		<English>Most carried good (last %d3 turns in service): %s1 (%d2%% of the amount)</English>
+		<Portuguese>Mercadoria mais levada (últimos %d3 turnos em serviço): %s1 (%d2%% da quantidade)</Portuguese>
+		<French>Marchandise la plus transportée (%d3 derniers tours de service) : %s1 (%d2%% de la quantité)</French>
+		<German>Am meisten transportierte Ware (letzte %d3 Runden im Dienst): %s1 (%d2%% der Menge)</German>
+		<Italian>Merce più trasportata (ultimi %d3 turni in servizio): %s1 (%d2%% della quantità)</Italian>
+		<Spanish>Mercancía más transportada (últimos %d3 turnos en servicio): %s1 (%d2%% de la cantidad)</Spanish>
+		<Russian>Чаще всего перевозилось (последние %d3 ходов на службе): %s1 (%d2%% количества)</Russian>
+		<Hungarian>Legtöbbet szállított áru (utolsó %d3 szolgálati kör): %s1 (a mennyiség %d2%%-a)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_TOP_DEST</Tag>
+		<English>Most visited destination: %s1 (%d2 of the last %d3 turns in service)</English>
+		<Portuguese>Destino mais visitado: %s1 (%d2 dos últimos %d3 turnos em serviço)</Portuguese>
+		<French>Destination la plus visitée : %s1 (%d2 des %d3 derniers tours de service)</French>
+		<German>Am meisten angesteuerter Lagerort: %s1 (%d2 der letzten %d3 Runden im Dienst)</German>
+		<Italian>Destinazione più visitata: %s1 (%d2 degli ultimi %d3 turni in servizio)</Italian>
+		<Spanish>Destino más visitado: %s1 (%d2 de los últimos %d3 turnos en servicio)</Spanish>
+		<Russian>Чаще всего пункт назначения: %s1 (%d2 из последних %d3 ходов на службе)</Russian>
+		<Hungarian>Leglátogatottabb úti cél: %s1 (%d2 az utolsó %d3 szolgálati körből)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LOG_LEGEND</Tag>
+		<English>[COLOR_GREY]%s1 loaded at (turn of the loading), %s2 destination, %s3 plots to the destination, %s4 turns to the destination at that time, %s5 unloaded at (a good that was unloaded in that turn: unloaded at first, then loaded at); ;; next good[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_GREY]%s1 carregado em (turno da carga), %s2 destino, %s3 lotes até o destino, %s4 turnos até o destino naquele momento, %s5 descarregado em (uma mercadoria descarregada naquele turno: primeiro descarregado em, depois carregado em); ;; próxima mercadoria[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_GREY]%s1 chargé à (tour du chargement), %s2 destination, %s3 cases jusqu'à la destination, %s4 tours jusqu'à la destination à ce moment, %s5 déchargé à (une marchandise déchargée à ce tour : d'abord déchargé à, puis chargé à) ;; marchandise suivante[COLOR_REVERT]</French>
+		<German>[COLOR_GREY]%s1 geladen in (Runde des Beladens), %s2 Ziel, %s3 Felder bis zum Ziel, %s4 Runden bis zum Ziel zu diesem Zeitpunkt, %s5 entladen in (Ware, die in dieser Runde entladen wurde: zuerst entladen in, dann geladen in); ;; nächste Ware[COLOR_REVERT]</German>
+		<Italian>[COLOR_GREY]%s1 caricato a (turno del carico), %s2 destinazione, %s3 caselle fino alla destinazione, %s4 turni fino alla destinazione in quel momento, %s5 scaricato a (una merce scaricata in quel turno: prima scaricato a, poi caricato a); ;; merce successiva[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_GREY]%s1 cargado en (turno de la carga), %s2 destino, %s3 casillas hasta el destino, %s4 turnos hasta el destino en ese momento, %s5 descargado en (una mercancía descargada en ese turno: primero descargado en, luego cargado en); ;; siguiente mercancía[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_GREY]%s1 загружено в (ход погрузки), %s2 цель, %s3 клеток до цели, %s4 ходов до цели на тот момент, %s5 выгружено в (товар, выгруженный в этот ход: сначала выгружено в, затем загружено в); ;; следующий товар[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_GREY]%s1 berakodva itt (a berakodás köre), %s2 úti cél, %s3 mező az úti célig, %s4 kör az akkori úti célig, %s5 kirakodva itt (ha egy árut abban a körben raktak ki: előbb a kirakodás, aztán a berakodás helye); ;; következő áru[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_NOTE</Tag>
+		<English>[COLOR_GREY]Counted at each turn change (turns in service: loaded or automated). Every line of the log describes the turn named in it: what was unloaded and loaded in that turn, the place of the ship and the cargo as at the end of it.[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_GREY]Contado a cada mudança de turno (turnos em serviço: carregado ou automatizado). Cada linha do registro descreve o turno que ela nomeia: o que foi descarregado e carregado naquele turno, o lugar do navio e a carga no fim dele.[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_GREY]Compté à chaque changement de tour (tours de service : chargé ou automatisé). Chaque ligne du journal décrit le tour qu'elle nomme : ce qui a été déchargé et chargé à ce tour, la position du navire et la cargaison à la fin de celui-ci.[COLOR_REVERT]</French>
+		<German>[COLOR_GREY]Gezählt bei jedem Rundenwechsel (im Dienst: beladen oder automatisiert). Jede Zeile des Logs beschreibt die darin genannte Runde: was in dieser Runde entladen und geladen wurde, der Ort des Schiffs und die Fracht am Ende der Runde.[COLOR_REVERT]</German>
+		<Italian>[COLOR_GREY]Contato a ogni cambio di turno (turni in servizio: carico o automatizzato). Ogni riga del registro descrive il turno che nomina: ciò che è stato scaricato e caricato in quel turno, il luogo della nave e il carico alla sua fine.[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_GREY]Se cuenta en cada cambio de turno (turnos en servicio: cargado o automatizado). Cada línea del registro describe el turno que nombra: lo que se descargó y cargó en él, el lugar del barco y la carga a su final.[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_GREY]Считается при каждой смене хода (на службе: загружен или автоматизирован). Каждая строка журнала описывает указанный в ней ход: что в этот ход выгружено и загружено, место корабля и груз на конец хода.[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_GREY]Minden körváltáskor számolva (szolgálati körök: megrakva vagy automatizálva). A napló minden sora a benne megnevezett kört írja le: mit raktak ki és be abban a körben, hol volt a hajó, és mi volt a rakomány a kör végén.[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LEGEND_TITLE</Tag>
+		<English>[COLOR_CAT_TERRAIN]Legend[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CAT_TERRAIN]Legenda[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_TERRAIN]Légende[COLOR_REVERT]</French>
+		<German>[COLOR_CAT_TERRAIN]Legende[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_TERRAIN]Legenda[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Leyenda[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CAT_TERRAIN]Легенда[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Jelmagyarázat[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LOGS</Tag>
+		<English>[COLOR_CAT_TERRAIN]Logs[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CAT_TERRAIN]Registro[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_TERRAIN]Journal[COLOR_REVERT]</French>
+		<German>[COLOR_CAT_TERRAIN]Logs[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_TERRAIN]Registro[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Registro[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CAT_TERRAIN]Журнал[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Napló[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LOG_TURN</Tag>
+		<English>T</English>
+		<Portuguese>T</Portuguese>
+		<French>T</French>
+		<German>R</German>
+		<Italian>T</Italian>
+		<Spanish>T</Spanish>
+		<Russian>Х</Russian>
+		<Hungarian>K</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LOG_EMPTY</Tag>
+		<English>empty</English>
+		<Portuguese>vazio</Portuguese>
+		<French>vide</French>
+		<German>leer</German>
+		<Italian>vuoto</Italian>
+		<Spanish>vacío</Spanish>
+		<Russian>пусто</Russian>
+		<Hungarian>üres</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TS_LOG_AT_SEA</Tag>
+		<English>on the way</English>
+		<Portuguese>a caminho</Portuguese>
+		<French>en route</French>
+		<German>unterwegs</German>
+		<Italian>in viaggio</Italian>
+		<Spanish>en camino</Spanish>
+		<Russian>в пути</Russian>
+		<Hungarian>útközben</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_IS_SET</Tag>

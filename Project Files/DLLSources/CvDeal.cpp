@@ -102,6 +102,110 @@ void CvDeal::kill(bool bKillTeam, TeamTypes eKillingTeam)
 }
 
 
+extern bool g_bWtpTransportInDeal; // CvUnit.cpp
+
+// WTP: statistics of the transports (tooltip of the ship): the value of the goods that leave a ship in a deal with a native or another player. A deal with goods from
+// several ships shares the value equally.
+// the value that a deal gives to the ships of the human owner that give goods in it, worked out BEFORE the deal is carried out (the amounts of the goods are
+// known then): the gold that the owner receives; with goods coming back (a swap) the gold plus the value of the goods received minus the value of the goods
+// given, both at the price of Europe (negative for a swap at a loss). A swap of goods for goods gives the difference, a pure sale the gold, a gift 0.
+static void wtpPrepareDealCredit(CLinkList<TradeData>* pFirstList, PlayerTypes eFirst, CLinkList<TradeData>* pSecondList, PlayerTypes eSecond, std::vector<std::pair<IDInfo, int> >& aCredits, std::vector<std::pair<IDInfo, int> >& aCosts)
+{
+	aCredits.clear();
+	aCosts.clear();
+	for (int iSide = 0; iSide < 2; ++iSide)
+	{
+		// the list of the one who gives the goods from a ship; the gold and the goods in return come in the list of the other
+		CLinkList<TradeData>* pGoods = (iSide == 0) ? pFirstList : pSecondList;
+		CLinkList<TradeData>* pReturn = (iSide == 0) ? pSecondList : pFirstList;
+		const PlayerTypes eOwner = (iSide == 0) ? eFirst : eSecond;
+		const PlayerTypes ePartner = (iSide == 0) ? eSecond : eFirst;
+		if (pGoods == NULL || !GET_PLAYER(eOwner).isHuman())
+		{
+			continue;
+		}
+		const CvPlayer& kOwner = GET_PLAYER(eOwner);
+		std::vector<CvUnit*> apShips;
+		int iGiven = 0;
+		for (CLLNode<TradeData>* pNode = pGoods->head(); pNode; pNode = pGoods->next(pNode))
+		{
+			if (pNode->m_data.m_eItemType == TRADE_YIELD)
+			{
+				CvUnit* pShip = ::getUnit(pNode->m_data.m_kTransport);
+				// (a ship of the owner that gives goods: the goods leave it; yields that the ship loads come from the other list)
+				if (pShip != NULL && pShip->getOwnerINLINE() == eOwner)
+				{
+					if (std::find(apShips.begin(), apShips.end(), pShip) == apShips.end())
+					{
+						apShips.push_back(pShip);
+					}
+					const YieldTypes eYield = (YieldTypes)pNode->m_data.m_iData1;
+					iGiven += kOwner.getSellToEuropeProfit(eYield, kOwner.getTradeYieldAmount(eYield, pShip));
+				}
+			}
+		}
+		// the gold that the owner pays in the deal (his own list); with goods that come on board and none that leave it, this is the price of the goods
+		int iPaid = 0;
+		for (CLLNode<TradeData>* pNode = pGoods->head(); pNode; pNode = pGoods->next(pNode))
+		{
+			if (pNode->m_data.m_eItemType == TRADE_GOLD)
+			{
+				iPaid += pNode->m_data.m_iData1;
+			}
+		}
+		if (apShips.empty())
+		{
+			// a purchase: the ships that load goods in this deal carry the cost
+			std::vector<CvUnit*> apLoading;
+			if (pReturn != NULL && iPaid > 0)
+			{
+				for (CLLNode<TradeData>* pNode = pReturn->head(); pNode; pNode = pReturn->next(pNode))
+				{
+					CvUnit* pShip = (pNode->m_data.m_eItemType == TRADE_YIELD) ? ::getUnit(pNode->m_data.m_kTransport) : NULL;
+					if (pShip != NULL && pShip->getOwnerINLINE() == eOwner && std::find(apLoading.begin(), apLoading.end(), pShip) == apLoading.end())
+					{
+						apLoading.push_back(pShip);
+					}
+				}
+			}
+			for (size_t i = 0; i < apLoading.size(); ++i)
+			{
+				aCosts.push_back(std::make_pair(apLoading[i]->getIDInfo(), iPaid / (int)apLoading.size()));
+			}
+			continue;
+		}
+		int iGold = 0;
+		int iReceived = 0;
+		if (pReturn != NULL)
+		{
+			for (CLLNode<TradeData>* pNode = pReturn->head(); pNode; pNode = pReturn->next(pNode))
+			{
+				if (pNode->m_data.m_eItemType == TRADE_GOLD)
+				{
+					// (as CvDeal::startTrade pays it)
+					iGold += pNode->m_data.m_iData1 * kOwner.getExtraTradeMultiplier(ePartner) / 100;
+				}
+				else if (pNode->m_data.m_eItemType == TRADE_YIELD)
+				{
+					CvUnit* pShip = ::getUnit(pNode->m_data.m_kTransport);
+					if (pShip != NULL && pShip->getOwnerINLINE() == eOwner)
+					{
+						const YieldTypes eYield = (YieldTypes)pNode->m_data.m_iData1;
+						const int iAmount = std::min(GET_PLAYER(ePartner).getTradeYieldAmount(eYield, pShip), pShip->getMaxLoadYieldAmount(eYield));
+						iReceived += kOwner.getSellToEuropeProfit(eYield, iAmount);
+					}
+				}
+			}
+		}
+		// (a swap: the gold that the owner pays in addition is part of the difference)
+		const int iValue = (iReceived > 0) ? iGold + iReceived - iGiven - iPaid : iGold;
+		for (size_t i = 0; i < apShips.size(); ++i)
+		{
+			aCredits.push_back(std::make_pair(apShips[i]->getIDInfo(), iValue / (int)apShips.size()));
+		}
+	}
+}
+
 void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* pSecondList, bool bCheckAllowed)
 {
 	CLLNode<TradeData>* pNode;
@@ -226,6 +330,13 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 		}
 	}
 
+	// WTP: statistics of the transports: the goods that leave a ship in this deal (to a native or another player) are valued by the gold that the owner of the ship
+	// receives in the deal, not by the price of Europe (g_bWtpTransportInDeal stops the estimate in noteTransportUnload; the gold is shared between the ships below)
+	std::vector<std::pair<IDInfo, int> > aTransportCredits;
+	std::vector<std::pair<IDInfo, int> > aTransportCosts;
+	wtpPrepareDealCredit(pFirstList, getFirstPlayer(), pSecondList, getSecondPlayer(), aTransportCredits, aTransportCosts);
+	g_bWtpTransportInDeal = true;
+
 	if (pFirstList != NULL)
 	{
 		for (pNode = pFirstList->head(); pNode; pNode = pFirstList->next(pNode))
@@ -249,6 +360,24 @@ void CvDeal::addTrades(CLinkList<TradeData>* pFirstList, CLinkList<TradeData>* p
 			{
 				insertAtEndSecondTrades(pNode->m_data);
 			}
+		}
+	}
+
+	g_bWtpTransportInDeal = false;
+	for (size_t iCredit = 0; iCredit < aTransportCredits.size(); ++iCredit)
+	{
+		CvUnit* pCreditShip = ::getUnit(aTransportCredits[iCredit].first);
+		if (pCreditShip != NULL)
+		{
+			pCreditShip->noteTransportDeliveredValue(aTransportCredits[iCredit].second);
+		}
+	}
+	for (size_t iCost = 0; iCost < aTransportCosts.size(); ++iCost)
+	{
+		CvUnit* pCostShip = ::getUnit(aTransportCosts[iCost].first);
+		if (pCostShip != NULL)
+		{
+			pCostShip->noteTransportPurchase(aTransportCosts[iCost].second);
 		}
 	}
 

@@ -397,6 +397,214 @@ static CvWString wtpPlotPlaceName(const CvPlot* pPlot)
 	return CvWString::format(L"(%d/%d)", pPlot->getX_INLINE(), pPlot->getY_INLINE());
 }
 
+// WTP: the name of a place of the statistics of a transport (see CvUnit::m_aiTransportLog): a city, Europe / Africa / Port Royal, on the way, or the coordinates
+static CvWString wtpTransportPlaceName(int iPlace)
+{
+	const int iA = iPlace & 0xFFF;
+	const int iB = iPlace >> 12;
+	if (iA == 1)
+	{
+		switch ((UnitTravelStates)iB)
+		{
+		case UNIT_TRAVEL_STATE_IN_EUROPE: return gDLL->getText("TXT_KEY_WTP_HARBOR_EUROPE");
+		case UNIT_TRAVEL_STATE_IN_AFRICA: return gDLL->getText("TXT_KEY_WTP_HARBOR_AFRICA");
+		case UNIT_TRAVEL_STATE_IN_PORT_ROYAL: return gDLL->getText("TXT_KEY_WTP_HARBOR_PORT_ROYAL");
+		default: return gDLL->getText("TXT_KEY_WTP_TS_LOG_AT_SEA");
+		}
+	}
+	const CvPlot* pPlot = GC.getMap().plotINLINE(iA - 2, iB - 2);
+	if (pPlot != NULL && pPlot->isCity())
+	{
+		return pPlot->getPlotCity()->getName();
+	}
+	return CvWString::format(L"(%d/%d)", iA - 2, iB - 2);
+}
+
+// WTP: the flag for the help texts of the harbour screens (Europe, Africa, Port Royal): their tooltips are shown by the game, no Python tooltip folds the
+// rows of the statistics of a transport there (see CvMainInterface.foldTransportStats), so the statistics are left out. Set by CvDLLWidgetData::parseShipCargoUnitHelp
+// WTP: a row of the statistics of a transport (see CvGameTextMgr::setUnitHelp): cGroup S = row of the statistics window (marker \x00AB), B = row of the child window of the
+// balance (\x00A4), T = row of the child window of the last trip (\x00A3). The explanation of the row (the logic and the math with the real numbers, lines separated by
+// a newline) is collected in szExplain: a row marked with \x00AC, then the group, the text of the row, \x00AD and the explanation (the lines separated by "|"). The Python
+// tooltip (foldTransportStats) makes it the child window of the row.
+static void wtpTsRow(CvWString& szBlock, CvWString& szExplain, wchar_t cGroup, const CvWString& szRow, const CvWString& szText)
+{
+	szBlock.append(L"\n");
+	szBlock.append((cGroup == L'S') ? L"\x00AB" : ((cGroup == L'B') ? L"\x00A4" : L"\x00A3"));
+	szBlock.append(szRow);
+	CvWString szLines = szText;
+	for (size_t i = 0; i < szLines.size(); ++i)
+	{
+		if (szLines[i] == L'\n')
+		{
+			szLines[i] = L'|';
+		}
+	}
+	szExplain.append(L"\n");
+	szExplain.append(L"\x00AC");
+	szExplain += cGroup;
+	szExplain.append(szRow);
+	szExplain.append(L"\x00AD");
+	szExplain.append(szLines);
+}
+
+static bool g_bWtpHideTransportStats = false;
+void wtpSetHideTransportStats(bool b) { g_bWtpHideTransportStats = b; }
+static void wtpBuildTransportStats(const WtpTsSource& src, CvWString& szBlock)
+{
+	const int iDelSlots = (iDelSlots100 + 50) / 100;
+	CvWString szExplain; // the explanations of the rows (child windows of the rows), appended at the end of the block
+	szBlock.append(NEWLINE);
+	szBlock.append(gDLL->getText("TXT_KEY_WTP_TRANSPORT_STATS"));
+	// the first row: the line "Logs" (its child window: the cargo of the last turns, the lines marked with \x00AA)
+	szBlock.append(CvWString::format(L"\n\x00AB%s", gDLL->getText("TXT_KEY_WTP_TS_LOGS").GetCString()));
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_TURNS", iTurns), gDLL->getText("TXT_KEY_WTP_TSX_TURNS", iTurns));
+	// (the averages with one decimal)
+	const int iAvgSlots10 = (iSlotSum * 10 + iTurns / 2) / iTurns;
+	const int iAvgCapacity = (iCapacitySum + iTurns / 2) / iTurns;
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_SLOTS", CvWString::format(L"%d.%d", iAvgSlots10 / 10, iAvgSlots10 % 10).GetCString(), iAvgCapacity, (iCapacitySum > 0 ? iSlotSum * 100 / iCapacitySum : 0)), gDLL->getText("TXT_KEY_WTP_TSX_SLOTS", iSlotSum, iTurns, CvWString::format(L"%d.%d", iAvgSlots10 / 10, iAvgSlots10 % 10).GetCString(), iAvgCapacity, (iCapacitySum > 0 ? iSlotSum * 100 / iCapacitySum : 0)));
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_EMPTY", iEmpty, iEmpty * 100 / iTurns), gDLL->getText("TXT_KEY_WTP_TSX_EMPTY", iEmpty, iTurns, iEmpty * 100 / iTurns));
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_FULL", iFull, iFull * 100 / iTurns), gDLL->getText("TXT_KEY_WTP_TSX_FULL", iFull, iTurns, iFull * 100 / iTurns));
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_HALF_OR_LESS", iHalfOrLess, iHalfOrLess * 100 / iTurns), gDLL->getText("TXT_KEY_WTP_TSX_HALF_OR_LESS", iHalfOrLess, iTurns, iHalfOrLess * 100 / iTurns));
+	const int iDelSlots10 = (iDelSlots100 * 10 / 100 + iTurns / 2) / iTurns; // (per turn, one decimal)
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_UNLOADED", iDelSlots, CvWString::format(L"%d.%d", iDelSlots10 / 10, iDelSlots10 % 10).GetCString()), gDLL->getText("TXT_KEY_WTP_TSX_UNLOADED", GC.getGameINLINE().getCargoYieldCapacity(), CvWString::format(L"%d.%02d", iDelSlots100 / 100, iDelSlots100 % 100).GetCString(), iTurns, CvWString::format(L"%d.%d", iDelSlots10 / 10, iDelSlots10 % 10).GetCString()));
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_UNLOADED_VALUE", iDelValue, iDelValue / iTurns), gDLL->getText("TXT_KEY_WTP_TSX_UNLOADED_VALUE", iDelValue, iTurns, iDelValue / iTurns));
+	// the balance: what was unloaded (sold, swapped, or valued by the price of Europe in a colony) minus what was paid for the goods loaded
+	// (the child window of the balance: the rows marked with \x00A4 at the end of this block, see below)
+	// the last trip (a round trip from the place of the loading back to it); its child window (rows marked with \x00A3 at the end of the block) holds the details
+	// and the best and the worst trip
+	{
+	}
+	wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_IDLE", iIdle, iIdle * 100 / iTurns), gDLL->getText("TXT_KEY_WTP_TSX_IDLE", iIdle, iTurns, iIdle * 100 / iTurns));
+	// the good that was on board most in all turns (slots summed over the turns, saved with the unit)
+	YieldTypes eTopYield = NO_YIELD;
+	int iTopTurns = 0;
+	int iAllYieldTurns = 0;
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		iAllYieldTurns += iYieldTurns;
+		if (iYieldTurns > iTopTurns)
+		{
+			iTopTurns = iYieldTurns;
+			eTopYield = eYield;
+		}
+	}
+	if (eTopYield != NO_YIELD && iAllYieldTurns > 0)
+	{
+		wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_TOP_YIELD", CvWString::format(L"%c %s", GC.getYieldInfo(eTopYield).getChar(), GC.getYieldInfo(eTopYield).getDescription()).GetCString(), iTopTurns * 100 / iAllYieldTurns), gDLL->getText("TXT_KEY_WTP_TSX_TOP_YIELD", iTopTurns, iAllYieldTurns, iTopTurns * 100 / iAllYieldTurns));
+	}
+	// the good that was carried most in the logged turns (the amounts of the last turns in service; the row above counts all turns)
+	{
+		std::vector<int> aiYieldAmounts(NUM_YIELD_TYPES, 0);
+		int iAllAmounts = 0;
+		const int iYieldRecords = std::min((int)aiYieldLog.size() / CvUnit::TS_LOG_RECORD, (int)CvUnit::TS_LOG_ENTRIES);
+		for (int iRec = (int)aiYieldLog.size() / CvUnit::TS_LOG_RECORD - iYieldRecords; iRec < (int)aiYieldLog.size() / CvUnit::TS_LOG_RECORD; ++iRec)
+		{
+			const int* piRec = &aiYieldLog[iRec * CvUnit::TS_LOG_RECORD];
+			for (int iPair = 0; iPair < piRec[3]; ++iPair)
+			{
+				const int* piPair = &piRec[4 + CvUnit::TS_LOG_PAIR_SIZE * iPair];
+				// (a good unloaded in that turn is not counted: it was on board in the turns before)
+				if (piPair[0] >= 0 && piPair[0] < NUM_YIELD_TYPES && piPair[1] > 0 && piPair[5] != CvUnit::TS_LOG_UNLOADED)
+				{
+					aiYieldAmounts[piPair[0]] += piPair[1];
+					iAllAmounts += piPair[1];
+				}
+			}
+		}
+		YieldTypes eLogYield = NO_YIELD;
+		int iLogAmount = 0;
+		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+		{
+			if (aiYieldAmounts[eYield] > iLogAmount)
+			{
+				iLogAmount = aiYieldAmounts[eYield];
+				eLogYield = eYield;
+			}
+		}
+		if (eLogYield != NO_YIELD && iAllAmounts > 0)
+		{
+			wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_TOP_YIELD_LOG", CvWString::format(L"%c %s", GC.getYieldInfo(eLogYield).getChar(), GC.getYieldInfo(eLogYield).getDescription()).GetCString(), iLogAmount * 100 / iAllAmounts, iYieldRecords), gDLL->getText("TXT_KEY_WTP_TSX_TOP_YIELD_LOG", iLogAmount, iAllAmounts, iLogAmount * 100 / iAllAmounts, iYieldRecords));
+		}
+	}
+	// the destination that the goods of the logged turns went to most often (the turns of the log: every turn counts once for a place)
+	{
+		std::map<int, int> aiDestTurns;
+		const int iDestRecords = std::min((int)aiDestLog.size() / CvUnit::TS_LOG_RECORD, (int)CvUnit::TS_LOG_ENTRIES);
+		for (int iRec = (int)aiDestLog.size() / CvUnit::TS_LOG_RECORD - iDestRecords; iRec < (int)aiDestLog.size() / CvUnit::TS_LOG_RECORD; ++iRec)
+		{
+			const int* piRec = &aiDestLog[iRec * CvUnit::TS_LOG_RECORD];
+			std::set<int> aiPlaces;
+			for (int iPair = 0; iPair < piRec[3]; ++iPair)
+			{
+				const int iPlace = piRec[4 + CvUnit::TS_LOG_PAIR_SIZE * iPair + 4];
+				// (the place of an unloaded good is no destination, see CvUnit::m_aiTransportLog)
+				if (iPlace != 0 && piRec[4 + CvUnit::TS_LOG_PAIR_SIZE * iPair + 5] != CvUnit::TS_LOG_UNLOADED)
+				{
+					aiPlaces.insert(iPlace);
+				}
+			}
+			for (std::set<int>::const_iterator it = aiPlaces.begin(); it != aiPlaces.end(); ++it)
+			{
+				++aiDestTurns[*it];
+			}
+		}
+		int iTopPlace = 0;
+		int iTopTurns = 0;
+		for (std::map<int, int>::const_iterator it = aiDestTurns.begin(); it != aiDestTurns.end(); ++it)
+		{
+			if (it->second > iTopTurns)
+			{
+				iTopTurns = it->second;
+				iTopPlace = it->first;
+			}
+		}
+		if (iTopPlace != 0)
+		{
+			wtpTsRow(szBlock, szExplain, L'S', gDLL->getText("TXT_KEY_WTP_TS_TOP_DEST", wtpTransportPlaceName(iTopPlace).GetCString(), iTopTurns, iDestRecords), gDLL->getText("TXT_KEY_WTP_TSX_TOP_DEST", iTopTurns, iDestRecords));
+		}
+	}
+	szBlock.append(CvWString::format(L"\n\x00AB%s", gDLL->getText("TXT_KEY_WTP_TS_NOTE").GetCString()));
+	// the log, newest turn first, one line (marked with \x00AA) per turn: "T471(60/37): 100[goods] [import] place of the unloading; [export] place of loading, T469;; 48[goods] [export] place of loading, T470; [map] destination, 6[moves] ..." (the separator between the goods is yellow, ;; and between the unloaded and the loaded goods ||; the goods unloaded in that turn come first)
+	// (T471 is the turn that the line describes - the turn in which the goods were loaded and unloaded: the record is written at the turn change and holds the next turn, so it is shown minus one; the place of the ship and the goods on board are as at the end of that turn)
+	// (cyan header with the turn and the brackets, the place of the ship inside of them and the turn of the loading (T469) in a paler yellow (240,225,130), the separators ;; in the plain yellow, green amounts; the symbols are glyphs of the game font; the place of every
+	// number: see CvUnit::m_aiTransportLog; goods with the same details are one entry: "124[goods] 42[goods] details")
+	// the symbol of the distance in plots (number 15 of the symbols of the game font)
+	const int iTilesChar = GC.getSymbolID((FontSymbols)15);
+	for (int iRec = (int)aiLog.size() / CvUnit::TS_LOG_RECORD - 1; iRec >= 0 && iRec >= (int)aiLog.size() / CvUnit::TS_LOG_RECORD - CvUnit::TS_LOG_ENTRIES; --iRec)
+	{
+		const int* piRec = &aiLog[iRec * CvUnit::TS_LOG_RECORD];
+		CvWString szGoods;
+		// (goods with the same details, i.e. the same place of loading or unloading and the same destination, are one entry: "124[tobacco] 42[grapes] details")
+		std::vector<bool> aGroupUnloaded;
+		std::vector<CvWString> aGroupGoods;
+		std::vector<CvWString> aGroupDetails;
+		for (int iPair = 0; iPair < piRec[3]; ++iPair)
+		{
+			const int* piPair = &piRec[4 + CvUnit::TS_LOG_PAIR_SIZE * iPair];
+			const CvWString szGood = CvWString::format(SETCOLR L"%d" ENDCOLR L"%c", TEXT_COLOR("COLOR_POSITIVE_TEXT"), piPair[1], GC.getYieldInfo((YieldTypes)piPair[0]).getChar());
+			CvWString szDetails;
+			// (where and when the good was loaded: the turn is in the paler yellow and ends the entry of the good, the yellow ;; follows)
+			CvWString szLoaded;
+			if (piPair[3] != 0 && piPair[2] > 0)
+			{
+				szLoaded = CvWString::format(L"%c %s, " SETCOLR L"%s%d" ENDCOLR, GC.getSymbolID(EXPORT_CHAR), wtpTransportPlaceName(piPair[3]).GetCString(), 240, 225, 130, 255, gDLL->getText("TXT_KEY_WTP_TS_LOG_TURN").GetCString(), piPair[2]);
+			}
+			if (piPair[5] == CvUnit::TS_LOG_UNLOADED)
+			{
+				// a good that was unloaded in that turn: "[unload symbol] place of the unloading; [load symbol] place of the loading, T.."
+				szDetails = CvWString::format(L"%c %s", GC.getSymbolID(IMPORT_CHAR), wtpTransportPlaceName(piPair[4]).GetCString());
+				if (szLoaded.length() > 0)
+				{
+					szDetails.append(L"; ");
+					szDetails.append(szLoaded);
+				}
+			}
+			else
+			{
+			}
+		}
+	}
+}
 void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, bool bOneLine, bool bShort)
 {
 	CxDesyncMonitor StartAsyncExecution;
@@ -729,10 +937,39 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 			if (pUnit->getTeam() == GC.getGameINLINE().getActiveTeam())
 			{
 				szTempBuffer = NEWLINE + gDLL->getText("TXT_KEY_UNIT_HELP_CARGO_SPACE", pUnit->getCargo(), pUnit->cargoSpace());
+				// WTP: the filling of all slots in percent (goods count with their amount against the capacity of a slot, units with a whole slot)
+				if (pUnit->getCargo() > 0 && pUnit->plot() != NULL)
+				{
+					const int iSlotCapacity = std::max(1, GC.getGameINLINE().getCargoYieldCapacity());
+					int iFilled = 0;
+					CvPlot* pCargoPlot = pUnit->plot();
+					for (CLLNode<IDInfo>* pFillNode = pCargoPlot->headUnitNode(); pFillNode != NULL; pFillNode = pCargoPlot->nextUnitNode(pFillNode))
+					{
+						const CvUnit* pFillUnit = ::getUnit(pFillNode->m_data);
+						if (pFillUnit != NULL && pFillUnit->getTransportUnit() == pUnit)
+						{
+							iFilled += (pFillUnit->getYield() != NO_YIELD) ? std::min(iSlotCapacity, pFillUnit->getYieldStored()) : iSlotCapacity;
+						}
+					}
+					szTempBuffer.append(L" ");
+					szTempBuffer.append(gDLL->getText("TXT_KEY_WTP_CARGO_FILL", iFilled * 100 / (iSlotCapacity * std::max(1, (int)pUnit->cargoSpace()))));
+				}
 			}
 			else
 			{
 				szTempBuffer = NEWLINE + gDLL->getText("TXT_KEY_UNIT_CARGO_SPACE", pUnit->cargoSpace());
+			}
+			// (the statistics come above the line of the cargo space: the cargo line is appended after them)
+
+			// WTP: statistics of a transport of the active player (a line, the rows marked with \x00AB become its child window in the Python tooltip);
+			// not in the city screen: the ships in a city (and in the harbour) only show the classic tooltip there
+			if (pUnit->getTeam() == GC.getGameINLINE().getActiveTeam() && pUnit->isHuman() && !pUnit->isCargo() && pUnit->getTransportStat(CvUnit::TS_TURNS) > 0
+				&& !gDLL->getInterfaceIFace()->isCityScreenUp())
+			{
+				if (!g_bWtpHideTransportStats)
+				{
+					szString.append(szBlock);
+				}
 			}
 			szString.append(szTempBuffer);
 
