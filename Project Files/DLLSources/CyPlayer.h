@@ -429,6 +429,7 @@ public:
 	CyInfoArray* getTeachUnitTypes(int iTeachLevel) const;
 	int getMaxTeachLevel() const;
 
+	python::list getTransportKpi() const; // WTP: [trips without cargo, trips with cargo (last 20 turns), turns the longest waiting export was not fetched, its colony ID, its good, colonies whose store is full within 4 turns]
 	int getCivEffectCount(CivEffectTypes eCivEffect) const;
 
 	unsigned int getNumUnitsOnDock() const;

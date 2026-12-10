@@ -162,6 +162,14 @@
 // 17. Turns 511-532 (5,700+ units): UNITAI_COLONIST 7.7 -> 14.3 s (AI_doWfTask). Suspect: AI_foodSurplusForNewcomer scanned all units per call, and
 //     AI_bestFoodSurplusCity once per colony (286 x 5,700 units). Change: AI_bestFoodSurplusCity counts the colonists on their way once (a map city -> number).
 //     New slots inside AI_doWfTask: the food check and the way to the colony, to see which part really costs.
+// 38. Overflow forecast and transport figures (2026-12-08, from the comparison with the ATS requirements paper; the tester agreed to points 1 and 2): the export urgency of
+//     the automated transports (CvSelectionGroupAI.cpp wtpExportUrgency) looks at the fill level that the store of the colony will have in WTP_OVERFLOW_FORECAST_TURNS (4) turns
+//     at its production of this turn (CvCity::wtpStorageGrowth: stock of the next turn minus stock now, all goods that count for the storage capacity, once per colony and turn),
+//     not only at the level now: a colony that fills up fast is fetched from before it is at 85 percent (at most level 2, level 3 stays for a store that is full now). It applies
+//     wherever the urgency is used (the human player's automated transports and the AI transports while their option 'trade route logic' is on). The transport overview shows
+//     in its top line the trips without cargo of the last 20 turns (counted when AI_tradeRoutes ends, human player, not saved), the colonies whose store is full within 4 turns,
+//     and the export that has waited longest (CyPlayer.getTransportKpi, CvSelectionGroupAI.cpp wtpTradeKpi). Not measured yet: compare the 'overflow sold / lost' lines and the
+//     piles of exported goods in WTP_TradeRoutes.txt before and after.
 //  7. The long times matter more with more AI players (the tester plays with only 3 opponents because of the turn time): the plan
 //     scales about linearly with the number of European AIs, so the per player table is there to measure that.
 //

@@ -205,6 +205,8 @@ public:
 	int hurryProduction(HurryTypes eHurry) const;
 	int maxHurryPopulation() const;
 	int hurryYield(HurryTypes eHurry, YieldTypes eYield) const;
+	int wtpStorageGrowth() const; // WTP: how many goods the common store of the colony gains per turn at the production of this turn (negative: it empties; cached per turn)
+	int wtpStorageTurnsToFull() const; // WTP: in how many turns the store is full at that rate (0: full now, -1: it does not fill up)
 
 	CultureLevelTypes cultureDistance(int iDX, int iDY) const;
 

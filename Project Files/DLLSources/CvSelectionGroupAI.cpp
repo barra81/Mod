@@ -1076,7 +1076,7 @@ static bool WTP_pathToGroup(CvSelectionGroupAI* pGroup, const CvCity* pSourceCit
 //  - a colony that needs a good and has none (its production stops) is served before one that imports the same good but has enough of it;
 //    of several colonies in need the one that loses the more valuable production (consumption of the raw material x value of what is made of it) comes first
 //  - imports count more than exports (3 : 1)
-//  - an export is the more urgent the fuller the store of the colony is and the more could be fetched; raw materials before finished goods
+//  - an export is the more urgent the fuller the store of the colony is (or will be in WTP_OVERFLOW_FORECAST_TURNS turns at its production) and the more could be fetched; raw materials before finished goods
 //  - the transports know of each other: what another transport is bringing to a colony or is on its way to fetch (its orders) is subtracted
 //    A transport that is still on its way to fetch goods loses the job to one that gets there at least WTP_URGENCY_TAKEOVER_TURNS turns earlier (goods on board are never redistributed)
 // The AI players keep their old values.
@@ -1084,6 +1084,7 @@ static const bool WTP_TRADE_ROUTE_URGENCY = true;
 // an empty transport does not set out for less than this part of a slot (of 200: 50), however urgent: a trip like that would not even cover what the colony
 // uses in a turn or two. A job that has waited for the aging time is served anyway, and a transport with cargo takes small amounts on its way.
 static const int WTP_URGENCY_MIN_TRIP_SLOT_DIVISOR = 4;
+static const int WTP_OVERFLOW_FORECAST_TURNS = 4; // the export urgency looks at the fill level of the store in this many turns (CvCity::wtpStorageGrowth), not only at the level now
 static const int WTP_EXPORT_PILE_SLOTS = 2; // a pile of a finished good set to export: from this many slots its export is one level more urgent
 static const int WTP_URGENCY_TIER = 100000; // one level of urgency (0..3)
 static const int WTP_URGENCY_MAGNITUDE = 39999; // the grading inside of a level (value of the goods, amount)
@@ -1450,7 +1451,7 @@ static int wtpImportUrgency(const CvPlayerAI& kOwner, const IDInfo& kDestination
 	return iTier * WTP_URGENCY_TIER + std::min(WTP_URGENCY_MAGNITUDE, iMagnitude);
 }
 
-// the urgency of fetching iAmount of a good from a colony: the fuller its store, the more urgent (above 85 percent goods are sold or lost; full without the
+// the urgency of fetching iAmount of a good from a colony: the fuller its store (the level it will have in WTP_OVERFLOW_FORECAST_TURNS turns counts too), the more urgent (above 85 percent goods are sold or lost; full without the
 // sale of the overflow: the highest level), a pile of a finished good set to export and a nearly full colony that lacks a raw material one level more, then
 // the amount that could be fetched; raw materials before finished goods. The amounts that other transports are on their way to fetch are subtracted.
 static int wtpExportUrgency(const CvPlayerAI& kOwner, const IDInfo& kSource, YieldTypes eYield, int iAmount, const WtpTradeClaims& kClaims)
@@ -1463,7 +1464,17 @@ static int wtpExportUrgency(const CvPlayerAI& kOwner, const IDInfo& kSource, Yie
 	const int iCapacity = std::max(1, pCity->getMaxYieldCapacity());
 	const int iStock = std::max(0, pCity->getYieldStored(eYield) - kClaims.outgoing(kSource, eYield));
 	const int iTotal = pCity->getTotalYieldStored();
-	const int iFill = std::max((100 * iStock) / iCapacity, (100 * iTotal) / iCapacity);
+	int iFill = std::max((100 * iStock) / iCapacity, (100 * iTotal) / iCapacity);
+	// WTP: forecast (2026-12-08): the fill level that the store will have in WTP_OVERFLOW_FORECAST_TURNS turns at the production of this turn counts too
+	// (at most 99: the highest level stays for a store that is full now), so a colony that fills up fast is fetched from before it is at 85 percent
+	if (iFill < 99)
+	{
+		const int iGrowth = pCity->wtpStorageGrowth();
+		if (iGrowth > 0)
+		{
+			iFill = std::max(iFill, std::min(99, (100 * (iTotal + WTP_OVERFLOW_FORECAST_TURNS * iGrowth)) / iCapacity));
+		}
+	}
 	int iTier = 0;
 	if (iFill >= 100 && pCity->getStorageLossSellPercentage() <= 0)
 	{
@@ -1532,10 +1543,107 @@ static const char* wtpTrYieldName(YieldTypes eYield)
 	return szType;
 }
 
+// WTP: the transports that set out in the last WTP_KPI_TURNS turns, with and without cargo (for the transport overview; counted in the end of AI_tradeRoutes, the human player only)
+static const int WTP_KPI_TURNS = 20;
+struct WtpKpiTrips
+{
+	int iTurn;
+	int iEmpty;
+	int iLoaded;
+};
+static WtpKpiTrips s_aaKpiTrips[MAX_PLAYERS][WTP_KPI_TURNS];
+static int s_iKpiGame = -1;
+
+static void wtpNoteTrip(PlayerTypes ePlayer, bool bEmpty)
+{
+	if (s_iKpiGame != WtpTiming::gameNumber())
+	{
+		s_iKpiGame = WtpTiming::gameNumber();
+		for (int i = 0; i < MAX_PLAYERS; ++i)
+		{
+			for (int j = 0; j < WTP_KPI_TURNS; ++j)
+			{
+				s_aaKpiTrips[i][j].iTurn = -1;
+				s_aaKpiTrips[i][j].iEmpty = 0;
+				s_aaKpiTrips[i][j].iLoaded = 0;
+			}
+		}
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	WtpKpiTrips& kSlot = s_aaKpiTrips[ePlayer][iTurn % WTP_KPI_TURNS];
+	if (kSlot.iTurn != iTurn)
+	{
+		kSlot.iTurn = iTurn;
+		kSlot.iEmpty = 0;
+		kSlot.iLoaded = 0;
+	}
+	if (bEmpty)
+	{
+		++kSlot.iEmpty;
+	}
+	else
+	{
+		++kSlot.iLoaded;
+	}
+}
+
+void wtpTradeKpi(PlayerTypes ePlayer, int aiKpi[6])
+{
+	for (int i = 0; i < 6; ++i)
+	{
+		aiKpi[i] = 0;
+	}
+	aiKpi[3] = -1;
+	aiKpi[4] = -1;
+	if (ePlayer < 0 || ePlayer >= MAX_PLAYERS)
+	{
+		return;
+	}
+	const CvPlayer& kPlayer = GET_PLAYER(ePlayer);
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (s_iKpiGame == WtpTiming::gameNumber()) // (another game or nothing counted yet: no trips)
+	{
+		for (int j = 0; j < WTP_KPI_TURNS; ++j)
+		{
+			const WtpKpiTrips& kSlot = s_aaKpiTrips[ePlayer][j];
+			if (kSlot.iTurn >= 0 && iTurn - kSlot.iTurn < WTP_KPI_TURNS)
+			{
+				aiKpi[0] += kSlot.iEmpty;
+				aiKpi[1] += kSlot.iLoaded;
+			}
+		}
+	}
+	const std::map<std::pair<std::pair<int, int>, int>, int>& aiServed = wtpServedTurns();
+	int iLoop;
+	for (const CvCity* pCity = kPlayer.firstCity(&iLoop); pCity != NULL; pCity = kPlayer.nextCity(&iLoop))
+	{
+		const int iTurnsToFull = pCity->wtpStorageTurnsToFull();
+		if (iTurnsToFull >= 0 && iTurnsToFull <= WTP_OVERFLOW_FORECAST_TURNS)
+		{
+			++aiKpi[5];
+		}
+		for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+		{
+			const YieldTypes eYield = (YieldTypes)i;
+			if (!GC.getYieldInfo(eYield).isCargo() || !pCity->isExport(eYield) || pCity->getYieldStored(eYield) < GC.getGameINLINE().getCargoYieldCapacity())
+			{
+				continue;
+			}
+			std::map<std::pair<std::pair<int, int>, int>, int>::const_iterator it = aiServed.find(std::make_pair(std::make_pair((int)pCity->getOwnerINLINE(), pCity->getID()), i * 2 + 1));
+			if (it != aiServed.end() && iTurn - it->second > aiKpi[2])
+			{
+				aiKpi[2] = iTurn - it->second;
+				aiKpi[3] = pCity->getID();
+				aiKpi[4] = i;
+			}
+		}
+	}
+}
+
 class WtpTrLog
 {
 public:
-	explicit WtpTrLog(CvSelectionGroupAI* pGroup) : m_pGroup(pGroup), m_bOn(false)
+	explicit WtpTrLog(CvSelectionGroupAI* pGroup) : m_pGroup(pGroup), m_bOn(false), m_bKpi(pGroup->isHuman())
 	{
 		if (!pGroup->isHuman() || WtpTiming::data().iTradeRouteLog == 0)
 		{
@@ -1569,6 +1677,27 @@ public:
 
 	~WtpTrLog()
 	{
+		// WTP: the figures for the transport overview (also with the log off): a trip that starts now, with or without cargo
+		if (m_bKpi)
+		{
+			CLLNode<MissionData>* pKpiNode = m_pGroup->headMissionQueueNode();
+			if (pKpiNode != NULL && pKpiNode->m_data.eMissionType == MISSION_MOVE_TO)
+			{
+				short aiKpiLoaded[NUM_YIELD_TYPES];
+				std::fill(aiKpiLoaded, aiKpiLoaded + NUM_YIELD_TYPES, 0);
+				m_pGroup->AI_getYieldsLoaded(aiKpiLoaded);
+				bool bEmpty = true;
+				for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+				{
+					if (aiKpiLoaded[i] > 0)
+					{
+						bEmpty = false;
+						break;
+					}
+				}
+				wtpNoteTrip(m_pGroup->getOwnerINLINE(), bEmpty);
+			}
+		}
 		if (!m_bOn)
 		{
 			return;
@@ -1756,6 +1885,7 @@ private:
 
 	CvSelectionGroupAI* m_pGroup;
 	bool m_bOn;
+	bool m_bKpi; // the human player's trips are counted for the transport overview, the log is on or not
 	std::string m_sz;
 };
 

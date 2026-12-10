@@ -76,6 +76,7 @@ public:
 	int getProductionNeeded(int /*YieldTypes*/ eYield);
 	int getProductionTurnsLeft();
 	int getUnitProductionTurnsLeft(int /*UnitTypes*/ iUnit, int iNum);
+	int wtpStorageTurnsToFull() const;
 	int getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int iNum);								
 	void setProduction(int iNewValue);
 	void changeProduction(int iChange);

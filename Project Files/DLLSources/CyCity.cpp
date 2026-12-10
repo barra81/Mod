@@ -250,6 +250,12 @@ int CyCity::getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int 
 	return m_pCity ? m_pCity->getProductionTurnsLeft((BuildingTypes) iBuilding, iNum) : -1;
 }
 
+// in how many turns the store of the colony is full at its production of this turn (CvCity::wtpStorageTurnsToFull), 0: full now, -1: it does not fill up
+int CyCity::wtpStorageTurnsToFull() const
+{
+	return m_pCity ? m_pCity->wtpStorageTurnsToFull() : -1;
+}
+
 void CyCity::setProduction(int iNewValue)
 {
 	if (m_pCity)

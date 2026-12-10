@@ -2732,6 +2732,57 @@ bool CvCity::canHurry(HurryTypes eHurry, bool bTestVisible) const
 	return true;
 }
 
+}
+
+// WTP: how many goods the common store of the colony (all goods that count for the storage capacity) gains per turn at the production of this turn: stock of the next turn
+// (calculateNetYields: stock - consumption + production) minus stock now, summed over the goods. Used by the urgency of the exports of the automated transports
+// (CvSelectionGroupAI.cpp wtpExportUrgency: a store that will be full in a few turns is fetched from earlier) and by the transport overview (turns until full).
+// The calculation is not cheap, so it is made once per colony and turn (not saved).
+int CvCity::wtpStorageGrowth() const
+{
+	static int iCacheTurn = -1;
+	static int iCacheGame = -1;
+	static std::map<std::pair<int, int>, int> aiGrowth;
+	if (iCacheTurn != GC.getGameINLINE().getGameTurn() || iCacheGame != WtpTiming::gameNumber())
+	{
+		iCacheTurn = GC.getGameINLINE().getGameTurn();
+		iCacheGame = WtpTiming::gameNumber();
+		aiGrowth.clear();
+	}
+	const std::pair<int, int> kKey((int)getOwnerINLINE(), getID());
+	std::map<std::pair<int, int>, int>::const_iterator it = aiGrowth.find(kKey);
+	if (it != aiGrowth.end())
+	{
+		return it->second;
+	}
+	int aiYields[NUM_YIELD_TYPES];
+	calculateNetYields(aiYields, NULL, NULL, false);
+	int iGrowth = 0;
+	for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+	{
+		const YieldTypes eYield = (YieldTypes)i;
+		if (GC.getYieldInfo(eYield).isCargo() && !GC.getYieldInfo(eYield).isIgnoredForStorageCapacity())
+		{
+			iGrowth += aiYields[i] - getYieldStored(eYield);
+		}
+	}
+	aiGrowth[kKey] = iGrowth;
+	return iGrowth;
+}
+
+int CvCity::wtpStorageTurnsToFull() const
+{
+	const int iFree = getMaxYieldCapacity() - getTotalYieldStored();
+	if (iFree <= 0)
+	{
+		return 0;
+	}
+	const int iGrowth = wtpStorageGrowth();
+	if (iGrowth <= 0)
+	{
+		return -1;
+	}
+	return (iFree + iGrowth - 1) / iGrowth;
 void CvCity::hurry(HurryTypes eHurry)
 {
 	if (!canHurry(eHurry))

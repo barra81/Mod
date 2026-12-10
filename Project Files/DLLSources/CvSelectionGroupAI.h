@@ -153,4 +153,9 @@ private:
 	void processTradeRoute(CvTradeRoute* pRoute, std::map<IDInfo, int>& cityValues, std::vector<CvTradeRoute*>& routes, std::vector<int>& routeValues, std::vector<bool>& yieldsDelivered, std::vector<bool>& yieldsToUnload);
 };
 
+// WTP: figures of the automated transports of a player for the transport overview (CyPlayer::getTransportKpi): [0] trips without cargo in the last WTP_KPI_TURNS turns,
+// [1] trips with cargo, [2] turns that the longest waiting export (a pile of a good set to export, at least one slot) was not fetched, [3] its colony (ID), [4] its good,
+// [5] colonies whose store is full within WTP_OVERFLOW_FORECAST_TURNS turns. The counts of the trips start new after a savegame is loaded (not saved).
+void wtpTradeKpi(PlayerTypes ePlayer, int aiKpi[6]);
+
 #endif

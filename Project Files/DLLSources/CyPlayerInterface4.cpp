@@ -78,6 +78,7 @@ void CyPlayerPythonInterface4(python::class_<CyPlayer>& x)
 		.def("getTeachUnitTypes", &CyPlayer::getTeachUnitTypes, python::return_value_policy<python::manage_new_object>(), "CyInfoArray (int)")
 		.def("getMaxTeachLevel", &CyPlayer::getMaxTeachLevel, "int ()")
 
+		.def("getTransportKpi", &CyPlayer::getTransportKpi, "list () - [trips without cargo, trips with cargo (last 20 turns), turns the longest waiting export was not fetched, its colony ID, its good, colonies whose store is full within 4 turns]")
 		.def("getCivEffectCount", &CyPlayer::getCivEffectCount, "int (CivEffectTypes eCivEffect)")
 		.def("getNumUnitsOnDock", &CyPlayer::getNumUnitsOnDock, "unsigned int ()")
 		.def("getViableTradeRoutes", &CyPlayer::getViableTradeRoutesForUnit, "list (CyUnit* pUnit)")
