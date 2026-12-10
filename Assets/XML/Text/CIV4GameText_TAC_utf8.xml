@@ -3392,6 +3392,116 @@
 	</TEXT>
 		<Tag>TXT_KEY_WTP_EDUCATION_ASK_LATER</Tag>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_YIELD_AMOUNT_MAX</Tag>
+		<English>Max</English>
+		<Portuguese>Máx.</Portuguese>
+		<French>Max</French>
+		<German>Max</German>
+		<Italian>Max</Italian>
+		<Spanish>Máx.</Spanish>
+		<Russian>Макс.</Russian>
+		<Hungarian>Max</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_YIELD_AMOUNT_HINT1</Tag>
+		<English>[COLOR:140:255:40:255]Page Up[COLOR_REVERT] / [COLOR:140:255:40:255]Page Down[COLOR_REVERT] or [COLOR:140:255:40:255]mouse wheel[COLOR_REVERT]: +/- 25   ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 50)</English>
+		<Portuguese>[COLOR:140:255:40:255]Page Up[COLOR_REVERT] / [COLOR:140:255:40:255]Page Down[COLOR_REVERT] ou [COLOR:140:255:40:255]roda do mouse[COLOR_REVERT]: +/- 25   ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 50)</Portuguese>
+		<French>[COLOR:140:255:40:255]Page préc.[COLOR_REVERT] / [COLOR:140:255:40:255]Page suiv.[COLOR_REVERT] ou [COLOR:140:255:40:255]molette[COLOR_REVERT] : +/- 25   ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT] : +/- 50)</French>
+		<German>[COLOR:140:255:40:255]Bild auf[COLOR_REVERT] / [COLOR:140:255:40:255]Bild ab[COLOR_REVERT] oder [COLOR:140:255:40:255]Mausrad[COLOR_REVERT]: +/- 25   ([COLOR:140:255:40:255]Strg[COLOR_REVERT]: +/- 50)</German>
+		<Italian>[COLOR:140:255:40:255]Pag Su[COLOR_REVERT] / [COLOR:140:255:40:255]Pag Giù[COLOR_REVERT] o [COLOR:140:255:40:255]rotellina del mouse[COLOR_REVERT]: +/- 25   ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 50)</Italian>
+		<Spanish>[COLOR:140:255:40:255]Re Pág[COLOR_REVERT] / [COLOR:140:255:40:255]Av Pág[COLOR_REVERT] o [COLOR:140:255:40:255]rueda del ratón[COLOR_REVERT]: +/- 25   ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 50)</Spanish>
+		<Russian>[COLOR:140:255:40:255]Page Up[COLOR_REVERT] / [COLOR:140:255:40:255]Page Down[COLOR_REVERT] или [COLOR:140:255:40:255]колесо мыши[COLOR_REVERT]: +/- 25   ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 50)</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Page Up[COLOR_REVERT] / [COLOR:140:255:40:255]Page Down[COLOR_REVERT] vagy [COLOR:140:255:40:255]egérgörgő[COLOR_REVERT]: +/- 25   ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 50)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_YIELD_AMOUNT_HINT2</Tag>
+		<English>[COLOR:140:255:40:255]Digits[COLOR_REVERT]: type an amount    [COLOR:140:255:40:255]Enter[COLOR_REVERT]: OK    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: cancel</English>
+		<Portuguese>[COLOR:140:255:40:255]Dígitos[COLOR_REVERT]: digitar uma quantidade    [COLOR:140:255:40:255]Enter[COLOR_REVERT]: OK    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: cancelar</Portuguese>
+		<French>[COLOR:140:255:40:255]Chiffres[COLOR_REVERT] : saisir une quantité    [COLOR:140:255:40:255]Entrée[COLOR_REVERT] : OK    [COLOR:140:255:40:255]Échap[COLOR_REVERT] : annuler</French>
+		<German>[COLOR:140:255:40:255]Ziffern[COLOR_REVERT]: Betrag eintippen    [COLOR:140:255:40:255]Enter[COLOR_REVERT]: OK    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: Abbrechen</German>
+		<Italian>[COLOR:140:255:40:255]Cifre[COLOR_REVERT]: scrivi una quantità    [COLOR:140:255:40:255]Invio[COLOR_REVERT]: OK    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: annulla</Italian>
+		<Spanish>[COLOR:140:255:40:255]Cifras[COLOR_REVERT]: escribir una cantidad    [COLOR:140:255:40:255]Intro[COLOR_REVERT]: OK    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: cancelar</Spanish>
+		<Russian>[COLOR:140:255:40:255]Цифры[COLOR_REVERT]: ввести количество    [COLOR:140:255:40:255]Enter[COLOR_REVERT]: OK    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: отмена</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Számjegyek[COLOR_REVERT]: mennyiség beírása    [COLOR:140:255:40:255]Enter[COLOR_REVERT]: OK    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: mégse</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_YIELD_AMOUNT_MOVE_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Move window[COLOR_REVERT][NEWLINE]Click to move the window in this direction, hold the button to keep moving.[NEWLINE]Position: %d1, %d2</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Mover janela[COLOR_REVERT][NEWLINE]Clique para mover a janela nesta direção, segure o botão para continuar movendo.[NEWLINE]Posição: %d1, %d2</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Déplacer la fenêtre[COLOR_REVERT][NEWLINE]Cliquez pour déplacer la fenêtre dans cette direction, maintenez le bouton pour continuer.[NEWLINE]Position : %d1, %d2</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Fenster verschieben[COLOR_REVERT][NEWLINE]Klick: Fenster in diese Richtung bewegen, Knopf gedrückt halten, um weiterzuschieben.[NEWLINE]Position: %d1, %d2</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Sposta finestra[COLOR_REVERT][NEWLINE]Clicca per spostare la finestra in questa direzione, tieni premuto il pulsante per continuare.[NEWLINE]Posizione: %d1, %d2</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Mover ventana[COLOR_REVERT][NEWLINE]Haz clic para mover la ventana en esta dirección, mantén el botón para seguir moviéndola.[NEWLINE]Posición: %d1, %d2</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Переместить окно[COLOR_REVERT][NEWLINE]Щелчок перемещает окно в этом направлении, удерживайте кнопку для непрерывного перемещения.[NEWLINE]Положение: %d1, %d2</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Ablak mozgatása[COLOR_REVERT][NEWLINE]Kattintásra az ablak ebbe az irányba mozdul, a gombot nyomva tartva tovább mozog.[NEWLINE]Helyzet: %d1, %d2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_YIELD_AMOUNT_MOVE_HELP_KEYS</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Move window[COLOR_REVERT][NEWLINE]Moves the window; hold the button to keep moving. The arrow keys do the same. Shift: double steps, Ctrl: half steps, both: a third.[NEWLINE]Ctrl+Shift+Q: back to the default place.[NEWLINE]Position: %d1, %d2</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Mover janela[COLOR_REVERT][NEWLINE]Move a janela; segure o botão para continuar movendo. As setas fazem o mesmo. Shift: passos duplos, Ctrl: meios passos, ambos: um terço.[NEWLINE]Ctrl+Shift+Q: voltar ao lugar padrão.[NEWLINE]Posição: %d1, %d2</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Déplacer la fenêtre[COLOR_REVERT][NEWLINE]Déplace la fenêtre ; maintenez le bouton pour continuer. Les flèches font de même. Maj : pas doublés, Ctrl : pas réduits de moitié, les deux : un tiers.[NEWLINE]Ctrl+Maj+Q : retour à la place par défaut.[NEWLINE]Position : %d1, %d2</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Fenster verschieben[COLOR_REVERT][NEWLINE]Verschiebt das Fenster; Knopf gedrückt halten, um weiterzuschieben. Die Pfeiltasten machen dasselbe. Umschalt: doppelte Schritte, Strg: halbe Schritte, beide: ein Drittel.[NEWLINE]Strg+Umschalt+Q: zurück auf die Standardposition.[NEWLINE]Position: %d1, %d2</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Sposta finestra[COLOR_REVERT][NEWLINE]Sposta la finestra; tieni premuto il pulsante per continuare. Le frecce fanno lo stesso. Maiusc: passi doppi, Ctrl: mezzi passi, entrambi: un terzo.[NEWLINE]Ctrl+Maiusc+Q: torna alla posizione predefinita.[NEWLINE]Posizione: %d1, %d2</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Mover ventana[COLOR_REVERT][NEWLINE]Mueve la ventana; mantén el botón para seguir moviéndola. Las flechas hacen lo mismo. Mayús: pasos dobles, Ctrl: medios pasos, ambas: un tercio.[NEWLINE]Ctrl+Mayús+Q: volver al lugar normal.[NEWLINE]Posición: %d1, %d2</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Переместить окно[COLOR_REVERT][NEWLINE]Перемещает окно; удерживайте кнопку для непрерывного перемещения. Стрелки на клавиатуре делают то же самое. Shift: двойные шаги, Ctrl: половинные шаги, оба: треть шага.[NEWLINE]Ctrl+Shift+Q: вернуть на место по умолчанию.[NEWLINE]Положение: %d1, %d2</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Ablak mozgatása[COLOR_REVERT][NEWLINE]Mozgatja az ablakot; a gombot nyomva tartva tovább mozog. A nyílbillentyűk ugyanezt teszik. Shift: dupla lépések, Ctrl: fél lépések, mindkettő: harmad.[NEWLINE]Ctrl+Shift+Q: vissza az alapértelmezett helyre.[NEWLINE]Helyzet: %d1, %d2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_SELL_ALL_SHIFT_HELP</Tag>
+		<English>Shift + click: sells the goods of all ships in the port.</English>
+		<Portuguese>Shift + clique: vende as mercadorias de todos os navios no porto.</Portuguese>
+		<French>Maj + clic : vend les marchandises de tous les navires du port.</French>
+		<German>Umschalt + Klick: verkauft die Waren aller Schiffe im Hafen.</German>
+		<Italian>Maiusc + clic: vende le merci di tutte le navi in porto.</Italian>
+		<Spanish>Mayús + clic: vende las mercancías de todos los barcos del puerto.</Spanish>
+		<Russian>Shift + щелчок: продаёт товары со всех кораблей в порту.</Russian>
+		<Hungarian>Shift + kattintás: a kikötőben lévő összes hajó áruját eladja.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CARGO_VALUE_HELP</Tag>
+		<English>Total value: %s1</English>
+		<Portuguese>Valor total: %s1</Portuguese>
+		<French>Valeur totale : %s1</French>
+		<German>Gesamtwert: %s1</German>
+		<Italian>Valore totale: %s1</Italian>
+		<Spanish>Valor total: %s1</Spanish>
+		<Russian>Общая стоимость: %s1</Russian>
+		<Hungarian>Összérték: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HARBOR_EUROPE</Tag>
+		<English>Europe</English>
+		<Portuguese>Europa</Portuguese>
+		<French>Europe</French>
+		<German>Europa</German>
+		<Italian>Europa</Italian>
+		<Spanish>Europa</Spanish>
+		<Russian>Европа</Russian>
+		<Hungarian>Európa</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HARBOR_AFRICA</Tag>
+		<English>Africa</English>
+		<Portuguese>África</Portuguese>
+		<French>Afrique</French>
+		<German>Afrika</German>
+		<Italian>Africa</Italian>
+		<Spanish>África</Spanish>
+		<Russian>Африка</Russian>
+		<Hungarian>Afrika</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HARBOR_PORT_ROYAL</Tag>
+		<English>Port Royal</English>
+		<Portuguese>Port Royal</Portuguese>
+		<French>Port Royal</French>
+		<German>Port Royal</German>
+		<Italian>Port Royal</Italian>
+		<Spanish>Port Royal</Spanish>
+		<Russian>Порт-Рояль</Russian>
+		<Hungarian>Port Royal</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_UNIT_GARRISON_TURNS</Tag>
 		<English>In the garrison for %d1_Turns of %d2_Needed turns (then the city can teach this profession)</English>
 		<Portuguese>Na guarnição há %d1_Turns de %d2_Needed turnos (depois a cidade pode ensinar esta profissão)</Portuguese>
