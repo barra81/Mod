@@ -140,6 +140,9 @@ void CyCityPythonInterface5(python::class_<CyCity>& x)
 		.def("isAutoMarketImport", &CyCity::isAutoMarketImport, "bool isAutoMarketImport() const")
 		.def("isStorageOverfillOk", &CyCity::isStorageOverfillOk, "bool isStorageOverfillOk() const") // WTP
 		.def("getStorageLossSellPercentage", &CyCity::getStorageLossSellPercentage, "int getStorageLossSellPercentage() const") // WTP
+		.def("getMarketStatsData", &CyCity::getMarketStatsData, "str (bool bRecent) - WTP: market and custom house per good, lines yield<tab>numbers")
+		.def("getMarketAmountHistoryData", &CyCity::getMarketAmountHistoryData, "str () - WTP: the history of the amounts of goods, lines start turn<tab>numbers")
+		.def("getMarketHistoryData", &CyCity::getMarketHistoryData, "str () - WTP: the history of the market and the custom house, lines start turn<tab>numbers")
 		.def("isMarketDemandYield", &CyCity::isMarketDemandYield, "bool isMarketDemandYield(int /*YieldTypes*/ eYield) const")
 		.def("getMarketImportMaintain", &CyCity::getMarketImportMaintain, "int getMarketImportMaintain(int /*YieldTypes*/ eYield) const - level of the automatic market import, -1 if the market does not ask for the good")
 		.def("getMarketImportLimit", &CyCity::getMarketImportLimit, "int getMarketImportLimit(int /*YieldTypes*/ eYield) const - import limit of the automatic market import, -1 if the market does not ask for the good")

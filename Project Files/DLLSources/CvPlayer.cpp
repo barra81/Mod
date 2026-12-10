@@ -1929,6 +1929,11 @@ bool CvPlayer::isHuman() const
 	return m_bHuman;
 }
 
+bool CvPlayer::isHumanOrAutoplay() const
+{
+	return m_bHuman || m_bDisableHuman;
+}
+
 void CvPlayer::updateHuman()
 {
 	if (getID() == NO_PLAYER)
@@ -2210,6 +2215,9 @@ void CvPlayer::doTurn()
 	doEra();
 
 	EXTRA_POWER_CHECK
+
+	rollTransportLossStats(); // WTP: statistics of the lost transports
+	rollGoldHistory(); // WTP: the treasury for the curve of the window of the markets
 
 	doUpdateCacheOnTurn();
 
@@ -11620,6 +11628,15 @@ std::vector<CvTradeRoute*> CvPlayer::getViableTradeRoutesForUnit(const CvUnit& k
 
 	const CvPlayer& kPlayer = *this;
 
+	// WTP: one path finder for all keys of this unit: it explores the map once (from the position of the unit) and every further route only continues the same
+	// search or reads the result that is there already. Before, each key made a new path finder and explored the map again (that was most of the time
+	// that the trade route manager and the domestic advisor needed for opening). The flags are the ones of CvUnit::canAssignTradeRoute.
+	KmodPathFinder sharedPf;
+	if (kUnit.getGroup() != NULL)
+	{
+		sharedPf.SetSettings(kUnit.getGroup(), MOVE_NO_ENEMY_TERRITORY);
+	}
+
 	// One expensive call per key:
 	// - city↔city: any route in bucket is fine (yield doesn’t affect viability)
 	// - src→Europe: pick a route with a **tradable** yield for the probe
@@ -11659,7 +11676,7 @@ std::vector<CvTradeRoute*> CvPlayer::getViableTradeRoutesForUnit(const CvUnit& k
 		}
 
 		// Single costly viability check for the whole bucket
-		if (kUnit.canAssignTradeRoute(repId, /*bReusePath*/ true))
+		if (kUnit.canAssignTradeRoute(repId, /*bReusePath*/ true, kUnit.getGroup() != NULL ? &sharedPf : NULL))
 		{
 			// Add all concrete routes for this key (filtered in Europe case)
 			for (size_t i = 0; i < emit.size(); ++i)
@@ -11836,6 +11853,7 @@ void CvPlayer::doGold()
 			m_iMilitaryDismissTurn = GC.getGameINLINE().getGameTurn() + 1;
 		}
 		iGoldChange -= std::min(iUpkeep, std::max(0, getGold()));
+		noteMilitaryUpkeep(std::min(iUpkeep, std::max(0, getGold())), (int)aPaid.size()); // WTP: statistics (the window of the markets)
 	}
 
 	FAssert(isHuman() || ((getGold() + iGoldChange) >= 0));
@@ -12027,6 +12045,13 @@ void CvPlayer::getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) 
 bool CvPlayer::isPayingMilitaryUpkeep() const
 {
 	return isHuman() || is(CIV_CATEGORY_COLONIAL);
+}
+
+int CvPlayer::getMilitaryUpkeepUnitCount() const
+{
+	std::vector<std::pair<int, int> > aPaid;
+	getMilitaryUpkeepUnits(aPaid);
+	return (int)aPaid.size();
 }
 
 int CvPlayer::getMilitaryUpkeep() const
@@ -18197,7 +18222,7 @@ CvUnit* CvPlayer::buyYieldUnit(YieldTypes eYield, int iAmount, CvUnit* pTranspor
 			pTransport->groupTransportedYieldUnits(pUnit);
 		}
 		changeGold(-iPrice);
-		pTransport->noteTransportPurchase(iPrice); // WTP: statistics of the transport (balance in the tooltip of the ship)
+		pTransport->noteTransportPurchase(iPrice, eYield, iAmount); // WTP: statistics of the transport (balance in the tooltip of the ship)
 		if (gPlayerLogLevel >= 1 && !isHuman()) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %d %S in %s for %d gold (gold left %d)",
 			getID(), getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), iAmount, GC.getYieldInfo(eYield).getDescription(),
 			eLocation == TRADE_LOCATION_EUROPE ? "EUROPE" : (eLocation == TRADE_LOCATION_AFRICA ? "AFRICA" : "PORT ROYAL"), iPrice, getGold());
@@ -29011,4 +29036,115 @@ void wtpDiplomacyShowEnemy(int iEnemyTeam)
 	}
 	s_iWtpEnemyColor = GC.getInfoTypeForString(szColor);
 	s_bWtpBlinkOn = false;
+}
+
+// WTP: a transport of this player was killed or captured by an enemy (see CvUnit::noteTransportLost)
+void CvPlayer::noteTransportLost(bool bSea, int iAmount, int iValue)
+{
+	if (m_aiTsLoss.size() < (size_t)NUM_TSL)
+	{
+		m_aiTsLoss.resize(NUM_TSL, 0);
+	}
+	const int iFirst = bSea ? TSL_SEA_COUNT : TSL_LAND_COUNT;
+	m_aiTsLoss[iFirst] += 1;
+	m_aiTsLoss[iFirst + 1] += iAmount;
+	m_aiTsLoss[iFirst + 2] += iValue;
+}
+
+int CvPlayer::getTransportLoss(int iIndex, bool bRecent) const
+{
+	if (iIndex < 0 || iIndex >= (int)m_aiTsLoss.size())
+	{
+		return 0;
+	}
+	int iValue = m_aiTsLoss[iIndex];
+	if (bRecent && iIndex < (int)m_aiTsLossSnapPrev.size())
+	{
+		iValue -= m_aiTsLossSnapPrev[iIndex];
+	}
+	return iValue;
+}
+
+void CvPlayer::rollTransportLossStats()
+{
+	const int iStep = wtpStatsRecentStep(m_iTsLossRecentBlock);
+	wtpStatsRecentApply(iStep, m_aiTsLoss, m_aiTsLossSnapCur, m_aiTsLossSnapPrev);
+}
+
+// WTP: at the start of the turn of the player: when a new block of turns has begun, the treasury (that of the end of the block that just ended) is added to the
+// history. Blocks in which the player was not looked at get 0 (no value). Called once per turn for every player (see doTurn); natives and kings are left out.
+void CvPlayer::noteMilitaryUpkeep(int iPaid, int iUnits)
+{
+	if (!isHumanOrAutoplay())
+	{
+		return;
+	}
+	if ((int)m_aiUpkeepNow.size() < UPH_SIZE)
+	{
+		m_aiUpkeepNow.resize(UPH_SIZE, 0);
+	}
+	m_aiUpkeepNow[UPH_GOLD] += iPaid;
+	m_aiUpkeepNow[UPH_UNITS] += iUnits;
+	m_aiUpkeepNow[UPH_TURNS] += 1;
+}
+
+int CvPlayer::getUpkeepHistoryCurrent(int iValue) const
+{
+	if (iValue < 0 || iValue >= UPH_SIZE || iValue >= (int)m_aiUpkeepNow.size())
+	{
+		return 0;
+	}
+	return m_aiUpkeepNow[iValue] - (iValue < (int)m_aiUpkeepBase.size() ? m_aiUpkeepBase[iValue] : 0);
+}
+
+void CvPlayer::rollUpkeepHistory()
+{
+	std::vector<int> aiNow = m_aiUpkeepNow;
+	aiNow.resize(UPH_SIZE, 0);
+	wtpStatsRollHistory(aiNow, m_aiUpkeepBase, m_aiUpkeepHistory, m_iUpkeepHistBlock, UPH_SIZE);
+}
+
+void CvPlayer::rollGoldHistory()
+{
+	if (isNative() || isEurope() || !isHumanOrAutoplay())
+	{
+		return;
+	}
+	rollUpkeepHistory();
+	// the treasury of every turn (once per turn: a gap of turns that were not seen is filled with "no value")
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (iTurn > m_iGoldTurnLast)
+	{
+		if (m_iGoldTurnLast >= 0)
+		{
+			for (int iGap = std::min(iTurn - m_iGoldTurnLast - 1, (int)WTP_STATS_GOLD_TURNS); iGap > 0; --iGap)
+			{
+				m_aiGoldTurns.push_back(0);
+			}
+		}
+		m_aiGoldTurns.push_back(std::max(1, getGold()));
+		if ((int)m_aiGoldTurns.size() > WTP_STATS_GOLD_TURNS)
+		{
+			m_aiGoldTurns.erase(m_aiGoldTurns.begin(), m_aiGoldTurns.end() - WTP_STATS_GOLD_TURNS);
+		}
+		m_iGoldTurnLast = iTurn;
+	}
+	const int iNewBlock = iTurn / WTP_STATS_HISTORY_BLOCK;
+	if (m_iGoldHistBlock == iNewBlock)
+	{
+		return;
+	}
+	if (m_iGoldHistBlock >= 0 && m_iGoldHistBlock < iNewBlock)
+	{
+		m_aiGoldHistory.push_back(std::max(1, getGold())); // (1: a treasury of 0 or below is a value too; 0 means "no value")
+		for (int iGap = std::min(iNewBlock - m_iGoldHistBlock - 1, (int)WTP_STATS_HISTORY_BLOCKS); iGap > 0; --iGap)
+		{
+			m_aiGoldHistory.push_back(0);
+		}
+		if ((int)m_aiGoldHistory.size() > WTP_STATS_HISTORY_BLOCKS)
+		{
+			m_aiGoldHistory.erase(m_aiGoldHistory.begin(), m_aiGoldHistory.end() - WTP_STATS_HISTORY_BLOCKS);
+		}
+	}
+	m_iGoldHistBlock = iNewBlock;
 }

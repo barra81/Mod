@@ -228,6 +228,18 @@
 //     Review 2026-12-07: the army counts only units that can attack (wagons, treasures and great generals have a combat strength too, but are 'only defensive');
 //     the bonus brake reduces the bonuses of the colonial AIs only (production costs and the overflow sales of the natives were reduced too, as some callers
 //     only ask !isHuman()).
+// 38. Overflow forecast and transport figures (2026-12-08, from the comparison with the ATS requirements paper; the tester agreed to points 1 and 2): the export urgency of
+//     the automated transports (CvSelectionGroupAI.cpp wtpExportUrgency) looks at the fill level that the store of the colony will have in WTP_OVERFLOW_FORECAST_TURNS (4) turns
+//     at its production of this turn (CvCity::wtpStorageGrowth: stock of the next turn minus stock now, all goods that count for the storage capacity, once per colony and turn),
+//     not only at the level now: a colony that fills up fast is fetched from before it is at 85 percent (at most level 2, level 3 stays for a store that is full now). It applies
+//     wherever the urgency is used (the human player's automated transports and the AI transports while their option 'trade route logic' is on). The transport overview shows
+//     in its top line the trips without cargo of the last 20 turns (counted when AI_tradeRoutes ends, human player, not saved), the colonies whose store is full within 4 turns,
+//     and the export that has waited longest (CyPlayer.getTransportKpi, CvSelectionGroupAI.cpp wtpTradeKpi). Not measured yet: compare the 'overflow sold / lost' lines and the
+//     piles of exported goods in WTP_TradeRoutes.txt before and after.
+// 39. Map reveal of the AI (2026-12-08, agreed with the tester): AI_doSuppressRevolution revealed the whole map for every AI from turn 1 (upstream refactoring of May 2025, commit
+//     2cf24c2a, moved the reveal in front of the checks; the Original TAC code revealed it for the king only, once he was at war with a colony and had ships in Europe). The reveal
+//     is back behind these checks and only until the first wave is sent. Colony AIs and kings in peace explore the map themselves now. Applies to new games; a savegame that was
+//     played with the old code keeps the map the AIs already have.
 // 36. AI_desiredCityCount (2026-12-04, agreed with the tester): the loop over all units of the player (the colonists that can found a colony and stand on the
 //     map) ran at every call; the production of the cities, the settler gate and the AI of the units ask thousands of times per turn. Now CvPlayerAI.cpp
 //     wtpFoundersOnMap keeps the number until a unit of the player comes onto the map or leaves it (CvUnit::jumpTo with / without a plot, CvUnit::setUnitTravelState

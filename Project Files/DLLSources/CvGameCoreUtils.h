@@ -217,6 +217,20 @@ bool atWar(TeamTypes eTeamA, TeamTypes eTeamB);
 bool wtpEnemyThreatensPlot(const CvPlot& kTarget, TeamTypes eTeam, DomainTypes eDomain, int iSearchRange, bool bCivilian);
 bool isPotentialEnemy(TeamTypes eOurTeam, TeamTypes eTheirTeam);
 
+// WTP: counters of the statistics windows (transports, markets and custom houses) with a view of the last turns and a history for the curves.
+// The last turns: two snapshots of the counters, taken at the start of the current and of the previous block of WTP_STATS_RECENT_BLOCK turns;
+// "recent" is the counter now minus the older snapshot (so it covers 10 to 20 turns, from wtpStatsRecentStartTurn on).
+// The history: the change of a few counters per block of WTP_STATS_HISTORY_BLOCK turns, the last WTP_STATS_HISTORY_BLOCKS blocks, oldest first.
+enum { WTP_STATS_RECENT_BLOCK = 10, WTP_STATS_HISTORY_BLOCK = 5, WTP_STATS_HISTORY_BLOCKS = 60 };
+// The treasury of the player is also kept turn by turn for the same time as the blocks cover (see CvPlayer::rollGoldHistory)
+enum { WTP_STATS_GOLD_TURNS = WTP_STATS_HISTORY_BLOCK * WTP_STATS_HISTORY_BLOCKS };
+int wtpStatsRecentStartTurn();
+// 0: still the same block, 1: the next block (the older snapshot becomes the current one), 2: a gap or the first call (both snapshots are taken now)
+int wtpStatsRecentStep(int& iBlock);
+void wtpStatsRecentApply(int iStep, const std::vector<int>& aiNow, std::vector<int>& aiCur, std::vector<int>& aiPrev);
+// aiNow: the iValues counters of the history now; the blocks that ended since the last call are appended to aiHistory (iValues numbers per block)
+void wtpStatsRollHistory(const std::vector<int>& aiNow, std::vector<int>& aiBase, std::vector<int>& aiHistory, int& iBlock, int iValues);
+
 DllExport CvCity* getCity(const IDInfo& city);
 DllExport CvUnit* getUnit(const IDInfo& unit);
 

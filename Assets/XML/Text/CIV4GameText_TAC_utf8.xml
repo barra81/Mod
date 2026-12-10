@@ -1795,16 +1795,70 @@
 		<Russian>[COLOR_CYAN]Идёт пешком (транспорт не нужен)[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_EMPTY</Tag>
+		<English>Trips without cargo: %d1%% (%d2 of %d3, last 20 turns)</English>
+		<German>Fahrten ohne Ladung: %d1%% (%d2 von %d3, letzte 20 Runden)</German>
+		<Russian>Рейсы без груза: %d1%% (%d2 из %d3, последние 20 ходов)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_EMPTY_NONE</Tag>
+		<English>Trips without cargo: no trips counted yet</English>
+		<German>Fahrten ohne Ladung: noch keine Fahrten gezählt</German>
+		<Russian>Рейсы без груза: рейсов пока не учтено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_FULL</Tag>
+		<English>Stores full within 4 turns: %d1 colonies</English>
+		<German>Lager in 4 Runden voll: %d1 Kolonien</German>
+		<Russian>Склады заполнятся за 4 хода: колоний %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_WAITING</Tag>
+		<English>Export waiting longest: %s1 in %s2, %d3 turns</English>
+		<German>Export wartet am längsten: %s1 in %s2, %d3 Runden</German>
+		<Russian>Дольше всего ждёт вывоз: %s1 в %s2, %d3 ход.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_WAITING_NONE</Tag>
+		<English>Export waiting longest: none</English>
+		<German>Export wartet am längsten: keiner</German>
+		<Russian>Дольше всего ждёт вывоз: нет</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_ALL_SEA</Tag>
-		<English>All ships, enemies: %s1</English>
-		<German>Alle Schiffe, Feinde: %s1</German>
-		<Russian>Все корабли, враги: %s1</Russian>
+		<English>Ships of the group, enemies: %s1</English>
+		<German>Schiffe der Gruppe, Feinde: %s1</German>
+		<Russian>Корабли группы, враги: %s1</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_ALL_LAND</Tag>
-		<English>All land transports, enemies: %s1</English>
-		<German>Alle Landtransporter, Feinde: %s1</German>
-		<Russian>Весь наземный транспорт, враги: %s1</Russian>
+		<English>Land transports of the group, enemies: %s1</English>
+		<German>Landtransporter der Gruppe, Feinde: %s1</German>
+		<Russian>Наземный транспорт группы, враги: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_MARKED_SEA</Tag>
+		<English>Marked ships, enemies: %s1</English>
+		<German>Markierte Schiffe, Feinde: %s1</German>
+		<Russian>Отмеченные корабли, враги: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_MARKED_LAND</Tag>
+		<English>Marked land transports, enemies: %s1</English>
+		<German>Markierte Landtransporter, Feinde: %s1</German>
+		<Russian>Отмеченный наземный транспорт, враги: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DANGER_MARKED_SEA</Tag>
+		<English>The marked ships (yellow frame): what they do when enemy ships come near. Now: %s1. A click makes all of them evade (they go on with their routes and keep out of the way); if all evade already, all stop and wait for orders.</English>
+		<German>Die markierten Schiffe (gelber Rahmen): was sie tun, wenn feindliche Schiffe in die Nähe kommen. Jetzt: %s1. Ein Klick lässt alle ausweichen (sie fahren auf ihren Routen weiter und gehen aus dem Weg); weichen schon alle aus, halten alle an und warten auf Befehle.</German>
+		<Russian>Отмеченные корабли (жёлтая рамка): что они делают при приближении вражеских кораблей. Сейчас: %s1. Щелчок заставляет всех уклоняться (они продолжают маршруты и уходят с пути); если все уже уклоняются, все останавливаются и ждут приказов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DANGER_MARKED_LAND</Tag>
+		<English>The marked land transports (yellow frame): what they do when enemy land units come near. Now: %s1. A click makes all of them evade; if all evade already, all stop and wait for orders.</English>
+		<German>Die markierten Landtransporter (gelber Rahmen): was sie tun, wenn feindliche Landeinheiten in die Nähe kommen. Jetzt: %s1. Ein Klick lässt alle ausweichen; weichen schon alle aus, halten alle an und warten auf Befehle.</German>
+		<Russian>Отмеченный наземный транспорт (жёлтая рамка): что он делает при приближении вражеских сухопутных юнитов. Сейчас: %s1. Щелчок заставляет всех уклоняться; если все уже уклоняются, все останавливаются и ждут приказов.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STATE_STOP</Tag>
@@ -1897,28 +1951,16 @@
 		<Russian>Только море</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_ALL</Tag>
-		<English>All transports</English>
-		<German>Alle Transporter</German>
-		<Russian>Все транспорты</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_WITH_ROUTES</Tag>
-		<English>Only with trade routes</English>
-		<German>Nur mit Handelsrouten</German>
-		<Russian>Только с торговыми маршрутами</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_WITHOUT_ROUTES</Tag>
-		<English>Only without trade routes</English>
-		<German>Nur ohne Handelsrouten</German>
-		<Russian>Только без торговых маршрутов</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_SEARCH_HINT</Tag>
 		<English>Type to search a city, goods or transport (Tab completes)</English>
 		<German>Tippen zum Suchen nach Stadt, Ware oder Transporter (Tab vervollstaendigt)</German>
 		<Russian>Введите текст для поиска города, товара или транспорта (Tab — автодополнение)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_MANUAL</Tag>
+		<English>Manual transports (no route)</English>
+		<German>Manuelle Transporter (ohne Route)</German>
+		<Russian>Транспорты вручную (без маршрута)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_ROUTES</Tag>
@@ -1931,6 +1973,1098 @@
 		<English>Fully automatic (Shift+Alt+C)</English>
 		<German>Vollautomatisch (Shift+Alt+C)</German>
 		<Russian>Полностью автоматически (Shift+Alt+C)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_PASSENGERS</Tag>
+		<English>%d1 passengers</English>
+		<German>%d1 Passagiere</German>
+		<Russian>%d1 пасс.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_SLOTS</Tag>
+		<English>%d1/%d2 slots (%d3%% full)</English>
+		<German>%d1/%d2 Plätze (%d3%% voll)</German>
+		<Russian>%d1/%d2 мест (заполнено %d3%%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_EMPTY</Tag>
+		<English>empty</English>
+		<German>leer</German>
+		<Russian>пусто</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CARGO</Tag>
+		<English>Cargo: %s1</English>
+		<German>Ladung: %s1</German>
+		<Russian>Груз: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_ORDER_NONE</Tag>
+		<English>Order: none</English>
+		<German>Befehl: keiner</German>
+		<Russian>Приказ: нет</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_STATS</Tag>
+		<English>Statistics</English>
+		<German>Statistik</German>
+		<Russian>Статистика</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_LOG</Tag>
+		<English>Log</English>
+		<German>Log</German>
+		<Russian>Журнал</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_TOTAL_SHOWN</Tag>
+		<English>Statistics of the shown (this page)</English>
+		<German>Statistik der angezeigten (diese Seite)</German>
+		<Russian>Статистика показанных (эта страница)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_TOTAL_MARKED</Tag>
+		<English>Statistics of the marked</English>
+		<German>Statistik der markierten</German>
+		<Russian>Статистика отмеченных</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_TOTAL_EVERY</Tag>
+		<English>Total statistics, all types%s1</English>
+		<German>Gesamtstatistik, alle Typen%s1</German>
+		<Russian>Общая статистика, все типы%s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_TOTAL_ALL</Tag>
+		<English>Statistics of ALL: %s1</English>
+		<German>Statistik ALLER: %s1</German>
+		<Russian>Статистика ВСЕХ: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_TOTAL_NEXT</Tag>
+		<English>» Next...</English>
+		<German>» Weiter...</German>
+		<Russian>» Далее...</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TOTAL</Tag>
+		<English>Toggle: every click shows the statistics of another group of transports, added up. [COLOR_HIGHLIGHT_TEXT]Shift + click on a unit icon marks transports.[COLOR_REVERT]</English>
+		<German>Umschalter: jeder Klick zeigt die Statistik einer anderen Gruppe von Transportern, addiert. [COLOR_HIGHLIGHT_TEXT]Shift + Klick auf ein Einheiten-Symbol markiert Transporter.[COLOR_REVERT]</German>
+		<Russian>Переключатель: каждый щелчок показывает суммарную статистику другой группы транспортов. [COLOR_HIGHLIGHT_TEXT]Shift + щелчок по значку юнита отмечает транспорты.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TOTAL_MARK_HINT</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Shift + click on a unit icon marks transports (yellow frame); the next click on this button then adds up the marked ones.[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Shift + Klick auf ein Einheiten-Symbol markiert Transporter (gelber Rahmen); der nächste Klick auf diesen Knopf addiert dann die markierten.[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Shift + щелчок по значку юнита отмечает транспорты (жёлтая рамка); следующий щелчок по этой кнопке суммирует отмеченные.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TOTAL_STEP_SHOWN</Tag>
+		<English>Now: the transports on this page (the columns you see), added up. The choice of land and sea counts. Next click: %s1.</English>
+		<German>Jetzt: die Transporter dieser Seite (die sichtbaren Spalten), addiert. Die Wahl Land/See gilt. Nächster Klick: %s1.</German>
+		<Russian>Сейчас: транспорты этой страницы (видимые столбцы), суммарно. Выбор суша/море действует. Следующий щелчок: %s1.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TOTAL_STEP_MARKED</Tag>
+		<English>Now: the marked transports (yellow frame, on all pages), added up. Right click on a marked unit icon removes all marks. Next click: %s1.</English>
+		<German>Jetzt: die markierten Transporter (gelber Rahmen, auf allen Seiten), addiert. Rechtsklick auf ein markiertes Einheiten-Symbol entfernt alle Markierungen. Nächster Klick: %s1.</German>
+		<Russian>Сейчас: отмеченные транспорты (жёлтая рамка, на всех страницах), суммарно. Щелчок правой кнопкой по отмеченному значку снимает все отметки. Следующий щелчок: %s1.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TOTAL_STEP_ALL</Tag>
+		<English>Now: all transports of the chosen type (on all pages), added up. The choice of land and sea counts. Next click: %s1.</English>
+		<German>Jetzt: alle Transporter des gewählten Typs (auf allen Seiten), addiert. Die Wahl Land/See gilt. Nächster Klick: %s1.</German>
+		<Russian>Сейчас: все транспорты выбранного типа (на всех страницах), суммарно. Выбор суша/море действует. Следующий щелчок: %s1.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TOTAL_STEP_EVERY</Tag>
+		<English>Now: all transports of all types (manual, with routes, fully automatic, native trade), added up. The choice of land and sea counts. Next click: %s1.</English>
+		<German>Jetzt: alle Transporter aller Typen (manuell, mit Routen, vollautomatisch, Eingeborenenhandel), addiert. Die Wahl Land/See gilt. Nächster Klick: %s1.</German>
+		<Russian>Сейчас: все транспорты всех типов (вручную, с маршрутами, полностью автоматические, торговля с туземцами), суммарно. Выбор суша/море действует. Следующий щелчок: %s1.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_MARK</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Shift + click: mark this transport for the total statistics (yellow frame); right click on a marked one: remove all marks[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Shift + Klick: diesen Transporter für die Gesamtstatistik markieren (gelber Rahmen); Rechtsklick auf einen markierten: alle Markierungen entfernen[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Shift + щелчок: отметить этот транспорт для общей статистики (жёлтая рамка); щелчок правой кнопкой по отмеченному: снять все отметки[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TYPE_ROUTES</Tag>
+		<English>List: the transports that have trade routes assigned (the R screen). In their columns you click the rows to give them a route or take it away. The other choices: manual transports without a route, fully automatic transports, native trade.</English>
+		<German>Liste: die Transporter, denen Handelsrouten zugewiesen sind (der R-Bildschirm). In ihren Spalten gibst du ihnen per Klick auf eine Zeile eine Route oder nimmst sie weg. Die anderen Auswahlen: manuelle Transporter ohne Route, vollautomatische Transporter, Eingeborenenhandel.</German>
+		<Russian>Список: транспорты с назначенными торговыми маршрутами (экран R). В их столбцах щелчком по строке маршрут назначают или снимают. Другие варианты: транспорты вручную без маршрута, полностью автоматические транспорты, торговля с туземцами.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TYPE_MANUAL</Tag>
+		<English>List: the manual transports. You move them yourself: no automation and no assigned route. To give one its first routes, click the rows in its column. Their statistics are counted like the others.</English>
+		<German>Liste: die manuellen Transporter. Du bewegst sie selbst: keine Automatik und keine zugewiesene Route. Um einem die ersten Routen zu geben, klicke in seiner Spalte auf die Zeilen. Ihre Statistik wird wie die der anderen gezählt.</German>
+		<Russian>Список: транспорты вручную. Вы управляете ими сами: без автоматики и без назначенного маршрута. Чтобы дать такому первые маршруты, щёлкните строки в его столбце. Их статистика считается как у остальных.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TYPE_AUTO</Tag>
+		<English>List: the fully automatic transports (Shift+Alt+C). Their columns show the statistics. Set to manual ends the automation of a transport.</English>
+		<German>Liste: die vollautomatischen Transporter (Shift+Alt+C). Ihre Spalten zeigen die Statistik. Mit Auf manuell stellen endet die Automatik eines Transporters.</German>
+		<Russian>Список: полностью автоматические транспорты (Shift+Alt+C). Их столбцы показывают статистику. Кнопка перевода на ручное управление отключает автоматику транспорта.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TYPE_NATIVE</Tag>
+		<English>List: the ships with the native trade or supply automation. Their columns show the statistics.</English>
+		<German>Liste: die Schiffe mit der Eingeborenenhandel- oder Versorgungsautomatik. Ihre Spalten zeigen die Statistik.</German>
+		<Russian>Список: корабли с автоматикой торговли или снабжения туземцев. Их столбцы показывают статистику.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DOMAIN</Tag>
+		<English>Land and sea, only land transports or only ships. It counts for the list and in every step of the total statistics.</English>
+		<German>Land und See, nur Landtransporter oder nur Schiffe. Gilt für die Liste und in jedem Schritt der Gesamtstatistik.</German>
+		<Russian>Суша и море, только наземные транспорты или только корабли. Действует для списка и на каждом шаге общей статистики.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_SEARCH</Tag>
+		<English>Search field: type a city, a good or the name of a transport. The list shows only matching transports (and, for the routes, the matching rows). Tab takes over the grey suggestion and offers the next one.</English>
+		<German>Suchfeld: tippe eine Stadt, eine Ware oder den Namen eines Transporters. Die Liste zeigt nur passende Transporter (und bei den Routen die passenden Zeilen). Tab übernimmt den grauen Vorschlag und bietet den nächsten an.</German>
+		<Russian>Поле поиска: введите город, товар или название транспорта. Список показывает только подходящие транспорты (а у маршрутов подходящие строки). Tab принимает серую подсказку и предлагает следующую.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_CLEAR_SEARCH</Tag>
+		<English>Clears the search.</English>
+		<German>Löscht die Suche.</German>
+		<Russian>Очищает поиск.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DANGER_ALL_SEA</Tag>
+		<English>The ships of the group in the dropdown above (whatever the search and the choice of land and sea show): what they do when enemy ships come near. Now: %s1. A click makes all of them evade (they go on with their routes and keep out of the way); if all evade already, all stop and wait for orders.</English>
+		<German>Die Schiffe der Gruppe im Dropdown oben (egal was Suche und Land/See zeigen): was sie tun, wenn feindliche Schiffe in die Nähe kommen. Jetzt: %s1. Ein Klick lässt alle ausweichen (sie fahren auf ihren Routen weiter und gehen aus dem Weg); weichen schon alle aus, halten alle an und warten auf Befehle.</German>
+		<Russian>Корабли группы из выпадающего списка выше (независимо от поиска и выбора суша/море): что они делают при приближении вражеских кораблей. Сейчас: %s1. Щелчок заставляет всех уклоняться (они продолжают маршруты и уходят с пути); если все уже уклоняются, все останавливаются и ждут приказов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DANGER_ALL_LAND</Tag>
+		<English>The land transports of the group in the dropdown above (whatever the search and the choice of land and sea show): what they do when enemy land units come near. Now: %s1. A click makes all of them evade; if all evade already, all stop and wait for orders.</English>
+		<German>Die Landtransporter der Gruppe im Dropdown oben (egal was Suche und Land/See zeigen): was sie tun, wenn feindliche Landeinheiten in die Nähe kommen. Jetzt: %s1. Ein Klick lässt alle ausweichen; weichen schon alle aus, halten alle an und warten auf Befehle.</German>
+		<Russian>Наземный транспорт группы из выпадающего списка выше (независимо от поиска и выбора суша/море): что они делают при приближении вражеских сухопутных юнитов. Сейчас: %s1. Щелчок заставляет всех уклоняться; если все уже уклоняются, все останавливаются и ждут приказов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_STOP_ALL</Tag>
+		<English>Stops the automation of all transports of the list, not only of this page: the group "%s1" (dropdowns above; a search narrows it). They go back to manual, which also takes their trade routes away. A second click puts them back while this screen is open.</English>
+		<German>Beendet die Automatik aller Transporter der Liste, nicht nur dieser Seite: der Gruppe "%s1" (Dropdowns oben; eine Suche schränkt sie ein). Sie gehen zurück auf manuell, das nimmt ihnen auch ihre Handelsrouten. Ein zweiter Klick stellt sie wieder her, solange dieser Bildschirm offen ist.</German>
+		<Russian>Отключает автоматику всех транспортов списка, а не только этой страницы: группы "%s1" (выпадающие списки выше; поиск сужает выбор). Они переходят на ручное управление, это снимает и их торговые маршруты. Повторный щелчок возвращает их, пока этот экран открыт.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_STOP_ALL_UNDO</Tag>
+		<English>Puts the transports back that the last click stopped: their automation and their trade routes.</English>
+		<German>Stellt die Transporter wieder her, die der letzte Klick gestoppt hat: ihre Automatik und ihre Handelsrouten.</German>
+		<Russian>Возвращает транспорты, остановленные последним щелчком: их автоматику и торговые маршруты.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_NAV_PREV_PAGE</Tag>
+		<English>Back by a page: %d1 transports.</English>
+		<German>Eine Seite zurück: %d1 Transporter.</German>
+		<Russian>Назад на страницу: %d1 транспортов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_NAV_PREV</Tag>
+		<English>Back by one transport.</English>
+		<German>Einen Transporter zurück.</German>
+		<Russian>Назад на один транспорт.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_NAV_NEXT</Tag>
+		<English>Forward by one transport.</English>
+		<German>Einen Transporter weiter.</German>
+		<Russian>Вперёд на один транспорт.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_NAV_NEXT_PAGE</Tag>
+		<English>Forward by a page: %d1 transports.</English>
+		<German>Eine Seite weiter: %d1 Transporter.</German>
+		<Russian>Вперёд на страницу: %d1 транспортов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_EXIT</Tag>
+		<English>Closes the manager (Esc does the same). The route changes are sent then.</English>
+		<German>Schließt den Manager (Esc macht dasselbe). Die Routenänderungen werden dann gesendet.</German>
+		<Russian>Закрывает менеджер (Esc делает то же). Изменения маршрутов отправляются при этом.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_EXIT_POPUP</Tag>
+		<English>Closes the statistics window and shows the columns again (Esc does the same).</English>
+		<German>Schließt das Statistik-Fenster und zeigt wieder die Spalten (Esc macht dasselbe).</German>
+		<Russian>Закрывает окно статистики и снова показывает столбцы (Esc делает то же).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_POPUP_CLOSE</Tag>
+		<English>Closes the statistics window (Esc does the same).</English>
+		<German>Schließt das Statistik-Fenster (Esc macht dasselbe).</German>
+		<Russian>Закрывает окно статистики (Esc делает то же).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_NAME</Tag>
+		<English>A click on the name renames the transport. A double click on its unit icon shows it on the map.</English>
+		<German>Ein Klick auf den Namen benennt den Transporter um. Ein Doppelklick auf sein Einheiten-Symbol zeigt ihn auf der Karte.</German>
+		<Russian>Щелчок по названию переименовывает транспорт. Двойной щелчок по значку юнита показывает его на карте.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_MANUAL</Tag>
+		<English>Takes the automation away from this transport (and with it its trade routes). It stays in the list; a click on the red text puts it back while this screen is open.</English>
+		<German>Nimmt diesem Transporter die Automatik (und damit seine Handelsrouten). Er bleibt in der Liste; ein Klick auf den roten Text stellt ihn wieder her, solange dieser Bildschirm offen ist.</German>
+		<Russian>Отключает автоматику этого транспорта (и его торговые маршруты). Он остаётся в списке; щелчок по красному тексту возвращает его, пока этот экран открыт.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_MANUAL_UNDO</Tag>
+		<English>Puts the transport back as it was: its automation and its trade routes (as long as this screen is open).</English>
+		<German>Stellt den Transporter wieder her, wie er war: seine Automatik und seine Handelsrouten (solange dieser Bildschirm offen ist).</German>
+		<Russian>Возвращает транспорт, каким он был: его автоматику и торговые маршруты (пока этот экран открыт).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DANGER_STOP</Tag>
+		<English>This transport stops and waits for orders when enemies of its kind come near. A click: it goes on with its routes and only keeps out of their way.</English>
+		<German>Dieser Transporter hält an und wartet auf Befehle, wenn Feinde seiner Art in die Nähe kommen. Ein Klick: Er fährt auf seinen Routen weiter und geht ihnen nur aus dem Weg.</German>
+		<Russian>Этот транспорт останавливается и ждёт приказов при приближении врагов его вида. Щелчок: он продолжает маршруты и лишь уходит с их пути.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DANGER_EVADE</Tag>
+		<English>This transport goes on with its routes when enemies of its kind come near and only keeps out of their way. A click: it stops and waits for orders.</English>
+		<German>Dieser Transporter fährt auf seinen Routen weiter, wenn Feinde seiner Art in die Nähe kommen, und geht ihnen nur aus dem Weg. Ein Klick: Er hält an und wartet auf Befehle.</German>
+		<Russian>Этот транспорт продолжает маршруты при приближении врагов его вида и лишь уходит с их пути. Щелчок: он останавливается и ждёт приказов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_SELECT_ALL</Tag>
+		<English>Gives this transport all routes that are listed in its column (not the ones to far harbors). A second click takes the change back.</English>
+		<German>Gibt diesem Transporter alle Routen, die in seiner Spalte stehen (nicht die zu fernen Häfen). Ein zweiter Klick nimmt die Änderung zurück.</German>
+		<Russian>Назначает этому транспорту все маршруты из его столбца (кроме маршрутов в дальние порты). Повторный щелчок отменяет изменение.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_SELECT_ALL_UNDO</Tag>
+		<English>Takes the change back: the routes of this transport are as they were before the click.</English>
+		<German>Nimmt die Änderung zurück: die Routen dieses Transporters sind wieder wie vor dem Klick.</German>
+		<Russian>Отменяет изменение: маршруты этого транспорта снова такие, какими были до щелчка.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_STATS</Tag>
+		<English>The statistics of this transport in a window of its own, with diagrams.</English>
+		<German>Die Statistik dieses Transporters in einem eigenen Fenster, mit Diagrammen.</German>
+		<Russian>Статистика этого транспорта в отдельном окне, с диаграммами.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_LOG</Tag>
+		<English>The log of this transport: the cargo of its last turns and its trips.</English>
+		<German>Das Log dieses Transporters: die Ladung seiner letzten Runden und seine Fahrten.</German>
+		<Russian>Журнал этого транспорта: груз за последние ходы и его рейсы.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_ROUTES</Tag>
+		<English>A click on a row gives this route to the transport or takes it away. The changes are sent when you close the manager.</English>
+		<German>Ein Klick auf eine Zeile gibt dem Transporter diese Route oder nimmt sie weg. Die Änderungen werden gesendet, wenn du den Manager schließt.</German>
+		<Russian>Щелчок по строке назначает транспорту этот маршрут или снимает его. Изменения отправляются при закрытии менеджера.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STATS_NONE</Tag>
+		<English>No statistics yet</English>
+		<German>Noch keine Statistik</German>
+		<Russian>Статистики пока нет</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TOTAL_TITLE_SHOWN</Tag>
+		<English>Shown transports of this page (%d1), figures per transport and turn</English>
+		<German>Angezeigte Transporter dieser Seite (%d1), Werte je Transporter und Runde</German>
+		<Russian>Показанные транспорты этой страницы (%d1), значения на транспорт и ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TOTAL_TITLE_MARKED</Tag>
+		<English>Marked transports (%d1), figures per transport and turn</English>
+		<German>Markierte Transporter (%d1), Werte je Transporter und Runde</German>
+		<Russian>Отмеченные транспорты (%d1), значения на транспорт и ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TOTAL_TITLE_EVERY</Tag>
+		<English>All transports of all types, with and without routes (%d1%s2), figures per transport and turn</English>
+		<German>Alle Transporter aller Typen, mit und ohne Route (%d1%s2), Werte je Transporter und Runde</German>
+		<Russian>Все транспорты всех типов, с маршрутами и без (%d1%s2), значения на транспорт и ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TOTAL_TITLE_ALL</Tag>
+		<English>All transports of the group "%s2" (%d1), figures per transport and turn</English>
+		<German>Alle Transporter der Gruppe "%s2" (%d1), Werte je Transporter und Runde</German>
+		<Russian>Все транспорты группы "%s2" (%d1), значения на транспорт и ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_NATIVE</Tag>
+		<English>Native trade (automatic)</English>
+		<German>Eingeborenenhandel (automatisch)</German>
+		<Russian>Торговля с туземцами (автоматически)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_NATIVE_ORDER_BUY</Tag>
+		<English>[COLOR_CYAN]Native trade: buys goods at the villages[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Eingeborenenhandel: kauft Waren bei den Dörfern[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Торговля с туземцами: закупает товары в деревнях[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_NATIVE_ORDER_SELL</Tag>
+		<English>[COLOR_CYAN]Native trade: sells goods at the villages[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Eingeborenenhandel: verkauft Waren an die Dörfer[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Торговля с туземцами: продаёт товары деревням[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_NATIVE_ORDER_EUROPE</Tag>
+		<English>[COLOR_CYAN]Native trade: in Europe, loads trade goods[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Eingeborenenhandel: in Europa, lädt Handelswaren[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Торговля с туземцами: в Европе, грузит товары[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_NATIVE_ORDER_SUPPLY</Tag>
+		<English>[COLOR_CYAN]Native supply: buys goods for the colony[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Eingeborenen-Versorgung: kauft Waren für die Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Снабжение у туземцев: закупает товары для колонии[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_NATIVE_ORDER_VILLAGE</Tag>
+		<English>[COLOR_CYAN]Heads for the village %s1_village[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Fährt zum Dorf %s1_village[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Идёт к деревне %s1_village[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_NATIVE_ORDER_HOME</Tag>
+		<English>[COLOR_CYAN]Home colony: %s1_city[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Heimatkolonie: %s1_city[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Родная колония: %s1_city[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_STOP_ALL_UNDO</Tag>
+		<English>Put the stopped transports back</English>
+		<German>Gestoppte Transporter wiederherstellen</German>
+		<Russian>Вернуть остановленные транспорты</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_STOP_ALL</Tag>
+		<English>Stop all of the group</English>
+		<German>Alle der Gruppe stoppen</German>
+		<Russian>Остановить всю группу</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STOP_DONE</Tag>
+		<English>%d1 transports set to manual, %d2 of them on a voyage (they stop when they arrive)</English>
+		<German>%d1 Transporter auf manuell gestellt, davon %d2 auf Überfahrt (sie halten bei der Ankunft an)</German>
+		<Russian>%d1 транспортов переведено на ручное управление, из них %d2 в пути (остановятся по прибытии)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_UTIL</Tag>
+		<English>Utilization of the %d1 turns in service</English>
+		<German>Auslastung der %d1 Runden im Einsatz</German>
+		<Russian>Загрузка за %d1 ходов службы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_UTIL_LEGEND</Tag>
+		<English>Red: empty %d1%%   Yellow: up to half %d2%%   Blue: more than half %d3%%   Green: full %d4%%</English>
+		<German>Rot: leer %d1 %%   Gelb: bis zur Hälfte %d2 %%   Blau: mehr als die Hälfte %d3 %%   Grün: voll %d4 %%</German>
+		<Russian>Красный: пусто %d1%%   Жёлтый: до половины %d2%%   Синий: больше половины %d3%%   Зелёный: полностью %d4%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_GOLD</Tag>
+		<English>Gold</English>
+		<German>Gold</German>
+		<Russian>Золото</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_VALUE</Tag>
+		<English>Unloaded value before taxes</English>
+		<German>Entladener Wert brutto</German>
+		<Russian>Выгружено до налогов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_MARKETS</Tag>
+		<English>Markets and custom houses</English>
+		<German>Märkte und Zollhäuser</German>
+		<Russian>Рынки и таможни</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_MARKETS</Tag>
+		<English>Opens the statistics of your colonies: what their markets sold to the colonists, what the custom houses sold, the surplus of the warehouses that was sold without a custom house and the surplus that was lost. Closing the window brings you back here.</English>
+		<German>Öffnet die Statistik deiner Kolonien: was ihre Märkte an die Kolonisten verkauft haben, was die Zollhäuser verkauft haben, den Überschuss der Lager, der ohne Zollhaus verkauft wurde, und den Überschuss, der verloren ging. Beim Schließen des Fensters kommst du hierher zurück.</German>
+		<Russian>Открывает статистику ваших колоний: что их рынки продали колонистам, что продали таможни, излишки складов, проданные без таможни, и излишки, которые пропали. При закрытии окна вы вернётесь сюда.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_TITLE</Tag>
+		<English>Markets and custom houses</English>
+		<German>Märkte und Zollhäuser</German>
+		<Russian>Рынки и таможни</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_ALL_COLONIES</Tag>
+		<English>All colonies</English>
+		<German>Alle Kolonien</German>
+		<Russian>Все колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_VIEW_TOTAL</Tag>
+		<English>View: whole game (click: last turns)</English>
+		<German>Ansicht: gesamtes Spiel (Klick: letzte Runden)</German>
+		<Russian>Вид: вся игра (щелчок: последние ходы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_VIEW_RECENT</Tag>
+		<English>View: since turn %d1 (click: whole game)</English>
+		<German>Ansicht: seit Runde %d1 (Klick: gesamtes Spiel)</German>
+		<Russian>Вид: с хода %d1 (щелчок: вся игра)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_TOTAL</Tag>
+		<English>Gold in total</English>
+		<German>Gold gesamt</German>
+		<Russian>Золото всего</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_MARKET</Tag>
+		<English>Markets</English>
+		<German>Märkte</German>
+		<Russian>Рынки</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_CUSTOM</Tag>
+		<English>Custom houses</English>
+		<German>Zollhäuser</German>
+		<Russian>Таможни</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_SURPLUS</Tag>
+		<English>Overflow sold</English>
+		<German>Überlauf verkauft</German>
+		<Russian>Излишки проданы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_LOST</Tag>
+		<English>Overflow lost (value)</English>
+		<German>Überlauf verloren (Wert)</German>
+		<Russian>Излишки потеряны (стоимость)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_PER_TURN</Tag>
+		<English>Gold per turn</English>
+		<German>Gold pro Runde</German>
+		<Russian>Золото за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_PER_TURN_NOTE</Tag>
+		<English>average of the last %d1 turns</English>
+		<German>Durchschnitt der letzten %d1 Runden</German>
+		<Russian>в среднем за последние %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_PER_TURN_SINCE</Tag>
+		<English>average since turn %d1 (%d2 turns)</English>
+		<German>Durchschnitt seit Runde %d1 (%d2 Runden)</German>
+		<Russian>в среднем с хода %d1 (%d2 ходов)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_WINDOW</Tag>
+		<English>last %d1 turns, %s2 per turn</English>
+		<German>letzte %d1 Runden, %s2 pro Runde</German>
+		<Russian>последние %d1 ходов, %s2 за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP</Tag>
+		<English>Military upkeep</English>
+		<German>Militärunterhalt</German>
+		<Russian>Содержание армии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_NOW</Tag>
+		<English>%d1 units counted, per turn now</English>
+		<German>%d1 Einheiten berücksichtigt, pro Runde jetzt</German>
+		<Russian>учтено юнитов: %d1, за ход сейчас</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_AVG</Tag>
+		<English>avg. %d1 units counted, per turn, last %d2 turns</English>
+		<German>Ø %d1 Einheiten berücksichtigt, pro Runde, letzte %d2 Runden</German>
+		<Russian>в среднем %d1 юнитов, за ход, последние %d2 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_NONE</Tag>
+		<English>not recorded yet for this window</English>
+		<German>für dieses Fenster noch nicht erfasst</German>
+		<Russian>за это окно ещё не записано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LEG_UPKEEP</Tag>
+		<English>Military upkeep</English>
+		<German>Militärunterhalt</German>
+		<Russian>Содержание армии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_AUTOPLAY_INTERRUPTED</Tag>
+		<English>Autoplay interrupted (Escape held): you take over again after this turn.</English>
+		<German>Autoplay unterbrochen (Esc gehalten): Du übernimmst nach dieser Runde wieder.</German>
+		<Russian>Автоигра прервана (удержание Esc): после этого хода управление вернётся к вам.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_WINDOW</Tag>
+		<English>last %d1 turns</English>
+		<German>letzte %d1 Runden</German>
+		<Russian>последние %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_WINDOW_NONE</Tag>
+		<English>not recorded yet for this window</English>
+		<German>für dieses Fenster noch nicht erfasst</German>
+		<Russian>за это окно ещё не записано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_AMOUNT</Tag>
+		<English>%s1 goods</English>
+		<German>%s1 Waren</German>
+		<Russian>товаров: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_AFRICA</Tag>
+		<English>%d1%% from Africa</English>
+		<German>%d1%% aus Afrika</German>
+		<Russian>%d1%% из Африки</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_NO_CUSTOM</Tag>
+		<English>no custom house</English>
+		<German>ohne Zollhaus</German>
+		<Russian>без таможни</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_HISTORY</Tag>
+		<English>Gold per %d1 turns</English>
+		<German>Gold je %d1 Runden</German>
+		<Russian>Золото за каждые %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_COLONIES</Tag>
+		<English>Best colonies (gold)</English>
+		<German>Beste Kolonien (Gold)</German>
+		<Russian>Лучшие колонии (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_GOODS</Tag>
+		<English>Best goods (gold)</English>
+		<German>Beste Waren (Gold)</German>
+		<Russian>Лучшие товары (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_LOST</Tag>
+		<English>Lost goods (value)</English>
+		<German>Verlorene Waren (Wert)</German>
+		<Russian>Потерянные товары (стоимость)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LOST_NOTE</Tag>
+		<English>In brackets: the amount. Value: the price of Europe.</English>
+		<German>In Klammern: die Menge. Wert: der Preis in Europa.</German>
+		<Russian>В скобках: количество. Стоимость: цена в Европе.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_SHARES</Tag>
+		<English>Shares</English>
+		<German>Anteile</German>
+		<Russian>Доли</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_TABLE</Tag>
+		<English>All goods</English>
+		<German>Alle Waren</German>
+		<Russian>Все товары</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LEG_MARKET</Tag>
+		<English>Market</English>
+		<German>Markt</German>
+		<Russian>Рынок</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LEG_CUSTOM</Tag>
+		<English>Custom house</English>
+		<German>Zollhaus</German>
+		<Russian>Таможня</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LEG_SURPLUS</Tag>
+		<English>Overflow sold</English>
+		<German>Überlauf verkauft</German>
+		<Russian>Излишки проданы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LEG_LOST</Tag>
+		<English>Overflow lost</English>
+		<German>Überlauf verloren</German>
+		<Russian>Излишки потеряны</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LEG_GOLD</Tag>
+		<English>Treasury (right scale, zoomed)</English>
+		<German>Kasse (rechte Skala, gezoomt)</German>
+		<Russian>Казна (правая шкала, увеличено)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_GOLD_STOCK</Tag>
+		<English>Treasury</English>
+		<German>Kassenstand</German>
+		<Russian>Казна</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_SOLD</Tag>
+		<English>Sold</English>
+		<German>Verkauft</German>
+		<Russian>Продано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_SHARE_SOURCES</Tag>
+		<English>Gold by source</English>
+		<German>Gold nach Quelle</German>
+		<Russian>Золото по источникам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_SHARE_PORT</Tag>
+		<English>Custom houses: gold by port</English>
+		<German>Zollhäuser: Gold nach Hafen</German>
+		<Russian>Таможни: золото по портам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_SHARE_SOLD_LOST</Tag>
+		<English>Goods: sold or lost (amount)</English>
+		<German>Waren: verkauft oder verloren (Menge)</German>
+		<Russian>Товары: продано или потеряно (количество)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_GOOD</Tag>
+		<English>Good</English>
+		<German>Ware</German>
+		<Russian>Товар</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_MARKET_AMOUNT</Tag>
+		<English>Market: amount</English>
+		<German>Markt: Menge</German>
+		<Russian>Рынок: кол-во</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_MARKET_GOLD</Tag>
+		<English>Market: gold</English>
+		<German>Markt: Gold</German>
+		<Russian>Рынок: золото</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_CUSTOM_AMOUNT</Tag>
+		<English>Custom h.: amount</English>
+		<German>Zollhaus: Menge</German>
+		<Russian>Таможня: кол-во</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_CUSTOM_GOLD</Tag>
+		<English>Custom h.: gold</English>
+		<German>Zollhaus: Gold</German>
+		<Russian>Таможня: золото</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_SURPLUS_AMOUNT</Tag>
+		<English>Overflow: amount</English>
+		<German>Überlauf: Menge</German>
+		<Russian>Излишки: кол-во</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_SURPLUS_GOLD</Tag>
+		<English>Overflow: gold</English>
+		<German>Überlauf: Gold</German>
+		<Russian>Излишки: золото</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_LOST_AMOUNT</Tag>
+		<English>Lost: amount</English>
+		<German>Verloren: Menge</German>
+		<Russian>Потеряно: кол-во</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_LOST_VALUE</Tag>
+		<English>Lost: value</English>
+		<German>Verloren: Wert</German>
+		<Russian>Потеряно: стоимость</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_COL_PRICE</Tag>
+		<English>Avg. price</English>
+		<German>Ø Preis</German>
+		<Russian>Ср. цена</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_NO_DATA</Tag>
+		<English>Nothing sold yet (counted since this version of the mod).</English>
+		<German>Noch nichts verkauft (gezählt seit dieser Version der Mod).</German>
+		<Russian>Пока ничего не продано (учёт ведётся с этой версии мода).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_NO_LOSS</Tag>
+		<English>No goods lost.</English>
+		<German>Keine Waren verloren.</German>
+		<Russian>Товары не потеряны.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_NO_HISTORY</Tag>
+		<English>The curve starts after %d1 turns.</English>
+		<German>Die Kurve beginnt nach %d1 Runden.</German>
+		<Russian>Кривая начнётся через %d1 ходов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_TURN</Tag>
+		<English>T%d1</English>
+		<German>R%d1</German>
+		<Russian>Х%d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_HOVER</Tag>
+		<English>Turns %d1-%d2:</English>
+		<German>Runden %d1-%d2:</German>
+		<Russian>Ходы %d1-%d2:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STATS_PAGE_OVERVIEW</Tag>
+		<English>Page: overview (click: details)</English>
+		<German>Seite: Übersicht (Klick: Details)</German>
+		<Russian>Страница: обзор (щелчок: подробности)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STATS_PAGE_DETAILS</Tag>
+		<English>Page: details (click: overview)</English>
+		<German>Seite: Details (Klick: Übersicht)</German>
+		<Russian>Страница: подробности (щелчок: обзор)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_TOTAL</Tag>
+		<English>View: whole service (click: last turns)</English>
+		<German>Ansicht: gesamter Dienst (Klick: letzte Runden)</German>
+		<Russian>Вид: вся служба (щелчок: последние ходы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_RECENT</Tag>
+		<English>View: since turn %d1 (click: whole service)</English>
+		<German>Ansicht: seit Runde %d1 (Klick: gesamter Dienst)</German>
+		<Russian>Вид: с хода %d1 (щелчок: вся служба)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_STATS_PAGE</Tag>
+		<English>Switches between the overview (the diagrams of the utilization, the gold and the comparison of the transports) and the details (the curve of the earnings, the goods, the destinations, where the transports stood still, the danger).</English>
+		<German>Wechselt zwischen der Übersicht (die Diagramme der Auslastung, des Goldes und der Vergleich der Transporter) und den Details (die Kurve des Ertrags, die Waren, die Ziele, wo die Transporter standen, die Gefahr).</German>
+		<Russian>Переключает между обзором (диаграммы загрузки, золота и сравнение транспортов) и подробностями (кривая дохода, товары, пункты назначения, места простоя, опасность).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_STATS_VIEW</Tag>
+		<English>Switches between everything since the transports are in service and the last turns (10 to 20 turns: since the start of the block of 10 turns before the current one). The table on the left changes too.</English>
+		<German>Wechselt zwischen allem seit Dienstbeginn der Transporter und den letzten Runden (10 bis 20 Runden: seit Beginn des 10-Runden-Blocks vor dem aktuellen). Die Tabelle links ändert sich mit.</German>
+		<Russian>Переключает между всем временем службы транспортов и последними ходами (от 10 до 20 ходов: с начала блока из 10 ходов перед текущим). Таблица слева тоже меняется.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_EARNINGS</Tag>
+		<English>Earnings</English>
+		<German>Ertrag</German>
+		<Russian>Доход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_EARNINGS_SUB</Tag>
+		<English>sales and deals minus purchases</English>
+		<German>Verkäufe und Deals minus Einkäufe</German>
+		<Russian>продажи и сделки минус покупки</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_PER_TURN</Tag>
+		<English>Earnings per turn</English>
+		<German>Ertrag pro Runde</German>
+		<Russian>Доход за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_PER_TURN_SUB</Tag>
+		<English>per turn in service (%s1 turns)</English>
+		<German>pro Runde im Dienst (%s1 Runden)</German>
+		<Russian>за ход службы (%s1 ходов)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_UTIL</Tag>
+		<English>Cargo space used</English>
+		<German>Laderaum genutzt</German>
+		<Russian>Использование трюма</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_UTIL_SUB</Tag>
+		<English>slots used of all slots</English>
+		<German>belegte Plätze von allen Plätzen</German>
+		<Russian>занятые места из всех мест</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_EMPTY</Tag>
+		<English>Empty runs</English>
+		<German>Leerfahrten</German>
+		<Russian>Пустые рейсы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_SHARE_SUB</Tag>
+		<English>of the turns in service (%s1 turns)</English>
+		<German>der Runden im Dienst (%s1 Runden)</German>
+		<Russian>от ходов службы (%s1 ходов)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_IDLE</Tag>
+		<English>Standing still</English>
+		<German>Stillstand</German>
+		<Russian>Простой</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_MARGIN</Tag>
+		<English>Margin on the paid goods</English>
+		<German>Marge auf bezahlte Waren</German>
+		<Russian>Маржа на оплаченные товары</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TILE_MARGIN_SUB</Tag>
+		<English>goods bought in ports and sold again</English>
+		<German>in Häfen gekaufte und wieder verkaufte Waren</German>
+		<Russian>товары, купленные в портах и проданные снова</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_NO_DATA</Tag>
+		<English>Nothing counted yet (counted since this version of the mod).</English>
+		<German>Noch nichts gezählt (gezählt seit dieser Version der Mod).</German>
+		<Russian>Пока ничего не учтено (учёт ведётся с этой версии мода).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_HISTORY</Tag>
+		<English>Earnings per %d1 turns</English>
+		<German>Ertrag je %d1 Runden</German>
+		<Russian>Доход за каждые %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LEG_EARNINGS</Tag>
+		<English>Earnings</English>
+		<German>Ertrag</German>
+		<Russian>Доход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LEG_AMOUNT</Tag>
+		<English>Goods delivered (amount, right scale)</English>
+		<German>Waren geliefert (Menge, rechte Skala)</German>
+		<Russian>Доставлено товаров (количество, правая шкала)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LEG_COLONY</Tag>
+		<English>Unloaded in colonies (value)</English>
+		<German>In Kolonien entladen (Wert)</German>
+		<Russian>Выгружено в колониях (стоимость)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LEG_SOLD</Tag>
+		<English>Sold</English>
+		<German>Verkauft</German>
+		<Russian>Продано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_GOODS</Tag>
+		<English>Value by good</English>
+		<German>Wert nach Ware</German>
+		<Russian>Стоимость по товарам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_PLACES</Tag>
+		<English>Destinations (value, amount)</English>
+		<German>Ziele (Wert, Menge)</German>
+		<Russian>Пункты назначения (стоимость, кол-во)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_IDLE</Tag>
+		<English>Standing still (turns)</English>
+		<German>Stillstand (Runden)</German>
+		<Russian>Простой (ходы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_PLACE_OTHER</Tag>
+		<English>Other places</English>
+		<German>Andere Orte</German>
+		<Russian>Другие места</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_TABLE</Tag>
+		<English>Goods</English>
+		<German>Waren</German>
+		<Russian>Товары</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_MARGIN</Tag>
+		<English>Margin on the paid goods: %s1 (profit %s2 on %s3)</English>
+		<German>Marge auf bezahlte Waren: %s1 (Gewinn %s2 auf %s3)</German>
+		<Russian>Маржа на оплаченные товары: %s1 (прибыль %s2 на %s3)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_GOOD</Tag>
+		<English>Good</English>
+		<German>Ware</German>
+		<Russian>Товар</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_SOLD</Tag>
+		<English>Sold</English>
+		<German>Verkauft</German>
+		<Russian>Продано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_SELL</Tag>
+		<English>Avg. sale</English>
+		<German>Ø Verkauf</German>
+		<Russian>Ср. продажа</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_BOUGHT</Tag>
+		<English>Bought</English>
+		<German>Gekauft</German>
+		<Russian>Куплено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_BUY</Tag>
+		<English>Avg. purchase</English>
+		<German>Ø Einkauf</German>
+		<Russian>Ср. покупка</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_PROFIT</Tag>
+		<English>Profit/piece</English>
+		<German>Gewinn/Stück</German>
+		<Russian>Прибыль/шт.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_COLONY</Tag>
+		<English>To colonies</English>
+		<German>In Kolonien</German>
+		<Russian>В колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_COL_DEAL</Tag>
+		<English>In deals</English>
+		<German>In Deals</German>
+		<Russian>В сделках</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_DANGER</Tag>
+		<English>Danger</English>
+		<German>Gefahr</German>
+		<Russian>Опасность</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_DANGER_TURNS</Tag>
+		<English>Turns with an enemy near: %d1 (%d2%% of the turns in service)</English>
+		<German>Runden mit Feind in der Nähe: %d1 (%d2%% der Runden im Dienst)</German>
+		<Russian>Ходов с врагом рядом: %d1 (%d2%% ходов службы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_DANGER_STOPS</Tag>
+		<English>Automation stopped because of an enemy: %d1</English>
+		<German>Automatik wegen Feind gestoppt: %d1</German>
+		<Russian>Автоматика остановлена из-за врага: %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_DANGER_ATTACKED</Tag>
+		<English>Attacked by an enemy: %d1</English>
+		<German>Von einem Feind angegriffen: %d1</German>
+		<Russian>Атакован врагом: %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LOST_TITLE</Tag>
+		<English>Lost (all your transports):</English>
+		<German>Verloren (alle deine Transporter):</German>
+		<Russian>Потеряно (все ваши транспорты):</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LOST_SEA</Tag>
+		<English>Ships: %d1 (cargo: %s2 goods, worth %s3 gold)</English>
+		<German>Schiffe: %d1 (Ladung: %s2 Waren, Wert %s3 Gold)</German>
+		<Russian>Корабли: %d1 (груз: %s2 товаров, стоимость %s3 золота)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LOST_LAND</Tag>
+		<English>Land transports: %d1 (cargo: %s2 goods, worth %s3 gold)</English>
+		<German>Landtransporte: %d1 (Ladung: %s2 Waren, Wert %s3 Gold)</German>
+		<Russian>Сухопутные транспорты: %d1 (груз: %s2 товаров, стоимость %s3 золота)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_PAID</Tag>
+		<English>Paid for goods</English>
+		<German>Für Waren bezahlt</German>
+		<Russian>Оплата товаров</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_TAX</Tag>
+		<English>Taxes and fees</English>
+		<German>Steuern und Gebühren</German>
+		<Russian>Налоги и сборы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_BALANCE</Tag>
+		<English>Earnings</English>
+		<German>Ertrag</German>
+		<Russian>Доход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_REVENUE</Tag>
+		<English>Revenue by source</English>
+		<German>Einnahmen nach Quelle</German>
+		<Russian>Доход по источникам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_EUROPE</Tag>
+		<English>Europe</English>
+		<German>Europa</German>
+		<Russian>Европа</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_AFRICA</Tag>
+		<English>Africa</English>
+		<German>Afrika</German>
+		<Russian>Африка</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_ROYAL</Tag>
+		<English>Port Royal</English>
+		<German>Port Royal</German>
+		<Russian>Порт-Ройал</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_DEAL</Tag>
+		<English>Deals (natives, players)</English>
+		<German>Handel (Eingeborene, Spieler)</German>
+		<Russian>Сделки (туземцы, игроки)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_COLONY</Tag>
+		<English>Colonies</English>
+		<German>Kolonien</German>
+		<Russian>Колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_IDLE</Tag>
+		<English>Standing still and underway in the %d1 turns in service</English>
+		<German>Stillstand und unterwegs in den %d1 Runden im Dienst</German>
+		<Russian>Простой и движение за %d1 ходов службы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_IDLE_LEGEND</Tag>
+		<English>Red: standing still %d1%% (%d2 turns)   Green: underway %d3%%</English>
+		<German>Rot: steht still %d1 %% (%d2 Runden)   Grün: unterwegs %d3 %%</German>
+		<Russian>Красный: простой %d1%% (%d2 ходов)   Зелёный: в пути %d3%%</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_GOLD</Tag>
+		<English>Gold per turn in service by transport (green: the best, yellow: the weakest)</English>
+		<German>Gold je Runde im Dienst nach Transporter (grün: die besten, gelb: die schwächsten)</German>
+		<Russian>Золото за ход службы по транспортам (зелёный: лучшие, жёлтый: слабейшие)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_EMPTY</Tag>
+		<English>Empty runs in % of the turns, highest first</English>
+		<German>Leerfahrten in % der Runden, höchste zuerst</German>
+		<Russian>Пустые рейсы в % ходов, наибольшие сверху</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_LOG</Tag>
+		<English>Goods per turn (last %d1 turns): blue on board, green unloaded</English>
+		<German>Waren je Runde (letzte %d1 Runden): blau an Bord, grün entladen</German>
+		<Russian>Товары по ходам (последние %d1): синий на борту, зелёный выгружено</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_ROUTE</Tag>
@@ -4541,12 +5675,6 @@
 		<Russian>За занятую ячейку: %d1[ICON_GOLD]</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_TS_BAL_MARGIN</Tag>
-		<English>Margin on the paid goods: %d1%%</English>
-		<German>Marge auf die bezahlten Waren: %d1%%</German>
-		<Russian>Маржа на оплаченные товары: %d1%%</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_WTP_TS_BAL_TAX</Tag>
 		<English>Taxes and fees taken: %d1[ICON_GOLD]</English>
 		<German>Steuern und Abgaben abgezogen: %d1[ICON_GOLD]</German>
@@ -4733,12 +5861,6 @@
 		<Russian>Баланс %d1[ICON_GOLD] / %d2 занятых мест (занятые места, сумма за все ходы) = %d3[ICON_GOLD]</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_TSX_BAL_MARGIN</Tag>
-		<English>Balance %d1[ICON_GOLD] / paid for goods %d2[ICON_GOLD] = %d3%%</English>
-		<German>Bilanz %d1[ICON_GOLD] / bezahlte Waren %d2[ICON_GOLD] = %d3%%</German>
-		<Russian>Баланс %d1[ICON_GOLD] / оплаченные товары %d2[ICON_GOLD] = %d3%%</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_WTP_TSX_BAL_TAX</Tag>
 		<English>Price before tax minus the gold received, summed over all sales.[NEWLINE]Already deducted: the revenue lines show the gold after taxes and fees.</English>
 		<German>Preis vor Steuer minus erhaltenes Gold, über alle Verkäufe summiert.[NEWLINE]Schon abgezogen: die Erlöszeilen zeigen das Gold nach Steuern und Gebühren.</German>
@@ -4785,12 +5907,6 @@
 		<English>Gold spent on goods since the start of the trip: %d1[ICON_GOLD]</English>
 		<German>Seit Fahrtbeginn für Waren ausgegebenes Gold: %d1[ICON_GOLD]</German>
 		<Russian>Золото, потраченное на товары с начала рейса: %d1[ICON_GOLD]</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_TSX_TRIP_MARGIN</Tag>
-		<English>Balance of the trip %d1[ICON_GOLD] / paid %d2[ICON_GOLD] = %d3%%</English>
-		<German>Bilanz der Fahrt %d1[ICON_GOLD] / bezahlt %d2[ICON_GOLD] = %d3%%</German>
-		<Russian>Баланс рейса %d1[ICON_GOLD] / оплачено %d2[ICON_GOLD] = %d3%%</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TSX_TRIP_PER_TURN</Tag>

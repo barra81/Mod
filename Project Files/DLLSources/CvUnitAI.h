@@ -496,6 +496,8 @@ protected:
 	int AI_nativeMusketMinPrice(int iAmount) const;
 	int AI_nativeTradeMusketsAboard() const;
 	int AI_nativeTradeCargoCount(bool bGoods, bool* pbMuskets) const;
+	int AI_nativeTradeBoycottedCount() const; // goods aboard the king does not buy (boycott): they cannot be sold in Europe
+	void AI_unloadBoycottedGoods(); // puts them ashore in the colony the ship is in
 	void AI_nativeTradeShipMove();
 	void AI_explorerShipMove();
 	bool AI_nativeTradeEurope();

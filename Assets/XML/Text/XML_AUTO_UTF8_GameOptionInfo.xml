@@ -581,12 +581,6 @@
 		<Russian>ИИ сохраняет лишь часть бонусов уровня сложности: более дешёвые юниты и цены в Европе, более быструю иммиграцию, более быстрый рост городов и более дешёвые здания, бонус +50% к настроению мятежа в его городах (он даёт городу бонусы ко всем доходам), а также полную цену за товары, переполняющие склад и сразу продаваемые. Кроме того, ИИ ограничивает свою армию: он стремится быть сильнее собственного экспедиционного корпуса (войск, которые король пришлёт после объявления независимости) и сильнейшего игрока-человека, но заметно выше этого перестаёт строить и покупать солдат, потому что большая колониальная армия лишь заставляет короля вооружаться дальше. Войны с европейскими державами и война за независимость не ограничиваются. ИИ основывает меньше колоний и имеет меньше юнитов, что экономит время хода на больших картах. Ограничение начинается с уровня сложности «Конкистадор» и ступенчато: на более высоких уровнях ИИ сохраняет чуть больше своего бонуса. Значения для каждого уровня можно изменить в WTP_Settings.txt.</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_2</Tag>
-		<English>At most 2 European AI players</English>
-		<German>Höchstens 2 europäische KI-Spieler</German>
-		<Russian>Не более 2 европейских ИИ</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_3</Tag>
 		<English>At most 3 European AI players</English>
 		<German>Höchstens 3 europäische KI-Spieler</German>
@@ -599,16 +593,22 @@
 		<Russian>Не более 4 европейских ИИ</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_5</Tag>
+		<English>At most 5 European AI players</English>
+		<German>Höchstens 5 europäische KI-Spieler</German>
+		<Russian>Не более 5 европейских ИИ</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_6</Tag>
 		<English>At most 6 European AI players</English>
 		<German>Höchstens 6 europäische KI-Spieler</German>
 		<Russian>Не более 6 европейских ИИ</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_8</Tag>
-		<English>At most 8 European AI players</English>
-		<German>Höchstens 8 europäische KI-Spieler</German>
-		<Russian>Не более 8 европейских ИИ</Russian>
+		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_7</Tag>
+		<English>At most 7 European AI players</English>
+		<German>Höchstens 7 europäische KI-Spieler</German>
+		<Russian>Не более 7 европейских ИИ</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Tag>

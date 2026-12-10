@@ -54,6 +54,9 @@ EXPERT_QUEUE_SCREEN = 36
 # WTP: window of the production choice (replaces the popup 'What would you like to build')
 PRODUCTION_CHOOSER_SCREEN = 37
 
+# WTP: markets and custom houses of the colonies (dashboard, opened from the trade route manager)
+MARKET_STATS_SCREEN = 38
+
 MAIN_INTERFACE = 99
 
 ### XML editor - start - Nightinggale

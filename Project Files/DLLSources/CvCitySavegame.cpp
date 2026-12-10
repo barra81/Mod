@@ -206,6 +206,17 @@ enum SavegameVariableTypes
 	CitySave_ExpertMaxTravelTurns,
 	// expert queue - end
 	CitySave_StorageOverfillOk, // WTP: deliveries into the full warehouse allowed (trade route preset 2)
+	// WTP: statistics of the market and the custom house (see CvCity::getMarketStat)
+	CitySave_MarketStats,
+	CitySave_MsSnapCur,
+	CitySave_MsSnapPrev,
+	CitySave_MsHistBase,
+	CitySave_MsHistory,
+	CitySave_MsRecentBlock,
+	CitySave_MsHistBlock,
+	CitySave_MsAmtHistBase, // WTP: the history of the amounts of goods (see CvCity::rollMarketStats)
+	CitySave_MsAmtHistory,
+	CitySave_MsAmtHistBlock,
 	NUM_CITYSAVE_ENUM_VALUES,
 };
 
@@ -341,6 +352,16 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		// expert queue - start
 		case CitySave_ExpertMinTeachLevel: return "CitySave_ExpertMinTeachLevel";
 		case CitySave_ExpertMaxTravelTurns: return "CitySave_ExpertMaxTravelTurns";
+		case CitySave_MarketStats: return "CitySave_MarketStats";
+		case CitySave_MsSnapCur: return "CitySave_MsSnapCur";
+		case CitySave_MsSnapPrev: return "CitySave_MsSnapPrev";
+		case CitySave_MsHistBase: return "CitySave_MsHistBase";
+		case CitySave_MsHistory: return "CitySave_MsHistory";
+		case CitySave_MsRecentBlock: return "CitySave_MsRecentBlock";
+		case CitySave_MsHistBlock: return "CitySave_MsHistBlock";
+		case CitySave_MsAmtHistBase: return "CitySave_MsAmtHistBase";
+		case CitySave_MsAmtHistory: return "CitySave_MsAmtHistory";
+		case CitySave_MsAmtHistBlock: return "CitySave_MsAmtHistBlock";
 		case CitySave_StorageOverfillOk: return "CitySave_StorageOverfillOk";
 		// expert queue - end
 	}
@@ -449,6 +470,16 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	// expert queue - start
 	m_iExpertMinTeachLevel = defaultExpertMinTeachLevel;
 	m_iExpertMaxTravelTurns = defaultExpertMaxTravelTurns;
+	m_aiMarketStats.clear();
+	m_aiMsSnapCur.clear();
+	m_aiMsSnapPrev.clear();
+	m_aiMsHistBase.clear();
+	m_aiMsHistory.clear();
+	m_iMsRecentBlock = -1;
+	m_iMsHistBlock = -1;
+	m_aiMsAmtHistBase.clear();
+	m_aiMsAmtHistory.clear();
+	m_iMsAmtHistBlock = -1;
 	m_iExpertTravelCacheTurn = -1; // UI cache, not saved
 	m_iExpertTravelCacheLimit = -1;
 	m_iExpertTravelCacheCities = -1;
@@ -661,6 +692,16 @@ void CvCity::read(CvSavegameReader reader)
 		// expert queue - start
 		case CitySave_ExpertMinTeachLevel                        : reader.Read(m_iExpertMinTeachLevel)                      ; break;
 		case CitySave_ExpertMaxTravelTurns                       : reader.Read(m_iExpertMaxTravelTurns)                     ; break;
+		case CitySave_MarketStats: reader.Read(m_aiMarketStats); break;
+		case CitySave_MsSnapCur: reader.Read(m_aiMsSnapCur); break;
+		case CitySave_MsSnapPrev: reader.Read(m_aiMsSnapPrev); break;
+		case CitySave_MsHistBase: reader.Read(m_aiMsHistBase); break;
+		case CitySave_MsHistory: reader.Read(m_aiMsHistory); break;
+		case CitySave_MsRecentBlock: reader.Read(m_iMsRecentBlock); break;
+		case CitySave_MsHistBlock: reader.Read(m_iMsHistBlock); break;
+		case CitySave_MsAmtHistBase: reader.Read(m_aiMsAmtHistBase); break;
+		case CitySave_MsAmtHistory: reader.Read(m_aiMsAmtHistory); break;
+		case CitySave_MsAmtHistBlock: reader.Read(m_iMsAmtHistBlock); break;
 		// expert queue - end
 		}
 	}
@@ -778,6 +819,37 @@ void CvCity::write(CvSavegameWriter writer)
 	// expert queue - start
 	writer.Write(CitySave_ExpertMinTeachLevel, m_iExpertMinTeachLevel, defaultExpertMinTeachLevel);
 	writer.Write(CitySave_ExpertMaxTravelTurns, m_iExpertMaxTravelTurns, defaultExpertMaxTravelTurns);
+	if (!m_aiMarketStats.empty())
+	{
+		writer.Write(CitySave_MarketStats, m_aiMarketStats);
+	}
+	if (!m_aiMsSnapCur.empty())
+	{
+		writer.Write(CitySave_MsSnapCur, m_aiMsSnapCur);
+	}
+	if (!m_aiMsSnapPrev.empty())
+	{
+		writer.Write(CitySave_MsSnapPrev, m_aiMsSnapPrev);
+	}
+	if (!m_aiMsHistBase.empty())
+	{
+		writer.Write(CitySave_MsHistBase, m_aiMsHistBase);
+	}
+	if (!m_aiMsHistory.empty())
+	{
+		writer.Write(CitySave_MsHistory, m_aiMsHistory);
+	}
+	writer.Write(CitySave_MsRecentBlock, m_iMsRecentBlock, -1);
+	writer.Write(CitySave_MsHistBlock, m_iMsHistBlock, -1);
+	if (!m_aiMsAmtHistBase.empty())
+	{
+		writer.Write(CitySave_MsAmtHistBase, m_aiMsAmtHistBase);
+	}
+	if (!m_aiMsAmtHistory.empty())
+	{
+		writer.Write(CitySave_MsAmtHistory, m_aiMsAmtHistory);
+	}
+	writer.Write(CitySave_MsAmtHistBlock, m_iMsAmtHistBlock, -1);
 	// expert queue - end
 	writer.Write(CitySave_MissionaryPlayer, m_eMissionaryPlayer, defaultMissionaryPlayer);
 	writer.Write(CitySave_TradePostPlayer, m_eTradePostPlayer, defaultTradePostPlayer); // WTP, ray, Native Trade Posts - START

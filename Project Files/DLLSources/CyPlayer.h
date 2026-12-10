@@ -125,6 +125,7 @@ public:
 	int getTotalLandScored();
 	int getGold();
 	int getMilitaryUpkeep(); // WTP
+	int getMilitaryUpkeepUnitCount(); // WTP: the units that the upkeep counts (the paid ones)
 	int getDomesticMarketIncome(); // WTP
 	void setPioneerPlan(int iX, int iY, int iBuild, int iPriority); // WTP
 	int getPioneerPlanBuild(int iX, int iY); // WTP
@@ -451,6 +452,16 @@ public:
 	int getExpertQueueRevision() const;
 	bool isExpertQueueTeachable(int iUnit) const;
 	python::list getExpertQueueStudentPlan() const;
+	std::wstring getTransportChartDataSum(const std::wstring& szUnitIds) const; // WTP: the figures for the diagrams of several transports added up
+	std::wstring getTransportStatsSumText(const std::wstring& szUnitIds) const; // WTP: the statistics of the listed own transports (unit IDs as text "12,40,7") added up, as marked text
+	void setTransportStatsRecent(bool bRecent) const; // WTP: the statistics texts and figures of the transports show the last turns (set back to False after the calls)
+	int getTransportStatsRecentStart() const; // WTP: the turn from which "the last turns" count
+	std::wstring getTransportDetailData(const std::wstring& szUnitIds, bool bRecent) const; // WTP: per good, per place, danger, history of these own transports added up (CvGameTextMgr.cpp wtpTransportDetailText)
+	std::wstring getUpkeepHistoryData() const; // WTP: lines "start turn\tgold paid\tunits (summed over the turns)\tturns" per block, the last line is the block that runs now
+	std::wstring getGoldTurnData() const; // WTP: the treasury turn by turn: one line "turn\ttreasury" per turn (0 = no value), oldest first
+	std::wstring getGoldHistoryData() const; // WTP: lines "start turn\ttreasury" per block (0 = no value), the last line is the block that runs now
+	python::list getTransportLossData(bool bRecent) const; // WTP: lost transports [ships, their cargo amount, its value, land transports, amount, value]
+	python::list getTransportKpi() const; // WTP: [trips without cargo, trips with cargo (last 20 turns), turns the longest waiting export was not fetched, its colony ID, its good, colonies whose store is full within 4 turns]
 	int getExpertUnitForProfession(int iProfession) const;
 	// expert queue - end
 

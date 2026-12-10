@@ -348,6 +348,18 @@ enum SavegameVariableTypes
 	PlayerSave_ExpertQueue,
 	PlayerSave_ExpertQueueNextID,
 	// expert queue - end
+	PlayerSave_TsLoss, // WTP: lost transports (see CvPlayer::noteTransportLost)
+	PlayerSave_TsLossSnapCur,
+	PlayerSave_TsLossSnapPrev,
+	PlayerSave_TsLossRecentBlock,
+	PlayerSave_GoldHistory, // WTP: treasury at the end of the blocks (see CvPlayer::rollGoldHistory)
+	PlayerSave_GoldHistBlock,
+	PlayerSave_UpkeepNow, // WTP: military upkeep paid (see CvPlayer::noteMilitaryUpkeep)
+	PlayerSave_UpkeepBase,
+	PlayerSave_UpkeepHistory,
+	PlayerSave_UpkeepHistBlock,
+	PlayerSave_GoldTurns, // WTP: treasury turn by turn (see CvPlayer::rollGoldHistory)
+	PlayerSave_GoldTurnLast,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -569,6 +581,18 @@ const char* getSavedEnumNamePlayer(SavegameVariableTypes eType)
 	// WTP, Schmiddie, Trade Post Mestizo - END
 	case PlayerSave_ExpertQueue: return "PlayerSave_ExpertQueue";
 	case PlayerSave_ExpertQueueNextID: return "PlayerSave_ExpertQueueNextID";
+	case PlayerSave_TsLoss: return "PlayerSave_TsLoss";
+	case PlayerSave_TsLossSnapCur: return "PlayerSave_TsLossSnapCur";
+	case PlayerSave_TsLossSnapPrev: return "PlayerSave_TsLossSnapPrev";
+	case PlayerSave_TsLossRecentBlock: return "PlayerSave_TsLossRecentBlock";
+	case PlayerSave_GoldHistory: return "PlayerSave_GoldHistory";
+	case PlayerSave_GoldHistBlock: return "PlayerSave_GoldHistBlock";
+	case PlayerSave_UpkeepNow: return "PlayerSave_UpkeepNow";
+	case PlayerSave_UpkeepBase: return "PlayerSave_UpkeepBase";
+	case PlayerSave_UpkeepHistory: return "PlayerSave_UpkeepHistory";
+	case PlayerSave_UpkeepHistBlock: return "PlayerSave_UpkeepHistBlock";
+	case PlayerSave_GoldTurns: return "PlayerSave_GoldTurns";
+	case PlayerSave_GoldTurnLast: return "PlayerSave_GoldTurnLast";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -661,6 +685,18 @@ void CvPlayer::resetSavedData(PlayerTypes eID, bool bConstructorCall)
 	m_bTaxMigrationDone = defaultTaxMigrationDone;
 	m_aExpertQueue.clear();
 	m_iExpertQueueNextID = defaultExpertQueueNextID;
+	m_aiTsLoss.clear();
+	m_aiTsLossSnapCur.clear();
+	m_aiTsLossSnapPrev.clear();
+	m_iTsLossRecentBlock = -1;
+	m_aiGoldHistory.clear();
+	m_iGoldHistBlock = -1;
+	m_aiUpkeepNow.clear();
+	m_aiUpkeepBase.clear();
+	m_aiUpkeepHistory.clear();
+	m_iUpkeepHistBlock = -1;
+	m_aiGoldTurns.clear();
+	m_iGoldTurnLast = -1;
 	m_iExpertQueueRevision = 0;
 
 	m_eID = eID;
@@ -1144,6 +1180,18 @@ void CvPlayer::read(CvSavegameReader reader)
 			break;
 		}
 		case PlayerSave_ExpertQueueNextID: reader.Read(m_iExpertQueueNextID); break;
+		case PlayerSave_TsLoss: reader.Read(m_aiTsLoss); break;
+		case PlayerSave_TsLossSnapCur: reader.Read(m_aiTsLossSnapCur); break;
+		case PlayerSave_TsLossSnapPrev: reader.Read(m_aiTsLossSnapPrev); break;
+		case PlayerSave_TsLossRecentBlock: reader.Read(m_iTsLossRecentBlock); break;
+		case PlayerSave_GoldHistory: reader.Read(m_aiGoldHistory); break;
+		case PlayerSave_GoldHistBlock: reader.Read(m_iGoldHistBlock); break;
+		case PlayerSave_UpkeepNow: reader.Read(m_aiUpkeepNow); break;
+		case PlayerSave_UpkeepBase: reader.Read(m_aiUpkeepBase); break;
+		case PlayerSave_UpkeepHistory: reader.Read(m_aiUpkeepHistory); break;
+		case PlayerSave_UpkeepHistBlock: reader.Read(m_iUpkeepHistBlock); break;
+		case PlayerSave_GoldTurns: reader.Read(m_aiGoldTurns); break;
+		case PlayerSave_GoldTurnLast: reader.Read(m_iGoldTurnLast); break;
 
 		case PlayerSave_CacheUpdate:
 			// Updating cache prior to reading anything, which relies on cache to load properly or set other caches
@@ -1486,6 +1534,42 @@ void CvPlayer::write(CvSavegameWriter writer)
 		writer.Write(PlayerSave_ExpertQueue, aiData);
 	}
 	writer.Write(PlayerSave_ExpertQueueNextID, m_iExpertQueueNextID, defaultExpertQueueNextID);
+	if (!m_aiTsLoss.empty())
+	{
+		writer.Write(PlayerSave_TsLoss, m_aiTsLoss);
+	}
+	if (!m_aiTsLossSnapCur.empty())
+	{
+		writer.Write(PlayerSave_TsLossSnapCur, m_aiTsLossSnapCur);
+	}
+	if (!m_aiTsLossSnapPrev.empty())
+	{
+		writer.Write(PlayerSave_TsLossSnapPrev, m_aiTsLossSnapPrev);
+	}
+	writer.Write(PlayerSave_TsLossRecentBlock, m_iTsLossRecentBlock, -1);
+	if (!m_aiGoldHistory.empty())
+	{
+		writer.Write(PlayerSave_GoldHistory, m_aiGoldHistory);
+	}
+	writer.Write(PlayerSave_GoldHistBlock, m_iGoldHistBlock, -1);
+	if (!m_aiUpkeepNow.empty())
+	{
+		writer.Write(PlayerSave_UpkeepNow, m_aiUpkeepNow);
+	}
+	if (!m_aiUpkeepBase.empty())
+	{
+		writer.Write(PlayerSave_UpkeepBase, m_aiUpkeepBase);
+	}
+	if (!m_aiUpkeepHistory.empty())
+	{
+		writer.Write(PlayerSave_UpkeepHistory, m_aiUpkeepHistory);
+	}
+	writer.Write(PlayerSave_UpkeepHistBlock, m_iUpkeepHistBlock, -1);
+	if (!m_aiGoldTurns.empty())
+	{
+		writer.Write(PlayerSave_GoldTurns, m_aiGoldTurns);
+	}
+	writer.Write(PlayerSave_GoldTurnLast, m_iGoldTurnLast, -1);
 	// expert queue - end
 
 	writer.Write(PlayerSave_END);

@@ -958,6 +958,31 @@ std::wstring CyUnit::getNameNoDesc()
 {
 	return m_pUnit ? m_pUnit->getNameNoDesc() : L"";
 }
+
+extern CvWString wtpTransportChartDataText(const CvUnit* pUnit);
+std::wstring CyUnit::getTransportChartData() const
+{
+	return m_pUnit ? std::wstring(wtpTransportChartDataText(m_pUnit).GetCString()) : L"";
+}
+bool CyUnit::hasNativeTradeAutomation() const
+{
+	return m_pUnit ? static_cast<const CvUnitAI*>(m_pUnit)->AI_hasNativeTradeAutomation() : false;
+}
+extern CvWString wtpTransportCargoText(const CvUnit* pUnit);
+extern CvWString wtpTransportOrdersText(const CvUnit* pUnit);
+std::wstring CyUnit::getTransportCargoText() const
+{
+	return m_pUnit ? std::wstring(wtpTransportCargoText(m_pUnit).GetCString()) : L"";
+}
+std::wstring CyUnit::getTransportOrdersText() const
+{
+	return m_pUnit ? std::wstring(wtpTransportOrdersText(m_pUnit).GetCString()) : L"";
+}
+extern CvWString wtpTransportStatsText(const CvUnit* pUnit);
+std::wstring CyUnit::getTransportStatsText() const
+{
+	return m_pUnit ? std::wstring(wtpTransportStatsText(m_pUnit).GetCString()) : L"";
+}
 std::wstring CyUnit::getNameAndProfession()
 {
 	return m_pUnit ? m_pUnit->getNameAndProfession() : L"";

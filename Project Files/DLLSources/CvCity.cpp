@@ -526,6 +526,8 @@ void CvCity::doTurn()
 
 	PROFILE_FUNC();
 
+	rollMarketStats(); // WTP: statistics of the market and the custom house
+
 	// WTP: siege: it ends when the besiegers are gone, too few or weaker than the soldiers in the city (checked at the end of
 	// the owner's turn, so besiegers killed in that turn do not count any more); while it lasts the defense does not recover
 	// and the besiegers wear it down by SIEGE_DEFENSE_DAMAGE_PER_TURN percent each turn
@@ -2808,6 +2810,57 @@ int CvCity::getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, b
 		bPossible = false;
 	}
 	return iPrice;
+}
+
+// WTP: how many goods the common store of the colony (all goods that count for the storage capacity) gains per turn at the production of this turn: stock of the next turn
+// (calculateNetYields: stock - consumption + production) minus stock now, summed over the goods. Used by the urgency of the exports of the automated transports
+// (CvSelectionGroupAI.cpp wtpExportUrgency: a store that will be full in a few turns is fetched from earlier) and by the transport overview (turns until full).
+// The calculation is not cheap, so it is made once per colony and turn (not saved).
+int CvCity::wtpStorageGrowth() const
+{
+	static int iCacheTurn = -1;
+	static int iCacheGame = -1;
+	static std::map<std::pair<int, int>, int> aiGrowth;
+	if (iCacheTurn != GC.getGameINLINE().getGameTurn() || iCacheGame != WtpTiming::gameNumber())
+	{
+		iCacheTurn = GC.getGameINLINE().getGameTurn();
+		iCacheGame = WtpTiming::gameNumber();
+		aiGrowth.clear();
+	}
+	const std::pair<int, int> kKey((int)getOwnerINLINE(), getID());
+	std::map<std::pair<int, int>, int>::const_iterator it = aiGrowth.find(kKey);
+	if (it != aiGrowth.end())
+	{
+		return it->second;
+	}
+	int aiYields[NUM_YIELD_TYPES];
+	calculateNetYields(aiYields, NULL, NULL, false);
+	int iGrowth = 0;
+	for (int i = 0; i < NUM_YIELD_TYPES; ++i)
+	{
+		const YieldTypes eYield = (YieldTypes)i;
+		if (GC.getYieldInfo(eYield).isCargo() && !GC.getYieldInfo(eYield).isIgnoredForStorageCapacity())
+		{
+			iGrowth += aiYields[i] - getYieldStored(eYield);
+		}
+	}
+	aiGrowth[kKey] = iGrowth;
+	return iGrowth;
+}
+
+int CvCity::wtpStorageTurnsToFull() const
+{
+	const int iFree = getMaxYieldCapacity() - getTotalYieldStored();
+	if (iFree <= 0)
+	{
+		return 0;
+	}
+	const int iGrowth = wtpStorageGrowth();
+	if (iGrowth <= 0)
+	{
+		return -1;
+	}
+	return (iFree + iGrowth - 1) / iGrowth;
 }
 
 // WTP: the production choice window (CvProductionChooserScreen.py) shows the next stage of a building of the colony greyed when the list leaves it out
@@ -5598,7 +5651,7 @@ void CvCity::setYieldStored(YieldTypes eYield, int iValue)
 
 	if (iValue < 0 && eYield != YIELD_FOOD)
 	{
-		// WTP: what happened and who called (NegativeCargoLog.txt next to the DLL, with the call chain), so the cause can be found without
+		// WTP: what happened and who called (CrashLog.txt next to the DLL, with the call chain), so the cause can be found without
 		// a savegame
 		{
 			const CvPlayer& kLogOwner = GET_PLAYER(getOwnerINLINE());
@@ -5607,7 +5660,7 @@ void CvCity::setYieldStored(YieldTypes eYield, int iValue)
 				GC.getGameINLINE().getGameTurn(), getName().GetCString(), getID(), (int)getOwnerINLINE(), kLogOwner.isHuman() ? "human" : "AI",
 				kLogOwner.isNative() ? " native" : "", GC.getYieldInfo(eYield).getType(), getYieldStored(eYield), iValue, iValue - getYieldStored(eYield),
 				getTotalYieldStored(), (int)GC.getGameINLINE().getActivePlayer(), GC.getGameINLINE().isFinalInitialized() ? "" : " (game not initialized)");
-			wtpLogNegativeYield(szLog.c_str());
+			wtpCrashLogNote("negative cargo", szLog.c_str(), true);
 		}
 		// this is such a critical bug that we want people to be alert to it even without having asserts enabled
 		// this is the best chance we have of getting an autosave from the turn before it happened.
@@ -8894,6 +8947,8 @@ void CvCity::doYields()
 			{
 				aiYields[eSold] -= aiSold[eSold];
 				GET_PLAYER(getOwnerINLINE()).changeGold(aiSaleProfit[eSold]);
+				addMarketStat(eSold, MS_MARKET_AMOUNT, aiSold[eSold]); // WTP: statistics of the market
+				addMarketStat(eSold, MS_MARKET_GOLD, aiSaleProfit[eSold]);
 				wtpAiStatsIncome(getOwnerINLINE(), 2, aiSaleProfit[eSold]); // WTP: noted for WTP_AiStats.txt
 				GET_PLAYER(getOwnerINLINE()).changeDomesticMarketIncome(aiSaleProfit[eSold]); // WTP: shown below the gold
 			}
@@ -9090,6 +9145,12 @@ void CvCity::doYields()
 
 							// R&R, ray, adjustment for less Custom House messages
 							iCustomHouseProfit = iCustomHouseProfit + iProfit;
+							addMarketStat(eYield, MS_CUSTOM_AMOUNT, iLoss); // WTP: statistics of the custom house
+							addMarketStat(eYield, MS_CUSTOM_GOLD, iProfit);
+							if (BestPort == TRADE_LOCATION_AFRICA)
+							{
+								addMarketStat(eYield, MS_CUSTOM_AFRICA_GOLD, iProfit);
+							}
 							//CvWString szBuffer = gDLL->getText("TXT_KEY_GOODS_SOLD_CUSTOM_HOUSE", iLoss, GC.getYieldInfo(eYield).getChar(), getNameKey(), iProfit);
 							//gDLL->getInterfaceIFace()->addMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_BUILD_BANK", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYield).getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_WHITE"), getX_INLINE(), getY_INLINE(), true, true);
 						}
@@ -9097,12 +9158,16 @@ void CvCity::doYields()
 						{
 							szSurplusSoldYields.append(CvWString::format(L"%c", GC.getYieldInfo(eYield).getChar()));
 							iSurplusSoldGold += iProfit;
+							addMarketStat(eYield, MS_SURPLUS_AMOUNT, iLoss); // WTP: statistics of the surplus
+							addMarketStat(eYield, MS_SURPLUS_GOLD, iProfit);
 						}
 						// R&R, ray , Changes to Custom House - END
 					}
 					else
 					{
 						szSurplusLostYields.append(CvWString::format(L"%c", GC.getYieldInfo(eYield).getChar()));
+						addMarketStat(eYield, MS_LOST_AMOUNT, iLoss); // WTP: statistics of the lost surplus (its value at the price of Europe)
+						addMarketStat(eYield, MS_LOST_VALUE, GET_PLAYER(getOwnerINLINE()).getSellToEuropeProfit(eYield, iLoss));
 					}
 					}
 				}
@@ -17331,3 +17396,117 @@ bool CvCity::getAutoMarketImportLevels(YieldTypes eYield, int& iMaintainLevel, i
 	return false;
 }
 
+// WTP: the statistics of the market and the custom house (see CvCity.h getMarketStat)
+void CvCity::addMarketStat(YieldTypes eYield, int iMs, int iChange)
+{
+	// (only the colonies of human players, also during the autoplay (m_bDisableHuman): the window shows no others, and the AI would only cost memory and time)
+	if (isNative() || !GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield < 0 || eYield >= NUM_YIELD_TYPES || iMs < 0 || iMs >= NUM_MS || iChange == 0)
+	{
+		return;
+	}
+	if (m_aiMarketStats.empty())
+	{
+		m_aiMarketStats.assign(NUM_YIELD_TYPES * NUM_MS, 0);
+	}
+	m_aiMarketStats[eYield * NUM_MS + iMs] += iChange;
+}
+
+int CvCity::getMarketStat(YieldTypes eYield, int iMs, bool bRecent) const
+{
+	if (m_aiMarketStats.empty() || eYield < 0 || eYield >= NUM_YIELD_TYPES || iMs < 0 || iMs >= NUM_MS)
+	{
+		return 0;
+	}
+	int iValue = m_aiMarketStats[eYield * NUM_MS + iMs];
+	// (the snapshot: the number of yields and of the numbers per yield first)
+	if (bRecent && m_aiMsSnapPrev.size() >= 2 && (int)eYield < m_aiMsSnapPrev[0] && iMs < m_aiMsSnapPrev[1])
+	{
+		const int iIndex = 2 + (int)eYield * m_aiMsSnapPrev[1] + iMs;
+		if (iIndex < (int)m_aiMsSnapPrev.size())
+		{
+			iValue -= m_aiMsSnapPrev[iIndex];
+		}
+	}
+	return iValue;
+}
+
+void CvCity::getMarketHistoryNow(std::vector<int>& aiNow) const
+{
+	aiNow.assign(MSH_SIZE, 0);
+	if (m_aiMarketStats.empty())
+	{
+		return;
+	}
+	for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+	{
+		const int* piStats = &m_aiMarketStats[iYield * NUM_MS];
+		aiNow[MSH_MARKET] += piStats[MS_MARKET_GOLD];
+		aiNow[MSH_CUSTOM] += piStats[MS_CUSTOM_GOLD];
+		aiNow[MSH_SURPLUS] += piStats[MS_SURPLUS_GOLD];
+		aiNow[MSH_LOST] += piStats[MS_LOST_VALUE];
+	}
+}
+
+void CvCity::getMarketAmountHistoryNow(std::vector<int>& aiNow) const
+{
+	aiNow.assign(MSA_SIZE, 0);
+	if (m_aiMarketStats.empty())
+	{
+		return;
+	}
+	for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+	{
+		const int* piStats = &m_aiMarketStats[iYield * NUM_MS];
+		aiNow[MSA_MARKET] += piStats[MS_MARKET_AMOUNT];
+		aiNow[MSA_CUSTOM] += piStats[MS_CUSTOM_AMOUNT];
+		aiNow[MSA_SURPLUS] += piStats[MS_SURPLUS_AMOUNT];
+		aiNow[MSA_LOST] += piStats[MS_LOST_AMOUNT];
+	}
+}
+
+int CvCity::getMarketAmountHistoryCurrent(int iValue) const
+{
+	if (iValue < 0 || iValue >= MSA_SIZE)
+	{
+		return 0;
+	}
+	std::vector<int> aiNow;
+	getMarketAmountHistoryNow(aiNow);
+	return aiNow[iValue] - (iValue < (int)m_aiMsAmtHistBase.size() ? m_aiMsAmtHistBase[iValue] : 0);
+}
+
+int CvCity::getMarketHistoryCurrent(int iValue) const
+{
+	if (iValue < 0 || iValue >= MSH_SIZE)
+	{
+		return 0;
+	}
+	std::vector<int> aiNow;
+	getMarketHistoryNow(aiNow);
+	return aiNow[iValue] - (iValue < (int)m_aiMsHistBase.size() ? m_aiMsHistBase[iValue] : 0);
+}
+
+void CvCity::rollMarketStats()
+{
+	if (isNative() || !GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay())
+	{
+		return;
+	}
+	const int iStep = wtpStatsRecentStep(m_iMsRecentBlock);
+	if (iStep != 0)
+	{
+		std::vector<int> aiFlat;
+		if (!m_aiMarketStats.empty())
+		{
+			aiFlat.push_back(NUM_YIELD_TYPES);
+			aiFlat.push_back(NUM_MS);
+			aiFlat.insert(aiFlat.end(), m_aiMarketStats.begin(), m_aiMarketStats.end());
+		}
+		wtpStatsRecentApply(iStep, aiFlat, m_aiMsSnapCur, m_aiMsSnapPrev);
+	}
+	std::vector<int> aiNow;
+	getMarketHistoryNow(aiNow);
+	wtpStatsRollHistory(aiNow, m_aiMsHistBase, m_aiMsHistory, m_iMsHistBlock, MSH_SIZE);
+	getMarketAmountHistoryNow(aiNow);
+	wtpStatsRollHistory(aiNow, m_aiMsAmtHistBase, m_aiMsAmtHistory, m_iMsAmtHistBlock, MSA_SIZE);
+}

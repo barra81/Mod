@@ -489,7 +489,11 @@ class CvYieldAmountScreen:
 			iAmount = max(1, min(self.iMax, self.getValue()))
 			try:
 				if self.iFromPlayer >= 0:
-					gc.getPlayer(self.iFromPlayer).setDiploYieldAmount(self.iYield, iAmount) # (as the popup of the diplomacy did)
+					# diplomacy: the same way as the popup of the game (network action + refresh of the diplomacy screen)
+					try:
+						CyGame().sendDiploYieldAmount(self.iYield, iAmount, self.iFromPlayer)
+					except:
+						gc.getPlayer(self.iFromPlayer).setDiploYieldAmount(self.iYield, iAmount) # fallback: only set locally
 				else:
 					CyGame().sendYieldTransfer(self.iUnit, self.iData3, self.iYield, iAmount, self.bPlayerAction)
 			except:

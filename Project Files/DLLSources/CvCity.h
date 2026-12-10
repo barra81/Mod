@@ -212,6 +212,8 @@ public:
 	int getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, bool& bPossible, const int* aiExpected = NULL) const;
 	int wtpHurryGoldFor(UnitTypes eUnit, BuildingTypes eBuilding) const; // WTP: price of HURRY_GOLD if the project were the current one (-1: not possible)
 	CvWString wtpLockedUpgradeText(BuildingTypes eBuilding) const; // WTP: what the next stage of a building of the colony still lacks (empty: not such a stage)
+	int wtpStorageGrowth() const; // WTP: how many goods the common store of the colony gains per turn at the production of this turn (negative: it empties; cached per turn)
+	int wtpStorageTurnsToFull() const; // WTP: in how many turns the store is full at that rate (0: full now, -1: it does not fill up)
 	bool buyMissingYields();
 	bool isBuyMaterialsPanelWanted() const; // the end of the turn asks for it (WtpBuyMaterialsPanel)
 
@@ -422,6 +424,22 @@ public:
 	bool calculateProjectReserve(const int aiYields[NUM_YIELD_TYPES], int aiProjectReserve[NUM_YIELD_TYPES]) const;
 	void calculateDomesticMarketSales(const int aiYields[NUM_YIELD_TYPES], const int aiProjectReserve[NUM_YIELD_TYPES], int aiSold[NUM_YIELD_TYPES], int aiProfit[NUM_YIELD_TYPES]) const;
 	int calculateOverflowSaleProfit(YieldTypes eYield, int iLoss, TradeLocationTypes* peBestPort) const;
+	// WTP: the statistics of the market and the custom house of the colony (the window "Markets and custom houses" of the trade route manager), NUM_MS numbers per
+	// yield: sold to the colonists on the market (amount, gold), sold by the custom house (amount, gold, the part of the gold that came from Africa), surplus
+	// of the warehouse sold without a custom house (amount, gold), surplus lost (amount, its value at the price of Europe); with the view of the last turns
+	// (wtpStatsRecentStep) and a history (MSH_... per block of WTP_STATS_HISTORY_BLOCK turns: gold of the market, of the custom house, of the surplus sold, value lost)
+	enum MarketStats { MS_MARKET_AMOUNT, MS_MARKET_GOLD, MS_CUSTOM_AMOUNT, MS_CUSTOM_GOLD, MS_CUSTOM_AFRICA_GOLD, MS_SURPLUS_AMOUNT, MS_SURPLUS_GOLD, MS_LOST_AMOUNT, MS_LOST_VALUE, NUM_MS };
+	enum { MSH_MARKET, MSH_CUSTOM, MSH_SURPLUS, MSH_LOST, MSH_SIZE };
+	// the history of the amounts of goods per block (own history, so that older savegames keep theirs): sold on the market, by the custom house, as surplus; lost
+	enum { MSA_MARKET, MSA_CUSTOM, MSA_SURPLUS, MSA_LOST, MSA_SIZE };
+	int getMarketStat(YieldTypes eYield, int iMs, bool bRecent) const;
+	const std::vector<int>& getMarketHistory() const { return m_aiMsHistory; }
+	int getMarketHistoryBlock() const { return m_iMsHistBlock; }
+	int getMarketHistoryCurrent(int iValue) const;
+	const std::vector<int>& getMarketAmountHistory() const { return m_aiMsAmtHistory; }
+	int getMarketAmountHistoryBlock() const { return m_iMsAmtHistBlock; }
+	int getMarketAmountHistoryCurrent(int iValue) const;
+	bool hasMarketStats() const { return !m_aiMarketStats.empty(); }
 	void calculateStorageOverflow(const int aiYields[NUM_YIELD_TYPES], const int aiProjectReserve[NUM_YIELD_TYPES], bool bProtectProject, int aiLoss[NUM_YIELD_TYPES], bool abOverflow[NUM_YIELD_TYPES], int* piCutAtStart, int* piCutLeft) const;
 	void calculateStorageOverflowForecast(int aiLoss[NUM_YIELD_TYPES], int aiGold[NUM_YIELD_TYPES]) const; // In python (CyCity::getStorageOverflowForecast)
 	int calculateNetYield(YieldTypes eYield) const;
@@ -963,6 +981,21 @@ protected:
 	// Teacher List - end - Nightinggale
 	// expert queue - start
 	int m_iExpertMinTeachLevel; // school only trains queued experts with at least this teach level
+	// WTP: see getMarketStat
+	std::vector<int> m_aiMarketStats;
+	std::vector<int> m_aiMsSnapCur;
+	std::vector<int> m_aiMsSnapPrev;
+	int m_iMsRecentBlock;
+	std::vector<int> m_aiMsHistBase;
+	std::vector<int> m_aiMsHistory;
+	int m_iMsHistBlock;
+	std::vector<int> m_aiMsAmtHistBase;
+	std::vector<int> m_aiMsAmtHistory;
+	int m_iMsAmtHistBlock;
+	void addMarketStat(YieldTypes eYield, int iMs, int iChange);
+	void getMarketHistoryNow(std::vector<int>& aiNow) const;
+	void getMarketAmountHistoryNow(std::vector<int>& aiNow) const;
+	void rollMarketStats();
 	int m_iExpertMaxTravelTurns; // school only serves target cities within this many turns on foot, -1 = unlimited
 	// UI-only cache of calculateExpertTravelTurns (popup, expert queue screen). Not saved; synced code never reads it.
 	mutable int m_iExpertTravelCacheTurn;

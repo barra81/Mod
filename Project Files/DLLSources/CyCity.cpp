@@ -309,6 +309,12 @@ std::wstring CyCity::wtpLockedUpgradeText(int /*BuildingTypes*/ iBuilding)
 	return m_pCity ? m_pCity->wtpLockedUpgradeText((BuildingTypes)iBuilding).GetCString() : L"";
 }
 
+// in how many turns the store of the colony is full at its production of this turn (CvCity::wtpStorageTurnsToFull), 0: full now, -1: it does not fill up
+int CyCity::wtpStorageTurnsToFull() const
+{
+	return m_pCity ? m_pCity->wtpStorageTurnsToFull() : -1;
+}
+
 void CyCity::setProduction(int iNewValue)
 {
 	if (m_pCity)
@@ -1910,3 +1916,70 @@ int /*TerrainTypes*/ CyCity::getCenterPlotTerrainType() const
 }
 // WTP, ray, Center Plot specific Backgrounds - END
 
+// WTP: the statistics of the market and the custom house (window "Markets and custom houses" of the trade route manager)
+std::wstring CyCity::getMarketStatsData(bool bRecent) const
+{
+	CvWString szText;
+	if (m_pCity == NULL || !m_pCity->hasMarketStats())
+	{
+		return std::wstring();
+	}
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		bool bAny = false;
+		CvWString szLine = CvWString::format(L"%d", (int)eYield);
+		for (int iMs = 0; iMs < CvCity::NUM_MS; ++iMs)
+		{
+			const int iValue = m_pCity->getMarketStat(eYield, iMs, bRecent);
+			bAny = bAny || (iValue != 0);
+			szLine += CvWString::format(L"\t%d", iValue);
+		}
+		if (bAny)
+		{
+			szText += szLine + L"\n";
+		}
+	}
+	return std::wstring(szText.GetCString());
+}
+
+std::wstring CyCity::getMarketAmountHistoryData() const
+{
+	CvWString szText;
+	if (m_pCity == NULL || m_pCity->getMarketAmountHistoryBlock() < 0)
+	{
+		return std::wstring();
+	}
+	const std::vector<int>& aiHistory = m_pCity->getMarketAmountHistory();
+	const int iBlocks = (int)aiHistory.size() / CvCity::MSA_SIZE;
+	for (int iEntry = 0; iEntry <= iBlocks; ++iEntry)
+	{
+		szText += CvWString::format(L"%d", (m_pCity->getMarketAmountHistoryBlock() - iBlocks + iEntry) * WTP_STATS_HISTORY_BLOCK);
+		for (int iValue = 0; iValue < CvCity::MSA_SIZE; ++iValue)
+		{
+			szText += CvWString::format(L"\t%d", (iEntry < iBlocks) ? aiHistory[iEntry * CvCity::MSA_SIZE + iValue] : m_pCity->getMarketAmountHistoryCurrent(iValue));
+		}
+		szText += L"\n";
+	}
+	return std::wstring(szText.GetCString());
+}
+
+std::wstring CyCity::getMarketHistoryData() const
+{
+	CvWString szText;
+	if (m_pCity == NULL || m_pCity->getMarketHistoryBlock() < 0)
+	{
+		return std::wstring();
+	}
+	const std::vector<int>& aiHistory = m_pCity->getMarketHistory();
+	const int iBlocks = (int)aiHistory.size() / CvCity::MSH_SIZE;
+	for (int iEntry = 0; iEntry <= iBlocks; ++iEntry)
+	{
+		szText += CvWString::format(L"%d", (m_pCity->getMarketHistoryBlock() - iBlocks + iEntry) * WTP_STATS_HISTORY_BLOCK);
+		for (int iValue = 0; iValue < CvCity::MSH_SIZE; ++iValue)
+		{
+			szText += CvWString::format(L"\t%d", (iEntry < iBlocks) ? aiHistory[iEntry * CvCity::MSH_SIZE + iValue] : m_pCity->getMarketHistoryCurrent(iValue));
+		}
+		szText += L"\n";
+	}
+	return std::wstring(szText.GetCString());
+}

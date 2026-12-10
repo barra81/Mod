@@ -11,6 +11,7 @@ import CvAchieveAdvisor
 # TAC - Trade Route Advisor - koma13 - START
 import CvTradeRoutesAdvisor
 import CvTransportRoutesOverview
+import CvMarketStatsScreen
 # TAC - Trade Route Advisor - koma13 - END
 import CvTradeRouteScreen
 import CvYieldAmountScreen
@@ -208,6 +209,13 @@ def showTransportRoutesOverview(argsList):
 	DesyncDetectorInstance = gc.startDesyncMonitor()
 	if (-1 != CyGame().getActivePlayer()):
 		transportRoutesOverview.interfaceScreen()
+
+# WTP: markets and custom houses of the colonies (button of the trade route manager)
+marketStatsScreen = CvMarketStatsScreen.CvMarketStatsScreen()
+def showMarketStatsScreen(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		marketStatsScreen.interfaceScreen()
 # expert queue - start
 expertQueueScreen = CvExpertQueueScreen.CvExpertQueueScreen()
 def showExpertQueueScreen(argsList):
@@ -809,6 +817,7 @@ def minimapClicked (argsList):
 
 	if (MILITARY_ADVISOR == argsList[0]):
 		militaryAdvisor.minimapClicked()
+	# WTP: the minimap of the trade route manager only shows the transports (a click on it does nothing)
 	return
 
 ############################################################################
@@ -964,6 +973,7 @@ HandleCloseMap = {  DAWN_OF_MAN : dawnOfMan,
 					YIELD_AMOUNT : yieldAmountScreen,
 				# TAC - Trade Routes Advisor - koma13 - END
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
+					MARKET_STATS_SCREEN : marketStatsScreen,
 				}
 #######################################################################################
 ## Handle Mouseover Map
@@ -1040,6 +1050,7 @@ HandleInputMap = {  MAIN_INTERFACE : mainInterface,
 					YIELD_AMOUNT : yieldAmountScreen,
 				# TAC - Trade Routes Advisor - koma13 - END
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
+					MARKET_STATS_SCREEN : marketStatsScreen,
 					XML_EDITOR : xmlEditor,
 					EXPERT_QUEUE_SCREEN : expertQueueScreen, # expert queue
 				}

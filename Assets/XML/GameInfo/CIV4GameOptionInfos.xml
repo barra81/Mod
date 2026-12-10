@@ -226,13 +226,6 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_MAX_EUROPEAN_AI_2</Type>
-			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_2</Description>
-			<Help>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
 			<Type>GAMEOPTION_MAX_EUROPEAN_AI_3</Type>
 			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_3</Description>
 			<Help>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Help>
@@ -247,6 +240,13 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
+			<Type>GAMEOPTION_MAX_EUROPEAN_AI_5</Type>
+			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_5</Description>
+			<Help>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
 			<Type>GAMEOPTION_MAX_EUROPEAN_AI_6</Type>
 			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_6</Description>
 			<Help>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Help>
@@ -254,8 +254,8 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_MAX_EUROPEAN_AI_8</Type>
-			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_8</Description>
+			<Type>GAMEOPTION_MAX_EUROPEAN_AI_7</Type>
+			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_7</Description>
 			<Help>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>1</bVisible>

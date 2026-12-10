@@ -260,6 +260,7 @@ public:
 	int getTotalPlayerPortRoyalSellProfitModifierInPercent() const; // WTP, Africa and Port Royal Profit Modifiers - START
 	int getTotalPlayerDomesticMarketProfitModifierInPercent() const; // WTP, ray, Domestic Market Profit Modifier -START
 	DllExport bool isHuman() const;
+	bool isHumanOrAutoplay() const; // WTP: a human player, also while the autoplay (AI autoplay) lets the AI play for him: for the statistics that the window of the markets shows
 	DllExport void updateHuman();
 	bool isNative() const;
 	bool isColonialNation() const;
@@ -1189,6 +1190,18 @@ protected:
 	// expert queue - start
 	std::vector<ExpertQueueEntry> m_aExpertQueue;
 	int m_iExpertQueueNextID;
+	std::vector<int> m_aiTsLoss; // WTP: see noteTransportLost
+	std::vector<int> m_aiTsLossSnapCur;
+	std::vector<int> m_aiTsLossSnapPrev;
+	int m_iTsLossRecentBlock;
+	std::vector<int> m_aiGoldHistory; // WTP: see rollGoldHistory
+	int m_iGoldHistBlock;
+	std::vector<int> m_aiGoldTurns; // WTP: the treasury turn by turn, see rollGoldHistory
+	int m_iGoldTurnLast;
+	std::vector<int> m_aiUpkeepNow; // WTP: counters of the military upkeep paid (UPH_...), see noteMilitaryUpkeep
+	std::vector<int> m_aiUpkeepBase;
+	std::vector<int> m_aiUpkeepHistory;
+	int m_iUpkeepHistBlock;
 	int m_iExpertQueueRevision; // UI refresh counter only. Not saved, never read by game logic.
 	void changeExpertQueueRevision();
 	void applyExpertQueueRank(int iIndex, int iRank, int iSchoolID); // gives the entry the rank (capped, swapped with the entry that has it)
@@ -1344,7 +1357,31 @@ protected:
 public:
 	bool isPayingMilitaryUpkeep() const; // WTP
 	int getMilitaryUpkeep() const;
+	int getMilitaryUpkeepUnitCount() const; // WTP: the units that the upkeep counts
 	// WTP: domestic market income of the last turn; gold stolen and earned through culture in this turn (one message)
+	// WTP: transports of the player killed or captured by an enemy (CvUnit::noteTransportLost; ships, then land transports: count, amount of the cargo, its value
+	// at the price of Europe), with the view of the last turns (see wtpStatsRecentStep)
+	enum { TSL_SEA_COUNT, TSL_SEA_AMOUNT, TSL_SEA_VALUE, TSL_LAND_COUNT, TSL_LAND_AMOUNT, TSL_LAND_VALUE, NUM_TSL };
+	void noteTransportLost(bool bSea, int iAmount, int iValue);
+	int getTransportLoss(int iIndex, bool bRecent) const;
+	void rollTransportLossStats();
+	// WTP: the treasury at the end of every block of WTP_STATS_HISTORY_BLOCK turns (the curve of the window of the markets and custom houses), the last
+	// WTP_STATS_HISTORY_BLOCKS blocks, oldest first; 0 = no value (the block was not seen). m_iGoldHistBlock: the block that runs now (-1: none yet)
+	const std::vector<int>& getGoldHistory() const { return m_aiGoldHistory; }
+	int getGoldHistoryBlock() const { return m_iGoldHistBlock; }
+	// The treasury turn by turn for the last WTP_STATS_GOLD_TURNS turns (oldest first, the last entry is the turn m_iGoldTurnLast; 0 = no value): the curve of the
+	// treasury in the window of the markets (the blocks of 5 turns would hide the peaks and lows)
+	const std::vector<int>& getGoldTurns() const { return m_aiGoldTurns; }
+	int getGoldTurnLast() const { return m_iGoldTurnLast; }
+	void rollGoldHistory();
+	// WTP: the military upkeep that was paid, per block of WTP_STATS_HISTORY_BLOCK turns (the window of the markets): gold paid, units counted (summed over the turns),
+	// turns counted. Only human players (also during the autoplay).
+	enum { UPH_GOLD, UPH_UNITS, UPH_TURNS, UPH_SIZE };
+	void noteMilitaryUpkeep(int iPaid, int iUnits);
+	void rollUpkeepHistory();
+	const std::vector<int>& getUpkeepHistory() const { return m_aiUpkeepHistory; }
+	int getUpkeepHistoryBlock() const { return m_iUpkeepHistBlock; }
+	int getUpkeepHistoryCurrent(int iValue) const;
 	int getDomesticMarketIncome() const { return m_iDomesticMarketIncome; }
 	void changeDomesticMarketIncome(int iChange) { m_iDomesticMarketIncome += iChange; }
 	void changeTurnCrimeGold(int iChange) { m_iTurnCrimeGold += iChange; }
