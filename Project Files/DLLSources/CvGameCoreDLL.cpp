@@ -243,31 +243,16 @@ static void wtpInstallCrashLog(HANDLE hModule)
 	g_pWtpPrevCrashFilter = SetUnhandledExceptionFilter(wtpCrashFilter);
 }
 
-// WTP: a colony would store a negative amount of a good (CvCity::setYieldStored; a bug that is rare and hard to find): the line pcText (colony,
-// good, amounts, turn) and the call chain (as in the crash log: module + offset, looked up with the PDB of exactly this DLL) are added to
-// NegativeCargoLog.txt next to CvGameCoreDLL.dll
-void wtpLogNegativeYield(const char* pcText)
+// WTP: notes for the finding of bugs go into the crash log too (CrashLog.txt next to CvGameCoreDLL.dll), so that one file has all of it: the kind of the note
+// (pcKind, e.g. "negative cargo"), the text, and with bCallChain the call chain of the place that wrote it (as in a crash: module + offset, looked up with
+// the PDB of exactly this DLL). Used for: a colony that would store a negative amount of a good (CvCity::setYieldStored), an AI log file that cannot be opened.
+void wtpCrashLogNote(const char* pcKind, const char* pcText, bool bCallChain)
 {
 	if (g_acWtpCrashLogPath[0] == 0)
 	{
 		return;
 	}
-	char acPath[MAX_PATH];
-	lstrcpyA(acPath, g_acWtpCrashLogPath);
-	char* pcName = acPath;
-	for (char* pc = acPath; *pc != 0; ++pc)
-	{
-		if (*pc == '\\' || *pc == '/')
-		{
-			pcName = pc + 1;
-		}
-	}
-	if ((pcName - acPath) + 24 >= MAX_PATH)
-	{
-		return;
-	}
-	lstrcpyA(pcName, "NegativeCargoLog.txt");
-	HANDLE hFile = CreateFileA(acPath, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	HANDLE hFile = CreateFileA(g_acWtpCrashLogPath, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == INVALID_HANDLE_VALUE)
 	{
 		return;
@@ -276,14 +261,17 @@ void wtpLogNegativeYield(const char* pcText)
 	char acLine[200];
 	SYSTEMTIME kTime;
 	GetLocalTime(&kTime);
-	wsprintfA(acLine, "==== %04d-%02d-%02d %02d:%02d:%02d  CvGameCoreDLL built %s %s\r\n", kTime.wYear, kTime.wMonth, kTime.wDay, kTime.wHour, kTime.wMinute, kTime.wSecond, __DATE__, __TIME__);
+	wsprintfA(acLine, "==== %04d-%02d-%02d %02d:%02d:%02d  CvGameCoreDLL built %s %s  [note: %s]\r\n", kTime.wYear, kTime.wMonth, kTime.wDay, kTime.wHour, kTime.wMinute, kTime.wSecond, __DATE__, __TIME__, pcKind);
 	wtpCrashWrite(hFile, acLine);
 	wtpCrashWrite(hFile, pcText);
 	wtpCrashWrite(hFile, "\r\n");
 #ifdef _X86_
-	DWORD uiEsp = 0;
-	__asm mov uiEsp, esp
-	wtpCrashWriteCallChain(hFile, (const DWORD*)uiEsp);
+	if (bCallChain)
+	{
+		DWORD uiEsp = 0;
+		__asm mov uiEsp, esp
+		wtpCrashWriteCallChain(hFile, (const DWORD*)uiEsp);
+	}
 #endif
 	wtpCrashWrite(hFile, "\r\n");
 	CloseHandle(hFile);
