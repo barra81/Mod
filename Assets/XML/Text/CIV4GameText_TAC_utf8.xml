@@ -1751,6 +1751,12 @@
 		<German>[COLOR_WARNING_TEXT]%s1_city : [COLOR_REVERT]Ein Unfreier hat revoltiert. Man vermutet, dass er in die Wildnis geflohen ist.</German>
 		<Russian>[COLOR_WARNING_TEXT]%s1_city : [COLOR_REVERT]Несвободный колонист взбунтовался, где-то раздобыл оружие и сбежал из колонии! Все, кто свободен от работ, к оружию! Убьем негодяя!</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]%s1_city : [COLOR_REVERT]Egy nem szabad telepes fellázadt. Úgy vélik, hogy a vadonba menekült.</Hungarian>
+		<Tag>TXT_KEY_WTP_AUTOPLAY_INTERRUPTED</Tag>
+		<English>Autoplay interrupted (Escape held): you take over again after this turn.</English>
+		<German>Autoplay unterbrochen (Esc gehalten): Du übernimmst nach dieser Runde wieder.</German>
+		<Russian>Автоигра прервана (удержание Esc): после этого хода управление вернётся к вам.</Russian>
+	</TEXT>
+	<TEXT>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_LBD_VETERAN_BY_MILITARY_SERVICE</Tag>

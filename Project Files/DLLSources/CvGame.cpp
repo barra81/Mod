@@ -1259,10 +1259,51 @@ void CvGame::doCloseCityScreenOnMiddleMouse()
 	gDLL->getInterfaceIFace()->clearSelectedCities();
 }
 
+// WTP: the AI autoplay of the human player is interrupted by holding the Escape key (the game window must be active): the autoplay then ends with the turn that
+// runs (the player gets his civilization back at its end, like when the number of turns has run out). The key must be seen down at two looks that are at least
+// WTP_AUTOPLAY_ESC_MS apart (a turn of the AI can take longer than that between two frames, so no thread is needed).
+#define WTP_AUTOPLAY_ESC_MS 700
+static void wtpAutoplayEscapeTick()
+{
+	static DWORD s_dwEscSince = 0;
+	if (GC.getGameINLINE().getAIAutoPlay() <= 1)
+	{
+		// (no autoplay, or it ends with this turn anyway: ready for the next one)
+		s_dwEscSince = 0;
+		return;
+	}
+	bool bHeld = false;
+	if ((GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0)
+	{
+		HWND hWnd = GetForegroundWindow();
+		DWORD iProcess = 0;
+		bHeld = (hWnd != NULL && GetWindowThreadProcessId(hWnd, &iProcess) != 0 && iProcess == GetCurrentProcessId());
+	}
+	if (!bHeld)
+	{
+		s_dwEscSince = 0;
+		return;
+	}
+	const DWORD dwNow = GetTickCount() | 1;
+	if (s_dwEscSince == 0)
+	{
+		s_dwEscSince = dwNow;
+		return;
+	}
+	if (dwNow - s_dwEscSince >= WTP_AUTOPLAY_ESC_MS)
+	{
+		s_dwEscSince = 0;
+		GC.getGameINLINE().setAIAutoPlay(1);
+		const CvWString szBuffer = gDLL->getText("TXT_KEY_WTP_AUTOPLAY_INTERRUPTED");
+		gDLL->UI().addPlayerMessage(GC.getGameINLINE().getActivePlayer(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, Coordinates::invalidCoord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MAJOR_EVENT, NULL, COLOR_RED);
+	}
+}
+
 void CvGame::update()
 {
 	MOD_PROFILE("CvGame::update");
 	doCloseCityScreenOnMiddleMouse();
+	wtpAutoplayEscapeTick(); // WTP: holding Escape interrupts the AI autoplay
 
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())
 	{
