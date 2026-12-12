@@ -13795,7 +13795,8 @@ class CvMainInterface:
 			elif iData1 == TIMETEXT_ID:
 				return self.timeTextHelp()
 			elif iData1 == DATETEXT_ID:
-				return self.timeTextHelp() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
+				# the tooltip of the date: like the one of the turn, then the settings of the game (difficulty, game speed, map), then the hint for the click
+				return self.timeTextHelp() + self.gameSettingsText() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
 			elif iData1 == TURNTIME_ID:
 				return self.turnTimeHelp()
 
@@ -13864,6 +13865,16 @@ class CvMainInterface:
 		if tStats[2] <= 0:
 			return localText.getText("TXT_KEY_WTP_TURNTIME_HELP_NONE", ())
 		return localText.getText("TXT_KEY_WTP_TURNTIME_HELP", (self.formatTurnTime(tStats[0]), self.formatTurnTime(tStats[1]), tStats[2], tStats[3]))
+
+	# WTP: the settings of the running game for the tooltip of the date: difficulty, game speed, map (script and size); the texts are the ones of the
+	# victory screen (TXT_KEY_SETTINGS_...)
+	def gameSettingsText(self):
+		player = gc.getPlayer(gc.getGame().getActivePlayer())
+		szText = u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_DIFFICULTY", (gc.getHandicapInfo(player.getHandicapType()).getTextKey(),)) + u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_GAME_SPEED", (gc.getGameSpeedInfo(gc.getGame().getGameSpeedType()).getTextKey(),)) + u"\n"
+		szText += unicode(gc.getMap().getMapScriptName()) + u", " + localText.getText("TXT_KEY_SETTINGS_MAP_SIZE", (gc.getWorldInfo(gc.getMap().getWorldSize()).getTextKey(),)) + u"\n"
+		return szText
 
 	def timeTextHelp(self):
 		player = gc.getPlayer(gc.getGame().getActivePlayer())
