@@ -77,7 +77,9 @@ public:
 	// WTP: number of free cargo slots of the group
 	int getFreeSlotCount() const;
 
-	bool AI_tradeRoutes();
+	// WTP: pVoyagePlot: the transport sails there for passengers (bPickup: to fetch them, else to put them ashore). It only unloads and loads goods in the
+	// colony it is in and gets no order to move
+	bool AI_tradeRoutes(const CvPlot* pVoyagePlot = NULL, bool bPickup = false);
 
 	void read(CvSavegameReader reader);
 	void write(CvSavegameWriter writer);

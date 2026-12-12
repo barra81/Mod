@@ -2009,8 +2009,27 @@ void CvSelectionGroupAI::updateTradeOrders(const std::vector<CvTradeRoute*>& rou
 	m_aTradeOrders = aNewOrders;
 }
 
-bool CvSelectionGroupAI::AI_tradeRoutes()
+bool CvSelectionGroupAI::AI_tradeRoutes(const CvPlot* pVoyagePlot, bool bPickup)
 {
+	if (pVoyagePlot != NULL)
+	{
+		// WTP: a voyage for passengers: the transport fetches no goods elsewhere now. Its old orders to fetch goods end, else the other transports leave
+		// these goods to it
+		for (uint i = m_aTradeOrders.size(); i > 0; --i)
+		{
+			if (!m_aTradeOrders[i - 1].bLoaded)
+			{
+				m_aTradeOrders.erase(m_aTradeOrders.begin() + (i - 1));
+			}
+		}
+		m_kPriorityTarget = IDInfo();
+		m_iPriorityDetour = 0;
+		const CvCity* const pVoyageStart = plot()->getPlotCity();
+		if (pVoyageStart == NULL || pVoyageStart->getOwnerINLINE() != getOwnerINLINE() || atPlot(pVoyagePlot))
+		{
+			return false;
+		}
+	}
 	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_TRADE_ROUTES);
 	PROFILE_FUNC();
 
@@ -2331,7 +2350,11 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 		}
 		CvCity* pSourceCity = ::getCity(routes[i]->getSourceCity());
 
-		if ((pSourceCity != NULL) && (bNoCargo || (cityValues[routes[i]->getSourceCity()] > 0)))
+		if (pVoyagePlot != NULL && pSourceCity != pPlotCity)
+		{
+			continue; // WTP: a voyage for passengers: only the goods that are here
+		}
+		if ((pSourceCity != NULL) && (bNoCargo || pVoyagePlot != NULL || (cityValues[routes[i]->getSourceCity()] > 0)))
 		{
 			CvCity* pDestinationCity = ::getCity(routes[i]->getDestinationCity());
 			YieldTypes eYield = routes[i]->getYield();
@@ -2534,7 +2557,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 
 	// We bail if there's not a single viable destination
 	// Transports with cargo should carry on because they might need to drop it off somewhere before they can start on normal traderoutes
-	if (bNoRoute && bNoCargo)
+	if (bNoRoute && bNoCargo && pVoyagePlot == NULL)
 	{
 		kTrLog.line("  no route with anything to carry that can be reached");
 		m_aTradeOrders.clear();
@@ -2724,6 +2747,37 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 		}
 	}
 
+	// WTP: a voyage for passengers: the slots of the passengers that the transport still has to fetch stay free. On the way to a port where it fetches
+	// passengers it only takes goods for this port (the hold is needed for the goods there)
+	int iPassengerSlots = 0;
+	CvCity* pVoyageCity = NULL;
+	if (pVoyagePlot != NULL)
+	{
+		int iLoop;
+		for (CvUnit* pLoopUnit = kOwner.firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = kOwner.nextUnit(&iLoop))
+		{
+			const CvUnitAI* const pTraveller = static_cast<const CvUnitAI*>(pLoopUnit);
+			if (pLoopUnit->isCargo() || pTraveller->AI_getTravelShipID() < 0 || pTraveller->AI_travelPickup() == NULL)
+			{
+				continue;
+			}
+			const CvUnit* const pTravelShip = kOwner.getUnit(pTraveller->AI_getTravelShipID());
+			if (pTravelShip != NULL && pTravelShip->getGroup() == this)
+			{
+				iPassengerSlots += pLoopUnit->getUnitInfo().getBerthSize();
+			}
+		}
+		pVoyageCity = pVoyagePlot->getPlotCity();
+		if (pVoyageCity != NULL && pVoyageCity->getOwnerINLINE() != getOwnerINLINE())
+		{
+			pVoyageCity = NULL;
+		}
+		if (bPickup)
+		{
+			kBestDestination = (pVoyageCity != NULL) ? pVoyageCity->getIDInfo() : IDInfo();
+		}
+	}
+
 	if ((pPlotCity != NULL) && (kBestDestination.eOwner != NO_PLAYER))
 	{
 		//We need to keep looping and recalculating
@@ -2733,10 +2787,19 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 		// WTP: pass 0 loads for the best destination. Pass 1 (human player's automated transport only) fills the free slots
 		// with yields for other colonies that lie on the way to it
 		std::set<IDInfo> aFillDestinations;
-		int iReservedSlots = 0; // WTP: slots that stay free for the main load (goods that are fetched in the best destination)
+		int iReservedSlots = iPassengerSlots; // WTP: slots that stay free for the main load (goods that are fetched in the best destination) or for passengers
 		for (int iPass = 0; iPass < 2; ++iPass)
 		{
-		if (iPass == 1)
+		if (iPass == 1 && pVoyagePlot != NULL)
+		{
+			// WTP: a voyage for passengers makes no stops on the way: the slots left take goods for the colony where it ends
+			if (pVoyageCity == NULL || pVoyageCity->getIDInfo() == kBestDestination)
+			{
+				break;
+			}
+			aFillDestinations.insert(pVoyageCity->getIDInfo());
+		}
+		else if (iPass == 1)
 		{
 			if (!bFillHold || (isFull() && getPartialYieldSpace(NO_YIELD) <= 0))
 			{
@@ -2971,6 +3034,23 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 			}
 		}
 		} // iPass
+	}
+
+	if (pVoyagePlot != NULL)
+	{
+		// WTP: (the caller gives the order to move)
+		m_iNoDestinationSince = -1;
+		updateTradeOrders(routes, routeValues, kBestDestination, 0);
+		for (uint i = m_aTradeOrders.size(); i > 0; --i)
+		{
+			if (!m_aTradeOrders[i - 1].bLoaded)
+			{
+				m_aTradeOrders.erase(m_aTradeOrders.begin() + (i - 1));
+			}
+		}
+		kTrLog.line("  voyage for passengers to %d,%d (%s): %d slots kept for passengers, %d free after loading", pVoyagePlot->getX_INLINE(), pVoyagePlot->getY_INLINE(),
+			bPickup ? "fetches them" : "puts them ashore", iPassengerSlots, getFreeSlotCount());
+		return false;
 	}
 
 	// WTP: an automated transport of a human player that stands in a colony with cargo and finds no destination for it (e.g. the rest of a
