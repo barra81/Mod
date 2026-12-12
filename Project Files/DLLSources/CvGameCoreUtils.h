@@ -218,8 +218,9 @@ bool isPotentialEnemy(TeamTypes eOurTeam, TeamTypes eTheirTeam);
 // WTP: counters of the statistics windows (transports, markets and custom houses) with a view of the last turns and a history for the curves.
 // The last turns: two snapshots of the counters, taken at the start of the current and of the previous block of WTP_STATS_RECENT_BLOCK turns;
 // "recent" is the counter now minus the older snapshot (so it covers 10 to 20 turns, from wtpStatsRecentStartTurn on).
-// The history: the change of a few counters per block of WTP_STATS_HISTORY_BLOCK turns, the last WTP_STATS_HISTORY_BLOCKS blocks, oldest first.
-enum { WTP_STATS_RECENT_BLOCK = 10, WTP_STATS_HISTORY_BLOCK = 5, WTP_STATS_HISTORY_BLOCKS = 60 };
+// The history: the change of a few counters per block of WTP_STATS_HISTORY_BLOCK turns, the last WTP_STATS_HISTORY_BLOCKS blocks, oldest first. One block is
+// one turn (the older versions had blocks of WTP_STATS_OLD_HISTORY_BLOCK turns: the saves are converted, see wtpStatsConvertOldHistory), 300 turns are kept.
+enum { WTP_STATS_RECENT_BLOCK = 10, WTP_STATS_HISTORY_BLOCK = 1, WTP_STATS_HISTORY_BLOCKS = 300, WTP_STATS_OLD_HISTORY_BLOCK = 5 };
 // The treasury of the player is also kept turn by turn for the same time as the blocks cover (see CvPlayer::rollGoldHistory)
 enum { WTP_STATS_GOLD_TURNS = WTP_STATS_HISTORY_BLOCK * WTP_STATS_HISTORY_BLOCKS };
 int wtpStatsRecentStartTurn();
@@ -228,6 +229,10 @@ int wtpStatsRecentStep(int& iBlock);
 void wtpStatsRecentApply(int iStep, const std::vector<int>& aiNow, std::vector<int>& aiCur, std::vector<int>& aiPrev);
 // aiNow: the iValues counters of the history now; the blocks that ended since the last call are appended to aiHistory (iValues numbers per block)
 void wtpStatsRollHistory(const std::vector<int>& aiNow, std::vector<int>& aiBase, std::vector<int>& aiHistory, int& iBlock, int iValues);
+// A history that a savegame of an older version has (blocks of WTP_STATS_OLD_HISTORY_BLOCK turns, the block number counts these blocks) becomes one entry per
+// turn: bSums: the numbers are sums over the block, they are split on its turns (the rest on the last one); else (the treasury) the value of the block is kept
+// for all its turns. The block that runs now starts at the same turn as before, so the counters that were saved at its start stay right.
+void wtpStatsConvertOldHistory(std::vector<int>& aiHistory, int& iBlock, int iValues, bool bSums);
 
 DllExport CvCity* getCity(const IDInfo& city);
 DllExport CvUnit* getUnit(const IDInfo& unit);

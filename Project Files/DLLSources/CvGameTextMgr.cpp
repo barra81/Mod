@@ -911,7 +911,7 @@ CvWString wtpTransportStatsSumText(const std::vector<const CvUnit*>& aUnits)
 // WTP: the figures for the diagrams in the statistics window of the trade route manager, as text "n,n,n,..." (the Python side splits it):
 // 0 turns, 1 empty turns, 2 turns with at most half the slots used (incl. the empty ones), 3 turns fully loaded, 4 slots used (sum), 5 capacity (sum), 6 unloaded value,
 // 7 paid for goods, 8 taxes and fees, 9 revenue Europe, 10 Africa, 11 Port Royal, 12 deals, 13 colonies, 14 number of transports, 15 number of logged turns (0 for several
-// transports), then per logged turn (oldest first): turn, amount of goods on board, amount unloaded, at the end the turns at a standstill
+// transports), then per logged turn (oldest first): turn, amount of goods on board, amount unloaded, at the end the turns at a standstill, then the units of goods on board summed over the turns
 static CvWString wtpChartDataText(const WtpTsSource& src)
 {
 	std::vector<int> aiData;
@@ -960,6 +960,8 @@ static CvWString wtpChartDataText(const WtpTsSource& src)
 	}
 	// (the turns at a standstill, the last figure: after the logged turns, so that the places of the other figures stay)
 	aiData.push_back(src.stat(CvUnit::TS_IDLE));
+	// (the units of goods on board summed over the turns: after the standstill again; the Python side divides it by the turns, goods per turn in service)
+	aiData.push_back(src.stat(CvUnit::TS_AMOUNT_SUM));
 	CvWString szData;
 	for (size_t i = 0; i < aiData.size(); ++i)
 	{

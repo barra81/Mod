@@ -2510,15 +2510,33 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_HISTORY</Tag>
-		<English>Gold per %d1 turns</English>
-		<German>Gold je %d1 Runden</German>
-		<Russian>Золото за каждые %d1 ходов</Russian>
+		<English>Gold per turn</English>
+		<German>Gold je Runde</German>
+		<Russian>Золото за каждый ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_COLONIES_AMOUNT</Tag>
+		<English>Best colonies (amount)</English>
+		<German>Beste Kolonien (Menge)</German>
+		<Russian>Лучшие колонии (количество)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_COLONIES</Tag>
 		<English>Best colonies (gold)</English>
 		<German>Beste Kolonien (Gold)</German>
 		<Russian>Лучшие колонии (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_GOODS_AMOUNT</Tag>
+		<English>Best goods (amount)</English>
+		<German>Beste Waren (Menge)</German>
+		<Russian>Лучшие товары (количество)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_GOODS_HINT</Tag>
+		<English>click: gold / amount</English>
+		<German>Klick: Gold / Menge</German>
+		<Russian>клик: золото / количество</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_GOODS</Tag>
@@ -2696,9 +2714,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_HOVER</Tag>
-		<English>Turns %d1-%d2:</English>
-		<German>Runden %d1-%d2:</German>
-		<Russian>Ходы %d1-%d2:</Russian>
+		<English>Turn %d1:</English>
+		<German>Runde %d1:</German>
+		<Russian>Ход %d1:</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_PAGE_OVERVIEW</Tag>
@@ -2810,9 +2828,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_HISTORY</Tag>
-		<English>Earnings per %d1 turns</English>
-		<German>Ertrag je %d1 Runden</German>
-		<Russian>Доход за каждые %d1 ходов</Russian>
+		<English>Earnings per turn</English>
+		<German>Ertrag je Runde</German>
+		<Russian>Доход за каждый ход</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_LEG_EARNINGS</Tag>
@@ -2837,6 +2855,12 @@
 		<English>Sold</English>
 		<German>Verkauft</German>
 		<Russian>Продано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_GOODS_AMOUNT</Tag>
+		<English>Amount by good</English>
+		<German>Menge nach Ware</German>
+		<Russian>Количество по товарам</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_GOODS</Tag>
@@ -3043,10 +3067,70 @@
 		<Russian>Пустые рейсы в % ходов, наибольшие сверху</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_AMOUNT</Tag>
+		<English>Goods on board per turn in service by transport (green: the best, yellow: the weakest)</English>
+		<German>Waren an Bord je Runde im Dienst nach Transporter (grün: die besten, gelb: die schwächsten)</German>
+		<Russian>Товаров на борту за ход службы по транспортам (зелёный: лучшие, жёлтый: слабейшие)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_HALF</Tag>
+		<English>Runs up to half loaded (not empty) in % of the turns, highest first</English>
+		<German>Fahrten bis zur Hälfte beladen (nicht leer) in % der Runden, höchste zuerst</German>
+		<Russian>Рейсы до половины загрузки (не пустые) в % ходов, наибольшие сверху</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_MIDDLE</Tag>
+		<English>Runs more than half loaded (not full) in % of the turns, highest first</English>
+		<German>Fahrten mehr als zur Hälfte beladen (nicht voll) in % der Runden, höchste zuerst</German>
+		<Russian>Рейсы больше чем наполовину загруженные (не полные) в % ходов, наибольшие сверху</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_FULL</Tag>
+		<English>Fully loaded runs in % of the turns, highest first</English>
+		<German>Voll beladene Fahrten in % der Runden, höchste zuerst</German>
+		<Russian>Полностью загруженные рейсы в % ходов, наибольшие сверху</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_HINT_RANK</Tag>
+		<English>click: gold / goods</English>
+		<German>Klick: Gold / Waren</German>
+		<Russian>клик: золото / товары</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_HINT_RUNS</Tag>
+		<English>click: empty / half / more / full</English>
+		<German>Klick: leer / halb / mehr / voll</German>
+		<Russian>клик: пусто / половина / больше / полностью</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_CH_LOG</Tag>
 		<English>Goods per turn (last %d1 turns): blue on board, green unloaded</English>
 		<German>Waren je Runde (letzte %d1 Runden): blau an Bord, grün entladen</German>
 		<Russian>Товары по ходам (последние %d1): синий на борту, зелёный выгружено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_AUTO_LAND</Tag>
+		<English>Auto route (L)</English>
+		<German>Autoroute (L)</German>
+		<Russian>Авто-маршрут (С)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_AUTO_SEA</Tag>
+		<English>Auto route (S)</English>
+		<German>Autoroute (S)</German>
+		<Russian>Авто-маршрут (М)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_ROUTE_LAND</Tag>
+		<English>Trade route (L)</English>
+		<German>Handelsroute (L)</German>
+		<Russian>Маршрут (С)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_ROUTE_SEA</Tag>
+		<English>Trade route (S)</English>
+		<German>Handelsroute (S)</German>
+		<Russian>Маршрут (М)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_ROUTE</Tag>

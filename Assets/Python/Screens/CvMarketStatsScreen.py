@@ -17,6 +17,8 @@ BTN_EXIT = 40001
 BTN_VIEW = 40002
 BTN_KPI = 40050 # + the number of the tile
 BTN_SORT = 40100 # + the column of the table of the goods
+BTN_GOODS = 40200 # the title of the card of the best goods: switches between the gold and the amount
+BTN_COLONIES = 40201 # the same for the card of the best colonies
 
 # the numbers per good of CyCity.getMarketStatsData (CvCity::MarketStats)
 MS_MARKET_AMOUNT = 0
@@ -33,7 +35,8 @@ NUM_MS = 9
 NUM_MSH = 4
 NUM_MSA = 4 # the same for the amounts of goods (CvCity::MSA_...): market, custom house, overflow sold, lost
 KPI_WINDOWS = (0, 20, 40, 60, 100) # the turns that a click on a tile steps through (0: the view as it is chosen above)
-HISTORY_BLOCK = 5 # turns per block of the history (WTP_STATS_HISTORY_BLOCK of the DLL)
+HISTORY_BLOCK = 1 # turns per block of the history (WTP_STATS_HISTORY_BLOCK of the DLL: one entry per turn, up to 300 turns)
+THICK_LINE_MAX = 100 # up to this number of points a curve is drawn three times (thicker), beyond that once (up to 300 points x 3 lines per curve would be too many widgets)
 
 # set by the trade route manager when it had to close for this screen (see CvTransportRoutesOverview.openMarkets): closing this screen opens the manager again
 g_FromTRM = False
@@ -64,6 +67,8 @@ class CvMarketStatsScreen:
 		self.aKpiWindow = [0] * 7 # per tile: the index in KPI_WINDOWS
 		self.iSortCol = -1 # sorting of the table of the goods: column (-1: by the gold of the sales) and direction
 		self.bSortDesc = True
+		self.bGoodsAmount = False # card of the best goods: False: ranked by the gold, True: by the amount of goods
+		self.bColoniesAmount = False # the same for the card of the best colonies
 		self.iCity = -1 # -1: all colonies
 		self.aWidgets = []
 		self.iWidget = 0
@@ -100,14 +105,50 @@ class CvMarketStatsScreen:
 
 	# --- the data ---
 
-	# the colonies of the player, by name
+	# the colonies of the player: the biggest sales (the whole game) first, then by name. Also the text of the dropdown: the name and the buildings that matter here
+	# (the best market, the best custom house; the names of the buildings come from the game, so they are translated already)
 	def readCities(self):
 		self.aCities = []
+		self.dCityLabel = {}
+		aSorted = []
+		aMarkets = self.getBuildingIds(("BUILDING_MARKET", "BUILDING_TOWN_MARKET", "BUILDING_CENTRAL_CITY_MARKET"))
+		aCustoms = self.getBuildingIds(("BUILDING_CUSTOM_HOUSE", "BUILDING_CUSTOM_OFFICE"))
 		(pCity, iter) = self.player.firstCity(False)
 		while pCity:
-			self.aCities.append((pCity.getName(), pCity.getID()))
+			iGold = 0
+			try:
+				for szLine in pCity.getMarketStatsData(False).split(u"\n"):
+					aParts = szLine.split(u"\t")
+					if len(aParts) >= 1 + NUM_MS:
+						iGold += int(aParts[1 + MS_MARKET_GOLD]) + int(aParts[1 + MS_CUSTOM_GOLD]) + int(aParts[1 + MS_SURPLUS_GOLD])
+			except:
+				pass
+			aBuildings = []
+			for aIds in (aMarkets, aCustoms):
+				iBest = -1
+				for iBuilding in aIds: # the list runs from the smallest to the biggest building
+					if pCity.isHasBuilding(iBuilding):
+						iBest = iBuilding
+				if iBest >= 0:
+					aBuildings.append(gc.getBuildingInfo(iBest).getDescription())
+			szLabel = pCity.getName()
+			if len(aBuildings) > 0:
+				szLabel += u" (" + u", ".join(aBuildings) + u")"
+			self.dCityLabel[pCity.getID()] = szLabel
+			aSorted.append((-iGold, pCity.getName(), pCity.getID()))
 			(pCity, iter) = self.player.nextCity(iter, False)
-		self.aCities.sort()
+		aSorted.sort()
+		for (iNegGold, szName, iCity) in aSorted:
+			self.aCities.append((szName, iCity))
+
+	# the ids of the buildings of the list (the ones that this game does not know are left out)
+	def getBuildingIds(self, aNames):
+		aIds = []
+		for szName in aNames:
+			iBuilding = gc.getInfoTypeForString(szName)
+			if iBuilding >= 0:
+				aIds.append(iBuilding)
+		return aIds
 
 	def readData(self):
 		# per colony: good -> the NUM_MS numbers (in the view that is chosen), and the history: start turn of the block -> the NUM_MSH numbers
@@ -405,7 +446,7 @@ class CvMarketStatsScreen:
 		screen.addDropDownBoxGFC("MSCity", iX, self.FILTER_Y, iW, WidgetTypes.WIDGET_GENERAL, -1, -1, FontTypes.GAME_FONT)
 		screen.addPullDownString("MSCity", localText.getText("TXT_KEY_WTP_MS_ALL_COLONIES", ()), -1, -1, self.iCity == -1)
 		for (szName, iCity) in self.aCities:
-			screen.addPullDownString("MSCity", szName, iCity, iCity, self.iCity == iCity)
+			screen.addPullDownString("MSCity", self.dCityLabel.get(iCity, szName), iCity, iCity, self.iCity == iCity)
 		self.drawViewButton()
 
 	def drawViewButton(self):
@@ -525,7 +566,7 @@ class CvMarketStatsScreen:
 			if iTile == 5:
 				aTiles[iTile] = (szLabel, self.groupDigits(iSum / iTurns) + self.gold(), localText.getText("TXT_KEY_WTP_MS_KPI_PER_TURN_NOTE", (len(aLast) * HISTORY_BLOCK,)), cColor)
 			else:
-				szSub = localText.getText("TXT_KEY_WTP_MS_KPI_WINDOW", (len(aLast) * HISTORY_BLOCK, self.groupDigits(iSum / iTurns)))
+				szSub = localText.getText("TXT_KEY_WTP_MS_KPI_WINDOW", (len(aLast) * HISTORY_BLOCK, self.groupDigits(iSum / iTurns) + self.gold())) # the gold per turn with the coin symbol behind the amount
 				if iGoods >= 0:
 					szSub = localText.getText(szAmountKey, (self.groupDigits(iGoods),)) + szBox + u", " + szSub
 				aTiles[iTile] = (szLabel, self.groupDigits(iSum) + self.gold(), szSub, cColor)
@@ -544,13 +585,13 @@ class CvMarketStatsScreen:
 			iTile += 1
 			iX += iTileW + self.GAP
 
-	# the curve of the gold per block of 5 turns (market, custom house, overflow sold, overflow lost); the block that runs now is left out
+	# the curve of the gold per turn (market, custom house, overflow sold, overflow lost); the block that runs now is left out
 	def drawHistoryCard(self, aHistory, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_HISTORY", (HISTORY_BLOCK,)), iX, iY, iW, iH)
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_HISTORY", ()), iX, iY, iW, iH)
 		aColors = self.getSourceColors()
 		aDone = aHistory[:-1]
 		aNames = self.getSourceNames()
-		# the military upkeep as a fifth curve (gold per block of 5 turns), when the DLL has recorded it
+		# the military upkeep as a fifth curve (gold per turn), when the DLL has recorded it
 		bUpkeep = False
 		for (iTurn, aValues) in aDone:
 			if self.dUpkeep.has_key(iTurn) and self.dUpkeep[iTurn][0] > 0:
@@ -622,7 +663,8 @@ class CvMarketStatsScreen:
 				iIndex = iLabel * (iBlocks - 1) / (iLabels - 1)
 			iPX = iW * iIndex / max(1, iBlocks - 1)
 			self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_TURN", (aBlocks[iIndex][0],)) + u"</font>", iX + iPX, iY + iH + 4, CvUtil.FONT_CENTER_JUSTIFY, 120, 26)
-		# the curves (each line drawn three times, one pixel apart, so that it is thicker; as the info screen F9 does)
+		# the curves (each line drawn three times, one pixel apart, so that it is thicker; as the info screen F9 does; with many points only once)
+		bThick = (iBlocks <= THICK_LINE_MAX)
 		for i in range(iSeries):
 			iOldX = -1
 			iOldY = -1
@@ -631,8 +673,9 @@ class CvMarketStatsScreen:
 				iPY = iH - iH * min(aBlocks[iIndex][1][i], iTop) / iTop
 				if iOldX >= 0:
 					screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY, iPX, iPY, aColors[i])
-					screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY + 1, iPX, iPY + 1, aColors[i])
-					screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX + 1, iOldY, iPX + 1, iPY, aColors[i])
+					if bThick:
+						screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY + 1, iPX, iPY + 1, aColors[i])
+						screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX + 1, iOldY, iPX + 1, iPY, aColors[i])
 				iOldX = iPX
 				iOldY = iPY
 		if bGold:
@@ -701,7 +744,8 @@ class CvMarketStatsScreen:
 			iPY = iH - int(iH * (iGold - iBottom) / (iTop - iBottom))
 			if iOldX >= 0:
 				screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY, iPX, iPY, cWhite)
-				screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY + 1, iPX, iPY + 1, cWhite)
+				if len(aPoints) <= THICK_LINE_MAX:
+					screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY + 1, iPX, iPY + 1, cWhite)
 			iOldX = iPX
 			iOldY = iPY
 
@@ -735,7 +779,7 @@ class CvMarketStatsScreen:
 		(iTurn, aValues) = aBlocks[iBlock]
 		aColors = self.aChartColors
 		aNames = self.aChartNames
-		szText = localText.getText("TXT_KEY_WTP_MS_HOVER", (iTurn, iTurn + HISTORY_BLOCK - 1))
+		szText = localText.getText("TXT_KEY_WTP_MS_HOVER", (iTurn,))
 		for i in range(len(aNames)):
 			szText += u"   " + self.colorTag(aColors[i]) + aNames[i] + u": " + self.groupDigits(aValues[i]) + u"</color>"
 		iGold = self.dGold.get(iTurn, 0)
@@ -771,7 +815,13 @@ class CvMarketStatsScreen:
 		return szText
 
 	def drawColonyCard(self, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_COLONIES", ()), iX, iY, iW, iH)
+		# gold (standard) or amount of goods, a click on the title switches
+		if self.bColoniesAmount:
+			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_COLONIES_AMOUNT", ()), iX, iY, iW, iH)
+		else:
+			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_COLONIES", ()), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_GOODS_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 200, 24)
+		self.getScreen().setButtonGFC(self.newName("MSColonies"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		aColors = self.getSourceColors()
 		self.addLabel(u"<font=2>" + self.getLegend(aColors[:3], self.getSourceNames()[:3]) + u"</font>", iX + 12, iY + 36)
 		aRows = []
@@ -781,9 +831,14 @@ class CvMarketStatsScreen:
 			aSums = [0, 0, 0]
 			for iYield in dYields.keys():
 				aValues = dYields[iYield]
-				aSums[0] += aValues[MS_MARKET_GOLD]
-				aSums[1] += aValues[MS_CUSTOM_GOLD]
-				aSums[2] += aValues[MS_SURPLUS_GOLD]
+				if self.bColoniesAmount:
+					aSums[0] += aValues[MS_MARKET_AMOUNT]
+					aSums[1] += aValues[MS_CUSTOM_AMOUNT]
+					aSums[2] += aValues[MS_SURPLUS_AMOUNT]
+				else:
+					aSums[0] += aValues[MS_MARKET_GOLD]
+					aSums[1] += aValues[MS_CUSTOM_GOLD]
+					aSums[2] += aValues[MS_SURPLUS_GOLD]
 			iSum = aSums[0] + aSums[1] + aSums[2]
 			if iSum <= 0:
 				continue
@@ -801,14 +856,24 @@ class CvMarketStatsScreen:
 			aBars.append((szLabel, iSum, [(aSums[0], aColors[0]), (aSums[1], aColors[1]), (aSums[2], aColors[2])]))
 		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
 
+	# the best goods: by the gold (standard) or by the amount of goods, a click on the title switches
 	def drawGoodsCard(self, dYields, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOODS", ()), iX, iY, iW, iH)
+		if self.bGoodsAmount:
+			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOODS_AMOUNT", ()), iX, iY, iW, iH)
+		else:
+			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOODS", ()), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_GOODS_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 200, 24)
+		# a transparent button over the title: the click switches between the gold and the amount
+		self.getScreen().setButtonGFC(self.newName("MSGoods"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOODS, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		aColors = self.getSourceColors()
 		self.addLabel(u"<font=2>" + self.getLegend(aColors[:3], self.getSourceNames()[:3]) + u"</font>", iX + 12, iY + 36)
 		aRows = []
 		for iYield in dYields.keys():
 			aValues = dYields[iYield]
-			iSum = aValues[MS_MARKET_GOLD] + aValues[MS_CUSTOM_GOLD] + aValues[MS_SURPLUS_GOLD]
+			if self.bGoodsAmount:
+				iSum = aValues[MS_MARKET_AMOUNT] + aValues[MS_CUSTOM_AMOUNT] + aValues[MS_SURPLUS_AMOUNT]
+			else:
+				iSum = aValues[MS_MARKET_GOLD] + aValues[MS_CUSTOM_GOLD] + aValues[MS_SURPLUS_GOLD]
 			if iSum > 0:
 				aRows.append((iSum, iYield))
 		aRows.sort()
@@ -819,7 +884,11 @@ class CvMarketStatsScreen:
 		aBars = []
 		for (iSum, iYield) in aRows:
 			aValues = dYields[iYield]
-			aBars.append((self.cut(self.yieldLabel(iYield), 26), iSum, [(aValues[MS_MARKET_GOLD], aColors[0]), (aValues[MS_CUSTOM_GOLD], aColors[1]), (aValues[MS_SURPLUS_GOLD], aColors[2])]))
+			if self.bGoodsAmount:
+				aPieces = [(aValues[MS_MARKET_AMOUNT], aColors[0]), (aValues[MS_CUSTOM_AMOUNT], aColors[1]), (aValues[MS_SURPLUS_AMOUNT], aColors[2])]
+			else:
+				aPieces = [(aValues[MS_MARKET_GOLD], aColors[0]), (aValues[MS_CUSTOM_GOLD], aColors[1]), (aValues[MS_SURPLUS_GOLD], aColors[2])]
+			aBars.append((self.cut(self.yieldLabel(iYield), 26), iSum, aPieces))
 		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
 
 	def drawLostCard(self, dYields, iX, iY, iW, iH):
@@ -998,6 +1067,14 @@ class CvMarketStatsScreen:
 					else:
 						self.iSortCol = iCol
 						self.bSortDesc = (iCol != 0)
+					self.drawDashboard()
+					return 1
+				elif iData == BTN_COLONIES:
+					self.bColoniesAmount = not self.bColoniesAmount
+					self.drawDashboard()
+					return 1
+				elif iData == BTN_GOODS:
+					self.bGoodsAmount = not self.bGoodsAmount
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_VIEW:

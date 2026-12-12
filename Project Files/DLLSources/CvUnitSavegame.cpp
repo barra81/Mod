@@ -169,6 +169,11 @@ enum SavegameVariableTypes
 	UnitSave_Tsx2HistBase, // WTP: the second history of the transport statistics (see CvUnit::TSX_...)
 	UnitSave_Tsx2History,
 	UnitSave_Tsx2HistBlock,
+	// WTP: the histories with one entry per turn (the older ones above have blocks of 5 turns: read and converted, see wtpStatsConvertOldHistory)
+	UnitSave_TsHistory1,
+	UnitSave_TsHistBlock1,
+	UnitSave_Tsx3History,
+	UnitSave_Tsx3HistBlock,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -266,6 +271,10 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_Tsx2HistBase: return "UnitSave_Tsx2HistBase";
 	case UnitSave_Tsx2History: return "UnitSave_Tsx2History";
 	case UnitSave_Tsx2HistBlock: return "UnitSave_Tsx2HistBlock";
+	case UnitSave_TsHistory1: return "UnitSave_TsHistory1";
+	case UnitSave_TsHistBlock1: return "UnitSave_TsHistBlock1";
+	case UnitSave_Tsx3History: return "UnitSave_Tsx3History";
+	case UnitSave_Tsx3HistBlock: return "UnitSave_Tsx3HistBlock";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -385,6 +394,8 @@ void CvUnit::read(CvSavegameReader reader)
 	// As long as each variable has a UnitSavegameVariables "header", order doesn't matter.
 	// Variables can be read in any order and any number of variables can be skipped.
 	bool bContinue = true;
+	bool bOldTsHistory = false; // (a history in blocks of 5 turns was read: converted after the loop)
+	bool bOldTsxHistory = false;
 	while (bContinue)
 	{
 		SavegameVariableTypes eType;
@@ -480,16 +491,30 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_TsPlacesSnapCur: reader.Read(m_aiTsPlacesSnapCur); break;
 		case UnitSave_TsPlacesSnapPrev: reader.Read(m_aiTsPlacesSnapPrev); break;
 		case UnitSave_TsHistBase: reader.Read(m_aiTsHistBase); break;
-		case UnitSave_TsHistory: reader.Read(m_aiTsHistory); break;
+		case UnitSave_TsHistory: reader.Read(m_aiTsHistory); bOldTsHistory = true; break;
+		case UnitSave_TsHistory1: reader.Read(m_aiTsHistory); break;
 		case UnitSave_TsRecentBlock: reader.Read(m_iTsRecentBlock); break;
-		case UnitSave_TsHistBlock: reader.Read(m_iTsHistBlock); break;
+		case UnitSave_TsHistBlock: reader.Read(m_iTsHistBlock); bOldTsHistory = true; break;
+		case UnitSave_TsHistBlock1: reader.Read(m_iTsHistBlock); break;
 		case UnitSave_TsxHistBase: { std::vector<int> aiOld; reader.Read(aiOld); break; } // (the first version, 4 numbers per block: thrown away)
 		case UnitSave_TsxHistory: { std::vector<int> aiOld; reader.Read(aiOld); break; }
 		case UnitSave_TsxHistBlock: { int iOld; reader.Read(iOld); break; }
 		case UnitSave_Tsx2HistBase: reader.Read(m_aiTsxHistBase); break;
-		case UnitSave_Tsx2History: reader.Read(m_aiTsxHistory); break;
-		case UnitSave_Tsx2HistBlock: reader.Read(m_iTsxHistBlock); break;
+		case UnitSave_Tsx2History: reader.Read(m_aiTsxHistory); bOldTsxHistory = true; break;
+		case UnitSave_Tsx3History: reader.Read(m_aiTsxHistory); break;
+		case UnitSave_Tsx2HistBlock: reader.Read(m_iTsxHistBlock); bOldTsxHistory = true; break;
+		case UnitSave_Tsx3HistBlock: reader.Read(m_iTsxHistBlock); break;
 		}
+	}
+
+	// WTP: the histories of the transport statistics of a save with blocks of 5 turns
+	if (bOldTsHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiTsHistory, m_iTsHistBlock, TSH_SIZE, true);
+	}
+	if (bOldTsxHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiTsxHistory, m_iTsxHistBlock, TSX_SIZE, true);
 	}
 
 	// The unit is loaded. Now set up the cache according to the read data.
@@ -631,19 +656,19 @@ void CvUnit::write(CvSavegameWriter writer)
 	}
 	if (!m_aiTsHistory.empty())
 	{
-		writer.Write(UnitSave_TsHistory, m_aiTsHistory);
+		writer.Write(UnitSave_TsHistory1, m_aiTsHistory);
 	}
 	writer.Write(UnitSave_TsRecentBlock, m_iTsRecentBlock, -1);
-	writer.Write(UnitSave_TsHistBlock, m_iTsHistBlock, -1);
+	writer.Write(UnitSave_TsHistBlock1, m_iTsHistBlock, -1);
 	if (!m_aiTsxHistBase.empty())
 	{
 		writer.Write(UnitSave_Tsx2HistBase, m_aiTsxHistBase);
 	}
 	if (!m_aiTsxHistory.empty())
 	{
-		writer.Write(UnitSave_Tsx2History, m_aiTsxHistory);
+		writer.Write(UnitSave_Tsx3History, m_aiTsxHistory);
 	}
-	writer.Write(UnitSave_Tsx2HistBlock, m_iTsxHistBlock, -1);
+	writer.Write(UnitSave_Tsx3HistBlock, m_iTsxHistBlock, -1);
 
 	writer.Write(UnitSave_END);
 }

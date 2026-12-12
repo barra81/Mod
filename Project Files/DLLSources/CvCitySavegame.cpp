@@ -199,6 +199,11 @@ enum SavegameVariableTypes
 	CitySave_MsAmtHistBase, // WTP: the history of the amounts of goods (see CvCity::rollMarketStats)
 	CitySave_MsAmtHistory,
 	CitySave_MsAmtHistBlock,
+	// WTP: the histories with one entry per turn (the older ones above have blocks of 5 turns: read and converted, see wtpStatsConvertOldHistory)
+	CitySave_MsHistory1,
+	CitySave_MsHistBlock1,
+	CitySave_MsAmtHistory1,
+	CitySave_MsAmtHistBlock1,
 	NUM_CITYSAVE_ENUM_VALUES,
 };
 
@@ -336,6 +341,10 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		case CitySave_MsAmtHistBase: return "CitySave_MsAmtHistBase";
 		case CitySave_MsAmtHistory: return "CitySave_MsAmtHistory";
 		case CitySave_MsAmtHistBlock: return "CitySave_MsAmtHistBlock";
+		case CitySave_MsHistory1: return "CitySave_MsHistory1";
+		case CitySave_MsHistBlock1: return "CitySave_MsHistBlock1";
+		case CitySave_MsAmtHistory1: return "CitySave_MsAmtHistory1";
+		case CitySave_MsAmtHistBlock1: return "CitySave_MsAmtHistBlock1";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -504,6 +513,8 @@ void CvCity::read(CvSavegameReader reader)
 	// As long as each variable has a CitySavegameVariables "header", order doesn't matter.
 	// Variables can be read in any order and any number of variables can be skipped.
 	bool bContinue = true;
+	bool bOldMsHistory = false; // (a history in blocks of 5 turns was read: converted after the loop)
+	bool bOldMsAmtHistory = false;
 
 	while (bContinue)
 	{
@@ -642,12 +653,16 @@ void CvCity::read(CvSavegameReader reader)
 		case CitySave_MsSnapCur: reader.Read(m_aiMsSnapCur); break;
 		case CitySave_MsSnapPrev: reader.Read(m_aiMsSnapPrev); break;
 		case CitySave_MsHistBase: reader.Read(m_aiMsHistBase); break;
-		case CitySave_MsHistory: reader.Read(m_aiMsHistory); break;
+		case CitySave_MsHistory: reader.Read(m_aiMsHistory); bOldMsHistory = true; break;
+		case CitySave_MsHistory1: reader.Read(m_aiMsHistory); break;
 		case CitySave_MsRecentBlock: reader.Read(m_iMsRecentBlock); break;
-		case CitySave_MsHistBlock: reader.Read(m_iMsHistBlock); break;
+		case CitySave_MsHistBlock: reader.Read(m_iMsHistBlock); bOldMsHistory = true; break;
+		case CitySave_MsHistBlock1: reader.Read(m_iMsHistBlock); break;
 		case CitySave_MsAmtHistBase: reader.Read(m_aiMsAmtHistBase); break;
-		case CitySave_MsAmtHistory: reader.Read(m_aiMsAmtHistory); break;
-		case CitySave_MsAmtHistBlock: reader.Read(m_iMsAmtHistBlock); break;
+		case CitySave_MsAmtHistory: reader.Read(m_aiMsAmtHistory); bOldMsAmtHistory = true; break;
+		case CitySave_MsAmtHistory1: reader.Read(m_aiMsAmtHistory); break;
+		case CitySave_MsAmtHistBlock: reader.Read(m_iMsAmtHistBlock); bOldMsAmtHistory = true; break;
+		case CitySave_MsAmtHistBlock1: reader.Read(m_iMsAmtHistBlock); break;
 		}
 	}
 
@@ -667,6 +682,16 @@ void CvCity::read(CvSavegameReader reader)
 		{
 			m_iTotalYieldStored += m_em_iYieldStored.get(eYield);
 		}
+	}
+
+	// WTP: the histories of the market statistics of a save with blocks of 5 turns
+	if (bOldMsHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiMsHistory, m_iMsHistBlock, MSH_SIZE, true);
+	}
+	if (bOldMsAmtHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiMsAmtHistory, m_iMsAmtHistBlock, MSA_SIZE, true);
 	}
 
 	UpdateBuildingAffectedCache(); // building affected cache - Nightinggale
@@ -774,19 +799,19 @@ void CvCity::write(CvSavegameWriter writer)
 	}
 	if (!m_aiMsHistory.empty())
 	{
-		writer.Write(CitySave_MsHistory, m_aiMsHistory);
+		writer.Write(CitySave_MsHistory1, m_aiMsHistory);
 	}
 	writer.Write(CitySave_MsRecentBlock, m_iMsRecentBlock, -1);
-	writer.Write(CitySave_MsHistBlock, m_iMsHistBlock, -1);
+	writer.Write(CitySave_MsHistBlock1, m_iMsHistBlock, -1);
 	if (!m_aiMsAmtHistBase.empty())
 	{
 		writer.Write(CitySave_MsAmtHistBase, m_aiMsAmtHistBase);
 	}
 	if (!m_aiMsAmtHistory.empty())
 	{
-		writer.Write(CitySave_MsAmtHistory, m_aiMsAmtHistory);
+		writer.Write(CitySave_MsAmtHistory1, m_aiMsAmtHistory);
 	}
-	writer.Write(CitySave_MsAmtHistBlock, m_iMsAmtHistBlock, -1);
+	writer.Write(CitySave_MsAmtHistBlock1, m_iMsAmtHistBlock, -1);
 	writer.Write(CitySave_MissionaryPlayer, m_eMissionaryPlayer, defaultMissionaryPlayer);
 	writer.Write(CitySave_TradePostPlayer, m_eTradePostPlayer, defaultTradePostPlayer); // WTP, ray, Native Trade Posts - START
 	writer.Write(CitySave_PreferredYieldAtCityPlot, m_ePreferredYieldAtCityPlot, defaultPreferredYieldAtCityPlot);

@@ -341,6 +341,11 @@ enum SavegameVariableTypes
 	PlayerSave_UpkeepHistBlock,
 	PlayerSave_GoldTurns, // WTP: treasury turn by turn (see CvPlayer::rollGoldHistory)
 	PlayerSave_GoldTurnLast,
+	// WTP: the histories with one entry per turn (the older ones above have blocks of 5 turns: read and converted, see wtpStatsConvertOldHistory)
+	PlayerSave_GoldHistory1,
+	PlayerSave_GoldHistBlock1,
+	PlayerSave_UpkeepHistory1,
+	PlayerSave_UpkeepHistBlock1,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -565,6 +570,10 @@ const char* getSavedEnumNamePlayer(SavegameVariableTypes eType)
 	case PlayerSave_UpkeepBase: return "PlayerSave_UpkeepBase";
 	case PlayerSave_UpkeepHistory: return "PlayerSave_UpkeepHistory";
 	case PlayerSave_UpkeepHistBlock: return "PlayerSave_UpkeepHistBlock";
+	case PlayerSave_GoldHistory1: return "PlayerSave_GoldHistory1";
+	case PlayerSave_GoldHistBlock1: return "PlayerSave_GoldHistBlock1";
+	case PlayerSave_UpkeepHistory1: return "PlayerSave_UpkeepHistory1";
+	case PlayerSave_UpkeepHistBlock1: return "PlayerSave_UpkeepHistBlock1";
 	case PlayerSave_GoldTurns: return "PlayerSave_GoldTurns";
 	case PlayerSave_GoldTurnLast: return "PlayerSave_GoldTurnLast";
 	}
@@ -848,6 +857,8 @@ void CvPlayer::read(CvSavegameReader reader)
 	// As long as each variable has a UnitSavegameVariables "header", order doesn't matter.
 	// Variables can be read in any order and any number of variables can be skipped.
 	bool bContinue = true;
+	bool bOldGoldHistory = false; // (a history in blocks of 5 turns was read: converted after the loop)
+	bool bOldUpkeepHistory = false;
 	while (bContinue)
 	{
 		SavegameVariableTypes eType;
@@ -1088,12 +1099,16 @@ void CvPlayer::read(CvSavegameReader reader)
 		case PlayerSave_TsLossSnapCur: reader.Read(m_aiTsLossSnapCur); break;
 		case PlayerSave_TsLossSnapPrev: reader.Read(m_aiTsLossSnapPrev); break;
 		case PlayerSave_TsLossRecentBlock: reader.Read(m_iTsLossRecentBlock); break;
-		case PlayerSave_GoldHistory: reader.Read(m_aiGoldHistory); break;
-		case PlayerSave_GoldHistBlock: reader.Read(m_iGoldHistBlock); break;
+		case PlayerSave_GoldHistory: reader.Read(m_aiGoldHistory); bOldGoldHistory = true; break;
+		case PlayerSave_GoldHistory1: reader.Read(m_aiGoldHistory); break;
+		case PlayerSave_GoldHistBlock: reader.Read(m_iGoldHistBlock); bOldGoldHistory = true; break;
+		case PlayerSave_GoldHistBlock1: reader.Read(m_iGoldHistBlock); break;
 		case PlayerSave_UpkeepNow: reader.Read(m_aiUpkeepNow); break;
 		case PlayerSave_UpkeepBase: reader.Read(m_aiUpkeepBase); break;
-		case PlayerSave_UpkeepHistory: reader.Read(m_aiUpkeepHistory); break;
-		case PlayerSave_UpkeepHistBlock: reader.Read(m_iUpkeepHistBlock); break;
+		case PlayerSave_UpkeepHistory: reader.Read(m_aiUpkeepHistory); bOldUpkeepHistory = true; break;
+		case PlayerSave_UpkeepHistory1: reader.Read(m_aiUpkeepHistory); break;
+		case PlayerSave_UpkeepHistBlock: reader.Read(m_iUpkeepHistBlock); bOldUpkeepHistory = true; break;
+		case PlayerSave_UpkeepHistBlock1: reader.Read(m_iUpkeepHistBlock); break;
 		case PlayerSave_GoldTurns: reader.Read(m_aiGoldTurns); break;
 		case PlayerSave_GoldTurnLast: reader.Read(m_iGoldTurnLast); break;
 
@@ -1121,6 +1136,16 @@ void CvPlayer::read(CvSavegameReader reader)
 			// only iterate when nothing was removed
 			++i;
 		}
+	}
+
+	// WTP: the histories of the treasury (a value per block: kept for all turns of the block) and of the military upkeep (sums) of a save with blocks of 5 turns
+	if (bOldGoldHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiGoldHistory, m_iGoldHistBlock, 1, false);
+	}
+	if (bOldUpkeepHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiUpkeepHistory, m_iUpkeepHistBlock, UPH_SIZE, true);
 	}
 
 	// We need to defer this until we have loaded the actual m_units
@@ -1418,9 +1443,9 @@ void CvPlayer::write(CvSavegameWriter writer)
 	writer.Write(PlayerSave_TsLossRecentBlock, m_iTsLossRecentBlock, -1);
 	if (!m_aiGoldHistory.empty())
 	{
-		writer.Write(PlayerSave_GoldHistory, m_aiGoldHistory);
+		writer.Write(PlayerSave_GoldHistory1, m_aiGoldHistory);
 	}
-	writer.Write(PlayerSave_GoldHistBlock, m_iGoldHistBlock, -1);
+	writer.Write(PlayerSave_GoldHistBlock1, m_iGoldHistBlock, -1);
 	if (!m_aiUpkeepNow.empty())
 	{
 		writer.Write(PlayerSave_UpkeepNow, m_aiUpkeepNow);
@@ -1431,9 +1456,9 @@ void CvPlayer::write(CvSavegameWriter writer)
 	}
 	if (!m_aiUpkeepHistory.empty())
 	{
-		writer.Write(PlayerSave_UpkeepHistory, m_aiUpkeepHistory);
+		writer.Write(PlayerSave_UpkeepHistory1, m_aiUpkeepHistory);
 	}
-	writer.Write(PlayerSave_UpkeepHistBlock, m_iUpkeepHistBlock, -1);
+	writer.Write(PlayerSave_UpkeepHistBlock1, m_iUpkeepHistBlock, -1);
 	if (!m_aiGoldTurns.empty())
 	{
 		writer.Write(PlayerSave_GoldTurns, m_aiGoldTurns);

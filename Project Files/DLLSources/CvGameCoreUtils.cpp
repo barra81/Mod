@@ -2470,3 +2470,42 @@ void wtpStatsRollHistory(const std::vector<int>& aiNow, std::vector<int>& aiBase
 	aiBase = aiNow;
 	iBlock = iNewBlock;
 }
+
+void wtpStatsConvertOldHistory(std::vector<int>& aiHistory, int& iBlock, int iValues, bool bSums)
+{
+	const int iOld = WTP_STATS_OLD_HISTORY_BLOCK;
+	const int iEntries = (iValues > 0) ? (int)aiHistory.size() / iValues : 0;
+	std::vector<int> aiNew;
+	aiNew.reserve(iEntries * iOld * iValues);
+	for (int iEntry = 0; iEntry < iEntries; ++iEntry)
+	{
+		for (int iTurn = 0; iTurn < iOld; ++iTurn)
+		{
+			for (int i = 0; i < iValues; ++i)
+			{
+				const int iValue = aiHistory[iEntry * iValues + i];
+				if (!bSums)
+				{
+					aiNew.push_back(iValue);
+				}
+				else if (iTurn < iOld - 1)
+				{
+					aiNew.push_back(iValue / iOld);
+				}
+				else
+				{
+					aiNew.push_back(iValue - (iValue / iOld) * (iOld - 1));
+				}
+			}
+		}
+	}
+	if ((int)aiNew.size() > WTP_STATS_HISTORY_BLOCKS * iValues)
+	{
+		aiNew.erase(aiNew.begin(), aiNew.end() - WTP_STATS_HISTORY_BLOCKS * iValues);
+	}
+	aiHistory = aiNew;
+	if (iBlock >= 0)
+	{
+		iBlock *= iOld;
+	}
+}
