@@ -760,6 +760,12 @@ class CvTransportRoutesOverview:
 		dTransport["auto"] = (int(pGroup.getAutomateType()) == int(AutomateTypes.AUTOMATE_TRANSPORT_FULL))
 		dTransport["otherAuto"] = (int(pGroup.getAutomateType()) != int(AutomateTypes.NO_AUTOMATE) and not dTransport["auto"]) # (automated in another way: not "manual")
 		dTransport["autoType"] = int(pGroup.getAutomateType()) # (to put the automation back, see restoreTransport)
+		dTransport["autoName"] = u"" # (the name of another automation, for the * after the name and the tooltip of the unit)
+		if dTransport["otherAuto"]:
+			try:
+				dTransport["autoName"] = gc.getAutomateInfo(dTransport["autoType"]).getDescription()
+			except:
+				dTransport["autoName"] = u"?"
 		dTransport["rawName"] = pHead.getNameNoDesc()
 		dTransport["unitsAboard"] = not pGroup.canAssignTradeRoute(-1, False) # (units on board: no routes can be assigned, only yields as cargo allow that)
 		dTransport["evade"] = pHead.isIgnoreDanger()
@@ -932,6 +938,8 @@ class CvTransportRoutesOverview:
 		screen.setImageButton(szUnit, dTransport["button"], iX, self.HEAD_Y, 48, 48, WidgetTypes.WIDGET_GENERAL, BTN_UNIT + iSlot, -1)
 		screen.show(szUnit)
 		szName = dTransport["name"]
+		if dTransport.get("otherAuto", False) and not dTransport.get("native", False):
+			szName = szName + u"*" # (another automation than the full one: the tooltip of the unit names it)
 		if dTransport["size"] > 1:
 			szName = szName + u" (%d)" % dTransport["size"]
 		# a click on the name renames the transport
@@ -1218,6 +1226,8 @@ class CvTransportRoutesOverview:
 				break
 			dTransport = self.Transports[self.aVisible[iIndex]]
 			iX = self.aColumnX[iSlot]
+			if dTransport.get("otherAuto", False) and not dTransport.get("native", False):
+				aRects.append((iX, self.HEAD_Y, 48, 48, "TXT_KEY_WTP_TRO_TIP_OTHERAUTO", dTransport["autoName"]))
 			aRects.append((iX + 56, self.HEAD_Y + 2, self.COL_WIDTH - 56, 24, "TXT_KEY_WTP_TRO_TIP_NAME", None))
 			if dTransport.get("manualSet", False):
 				aRects.append((iX + 56, self.HEAD_Y + 46, 170, 26, "TXT_KEY_WTP_TRO_TIP_MANUAL_UNDO", None))
