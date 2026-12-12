@@ -72,6 +72,14 @@ BTN_DANGER = 35000 # + the slot of the column: enemies near: the transport stops
 # unit ID -> ((turn, number of cities), routes). Reopening the window within the turn reads only which of them are assigned now.
 g_RouteCache = {}
 
+# does a unit of the group have room for cargo? (a ship with units on board does not pass canAssignTradeRoute, but it is a transport and is listed)
+def hasCargoSpace(pGroup):
+	for iUnit in range(pGroup.getNumUnits()):
+		pUnit = pGroup.getUnitAt(iUnit)
+		if pUnit != None and not pUnit.isNone() and pUnit.cargoSpace() > 0:
+			return True
+	return False
+
 def readViableRoutes(pPlayer, pHead):
 	aRoutes = []
 	for pRoute in pPlayer.getViableTradeRoutes(pHead):
@@ -194,7 +202,7 @@ class CvTransportRoutesOverview:
 		self.aShownRoutes = {} # slot -> the routes in the order of the rows
 		self.aVisible = [] # indices of the transports that pass the filters
 		self.iTypeFilter = 1 # 0 trade routes (R: transports with assigned routes), 1 fully automatic (Shift+Alt+C, the standard when the window opens), 2 native trade / native supply automation,
-		# 3 manual transports (not automated in any way and without an assigned route: the player moves them by hand; the place to give a transport its first routes)
+		# 3 manual transports (not fully automatic and without an assigned route: moved by hand, or with another automation such as treasures; the place to give a transport its first routes)
 		self.iMiniBottom = 0
 		self.szTip = None # the text in the box below the minimap
 		self.aPopupLines = []
@@ -274,7 +282,8 @@ class CvTransportRoutesOverview:
 				pHead = SelectionGroup.getHeadUnit()
 				if pHead != None and not pHead.isNone():
 					self.Transports.append(self.readNative(SelectionGroup, pHead))
-			elif SelectionGroup.canAssignTradeRoute(-1, False):
+			elif SelectionGroup.canAssignTradeRoute(-1, False) or hasCargoSpace(SelectionGroup):
+				# (a transport with units on board is listed too, without routes until the units are unloaded: see readTransport)
 				pHead = SelectionGroup.getHeadUnit()
 				if pHead != None and not pHead.isNone():
 					self.Transports.append(self.readTransport(SelectionGroup, pHead))
@@ -624,7 +633,7 @@ class CvTransportRoutesOverview:
 		self.oSearch.find(self.szQuery, self.dCandidates)
 		self.szSuggestion = self.oSearch.szSuggestion
 
-	# the group of the dropdown "type" (trade routes (R), manual transports, fully automatic, native trade); the groups do not overlap; the filter of land and sea and the search come on top
+	# the group of the dropdown "type" (trade routes (R), manual transports and those with another automation, fully automatic, native trade); the groups do not overlap; the filter of land and sea and the search come on top
 	# of it. The total statistics use the group and the filter of land and sea
 	def inGroup(self, dTransport):
 		# the ships of the native trade have the third view, all others the others
@@ -640,7 +649,7 @@ class CvTransportRoutesOverview:
 		if self.iTypeFilter == 1:
 			return bAuto
 		if self.iTypeFilter == 3:
-			return (not bAuto) and iAssigned == 0 and not dTransport.get("otherAuto", False)
+			return (not bAuto) and iAssigned == 0 # (manual or another automation such as treasures; not the fully automatic ones and not the ones with routes)
 		return True
 
 	# the name of the group for the texts of the total statistics, as the dropdowns show it
@@ -752,6 +761,7 @@ class CvTransportRoutesOverview:
 		dTransport["otherAuto"] = (int(pGroup.getAutomateType()) != int(AutomateTypes.NO_AUTOMATE) and not dTransport["auto"]) # (automated in another way: not "manual")
 		dTransport["autoType"] = int(pGroup.getAutomateType()) # (to put the automation back, see restoreTransport)
 		dTransport["rawName"] = pHead.getNameNoDesc()
+		dTransport["unitsAboard"] = not pGroup.canAssignTradeRoute(-1, False) # (units on board: no routes can be assigned, only yields as cargo allow that)
 		dTransport["evade"] = pHead.isIgnoreDanger()
 		pPlot = pHead.plot()
 		szWhere = u"(%d, %d)" % (pHead.getX(), pHead.getY())
@@ -790,6 +800,10 @@ class CvTransportRoutesOverview:
 			if t[8]:
 				return (1, t[2], t[1], t)
 			return (0, t)
+		if dTransport["unitsAboard"]:
+			aRoutes = []
+			dAssigned = {}
+			dOriginal = {}
 		aRoutes.sort(key=sortRoutes)
 		dTransport["routes"] = aRoutes
 		dTransport["assigned"] = dAssigned

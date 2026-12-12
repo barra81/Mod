@@ -1958,9 +1958,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_MANUAL</Tag>
-		<English>Manual transports (no route)</English>
-		<German>Manuelle Transporter (ohne Route)</German>
-		<Russian>Транспорты вручную (без маршрута)</Russian>
+		<English>Manual or other automation (no route)</English>
+		<German>Manuell oder andere Automatik (ohne Route)</German>
+		<Russian>Вручную или иная автоматика (без маршрута)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_ROUTES</Tag>
@@ -2096,9 +2096,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_TIP_TYPE_MANUAL</Tag>
-		<English>List: the manual transports. You move them yourself: no automation and no assigned route. To give one its first routes, click the rows in its column. Their statistics are counted like the others.</English>
-		<German>Liste: die manuellen Transporter. Du bewegst sie selbst: keine Automatik und keine zugewiesene Route. Um einem die ersten Routen zu geben, klicke in seiner Spalte auf die Zeilen. Ihre Statistik wird wie die der anderen gezählt.</German>
-		<Russian>Список: транспорты вручную. Вы управляете ими сами: без автоматики и без назначенного маршрута. Чтобы дать такому первые маршруты, щёлкните строки в его столбце. Их статистика считается как у остальных.</Russian>
+		<English>List: the transports without an assigned route that are not fully automatic: the manual ones that you move yourself, and those with another automation (treasures, exploring, ...). Ships with units on board are listed too, but get routes only when the units are unloaded. To give one its first routes, click the rows in its column. Their statistics are counted like the others.</English>
+		<German>Liste: die Transporter ohne zugewiesene Route, die nicht vollautomatisch sind: die manuellen, die du selbst bewegst, und die mit einer anderen Automatik (Schätze, Erkunden, ...). Schiffe mit Einheiten an Bord stehen auch hier, bekommen aber erst Routen, wenn die Einheiten ausgeladen sind. Um einem die ersten Routen zu geben, klicke in seiner Spalte auf die Zeilen. Ihre Statistik wird wie die der anderen gezählt.</German>
+		<Russian>Список: транспорты без назначенного маршрута, не полностью автоматические: те, что вы ведёте сами, и с другой автоматикой (сокровища, разведка, ...). Корабли с юнитами на борту тоже здесь, но маршруты получают лишь после выгрузки юнитов. Чтобы дать такому первые маршруты, щёлкните строки в его столбце. Статистика считается как у остальных.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_TIP_TYPE_AUTO</Tag>
