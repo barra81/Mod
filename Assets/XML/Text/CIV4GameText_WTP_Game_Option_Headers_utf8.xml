@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- WTP: headings of the option list in the custom game screen (GAMEOPTION_HEADER_* in CIV4GameOptionInfos.xml) -->
+<Civ4GameText xmlns="http://www.firaxis.com">
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_WORLD</Tag>
+		<English>---------- World ----------</English>
+		<French>---------- Monde ----------</French>
+		<German>---------- Welt ----------</German>
+		<Italian>---------- Mondo ----------</Italian>
+		<Spanish>---------- Mundo ----------</Spanish>
+		<Portuguese>---------- Mundo ----------</Portuguese>
+		<Russian>---------- Мир ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_RULES</Tag>
+		<English>---------- Rules ----------</English>
+		<French>---------- Règles ----------</French>
+		<German>---------- Regeln ----------</German>
+		<Italian>---------- Regole ----------</Italian>
+		<Spanish>---------- Reglas ----------</Spanish>
+		<Portuguese>---------- Regras ----------</Portuguese>
+		<Russian>---------- Правила ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_INTERFACE</Tag>
+		<English>---------- Interface ----------</English>
+		<French>---------- Interface ----------</French>
+		<German>---------- Oberfläche ----------</German>
+		<Italian>---------- Interfaccia ----------</Italian>
+		<Spanish>---------- Interfaz ----------</Spanish>
+		<Portuguese>---------- Interface ----------</Portuguese>
+		<Russian>---------- Интерфейс ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_LEGACY</Tag>
+		<English>---------- Legacy ----------</English>
+		<French>---------- Anciennes règles ----------</French>
+		<German>---------- Alte Regeln ----------</German>
+		<Italian>---------- Vecchie regole ----------</Italian>
+		<Spanish>---------- Reglas antiguas ----------</Spanish>
+		<Portuguese>---------- Regras antigas ----------</Portuguese>
+		<Russian>---------- Старые правила ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_AI</Tag>
+		<English>---------- AI ----------</English>
+		<French>---------- IA ----------</French>
+		<German>---------- KI ----------</German>
+		<Italian>---------- IA ----------</Italian>
+		<Spanish>---------- IA ----------</Spanish>
+		<Portuguese>---------- IA ----------</Portuguese>
+		<Russian>---------- ИИ ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_HELP</Tag>
+		<English>Heading of the following options. It has no effect and cannot be switched on.</English>
+		<French>Titre des options suivantes. Il n'a aucun effet et ne peut pas être activé.</French>
+		<German>Überschrift der folgenden Optionen. Sie hat keine Wirkung und kann nicht eingeschaltet werden.</German>
+		<Italian>Titolo delle opzioni seguenti. Non ha alcun effetto e non può essere attivato.</Italian>
+		<Spanish>Encabezado de las opciones siguientes. No tiene ningún efecto y no se puede activar.</Spanish>
+		<Portuguese>Título das opções seguintes. Não tem efeito e não pode ser ativado.</Portuguese>
+		<Russian>Заголовок следующих настроек. Не имеет эффекта и не может быть включён.</Russian>
+	</TEXT>
+</Civ4GameText>
