@@ -265,6 +265,17 @@ void CyGame::setStartYear(int iNewValue)
 		pointer(CREATE_ASSERT_DATA)->setStartYear(iNewValue);
 	}
 }
+// WTP: revision and build date of the DLL (defined in CvInitCore.cpp), shown in the tooltip of the date
+extern const char* szGitVersion;
+extern const char* getWtpBuildDate();
+std::string CyGame::getModVersion() const
+{
+	return (NULL != szGitVersion ? szGitVersion : "?");
+}
+std::string CyGame::getModBuildDate() const
+{
+	return getWtpBuildDate();
+}
 int CyGame::getEstimateEndTurn() const
 {
 	return (NULL != m_pGame ? m_pGame->getEstimateEndTurn() : -1);

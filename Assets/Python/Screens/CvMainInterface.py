@@ -13866,7 +13866,7 @@ class CvMainInterface:
 			return localText.getText("TXT_KEY_WTP_TURNTIME_HELP_NONE", ())
 		return localText.getText("TXT_KEY_WTP_TURNTIME_HELP", (self.formatTurnTime(tStats[0]), self.formatTurnTime(tStats[1]), tStats[2], tStats[3]))
 
-	# WTP: the settings of the running game for the tooltip of the date: difficulty, game speed, map (script and size); the texts are the ones of the
+	# WTP: the settings of the running game for the tooltip of the date: difficulty, game speed, map (script and size), version of the mod; the texts are the ones of the
 	# victory screen (TXT_KEY_SETTINGS_...)
 	def gameSettingsText(self):
 		player = gc.getPlayer(gc.getGame().getActivePlayer())
@@ -13874,6 +13874,14 @@ class CvMainInterface:
 		szText += localText.getText("TXT_KEY_SETTINGS_DIFFICULTY", (gc.getHandicapInfo(player.getHandicapType()).getTextKey(),)) + u"\n"
 		szText += localText.getText("TXT_KEY_SETTINGS_GAME_SPEED", (gc.getGameSpeedInfo(gc.getGame().getGameSpeedType()).getTextKey(),)) + u"\n"
 		szText += unicode(gc.getMap().getMapScriptName()) + u", " + localText.getText("TXT_KEY_SETTINGS_MAP_SIZE", (gc.getWorldInfo(gc.getMap().getWorldSize()).getTextKey(),)) + u"\n"
+		# the version of the mod (text: release and WTP base) with the revision and the build date of the DLL (an older DLL without the functions: only "?")
+		try:
+			szRevision = gc.getGame().getModVersion()
+			szBuild = gc.getGame().getModBuildDate()
+		except:
+			szRevision = "?"
+			szBuild = "?"
+		szText += localText.getText("TXT_KEY_WTP_MODVERSION", (szRevision, szBuild)) + u"\n"
 		return szText
 
 	def timeTextHelp(self):
