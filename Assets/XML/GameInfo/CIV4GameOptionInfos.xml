@@ -215,7 +215,7 @@
 		<GameOptionInfo>
 			<Type>GAMEOPTION_HEADER_LEGACY</Type>
 			<Description>TXT_KEY_GAMEOPTION_HEADER_LEGACY</Description>
-			<Help>TXT_KEY_GAMEOPTION_HEADER_HELP</Help>
+			<Help>TXT_KEY_GAMEOPTION_HEADER_LEGACY_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
