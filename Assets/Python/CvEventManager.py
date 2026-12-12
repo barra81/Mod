@@ -354,8 +354,8 @@ class CvEventManager:
 				CvScreensInterface.mainInterface.toggleHoverTip()
 				return 1
 
-			# WTP: Shift+Alt+T opens the Trade Route Manager (the overview of all transports)
-			if (theKey == int(InputTypes.KB_T) and self.bShift and self.bAlt and not self.bCtrl):
+			# WTP: Shift+Alt+L opens the Large Logistics Manager (the overview of all transports)
+			if (theKey == int(InputTypes.KB_L) and self.bShift and self.bAlt and not self.bCtrl):
 				try:
 					import CvTransportRoutesOverview
 					CvTransportRoutesOverview.g_FromHotkey = True

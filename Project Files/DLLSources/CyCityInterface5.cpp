@@ -140,8 +140,11 @@ void CyCityPythonInterface5(python::class_<CyCity>& x)
 		.def("isAutoMarketImport", &CyCity::isAutoMarketImport, "bool isAutoMarketImport() const")
 		.def("isStorageOverfillOk", &CyCity::isStorageOverfillOk, "bool isStorageOverfillOk() const") // WTP
 		.def("getStorageLossSellPercentage", &CyCity::getStorageLossSellPercentage, "int getStorageLossSellPercentage() const") // WTP
-		.def("getMarketStatsData", &CyCity::getMarketStatsData, "str (bool bRecent) - WTP: market and custom house per good, lines yield<tab>numbers")
+		.def("getMarketStatsData", &CyCity::getMarketStatsData, "str (int iWindowTurns) - WTP: market and custom house per good (0: the whole game, else the last 20, 40, ... turns), lines yield<tab>numbers")
 		.def("getMarketAmountHistoryData", &CyCity::getMarketAmountHistoryData, "str () - WTP: the history of the amounts of goods, lines start turn<tab>numbers")
+		.def("getMarketGoodHistoryData", &CyCity::getMarketGoodHistoryData, "str () - WTP: the sales per good, first line Y<tab>good ids, then per turn: turn, gold of the sales, amount sold and value lost per good")
+		.def("getChainHistoryData", &CyCity::getChainHistoryData, "str () - WTP: history of the production chains, first line Y<tab>pairs (raw material * number of goods + product), then per turn: turn, consumed and made per pair")
+		.def("getGrowthHistoryData", &CyCity::getGrowthHistoryData, "str () - WTP: growth and production history, first line Y<tab>good ids, then per turn: turn, citizens, on plots, in buildings, without work, amount produced, consumed and stored per good")
 		.def("getMarketHistoryData", &CyCity::getMarketHistoryData, "str () - WTP: the history of the market and the custom house, lines start turn<tab>numbers")
 		.def("isMarketDemandYield", &CyCity::isMarketDemandYield, "bool isMarketDemandYield(int /*YieldTypes*/ eYield) const")
 		.def("getMarketImportMaintain", &CyCity::getMarketImportMaintain, "int getMarketImportMaintain(int /*YieldTypes*/ eYield) const - level of the automatic market import, -1 if the market does not ask for the good")

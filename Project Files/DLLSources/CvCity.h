@@ -432,7 +432,9 @@ public:
 	enum { MSH_MARKET, MSH_CUSTOM, MSH_SURPLUS, MSH_LOST, MSH_SIZE };
 	// the history of the amounts of goods per block (own history, so that older savegames keep theirs): sold on the market, by the custom house, as surplus; lost
 	enum { MSA_MARKET, MSA_CUSTOM, MSA_SURPLUS, MSA_LOST, MSA_SIZE };
-	int getMarketStat(YieldTypes eYield, int iMs, bool bRecent) const;
+	int getMarketStat(YieldTypes eYield, int iMs, int iWindowTurns) const; // iWindowTurns 0: the whole game, else the last turns (see getMarketSnapStat)
+	int getMarketSnapStat(YieldTypes eYield, int iMs, int iWindowTurns) const;
+	void addMarketSnapshot(int iBlock, const int* piData, int iYields, int iNums);
 	const std::vector<int>& getMarketHistory() const { return m_aiMsHistory; }
 	int getMarketHistoryBlock() const { return m_iMsHistBlock; }
 	int getMarketHistoryCurrent(int iValue) const;
@@ -440,6 +442,18 @@ public:
 	int getMarketAmountHistoryBlock() const { return m_iMsAmtHistBlock; }
 	int getMarketAmountHistoryCurrent(int iValue) const;
 	bool hasMarketStats() const { return !m_aiMarketStats.empty(); }
+	// WTP: growth and production history (window "Growth and production", see wtpGrowthRecord): per turn GS_... (the citizens: all, working on plots, working in
+	// buildings, without work) and per good the amount produced, consumed and stored. Only human players (also during the autoplay).
+	enum { GS_POP, GS_FIELD, GS_BUILDING, GS_IDLE, GS_SIZE };
+	void recordGrowthStats();
+	std::wstring getGrowthHistoryText() const;
+	// the production chains of this turn: per pair (raw material * NUM_YIELD_TYPES + product) the amount that the professions of the city consume and make (2 * NUM_YIELD_TYPES^2 numbers: consumed, made)
+	void getChainNow(std::vector<int>& aiChains) const;
+	std::wstring getChainHistoryText() const;
+	// WTP: the sales per good and turn (market, custom house and sold surplus together): gold, amount, value lost (the window of the markets: a click on a good shows its curve)
+	enum { MG_GOLD, MG_AMOUNT, MG_LOST, MG_SIZE };
+	void recordMarketGoodHistory();
+	std::wstring getMarketGoodHistoryText() const;
 	void calculateStorageOverflow(const int aiYields[NUM_YIELD_TYPES], const int aiProjectReserve[NUM_YIELD_TYPES], bool bProtectProject, int aiLoss[NUM_YIELD_TYPES], bool abOverflow[NUM_YIELD_TYPES], int* piCutAtStart, int* piCutLeft) const;
 	void calculateStorageOverflowForecast(int aiLoss[NUM_YIELD_TYPES], int aiGold[NUM_YIELD_TYPES]) const; // In python (CyCity::getStorageOverflowForecast)
 	int calculateNetYield(YieldTypes eYield) const;
@@ -984,7 +998,8 @@ protected:
 	// WTP: see getMarketStat
 	std::vector<int> m_aiMarketStats;
 	std::vector<int> m_aiMsSnapCur;
-	std::vector<int> m_aiMsSnapPrev;
+	std::vector<int> m_aiMsSnapPrev; // (only read from savegames of older versions: rollMarketStats moves them into m_aiMsSnapRing)
+	std::vector<int> m_aiMsSnapRing; // the counters at the start of the last blocks of WTP_STATS_RECENT_BLOCK turns, see getMarketSnapStat
 	int m_iMsRecentBlock;
 	std::vector<int> m_aiMsHistBase;
 	std::vector<int> m_aiMsHistory;
@@ -992,6 +1007,16 @@ protected:
 	std::vector<int> m_aiMsAmtHistBase;
 	std::vector<int> m_aiMsAmtHistory;
 	int m_iMsAmtHistBlock;
+	std::vector<int> m_aiGsIds; // WTP: growth history (see wtpGrowthRecord)
+	std::vector<int> m_aiGsRows;
+	int m_iGsLastTurn;
+	std::vector<int> m_aiMgIds; // WTP: history of the sales per good (MG_...: gold of the sales, amount sold, value lost per turn; wtpGrowthRecord)
+	std::vector<int> m_aiMgRows;
+	int m_iMgLastTurn;
+	std::vector<int> m_aiMgBase; // the counters at the last record (MG_SIZE * NUM_YIELD_TYPES)
+	std::vector<int> m_aiGcIds; // WTP: history of the production chains (raw material -> product)
+	std::vector<int> m_aiGcRows;
+	int m_iGcLastTurn;
 	void addMarketStat(YieldTypes eYield, int iMs, int iChange);
 	void getMarketHistoryNow(std::vector<int>& aiNow) const;
 	void getMarketAmountHistoryNow(std::vector<int>& aiNow) const;

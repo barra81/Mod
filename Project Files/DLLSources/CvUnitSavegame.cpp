@@ -220,6 +220,15 @@ enum SavegameVariableTypes
 	UnitSave_Tsx2HistBase, // WTP: the second history of the transport statistics (see CvUnit::TSX_...)
 	UnitSave_Tsx2History,
 	UnitSave_Tsx2HistBlock,
+	// WTP: the histories with one entry per turn (the older ones above have blocks of 5 turns: read and converted, see wtpStatsConvertOldHistory)
+	UnitSave_TsHistory1,
+	UnitSave_TsHistBlock1,
+	UnitSave_Tsx3History,
+	UnitSave_Tsx3HistBlock,
+	UnitSave_TgIds, // WTP: history per good (see CvUnit::recordTransportGoodHistory); new tags only at the END: the savegame stores the numbers of the tags
+	UnitSave_TgRows,
+	UnitSave_TgLastTurn,
+	UnitSave_TgBase,
 
 	NUM_SAVE_ENUM_VALUES,
 };
@@ -365,6 +374,14 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_Tsx2HistBase: return "UnitSave_Tsx2HistBase";
 	case UnitSave_Tsx2History: return "UnitSave_Tsx2History";
 	case UnitSave_Tsx2HistBlock: return "UnitSave_Tsx2HistBlock";
+	case UnitSave_TsHistory1: return "UnitSave_TsHistory1";
+	case UnitSave_TsHistBlock1: return "UnitSave_TsHistBlock1";
+	case UnitSave_Tsx3History: return "UnitSave_Tsx3History";
+	case UnitSave_Tsx3HistBlock: return "UnitSave_Tsx3HistBlock";
+	case UnitSave_TgIds: return "UnitSave_TgIds";
+	case UnitSave_TgRows: return "UnitSave_TgRows";
+	case UnitSave_TgLastTurn: return "UnitSave_TgLastTurn";
+	case UnitSave_TgBase: return "UnitSave_TgBase";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -441,6 +458,10 @@ void CvUnit::resetSavedData(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool b
 	m_aiTsPlacesSnapPrev.clear();
 	m_aiTsHistBase.clear();
 	m_aiTsHistory.clear();
+	m_aiTgIds.clear();
+	m_aiTgRows.clear();
+	m_iTgLastTurn = -1;
+	m_aiTgBase.clear();
 	m_iTsRecentBlock = -1;
 	m_iTsHistBlock = -1;
 	m_aiTsxHistBase.clear();
@@ -493,6 +514,8 @@ void CvUnit::read(CvSavegameReader reader)
 	// As long as each variable has a UnitSavegameVariables "header", order doesn't matter.
 	// Variables can be read in any order and any number of variables can be skipped.
 	bool bContinue = true;
+	bool bOldTsHistory = false; // (a history in blocks of 5 turns was read: converted after the loop)
+	bool bOldTsxHistory = false;
 	while (bContinue)
 	{
 		SavegameVariableTypes eType;
@@ -628,15 +651,23 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_TsPlacesSnapCur: reader.Read(m_aiTsPlacesSnapCur); break;
 		case UnitSave_TsPlacesSnapPrev: reader.Read(m_aiTsPlacesSnapPrev); break;
 		case UnitSave_TsHistBase: reader.Read(m_aiTsHistBase); break;
-		case UnitSave_TsHistory: reader.Read(m_aiTsHistory); break;
+		case UnitSave_TsHistory: reader.Read(m_aiTsHistory); bOldTsHistory = true; break;
+		case UnitSave_TsHistory1: reader.Read(m_aiTsHistory); break;
 		case UnitSave_TsRecentBlock: reader.Read(m_iTsRecentBlock); break;
-		case UnitSave_TsHistBlock: reader.Read(m_iTsHistBlock); break;
+		case UnitSave_TsHistBlock: reader.Read(m_iTsHistBlock); bOldTsHistory = true; break;
+		case UnitSave_TsHistBlock1: reader.Read(m_iTsHistBlock); break;
 		case UnitSave_TsxHistBase: { std::vector<int> aiOld; reader.Read(aiOld); break; } // (the first version, 4 numbers per block: thrown away)
 		case UnitSave_TsxHistory: { std::vector<int> aiOld; reader.Read(aiOld); break; }
 		case UnitSave_TsxHistBlock: { int iOld; reader.Read(iOld); break; }
 		case UnitSave_Tsx2HistBase: reader.Read(m_aiTsxHistBase); break;
-		case UnitSave_Tsx2History: reader.Read(m_aiTsxHistory); break;
-		case UnitSave_Tsx2HistBlock: reader.Read(m_iTsxHistBlock); break;
+		case UnitSave_Tsx2History: reader.Read(m_aiTsxHistory); bOldTsxHistory = true; break;
+		case UnitSave_Tsx3History: reader.Read(m_aiTsxHistory); break;
+		case UnitSave_Tsx2HistBlock: reader.Read(m_iTsxHistBlock); bOldTsxHistory = true; break;
+		case UnitSave_Tsx3HistBlock: reader.Read(m_iTsxHistBlock); break;
+		case UnitSave_TgIds: reader.Read(m_aiTgIds); break;
+		case UnitSave_TgRows: reader.Read(m_aiTgRows); break;
+		case UnitSave_TgLastTurn: reader.Read(m_iTgLastTurn); break;
+		case UnitSave_TgBase: reader.Read(m_aiTgBase); break;
 		case UnitSave_TransportYieldTurns: reader.Read(m_em_iTransportYieldTurns); break;
 		case UnitSave_TransportLog:
 			{
@@ -680,6 +711,16 @@ void CvUnit::read(CvSavegameReader reader)
 			break;
 		case UnitSave_TransportLog3: reader.Read(m_aiTransportLog); break;
 		}
+	}
+
+	// WTP: the histories of the transport statistics of a save with blocks of 5 turns
+	if (bOldTsHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiTsHistory, m_iTsHistBlock, TSH_SIZE, true);
+	}
+	if (bOldTsxHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiTsxHistory, m_iTsxHistBlock, TSX_SIZE, true);
 	}
 
 	// The unit is loaded. Now set up the cache according to the read data.
@@ -861,19 +902,32 @@ void CvUnit::write(CvSavegameWriter writer)
 	}
 	if (!m_aiTsHistory.empty())
 	{
-		writer.Write(UnitSave_TsHistory, m_aiTsHistory);
+		writer.Write(UnitSave_TsHistory1, m_aiTsHistory);
 	}
 	writer.Write(UnitSave_TsRecentBlock, m_iTsRecentBlock, -1);
-	writer.Write(UnitSave_TsHistBlock, m_iTsHistBlock, -1);
+	writer.Write(UnitSave_TsHistBlock1, m_iTsHistBlock, -1);
 	if (!m_aiTsxHistBase.empty())
 	{
 		writer.Write(UnitSave_Tsx2HistBase, m_aiTsxHistBase);
 	}
 	if (!m_aiTsxHistory.empty())
 	{
-		writer.Write(UnitSave_Tsx2History, m_aiTsxHistory);
+		writer.Write(UnitSave_Tsx3History, m_aiTsxHistory);
 	}
-	writer.Write(UnitSave_Tsx2HistBlock, m_iTsxHistBlock, -1);
+	writer.Write(UnitSave_Tsx3HistBlock, m_iTsxHistBlock, -1);
+	if (!m_aiTgIds.empty())
+	{
+		writer.Write(UnitSave_TgIds, m_aiTgIds);
+	}
+	if (!m_aiTgRows.empty())
+	{
+		writer.Write(UnitSave_TgRows, m_aiTgRows);
+	}
+	if (!m_aiTgBase.empty())
+	{
+		writer.Write(UnitSave_TgBase, m_aiTgBase);
+	}
+	writer.Write(UnitSave_TgLastTurn, m_iTgLastTurn, -1);
 	writer.Write(UnitSave_TransportYieldTurns, m_em_iTransportYieldTurns);
 	if (!m_aiTransportLog.empty())
 	{

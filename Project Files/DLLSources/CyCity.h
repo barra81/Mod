@@ -406,8 +406,11 @@ public:
 	bool isAutoMarketImport() const;
 	bool isStorageOverfillOk() const; // WTP
 	int getStorageLossSellPercentage() const; // WTP
-	std::wstring getMarketStatsData(bool bRecent) const; // WTP: market and custom house per good, lines "yield\tnumbers" (CvCity::MarketStats), only goods with numbers
+	std::wstring getMarketStatsData(int iWindowTurns) const; // WTP: market and custom house per good (iWindowTurns 0: the whole game, else the last turns), lines "yield\tnumbers" (CvCity::MarketStats), only goods with numbers
 	std::wstring getMarketAmountHistoryData() const; // WTP: the same for the amounts of goods (CvCity::MSA_...)
+	std::wstring getMarketGoodHistoryData() const; // WTP: the sales per good: first line "Y<tab>good ids", then per turn "turn<tab>gold of the sales, amount sold, value lost per good"
+	std::wstring getChainHistoryData() const; // WTP: history of the production chains: first line "Y<tab>pairs" (raw material * NUM_YIELD_TYPES + product), then per turn "turn<tab>consumed and made per pair"
+	std::wstring getGrowthHistoryData() const; // WTP: growth and production history of the city: first line "Y<tab>good ids", then per turn "turn<tab>citizens, on plots, in buildings, without work<tab>amount produced, consumed and stored per good"
 	std::wstring getMarketHistoryData() const; // WTP: the history of the market and the custom house, lines "start turn\tnumbers" (CvCity::MSH_...), the last line is the block that runs now
 	bool isMarketDemandYield(int /*YieldTypes*/ eYield) const;
 	int getMarketImportMaintain(int /*YieldTypes*/ eYield) const; // WTP: the level the automatic market import keeps in the colony (-1: the market does not ask for the good)

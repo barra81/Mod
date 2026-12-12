@@ -54,8 +54,11 @@ EXPERT_QUEUE_SCREEN = 36
 # WTP: window of the production choice (replaces the popup 'What would you like to build')
 PRODUCTION_CHOOSER_SCREEN = 37
 
-# WTP: markets and custom houses of the colonies (dashboard, opened from the trade route manager)
+# WTP: markets and custom houses of the colonies (dashboard, opened from the Large Logistics Manager)
 MARKET_STATS_SCREEN = 38
+
+# WTP: growth and production of the colonies (dashboard, opened from the Large Logistics Manager)
+GROWTH_STATS_SCREEN = 39
 
 MAIN_INTERFACE = 99
 

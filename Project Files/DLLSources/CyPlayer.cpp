@@ -1923,6 +1923,53 @@ int CyPlayer::getTransportStatsRecentStart() const
 	return wtpStatsRecentStartTurn();
 }
 
+std::wstring CyPlayer::getTransportGoodHistoryData(const std::wstring& szUnitIds) const
+{
+	if (m_pPlayer == NULL)
+	{
+		return L"";
+	}
+	// the numbers per turn and good over all the transports (key: turn * NUM_YIELD_TYPES + good), the turns in order
+	std::map<int, std::vector<int> > mapSums;
+	const std::vector<const CvUnit*> aUnits = wtpUnitsOfIds(m_pPlayer, szUnitIds);
+	for (size_t iUnit = 0; iUnit < aUnits.size(); ++iUnit)
+	{
+		const std::vector<int>& aiIds = aUnits[iUnit]->getTransportGoodIds();
+		const std::vector<int>& aiRows = aUnits[iUnit]->getTransportGoodRows();
+		const int iWidth = CvUnit::TG_SIZE * (int)aiIds.size();
+		const int iLastTurn = aUnits[iUnit]->getTransportGoodLastTurn();
+		if (iLastTurn < 0 || iWidth <= 0)
+		{
+			continue;
+		}
+		const int iRows = (int)aiRows.size() / iWidth;
+		for (int iRow = 0; iRow < iRows; ++iRow)
+		{
+			const int iTurn = iLastTurn - iRows + 1 + iRow;
+			for (size_t i = 0; i < aiIds.size(); ++i)
+			{
+				const int* piValues = &aiRows[iRow * iWidth + (int)i * CvUnit::TG_SIZE];
+				if (piValues[0] == 0 && piValues[1] == 0 && piValues[2] == 0)
+				{
+					continue;
+				}
+				std::vector<int>& aiSum = mapSums[iTurn * NUM_YIELD_TYPES + aiIds[i]];
+				aiSum.resize(CvUnit::TG_SIZE, 0);
+				for (int j = 0; j < CvUnit::TG_SIZE; ++j)
+				{
+					aiSum[j] += piValues[j];
+				}
+			}
+		}
+	}
+	CvWString szText;
+	for (std::map<int, std::vector<int> >::const_iterator it = mapSums.begin(); it != mapSums.end(); ++it)
+	{
+		szText += CvWString::format(L"%d\t%d\t%d\t%d\t%d\n", it->first / NUM_YIELD_TYPES, it->first % NUM_YIELD_TYPES, it->second[0], it->second[1], it->second[2]);
+	}
+	return std::wstring(szText.GetCString());
+}
+
 std::wstring CyPlayer::getTransportDetailData(const std::wstring& szUnitIds, bool bRecent) const
 {
 	if (m_pPlayer == NULL)
@@ -1967,6 +2014,24 @@ std::wstring CyPlayer::getGoldTurnData() const
 		szText += CvWString::format(L"%d\t%d\n", m_pPlayer->getGoldTurnLast() - iCount + 1 + i, aiTurns[i]);
 	}
 	return std::wstring(szText.GetCString());
+}
+
+std::wstring CyPlayer::getChainHistoryData() const
+{
+	if (m_pPlayer == NULL)
+	{
+		return std::wstring();
+	}
+	return m_pPlayer->getChainHistoryText();
+}
+
+std::wstring CyPlayer::getGrowthHistoryData() const
+{
+	if (m_pPlayer == NULL)
+	{
+		return std::wstring();
+	}
+	return m_pPlayer->getGrowthHistoryText();
 }
 
 std::wstring CyPlayer::getGoldHistoryData() const

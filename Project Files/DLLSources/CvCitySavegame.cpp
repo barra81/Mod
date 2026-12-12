@@ -217,6 +217,22 @@ enum SavegameVariableTypes
 	CitySave_MsAmtHistBase, // WTP: the history of the amounts of goods (see CvCity::rollMarketStats)
 	CitySave_MsAmtHistory,
 	CitySave_MsAmtHistBlock,
+	// WTP: the histories with one entry per turn (the older ones above have blocks of 5 turns: read and converted, see wtpStatsConvertOldHistory)
+	CitySave_MsHistory1,
+	CitySave_MsHistBlock1,
+	CitySave_MsAmtHistory1,
+	CitySave_MsAmtHistBlock1,
+	CitySave_GsIds, // WTP: growth and production history (see wtpGrowthRecord)
+	CitySave_GsRows,
+	CitySave_GsLastTurn,
+	CitySave_GcIds, // WTP: history of the production chains
+	CitySave_GcRows,
+	CitySave_GcLastTurn,
+	CitySave_MgIds, // WTP: history of the sales per good (see CvCity::recordMarketGoodHistory)
+	CitySave_MgRows,
+	CitySave_MgLastTurn,
+	CitySave_MgBase,
+	CitySave_MsSnapRing, // WTP: the counters of the market statistics at the start of the last blocks (see CvCity::getMarketSnapStat); new tags only at the END: the savegame stores the numbers of the tags
 	NUM_CITYSAVE_ENUM_VALUES,
 };
 
@@ -355,6 +371,11 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		case CitySave_MarketStats: return "CitySave_MarketStats";
 		case CitySave_MsSnapCur: return "CitySave_MsSnapCur";
 		case CitySave_MsSnapPrev: return "CitySave_MsSnapPrev";
+		case CitySave_MsSnapRing: return "CitySave_MsSnapRing";
+		case CitySave_MgIds: return "CitySave_MgIds";
+		case CitySave_MgRows: return "CitySave_MgRows";
+		case CitySave_MgLastTurn: return "CitySave_MgLastTurn";
+		case CitySave_MgBase: return "CitySave_MgBase";
 		case CitySave_MsHistBase: return "CitySave_MsHistBase";
 		case CitySave_MsHistory: return "CitySave_MsHistory";
 		case CitySave_MsRecentBlock: return "CitySave_MsRecentBlock";
@@ -362,6 +383,16 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		case CitySave_MsAmtHistBase: return "CitySave_MsAmtHistBase";
 		case CitySave_MsAmtHistory: return "CitySave_MsAmtHistory";
 		case CitySave_MsAmtHistBlock: return "CitySave_MsAmtHistBlock";
+		case CitySave_MsHistory1: return "CitySave_MsHistory1";
+		case CitySave_MsHistBlock1: return "CitySave_MsHistBlock1";
+		case CitySave_MsAmtHistory1: return "CitySave_MsAmtHistory1";
+		case CitySave_MsAmtHistBlock1: return "CitySave_MsAmtHistBlock1";
+		case CitySave_GsIds: return "CitySave_GsIds";
+		case CitySave_GsRows: return "CitySave_GsRows";
+		case CitySave_GsLastTurn: return "CitySave_GsLastTurn";
+		case CitySave_GcIds: return "CitySave_GcIds";
+		case CitySave_GcRows: return "CitySave_GcRows";
+		case CitySave_GcLastTurn: return "CitySave_GcLastTurn";
 		case CitySave_StorageOverfillOk: return "CitySave_StorageOverfillOk";
 		// expert queue - end
 	}
@@ -473,6 +504,7 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	m_aiMarketStats.clear();
 	m_aiMsSnapCur.clear();
 	m_aiMsSnapPrev.clear();
+	m_aiMsSnapRing.clear();
 	m_aiMsHistBase.clear();
 	m_aiMsHistory.clear();
 	m_iMsRecentBlock = -1;
@@ -480,6 +512,16 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	m_aiMsAmtHistBase.clear();
 	m_aiMsAmtHistory.clear();
 	m_iMsAmtHistBlock = -1;
+	m_aiGsIds.clear();
+	m_aiGsRows.clear();
+	m_iGsLastTurn = -1;
+	m_aiGcIds.clear();
+	m_aiGcRows.clear();
+	m_iGcLastTurn = -1;
+	m_aiMgIds.clear();
+	m_aiMgRows.clear();
+	m_iMgLastTurn = -1;
+	m_aiMgBase.clear();
 	m_iExpertTravelCacheTurn = -1; // UI cache, not saved
 	m_iExpertTravelCacheLimit = -1;
 	m_iExpertTravelCacheCities = -1;
@@ -545,6 +587,8 @@ void CvCity::read(CvSavegameReader reader)
 	// As long as each variable has a CitySavegameVariables "header", order doesn't matter.
 	// Variables can be read in any order and any number of variables can be skipped.
 	bool bContinue = true;
+	bool bOldMsHistory = false; // (a history in blocks of 5 turns was read: converted after the loop)
+	bool bOldMsAmtHistory = false;
 
 	while (bContinue)
 	{
@@ -695,13 +739,28 @@ void CvCity::read(CvSavegameReader reader)
 		case CitySave_MarketStats: reader.Read(m_aiMarketStats); break;
 		case CitySave_MsSnapCur: reader.Read(m_aiMsSnapCur); break;
 		case CitySave_MsSnapPrev: reader.Read(m_aiMsSnapPrev); break;
+		case CitySave_MsSnapRing: reader.Read(m_aiMsSnapRing); break;
 		case CitySave_MsHistBase: reader.Read(m_aiMsHistBase); break;
-		case CitySave_MsHistory: reader.Read(m_aiMsHistory); break;
+		case CitySave_MsHistory: reader.Read(m_aiMsHistory); bOldMsHistory = true; break;
+		case CitySave_MsHistory1: reader.Read(m_aiMsHistory); break;
 		case CitySave_MsRecentBlock: reader.Read(m_iMsRecentBlock); break;
-		case CitySave_MsHistBlock: reader.Read(m_iMsHistBlock); break;
+		case CitySave_MsHistBlock: reader.Read(m_iMsHistBlock); bOldMsHistory = true; break;
+		case CitySave_MsHistBlock1: reader.Read(m_iMsHistBlock); break;
 		case CitySave_MsAmtHistBase: reader.Read(m_aiMsAmtHistBase); break;
-		case CitySave_MsAmtHistory: reader.Read(m_aiMsAmtHistory); break;
-		case CitySave_MsAmtHistBlock: reader.Read(m_iMsAmtHistBlock); break;
+		case CitySave_MsAmtHistory: reader.Read(m_aiMsAmtHistory); bOldMsAmtHistory = true; break;
+		case CitySave_MsAmtHistory1: reader.Read(m_aiMsAmtHistory); break;
+		case CitySave_MsAmtHistBlock: reader.Read(m_iMsAmtHistBlock); bOldMsAmtHistory = true; break;
+		case CitySave_MsAmtHistBlock1: reader.Read(m_iMsAmtHistBlock); break;
+		case CitySave_GsIds: reader.Read(m_aiGsIds); break;
+		case CitySave_GsRows: reader.Read(m_aiGsRows); break;
+		case CitySave_GsLastTurn: reader.Read(m_iGsLastTurn); break;
+		case CitySave_GcIds: reader.Read(m_aiGcIds); break;
+		case CitySave_GcRows: reader.Read(m_aiGcRows); break;
+		case CitySave_GcLastTurn: reader.Read(m_iGcLastTurn); break;
+		case CitySave_MgIds: reader.Read(m_aiMgIds); break;
+		case CitySave_MgRows: reader.Read(m_aiMgRows); break;
+		case CitySave_MgLastTurn: reader.Read(m_iMgLastTurn); break;
+		case CitySave_MgBase: reader.Read(m_aiMgBase); break;
 		// expert queue - end
 		}
 	}
@@ -722,6 +781,16 @@ void CvCity::read(CvSavegameReader reader)
 		{
 			m_iTotalYieldStored += m_em_iYieldStored.get(eYield);
 		}
+	}
+
+	// WTP: the histories of the market statistics of a save with blocks of 5 turns
+	if (bOldMsHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiMsHistory, m_iMsHistBlock, MSH_SIZE, true);
+	}
+	if (bOldMsAmtHistory)
+	{
+		wtpStatsConvertOldHistory(m_aiMsAmtHistory, m_iMsAmtHistBlock, MSA_SIZE, true);
 	}
 
 	UpdateBuildingAffectedCache(); // building affected cache - Nightinggale
@@ -831,25 +900,60 @@ void CvCity::write(CvSavegameWriter writer)
 	{
 		writer.Write(CitySave_MsSnapPrev, m_aiMsSnapPrev);
 	}
+	if (!m_aiMsSnapRing.empty())
+	{
+		writer.Write(CitySave_MsSnapRing, m_aiMsSnapRing);
+	}
 	if (!m_aiMsHistBase.empty())
 	{
 		writer.Write(CitySave_MsHistBase, m_aiMsHistBase);
 	}
 	if (!m_aiMsHistory.empty())
 	{
-		writer.Write(CitySave_MsHistory, m_aiMsHistory);
+		writer.Write(CitySave_MsHistory1, m_aiMsHistory);
 	}
 	writer.Write(CitySave_MsRecentBlock, m_iMsRecentBlock, -1);
-	writer.Write(CitySave_MsHistBlock, m_iMsHistBlock, -1);
+	writer.Write(CitySave_MsHistBlock1, m_iMsHistBlock, -1);
 	if (!m_aiMsAmtHistBase.empty())
 	{
 		writer.Write(CitySave_MsAmtHistBase, m_aiMsAmtHistBase);
 	}
 	if (!m_aiMsAmtHistory.empty())
 	{
-		writer.Write(CitySave_MsAmtHistory, m_aiMsAmtHistory);
+		writer.Write(CitySave_MsAmtHistory1, m_aiMsAmtHistory);
 	}
-	writer.Write(CitySave_MsAmtHistBlock, m_iMsAmtHistBlock, -1);
+	writer.Write(CitySave_MsAmtHistBlock1, m_iMsAmtHistBlock, -1);
+	if (!m_aiGsIds.empty())
+	{
+		writer.Write(CitySave_GsIds, m_aiGsIds);
+	}
+	if (!m_aiGsRows.empty())
+	{
+		writer.Write(CitySave_GsRows, m_aiGsRows);
+	}
+	writer.Write(CitySave_GsLastTurn, m_iGsLastTurn, -1);
+	if (!m_aiGcIds.empty())
+	{
+		writer.Write(CitySave_GcIds, m_aiGcIds);
+	}
+	if (!m_aiGcRows.empty())
+	{
+		writer.Write(CitySave_GcRows, m_aiGcRows);
+	}
+	writer.Write(CitySave_GcLastTurn, m_iGcLastTurn, -1);
+	if (!m_aiMgIds.empty())
+	{
+		writer.Write(CitySave_MgIds, m_aiMgIds);
+	}
+	if (!m_aiMgRows.empty())
+	{
+		writer.Write(CitySave_MgRows, m_aiMgRows);
+	}
+	if (!m_aiMgBase.empty())
+	{
+		writer.Write(CitySave_MgBase, m_aiMgBase);
+	}
+	writer.Write(CitySave_MgLastTurn, m_iMgLastTurn, -1);
 	// expert queue - end
 	writer.Write(CitySave_MissionaryPlayer, m_eMissionaryPlayer, defaultMissionaryPlayer);
 	writer.Write(CitySave_TradePostPlayer, m_eTradePostPlayer, defaultTradePostPlayer); // WTP, ray, Native Trade Posts - START

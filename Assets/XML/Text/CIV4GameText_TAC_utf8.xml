@@ -1910,15 +1910,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_TITLE</Tag>
-		<English>Trade Route Manager</English>
-		<German>Handelsrouten-Manager</German>
-		<Russian>Менеджер торговых маршрутов</Russian>
+		<English>Large Logistics Manager</English>
+		<German>Large Logistics Manager</German>
+		<Russian>Large Logistics Manager</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_BUTTON</Tag>
-		<English>Trade Route Manager: overview of all transports ([COLOR:140:255:40:255]Shift+Alt+T[COLOR_REVERT])</English>
-		<German>Handelsrouten-Manager: Uebersicht aller Transporter ([COLOR:140:255:40:255]Shift+Alt+T[COLOR_REVERT])</German>
-		<Russian>Менеджер торговых маршрутов: обзор всех транспортов ([COLOR:140:255:40:255]Shift+Alt+T[COLOR_REVERT])</Russian>
+		<English>Large Logistics Manager (LLM): overview of all transports ([COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT])</English>
+		<German>Large Logistics Manager (LLM): Uebersicht aller Transporter ([COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT])</German>
+		<Russian>Large Logistics Manager (LLM): обзор всех транспортов ([COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT])</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_POSITION</Tag>
@@ -2228,7 +2228,7 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_TIP_SELECT_ALL</Tag>
-		<English>Gives this transport all routes that are listed in its column (not the ones to far harbors). A second click takes the change back.</English>
+		<English>Gives this transport all routes that are listed in its column (not the ones too far harbors). A second click takes the change back.</English>
 		<German>Gibt diesem Transporter alle Routen, die in seiner Spalte stehen (nicht die zu fernen Häfen). Ein zweiter Klick nimmt die Änderung zurück.</German>
 		<Russian>Назначает этому транспорту все маршруты из его столбца (кроме маршрутов в дальние порты). Повторный щелчок отменяет изменение.</Russian>
 	</TEXT>
@@ -2396,15 +2396,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_VIEW_TOTAL</Tag>
-		<English>View: whole game (click: last turns)</English>
-		<German>Ansicht: gesamtes Spiel (Klick: letzte Runden)</German>
-		<Russian>Вид: вся игра (щелчок: последние ходы)</Russian>
+		<English>View: whole game (click: last 20 turns, right click: back)</English>
+		<German>Ansicht: gesamtes Spiel (Klick: letzte 20 Runden, Rechtsklick: zurück)</German>
+		<Russian>Вид: вся игра (щелчок: последние 20 ходов, правый щелчок: назад)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_VIEW_RECENT</Tag>
-		<English>View: since turn %d1 (click: whole game)</English>
-		<German>Ansicht: seit Runde %d1 (Klick: gesamtes Spiel)</German>
-		<Russian>Вид: с хода %d1 (щелчок: вся игра)</Russian>
+		<English>View: since turn %d1 (click: next period)</English>
+		<German>Ansicht: seit Runde %d1 (Klick: nächster Zeitraum)</German>
+		<Russian>Вид: с хода %d1 (щелчок: следующий период)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_KPI_TOTAL</Tag>
@@ -2528,15 +2528,33 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_HISTORY</Tag>
-		<English>Gold per %d1 turns</English>
-		<German>Gold je %d1 Runden</German>
-		<Russian>Золото за каждые %d1 ходов</Russian>
+		<English>Gold per turn</English>
+		<German>Gold je Runde</German>
+		<Russian>Золото за каждый ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_COLONIES_AMOUNT</Tag>
+		<English>Best colonies (amount)</English>
+		<German>Beste Kolonien (Menge)</German>
+		<Russian>Лучшие колонии (количество)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_COLONIES</Tag>
 		<English>Best colonies (gold)</English>
 		<German>Beste Kolonien (Gold)</German>
 		<Russian>Лучшие колонии (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_GOODS_AMOUNT</Tag>
+		<English>Best goods (amount)</English>
+		<German>Beste Waren (Menge)</German>
+		<Russian>Лучшие товары (количество)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_GOODS_HINT</Tag>
+		<English>[COLOR_YELLOW]click: gold / amount[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: Gold / Menge[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]клик: золото / количество[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_GOODS</Tag>
@@ -2714,9 +2732,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_HOVER</Tag>
-		<English>Turns %d1-%d2:</English>
-		<German>Runden %d1-%d2:</German>
-		<Russian>Ходы %d1-%d2:</Russian>
+		<English>Turn %d1:</English>
+		<German>Runde %d1:</German>
+		<Russian>Ход %d1:</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_PAGE_OVERVIEW</Tag>
@@ -2828,9 +2846,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_HISTORY</Tag>
-		<English>Earnings per %d1 turns</English>
-		<German>Ertrag je %d1 Runden</German>
-		<Russian>Доход за каждые %d1 ходов</Russian>
+		<English>Earnings per turn</English>
+		<German>Ertrag je Runde</German>
+		<Russian>Доход за каждый ход</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_LEG_EARNINGS</Tag>
@@ -2855,6 +2873,12 @@
 		<English>Sold</English>
 		<German>Verkauft</German>
 		<Russian>Продано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_GOODS_AMOUNT</Tag>
+		<English>Amount by good</English>
+		<German>Menge nach Ware</German>
+		<Russian>Количество по товарам</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_GOODS</Tag>
@@ -3061,10 +3085,70 @@
 		<Russian>Пустые рейсы в % ходов, наибольшие сверху</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_AMOUNT</Tag>
+		<English>Goods on board per turn in service by transport (green: the best, yellow: the weakest)</English>
+		<German>Waren an Bord je Runde im Dienst nach Transporter (grün: die besten, gelb: die schwächsten)</German>
+		<Russian>Товаров на борту за ход службы по транспортам (зелёный: лучшие, жёлтый: слабейшие)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_HALF</Tag>
+		<English>Runs up to half loaded (not empty) in % of the turns, highest first</English>
+		<German>Fahrten bis zur Hälfte beladen (nicht leer) in % der Runden, höchste zuerst</German>
+		<Russian>Рейсы до половины загрузки (не пустые) в % ходов, наибольшие сверху</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_MIDDLE</Tag>
+		<English>Runs more than half loaded (not full) in % of the turns, highest first</English>
+		<German>Fahrten mehr als zur Hälfte beladen (nicht voll) in % der Runden, höchste zuerst</German>
+		<Russian>Рейсы больше чем наполовину загруженные (не полные) в % ходов, наибольшие сверху</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_RANK_FULL</Tag>
+		<English>Fully loaded runs in % of the turns, highest first</English>
+		<German>Voll beladene Fahrten in % der Runden, höchste zuerst</German>
+		<Russian>Полностью загруженные рейсы в % ходов, наибольшие сверху</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_HINT_RANK</Tag>
+		<English>[COLOR_YELLOW]click: gold / goods[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: Gold / Waren[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]клик: золото / товары[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CH_HINT_RUNS</Tag>
+		<English>[COLOR_YELLOW]click: empty / half / more / full[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: leer / halb / mehr / voll[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]клик: пусто / половина / больше / полностью[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_CH_LOG</Tag>
 		<English>Goods per turn (last %d1 turns): blue on board, green unloaded</English>
 		<German>Waren je Runde (letzte %d1 Runden): blau an Bord, grün entladen</German>
 		<Russian>Товары по ходам (последние %d1): синий на борту, зелёный выгружено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_AUTO_LAND</Tag>
+		<English>Auto route (L)</English>
+		<German>Autoroute (L)</German>
+		<Russian>Авто-маршрут (С)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_AUTO_SEA</Tag>
+		<English>Auto route (S)</English>
+		<German>Autoroute (S)</German>
+		<Russian>Авто-маршрут (М)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_ROUTE_LAND</Tag>
+		<English>Trade route (L)</English>
+		<German>Handelsroute (L)</German>
+		<Russian>Маршрут (С)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_ROUTE_SEA</Tag>
+		<English>Trade route (S)</English>
+		<German>Handelsroute (S)</German>
+		<Russian>Маршрут (М)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_NAME_ROUTE</Tag>
@@ -6507,5 +6591,437 @@
 		<English>On another landmass.</English>
 		<German>Auf einem anderen Festland.</German>
 		<Russian>На другом материке.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_BTN_GROWTH</Tag>
+		<English>Growth and production</English>
+		<German>Wachstum und Produktion</German>
+		<Russian>Рост и производство</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TITLE</Tag>
+		<English>Growth and production</English>
+		<German>Wachstum und Produktion</German>
+		<Russian>Рост и производство</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_0</Tag>
+		<English>Colonies</English>
+		<German>Kolonien</German>
+		<Russian>Колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_1</Tag>
+		<English>Citizens</English>
+		<German>Einwohner</German>
+		<Russian>Жители</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_2</Tag>
+		<English>Colonists at work</English>
+		<German>Kolonisten in Arbeit</German>
+		<Russian>Колонисты за работой</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_3</Tag>
+		<English>Colonists without work</English>
+		<German>Kolonisten ohne Arbeit</German>
+		<Russian>Колонисты без работы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_4</Tag>
+		<English>Production per turn</English>
+		<German>Produktion pro Runde</German>
+		<Russian>Производство за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_5</Tag>
+		<English>Goods in stock</English>
+		<German>Waren im Lager</German>
+		<Russian>Товары на складе</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_NOW</Tag>
+		<English>figure of turn %d1</English>
+		<German>Stand in Runde %d1</German>
+		<Russian>на ходу %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_SHARE</Tag>
+		<English>%d1%% of %d2 citizens</English>
+		<German>%d1%% von %d2 Einwohnern</German>
+		<Russian>%d1%% из %d2 жителей</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_SHARE_IDLE</Tag>
+		<English>%d1%% of the citizens</English>
+		<German>%d1%% der Einwohner</German>
+		<Russian>%d1%% жителей</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_PRODUCTION</Tag>
+		<English>value of the goods made (price of Europe)</English>
+		<German>Wert der erzeugten Waren (Preis Europas)</German>
+		<Russian>стоимость произведённых товаров (цена Европы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_STOCK</Tag>
+		<English>in the warehouses of the colonies</English>
+		<German>in den Lagern der Kolonien</German>
+		<Russian>на складах колоний</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_AVERAGE</Tag>
+		<English>average of the last %d1 turns</English>
+		<German>Durchschnitt der letzten %d1 Runden</German>
+		<Russian>в среднем за последние %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_CHANGE</Tag>
+		<English>change in %d1 turns: %s2</English>
+		<German>Veränderung in %d1 Runden: %s2</German>
+		<Russian>изменение за %d1 ходов: %s2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_NO_DATA_SHORT</Tag>
+		<English>no data yet</English>
+		<German>noch keine Daten</German>
+		<Russian>данных пока нет</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_NO_DATA</Tag>
+		<English>No data yet: the figures are recorded from the turn that follows.</English>
+		<German>Noch keine Daten: die Werte werden ab der nächsten Runde aufgezeichnet.</German>
+		<Russian>Данных пока нет: значения записываются со следующего хода.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_NO_HISTORY</Tag>
+		<English>The curve starts after 2 turns.</English>
+		<German>Die Kurve beginnt nach 2 Runden.</German>
+		<Russian>Кривая начнётся через 2 хода.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_HINT_CURVE</Tag>
+		<English>[COLOR_YELLOW]click: next diagram[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: nächstes Diagramm[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]клик: следующая диаграмма[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_COLONIES</Tag>
+		<English>Colonies</English>
+		<German>Kolonien</German>
+		<Russian>Колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_CITIZENS</Tag>
+		<English>Citizens</English>
+		<German>Einwohner</German>
+		<Russian>Жители</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_WORK</Tag>
+		<English>Working and idle colonists</English>
+		<German>Kolonisten in Arbeit und ohne Arbeit</German>
+		<Russian>Колонисты за работой и без работы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_PRODUCTION</Tag>
+		<English>Production and consumption per turn</English>
+		<German>Produktion und Verbrauch pro Runde</German>
+		<Russian>Производство и потребление за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_COLONIES</Tag>
+		<English>Colonies</English>
+		<German>Kolonien</German>
+		<Russian>Колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_CITIZENS</Tag>
+		<English>Citizens</English>
+		<German>Einwohner</German>
+		<Russian>Жители</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_FIELD</Tag>
+		<English>On plots</English>
+		<German>Auf Feldern</German>
+		<Russian>На полях</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_BUILDING</Tag>
+		<English>In buildings</English>
+		<German>In Gebäuden</German>
+		<Russian>В зданиях</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_IDLE</Tag>
+		<English>Without work</English>
+		<German>Ohne Arbeit</German>
+		<Russian>Без работы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_GOODS_GOLD</Tag>
+		<English>Production by good (gold per turn)</English>
+		<German>Produktion nach Ware (Gold pro Runde)</German>
+		<Russian>Производство по товарам (золото за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_GOODS_AMOUNT</Tag>
+		<English>Production by good (amount per turn)</English>
+		<German>Produktion nach Ware (Menge pro Runde)</German>
+		<Russian>Производство по товарам (количество за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_COLONIES_GOLD</Tag>
+		<English>Production by colony (gold per turn)</English>
+		<German>Produktion nach Kolonie (Gold pro Runde)</German>
+		<Russian>Производство по колониям (золото за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_COLONIES_AMOUNT</Tag>
+		<English>Production by colony (amount per turn)</English>
+		<German>Produktion nach Kolonie (Menge pro Runde)</German>
+		<Russian>Производство по колониям (количество за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_STOCK</Tag>
+		<English>Stock by good</English>
+		<German>Lager nach Ware</German>
+		<Russian>Склад по товарам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_CITIZENS_BY</Tag>
+		<English>Citizens by colony</English>
+		<German>Einwohner nach Kolonie</German>
+		<Russian>Жители по колониям</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_TABLE</Tag>
+		<English>Goods: production and stock</English>
+		<German>Waren: Produktion und Lager</German>
+		<Russian>Товары: производство и склад</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_COL_NOW</Tag>
+		<English>Per turn</English>
+		<German>Pro Runde</German>
+		<Russian>За ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_COL_AVG20</Tag>
+		<English>Avg. 20 turns</English>
+		<German>Ø 20 Runden</German>
+		<Russian>Ср. за 20 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_COL_AVG100</Tag>
+		<English>Avg. 100 turns</English>
+		<German>Ø 100 Runden</German>
+		<Russian>Ср. за 100 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_COL_STOCK</Tag>
+		<English>Stock</English>
+		<German>Lager</German>
+		<Russian>Склад</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_COL_VALUE</Tag>
+		<English>Gold per turn</English>
+		<German>Gold pro Runde</German>
+		<Russian>Золото за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_SURPLUS</Tag>
+		<English>Surplus per turn (production minus consumption)</English>
+		<German>Überschuss pro Runde (Produktion minus Verbrauch)</German>
+		<Russian>Излишек за ход (производство минус потребление)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_STOCK_CURVE</Tag>
+		<English>Stock over time</English>
+		<German>Lager im Verlauf</German>
+		<Russian>Склад по времени</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_PRODUCED</Tag>
+		<English>Produced</English>
+		<German>Produziert</German>
+		<Russian>Произведено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_CONSUMED</Tag>
+		<English>Consumed</English>
+		<German>Verbraucht</German>
+		<Russian>Потреблено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_SURPLUS</Tag>
+		<English>Surplus</English>
+		<German>Überschuss</German>
+		<Russian>Излишек</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_DEFICIT</Tag>
+		<English>Deficit</English>
+		<German>Fehlbetrag</German>
+		<Russian>Дефицит</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_STOCK</Tag>
+		<English>Stock</English>
+		<German>Lager</German>
+		<Russian>Склад</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_ALL_GOODS</Tag>
+		<English>All goods (value in gold)</English>
+		<German>Alle Waren (Wert in Gold)</German>
+		<Russian>Все товары (стоимость в золоте)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_COL_CONSUMED</Tag>
+		<English>Consumed</English>
+		<German>Verbrauch</German>
+		<Russian>Потребление</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_COL_SURPLUS</Tag>
+		<English>Surplus</English>
+		<German>Überschuss</German>
+		<Russian>Излишек</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_CHAINS</Tag>
+		<English>Production chains: raw material and product</English>
+		<German>Produktionsketten: Rohware und Produkt</German>
+		<Russian>Цепочки производства: сырьё и продукт</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_HINT_TABLE</Tag>
+		<English>[COLOR_YELLOW]click: goods / chains[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: Waren / Ketten[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]клик: товары / цепочки[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_CHAIN</Tag>
+		<English>Raw material -> product</English>
+		<German>Rohware -> Produkt</German>
+		<Russian>Сырьё -> продукт</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_RAW_MADE</Tag>
+		<English>Raw made</English>
+		<German>Roh erzeugt</German>
+		<Russian>Сырья произв.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_RAW_USED</Tag>
+		<English>Raw consumed</English>
+		<German>Roh verbraucht</German>
+		<Russian>Сырья потреблено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_RAW_SURPLUS</Tag>
+		<English>Raw surplus</English>
+		<German>Roh Überschuss</German>
+		<Russian>Излишек сырья</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_RAW_STOCK</Tag>
+		<English>Raw stock</English>
+		<German>Roh Lager</German>
+		<Russian>Склад сырья</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_MADE</Tag>
+		<English>Product made</English>
+		<German>Produkt erzeugt</German>
+		<Russian>Продукта произв.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_STOCK</Tag>
+		<English>Product stock</English>
+		<German>Produkt Lager</German>
+		<Russian>Склад продукта</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_USED</Tag>
+		<English>Used by chain</English>
+		<German>Von Kette genutzt</German>
+		<Russian>Расход цепочки</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_MADE</Tag>
+		<English>Made by chain</English>
+		<German>Von Kette erzeugt</German>
+		<Russian>Выпуск цепочки</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_CHAIN_CURVE</Tag>
+		<English>Production chain over time</English>
+		<German>Produktionskette im Verlauf</German>
+		<Russian>Производственная цепочка по времени</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CURVE_PERIOD</Tag>
+		<English>[COLOR_YELLOW]Curve: last %d1 turns (click the curve: next period)[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Kurve: letzte %d1 Runden (Klick auf die Kurve: nächster Zeitraum)[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]Кривая: последние %d1 ходов (щелчок по кривой: следующий период)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CURVE_PERIOD_ALL</Tag>
+		<English>[COLOR_YELLOW]Curve: whole game (click the curve: next period)[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Kurve: gesamtes Spiel (Klick auf die Kurve: nächster Zeitraum)[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]Кривая: вся игра (щелчок по кривой: следующий период)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_HINT_ROW</Tag>
+		<English>[COLOR_YELLOW]click a row: curve of the good[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick auf eine Zeile: Kurve der Ware[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]щелчок по строке: график товара[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_HINT_GOOD_BACK</Tag>
+		<English>[COLOR_YELLOW]click: all goods[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: alle Waren[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]щелчок: все товары[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_GOOD_CURVE</Tag>
+		<English>Sales of %s1 (gold per turn)</English>
+		<German>Verkäufe: %s1 (Gold pro Runde)</German>
+		<Russian>Продажи: %s1 (золото за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LEG_SALES_GOLD</Tag>
+		<English>Sales (gold)</English>
+		<German>Verkäufe (Gold)</German>
+		<Russian>Продажи (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_GOOD_CURVE</Tag>
+		<English>%s1: gold per turn</English>
+		<German>%s1: Gold pro Runde</German>
+		<Russian>%s1: золото за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LEG_BOUGHT</Tag>
+		<English>Bought</English>
+		<German>Eingekauft</German>
+		<Russian>Куплено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_LLM_CITY_BUTTON</Tag>
+		<English>[COLOR_YELLOW]Large Logistics Manager (LLM)[COLOR_REVERT]: growth and production of this colony</English>
+		<German>[COLOR_YELLOW]Large Logistics Manager (LLM)[COLOR_REVERT]: Wachstum und Produktion dieser Siedlung</German>
+		<Russian>[COLOR_YELLOW]Large Logistics Manager (LLM)[COLOR_REVERT]: рост и производство этого поселения</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_LEG_LIMIT</Tag>
+		<English>Storage limit (now)</English>
+		<German>Lagerlimit (jetzt)</German>
+		<Russian>Лимит склада (сейчас)</Russian>
 	</TEXT>
 </Civ4GameText>

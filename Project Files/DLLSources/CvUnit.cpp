@@ -13501,6 +13501,10 @@ void CvUnit::doTransportStats()
 			m_aiTsxHistBase.clear();
 			m_aiTsxHistory.clear();
 			m_iTsxHistBlock = -1;
+			m_aiTgIds.clear();
+			m_aiTgRows.clear();
+			m_iTgLastTurn = -1;
+			m_aiTgBase.clear();
 		}
 	}
 	// the snapshots for the last turns and the history (also while the ship is not in service, so that its blocks stay in step)
@@ -14133,6 +14137,7 @@ void CvUnit::addTransportYieldStat(YieldTypes eYield, int iTsy, int iChange)
 	if (m_aiTsYield.empty())
 	{
 		m_aiTsYield.assign(NUM_YIELD_TYPES * NUM_TSY, 0);
+		m_aiTgBase.assign(TG_SIZE * NUM_YIELD_TYPES, 0); // (the history per good counts from the first good)
 	}
 	m_aiTsYield[eYield * NUM_TSY + iTsy] += iChange;
 }
@@ -14152,6 +14157,35 @@ void CvUnit::rollTransportStats()
 	wtpStatsRollHistory(aiNow, m_aiTsHistBase, m_aiTsHistory, m_iTsHistBlock, TSH_SIZE);
 	getTransportExtraHistoryNow(aiNow);
 	wtpStatsRollHistory(aiNow, m_aiTsxHistBase, m_aiTsxHistory, m_iTsxHistBlock, TSX_SIZE);
+	recordTransportGoodHistory();
+}
+
+// the gold received and paid and the value unloaded in colonies per good in this turn (the counters now minus the ones at the last record); a savegame from before this history has no
+// base: it starts from the counters of now
+void CvUnit::recordTransportGoodHistory()
+{
+	if (m_aiTsYield.empty())
+	{
+		return;
+	}
+	std::vector<int> aiNow(TG_SIZE * NUM_YIELD_TYPES, 0);
+	for (int iYield = 0; iYield < NUM_YIELD_TYPES && (iYield + 1) * NUM_TSY <= (int)m_aiTsYield.size(); ++iYield)
+	{
+		const int* piYield = &m_aiTsYield[iYield * NUM_TSY];
+		aiNow[TG_SOLD_GOLD * NUM_YIELD_TYPES + iYield] = piYield[TSY_SOLD_GOLD];
+		aiNow[TG_BOUGHT_GOLD * NUM_YIELD_TYPES + iYield] = piYield[TSY_BOUGHT_GOLD];
+		aiNow[TG_COLONY_VALUE * NUM_YIELD_TYPES + iYield] = piYield[TSY_COLONY_VALUE];
+	}
+	std::vector<int> aiDelta(aiNow.size(), 0);
+	if (m_aiTgBase.size() == aiNow.size())
+	{
+		for (size_t i = 0; i < aiNow.size(); ++i)
+		{
+			aiDelta[i] = aiNow[i] - m_aiTgBase[i];
+		}
+	}
+	m_aiTgBase = aiNow;
+	wtpGrowthRecord(m_aiTgIds, m_aiTgRows, m_iTgLastTurn, GC.getGameINLINE().getGameTurn(), std::vector<int>(), TG_SIZE, aiDelta);
 }
 
 

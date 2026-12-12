@@ -2218,6 +2218,7 @@ void CvPlayer::doTurn()
 
 	rollTransportLossStats(); // WTP: statistics of the lost transports
 	rollGoldHistory(); // WTP: the treasury for the curve of the window of the markets
+	recordGrowthStats(); // WTP: growth and production history
 
 	doUpdateCacheOnTurn();
 
@@ -29102,6 +29103,69 @@ void CvPlayer::rollUpkeepHistory()
 	std::vector<int> aiNow = m_aiUpkeepNow;
 	aiNow.resize(UPH_SIZE, 0);
 	wtpStatsRollHistory(aiNow, m_aiUpkeepBase, m_aiUpkeepHistory, m_iUpkeepHistBlock, UPH_SIZE);
+}
+
+void CvPlayer::recordGrowthStats()
+{
+	if (isNative() || isEurope() || !isHumanOrAutoplay())
+	{
+		return;
+	}
+	std::vector<int> aiFixed(GSP_SIZE, 0);
+	std::vector<int> aiYields(3 * NUM_YIELD_TYPES, 0); // produced, consumed, stored
+	std::vector<int> aiChains(2 * NUM_YIELD_TYPES * NUM_YIELD_TYPES, 0);
+	std::vector<int> aiCityChains;
+	int iLoop;
+	for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
+	{
+		++aiFixed[GSP_COLONIES];
+		for (int iUnit = 0; iUnit < pCity->getPopulation(); ++iUnit)
+		{
+			const CvUnit* pUnit = pCity->getPopulationUnitByIndex(iUnit);
+			if (pUnit == NULL)
+			{
+				continue;
+			}
+			++aiFixed[GSP_POP];
+			const ProfessionTypes eProfession = pUnit->getProfession();
+			if (eProfession == NO_PROFESSION || !GC.getProfessionInfo(eProfession).isCitizen())
+			{
+				++aiFixed[GSP_IDLE];
+			}
+			else if (GC.getProfessionInfo(eProfession).isWorkPlot())
+			{
+				++aiFixed[GSP_FIELD];
+			}
+			else
+			{
+				++aiFixed[GSP_BUILDING];
+			}
+		}
+		pCity->getChainNow(aiCityChains);
+		for (size_t i = 0; i < aiCityChains.size(); ++i)
+		{
+			aiChains[i] += aiCityChains[i];
+		}
+		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+		{
+			aiYields[eYield] += pCity->yields().getBaseRawYieldProduced(eYield) * pCity->getBaseYieldRateModifier(eYield) / 100;
+			aiYields[NUM_YIELD_TYPES + eYield] += pCity->getRawYieldConsumed(eYield);
+			aiYields[2 * NUM_YIELD_TYPES + eYield] += pCity->getYieldStored(eYield);
+		}
+	}
+	aiFixed[GSP_UNITS] = getNumUnits();
+	wtpGrowthRecord(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GC.getGameINLINE().getGameTurn(), aiFixed, 3, aiYields);
+	wtpGrowthRecord(m_aiGcIds, m_aiGcRows, m_iGcLastTurn, GC.getGameINLINE().getGameTurn(), std::vector<int>(), 2, aiChains, NUM_YIELD_TYPES * NUM_YIELD_TYPES);
+}
+
+std::wstring CvPlayer::getChainHistoryText() const
+{
+	return std::wstring(wtpGrowthText(m_aiGcIds, m_aiGcRows, m_iGcLastTurn, 0, 2).GetCString());
+}
+
+std::wstring CvPlayer::getGrowthHistoryText() const
+{
+	return std::wstring(wtpGrowthText(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GSP_SIZE, 3).GetCString());
 }
 
 void CvPlayer::rollGoldHistory()
