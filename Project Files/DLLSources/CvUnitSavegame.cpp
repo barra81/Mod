@@ -174,6 +174,11 @@ enum SavegameVariableTypes
 	UnitSave_TsHistBlock1,
 	UnitSave_Tsx3History,
 	UnitSave_Tsx3HistBlock,
+	UnitSave_TgIds, // WTP: history per good (see CvUnit::recordTransportGoodHistory); new tags only at the END: the savegame stores the numbers of the tags
+	UnitSave_TgRows,
+	UnitSave_TgLastTurn,
+	UnitSave_TgBase,
+
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -275,6 +280,10 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_TsHistBlock1: return "UnitSave_TsHistBlock1";
 	case UnitSave_Tsx3History: return "UnitSave_Tsx3History";
 	case UnitSave_Tsx3HistBlock: return "UnitSave_Tsx3HistBlock";
+	case UnitSave_TgIds: return "UnitSave_TgIds";
+	case UnitSave_TgRows: return "UnitSave_TgRows";
+	case UnitSave_TgLastTurn: return "UnitSave_TgLastTurn";
+	case UnitSave_TgBase: return "UnitSave_TgBase";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -342,6 +351,10 @@ void CvUnit::resetSavedData(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool b
 	m_aiTsPlacesSnapPrev.clear();
 	m_aiTsHistBase.clear();
 	m_aiTsHistory.clear();
+	m_aiTgIds.clear();
+	m_aiTgRows.clear();
+	m_iTgLastTurn = -1;
+	m_aiTgBase.clear();
 	m_iTsRecentBlock = -1;
 	m_iTsHistBlock = -1;
 	m_aiTsxHistBase.clear();
@@ -504,6 +517,10 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_Tsx3History: reader.Read(m_aiTsxHistory); break;
 		case UnitSave_Tsx2HistBlock: reader.Read(m_iTsxHistBlock); bOldTsxHistory = true; break;
 		case UnitSave_Tsx3HistBlock: reader.Read(m_iTsxHistBlock); break;
+		case UnitSave_TgIds: reader.Read(m_aiTgIds); break;
+		case UnitSave_TgRows: reader.Read(m_aiTgRows); break;
+		case UnitSave_TgLastTurn: reader.Read(m_iTgLastTurn); break;
+		case UnitSave_TgBase: reader.Read(m_aiTgBase); break;
 		}
 	}
 
@@ -669,6 +686,19 @@ void CvUnit::write(CvSavegameWriter writer)
 		writer.Write(UnitSave_Tsx3History, m_aiTsxHistory);
 	}
 	writer.Write(UnitSave_Tsx3HistBlock, m_iTsxHistBlock, -1);
+	if (!m_aiTgIds.empty())
+		writer.Write(UnitSave_TgIds, m_aiTgIds);
+	if (!m_aiTgRows.empty())
+		writer.Write(UnitSave_TgRows, m_aiTgRows);
+	if (!m_aiTgBase.empty())
+	{
+		writer.Write(UnitSave_TgBase, m_aiTgBase);
+	}
+	writer.Write(UnitSave_TgLastTurn, m_iTgLastTurn, -1);
+	{
+	}
+	{
+	}
 
 	writer.Write(UnitSave_END);
 }

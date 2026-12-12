@@ -1122,6 +1122,12 @@ protected:
 	int m_iTsLossRecentBlock;
 	std::vector<int> m_aiGoldHistory; // WTP: see rollGoldHistory
 	int m_iGoldHistBlock;
+	std::vector<int> m_aiGsIds; // WTP: growth history (see wtpGrowthRecord)
+	std::vector<int> m_aiGsRows;
+	int m_iGsLastTurn;
+	std::vector<int> m_aiGcIds; // WTP: history of the production chains
+	std::vector<int> m_aiGcRows;
+	int m_iGcLastTurn;
 	std::vector<int> m_aiGoldTurns; // WTP: the treasury turn by turn, see rollGoldHistory
 	int m_iGoldTurnLast;
 	std::vector<int> m_aiUpkeepNow; // WTP: counters of the military upkeep paid (UPH_...), see noteMilitaryUpkeep
@@ -1287,6 +1293,12 @@ protected:
 	const std::vector<int>& getGoldTurns() const { return m_aiGoldTurns; }
 	int getGoldTurnLast() const { return m_iGoldTurnLast; }
 	void rollGoldHistory();
+	// WTP: growth and production history of the whole player (window "Growth and production", see wtpGrowthRecord): per turn GSP_... and per good the amount
+	// produced, consumed and stored (summed over the colonies, so that colonies that were lost or founded are in it too). Only human players (also during the autoplay).
+	enum { GSP_COLONIES, GSP_POP, GSP_FIELD, GSP_BUILDING, GSP_IDLE, GSP_UNITS, GSP_SIZE };
+	void recordGrowthStats();
+	std::wstring getGrowthHistoryText() const;
+	std::wstring getChainHistoryText() const; // the production chains of all colonies added up (see CvCity::getChainNow)
 	// WTP: the military upkeep that was paid, per block of WTP_STATS_HISTORY_BLOCK turns (the window of the markets): gold paid, units counted (summed over the turns),
 	// turns counted. Only human players (also during the autoplay).
 	enum { UPH_GOLD, UPH_UNITS, UPH_TURNS, UPH_SIZE };

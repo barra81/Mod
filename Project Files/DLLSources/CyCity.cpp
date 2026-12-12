@@ -1712,7 +1712,7 @@ int /*TerrainTypes*/ CyCity::getCenterPlotTerrainType() const
 // WTP, ray, Center Plot specific Backgrounds - END
 
 // WTP: the statistics of the market and the custom house (window "Markets and custom houses" of the trade route manager)
-std::wstring CyCity::getMarketStatsData(bool bRecent) const
+std::wstring CyCity::getMarketStatsData(int iWindowTurns) const
 {
 	CvWString szText;
 	if (m_pCity == NULL || !m_pCity->hasMarketStats())
@@ -1725,7 +1725,7 @@ std::wstring CyCity::getMarketStatsData(bool bRecent) const
 		CvWString szLine = CvWString::format(L"%d", (int)eYield);
 		for (int iMs = 0; iMs < CvCity::NUM_MS; ++iMs)
 		{
-			const int iValue = m_pCity->getMarketStat(eYield, iMs, bRecent);
+			const int iValue = m_pCity->getMarketStat(eYield, iMs, iWindowTurns);
 			bAny = bAny || (iValue != 0);
 			szLine += CvWString::format(L"\t%d", iValue);
 		}
@@ -1735,6 +1735,33 @@ std::wstring CyCity::getMarketStatsData(bool bRecent) const
 		}
 	}
 	return std::wstring(szText.GetCString());
+}
+
+std::wstring CyCity::getMarketGoodHistoryData() const
+{
+	if (m_pCity == NULL)
+	{
+		return std::wstring();
+	}
+	return m_pCity->getMarketGoodHistoryText();
+}
+
+std::wstring CyCity::getChainHistoryData() const
+{
+	if (m_pCity == NULL)
+	{
+		return std::wstring();
+	}
+	return m_pCity->getChainHistoryText();
+}
+
+std::wstring CyCity::getGrowthHistoryData() const
+{
+	if (m_pCity == NULL)
+	{
+		return std::wstring();
+	}
+	return m_pCity->getGrowthHistoryText();
 }
 
 std::wstring CyCity::getMarketAmountHistoryData() const

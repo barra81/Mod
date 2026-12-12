@@ -436,9 +436,12 @@ public:
 	std::wstring getTransportStatsSumText(const std::wstring& szUnitIds) const; // WTP: the statistics of the listed own transports (unit IDs as text "12,40,7") added up, as marked text
 	void setTransportStatsRecent(bool bRecent) const; // WTP: the statistics texts and figures of the transports show the last turns (set back to False after the calls)
 	int getTransportStatsRecentStart() const; // WTP: the turn from which "the last turns" count
+	std::wstring getTransportGoodHistoryData(const std::wstring& szUnitIds) const; // WTP: the history per good of these own transports added up: lines "turn<tab>good<tab>gold received, gold paid, value unloaded in colonies" (CvUnit::TG_...)
 	std::wstring getTransportDetailData(const std::wstring& szUnitIds, bool bRecent) const; // WTP: per good, per place, danger, history of these own transports added up (CvGameTextMgr.cpp wtpTransportDetailText)
 	std::wstring getUpkeepHistoryData() const; // WTP: lines "start turn\tgold paid\tunits (summed over the turns)\tturns" per block, the last line is the block that runs now
 	std::wstring getGoldTurnData() const; // WTP: the treasury turn by turn: one line "turn\ttreasury" per turn (0 = no value), oldest first
+	std::wstring getChainHistoryData() const; // WTP: history of the production chains of all colonies: first line "Y<tab>pairs" (raw material * NUM_YIELD_TYPES + product), then per turn "turn<tab>consumed and made per pair"
+	std::wstring getGrowthHistoryData() const; // WTP: growth and production history of the player: first line "Y<tab>good ids", then per turn "turn<tab>colonies, citizens, on plots, in buildings, without work, units<tab>produced, consumed and stored per good (three numbers each)"
 	std::wstring getGoldHistoryData() const; // WTP: lines "start turn\ttreasury" per block (0 = no value), the last line is the block that runs now
 	python::list getTransportLossData(bool bRecent) const; // WTP: lost transports [ships, their cargo amount, its value, land transports, amount, value]
 	int getCivEffectCount(CivEffectTypes eCivEffect) const;

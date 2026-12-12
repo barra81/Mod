@@ -1,12 +1,13 @@
 ## WTP: Markets and custom houses: what the colonies of the player sold on their markets (to the colonists), by their custom houses, the surplus of the warehouse
 ## that was sold without a custom house and the surplus that was lost. A dashboard: tiles with the key figures, a curve of the gold over the turns, rankings of the
-## colonies and the goods, a table of all goods and the shares. Opened from the trade route manager (button on its left side) over it: closing it (exit or Esc)
+## colonies and the goods, a table of all goods and the shares. Opened from the Large Logistics Manager (button on its left side) over it: closing it (exit or Esc)
 ## shows the manager again, which stayed open below.
 ## The figures come from the DLL (CvCity::getMarketStat, CyCity.getMarketStatsData / getMarketHistoryData); they are counted since the version that brought them.
 
 from CvPythonExtensions import *
 import CvUtil
 import CvScreenEnums
+import CvTroLook
 import re
 
 gc = CyGlobalContext()
@@ -15,6 +16,8 @@ ArtFileMgr = CyArtFileMgr()
 
 BTN_EXIT = 40001
 BTN_VIEW = 40002
+BTN_GOOD_BACK = 40004 # the title of the curve of one good: the click goes back to the curve of all goods
+BTN_CHART = 40003 # the curve: a click steps the period (the market window: the same as the button of the view; the growth window: the period of its own curve)
 BTN_KPI = 40050 # + the number of the tile
 BTN_SORT = 40100 # + the column of the table of the goods
 BTN_GOODS = 40200 # the title of the card of the best goods: switches between the gold and the amount
@@ -35,10 +38,12 @@ NUM_MS = 9
 NUM_MSH = 4
 NUM_MSA = 4 # the same for the amounts of goods (CvCity::MSA_...): market, custom house, overflow sold, lost
 KPI_WINDOWS = (0, 20, 40, 60, 100) # the turns that a click on a tile steps through (0: the view as it is chosen above)
+VIEW_WINDOWS = CvTroLook.PERIODS # the periods of the view (the button above): the whole game, or the last turns (the DLL counts them in blocks of VIEW_BLOCK turns: the period starts at a block)
+VIEW_BLOCK = 10 # WTP_STATS_RECENT_BLOCK of the DLL
 HISTORY_BLOCK = 1 # turns per block of the history (WTP_STATS_HISTORY_BLOCK of the DLL: one entry per turn, up to 300 turns)
 THICK_LINE_MAX = 100 # up to this number of points a curve is drawn three times (thicker), beyond that once (up to 300 points x 3 lines per curve would be too many widgets)
 
-# set by the trade route manager when it had to close for this screen (see CvTransportRoutesOverview.openMarkets): closing this screen opens the manager again
+# set by the Large Logistics Manager when it had to close for this screen (see CvTransportRoutesOverview.openMarkets): closing this screen opens the manager again
 g_FromTRM = False
 
 class CvMarketStatsScreen:
@@ -60,7 +65,12 @@ class CvMarketStatsScreen:
 		if screen.isActive():
 			return
 		self.player = gc.getPlayer(gc.getGame().getActivePlayer())
-		self.bRecent = False
+		self.iHoverRight = -1 # right edge of the text under the cursor over the curve: -1 the right edge of the curve; the card of a curve with a hint at its right edge (growth window) sets it left of the hint
+		self.iView = 0 # the period of the view: the number in VIEW_WINDOWS
+		self.iGood = -1 # the good of the curve (a click on a row of the table chooses it), -1: the curve of the gold of all sources
+		self.bGoodCurve = False # the curve that is shown now is the one of a good (no treasury in the text under the cursor)
+		self.aTableRows = [] # the goods of the rows of the table of the goods (the click on a row)
+		self.iChartWin = 0 # the period of the curve: the number in CvTroLook.PERIODS (the button of the view sets it, a click on the curve changes only the curve)
 		self.aChartColors = self.getSourceColors()
 		self.aChartNames = self.getSourceNames()
 		self.dUpkeep = {}
@@ -160,7 +170,7 @@ class CvMarketStatsScreen:
 			if pCity == None or pCity.isNone():
 				continue
 			dYields = {}
-			for szLine in pCity.getMarketStatsData(self.bRecent).split(u"\n"):
+			for szLine in pCity.getMarketStatsData(VIEW_WINDOWS[self.iView]).split(u"\n"):
 				aParts = szLine.split(u"\t")
 				if len(aParts) < 1 + NUM_MS:
 					continue
@@ -449,10 +459,17 @@ class CvMarketStatsScreen:
 			screen.addPullDownString("MSCity", self.dCityLabel.get(iCity, szName), iCity, iCity, self.iCity == iCity)
 		self.drawViewButton()
 
+	# the turn from which the view of the last turns counts: the start of the block that lies the turns of the period before the block of now (as the DLL counts, see CvCity::getMarketSnapStat),
+	# so the period covers its turns plus the part of the block that has passed
+	def getViewStart(self):
+		if self.iView <= 0:
+			return 0
+		return max(0, (gc.getGame().getGameTurn() / VIEW_BLOCK - VIEW_WINDOWS[self.iView] / VIEW_BLOCK) * VIEW_BLOCK)
+
 	def drawViewButton(self):
 		screen = self.getScreen()
-		if self.bRecent:
-			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_RECENT", (self.player.getTransportStatsRecentStart(),))
+		if self.iView > 0:
+			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_RECENT", (self.getViewStart(),))
 		else:
 			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_TOTAL", ())
 		screen.setButtonGFC("MSView", u"<font=2>" + szText + u"</font>", "", self.MARGIN + self.iUnitW + self.GAP, self.FILTER_Y - 2, self.iUnitW, 34, WidgetTypes.WIDGET_GENERAL, BTN_VIEW, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
@@ -470,7 +487,15 @@ class CvMarketStatsScreen:
 		iWide = 2 * self.iUnitW + self.GAP
 		iY1 = self.CARDS_Y
 		iY2 = iY1 + self.iCardH + self.GAP
-		self.drawHistoryCard(aHistory, iX1, iY1, iWide, self.iCardH)
+		# the curve has a period of its own (the history has a block per turn; the last block is the one that runs now, the curve leaves it out)
+		aChart = aHistory
+		if CvTroLook.PERIODS[self.iChartWin] > 0:
+			aChart = aHistory[-(CvTroLook.PERIODS[self.iChartWin] + 1):]
+		self.bGoodCurve = (self.iGood >= 0)
+		if self.bGoodCurve:
+			self.drawGoodCurveCard(iX1, iY1, iWide, self.iCardH)
+		else:
+			self.drawHistoryCard(aChart, iX1, iY1, iWide, self.iCardH)
 		self.drawColonyCard(iX3, iY1, self.iUnitW, self.iCardH)
 		self.drawGoodsCard(dYields, iX4, iY1, self.iUnitW, self.iCardH)
 		self.drawTableCard(dYields, iX1, iY2, iWide, self.iCardH)
@@ -491,8 +516,8 @@ class CvMarketStatsScreen:
 		# the gold per turn, as the view: whole game: the average of all blocks of the history that are over (the history keeps the last 60 blocks); view since
 		# a turn: the gold since that turn divided by the turns that have passed
 		iPerTurn = 0
-		if self.bRecent:
-			iStart = self.player.getTransportStatsRecentStart()
+		if self.iView > 0:
+			iStart = self.getViewStart()
 			iTurns = max(1, gc.getGame().getGameTurn() - iStart)
 			iPerTurn = iGold / iTurns
 			szPerTurnNote = localText.getText("TXT_KEY_WTP_MS_KPI_PER_TURN_SINCE", (iStart, iTurns))
@@ -585,6 +610,65 @@ class CvMarketStatsScreen:
 			iTile += 1
 			iX += iTileW + self.GAP
 
+	# the history of the sales of a good of the chosen colonies, added up: a list of (turn, [gold of the sales, value lost]) with a row for every turn from the first one the
+	# colonies recorded to the last (turns without a sale: zeros); the DLL records it per colony (CvCity::recordMarketGoodHistory)
+	def getGoodRows(self, iYield):
+		dTurns = {}
+		for iCity in self.getChosenCities():
+			pCity = self.player.getCity(iCity)
+			if pCity == None or pCity.isNone():
+				continue
+			try:
+				szText = pCity.getMarketGoodHistoryData()
+			except:
+				continue
+			aLines = szText.split(u"\n")
+			aIds = []
+			for szLine in aLines:
+				aParts = szLine.split(u"\t")
+				if len(aParts) < 2:
+					continue
+				if aParts[0] == u"Y":
+					aIds = [int(x) for x in aParts[1:]]
+					continue
+				try:
+					iIndex = aIds.index(iYield)
+				except:
+					continue
+				iPos = 1 + 3 * iIndex
+				if iPos + 2 >= len(aParts):
+					continue
+				iTurn = int(aParts[0])
+				tOld = dTurns.get(iTurn, (0, 0))
+				dTurns[iTurn] = (tOld[0] + int(aParts[iPos]), tOld[1] + int(aParts[iPos + 2]))
+		aRows = []
+		if len(dTurns) > 0:
+			aTurns = dTurns.keys()
+			aTurns.sort()
+			for iTurn in range(aTurns[0], aTurns[-1] + 1):
+				tValues = dTurns.get(iTurn, (0, 0))
+				aRows.append((iTurn, [tValues[0], tValues[1]]))
+		return aRows
+
+	# the curve of the sales of one good (a click on a row of the table of the goods): the gold of the sales (market, custom house and sold surplus) and the value lost per turn,
+	# of the chosen colonies; a click on the title goes back to the curve of all goods
+	def drawGoodCurveCard(self, iX, iY, iW, iH):
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOOD_CURVE", (gc.getYieldInfo(self.iGood).getDescription(),)), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
+		self.getScreen().setButtonGFC(self.newName("MSGoodBack"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOOD_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+		aSource = self.getSourceColors()
+		aColors = [aSource[0], aSource[3]]
+		aNames = [localText.getText("TXT_KEY_WTP_MS_LEG_SALES_GOLD", ()), localText.getText("TXT_KEY_WTP_MS_LEG_LOST", ())]
+		self.aChartColors = aColors
+		self.aChartNames = aNames
+		self.addLabel(u"<font=2>" + self.getLegend(aColors, aNames) + u"</font>", iX + 12, iY + 36)
+		self.addLabel(u"<font=1>" + CvTroLook.periodText(localText, self.iChartWin) + u"</font>", iX + iW - 12, iY + 38, CvUtil.FONT_RIGHT_JUSTIFY, 620, 24)
+		aRows = CvTroLook.cutRows(self.getGoodRows(self.iGood), self.iChartWin)
+		if len(aRows) < 2:
+			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_HISTORY", (2 * HISTORY_BLOCK,)) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
+			return
+		self.drawLineChart(aRows, aColors, iX + 90, iY + 70, iW - 90 - 20, iH - 70 - 36, False)
+
 	# the curve of the gold per turn (market, custom house, overflow sold, overflow lost); the block that runs now is left out
 	def drawHistoryCard(self, aHistory, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_HISTORY", ()), iX, iY, iW, iH)
@@ -620,6 +704,9 @@ class CvMarketStatsScreen:
 			aLegendColors = aColors + [self.getColor("COLOR_WHITE", "COLOR_WHITE")]
 			aLegendNames = aLegendNames + [localText.getText("TXT_KEY_WTP_MS_LEG_GOLD", ())]
 		self.addLabel(u"<font=2>" + self.getLegend(aLegendColors, aLegendNames) + u"</font>", iX + 12, iY + 36)
+		# the period of the curve (the one of the view above) right in the line of the legend, as in the other curves of the manager
+		szPeriod = CvTroLook.periodText(localText, self.iChartWin)
+		self.addLabel(u"<font=1>" + szPeriod + u"</font>", iX + iW - 12, iY + 38, CvUtil.FONT_RIGHT_JUSTIFY, 620, 24)
 		if len(aDone) < 2:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_HISTORY", (2 * HISTORY_BLOCK,)) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
 			return
@@ -631,22 +718,26 @@ class CvMarketStatsScreen:
 	# a curve per number of the blocks (aBlocks: (start turn, numbers)), with lines of the grid, the figures of the axes and a line under the cursor (update)
 	# bGold: the treasury of each block (self.dGold) as a white curve on a linear scale of its own (figures at the right edge): the treasury is far bigger than the
 	# gold of the sources, so a common scale would press the four curves to the bottom
-	def drawLineChart(self, aBlocks, aColors, iX, iY, iW, iH, bGold = False):
+	# iSide: the last iSide series of aColors / the numbers of the blocks are drawn on a scale of their own from 0 (figures at the right edge, the caller leaves 90 pixels
+	# there), as the stock and the storage limit in the curve of the production: they are far bigger than the amounts per turn
+	# bLastBehind: the last series is drawn first, so the other curves lie over it (the storage limit: a fixed mark that the others may cover)
+	def drawLineChart(self, aBlocks, aColors, iX, iY, iW, iH, bGold = False, iSide = 0, bLastBehind = False):
 		screen = self.getScreen()
-		iSeries = len(aColors)
+		iSeries = len(aColors) - iSide
 		iMax = 1
 		for (iTurn, aValues) in aBlocks:
 			for i in range(iSeries):
 				iMax = max(iMax, aValues[i])
-		# a round top of the scale: 1, 2 or 5 times a power of ten
-		iStep = 1
-		while iStep * 10 < iMax:
-			iStep *= 10
-		iTop = iStep
-		for iFactor in (1, 2, 5, 10):
-			if iStep * iFactor >= iMax:
-				iTop = iStep * iFactor
-				break
+		iTop = self.roundTop(iMax)
+		iSideTop = 1
+		if iSide > 0:
+			iSideMax = 1
+			for (iTurn, aValues) in aBlocks:
+				for i in range(iSeries, iSeries + iSide):
+					iSideMax = max(iSideMax, aValues[i])
+			iSideTop = self.roundTop(iSideMax)
+		# fine rows behind the curves like the rows of the tables (CvTroLook): the steps of the scale are easier to read. Drawn first, the canvas with the lines lies over it
+		CvTroLook.drawBands(screen, self.newName("MSBands"), iX, iY, iW, iH)
 		szCanvas = self.newName("MSCanvas")
 		screen.addDrawControl(szCanvas, None, iX, iY, iW, iH, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		cGrid = self.getColor("COLOR_GREY", "COLOR_WHITE")
@@ -663,14 +754,24 @@ class CvMarketStatsScreen:
 				iIndex = iLabel * (iBlocks - 1) / (iLabels - 1)
 			iPX = iW * iIndex / max(1, iBlocks - 1)
 			self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_TURN", (aBlocks[iIndex][0],)) + u"</font>", iX + iPX, iY + iH + 4, CvUtil.FONT_CENTER_JUSTIFY, 120, 26)
+		if iSide > 0:
+			# the figures of the scale of the side series (0, the middle, the top) at the right edge
+			for iLine in range(3):
+				self.addLabel(u"<font=1>" + self.groupDigits(iSideTop * iLine / 2) + u"</font>", iX + iW + 8, iY + iH - iH * iLine / 2 - 10, CvUtil.FONT_LEFT_JUSTIFY, 84, 26)
 		# the curves (each line drawn three times, one pixel apart, so that it is thicker; as the info screen F9 does; with many points only once)
 		bThick = (iBlocks <= THICK_LINE_MAX)
-		for i in range(iSeries):
+		aOrder = range(len(aColors))
+		if bLastBehind and len(aOrder) > 1:
+			aOrder = [aOrder[-1]] + aOrder[:-1]
+		for i in aOrder:
+			iScaleTop = iTop
+			if i >= iSeries:
+				iScaleTop = iSideTop
 			iOldX = -1
 			iOldY = -1
 			for iIndex in range(iBlocks):
 				iPX = iW * iIndex / max(1, iBlocks - 1)
-				iPY = iH - iH * min(aBlocks[iIndex][1][i], iTop) / iTop
+				iPY = iH - iH * min(aBlocks[iIndex][1][i], iScaleTop) / iScaleTop
 				if iOldX >= 0:
 					screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY, iPX, iPY, aColors[i])
 					if bThick:
@@ -681,8 +782,20 @@ class CvMarketStatsScreen:
 		if bGold:
 			self.drawGoldCurve(szCanvas, aBlocks, iX, iY, iW, iH)
 		self.tLineChart = (szCanvas, iX, iY, iW, iH, aBlocks)
+		# a transparent button over the curve (after the canvas, so it lies over it): the click steps the period, right click: back (see handleInput)
+		screen.setButtonGFC(self.newName("MSChart"), u"", "", iX, iY, iW, iH, WidgetTypes.WIDGET_GENERAL, BTN_CHART, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		self.szHoverLine = self.newLineName("MSHover")
 		self.szHoverText = None
+
+	# a round top of a scale: 1, 2 or 5 times a power of ten that reaches iMax
+	def roundTop(self, iMax):
+		iStep = 1
+		while iStep * 10 < iMax:
+			iStep *= 10
+		for iFactor in (1, 2, 5, 10):
+			if iStep * iFactor >= iMax:
+				return iStep * iFactor
+		return iStep
 
 	# the treasury as a white curve with a scale of its own at the right edge (one point per turn). The scale is zoomed to the range of the shown points (from a round figure below the
 	# lowest to a round figure above the highest treasury, figures at the bottom, the middle and the top), not from 0: otherwise a treasury that changes by a few
@@ -783,10 +896,16 @@ class CvMarketStatsScreen:
 		for i in range(len(aNames)):
 			szText += u"   " + self.colorTag(aColors[i]) + aNames[i] + u": " + self.groupDigits(aValues[i]) + u"</color>"
 		iGold = self.dGold.get(iTurn, 0)
+		if self.bGoodCurve:
+			iGold = 0
 		if iGold > 0:
 			szText += u"   " + self.colorTag(self.getColor("COLOR_WHITE", "COLOR_WHITE")) + localText.getText("TXT_KEY_WTP_MS_GOLD_STOCK", ()) + u": " + self.groupDigits(iGold) + u"</color>"
 		# (right in the line of the title of the card)
-		self.szHoverText = self.addLabel(u"<font=2>" + szText + u"</font>", iX + iW, iY - 62, CvUtil.FONT_RIGHT_JUSTIFY, iW, 30)
+		iRight = iX + iW
+		if self.iHoverRight >= 0:
+			iRight = self.iHoverRight
+		# (the box ends at iRight and must not start left of the screen: a box at a negative place is not made)
+		self.szHoverText = self.addLabel(u"<font=2>" + szText + u"</font>", iRight, iY - 62, CvUtil.FONT_RIGHT_JUSTIFY, max(200, min(iW, iRight - 16)), 30)
 
 	# rows of bars with a label and the figure; aRows: (label, figure, list of (amount, color)) - the pieces of a bar add up to its figure
 	def drawBarList(self, aRows, iX, iY, iW, iMaxRows):
@@ -953,6 +1072,7 @@ class CvMarketStatsScreen:
 	# the table of all goods (sorted by the gold, the most first, until a click on a header sorts it by that column)
 	def drawTableCard(self, dYields, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_TABLE", ()), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_ROW", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
 		screen = self.getScreen()
 		szTable = self.newName("MSTable")
 		aColumns = ["TXT_KEY_WTP_MS_COL_GOOD", "TXT_KEY_WTP_MS_COL_MARKET_AMOUNT", "TXT_KEY_WTP_MS_COL_MARKET_GOLD", "TXT_KEY_WTP_MS_COL_CUSTOM_AMOUNT", "TXT_KEY_WTP_MS_COL_CUSTOM_GOLD", "TXT_KEY_WTP_MS_COL_SURPLUS_AMOUNT", "TXT_KEY_WTP_MS_COL_SURPLUS_GOLD", "TXT_KEY_WTP_MS_COL_LOST_AMOUNT", "TXT_KEY_WTP_MS_COL_LOST_VALUE", "TXT_KEY_WTP_MS_COL_PRICE"]
@@ -1003,9 +1123,11 @@ class CvMarketStatsScreen:
 			aRows.reverse()
 		aRows = [(a[1], a[2], a[3]) for a in aRows]
 		cRed = self.getSourceColors()[3]
+		self.aTableRows = []
 		for (iGold, iLost, iYield) in aRows:
 			aValues = dYields[iYield]
 			iRow = screen.appendTableRow(szTable)
+			self.aTableRows.append(iYield)
 			screen.setTableText(szTable, 0, iRow, u"<font=2>" + self.yieldLabel(iYield) + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 			aCells = [aValues[MS_MARKET_AMOUNT], aValues[MS_MARKET_GOLD], aValues[MS_CUSTOM_AMOUNT], aValues[MS_CUSTOM_GOLD], aValues[MS_SURPLUS_AMOUNT], aValues[MS_SURPLUS_GOLD], aValues[MS_LOST_AMOUNT], aValues[MS_LOST_VALUE]]
 			for i in range(len(aCells)):
@@ -1034,6 +1156,15 @@ class CvMarketStatsScreen:
 				return 1
 			return 0
 		if inputClass.getNotifyCode() == NotifyCode.NOTIFY_LISTBOX_ITEM_SELECTED:
+			if inputClass.getFunctionName()[:7] == "MSTable":
+				# a click on a row of the table of the goods (the game cuts the digits off the end of the name of a widget in its events; the row is reported in the mouse Y):
+				# the curve of that good, with the last 20 turns first
+				iRow = inputClass.getMouseY()
+				if iRow >= 0 and iRow < len(self.aTableRows):
+					self.iGood = self.aTableRows[iRow]
+					self.iChartWin = 1
+					self.drawDashboard()
+				return 1
 			if inputClass.getFunctionName() == "MSCity":
 				screen = self.getScreen()
 				self.iCity = screen.getPullDownData("MSCity", screen.getSelectedPullDownID("MSCity"))
@@ -1077,8 +1208,19 @@ class CvMarketStatsScreen:
 					self.bGoodsAmount = not self.bGoodsAmount
 					self.drawDashboard()
 					return 1
+				elif iData == BTN_GOOD_BACK:
+					self.iGood = -1
+					self.drawDashboard()
+					return 1
+				elif iData == BTN_CHART:
+					# a click on the curve steps its period (right click: the whole game); the rest of the window stays as the view above has it
+					self.iChartWin = CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					self.drawDashboard()
+					return 1
 				elif iData == BTN_VIEW:
-					self.bRecent = not self.bRecent
+					# a click steps the period of the view (the whole game, the last 20, 40, 60, 100 turns, again the whole game), right click: the whole game; the curve takes the period too
+					self.iView = CvTroLook.nextPeriod(self.iView, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					self.iChartWin = self.iView
 					self.drawViewButton()
 					self.readData()
 					self.drawDashboard()
@@ -1089,10 +1231,14 @@ class CvMarketStatsScreen:
 		try:
 			self.updateHover()
 		except:
-			pass
+			# (an error in the text under the cursor goes to PythonErr.log, once: update runs every frame)
+			if not getattr(self, "bHoverError", False):
+				self.bHoverError = True
+				import traceback
+				traceback.print_exc()
 		return 0
 
-	# closing: back to the trade route manager when it opened this screen (it opens again with the state it had, see CvTransportRoutesOverview.g_Restore)
+	# closing: back to the Large Logistics Manager when it opened this screen (it opens again with the state it had, see CvTransportRoutesOverview.g_Restore)
 	def onClose(self):
 		global g_FromTRM
 		self.aWidgets = []

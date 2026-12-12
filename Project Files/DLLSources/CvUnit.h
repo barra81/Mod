@@ -529,6 +529,11 @@ public:
 	int getTransportYieldStat(YieldTypes eYield, int iTsy, bool bRecent) const;
 	const std::vector<int>& getTransportPlaces() const { return m_aiTsPlaces; }
 	int getTransportPlaceRecent(int iIndex, int iValue) const; // a number of the place at iIndex (TSP_...) in the last turns
+	enum { TG_SOLD_GOLD, TG_BOUGHT_GOLD, TG_COLONY_VALUE, TG_SIZE };
+	const std::vector<int>& getTransportGoodIds() const { return m_aiTgIds; }
+	const std::vector<int>& getTransportGoodRows() const { return m_aiTgRows; }
+	int getTransportGoodLastTurn() const { return m_iTgLastTurn; }
+	void recordTransportGoodHistory();
 	const std::vector<int>& getTransportHistory() const { return m_aiTsHistory; }
 	int getTransportHistoryBlock() const { return m_iTsHistBlock; } // the block that runs now (the history ends with the one before)
 	int getTransportHistoryCurrent(int iValue) const; // the block that runs now, so far
@@ -1084,6 +1089,10 @@ protected:
 	std::vector<int> m_aiTsxHistBase;
 	std::vector<int> m_aiTsxHistory;
 	int m_iTsxHistBlock;
+	std::vector<int> m_aiTgIds; // the history per good and turn (TG_...; wtpGrowthRecord): gold received in sales, gold paid, value unloaded in colonies
+	std::vector<int> m_aiTgRows;
+	int m_iTgLastTurn;
+	std::vector<int> m_aiTgBase; // the counters at the last record (TG_SIZE * NUM_YIELD_TYPES)
 	void getTransportFlatStats(std::vector<int>& aiFlat) const; // stats, yield turns, yield stats, with the 3 sizes first
 	void getTransportHistoryNow(std::vector<int>& aiNow) const;
 	void getTransportExtraHistoryNow(std::vector<int>& aiNow) const;

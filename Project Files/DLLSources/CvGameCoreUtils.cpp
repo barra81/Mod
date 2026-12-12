@@ -2471,6 +2471,88 @@ void wtpStatsRollHistory(const std::vector<int>& aiNow, std::vector<int>& aiBase
 	iBlock = iNewBlock;
 }
 
+void wtpGrowthRecord(std::vector<int>& aiIds, std::vector<int>& aiRows, int& iLastTurn, int iTurn, const std::vector<int>& aiFixed, int iGroups, const std::vector<int>& aiYieldGroups, int iKeys)
+{
+	const int iKeyCount = (iKeys < 0) ? (int)NUM_YIELD_TYPES : iKeys;
+	if (iLastTurn >= iTurn || iGroups < 1 || (int)aiYieldGroups.size() < iGroups * iKeyCount)
+	{
+		return;
+	}
+	const int iFixed = (int)aiFixed.size();
+	// goods that have a value now and are not in the list yet: added at the end, the older rows get zeros for them
+	for (int iYield = 0; iYield < iKeyCount; ++iYield)
+	{
+		bool bAny = false;
+		for (int iGroup = 0; iGroup < iGroups && !bAny; ++iGroup)
+		{
+			bAny = (aiYieldGroups[iGroup * iKeyCount + iYield] != 0);
+		}
+		if (!bAny || std::find(aiIds.begin(), aiIds.end(), iYield) != aiIds.end())
+		{
+			continue;
+		}
+		const int iOldWidth = iFixed + iGroups * (int)aiIds.size();
+		const int iRowCount = (iOldWidth > 0) ? (int)aiRows.size() / iOldWidth : 0;
+		std::vector<int> aiWide;
+		aiWide.reserve(iRowCount * (iOldWidth + iGroups));
+		for (int iRow = 0; iRow < iRowCount; ++iRow)
+		{
+			aiWide.insert(aiWide.end(), aiRows.begin() + iRow * iOldWidth, aiRows.begin() + (iRow + 1) * iOldWidth);
+			aiWide.insert(aiWide.end(), iGroups, 0);
+		}
+		aiRows.swap(aiWide);
+		aiIds.push_back(iYield);
+	}
+	const int iWidth = iFixed + iGroups * (int)aiIds.size();
+	if (iLastTurn >= 0)
+	{
+		for (int iGap = std::min(iTurn - iLastTurn - 1, (int)WTP_STATS_HISTORY_BLOCKS); iGap > 0; --iGap)
+		{
+			aiRows.insert(aiRows.end(), iWidth, 0);
+		}
+	}
+	aiRows.insert(aiRows.end(), aiFixed.begin(), aiFixed.end());
+	for (size_t i = 0; i < aiIds.size(); ++i)
+	{
+		for (int iGroup = 0; iGroup < iGroups; ++iGroup)
+		{
+			aiRows.push_back(aiYieldGroups[iGroup * iKeyCount + aiIds[i]]);
+		}
+	}
+	if ((int)aiRows.size() > WTP_STATS_HISTORY_BLOCKS * iWidth)
+	{
+		aiRows.erase(aiRows.begin(), aiRows.end() - WTP_STATS_HISTORY_BLOCKS * iWidth);
+	}
+	iLastTurn = iTurn;
+}
+
+CvWString wtpGrowthText(const std::vector<int>& aiIds, const std::vector<int>& aiRows, int iLastTurn, int iFixed, int iGroups)
+{
+	CvWString szText;
+	const int iWidth = iFixed + iGroups * (int)aiIds.size();
+	if (iLastTurn < 0 || iWidth <= 0)
+	{
+		return szText;
+	}
+	szText += L"Y";
+	for (size_t i = 0; i < aiIds.size(); ++i)
+	{
+		szText += CvWString::format(L"\t%d", aiIds[i]);
+	}
+	szText += L"\n";
+	const int iRows = (int)aiRows.size() / iWidth;
+	for (int iRow = 0; iRow < iRows; ++iRow)
+	{
+		szText += CvWString::format(L"%d", iLastTurn - iRows + 1 + iRow);
+		for (int i = 0; i < iWidth; ++i)
+		{
+			szText += CvWString::format(L"\t%d", aiRows[iRow * iWidth + i]);
+		}
+		szText += L"\n";
+	}
+	return szText;
+}
+
 void wtpStatsConvertOldHistory(std::vector<int>& aiHistory, int& iBlock, int iValues, bool bSums)
 {
 	const int iOld = WTP_STATS_OLD_HISTORY_BLOCK;

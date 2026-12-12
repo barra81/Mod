@@ -12,6 +12,7 @@ import CvAchieveAdvisor
 import CvTradeRoutesAdvisor
 import CvTransportRoutesOverview
 import CvMarketStatsScreen
+import CvGrowthStatsScreen
 # TAC - Trade Route Advisor - koma13 - END
 
 import CvRevolutionAdvisor
@@ -132,12 +133,19 @@ def showTransportRoutesOverview(argsList):
 	if (-1 != CyGame().getActivePlayer()):
 		transportRoutesOverview.interfaceScreen()
 
-# WTP: markets and custom houses of the colonies (button of the trade route manager)
+# WTP: markets and custom houses of the colonies (button of the Large Logistics Manager)
 marketStatsScreen = CvMarketStatsScreen.CvMarketStatsScreen()
 def showMarketStatsScreen(argsList):
 	DesyncDetectorInstance = gc.startDesyncMonitor()
 	if (-1 != CyGame().getActivePlayer()):
 		marketStatsScreen.interfaceScreen()
+# WTP: growth and production of the colonies (button of the Large Logistics Manager)
+growthStatsScreen = CvGrowthStatsScreen.CvGrowthStatsScreen()
+def showGrowthStatsScreen(argsList):
+		growthStatsScreen.interfaceScreen()
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+
 
 revolutionAdvisor = CvRevolutionAdvisor.CvRevolutionAdvisor()
 def showRevolutionAdvisorScreen(argsList):
@@ -684,7 +692,7 @@ def minimapClicked (argsList):
 
 	if (MILITARY_ADVISOR == argsList[0]):
 		militaryAdvisor.minimapClicked()
-	# WTP: the minimap of the trade route manager only shows the transports (a click on it does nothing)
+	# WTP: the minimap of the Large Logistics Manager only shows the transports (a click on it does nothing)
 	return
 
 ############################################################################
@@ -820,6 +828,7 @@ HandleCloseMap = {  DAWN_OF_MAN : dawnOfMan,
 				# TAC - Trade Routes Advisor - koma13 - END
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
 					MARKET_STATS_SCREEN : marketStatsScreen,
+					GROWTH_STATS_SCREEN : growthStatsScreen,
 				}
 #######################################################################################
 ## Handle Mouseover Map
@@ -896,6 +905,7 @@ HandleInputMap = {  MAIN_INTERFACE : mainInterface,
 				# TAC - Trade Routes Advisor - koma13 - END
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
 					MARKET_STATS_SCREEN : marketStatsScreen,
+					GROWTH_STATS_SCREEN : growthStatsScreen,
 					XML_EDITOR : xmlEditor,
 				}
 

@@ -1,4 +1,4 @@
-## WTP: the completion of the search fields (import / export window, Trade Route Manager). One place for both, they only differ in what
+## WTP: the completion of the search fields (import / export window, Large Logistics Manager). One place for both, they only differ in what
 ## they search for (goods; transports, cities, Europe and goods) and in how the names are ranked (weight: the most used first).
 ##
 ## The names are given as a dictionary  lowercase name -> [name, weight].  The completion is made of

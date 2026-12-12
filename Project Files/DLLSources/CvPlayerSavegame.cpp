@@ -346,6 +346,12 @@ enum SavegameVariableTypes
 	PlayerSave_GoldHistBlock1,
 	PlayerSave_UpkeepHistory1,
 	PlayerSave_UpkeepHistBlock1,
+	PlayerSave_GsIds, // WTP: growth and production history (see wtpGrowthRecord)
+	PlayerSave_GsRows,
+	PlayerSave_GsLastTurn,
+	PlayerSave_GcIds, // WTP: history of the production chains
+	PlayerSave_GcRows,
+	PlayerSave_GcLastTurn,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -574,6 +580,12 @@ const char* getSavedEnumNamePlayer(SavegameVariableTypes eType)
 	case PlayerSave_GoldHistBlock1: return "PlayerSave_GoldHistBlock1";
 	case PlayerSave_UpkeepHistory1: return "PlayerSave_UpkeepHistory1";
 	case PlayerSave_UpkeepHistBlock1: return "PlayerSave_UpkeepHistBlock1";
+	case PlayerSave_GsIds: return "PlayerSave_GsIds";
+	case PlayerSave_GsRows: return "PlayerSave_GsRows";
+	case PlayerSave_GsLastTurn: return "PlayerSave_GsLastTurn";
+	case PlayerSave_GcIds: return "PlayerSave_GcIds";
+	case PlayerSave_GcRows: return "PlayerSave_GcRows";
+	case PlayerSave_GcLastTurn: return "PlayerSave_GcLastTurn";
 	case PlayerSave_GoldTurns: return "PlayerSave_GoldTurns";
 	case PlayerSave_GoldTurnLast: return "PlayerSave_GoldTurnLast";
 	}
@@ -671,6 +683,12 @@ void CvPlayer::resetSavedData(PlayerTypes eID, bool bConstructorCall)
 	m_iTsLossRecentBlock = -1;
 	m_aiGoldHistory.clear();
 	m_iGoldHistBlock = -1;
+	m_aiGsIds.clear();
+	m_aiGsRows.clear();
+	m_iGsLastTurn = -1;
+	m_aiGcIds.clear();
+	m_aiGcRows.clear();
+	m_iGcLastTurn = -1;
 	m_aiUpkeepNow.clear();
 	m_aiUpkeepBase.clear();
 	m_aiUpkeepHistory.clear();
@@ -1109,6 +1127,12 @@ void CvPlayer::read(CvSavegameReader reader)
 		case PlayerSave_UpkeepHistory1: reader.Read(m_aiUpkeepHistory); break;
 		case PlayerSave_UpkeepHistBlock: reader.Read(m_iUpkeepHistBlock); bOldUpkeepHistory = true; break;
 		case PlayerSave_UpkeepHistBlock1: reader.Read(m_iUpkeepHistBlock); break;
+		case PlayerSave_GsIds: reader.Read(m_aiGsIds); break;
+		case PlayerSave_GsRows: reader.Read(m_aiGsRows); break;
+		case PlayerSave_GsLastTurn: reader.Read(m_iGsLastTurn); break;
+		case PlayerSave_GcIds: reader.Read(m_aiGcIds); break;
+		case PlayerSave_GcRows: reader.Read(m_aiGcRows); break;
+		case PlayerSave_GcLastTurn: reader.Read(m_iGcLastTurn); break;
 		case PlayerSave_GoldTurns: reader.Read(m_aiGoldTurns); break;
 		case PlayerSave_GoldTurnLast: reader.Read(m_iGoldTurnLast); break;
 
@@ -1459,6 +1483,24 @@ void CvPlayer::write(CvSavegameWriter writer)
 		writer.Write(PlayerSave_UpkeepHistory1, m_aiUpkeepHistory);
 	}
 	writer.Write(PlayerSave_UpkeepHistBlock1, m_iUpkeepHistBlock, -1);
+	if (!m_aiGsIds.empty())
+	{
+		writer.Write(PlayerSave_GsIds, m_aiGsIds);
+	}
+	if (!m_aiGsRows.empty())
+	{
+		writer.Write(PlayerSave_GsRows, m_aiGsRows);
+	}
+	writer.Write(PlayerSave_GsLastTurn, m_iGsLastTurn, -1);
+	if (!m_aiGcIds.empty())
+	{
+		writer.Write(PlayerSave_GcIds, m_aiGcIds);
+	}
+	if (!m_aiGcRows.empty())
+	{
+		writer.Write(PlayerSave_GcRows, m_aiGcRows);
+	}
+	writer.Write(PlayerSave_GcLastTurn, m_iGcLastTurn, -1);
 	if (!m_aiGoldTurns.empty())
 	{
 		writer.Write(PlayerSave_GoldTurns, m_aiGoldTurns);

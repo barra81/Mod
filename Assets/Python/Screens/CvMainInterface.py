@@ -85,6 +85,7 @@ CITY_TITLE_BAR_PERCENT_HEIGHT = 5
 TRANSPORT_AREA_HEIGHT = -1
 
 CITIZEN_BAR_WIDTH = -1
+LLM_CITY_BUTTON_ART = "Art/Interface/Screens/City_Management/button_llm_city.dds" # the symbol of the HUD button of the LLM, cut to its rim (as the one of the production choice window)
 CITIZEN_BAR_WIDTH_PERCENT = 80
 
 STACK_BAR_HEIGHT = -1
@@ -216,6 +217,8 @@ VET_NEW_CAPACITY = 4201
 # R&R, Robert Surcouf VET NewCapacity Help - End
 
 TIMETEXT_ID = 4202
+DATETEXT_ID = 4204 # WTP: the date at the top right (a click switches between the date and the number of the turn, tooltip: like the gold)
+WTP_SHOW_TURN = False # (the date at the top right shows the turn number instead of the date; kept while the program runs)
 
 # CITY HAPPINESS vs UNHAPPINESS - START
 HELP_TOTAL_HAPPINESS_POSITIVE = 4301
@@ -300,8 +303,9 @@ class CvMainInterface:
 	"Main Interface Screen"
 
 	BUTTON_TERRITORIAL_INFLUENCE = 750
-	BUTTON_TRADE_ROUTE_MANAGER = 765 # WTP: HUD button next to the military advisor: opens the Trade Route Manager
 	BUTTON_AUTO_ASSIGN_TARGET = 755 # WTP: city screen: the colony takes colonists of the job automation
+	BUTTON_TRADE_ROUTE_MANAGER = 765 # WTP: HUD button next to the military advisor: opens the Large Logistics Manager
+	BUTTON_LLM_CITY = 766 # WTP: button of the city screen (left of the button of the production choice window): growth and production of this colony (Large Logistics Manager)
 	iTopRingFrames = 0 # WTP: frames since the last check of the ships in the ports for the rings of the top bar
 
 	def numPlotListButtons( self ):
@@ -816,7 +820,7 @@ class CvMainInterface:
 		self.appendtoHideState(screen, "MilitaryAdvisorButton", HIDE_TYPE_MAP, HIDE_LEVEL_HIDE)
 		iBtnX += self.ADVISOR_BUTTON_SPACING
 
-		# WTP: Trade Route Manager (anchored to the military advisor: the same distance as the other buttons; the symbol of the Domestic Advisor)
+		# WTP: Large Logistics Manager (anchored to the military advisor: the same distance as the other buttons; the symbol of the Domestic Advisor)
 		screen.setImageButton("TradeRouteManagerButton", "Art/Interface/Game Hud/Actions/automate_city_high_res.dds", iBtnX, (TOP_CENTER_HUD_HEIGHT - self.ADVISOR_BUTTON_SIZE) / 2, self.ADVISOR_BUTTON_SIZE, self.ADVISOR_BUTTON_SIZE, WidgetTypes.WIDGET_GENERAL, self.BUTTON_TRADE_ROUTE_MANAGER, -1 )
 		screen.setImageShape("TradeRouteManagerButton", ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
 		screen.setHitMargins("TradeRouteManagerButton", self.ADVISOR_BUTTON_SIZE / 6, self.ADVISOR_BUTTON_SIZE / 6)
@@ -903,6 +907,11 @@ class CvMainInterface:
 	# AUTOMATE PRODUCTION & CITIZEN BUTTON
 		screen.addCheckBoxGFC("AutomateProduction", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_PRODUCTION").getPath(), ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath(), CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) , yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2), SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_PRODUCTION, -1, -1, ButtonStyles.BUTTON_STYLE_LABEL )
 		self.appendtoHideState(screen, "AutomateProduction", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
+		# WTP: growth and production of this colony (Large Logistics Manager; the symbol of its button in the HUD), left of the button of the production choice window
+		# (a little larger than the others: the rim of its picture is thinner)
+		screen.setImageButton("WtpLlmCityButton", LLM_CITY_BUTTON_ART, iPcX - iPcSize - 8 - 3, iPcY - 3, iPcSize + 6, iPcSize + 6, WidgetTypes.WIDGET_GENERAL, self.BUTTON_LLM_CITY, -1)
+		screen.hide("WtpLlmCityButton")
+		self.appendtoHideState(screen, "WtpLlmCityButton", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
 
 		screen.setImageButton("AutomateCitizens", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_CITIZENS").getPath(), CITIZEN_BAR_WIDTH - (SMALL_BUTTON_SIZE * 3), yResolution - BOTTOM_CENTER_HUD_HEIGHT - (STACK_BAR_HEIGHT * 2) - SMALL_BUTTON_SIZE, SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_CITIZENS, 1, -1)
 		self.appendtoHideState(screen, "AutomateCitizens", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
@@ -1449,6 +1458,7 @@ class CvMainInterface:
 					bHandled = True
 
 				screen.moveToFront("CityBuildQueue")
+				screen.moveToFront("WtpLlmCityButton")
 				screen.moveToFront("SelectedUnitText")
 				screen.moveToFront("SelectedUnitName")
 
@@ -1925,6 +1935,7 @@ class CvMainInterface:
 		# All of the hides...
 		screen.clearMultiList("CityBuildingSelectionMultiList")
 		screen.hide("AutomateProduction")
+		screen.hide("WtpLlmCityButton")
 		#screen.hide("CityTransportPanel")
 		#screen.hide("CityGarrisonPanel")
 		screen.hide("TradeRouteText")
@@ -2126,6 +2137,7 @@ class CvMainInterface:
 				screen.show("BuildHighlightButton")
 
 				screen.show("AutomateProduction")
+				screen.show("WtpLlmCityButton")
 				screen.show("CityBuildingSelectionMultiList")
 #TAC --->
 				screen.show("CityProductionBar")
@@ -2148,6 +2160,7 @@ class CvMainInterface:
 							screen.hide("ProductionText")
 							screen.hide("AutomateProduction")
 						screen.show("CityBuildQueue")
+						screen.moveToFront("WtpLlmCityButton")
 
 		# MAP MANAGMENT PANEL
 			elif MAP_MANAGMENT_PANEL_UP:
@@ -2698,8 +2711,12 @@ class CvMainInterface:
 			return 0
 
 		if ( CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_HIDE_ALL and CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_MINIMAP_ONLY  and CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_ADVANCED_START):
-			szTimeText = unicode(CyGameTextMgr().getInterfaceTimeStr(gc.getGame().getActivePlayer()))
-			screen.setLabel("TimeText", "Background", self.setFontSize(szTimeText, 1), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 17, 17, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, TIMETEXT_ID, -1 )
+			# WTP: the date is clickable (setText): a click switches to the number of the turn and back (WTP_SHOW_TURN), the number is the one of the tooltip (game turn + 1)
+			if WTP_SHOW_TURN:
+				szTimeText = localText.getText("TXT_KEY_WTP_TIMETEXT_TURN", (CyGame().getGameTurn() + 1,))
+			else:
+				szTimeText = unicode(CyGameTextMgr().getInterfaceTimeStr(gc.getGame().getActivePlayer()))
+			screen.setText("TimeText", "Background", self.setFontSize(szTimeText, 1), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 17, 17, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, DATETEXT_ID, -1 )
 			if (CyUserProfile().isClockOn()):
 				screen.setLabel("ClockText", "Background", self.setFontSize(getClockText(), 0), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 24, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 				screen.show("ClockText")
@@ -3343,6 +3360,7 @@ class CvMainInterface:
 		QueueWidth = (xResolution - CITIZEN_BAR_WIDTH) * 3 / 7
 		screen.addTableControlGFC("CityBuildQueue", 2, CITIZEN_BAR_WIDTH + 5, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2) + (STACK_BAR_HEIGHT * 3 / 2) + (MAP_EDGE_MARGIN_WIDTH / 2) - (CITY_MULTI_TAB_SIZE / 2) - ((CITY_MULTI_TAB_SIZE * 130 / 100) / 2) + (CITY_MULTI_TAB_SIZE / 2) - (STACK_BAR_HEIGHT / 2) + CITY_MULTI_TAB_SIZE * 130 / 100, QueueWidth, TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - SMALL_BUTTON_SIZE * 3 / 2 + 5, False, False, self.SELECTION_PANEL_ROW_HEIGHT, self.SELECTION_PANEL_ROW_HEIGHT, TableStyles.TABLE_STYLE_STANDARD)
 		screen.setStyle("CityBuildQueue", "Table_EmptyScroll_Style")
+		screen.moveToFront("WtpLlmCityButton")
 		screen.hide("CityBuildQueue")
 
 	# UNIT HEALTH BAR
@@ -3771,6 +3789,228 @@ class CvMainInterface:
 			if bHasOptions:
 				kLayer = kGLM.getLayer(iCurrentLayerID)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 				iCurY = iY
 				iNumOptions = kLayer.getNumOptions()
 				iCurOption = kLayer.getCurrentOption()
@@ -3781,6 +4021,68 @@ class CvMainInterface:
 					szCaption = kLayer.getOptionName(iOption)
 					if(iOption == iCurOption):
 						szBuffer = "  <color=0,255,0>%s</color>  " % (szCaption)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		global WTP_SHOW_TURN
+
+
+			# WTP: click on the date at the top right: it shows the turn number instead (and back)
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == DATETEXT_ID or inputClass.getFunctionName() == "TimeText")):
+				WTP_SHOW_TURN = not WTP_SHOW_TURN
+					self.updateGameDataStrings()
+
+				try:
+				except:
+					pass
+				return 1
+
+			# WTP: the button of the city screen: the growth and production screen of the Large Logistics Manager for this colony
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == self.BUTTON_LLM_CITY or inputClass.getFunctionName() == "WtpLlmCityButton")):
+				try:
+					import CvGrowthStatsScreen
+					CvGrowthStatsScreen.openForCity(CyInterface().getHeadSelectedCity())
+				except:
+					pass
+				return 1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 					else:
 						szBuffer = "  %s  " % (szCaption)
 					iTextWidth = CyInterface().determineWidth( szBuffer )
@@ -3815,8 +4117,31 @@ class CvMainInterface:
 				else:
 					screen.overlayButtonGFC("UnitIcons", None)
 			else:
-				screen.overlayButtonGFC("ResourceIcons", None)
-				screen.overlayButtonGFC("UnitIcons", None)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	# WTP: the HUD button of the Large Logistics Manager (the same as the hotkey Shift+Alt+L, see CvEventManager)
+
+
+
 
 			if CyUserProfile().getGrid():
 				screen.overlayButtonGFC("Grid", ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath())
@@ -4056,6 +4381,49 @@ class CvMainInterface:
 							1.0
 						)
 
+
+			# the growth and production screen that was opened with the button of a colony lies over the city screen: it closes for a moment with its
+			# colony, so that the city screen below it is drawn again, and is opened again by checkReopenLlm
+			if CvScreensInterface.growthStatsScreen.isOpenFromCity() and CyInterface().isCityScreenUp():
+				CvScreensInterface.growthStatsScreen.closeForReopen()
+				self.bReopenLlm = True
+				self.iReopenLlmWait = 4
+				self.iReopenLlmTries = 0
+				CyInterface().setDirty(InterfaceDirtyBits.CityScreen_DIRTY_BIT, True)
+			pass
+
+	bReopenLlm = False # the growth and production screen of a colony is closed for a moment after Alt+Tab (see windowActivatedTradeWindow)
+	iReopenLlmWait = 0
+	iReopenLlmTries = 0
+
+	# the growth and production screen comes back over the city screen (from update, with its colony, see CvGrowthStatsScreen.closeForReopen)
+	def checkReopenLlm( self ):
+		if not self.bReopenLlm:
+		if self.iReopenLlmWait > 0:
+			self.iReopenLlmWait -= 1
+		if not CyInterface().isCityScreenUp():
+			# (the city screen is not there yet; not waited for ever: then the overview stays closed)
+			self.iReopenLlmTries += 1
+			if self.iReopenLlmTries > 240:
+				self.bReopenLlm = False
+				import CvGrowthStatsScreen
+				CvGrowthStatsScreen.g_FromCity = -1
+				CvGrowthStatsScreen.g_PresetCity = None
+		self.bReopenLlm = False
+			# (shown at once: a popup waits while the city screen is up)
+			CvScreensInterface.growthStatsScreen.interfaceScreen()
+			pass
+
+		self.checkReopenLlm()
+			return
+			return
+		try:
+		except:
+
+			return
+		try:
+		except:
+
 	# Updates the Screen
 	def update( self, fDelta ):
 		self.updateTerritorialInfluenceEditor()
@@ -4156,7 +4524,9 @@ class CvMainInterface:
 			elif iData1 == self.BUTTON_TERRITORIAL_INFLUENCE:
 				return localText.getText("TXT_KEY_INTERFACE_TERRITORIAL_INFLUENCE", ("Ctrl+I", ""));
 			elif iData1 == self.BUTTON_TRADE_ROUTE_MANAGER:
-				return localText.getText("TXT_KEY_INTERFACE_TRADE_ROUTE_MANAGER", ("Shift+Alt+T", ""));
+				return localText.getText("TXT_KEY_INTERFACE_TRADE_ROUTE_MANAGER", ("Shift+Alt+L", ""));
+			elif iData1 == self.BUTTON_LLM_CITY:
+				return localText.getText("TXT_KEY_WTP_LLM_CITY_BUTTON", ())
 			elif iData1 == self.BUTTON_AUTO_ASSIGN_TARGET:
 				pCity = CyInterface().getHeadSelectedCity()
 				if pCity and pCity.isAutoAssignTarget():
@@ -4182,6 +4552,8 @@ class CvMainInterface:
 				return localText.getText("TXT_KEY_TOTAL_LAW_ZERO_EFFECTS", ());
 			elif iData1 == TIMETEXT_ID:
 				return self.timeTextHelp()
+			elif iData1 == DATETEXT_ID:
+				return self.timeTextHelp() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
 
 		return u""
 

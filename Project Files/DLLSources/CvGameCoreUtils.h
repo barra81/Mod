@@ -232,6 +232,15 @@ void wtpStatsRollHistory(const std::vector<int>& aiNow, std::vector<int>& aiBase
 // A history that a savegame of an older version has (blocks of WTP_STATS_OLD_HISTORY_BLOCK turns, the block number counts these blocks) becomes one entry per
 // turn: bSums: the numbers are sums over the block, they are split on its turns (the rest on the last one); else (the treasury) the value of the block is kept
 // for all its turns. The block that runs now starts at the same turn as before, so the counters that were saved at its start stay right.
+// The growth and production history (window "Growth and production"): one row per turn, the last WTP_STATS_HISTORY_BLOCKS turns, oldest first. A row is iFixed numbers
+// (values of the turn) and then for every good in aiIds iGroups numbers (e.g. produced, stored); the goods are the ones that had a value at least once (a good that
+// appears later is added at the end and the older rows get zeros), so a colony that makes 12 kinds of goods does not keep 70 numbers per turn.
+// aiYieldGroups: iGroups * NUM_YIELD_TYPES values of this turn ([group * NUM_YIELD_TYPES + yield]). iLastTurn: the turn of the last row (-1: none); a turn that was not
+// seen gets rows of zeros.
+// iKeys: how many kinds there are (-1: NUM_YIELD_TYPES; the production chains use the pairs raw material * NUM_YIELD_TYPES + product), aiYieldGroups has iGroups * iKeys values
+void wtpGrowthRecord(std::vector<int>& aiIds, std::vector<int>& aiRows, int& iLastTurn, int iTurn, const std::vector<int>& aiFixed, int iGroups, const std::vector<int>& aiYieldGroups, int iKeys = -1);
+// the history as text for Python: first line "Y\tid\tid...", then one line per turn "turn\tnumbers of the row"
+CvWString wtpGrowthText(const std::vector<int>& aiIds, const std::vector<int>& aiRows, int iLastTurn, int iFixed, int iGroups);
 void wtpStatsConvertOldHistory(std::vector<int>& aiHistory, int& iBlock, int iValues, bool bSums);
 
 DllExport CvCity* getCity(const IDInfo& city);
