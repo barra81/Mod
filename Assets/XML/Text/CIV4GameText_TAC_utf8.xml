@@ -7030,4 +7030,22 @@
 		<German>Dieser Transporter läuft mit einer anderen Automatik: %s1. Er ist nicht vollautomatisch und hat keine Routen, deshalb steht er bei den manuellen. Das * hinter seinem Namen markiert ihn.</German>
 		<Russian>Этот транспорт работает с другой автоматикой: %s1. Он не полностью автоматический и без маршрутов, поэтому указан среди ручных. Его отмечает * после названия.</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CH_LOST_BY_COLONY</Tag>
+		<English>Lost: %s1 by colony (value)</English>
+		<German>Verloren: %s1 nach Kolonie (Wert)</German>
+		<Russian>Потеряно: %s1 по колониям (стоимость)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LOST_HINT</Tag>
+		<English>click a good: by colony</English>
+		<German>Klick auf eine Ware: nach Kolonie</German>
+		<Russian>щелчок по товару: по колониям</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_LOST_HINT_BACK</Tag>
+		<English>click: back to the goods</English>
+		<German>Klick: zurück zu den Waren</German>
+		<Russian>щелчок: назад к товарам</Russian>
+	</TEXT>
 </Civ4GameText>

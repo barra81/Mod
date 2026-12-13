@@ -21,6 +21,8 @@ BTN_CHART = 40003 # the curve: a click steps the period (the market window: the 
 BTN_KPI = 40050 # + the number of the tile
 BTN_SORT = 40100 # + the column of the table of the goods
 BTN_GOODS = 40200 # the title of the card of the best goods: switches between the gold and the amount
+BTN_LOST_BACK = 40299 # the card of the lost goods in the view of one good: a click goes back to the goods
+BTN_LOST = 40300 # + the row of the card of the lost goods: a click shows that good by colony
 BTN_COLONIES = 40201 # the same for the card of the best colonies
 
 # the numbers per good of CyCity.getMarketStatsData (CvCity::MarketStats)
@@ -70,6 +72,8 @@ class CvMarketStatsScreen:
 		self.iGood = -1 # the good of the curve (a click on a row of the table chooses it), -1: the curve of the gold of all sources
 		self.bGoodCurve = False # the curve that is shown now is the one of a good (no treasury in the text under the cursor)
 		self.aTableRows = [] # the goods of the rows of the table of the goods (the click on a row)
+		self.iLostGood = -1 # the card of the lost goods: the good that is shown by colony (a click on its row), -1: the list of the goods
+		self.aLostRows = [] # the goods of the rows of the card of the lost goods
 		self.iChartWin = 0 # the period of the curve: the number in CvTroLook.PERIODS (always the same as the view: the button of the view and a click on the curve set both, see setView)
 		self.aChartColors = self.getSourceColors()
 		self.aChartNames = self.getSourceNames()
@@ -1035,8 +1039,13 @@ class CvMarketStatsScreen:
 		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
 
 	def drawLostCard(self, dYields, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_LOST", ()), iX, iY, iW, iH)
 		cRed = self.getSourceColors()[3]
+		self.aLostRows = []
+		if self.iLostGood >= 0:
+			self.drawLostByColony(iX, iY, iW, iH, cRed)
+			return
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_LOST", ()), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_LOST_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
 		aRows = []
 		for iYield in dYields.keys():
 			if dYields[iYield][MS_LOST_VALUE] > 0:
@@ -1051,7 +1060,39 @@ class CvMarketStatsScreen:
 			szLabel = self.cut(self.yieldLabel(iYield), 18) + u" (" + self.groupDigits(dYields[iYield][MS_LOST_AMOUNT]) + u")"
 			aBars.append((szLabel, iValue, [(iValue, cRed)]))
 		self.addLabel(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_LOST_NOTE", ()) + u"</font>", iX + 12, iY + 36)
-		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		iMaxRows = (iH - 80) / 28
+		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, iMaxRows)
+		# a transparent button over each row: the click shows the good by colony
+		for iRow in range(min(len(aRows), iMaxRows)):
+			self.aLostRows.append(aRows[iRow][1])
+			self.getScreen().setButtonGFC(self.newName("MSLost"), u"", "", iX + 12, iY + 68 + 28 * iRow, iW - 24, 26, WidgetTypes.WIDGET_GENERAL, BTN_LOST + iRow, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+
+	# the lost good of one row, by colony (all colonies, not only the one of the dropdown; that one is highlighted): the value lost and, in brackets, the amount; a click
+	# anywhere on the card goes back to the list of the goods
+	def drawLostByColony(self, iX, iY, iW, iH, cRed):
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_LOST_BY_COLONY", (gc.getYieldInfo(self.iLostGood).getDescription(),)), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_LOST_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
+		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
+		aRows = []
+		for (szName, iCity) in self.aCities:
+			aValues = self.dStats.get(iCity, {}).get(self.iLostGood)
+			if aValues is None or aValues[MS_LOST_VALUE] <= 0:
+				continue
+			szLabel = self.cut(szName, 18)
+			if iCity == self.iCity:
+				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
+			aRows.append((aValues[MS_LOST_VALUE], szLabel + u" (" + self.groupDigits(aValues[MS_LOST_AMOUNT]) + u")"))
+		aRows.sort()
+		aRows.reverse()
+		if len(aRows) == 0:
+			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_LOSS", ()) + u"</font>", iX + 12, iY + 44, iW - 24, 60)
+		else:
+			self.addLabel(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_LOST_NOTE", ()) + u"</font>", iX + 12, iY + 36)
+			aBars = []
+			for (iValue, szLabel) in aRows:
+				aBars.append((szLabel, iValue, [(iValue, cRed)]))
+			self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		self.getScreen().setButtonGFC(self.newName("MSLostBack"), u"", "", iX, iY, iW, iH, WidgetTypes.WIDGET_GENERAL, BTN_LOST_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	# the shares: gold by source, the custom house by port, the overflow sold against lost (amount)
 	def drawSharesCard(self, dYields, iX, iY, iW, iH):
@@ -1208,6 +1249,16 @@ class CvMarketStatsScreen:
 					else:
 						self.aKpiWindow[iTile] = (self.aKpiWindow[iTile] + 1) % len(KPI_WINDOWS)
 					self.drawDashboard()
+					return 1
+				elif iData == BTN_LOST_BACK:
+					self.iLostGood = -1
+					self.drawDashboard()
+					return 1
+				elif iData >= BTN_LOST and iData < BTN_LOST + 40:
+					iRow = iData - BTN_LOST
+					if iRow < len(self.aLostRows):
+						self.iLostGood = self.aLostRows[iRow]
+						self.drawDashboard()
 					return 1
 				elif iData >= BTN_SORT and iData < BTN_SORT + 20:
 					# a click on the header of a column of the table of the goods (right click: standard sorting): the same column turns the direction, another one starts with the biggest first
