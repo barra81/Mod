@@ -11861,6 +11861,11 @@ void CvPlayer::doGold()
 		}
 		iGoldChange -= std::min(iUpkeep, std::max(0, getGold()));
 		noteMilitaryUpkeep(std::min(iUpkeep, std::max(0, getGold())), (int)aPaid.size()); // WTP: statistics (the window of the markets)
+		if (gPlayerLogLevel >= 1 && !isHuman() && iUpkeep > 0)
+		{
+			logWTP(WTP_LOG_BUY, getID(), " WTP upkeep: Player %d (%S) turn %d military upkeep %d gold for %d units, paid %d (gold before %d)",
+				getID(), getCivilizationDescription(), GC.getGameINLINE().getGameTurn(), iUpkeep, (int)aPaid.size(), std::min(iUpkeep, std::max(0, getGold())), getGold());
+		}
 	}
 
 	FAssert(isHuman() || ((getGold() + iGoldChange) >= 0));
