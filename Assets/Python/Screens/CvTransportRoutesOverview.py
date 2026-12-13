@@ -2773,6 +2773,7 @@ class CvTransportRoutesOverview:
 				if iRow >= 0 and iRow < len(self.aDetTableRows):
 					self.iDetGood = self.aDetTableRows[iRow]
 					self.iDetCurveWin = 1
+					self.aStatWindow = [1] * 6 # (the tiles take the period of the curve)
 					self.reopenStats()
 			elif szName[:8] == "TROTable" and len(szName) == 9:
 				try:
@@ -2875,6 +2876,8 @@ class CvTransportRoutesOverview:
 					return 0
 				elif iData == BTN_DET_CURVE:
 					self.iDetCurveWin = CvTroLook.nextPeriod(self.iDetCurveWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					# the period of the curve is the higher one: all tiles take it (STAT_WINDOWS are the periods of the curve); they can be stepped one by one afterwards
+					self.aStatWindow = [self.iDetCurveWin] * 6
 					self.reopenStats()
 					return 0
 				elif iData >= BTN_DET_SORT and iData < BTN_DET_SORT + 20:
