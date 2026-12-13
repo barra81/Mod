@@ -4461,6 +4461,7 @@ struct WtpProfessionButton
 	ProfessionTypes eProfession;
 	bool bOutside; // outside of the settlement (second block)
 	bool bStudent;
+	bool bUnavailable; // not selectable yet (shown greyed at the bottom with what is missing)
 };
 
 static WtpProfessionButton wtpMakeProfessionButton(const CvProfessionInfo& kProfession, const CvWString& szLabel, ProfessionTypes eProfession, bool bOutside)
@@ -4471,6 +4472,7 @@ static WtpProfessionButton wtpMakeProfessionButton(const CvProfessionInfo& kProf
 	kButton.eProfession = eProfession;
 	kButton.bOutside = bOutside;
 	kButton.bStudent = false;
+	kButton.bUnavailable = false;
 	for (int i = 0; i < kProfession.getNumYieldsProduced(); ++i)
 	{
 		if (kProfession.getYieldsProduced(i) == YIELD_EDUCATION)
@@ -4483,6 +4485,10 @@ static WtpProfessionButton wtpMakeProfessionButton(const CvProfessionInfo& kProf
 
 static bool wtpProfessionButtonLess(const WtpProfessionButton& kA, const WtpProfessionButton& kB)
 {
+	if (kA.bUnavailable != kB.bUnavailable)
+	{
+		return kB.bUnavailable; // the professions that are not available yet at the very bottom
+	}
 	if (kA.bOutside != kB.bOutside)
 	{
 		return kB.bOutside; // the professions inside of the settlement first
@@ -4623,9 +4629,25 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 		bool allowCurrent =
 			(eLoopProfession != pUnit->getProfession()) ||
 			showPlot || showBuild;
-		if (!allowCurrent ||
-			!pUnit->canHaveProfession(eLoopProfession, false))
+		if (!allowCurrent)
 			continue;
+		if (!pUnit->canHaveProfession(eLoopProfession, false))
+		{
+			// WTP: a profession that is blocked only by something that can be fulfilled (equipment, special building, free place, gold)
+			// is shown greyed at the bottom with what is missing (general view only, not for the plot / building / non-citizen views)
+			CvWString szMissing;
+			if (!showPlot && !showBuild && !showNon && pUnit->getProfessionMissing(eLoopProfession, szMissing)
+				&& (!kProfessionInfo.isCitizen() || pCity != NULL))
+			{
+				WtpProfessionButton kButton = wtpMakeProfessionButton(kProfessionInfo, L"", eLoopProfession, false);
+				kButton.bUnavailable = true;
+				// grey text (the same markup as the colored numbers elsewhere in the DLL)
+				kButton.szLabel = CvWString::format(L"<color=128,128,128,255>%s</color>",
+					gDLL->getText("TXT_KEY_WTP_PROF_UNAVAILABLE", kProfessionInfo.getDescription(), szMissing.GetCString()).GetCString());
+				aProfessionButtons.push_back(kButton);
+			}
+			continue;
+		}
 
 		// Citizen professions inside a city
 		if (kProfessionInfo.isCitizen() && pCity)
@@ -4746,7 +4768,8 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 		gDLL->getInterfaceIFace()->popupAddGenericButton(
 			pPopup, aProfessionButtons[iButton].szLabel,
 			GC.getProfessionInfo(aProfessionButtons[iButton].eProfession).getButton(),
-			aProfessionButtons[iButton].eProfession,
+			// WTP: a button that is not available yet gets an id no profession has: a click on it only closes the popup (see the result handler)
+			aProfessionButtons[iButton].bUnavailable ? GC.getNumProfessionInfos() : aProfessionButtons[iButton].eProfession,
 			WIDGET_GENERAL);
 	}
 
