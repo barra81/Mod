@@ -1006,6 +1006,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				elif iData == BTN_CHART:
 					# a click on the curve steps its period (right click: the whole game)
 					self.iChartWin = CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					# the period of the curve is the higher one: all tiles take it (KPI_WINDOWS are the periods of the curve; the tiles can be stepped one by one afterwards)
+					self.aKpiWindow = [self.iChartWin] * NUM_KPI
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_TABLE:

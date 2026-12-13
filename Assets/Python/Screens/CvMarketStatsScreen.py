@@ -546,7 +546,10 @@ class CvMarketStatsScreen:
 		aDone = aHistory[:-1]
 		dAmounts = self.getAmountSums()
 		for iTile in range(len(aTiles)):
+			# the window of the tile; a tile that was not stepped follows the view above (the period of the view is the higher one: its click resets the tiles)
 			iWindow = KPI_WINDOWS[self.aKpiWindow[iTile]]
+			if iWindow <= 0:
+				iWindow = VIEW_WINDOWS[self.iView]
 			if iWindow <= 0:
 				continue
 			aLast = aDone[-(iWindow / HISTORY_BLOCK):]
@@ -654,7 +657,10 @@ class CvMarketStatsScreen:
 	# of the chosen colonies; a click on the title goes back to the curve of all goods
 	def drawGoodCurveCard(self, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOOD_CURVE", (gc.getYieldInfo(self.iGood).getDescription(),)), iX, iY, iW, iH)
-		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
+		szHint = localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ())
+		self.addLabel(u"<font=1>" + szHint + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
+		# the text under the cursor lies in the same line: it ends left of the hint
+		self.iHoverRight = iX + iW - 12 - 7 * len(re.sub(u"<[^>]*>", u"", szHint)) - 20
 		self.getScreen().setButtonGFC(self.newName("MSGoodBack"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOOD_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		aSource = self.getSourceColors()
 		aColors = [aSource[0], aSource[3]]
@@ -672,6 +678,7 @@ class CvMarketStatsScreen:
 	# the curve of the gold per turn (market, custom house, overflow sold, overflow lost); the block that runs now is left out
 	def drawHistoryCard(self, aHistory, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_HISTORY", ()), iX, iY, iW, iH)
+		self.iHoverRight = -1 # (no hint in the title line: the text under the cursor ends at the right edge of the curve)
 		aColors = self.getSourceColors()
 		aDone = aHistory[:-1]
 		aNames = self.getSourceNames()
@@ -1221,6 +1228,7 @@ class CvMarketStatsScreen:
 					# a click steps the period of the view (the whole game, the last 20, 40, 60, 100 turns, again the whole game), right click: the whole game; the curve takes the period too
 					self.iView = CvTroLook.nextPeriod(self.iView, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
 					self.iChartWin = self.iView
+					self.aKpiWindow = [0] * 7 # the tiles that were stepped one by one follow the view again
 					self.drawViewButton()
 					self.readData()
 					self.drawDashboard()
