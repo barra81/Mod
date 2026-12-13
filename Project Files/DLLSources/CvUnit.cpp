@@ -12527,6 +12527,17 @@ void CvUnit::changeExtraMoves(int iChange)
 
 int CvUnit::getExtraMoveDiscount() const
 {
+	// WTP (user 2026-12-13): the land units of the natives know the land: NATIVE_EXTRA_MOVE_DISCOUNT less terrain cost
+	// (forests, jungles, hills, peaks; a plot never costs less than 1)
+	static int iNativeDiscount = -1;
+	if (iNativeDiscount < 0)
+	{
+		iNativeDiscount = std::max(0, GC.getDefineINT("NATIVE_EXTRA_MOVE_DISCOUNT"));
+	}
+	if (iNativeDiscount > 0 && getDomainType() == DOMAIN_LAND && getOwnerINLINE() != NO_PLAYER && GET_PLAYER(getOwnerINLINE()).isNative())
+	{
+		return m_movementAbility.m_iExtraMoveDiscount + iNativeDiscount;
+	}
 	return m_movementAbility.m_iExtraMoveDiscount;
 }
 

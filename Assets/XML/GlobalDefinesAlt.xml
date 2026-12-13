@@ -1814,4 +1814,9 @@
 		<DefineName>TRADE_DECAY_PRICE_CHANGE</DefineName>
 		<iDefineIntVal>128</iDefineIntVal>
 	</Define>
+	<Define>
+		<!-- WTP: land units of the natives: this much less terrain movement cost (forests, jungles, hills, peaks; a plot costs at least 1) -->
+		<DefineName>NATIVE_EXTRA_MOVE_DISCOUNT</DefineName>
+		<iDefineIntVal>1</iDefineIntVal>
+	</Define>
 </Civ4Defines>
