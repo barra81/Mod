@@ -1,6 +1,6 @@
 # Expert queue (school queue, Europe purchase, quick menu)
 
-Branch: `feature/smalle-expert-queue` (contains `feature/colonist-automation`, does not build without `all-with-hannes`).
+Branch: `feature/expert-queue-europe` = Barra's `feature/smalle-expert-queue` + `feature/colonist-automation` + the Europe purchase, quick menu and fixes (does not build without `all-with-hannes`).
 
 ## What it does
 
