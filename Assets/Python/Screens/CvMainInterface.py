@@ -14306,8 +14306,8 @@ class CvMainInterface:
 		szText = szBox + u" " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (pPlayer.getExpertBuyReserve(),))
 		screen.setText("ExpertAutoBuyText", "Background", self.setFontSize(szText, 0), CvUtil.FONT_LEFT_JUSTIFY, 17, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
 		iArrowX = 17 + CyInterface().determineWidth(szText) + 12
-		screen.setText("ExpertReserveDown", "Background", self.setFontSize(u"<", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
-		screen.setText("ExpertReserveUp", "Background", self.setFontSize(u">", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 16, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
+		screen.setText("ExpertReserveDown", "Background", self.setFontSize(u"-", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
+		screen.setText("ExpertReserveUp", "Background", self.setFontSize(u"+", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 16, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
 
 	def hideExpertAutoBuy( self, screen ):
 		screen.hide("ExpertAutoBuyText")
