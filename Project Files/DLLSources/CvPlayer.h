@@ -872,7 +872,8 @@ public:
 	};
 	// flag in iData3 of PLAYER_ACTION_EXPERT_QUEUE_ADD / _ADD_FREE: the entry is only for the school of its target city (iSchoolCity)
 	// EXPERT_QUEUE_EUROPE_FLAG: the entry is bought in Europe (iSchoolCity = EXPERT_QUEUE_EUROPE: no school trains it)
-	enum { EXPERT_QUEUE_SCHOOL_ONLY_FLAG = 0x1000000, EXPERT_QUEUE_EUROPE_FLAG = 0x2000000, EXPERT_QUEUE_EUROPE = -2 };
+	// EXPERT_QUEUE_FRONT_FLAG: the entry goes to the front (school: rank 1, the ranked ones behind it move down; Europe: bought first)
+	enum { EXPERT_QUEUE_SCHOOL_ONLY_FLAG = 0x1000000, EXPERT_QUEUE_EUROPE_FLAG = 0x2000000, EXPERT_QUEUE_FRONT_FLAG = 0x4000000, EXPERT_QUEUE_EUROPE = -2 };
 	// which entries countExpertQueueEntries counts
 	enum ExpertQueueSource { EXPERT_QUEUE_SOURCE_ALL, EXPERT_QUEUE_SOURCE_SCHOOL, EXPERT_QUEUE_SOURCE_EUROPE };
 	int getExpertQueueSize() const;
@@ -907,7 +908,7 @@ public:
 	void getExpertQueueStudentPlan(std::vector<std::pair<int, int> >& aPlan, int& iNumStudents, bool bIgnoreTravel = false) const;
 	// iRank: wanted rank (0 = none) in the ranking of the school (see getExpertQueueRankSchool). A rank above the highest rank in use + 1 becomes that; the entry that holds the rank takes over the (old) rank of the new entry, i.e. loses it.
 	// iSchoolCity: -1 = any school, otherwise only the school of that city may train the expert (it must be able to teach him)
-	void addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank = 0, int iSchoolCity = -1);
+	void addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank = 0, int iSchoolCity = -1, bool bFront = false);
 	void removeExpertQueueEntry(int iID);
 	void moveExpertQueueEntry(int iID, int iDelta);
 	void setExpertQueueEntryRank(int iID, int iRank);       // 0 = remove the rank; a rank another entry holds in the same ranking: that entry takes over the old rank of this one

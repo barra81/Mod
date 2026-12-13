@@ -1333,5 +1333,41 @@
 		<German>[COLOR_HIGHLIGHT_TEXT]Experten der Liste in Europa kaufen[COLOR_REVERT][NEWLINE]Angehakt: Zu Beginn jeder Runde werden die mit "In Europa kaufen" angeforderten Experten in der Reihenfolge der Expertenliste gekauft, solange mindestens die Reserve in der Kasse bleibt. Schiffe in Europa nehmen sie mit; nach 2 Runden Wartezeit holt sie ein automatischer Transport. Sie gehen selbst zu ihrer Arbeit.[NEWLINE]Klick: an/aus. - / +: Reserve um 200 ändern (Shift: 1000).[NEWLINE]Offene Käufe: %d1</German>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Покупать специалистов из очереди в Европе[COLOR_REVERT][NEWLINE]Отмечено: в начале каждого хода специалисты, заказанные через "Купить в Европе", покупаются в порядке очереди, пока в казне остаётся не меньше резерва. Корабли в Европе берут их с собой; после 2 ходов ожидания их забирает автоматический транспорт. До работы они идут сами.[NEWLINE]Щелчок: вкл/выкл. - / +: изменить резерв на 200 (Shift: 1000).[NEWLINE]Ожидающих покупок: %d1</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_QUEUED</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT](%d1 queued)[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT](%d1 angefordert)[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT](в очереди: %d1)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_TRAIN</Tag>
+		<English>Train</English>
+		<German>Ausbilden</German>
+		<Russian>Обучить</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_BUY</Tag>
+		<English>Buy in Europe (%d1[ICON_GOLD])</English>
+		<German>In Europa kaufen (%d1[ICON_GOLD])</German>
+		<Russian>Купить в Европе (%d1[ICON_GOLD])</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_PRIORITIZE</Tag>
+		<English>Prioritize</English>
+		<German>Priorisieren</German>
+		<Russian>Приоритет</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_PRIORITIZE_HELP</Tag>
+		<English>The expert goes to the front of the queue instead of the end: at the school first in line, in Europe bought first.</English>
+		<German>Der Experte kommt an den Anfang der Liste statt ans Ende: in der Schule als Nächster, in Europa als Erster gekauft.</German>
+		<Russian>Специалист встаёт в начало очереди, а не в конец: в школе обучается следующим, в Европе покупается первым.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_DETAILS</Tag>
+		<English>Details...</English>
+		<German>Details...</German>
+		<Russian>Подробнее...</Russian>
+	</TEXT>
 	<!-- expert queue - end -->
 </Civ4GameText>

@@ -20650,7 +20650,9 @@ void CvPlayer::doAction(PlayerActionTypes eAction, int iData1, int iData2, int i
 					{
 						iCityPlot = iPlotData;
 					}
-					addExpertQueueEntry(eUnit, iData1, eProfession, iCityPlot, iRank, bEurope ? (int)EXPERT_QUEUE_EUROPE : (bSchoolOnly ? iData1 : -1));
+					// EXPERT_QUEUE_FRONT_FLAG: prioritized (quick menu of a job)
+					const bool bFront = (iData3 > 0 && (iData3 & EXPERT_QUEUE_FRONT_FLAG) != 0);
+					addExpertQueueEntry(eUnit, iData1, eProfession, iCityPlot, iRank, bEurope ? (int)EXPERT_QUEUE_EUROPE : (bSchoolOnly ? iData1 : -1), bFront);
 				}
 			}
 		}
@@ -20661,7 +20663,8 @@ void CvPlayer::doAction(PlayerActionTypes eAction, int iData1, int iData2, int i
 		{
 			// iData3: rank (0 = none), plus EXPERT_QUEUE_SCHOOL_ONLY_FLAG if only the school of the target city may train the expert
 			const bool bSchoolOnly = (iData3 > 0 && (iData3 & EXPERT_QUEUE_SCHOOL_ONLY_FLAG) != 0);
-			addExpertQueueEntry((UnitTypes)iData1, iData2, NO_PROFESSION, -1, (iData3 > 0) ? (iData3 & (EXPERT_QUEUE_SCHOOL_ONLY_FLAG - 1)) : 0, (bSchoolOnly && iData2 != -1) ? iData2 : -1);
+			const bool bFront = (iData3 > 0 && (iData3 & EXPERT_QUEUE_FRONT_FLAG) != 0); // prioritized (quick menu of a job)
+			addExpertQueueEntry((UnitTypes)iData1, iData2, NO_PROFESSION, -1, (iData3 > 0) ? (iData3 & (EXPERT_QUEUE_SCHOOL_ONLY_FLAG - 1)) : 0, (bSchoolOnly && iData2 != -1) ? iData2 : -1, bFront);
 		}
 		break;
 	case PLAYER_ACTION_EXPERT_QUEUE_REMOVE:
@@ -20912,7 +20915,7 @@ UnitTypes CvPlayer::getExpertUnitForProfession(ProfessionTypes eProfession) cons
 	return isExpertQueueTeachable(eUnit) ? eUnit : NO_UNIT;
 }
 
-void CvPlayer::addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank, int iSchoolCity)
+void CvPlayer::addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes eProfession, int iCityPlot, int iRank, int iSchoolCity, bool bFront)
 {
 	if (!isHuman() || !isExpertQueueTeachable(eUnit) || getExpertQueueSize() >= MAX_EXPERT_QUEUE_SIZE)
 	{
@@ -20944,9 +20947,30 @@ void CvPlayer::addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes
 	kEntry.iRank = 0;
 	kEntry.iRankCity = -1;
 	kEntry.iSchoolCity = iSchoolCity;
+	const int iSchool = getExpertQueueRankSchool(iCityID, eUnit, iSchoolCity);
+	if (bFront)
+	{
+		// prioritized (quick menu of a job): first in the queue; for a school rank 1, the ranked entries of that school move one down
+		if (iSchoolCity != EXPERT_QUEUE_EUROPE && iSchool != -1)
+		{
+			for (uint i = 0; i < m_aExpertQueue.size(); ++i)
+			{
+				if (m_aExpertQueue[i].iRank > 0 && m_aExpertQueue[i].iRankCity == iSchool)
+				{
+					++m_aExpertQueue[i].iRank;
+				}
+			}
+			kEntry.iRank = 1;
+			kEntry.iRankCity = iSchool;
+		}
+		m_aExpertQueue.insert(m_aExpertQueue.begin(), kEntry);
+		normalizeExpertQueueRanks();
+		OOS_LOG_3("Expert queue add (front)", getTypeStr(eUnit), iCityID);
+		changeExpertQueueRevision();
+		return;
+	}
 	m_aExpertQueue.push_back(kEntry);
 	// the rank counts in the ranking of the school that will train it (a taken rank: the entry that holds it loses it)
-	const int iSchool = getExpertQueueRankSchool(iCityID, eUnit, iSchoolCity);
 	if (iRank > 0 && iSchool != -1)
 	{
 		applyExpertQueueRank(getExpertQueueSize() - 1, iRank, iSchool);
