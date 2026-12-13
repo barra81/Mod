@@ -7048,4 +7048,22 @@
 		<German>Klick: zurück zu den Waren</German>
 		<Russian>щелчок: назад к товарам</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_STOCK_BY_COLONY</Tag>
+		<English>Stock: %s1 by colony</English>
+		<German>Lager: %s1 nach Kolonie</German>
+		<Russian>Запас: %s1 по колониям</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_STOCK_HINT</Tag>
+		<English>click a good: by colony</English>
+		<German>Klick auf eine Ware: nach Kolonie</German>
+		<Russian>щелчок по товару: по колониям</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_STOCK_HINT_BACK</Tag>
+		<English>click: back to the goods</English>
+		<German>Klick: zurück zu den Waren</German>
+		<Russian>щелчок: назад к товарам</Russian>
+	</TEXT>
 </Civ4GameText>

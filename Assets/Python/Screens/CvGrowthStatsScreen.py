@@ -25,6 +25,8 @@ BTN_GOODS = 40301 # the title of the ranking of the goods: gold / amount
 BTN_COLONIES = 40302 # the title of the ranking of the colonies: gold / amount
 BTN_TABLE = 40303 # the title of the table: the goods or the production chains (raw material -> product)
 BTN_SORT = 40100 # + 20 * (0: table of the goods, 1: table of the chains) + the column: the click on a header sorts the table
+BTN_STOCK_BACK = 40329 # the card of the stock in the view of one good: a click goes back to the goods
+BTN_STOCK = 40330 # + the row of the card of the stock: a click shows that good by colony
 BTN_PAGE = 40310 # + 2 * (the number of the card) + 0 (the page before) or 1 (the next page)
 
 KPI_WINDOWS = CvMarketStatsScreen.KPI_WINDOWS
@@ -107,6 +109,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.bColoniesAmount = False # the same for the ranking of the colonies
 		self.aPage = [0] * NUM_PAGES
 		self.aPages = [1] * NUM_PAGES
+		self.iStockGood = -1 # the card of the stock: the good that is shown by colony (a click on its row), -1: the list of the goods
+		self.aStockRows = [] # the goods of the rows of the card of the stock (the page that is shown)
 		self.iCity = -1 # -1: all colonies
 		if g_PresetCity is not None:
 			self.iCity = g_PresetCity
@@ -689,8 +693,13 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 
 	# the stock by good now (the chosen colonies)
 	def drawStockCard(self, dStock, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_STOCK", ()), iX, iY, iW, iH)
 		cBlue = self.getColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE")
+		self.aStockRows = []
+		if self.iStockGood >= 0:
+			self.drawStockByColony(iX, iY, iW, iH, cBlue)
+			return
+		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_STOCK", ()), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_GS_STOCK_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
 		aSorted = []
 		for iYield in dStock.keys():
 			aSorted.append((dStock[iYield], iYield))
@@ -703,6 +712,44 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		aBars = []
 		for (iAmount, iYield) in aSorted:
 			aBars.append((self.cut(self.yieldLabel(iYield), 22), iAmount, [(iAmount, cBlue)], szBox))
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_STOCK)
+		# a transparent button over each row of the page: the click shows the good by colony (the rows of the page as drawPagedBars has them)
+		iMaxRows = (iH - 56) / 28
+		iPer = max(1, iMaxRows)
+		if len(aBars) > iPer:
+			iPer = max(1, iMaxRows - 1)
+		iFrom = self.aPage[PAGE_STOCK] * iPer
+		for iRow in range(min(iPer, len(aSorted) - iFrom)):
+			self.aStockRows.append(aSorted[iFrom + iRow][1])
+			self.getScreen().setButtonGFC(self.newName("MSStock"), u"", "", iX + 12, iY + 44 + 28 * iRow, iW - 24, 26, WidgetTypes.WIDGET_GENERAL, BTN_STOCK + iRow, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+
+	# the stock of one good by colony (all colonies; the one of the dropdown is highlighted); a click on the card (not on the buttons of the pages) goes back to the goods
+	def drawStockByColony(self, iX, iY, iW, iH, cBlue):
+		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_STOCK_BY_COLONY", (gc.getYieldInfo(self.iStockGood).getDescription(),)), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_GS_STOCK_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
+		# (before the bars and the buttons of the pages, so that those lie over it)
+		self.getScreen().setButtonGFC(self.newName("MSStockBack"), u"", "", iX, iY, iW, iH, WidgetTypes.WIDGET_GENERAL, BTN_STOCK_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
+		szBox = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
+		aSorted = []
+		for (szName, iCity) in self.aCities:
+			pCity = self.player.getCity(iCity)
+			if pCity == None or pCity.isNone():
+				continue
+			iAmount = pCity.getYieldStored(self.iStockGood)
+			if iAmount > 0:
+				aSorted.append((iAmount, szName, iCity))
+		aSorted.sort()
+		aSorted.reverse()
+		if len(aSorted) == 0:
+			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_GS_NO_DATA", ()) + u"</font>", iX + 12, iY + 50, iW - 24, 60)
+			return
+		aBars = []
+		for (iAmount, szName, iCity) in aSorted:
+			szLabel = self.cut(szName, 24)
+			if iCity == self.iCity:
+				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
+			aBars.append((szLabel, iAmount, [(iAmount, cBlue)], szBox))
 		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_STOCK)
 
 	# the citizens of the colonies: working on plots, in buildings, without work (the latest row of each colony)
@@ -992,6 +1039,18 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 					else:
 						self.aKpiWindow[iTile] = (self.aKpiWindow[iTile] + 1) % len(KPI_WINDOWS)
 					self.drawDashboard()
+					return 1
+				elif iData == BTN_STOCK_BACK:
+					self.iStockGood = -1
+					self.aPage[PAGE_STOCK] = 0
+					self.drawDashboard()
+					return 1
+				elif iData >= BTN_STOCK and iData < BTN_STOCK + 40:
+					iRow = iData - BTN_STOCK
+					if iRow < len(self.aStockRows):
+						self.iStockGood = self.aStockRows[iRow]
+						self.aPage[PAGE_STOCK] = 0
+						self.drawDashboard()
 					return 1
 				elif iData == BTN_CURVE:
 					self.iCurve = (self.getCurve() + 1) % NUM_CURVES
