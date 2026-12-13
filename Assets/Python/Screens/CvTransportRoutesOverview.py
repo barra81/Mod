@@ -462,10 +462,10 @@ class CvTransportRoutesOverview:
 		iW = self.LEFT_W
 		iY = self.TOOLBAR_Y
 		screen.addDropDownBoxGFC("TROType", iX, iY, iW, WidgetTypes.WIDGET_GENERAL, -1, -1, FontTypes.GAME_FONT)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_ROUTES", ()), 0, 0, False)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_MANUAL", ()), 3, 3, False)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_AUTO", ()), 1, 1, True)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_NATIVE", ()), 2, 2, False)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_ROUTES", ()), 0, 0, self.iTypeFilter == 0)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_MANUAL", ()), 3, 3, self.iTypeFilter == 3)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_AUTO", ()), 1, 1, self.iTypeFilter == 1)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_NATIVE", ()), 2, 2, self.iTypeFilter == 2)
 		iY += 42
 		screen.addDropDownBoxGFC("TRODomain", iX, iY, iW, WidgetTypes.WIDGET_GENERAL, -1, -1, FontTypes.GAME_FONT)
 		screen.addPullDownString("TRODomain", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_LAND_SEA", ()), 0, 0, True)
