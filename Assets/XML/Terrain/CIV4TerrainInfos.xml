@@ -110,6 +110,14 @@
 					<YieldType>YIELD_GEMS</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
 			</RiverYieldIncreases>
 			<bWater>0</bWater>
 			<bImpassable>0</bImpassable>
@@ -307,6 +315,14 @@
 					<YieldType>YIELD_GEMS</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
 			</RiverYieldIncreases>
 			<bWater>0</bWater>
 			<bImpassable>0</bImpassable>
@@ -478,6 +494,14 @@
 				</YieldIntegerPair>
 				<YieldIntegerPair>
 					<YieldType>YIELD_GEMS</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
 			</RiverYieldIncreases>
@@ -675,6 +699,10 @@
 				</YieldIntegerPair>
 				<YieldIntegerPair>
 					<YieldType>YIELD_GEESE</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
 			</RiverYieldIncreases>
@@ -880,6 +908,14 @@
 					<YieldType>YIELD_GEMS</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
 			</RiverYieldIncreases>
 			<bWater>0</bWater>
 			<bImpassable>0</bImpassable>
@@ -1051,6 +1087,14 @@
 				</YieldIntegerPair>
 				<YieldIntegerPair>
 					<YieldType>YIELD_GEMS</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
 			</RiverYieldIncreases>
@@ -1250,6 +1294,14 @@
 					<YieldType>YIELD_GOATS</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
 			</RiverYieldIncreases>
 			<bWater>0</bWater>
 			<bImpassable>0</bImpassable>
@@ -1445,6 +1497,14 @@
 				</YieldIntegerPair>
 				<YieldIntegerPair>
 					<YieldType>YIELD_GEMS</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
 			</RiverYieldIncreases>
@@ -1646,6 +1706,14 @@
 				</YieldIntegerPair>
 				<YieldIntegerPair>
 					<YieldType>YIELD_CHICKEN</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
 			</RiverYieldIncreases>
@@ -1853,6 +1921,14 @@
 					<YieldType>YIELD_GOATS</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>				
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
 			</RiverYieldIncreases>
 			<bWater>0</bWater>
 			<bImpassable>0</bImpassable>
@@ -2034,6 +2110,14 @@
 					<YieldType>YIELD_GEMS</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
 			</RiverYieldIncreases>
 			<bWater>0</bWater>
 			<bImpassable>0</bImpassable>
@@ -2201,6 +2285,14 @@
 				</YieldIntegerPair>
 				<YieldIntegerPair>
 					<YieldType>YIELD_GEMS</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_CLAY</YieldType>
+					<iValue>1</iValue>
+				</YieldIntegerPair>
+				<YieldIntegerPair>
+					<YieldType>YIELD_STONE</YieldType>
 					<iValue>1</iValue>
 				</YieldIntegerPair>
 			</RiverYieldIncreases>
