@@ -174,7 +174,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	# that changes them is followed), sorted by the names
 	def readRecipes(self):
 		dEdges = {}
-		iFood = gc.getInfoTypeForString("YIELD_FOOD")
+		iFood = int(YieldTypes.YIELD_FOOD)
 		for iProfession in range(gc.getNumProfessionInfos()):
 			kProfession = gc.getProfessionInfo(iProfession)
 			aIn = []
