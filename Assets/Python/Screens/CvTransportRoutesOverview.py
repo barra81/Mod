@@ -2443,19 +2443,29 @@ class CvTransportRoutesOverview:
 		aThick = ((0, 0), (0, 1), (1, 0))
 		if iBlocks > 100:
 			aThick = ((0, 0),)
+		# the heights of all points first: lines that meet or run side by side are shifted against each other (CvTroLook.spreadLines), so that none hides another
+		aaY = []
+		for iSeries in range(len(aColors)):
+			aY = []
+			for iIndex in range(iBlocks):
+				iPointValue = aBlocks[iIndex][1][iSeries]
+				if iPointValue is None:
+					aY.append(None)
+				elif iSeries == iOwn:
+					aY.append(iH - iH * iPointValue / iOwnTop)
+				else:
+					aY.append(iH - iH * (iPointValue - iBottom) / iRange)
+			aaY.append(aY)
+		aaY = CvTroLook.spreadLines(aaY)
 		for iSeries in range(len(aColors)):
 			iOldX = -1
 			iOldY = -1
 			for iIndex in range(iBlocks):
 				iPX = iW * iIndex / max(1, iBlocks - 1)
-				iPointValue = aBlocks[iIndex][1][iSeries]
-				if iPointValue is None:
+				iPY = aaY[iSeries][iIndex]
+				if iPY is None:
 					iOldX = -1
 					continue
-				if iSeries == iOwn:
-					iPY = iH - iH * iPointValue / iOwnTop
-				else:
-					iPY = iH - iH * (iPointValue - iBottom) / iRange
 				if iOldX >= 0:
 					for (iDX, iDY) in aThick:
 						iLine += 1

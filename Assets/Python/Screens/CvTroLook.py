@@ -37,3 +37,36 @@ def drawBands(screen, szName, iX, iY, iW, iH):
 	for iBandRow in range(max(1, (iH - 6) / BAND_ROW_H)):
 		iRow = screen.appendTableRow(szName)
 		screen.setTableRowHeight(szName, iRow, BAND_ROW_H)
+
+# lines of a curve that meet or run side by side must not hide each other: aaY holds per series the pixel heights of its points (None: no point); where the points of
+# several series lie at (nearly) the same height the series are shifted a little against each other, in the order of the series, so that all of them stay visible
+# (parallel lines run close together, lines that meet part at the point). Returns the shifted heights in the same shape. iStep: the distance of the lines in pixels
+def spreadLines(aaY, iStep = 3):
+	aaResult = []
+	for aY in aaY:
+		aaResult.append(list(aY))
+	if len(aaY) < 2:
+		return aaResult
+	iPoints = len(aaY[0])
+	for iIndex in range(iPoints):
+		aPoints = []
+		for iSeries in range(len(aaY)):
+			if aaY[iSeries][iIndex] is not None:
+				aPoints.append((aaY[iSeries][iIndex], iSeries))
+		aPoints.sort()
+		# groups of points within 2 pixels of the one before
+		iStart = 0
+		while iStart < len(aPoints):
+			iEnd = iStart + 1
+			while iEnd < len(aPoints) and aPoints[iEnd][0] - aPoints[iEnd - 1][0] <= 2:
+				iEnd += 1
+			iCount = iEnd - iStart
+			if iCount > 1:
+				aGroup = []
+				for iK in range(iStart, iEnd):
+					aGroup.append(aPoints[iK][1])
+				aGroup.sort() # the order of the series (the same at every point, so the lines do not swap places)
+				for iRank in range(iCount):
+					aaResult[aGroup[iRank]][iIndex] = aaResult[aGroup[iRank]][iIndex] + (2 * iRank - (iCount - 1)) * iStep / 2
+			iStart = iEnd
+	return aaResult

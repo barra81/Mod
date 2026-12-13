@@ -770,15 +770,23 @@ class CvMarketStatsScreen:
 		aOrder = range(len(aColors))
 		if bLastBehind and len(aOrder) > 1:
 			aOrder = [aOrder[-1]] + aOrder[:-1]
-		for i in aOrder:
+		# the heights of all points first: lines that meet or run side by side are shifted against each other (CvTroLook.spreadLines), so that none hides another
+		aaY = []
+		for i in range(len(aColors)):
 			iScaleTop = iTop
 			if i >= iSeries:
 				iScaleTop = iSideTop
+			aY = []
+			for iIndex in range(iBlocks):
+				aY.append(iH - iH * min(aBlocks[iIndex][1][i], iScaleTop) / iScaleTop)
+			aaY.append(aY)
+		aaY = CvTroLook.spreadLines(aaY)
+		for i in aOrder:
 			iOldX = -1
 			iOldY = -1
 			for iIndex in range(iBlocks):
 				iPX = iW * iIndex / max(1, iBlocks - 1)
-				iPY = iH - iH * min(aBlocks[iIndex][1][i], iScaleTop) / iScaleTop
+				iPY = aaY[i][iIndex]
 				if iOldX >= 0:
 					screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY, iPX, iPY, aColors[i])
 					if bThick:
