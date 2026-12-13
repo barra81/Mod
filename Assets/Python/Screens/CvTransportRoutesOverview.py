@@ -336,6 +336,13 @@ class CvTransportRoutesOverview:
 		self.MINI_Y = self.TOOLBAR_Y + 8 * 42 + 52 # below the buttons and the note of the stop button
 		self.iSelectedUnit = -1 # the transport that was clicked: it blinks on the minimap
 		tRestore = self.takeRestore()
+		# a new opening (not the return from the window of the markets) starts with the statistics of all transports of the first group that has statistics (see pickStatsGroup)
+		bOpenTotal = False
+		if tRestore is None:
+			iPicked = self.pickStatsGroup()
+			if iPicked >= 0:
+				self.iTypeFilter = iPicked
+				bOpenTotal = True
 		self.szTip = None # (the box of the help text is new when the window opens)
 		self.bStatsDetails = False
 		self.bStatsRecent = False
@@ -372,6 +379,11 @@ class CvTransportRoutesOverview:
 		self.drawColumns()
 		self.refreshMinimap() # (the transports of the list are known now)
 		self.restorePopup(tRestore)
+		if bOpenTotal:
+			try:
+				self.showTotal(1)
+			except:
+				pass
 		return 0
 
 	# the state that the overview had before the window of the markets and custom houses opened (see openMarkets): the filters, the search, the page and the marks
@@ -632,6 +644,29 @@ class CvTransportRoutesOverview:
 	def findSuggestion(self):
 		self.oSearch.find(self.szQuery, self.dCandidates)
 		self.szSuggestion = self.oSearch.szSuggestion
+
+	# the group that the window opens with: the first one that has statistics, in the order fully automatic, trade routes, manual (with another automation), native trade (land and
+	# sea together); -1: none has statistics yet. Early in the game only the manual transports may have some, as soon as the fully automatic ones or those with routes have them they
+	# come first
+	def pickStatsGroup(self):
+		iOld = self.iTypeFilter
+		iFound = -1
+		for iGroup in (1, 0, 3, 2):
+			self.iTypeFilter = iGroup
+			aUnits = []
+			for dTransport in self.Transports:
+				if self.inGroup(dTransport):
+					aUnits.append(str(dTransport["unit"]))
+			if len(aUnits) == 0:
+				continue
+			try:
+				if len(self.getStatLines(self.player.getTransportStatsSumText(u",".join(aUnits)), False)) > 0:
+					iFound = iGroup
+					break
+			except:
+				pass
+		self.iTypeFilter = iOld
+		return iFound
 
 	# the group of the dropdown "type" (trade routes (R), manual transports and those with another automation, fully automatic, native trade); the groups do not overlap; the filter of land and sea and the search come on top
 	# of it. The total statistics use the group and the filter of land and sea
