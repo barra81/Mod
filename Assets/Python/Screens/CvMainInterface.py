@@ -3895,7 +3895,7 @@ class CvMainInterface:
 			return
 		pPlayer = gc.getPlayer(ePlayer)
 		if pPlayer.isExpertAutoBuy():
-			szBox = localText.changeTextColor(u"[X]", gc.getInfoTypeForString("COLOR_GREEN"))
+			szBox = localText.changeTextColor(u"[X]", ColorTypes.COLOR_GREEN)
 		else:
 			szBox = u"[  ]"
 		szText = szBox + u" " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (pPlayer.getExpertBuyReserve(),))
