@@ -40,7 +40,8 @@ Every place that lists or evaluates queue entries must decide whether the new ki
 
 ### Screens and UI that show queue state
 
-- City screen: queue markers on buildings and plots (`CvMainInterface.py`, `ExpertQueueBuildings` / `ExpertQueuePlots`), expert queue button (`WIDGET_EXPERT_QUEUE`).
+- City screen: queue markers on buildings and plots (`CvMainInterface.py`, `ExpertQueueBuildings` / `ExpertQueuePlots`, entries `(unit type, widget data1, widget data2)`), expert queue button (`WIDGET_EXPERT_QUEUE`).
+- City screen, same markers for colonists already on their way to a job of the city (`WF_ASSIGN`: Auto-Assign and experts after school or purchase): `CyPlayer::getIncomingAssignJobs`, drawn in front of the queued experts; help `WIDGET_EXPERT_QUEUE` data1 = unit ID, data2 = 2 (`TXT_KEY_ASSIGN_JOB_INCOMING`).
 - Main HUD top left: auto-buy line (`drawExpertAutoBuy`, buttons; button IDs 790-792 (760-762 are taken on `all-with-hannes`)).
 - Auto-Assign menu (`launchAssignJobMenuPopup`, `CvPlayerAI::AI_humanFindJobs`): book icon "expert planned" for school entries; jobs held by bought experts are not offered.
 - Europe screen: dirty bit after boarding (`EuropeScreen_DIRTY_BIT`).
@@ -78,6 +79,9 @@ Every place that lists or evaluates queue entries must decide whether the new ki
 | Graduation popup of a school | Lists school entries only, no Europe purchases. |
 | Auto-Assign menu | Job with a school entry: book icon "expert planned"; job of a bought expert: not offered. |
 | Target colony lost | `purgeExpertQueue` drops its entries. |
+| Colonist sent by Auto-Assign to a field or building of the colony | City screen shows its icon on that field / building until it is seated (hover: "on the way"). |
+| Graduated or bought expert on its way | Queue entry is gone, the marker stays as "on the way" (same `WF_ASSIGN`). |
+| Field with an incoming colonist and a queued expert | Only one icon on a field: the incoming colonist. Buildings show up to 4 icons, incoming first. |
 
 Not verified yet: the job is taken by someone else when the expert arrives; Europe trade blocked (war of independence) while entries wait.
 
@@ -86,3 +90,4 @@ Not verified yet: the job is taken by someone else when the expert arrives; Euro
 - Turn start: loops over the waiting expert units (few) and, only after 2 turns of waiting, one loop over the player's units for the fetch ship.
 - Quick menu: one pass over the professions and, per offered expert, one pass over the queue (both small); no pathfinding when it opens.
 - Graduation popup: one pass over the queue.
+- City screen redraw: one extra pass over the player's units (`getIncomingAssignJobs`), no pathfinding.

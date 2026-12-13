@@ -2832,9 +2832,16 @@ class CvMainInterface:
 					if iQueueProfession >= 0:
 						iQueueUnit = pQueuePlayer.getExpertQueueUnit(iQueueIndex)
 						if gc.getProfessionInfo(iQueueProfession).isWorkPlot():
-							ExpertQueuePlots.setdefault(pQueuePlayer.getExpertQueuePlot(iQueueIndex), []).append(iQueueUnit)
+							ExpertQueuePlots.setdefault(pQueuePlayer.getExpertQueuePlot(iQueueIndex), []).append((iQueueUnit, -1, -1))
 						else:
-							ExpertQueueBuildings.setdefault(gc.getProfessionInfo(iQueueProfession).getSpecialBuilding(), []).append(iQueueUnit)
+							ExpertQueueBuildings.setdefault(gc.getProfessionInfo(iQueueProfession).getSpecialBuilding(), []).append((iQueueUnit, -1, -1))
+			# colonists already on their way to a job of this city (Auto-Assign, experts after school or purchase): marked like the queue,
+			# in front of the queued experts (widget data: unit ID, 2 = help "on the way")
+			for tIncoming in pQueuePlayer.getIncomingAssignJobs(pHeadSelectedCity.getID()):
+				if gc.getProfessionInfo(tIncoming[1]).isWorkPlot():
+					ExpertQueuePlots.setdefault(tIncoming[2], []).insert(0, (tIncoming[0], tIncoming[3], 2))
+				else:
+					ExpertQueueBuildings.setdefault(gc.getProfessionInfo(tIncoming[1]).getSpecialBuilding(), []).insert(0, (tIncoming[0], tIncoming[3], 2))
 			# expert queue - end
 
 			if (pHeadSelectedCity and CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_SHOW):
@@ -2893,7 +2900,7 @@ class CvMainInterface:
 							if ExpertQueuePlots.has_key(iPlotIndex):
 								iQueueIconSize = STACK_BAR_HEIGHT
 								szName = "ExpertQueuePlotIcon" + str(iPlotIndex)
-								screen.addDDSGFC(szName, gc.getUnitInfo(ExpertQueuePlots[iPlotIndex][0]).getButton(), int(screenPosition.x) - iQueueIconSize / 3, int(screenPosition.y) + ButtonSize / 2 - iQueueIconSize, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, -1, -1)
+								screen.addDDSGFC(szName, gc.getUnitInfo(ExpertQueuePlots[iPlotIndex][0][0]).getButton(), int(screenPosition.x) - iQueueIconSize / 3, int(screenPosition.y) + ButtonSize / 2 - iQueueIconSize, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, ExpertQueuePlots[iPlotIndex][0][1], ExpertQueuePlots[iPlotIndex][0][2])
 								CitizenHideList.append(szName)
 							# expert queue - end
 
@@ -2988,7 +2995,7 @@ class CvMainInterface:
 								iQueueIconSize = STACK_BAR_HEIGHT * 3 / 2
 								for iQueueIcon in range(min(len(lQueuedExperts), 4)):
 									szName = "ExpertQueueIcon" + str(iSpecialBuildingType) + "-" + str(iQueueIcon)
-									screen.addDDSGFC(szName, gc.getUnitInfo(lQueuedExperts[iQueueIcon]).getButton(), BUILDING_GRID[iSpecialBuildingType][0] + STACK_BAR_HEIGHT + iQueueIcon * iQueueIconSize, BUILDING_GRID[iSpecialBuildingType][1] + CITY_TITLE_BAR_HEIGHT, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, -1, -1)
+									screen.addDDSGFC(szName, gc.getUnitInfo(lQueuedExperts[iQueueIcon][0]).getButton(), BUILDING_GRID[iSpecialBuildingType][0] + STACK_BAR_HEIGHT + iQueueIcon * iQueueIconSize, BUILDING_GRID[iSpecialBuildingType][1] + CITY_TITLE_BAR_HEIGHT, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, lQueuedExperts[iQueueIcon][1], lQueuedExperts[iQueueIcon][2])
 									CitizenHideList.append(szName)
 								# expert queue - end
 
