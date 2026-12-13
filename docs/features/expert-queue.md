@@ -41,7 +41,7 @@ Every place that lists or evaluates queue entries must decide whether the new ki
 ### Screens and UI that show queue state
 
 - City screen: queue markers on buildings and plots (`CvMainInterface.py`, `ExpertQueueBuildings` / `ExpertQueuePlots`), expert queue button (`WIDGET_EXPERT_QUEUE`).
-- Main HUD top left: auto-buy line (`drawExpertAutoBuy`, buttons; on `all-with-hannes` button IDs 790-792, on the feature branch 760-762).
+- Main HUD top left: auto-buy line (`drawExpertAutoBuy`, buttons; button IDs 790-792 (760-762 are taken on `all-with-hannes`)).
 - Auto-Assign menu (`launchAssignJobMenuPopup`, `CvPlayerAI::AI_humanFindJobs`): book icon "expert planned" for school entries; jobs held by bought experts are not offered.
 - Europe screen: dirty bit after boarding (`EuropeScreen_DIRTY_BIT`).
 
@@ -59,5 +59,4 @@ Every place that lists or evaluates queue entries must decide whether the new ki
 ### Merging into all-with-hannes
 
 - Conflicts in `CvPlayerSavegame.cpp`: keep both, expert enums after `PlayerSave_GcLastTurn`.
-- HUD button IDs 790-792 there.
 - The branch does not build alone (`aiProjectReserve`, `WtpHudMessages` live on `all-with-hannes`).

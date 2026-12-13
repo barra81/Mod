@@ -286,9 +286,9 @@ class CvMainInterface:
 	BUTTON_TERRITORIAL_INFLUENCE = 750
 	BUTTON_AUTO_ASSIGN_TARGET = 755 # WTP: city screen: the colony takes colonists of the job automation
 	# expert queue: buy the Europe entries at turn start (switch) and the gold kept after a purchase (arrows)
-	BUTTON_EXPERT_AUTO_BUY = 760
-	BUTTON_EXPERT_RESERVE_DOWN = 761
-	BUTTON_EXPERT_RESERVE_UP = 762
+	BUTTON_EXPERT_AUTO_BUY = 790
+	BUTTON_EXPERT_RESERVE_DOWN = 791
+	BUTTON_EXPERT_RESERVE_UP = 792
 	iExpertReservePending = None # the reserve last clicked until the game has it
 
 	def numPlotListButtons( self ):
