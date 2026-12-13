@@ -5995,12 +5995,6 @@
 		<Russian>ещё %d1 %s2</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_PROF_MISSING_BUILDING</Tag>
-		<English>building: %s1</English>
-		<German>Gebäude: %s1</German>
-		<Russian>здание: %s1</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_WTP_PROF_MISSING_SLOT</Tag>
 		<English>no free place in the building</English>
 		<German>kein freier Platz im Gebäude</German>

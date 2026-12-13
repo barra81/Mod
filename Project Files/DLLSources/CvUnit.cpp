@@ -15221,8 +15221,8 @@ bool CvUnit::canHaveProfession(ProfessionTypes eProfession, bool bBumpOther, con
 }
 
 // WTP: for the profession popup: what is missing for a profession the unit cannot have yet?
-// Returns true if the profession is blocked only by requirements that can be fulfilled (equipment not in stock in the city, special building
-// not built, no free place in the building, gold in Europe) and fills szMissing with a text of them. Returns false if the profession is
+// Returns true if the profession is blocked only by requirements that can be fulfilled (equipment not in stock in the city, no free place in the building, gold in Europe;
+// a special building that is not built does not count) and fills szMissing with a text of them. Returns false if the profession is
 // available (nothing missing) or blocked for good (the unit type / civilization / profession does not allow it): such professions are not shown.
 // The checks mirror canHaveProfession (keep both in sync).
 bool CvUnit::getProfessionMissing(ProfessionTypes eProfession, CvWString& szMissing) const
@@ -15321,7 +15321,7 @@ bool CvUnit::getProfessionMissing(ProfessionTypes eProfession, CvWString& szMiss
 		{
 			if (pCity->getProfessionOutput(eProfession, this) <= 0)
 			{
-				aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_BUILDING", GC.getSpecialBuildingInfo((SpecialBuildingTypes)kNewProfession.getSpecialBuilding()).getDescription()));
+				return false; // (the building is not built: not shown, not even greyed)
 			}
 			else if (!pCity->isAvailableProfessionSlot(eProfession, this))
 			{

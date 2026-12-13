@@ -4637,7 +4637,7 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 			continue;
 		if (!pUnit->canHaveProfession(eLoopProfession, false))
 		{
-			// WTP: a profession that is blocked only by something that can be fulfilled (equipment, special building, free place, gold)
+			// WTP: a profession that is blocked only by something that can be fulfilled (equipment, free place, gold)
 			// is shown greyed at the bottom with what is missing (not for the plot / building views)
 			CvWString szMissing;
 			// (the greyed ones only: the professions of the colony only for a citizen of the colony in the general view, for any other unit only the ones for outside of
