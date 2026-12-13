@@ -60,3 +60,29 @@ Every place that lists or evaluates queue entries must decide whether the new ki
 
 - Conflicts in `CvPlayerSavegame.cpp`: keep both, expert enums after `PlayerSave_GcLastTurn`.
 - The branch does not build alone (`aiProjectReserve`, `WtpHudMessages` live on `all-with-hannes`).
+
+## Cases (walked through in the code, 2026-12-13)
+
+| Case | Behaviour |
+|---|---|
+| Quick menu "Train" | Entry at the end of the queue, any school. |
+| Quick menu "Train" + Prioritize | Rank 1 in the ranking of the school that will train it; the ranked entries of that school move down one. |
+| Quick menu "Buy in Europe", auto-buy off | Entry waits in the queue, nothing is bought. |
+| Auto-buy on, gold minus price below the reserve | Not bought; the Europe entries behind it wait too (bought in queue order). |
+| Bought expert, a manually steered ship of ours is in Europe | Boards, lands in the first own colony, walks to its job. |
+| Fishing boat or cargo-only ship in Europe | Takes no expert (`canCarryPeople`). |
+| Expert waited 2 turns | One empty ship with full transport automation sails to Europe: the one whose cargo slots fit the number of waiting experts best. |
+| Fetch ship on its way, another ship takes the experts first | Fetch ship is released (on the map back to its usual work). |
+| Fetch ship gets cargo before it sails | Does its usual work; next turn another ship is chosen. |
+| No ship with full transport automation | Experts wait until any own ship is in Europe. |
+| Graduation popup of a school | Lists school entries only, no Europe purchases. |
+| Auto-Assign menu | Job with a school entry: book icon "expert planned"; job of a bought expert: not offered. |
+| Target colony lost | `purgeExpertQueue` drops its entries. |
+
+Not verified yet: the job is taken by someone else when the expert arrives; Europe trade blocked (war of independence) while entries wait.
+
+## Performance
+
+- Turn start: loops over the waiting expert units (few) and, only after 2 turns of waiting, one loop over the player's units for the fetch ship.
+- Quick menu: one pass over the professions and, per offered expert, one pass over the queue (both small); no pathfinding when it opens.
+- Graduation popup: one pass over the queue.
