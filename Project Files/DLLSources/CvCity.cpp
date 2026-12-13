@@ -9036,6 +9036,7 @@ void CvCity::doYields()
 	int aiProjectReserve[NUM_YIELD_TYPES];
 	const bool bProtectProject = calculateProjectReserve(aiYields, aiProjectReserve);
 
+	int iDomesticMarketGold = 0; // WTP: gold of the domestic market this turn (buy log of the AI)
 	if (getMarketModifier() > 0)
 	{
 		int aiSold[NUM_YIELD_TYPES];
@@ -9045,6 +9046,7 @@ void CvCity::doYields()
 		{
 			if (aiSold[eSold] > 0)
 			{
+				iDomesticMarketGold += aiSaleProfit[eSold]; // WTP: buy log of the AI
 				aiYields[eSold] -= aiSold[eSold];
 				{ WtpLedgerScope kLedger(WTP_LEDGER_MARKET, getID(), eSold); GET_PLAYER(getOwnerINLINE()).changeGold(aiSaleProfit[eSold]); } // WTP: the ledger of the treasury
 				addMarketStat(eSold, MS_MARKET_AMOUNT, aiSold[eSold]); // WTP: statistics of the market
@@ -9313,6 +9315,14 @@ void CvCity::doYields()
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_GOODS_SOLD_CUSTOM_HOUSE_SINGLE_MESSAGE", getNameKey(), iCustomHouseProfit);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), NULL, MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);
+	}
+
+	// WTP: the gold of the colony this turn in the buy log of the AI (the purchases there are explained by it)
+	if (gCityLogLevel >= 1 && !isHuman() && (iDomesticMarketGold > 0 || iCustomHouseProfit > 0 || iSurplusSoldGold > 0))
+	{
+		logWTP(WTP_LOG_BUY, getOwnerINLINE(), " WTP income: Player %S City %S domestic market %d gold, custom house %d gold, surplus sold %d gold (gold now %d)",
+			GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(), getName().GetCString(), iDomesticMarketGold, iCustomHouseProfit, iSurplusSoldGold,
+			GET_PLAYER(getOwnerINLINE()).getGold());
 	}
 
 }
