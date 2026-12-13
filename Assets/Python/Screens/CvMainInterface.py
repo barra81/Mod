@@ -289,6 +289,7 @@ class CvMainInterface:
 	BUTTON_EXPERT_AUTO_BUY = 760
 	BUTTON_EXPERT_RESERVE_DOWN = 761
 	BUTTON_EXPERT_RESERVE_UP = 762
+	iExpertReservePending = None # the reserve last clicked until the game has it
 
 	def numPlotListButtons( self ):
 		return NUM_PLOT_LIST_BUTTONS
@@ -3898,11 +3899,17 @@ class CvMainInterface:
 			szBox = localText.changeTextColor(u"[X]", ColorTypes.COLOR_GREEN)
 		else:
 			szBox = u"[  ]"
-		szText = szBox + u" " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (pPlayer.getExpertBuyReserve(),))
+		iReserve = pPlayer.getExpertBuyReserve()
+		if self.iExpertReservePending is not None:
+			if self.iExpertReservePending == iReserve:
+				self.iExpertReservePending = None
+			else:
+				iReserve = self.iExpertReservePending
+		szText = szBox + u" " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (iReserve,))
 		screen.setText("ExpertAutoBuyText", "Background", self.setFontSize(szText, 0), CvUtil.FONT_LEFT_JUSTIFY, 17, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
-		iArrowX = 17 + CyInterface().determineWidth(szText) + 12
+		iArrowX = 17 + CyInterface().determineWidth(u"[X] " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (999999,))) + 16
 		screen.setText("ExpertReserveDown", "Background", self.setFontSize(u"-", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
-		screen.setText("ExpertReserveUp", "Background", self.setFontSize(u"+", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 16, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
+		screen.setText("ExpertReserveUp", "Background", self.setFontSize(u"+", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 28, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
 
 	def hideExpertAutoBuy( self, screen ):
 		screen.hide("ExpertAutoBuyText")
@@ -3914,7 +3921,9 @@ class CvMainInterface:
 		pPlayer = gc.getPlayer(iPlayer)
 		bOn = pPlayer.isExpertAutoBuy()
 		iReserve = pPlayer.getExpertBuyReserve()
-		iStep = 100
+		if self.iExpertReservePending is not None:
+			iReserve = self.iExpertReservePending
+		iStep = 200
 		if CyInterface().shiftKey():
 			iStep = 1000
 		if iButton == self.BUTTON_EXPERT_AUTO_BUY:
@@ -3923,6 +3932,8 @@ class CvMainInterface:
 			iReserve = max(0, iReserve - iStep)
 		else:
 			iReserve += iStep
+		if iButton != self.BUTTON_EXPERT_AUTO_BUY:
+			self.iExpertReservePending = iReserve
 		CyMessageControl().sendPlayerAction(iPlayer, PlayerActionTypes.PLAYER_ACTION_EXPERT_AUTO_BUY, int(bOn), iReserve, -1)
 
 	def drawAutoAssignTarget( self, bOn ):
