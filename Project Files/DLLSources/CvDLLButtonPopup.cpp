@@ -39,6 +39,7 @@
 enum { EXPERT_QUEUE_MODE_ALL, EXPERT_QUEUE_MODE_CITY, EXPERT_QUEUE_MODE_EUROPE, NUM_EXPERT_QUEUE_MODES };
 static int s_iExpertQueueMode = EXPERT_QUEUE_MODE_ALL;
 static const int EXPERT_QUEUE_TOGGLE_BUTTON = 1000; // button number of that button
+static void handleExpertQueueQuickMenu(PopupReturn* pPopupReturn, CvPopupInfo& info); // WTP: quick menu of a job (below)
 
 // Spinners of the request popup (launchExpertQueueJobPopup). Count spinner: the profession of a job, or NUM_PROFESSION_TYPES + unit for
 // an expert without a job. The priority spinner of the same row has the same number behind all count spinners.
@@ -1506,6 +1507,11 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		break;
 
 	case BUTTONPOPUP_EXPERT_QUEUE_JOB:
+		if (!info.getOption1())
+		{
+			handleExpertQueueQuickMenu(pPopupReturn, info); // WTP: quick menu of a job
+			break;
+		}
 		{
 			// Make the queue entries for this job spot match the spinners: add missing ones, remove the newest extra ones,
 			// and put the first entry of a row at the place of its priority spinner.
@@ -1554,7 +1560,7 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			{
 				// next mode (all schools, the school of this city, buy in Europe): the same popup again (the settings above are already sent)
 				s_iExpertQueueMode = (s_iExpertQueueMode + 1) % NUM_EXPERT_QUEUE_MODES;
-				CvPopupInfo* pReopen = new CvPopupInfo(BUTTONPOPUP_EXPERT_QUEUE_JOB, info.getData1(), info.getData2(), info.getData3());
+				CvPopupInfo* pReopen = new CvPopupInfo(BUTTONPOPUP_EXPERT_QUEUE_JOB, info.getData1(), info.getData2(), info.getData3(), 0, true);
 				gDLL->getInterfaceIFace()->addPopup(pReopen, ePlayer, true, true);
 			}
 		}
@@ -4559,6 +4565,190 @@ bool CvDLLButtonPopup::launchExpertQueuePickPopup(CvPopup* pPopup, CvPopupInfo &
 
 // Request experts for one job spot of a city: a building (data2) or a field plot (data3).
 // One row per job possible there, with a spinner for how many experts are queued for it.
+// WTP: quick menu of a job (right click on a citizen or a free job spot in the city screen): per expert for the spot "Train" (any school)
+// and "Buy in Europe" (with the price), below a checkbox "Prioritize" (the entry goes to the front of the queue) and "Details..." (the
+// popup with the spinners, CvPopupInfo option 1). Button ID: 2 * key + 1 for Europe, key = profession or NUM_PROFESSION_TYPES + unit (no job).
+static const int EXPERT_QUEUE_DETAILS_BUTTON = 100000;
+static const int EXPERT_QUEUE_PRIORITY_GROUP = 1; // checkbox group of "Prioritize"
+
+// "Weaver: (wool) -> (cloth)": the job without its "(Hemp)"-style suffix, the yields after it tell such jobs apart
+static CvWString getExpertQueueJobText(const CvProfessionInfo& kProfession)
+{
+	CvWString szName = kProfession.getDescription();
+	const std::wstring::size_type iParenthesis = szName.find(L" (");
+	if (iParenthesis != std::wstring::npos && iParenthesis > 0)
+	{
+		szName = szName.substr(0, iParenthesis);
+	}
+	CvWString szText = szName + L":";
+	for (int i = 0; i < kProfession.getNumYieldsConsumed(); ++i)
+	{
+		const YieldTypes eYield = (YieldTypes)kProfession.getYieldsConsumed(i);
+		if (eYield != NO_YIELD)
+		{
+			szText += CvWString::format(L" %c", GC.getYieldInfo(eYield).getChar());
+		}
+	}
+	if (kProfession.getNumYieldsConsumed() > 0)
+	{
+		szText += L" ->";
+	}
+	for (int i = 0; i < kProfession.getNumYieldsProduced(); ++i)
+	{
+		const YieldTypes eYield = (YieldTypes)kProfession.getYieldsProduced(i);
+		if (eYield != NO_YIELD)
+		{
+			szText += CvWString::format(L" %c", GC.getYieldInfo(eYield).getChar());
+		}
+	}
+	return szText;
+}
+
+// The experts the spot can take: (profession, its expert) for the jobs of the spot, (NO_PROFESSION, unit) for the experts without a job
+// of a building (school: soldiers, pioneers, ...; stockade/fort: military experts)
+static void getExpertQueueSpotOptions(const CvPlayer& kPlayer, const CvCity& kCity, BuildingTypes eBuilding, const CvPlot* pPlot, std::vector<std::pair<ProfessionTypes, UnitTypes> >& aOptions)
+{
+	const CvCivilizationInfo& kCiv = GC.getCivilizationInfo(kPlayer.getCivilizationType());
+	std::vector<ProfessionTypes> aeSortedProfessions;
+	getExpertQueueSortedProfessions(kPlayer, aeSortedProfessions);
+	for (uint iSorted = 0; iSorted < aeSortedProfessions.size(); ++iSorted)
+	{
+		const ProfessionTypes eProfession = aeSortedProfessions[iSorted];
+		const CvProfessionInfo& kProfession = GC.getProfessionInfo(eProfession);
+		if (!kProfession.isCitizen() || !kCiv.isValidProfession(eProfession))
+		{
+			continue;
+		}
+		const UnitTypes eExpert = kPlayer.getExpertUnitForProfession(eProfession);
+		if (eExpert == NO_UNIT || !kPlayer.isProfessionValid(eProfession, eExpert) || !kPlayer.isExpertQueueTeachable(eExpert))
+		{
+			continue;
+		}
+		if (pPlot == NULL)
+		{
+			if (kProfession.isWorkPlot() || kProfession.getSpecialBuilding() != GC.getBuildingInfo(eBuilding).getSpecialBuildingType())
+			{
+				continue;
+			}
+		}
+		else
+		{
+			if (!kProfession.isWorkPlot() || kProfession.isWater() != pPlot->isWater() || kProfession.getNumYieldsProduced() <= 0)
+			{
+				continue;
+			}
+			const YieldTypes eYield = (YieldTypes)kProfession.getYieldsProduced(0);
+			if (eYield == NO_YIELD || pPlot->calculatePotentialYield(eYield, kPlayer.getID(), pPlot->getImprovementType(), false, pPlot->getRouteType(), eExpert, true) <= 0)
+			{
+				continue;
+			}
+		}
+		aOptions.push_back(std::make_pair(eProfession, eExpert));
+	}
+	if (pPlot == NULL)
+	{
+		std::vector<UnitTypes> aeSortedUnits;
+		getExpertQueueSortedUnits(aeSortedUnits);
+		for (uint iSorted = 0; iSorted < aeSortedUnits.size(); ++iSorted)
+		{
+			if (kPlayer.isExpertQueueFreeUnitForBuilding(aeSortedUnits[iSorted], eBuilding))
+			{
+				aOptions.push_back(std::make_pair(NO_PROFESSION, aeSortedUnits[iSorted]));
+			}
+		}
+	}
+}
+
+static bool launchExpertQueueQuickMenu(CvPopup* pPopup, CvPopupInfo& info, const CvPlayer& kPlayer, const CvCity& kCity, BuildingTypes eBuilding, const CvPlot* pPlot, int iCityPlot)
+{
+	std::vector<std::pair<ProfessionTypes, UnitTypes> > aOptions;
+	getExpertQueueSpotOptions(kPlayer, kCity, eBuilding, pPlot, aOptions);
+	const bool bEuropeTrade = kPlayer.canTradeWithEurope();
+	for (uint i = 0; i < aOptions.size(); ++i)
+	{
+		const ProfessionTypes eProfession = aOptions[i].first;
+		const UnitTypes eExpert = aOptions[i].second;
+		const int iKey = (eProfession != NO_PROFESSION) ? (int)eProfession : NUM_PROFESSION_TYPES + (int)eExpert;
+		CvWString szText = (eProfession != NO_PROFESSION) ? getExpertQueueJobText(GC.getProfessionInfo(eProfession)) : CvWString(GC.getUnitInfo(eExpert).getDescription());
+		// experts already on their way to this spot (school and Europe)
+		int iQueued = 0;
+		for (int j = 0; j < kPlayer.getExpertQueueSize(); ++j)
+		{
+			const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(j);
+			if (kEntry.iCityID == kCity.getID() && (eProfession != NO_PROFESSION ? (kEntry.eProfession == eProfession && kEntry.iCityPlot == ((pPlot != NULL) ? iCityPlot : -1))
+				: (kEntry.eProfession == NO_PROFESSION && kEntry.eUnit == eExpert)))
+			{
+				++iQueued;
+			}
+		}
+		if (iQueued > 0)
+		{
+			szText += L" " + gDLL->getText("TXT_KEY_EXPERT_QUEUE_QUICK_QUEUED", iQueued);
+		}
+		const bool bTrainable = kCity.canTeach(eExpert) || kPlayer.isExpertQueueUnitTrainable(eExpert);
+		// (Europe sells experts for a job only: those without a job are not bought)
+		const int iPrice = (eProfession != NO_PROFESSION && bEuropeTrade) ? kPlayer.getEuropeUnitBuyPrice(eExpert, false) : -1;
+
+		// one line: [expert icon] [job] [Train] [Buy in Europe (price)]
+		gDLL->getInterfaceIFace()->popupStartHLayout(pPopup, 0);
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"", GC.getUnitInfo(eExpert).getButton(), -1, WIDGET_EXPERT_QUEUE, eExpert, 10 + kCity.getID());
+		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, (bTrainable || iPrice >= 0) ? szText : gDLL->getText("TXT_KEY_EXPERT_QUEUE_GREY", szText.GetCString()));
+		if (bTrainable)
+		{
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_QUICK_TRAIN"), NULL, 2 * iKey, WIDGET_GENERAL, -1, -1);
+		}
+		if (iPrice >= 0)
+		{
+			gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_QUICK_BUY", iPrice), NULL, 2 * iKey + 1, WIDGET_GENERAL, -1, -1);
+		}
+		gDLL->getInterfaceIFace()->popupEndLayout(pPopup);
+	}
+	if (aOptions.empty())
+	{
+		gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_JOB_POPUP_NONE"));
+	}
+	else
+	{
+		gDLL->getInterfaceIFace()->popupCreateCheckBoxes(pPopup, 1, EXPERT_QUEUE_PRIORITY_GROUP);
+		gDLL->getInterfaceIFace()->popupSetCheckBoxText(pPopup, 0, gDLL->getText("TXT_KEY_EXPERT_QUEUE_QUICK_PRIORITIZE"), EXPERT_QUEUE_PRIORITY_GROUP, gDLL->getText("TXT_KEY_EXPERT_QUEUE_QUICK_PRIORITIZE_HELP"));
+	}
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_QUICK_DETAILS"), NULL, EXPERT_QUEUE_DETAILS_BUTTON, WIDGET_GENERAL, -1, -1);
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_CANCEL"), NULL, -1, WIDGET_GENERAL, -1, -1);
+	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
+	return true;
+}
+
+// The answer of the quick menu: one entry for the expert clicked (prioritized: at the front), or the popup with the spinners
+static void handleExpertQueueQuickMenu(PopupReturn* pPopupReturn, CvPopupInfo& info)
+{
+	const PlayerTypes ePlayer = GC.getGameINLINE().getActivePlayer();
+	const int iButton = pPopupReturn->getButtonClicked();
+	if (iButton == EXPERT_QUEUE_DETAILS_BUTTON)
+	{
+		CvPopupInfo* pDetails = new CvPopupInfo(BUTTONPOPUP_EXPERT_QUEUE_JOB, info.getData1(), info.getData2(), info.getData3(), 0, true);
+		gDLL->getInterfaceIFace()->addPopup(pDetails, ePlayer, true, true);
+		return;
+	}
+	if (iButton < 0 || iButton >= 2 * (NUM_PROFESSION_TYPES + NUM_UNIT_TYPES))
+	{
+		return;
+	}
+	const bool bEurope = (iButton % 2) == 1;
+	const int iKey = iButton / 2;
+	const bool bFront = (pPopupReturn->getCheckboxBitfield(EXPERT_QUEUE_PRIORITY_GROUP) & 0x01) != 0;
+	const int iFlags = (bEurope ? CvPlayer::EXPERT_QUEUE_EUROPE_FLAG : 0) + (bFront ? CvPlayer::EXPERT_QUEUE_FRONT_FLAG : 0);
+	const int iCityPlot = info.getData3(); // -1 for building jobs
+	if (iKey < NUM_PROFESSION_TYPES)
+	{
+		// iData3 = city plot index + 1 (0 = any spot of the building) plus the flags (see CvPlayer::doAction, PLAYER_ACTION_EXPERT_QUEUE_ADD)
+		gDLL->sendPlayerAction(ePlayer, PLAYER_ACTION_EXPERT_QUEUE_ADD, info.getData1(), iKey, std::max(0, iCityPlot + 1) + iFlags);
+	}
+	else if (!bEurope)
+	{
+		gDLL->sendPlayerAction(ePlayer, PLAYER_ACTION_EXPERT_QUEUE_ADD_FREE, iKey - NUM_PROFESSION_TYPES, info.getData1(), iFlags);
+	}
+}
+
 bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &info)
 {
 	const PlayerTypes ePlayer = GC.getGameINLINE().getActivePlayer();
@@ -4598,6 +4788,11 @@ bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &i
 	}
 
 	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_JOB_POPUP_HEADER", szPlace.GetCString(), pCity->getNameKey()), DLL_FONT_LEFT_JUSTIFY);
+	// WTP: the right click opens the quick menu; its "Details..." opens this popup with the spinners (option 1)
+	if (!info.getOption1())
+	{
+		return launchExpertQueueQuickMenu(pPopup, info, kPlayer, *pCity, eBuilding, pPlot, iCityPlot);
+	}
 	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_JOB_POPUP_BODY"));
 
 	// button at the top: switch between the school of this city and the schools of all cities (the popup opens again, the settings made so far are kept)
