@@ -15266,7 +15266,16 @@ bool CvUnit::getProfessionMissing(ProfessionTypes eProfession, CvWString& szMiss
 		}
 	}
 
-	CvCity* pCity = kOwner.getPopulationUnitCity(getID());
+	// (the colony as canHaveProfession finds it: the one of the plot first, else the one the unit works in)
+	CvCity* pCity = NULL;
+	if (plot() != NULL && plot()->getOwnerINLINE() == getOwnerINLINE())
+	{
+		pCity = plot()->getPlotCity();
+	}
+	if (pCity == NULL)
+	{
+		pCity = kOwner.getPopulationUnitCity(getID());
+	}
 	const bool bEuropeUnit = (pCity == NULL && kOwner.getEuropeUnitById(getID()) != NULL);
 	std::vector<CvWString> aszMissing;
 
