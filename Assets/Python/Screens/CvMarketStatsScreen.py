@@ -466,6 +466,15 @@ class CvMarketStatsScreen:
 			return 0
 		return max(0, (gc.getGame().getGameTurn() / VIEW_BLOCK - VIEW_WINDOWS[self.iView] / VIEW_BLOCK) * VIEW_BLOCK)
 
+	# sets the period of the view (the number in VIEW_WINDOWS): the curve, the text of the button of the view, the data and all tiles take it (the curve and the button of the
+	# view are the higher level; the tiles can be stepped one by one afterwards)
+	def setView(self, iView):
+		self.iView = iView
+		self.iChartWin = iView
+		self.aKpiWindow = [0] * 7
+		self.drawViewButton()
+		self.readData()
+
 	def drawViewButton(self):
 		screen = self.getScreen()
 		if self.iView > 0:
@@ -1177,7 +1186,7 @@ class CvMarketStatsScreen:
 				iRow = inputClass.getMouseY()
 				if iRow >= 0 and iRow < len(self.aTableRows):
 					self.iGood = self.aTableRows[iRow]
-					self.iChartWin = 1
+					self.setView(1) # (the curve starts with the last 20 turns: the view and the tiles follow)
 					self.drawDashboard()
 				return 1
 			if inputClass.getFunctionName() == "MSCity":
@@ -1228,17 +1237,13 @@ class CvMarketStatsScreen:
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_CHART:
-					# a click on the curve steps its period (right click: the whole game); the rest of the window stays as the view above has it
-					self.iChartWin = CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					# a click on the curve steps the period like the button of the view (right click: the whole game): the view, its text and all tiles follow
+					self.setView(CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_VIEW:
 					# a click steps the period of the view (the whole game, the last 20, 40, 60, 100 turns, again the whole game), right click: the whole game; the curve takes the period too
-					self.iView = CvTroLook.nextPeriod(self.iView, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
-					self.iChartWin = self.iView
-					self.aKpiWindow = [0] * 7 # the tiles that were stepped one by one follow the view again
-					self.drawViewButton()
-					self.readData()
+					self.setView(CvTroLook.nextPeriod(self.iView, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))
 					self.drawDashboard()
 					return 1
 		return 0
