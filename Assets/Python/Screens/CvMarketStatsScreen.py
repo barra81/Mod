@@ -70,7 +70,7 @@ class CvMarketStatsScreen:
 		self.iGood = -1 # the good of the curve (a click on a row of the table chooses it), -1: the curve of the gold of all sources
 		self.bGoodCurve = False # the curve that is shown now is the one of a good (no treasury in the text under the cursor)
 		self.aTableRows = [] # the goods of the rows of the table of the goods (the click on a row)
-		self.iChartWin = 0 # the period of the curve: the number in CvTroLook.PERIODS (the button of the view sets it, a click on the curve changes only the curve)
+		self.iChartWin = 0 # the period of the curve: the number in CvTroLook.PERIODS (always the same as the view: the button of the view and a click on the curve set both, see setView)
 		self.aChartColors = self.getSourceColors()
 		self.aChartNames = self.getSourceNames()
 		self.dUpkeep = {}
