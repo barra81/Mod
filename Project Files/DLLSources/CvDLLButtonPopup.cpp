@@ -4524,8 +4524,8 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 	if (!pUnit) pUnit = GET_PLAYER(ePlayer).getUnit(info.getData2());
 	if (!pUnit || pUnit->getProfession() == NO_PROFESSION) return false;
 
-	// WTP: a unit that is a citizen of the colony (works in it) may choose among the professions of the colony; any other unit (garrison, a unit of the plot, in Europe) only
-	// among the professions for outside of the settlement (scout, soldier, pioneer, ...), the work of a colony is no choice for it here
+	// WTP: a unit that is a citizen of the colony (works in it): the greyed professions (not available yet) are the ones of the colony and the ones for outside; any other unit
+	// (garrison, a unit of the plot, in Europe): only the ones for outside of the settlement (scout, soldier, pioneer, ...)
 	const bool bCityUnit = (pCity != NULL && pCity->getPopulationUnitById(info.getData2()) != NULL);
 
 	// Decode filter flags
@@ -4635,15 +4635,14 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 			showPlot || showBuild;
 		if (!allowCurrent)
 			continue;
-		if (kProfessionInfo.isCitizen() && !bCityUnit)
-			continue;
 		if (!pUnit->canHaveProfession(eLoopProfession, false))
 		{
 			// WTP: a profession that is blocked only by something that can be fulfilled (equipment, special building, free place, gold)
 			// is shown greyed at the bottom with what is missing (not for the plot / building views)
 			CvWString szMissing;
-			// (the citizen professions in the general view only, the ones for outside of the settlement in every view without plot / building)
-			if (!showPlot && !showBuild && (!kProfessionInfo.isCitizen() || !showNon) && pUnit->getProfessionMissing(eLoopProfession, szMissing))
+			// (the greyed ones only: the professions of the colony only for a citizen of the colony in the general view, for any other unit only the ones for outside of
+			// the settlement; what the popup offers anyway is not changed)
+			if (!showPlot && !showBuild && (!kProfessionInfo.isCitizen() || (bCityUnit && !showNon)) && pUnit->getProfessionMissing(eLoopProfession, szMissing))
 			{
 				WtpProfessionButton kButton = wtpMakeProfessionButton(kProfessionInfo, L"", eLoopProfession, false);
 				kButton.bUnavailable = true;
