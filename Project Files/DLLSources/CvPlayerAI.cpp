@@ -24000,6 +24000,9 @@ void CvPlayerAI::AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJ
 			continue;
 		}
 		const int iSpare = pCity->foodDifference() - iConsumption;
+		// the menu warns of little food only if the colony would lose more than 3 food per turn with the new citizen and at most 30% of
+		// its food storage is filled
+		const bool bWarnLowFood = iSpare < -3 && pCity->getFood() * 10 <= pCity->growthThreshold() * 3;
 		// a new citizen only if the colony's unhappiness stays at most 2 above its happiness (with those on their way)
 		static const int WF_MAX_UNHAPPINESS_BALANCE = 2;
 		const std::map<int, int>::const_iterator itIncoming = mapIncoming.find(pCity->getID());
@@ -24070,14 +24073,15 @@ void CvPlayerAI::AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJ
 				kJob.iFood = iFood;
 				wfSetJobOutput(kJob, *pCity, wfOutput(*pCity, eProfession, wfWorkingType(kUnitAI, eProfession, eColonist), pLoopPlot));
 				kJob.bFoodShortage = false;
-				kJob.bLowFood = pHolder == NULL && iFood <= 0 && iSpare < 2;
+				const bool bNoSpareFood = pHolder == NULL && iFood <= 0 && iSpare < 2;
+				kJob.bLowFood = bNoSpareFood && bWarnLowFood;
 				if (bExpert && iScore > kBestExpertJob.iScore)
 				{
 					kBestExpertJob = kJob;
 				}
 				// a new citizen only where it does not make the colony unhappy and, without food of its own, where food is to spare
 				// or HUMAN_JOB_FOOD_STOCK is stored
-				if (pHolder == NULL && (bCrowded || (kJob.bLowFood && pCity->getFood() < HUMAN_JOB_FOOD_STOCK)))
+				if (pHolder == NULL && (bCrowded || (bNoSpareFood && pCity->getFood() < HUMAN_JOB_FOOD_STOCK)))
 				{
 					continue;
 				}
@@ -24173,7 +24177,8 @@ void CvPlayerAI::AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJ
 			kJob.iFood = iFood;
 			wfSetJobOutput(kJob, *pCity, iOutput);
 			kJob.bFoodShortage = false;
-			kJob.bLowFood = pHolder == NULL && iFood <= 0 && iSpare < 2;
+			const bool bNoSpareFood = pHolder == NULL && iFood <= 0 && iSpare < 2;
+			kJob.bLowFood = bNoSpareFood && bWarnLowFood;
 			if (!bInput)
 			{
 				if (iScore > kBestUnsuppliedExpertJob.iScore)
@@ -24186,7 +24191,7 @@ void CvPlayerAI::AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJ
 			{
 				kBestExpertJob = kJob;
 			}
-			if (pHolder == NULL && (bCrowded || (kJob.bLowFood && pCity->getFood() < HUMAN_JOB_FOOD_STOCK)))
+			if (pHolder == NULL && (bCrowded || (bNoSpareFood && pCity->getFood() < HUMAN_JOB_FOOD_STOCK)))
 			{
 				continue;
 			}
