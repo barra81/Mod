@@ -274,6 +274,10 @@ static void parseExpertQueueHelp(const CvWidgetDataStruct& widgetDataStruct, CvW
 	{
 		return;
 	}
+	if (kPlayer.isExpertQueueEuropeEntry(iIndex))
+	{
+		return; // bought in Europe: no school trains it
+	}
 	const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(iIndex);
 	szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_SCHOOLS_HELP", GC.getUnitInfo(kEntry.eUnit).getTextKeyWide()));
 	bool bAny = false;

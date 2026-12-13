@@ -2902,15 +2902,30 @@ bool CvDLLButtonPopup::launchEducationPopup(CvPopup* pPopup, CvPopupInfo &info)
 
 	CvWString szText = gDLL->getText("TXT_KEY_CHOOSE_SPECIALTY", pUnit->getNameOrProfessionKey(), pCity->getNameKey());
 
-	// expert queue: explain why the queued experts couldn't be trained here
-	const bool bExpertQueue = kPlayer.getExpertQueueSize() > 0;
+	// expert queue: explain why the queued experts couldn't be trained here (only the entries for schools: those bought in Europe
+	// are no business of a school)
+	int iSchoolEntries = 0;
+	for (int i = 0; i < kPlayer.getExpertQueueSize(); ++i)
+	{
+		if (!kPlayer.isExpertQueueEuropeEntry(i))
+		{
+			++iSchoolEntries;
+		}
+	}
+	const bool bExpertQueue = iSchoolEntries > 0;
 	if (bExpertQueue)
 	{
 		szText += NEWLINE;
 		szText += gDLL->getText("TXT_KEY_EXPERT_QUEUE_POPUP_NONE_FITS");
 		const int iMaxLines = 6;
-		for (int i = 0; i < kPlayer.getExpertQueueSize() && i < iMaxLines; ++i)
+		int iShown = 0;
+		for (int i = 0; i < kPlayer.getExpertQueueSize() && iShown < iMaxLines; ++i)
 		{
+			if (kPlayer.isExpertQueueEuropeEntry(i))
+			{
+				continue;
+			}
+			++iShown;
 			const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(i);
 			const CvCity* pTarget = (kEntry.iCityID != -1) ? kPlayer.getCity(kEntry.iCityID) : NULL;
 			CvWString szReason;
@@ -2933,10 +2948,10 @@ bool CvDLLButtonPopup::launchEducationPopup(CvPopup* pPopup, CvPopupInfo &info)
 				szText += gDLL->getText("TXT_KEY_EXPERT_QUEUE_POPUP_ENTRY", GC.getUnitInfo(kEntry.eUnit).getTextKeyWide(), szReason.GetCString());
 			}
 		}
-		if (kPlayer.getExpertQueueSize() > iMaxLines)
+		if (iSchoolEntries > iMaxLines)
 		{
 			szText += NEWLINE;
-			szText += gDLL->getText("TXT_KEY_EXPERT_QUEUE_POPUP_MORE", kPlayer.getExpertQueueSize() - iMaxLines);
+			szText += gDLL->getText("TXT_KEY_EXPERT_QUEUE_POPUP_MORE", iSchoolEntries - iMaxLines);
 		}
 	}
 	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, szText, DLL_FONT_LEFT_JUSTIFY);
