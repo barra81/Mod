@@ -85,7 +85,8 @@ def unitSelectedFeats(pUnit):
 
 def endTurnFeats(iPlayer):
 	player = gc.getPlayer(iPlayer)
-	if (player.shouldDisplayFeatPopup(FeatTypes.FEAT_EUROPE_SHIPS)):
+	# WTP: no popup for ships waiting for orders in Europe (the HUD shows them)
+	if False and (player.shouldDisplayFeatPopup(FeatTypes.FEAT_EUROPE_SHIPS)):
 		if (player.countNumTravelUnits(UnitTravelStates.UNIT_TRAVEL_STATE_IN_EUROPE, DomainTypes.DOMAIN_SEA) > 0 and player.countNumTravelUnits(UnitTravelStates.UNIT_TRAVEL_STATE_TO_EUROPE, DomainTypes.DOMAIN_SEA) == 0):
 			popupInfo = CyPopupInfo()
 			popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_FEAT)
