@@ -856,11 +856,30 @@ public:
 		int iSchoolCity;               // -1 = any school of the player may train it; otherwise only the school of this city (set in the request popup in the mode "this city")
 	};
 	// flag in iData3 of PLAYER_ACTION_EXPERT_QUEUE_ADD / _ADD_FREE: the entry is only for the school of its target city (iSchoolCity)
-	enum { EXPERT_QUEUE_SCHOOL_ONLY_FLAG = 0x1000000 };
+	// EXPERT_QUEUE_EUROPE_FLAG: the entry is bought in Europe (iSchoolCity = EXPERT_QUEUE_EUROPE: no school trains it)
+	enum { EXPERT_QUEUE_SCHOOL_ONLY_FLAG = 0x1000000, EXPERT_QUEUE_EUROPE_FLAG = 0x2000000, EXPERT_QUEUE_EUROPE = -2 };
+	// which entries countExpertQueueEntries counts
+	enum ExpertQueueSource { EXPERT_QUEUE_SOURCE_ALL, EXPERT_QUEUE_SOURCE_SCHOOL, EXPERT_QUEUE_SOURCE_EUROPE };
 	int getExpertQueueSize() const;
 	const ExpertQueueEntry& getExpertQueueEntry(int iIndex) const;
 	int getExpertQueueIndex(int iID) const;
-	int countExpertQueueEntries(int iCityID, ProfessionTypes eProfession, int iCityPlot) const;
+	int countExpertQueueEntries(int iCityID, ProfessionTypes eProfession, int iCityPlot, ExpertQueueSource eSource = EXPERT_QUEUE_SOURCE_ALL) const;
+	bool isExpertQueueEuropeEntry(int iIndex) const; // bought in Europe, not trained in a school
+	// buying the Europe entries at turn start (switch and gold reserve in the main interface)
+	bool isExpertAutoBuy() const;
+	int getExpertBuyReserve() const;
+	void setExpertAutoBuy(bool bAutoBuy, int iReserve);
+	// experts of the queue (graduates and Europe purchases) on their way to their job: they take no other job
+	bool isExpertQueueUnit(int iUnitID) const;
+	void addExpertQueueUnit(int iUnitID, int iWaitingSince);
+	void removeExpertQueueUnit(int iUnitID);
+	int getExpertFetchShip() const; // the automated transport sent to Europe for the experts waiting there (-1 = none)
+	void setExpertFetchShip(int iUnitID);
+	// kUnit takes the queued job (city, profession, city plot or -1): it goes there with the job automation and is seated on arrival
+	void startExpertQueueJob(CvUnit& kUnit, CvCity& kCity, ProfessionTypes eProfession, int iCityPlot);
+	// the experts of the queue waiting at the dock in Europe board kShip (in Europe); returns how many did
+	int loadExpertQueueUnits(CvUnit& kShip);
+	void doExpertQueueEuropeTurn(); // turn start: buy, board ships in Europe, send an automated transport
 	int getExpertQueueRevision() const;
 	bool isExpertQueueTeachable(UnitTypes eUnit) const;
 	UnitTypes getExpertUnitForProfession(ProfessionTypes eProfession) const;
@@ -1158,6 +1177,10 @@ protected:
 	// expert queue - start
 	std::vector<ExpertQueueEntry> m_aExpertQueue;
 	int m_iExpertQueueNextID;
+	bool m_bExpertAutoBuy;
+	int m_iExpertBuyReserve;
+	std::vector<std::pair<int, int> > m_aExpertQueueUnits; // (unit ID, turn it was bought in Europe; -1 = graduate)
+	int m_iExpertFetchShip;
 	int m_iExpertQueueRevision; // UI refresh counter only. Not saved, never read by game logic.
 	void changeExpertQueueRevision();
 	void applyExpertQueueRank(int iIndex, int iRank, int iSchoolID); // gives the entry the rank (capped, swapped with the entry that has it)

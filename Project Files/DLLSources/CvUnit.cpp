@@ -15902,6 +15902,14 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 			GET_PLAYER(getOwnerINLINE()).updateGroupCycle(this);
 		}
 
+		// expert queue: a ship of a human player arriving in Europe takes the experts of the queue waiting there (not the automated
+		// transport sent for them: it takes them in its Europe routine, CvUnitAI::AI_europeUpdate, and sails back)
+		if (eState == UNIT_TRAVEL_STATE_IN_EUROPE && getDomainType() == DOMAIN_SEA && isHuman() && getTransportUnit() == NULL
+			&& GET_PLAYER(getOwnerINLINE()).getExpertFetchShip() != getID())
+		{
+			GET_PLAYER(getOwnerINLINE()).loadExpertQueueUnits(*this);
+		}
+
 		//popup europe screen
 		// WTP: not for an automated ship (trade route, automated transport): it is handled without the player, the screens of the ports (Europe, Africa, Port Royal) must
 		// not jump up at the arrival of such a ship, the player opens them himself

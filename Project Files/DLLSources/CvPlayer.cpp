@@ -2314,6 +2314,7 @@ void CvPlayer::doTurn()
 	// R&R  Abandon City, ray END
 
 	purgeExpertQueue(); // expert queue: drop entries for colonies that were lost
+	doExpertQueueEuropeTurn(); // expert queue: buy in Europe, board ships there, send an automated transport
 	// R&R, Little Extra Native Income, ray START
 	if (isNative())
 	{
@@ -19683,14 +19684,16 @@ void CvPlayer::doAction(PlayerActionTypes eAction, int iData1, int iData2, int i
 					// plus EXPERT_QUEUE_SCHOOL_ONLY_FLAG if only the school of the target city may train the expert
 					const int iBits = (iData3 > 0) ? (iData3 & (EXPERT_QUEUE_SCHOOL_ONLY_FLAG - 1)) : 0;
 					const bool bSchoolOnly = (iData3 > 0 && (iData3 & EXPERT_QUEUE_SCHOOL_ONLY_FLAG) != 0);
-					const int iRank = iBits / 256;
+					// EXPERT_QUEUE_EUROPE_FLAG: bought in Europe (no rank, no school)
+					const bool bEurope = (iData3 > 0 && (iData3 & EXPERT_QUEUE_EUROPE_FLAG) != 0);
+					const int iRank = bEurope ? 0 : iBits / 256;
 					const int iPlotData = (iData3 > 0) ? (iBits % 256) - 1 : -1;
 					int iCityPlot = -1;
 					if (kProfession.isWorkPlot() && iPlotData > CITY_HOME_PLOT && iPlotData < NUM_CITY_PLOTS)
 					{
 						iCityPlot = iPlotData;
 					}
-					addExpertQueueEntry(eUnit, iData1, eProfession, iCityPlot, iRank, bSchoolOnly ? iData1 : -1);
+					addExpertQueueEntry(eUnit, iData1, eProfession, iCityPlot, iRank, bEurope ? (int)EXPERT_QUEUE_EUROPE : (bSchoolOnly ? iData1 : -1));
 				}
 			}
 		}
@@ -19733,6 +19736,9 @@ void CvPlayer::doAction(PlayerActionTypes eAction, int iData1, int iData2, int i
 			}
 		}
 		break;
+	case PLAYER_ACTION_EXPERT_AUTO_BUY:
+		setExpertAutoBuy(iData1 != 0, iData2);
+		break;
 	// expert queue - end
 	default:
 		FAssertMsg(false, "Unknown action");
@@ -19766,13 +19772,17 @@ int CvPlayer::getExpertQueueIndex(int iID) const
 	return -1;
 }
 
-int CvPlayer::countExpertQueueEntries(int iCityID, ProfessionTypes eProfession, int iCityPlot) const
+int CvPlayer::countExpertQueueEntries(int iCityID, ProfessionTypes eProfession, int iCityPlot, ExpertQueueSource eSource) const
 {
 	// NO_PROFESSION matches every job, iCityPlot -1 matches every plot
 	int iCount = 0;
 	for (int i = 0; i < getExpertQueueSize(); ++i)
 	{
 		const ExpertQueueEntry& kEntry = m_aExpertQueue[i];
+		if (eSource != EXPERT_QUEUE_SOURCE_ALL && (eSource == EXPERT_QUEUE_SOURCE_EUROPE) != isExpertQueueEuropeEntry(i))
+		{
+			continue;
+		}
 		if (kEntry.iCityID == iCityID
 			&& (eProfession == NO_PROFESSION || kEntry.eProfession == eProfession)
 			&& (iCityPlot == -1 || kEntry.iCityPlot == iCityPlot))
@@ -19951,7 +19961,15 @@ void CvPlayer::addExpertQueueEntry(UnitTypes eUnit, int iCityID, ProfessionTypes
 	{
 		return;
 	}
-	if (iSchoolCity != -1)
+	if (iSchoolCity == EXPERT_QUEUE_EUROPE)
+	{
+		// bought in Europe: Europe must sell the expert
+		if (!canTradeWithEurope() || getEuropeUnitBuyPrice(eUnit, false) < 0)
+		{
+			return;
+		}
+	}
+	else if (iSchoolCity != -1)
 	{
 		// bound to one school: it must exist and be able to teach the expert
 		const CvCity* pSchool = getCity(iSchoolCity);
@@ -20202,7 +20220,7 @@ void CvPlayer::purgeExpertQueue()
 			m_aExpertQueue.erase(m_aExpertQueue.begin() + i);
 			bChanged = true;
 		}
-		else if (m_aExpertQueue[i].iSchoolCity != -1 && getCity(m_aExpertQueue[i].iSchoolCity) == NULL)
+		else if (m_aExpertQueue[i].iSchoolCity != -1 && m_aExpertQueue[i].iSchoolCity != EXPERT_QUEUE_EUROPE && getCity(m_aExpertQueue[i].iSchoolCity) == NULL)
 		{
 			// the bound school is gone: any school may train the expert now
 			m_aExpertQueue[i].iSchoolCity = -1;
@@ -20213,6 +20231,276 @@ void CvPlayer::purgeExpertQueue()
 	{
 		normalizeExpertQueueRanks();
 		changeExpertQueueRevision();
+	}
+}
+
+bool CvPlayer::isExpertQueueEuropeEntry(int iIndex) const
+{
+	FAssert(iIndex >= 0 && iIndex < getExpertQueueSize());
+	return m_aExpertQueue[iIndex].iSchoolCity == EXPERT_QUEUE_EUROPE;
+}
+
+bool CvPlayer::isExpertAutoBuy() const
+{
+	return m_bExpertAutoBuy;
+}
+
+int CvPlayer::getExpertBuyReserve() const
+{
+	return m_iExpertBuyReserve;
+}
+
+void CvPlayer::setExpertAutoBuy(bool bAutoBuy, int iReserve)
+{
+	m_bExpertAutoBuy = bAutoBuy;
+	m_iExpertBuyReserve = std::max(0, iReserve);
+	changeExpertQueueRevision();
+	if (getID() == GC.getGameINLINE().getActivePlayer())
+	{
+		gDLL->getInterfaceIFace()->setDirty(GameData_DIRTY_BIT, true); // the switch under the gold
+	}
+}
+
+bool CvPlayer::isExpertQueueUnit(int iUnitID) const
+{
+	for (uint i = 0; i < m_aExpertQueueUnits.size(); ++i)
+	{
+		if (m_aExpertQueueUnits[i].first == iUnitID)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void CvPlayer::addExpertQueueUnit(int iUnitID, int iWaitingSince)
+{
+	removeExpertQueueUnit(iUnitID);
+	m_aExpertQueueUnits.push_back(std::make_pair(iUnitID, iWaitingSince));
+}
+
+void CvPlayer::removeExpertQueueUnit(int iUnitID)
+{
+	for (uint i = 0; i < m_aExpertQueueUnits.size(); ++i)
+	{
+		if (m_aExpertQueueUnits[i].first == iUnitID)
+		{
+			m_aExpertQueueUnits.erase(m_aExpertQueueUnits.begin() + i);
+			return;
+		}
+	}
+}
+
+int CvPlayer::getExpertFetchShip() const
+{
+	return m_iExpertFetchShip;
+}
+
+void CvPlayer::setExpertFetchShip(int iUnitID)
+{
+	m_iExpertFetchShip = iUnitID;
+}
+
+// kUnit (a graduate on the map or an expert bought in Europe) takes its queued job: the job automation brings it to kCity (on foot or
+// with an automated transport; from Europe a ship takes it) and seats it there (CvUnitAI::AI_doAutoAssign). A field job without a
+// plot (iCityPlot -1) gets the best plot for the expert now, so that the job automation of other colonists counts it as taken.
+void CvPlayer::startExpertQueueJob(CvUnit& kUnit, CvCity& kCity, ProfessionTypes eProfession, int iCityPlot)
+{
+	CvPlayerAI& kOwner = GET_PLAYER(getID());
+	CvUnitAI& kUnitAI = static_cast<CvUnitAI&>(kUnit);
+	int iX = -1;
+	int iY = -1;
+	if (GC.getProfessionInfo(eProfession).isWorkPlot())
+	{
+		if (iCityPlot <= CITY_HOME_PLOT || iCityPlot >= NUM_CITY_PLOTS)
+		{
+			iCityPlot = kOwner.AI_expertQueuePlot(kCity, eProfession, kUnit.getUnitType());
+		}
+		const CvPlot* const pPlot = (iCityPlot > CITY_HOME_PLOT && iCityPlot < NUM_CITY_PLOTS) ? kCity.getCityIndexPlot((CityPlotTypes)iCityPlot) : NULL;
+		if (pPlot != NULL)
+		{
+			iX = pPlot->getX_INLINE();
+			iY = pPlot->getY_INLINE();
+		}
+	}
+	const bool bInEurope = kUnit.getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE;
+	addExpertQueueUnit(kUnit.getID(), bInEurope ? GC.getGameINLINE().getGameTurn() : -1);
+	// already in the colony (the school of the colony trained it): seated now
+	if (!bInEurope && kUnit.isOnMap_() && kUnit.atPlot(kCity.plot()) && !kUnit.isCargo())
+	{
+		if (kOwner.AI_expertQueueSeat(kUnit, kCity, eProfession, iX, iY))
+		{
+			removeExpertQueueUnit(kUnit.getID());
+			return;
+		}
+	}
+	kUnitAI.AI_setWfTask(CvUnitAI::WF_ASSIGN, kCity.getID(), eProfession, iX, iY, -1, -1);
+	if (kUnit.getGroup() != NULL)
+	{
+		kUnit.getGroup()->setAutomateType(AUTOMATE_ASSIGN_JOB);
+	}
+}
+
+// The experts of the queue waiting at the dock in Europe board kShip (any ship of ours in Europe: the player keeps choosing where it
+// sails; in a colony they go ashore and on to their job). Returns how many boarded.
+int CvPlayer::loadExpertQueueUnits(CvUnit& kShip)
+{
+	if (!isHuman() || kShip.getOwnerINLINE() != getID() || kShip.getUnitTravelState() != UNIT_TRAVEL_STATE_IN_EUROPE || kShip.cargoSpace() <= 0)
+	{
+		return 0;
+	}
+	int iLoaded = 0;
+	for (uint i = 0; i < m_aExpertQueueUnits.size() && !kShip.isFull(); ++i)
+	{
+		CvUnit* const pUnit = getEuropeUnitById(m_aExpertQueueUnits[i].first);
+		if (pUnit == NULL || !pUnit->canLoadUnit(&kShip, kShip.plot(), false))
+		{
+			continue;
+		}
+		loadUnitFromEurope(pUnit, &kShip);
+		if (pUnit->getTransportUnit() == &kShip)
+		{
+			if (pUnit->getGroup() != NULL)
+			{
+				pUnit->getGroup()->setAutomateType(AUTOMATE_ASSIGN_JOB);
+			}
+			m_aExpertQueueUnits[i].second = -1; // no longer waiting
+			++iLoaded;
+		}
+	}
+	if (iLoaded > 0)
+	{
+		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_BOARDED", iLoaded, kShip.getNameKey());
+		gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, kShip.getButton(), COLOR_WHITE);
+		gDLL->getInterfaceIFace()->setDirty(EuropeScreen_DIRTY_BIT, true);
+	}
+	return iLoaded;
+}
+
+// Turn start of a human player: (1) forget experts of the queue that are gone or seated, (2) buy the Europe entries of the queue while
+// the gold stays at the reserve (switch in the main interface), (3) the ships of ours in Europe take the waiting experts, (4) experts that
+// waited 2 turns: one automated transport sails to Europe for all of them (the one whose free cargo slots match their number best, among
+// those that carry nothing: a ship at the end of its tour, not one that is delivering).
+void CvPlayer::doExpertQueueEuropeTurn()
+{
+	if (!isHuman())
+	{
+		return;
+	}
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	// (1)
+	for (int i = (int)m_aExpertQueueUnits.size() - 1; i >= 0; --i)
+	{
+		const CvUnit* const pUnit = getUnit(m_aExpertQueueUnits[i].first);
+		if (pUnit == NULL || static_cast<const CvUnitAI*>(pUnit)->AI_getWfTask() != CvUnitAI::WF_ASSIGN)
+		{
+			m_aExpertQueueUnits.erase(m_aExpertQueueUnits.begin() + i);
+		}
+	}
+	// (2)
+	if (m_bExpertAutoBuy && canTradeWithEurope())
+	{
+		purgeExpertQueue();
+		for (int i = 0; i < getExpertQueueSize(); )
+		{
+			if (!isExpertQueueEuropeEntry(i))
+			{
+				++i;
+				continue;
+			}
+			const ExpertQueueEntry kEntry = m_aExpertQueue[i];
+			CvCity* const pCity = getCity(kEntry.iCityID);
+			const int iPrice = getEuropeUnitBuyPrice(kEntry.eUnit, false);
+			if (pCity == NULL || kEntry.eProfession == NO_PROFESSION || iPrice < 0)
+			{
+				++i;
+				continue;
+			}
+			// in the order of the queue: an expert the gold does not reach waits, and so do the ones behind it
+			if (getGold() - iPrice < m_iExpertBuyReserve)
+			{
+				break;
+			}
+			CvUnit* const pUnit = buyEuropeUnit(kEntry.eUnit, 100);
+			if (pUnit == NULL)
+			{
+				break;
+			}
+			removeExpertQueueEntry(kEntry.iID);
+			OOS_LOG_3("Expert queue Europe purchase", getTypeStr(kEntry.eUnit), kEntry.iCityID);
+			startExpertQueueJob(*pUnit, *pCity, kEntry.eProfession, kEntry.iCityPlot);
+			CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_BOUGHT", pUnit->getNameKey(), iPrice, pCity->getNameKey(), GC.getProfessionInfo(kEntry.eProfession).getTextKeyWide());
+			gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, pUnit->getButton(), COLOR_WHITE, pCity->getX_INLINE(), pCity->getY_INLINE());
+			// (the entry is gone: the next one has the same index)
+		}
+	}
+	// (3)
+	int iLoop;
+	for (CvUnit* pLoopUnit = firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iLoop))
+	{
+		if (pLoopUnit->getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE && pLoopUnit->getDomainType() == DOMAIN_SEA)
+		{
+			loadExpertQueueUnits(*pLoopUnit);
+		}
+	}
+	// (4)
+	const CvUnit* pFetch = (m_iExpertFetchShip >= 0) ? getUnit(m_iExpertFetchShip) : NULL;
+	if (pFetch == NULL || pFetch->getGroup() == NULL || pFetch->getGroup()->getAutomateType() != AUTOMATE_TRANSPORT_FULL)
+	{
+		m_iExpertFetchShip = -1;
+		pFetch = NULL;
+	}
+	if (pFetch != NULL)
+	{
+		// arrived in Europe (also if its Europe routine did not run): the experts board, it sails back
+		CvUnit* const pFetchShip = getUnit(m_iExpertFetchShip);
+		if (pFetchShip->getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE && pFetchShip->getUnitTravelTimer() <= 0)
+		{
+			loadExpertQueueUnits(*pFetchShip);
+			m_iExpertFetchShip = -1;
+			pFetchShip->crossOcean(UNIT_TRAVEL_STATE_FROM_EUROPE);
+		}
+		return;
+	}
+	int iWaiting = 0;
+	bool bWaitedLong = false;
+	for (uint i = 0; i < m_aExpertQueueUnits.size(); ++i)
+	{
+		if (m_aExpertQueueUnits[i].second >= 0 && getEuropeUnitById(m_aExpertQueueUnits[i].first) != NULL)
+		{
+			++iWaiting;
+			bWaitedLong = bWaitedLong || iTurn - m_aExpertQueueUnits[i].second >= 2;
+		}
+	}
+	if (!bWaitedLong)
+	{
+		return;
+	}
+	CvUnit* pBest = NULL;
+	int iBestSpace = 0;
+	for (CvUnit* pLoopUnit = firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iLoop))
+	{
+		if (pLoopUnit->getDomainType() != DOMAIN_SEA || !pLoopUnit->isOnMap_() || pLoopUnit->getUnitTravelState() != NO_UNIT_TRAVEL_STATE
+			|| pLoopUnit->getGroup() == NULL || pLoopUnit->getGroup()->getAutomateType() != AUTOMATE_TRANSPORT_FULL
+			|| pLoopUnit->hasCargo() || pLoopUnit->cargoSpace() <= 0 || !pLoopUnit->canCarryPeople())
+		{
+			continue;
+		}
+		const int iSpace = pLoopUnit->cargoSpace();
+		// enough room for all: the smallest such ship; otherwise the biggest
+		const bool bFits = iSpace >= iWaiting;
+		const bool bBestFits = pBest != NULL && iBestSpace >= iWaiting;
+		if (pBest == NULL || (bFits && (!bBestFits || iSpace < iBestSpace)) || (!bFits && !bBestFits && iSpace > iBestSpace))
+		{
+			pBest = pLoopUnit;
+			iBestSpace = iSpace;
+		}
+	}
+	if (pBest != NULL)
+	{
+		m_iExpertFetchShip = pBest->getID();
+		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_FETCH", pBest->getNameKey(), iWaiting);
+		gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, pBest->getButton(), COLOR_WHITE, pBest->getX_INLINE(), pBest->getY_INLINE());
 	}
 }
 

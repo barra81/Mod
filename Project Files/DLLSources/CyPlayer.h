@@ -438,6 +438,10 @@ public:
 	int getExpertQueueEntrySchool(int iIndex) const; // the school the entry is bound to (mode "This city" of the request popup), -1 = any school
 	int countExpertQueueEntries(int iCityID, int iProfession, int iCityPlot) const;
 	int getExpertQueueRevision() const;
+	bool isExpertQueueEuropeEntry(int iIndex) const;
+	int countExpertQueueEuropeEntries() const;
+	bool isExpertAutoBuy() const;
+	int getExpertBuyReserve() const;
 	bool isExpertQueueTeachable(int iUnit) const;
 	python::list getExpertQueueStudentPlan() const;
 	int getExpertUnitForProfession(int iProfession) const;

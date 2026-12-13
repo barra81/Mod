@@ -1765,6 +1765,30 @@ int CyPlayer::getExpertQueueRevision() const
 {
 	return m_pPlayer ? m_pPlayer->getExpertQueueRevision() : 0;
 }
+bool CyPlayer::isExpertQueueEuropeEntry(int iIndex) const
+{
+	return m_pPlayer && iIndex >= 0 && iIndex < m_pPlayer->getExpertQueueSize() && m_pPlayer->isExpertQueueEuropeEntry(iIndex);
+}
+int CyPlayer::countExpertQueueEuropeEntries() const
+{
+	int iCount = 0;
+	for (int i = 0; m_pPlayer != NULL && i < m_pPlayer->getExpertQueueSize(); ++i)
+	{
+		if (m_pPlayer->isExpertQueueEuropeEntry(i))
+		{
+			++iCount;
+		}
+	}
+	return iCount;
+}
+bool CyPlayer::isExpertAutoBuy() const
+{
+	return m_pPlayer ? m_pPlayer->isExpertAutoBuy() : false;
+}
+int CyPlayer::getExpertBuyReserve() const
+{
+	return m_pPlayer ? m_pPlayer->getExpertBuyReserve() : 0;
+}
 
 bool CyPlayer::isExpertQueueTeachable(int iUnit) const
 {
