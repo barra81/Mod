@@ -5308,7 +5308,9 @@ bool CvUnitAI::AI_wfTravelByShip(const CvCity& kTarget, CvCity* pPreferredPort)
 		CvUnit* const pLoopUnit = plot()->getUnitNodeLoop(pUnitNode);
 		if (pLoopUnit != NULL && pLoopUnit != this && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getDomainType() == DOMAIN_SEA
 			&& (pLoopUnit->AI_getUnitAIType() == UNITAI_TRANSPORT_SEA || pLoopUnit->AI_getUnitAIType() == UNITAI_TRANSPORT_COAST) && CvPlayerAI::AI_shipCanReachCity(pLoopUnit->getUnitType(), kTarget)
-			&& canLoadUnit(pLoopUnit, plot(), true))
+			&& canLoadUnit(pLoopUnit, plot(), true)
+			// (a ship with goods takes him far only after he has waited long enough)
+			&& (kOwner.AI_wfLearnWaitTurns(getID(), false) >= WF_MAX_SHIP_WAIT || !static_cast<CvUnitAI*>(pLoopUnit)->AI_goodsComeFirst(*kTarget.plot())))
 		{
 			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d %S boards %S in %S for its job in %S (waited %d turns)", getOwnerINLINE(), kOwner.getCivilizationDescription(0),
 				GC.getGameINLINE().getGameTurn(), getName().GetCString(), pLoopUnit->getName().GetCString(), pPort->getName().GetCString(), kTarget.getName().GetCString(),
@@ -5338,6 +5340,35 @@ bool CvUnitAI::AI_canCarryTo(const CvUnit& kPassenger) const
 	}
 	const CvCity* const pDestination = static_cast<const CvUnitAI&>(kPassenger).AI_transportDestinationCity();
 	return pDestination == NULL || CvPlayerAI::AI_shipCanReachCity(getUnitType(), *pDestination);
+}
+
+// WTP: an AI ship with goods aboard takes no passenger on a voyage of more than 3 turns; the goods would be carried around with him (an
+// English carrack brought a native trader to a far village for 12 turns with its goods for Europe aboard). He waits for another ship.
+// The path search ends after 3 turns and runs only if the distance allows the voyage at all.
+bool CvUnitAI::AI_goodsComeFirst(const CvPlot& kDestination) const
+{
+	static const int MAX_TURNS_WITH_GOODS = 3;
+	if (isHuman() || getDomainType() != DOMAIN_SEA || !hasCargo())
+	{
+		return false;
+	}
+	bool bGoods = false;
+	CLLNode<IDInfo>* pUnitNode = plot()->headUnitNode();
+	while (pUnitNode != NULL && !bGoods)
+	{
+		const CvUnit* const pLoopUnit = plot()->getUnitNodeLoop(pUnitNode);
+		bGoods = pLoopUnit != NULL && pLoopUnit->getTransportUnit() == this && pLoopUnit->isGoods();
+	}
+	if (!bGoods)
+	{
+		return false;
+	}
+	if (stepDistance(getX_INLINE(), getY_INLINE(), kDestination.getX_INLINE(), kDestination.getY_INLINE()) > MAX_TURNS_WITH_GOODS * baseMoves())
+	{
+		return true;
+	}
+	int iPathTurns;
+	return !generatePath(&kDestination, MOVE_IGNORE_DANGER, true, &iPathTurns, MAX_TURNS_WITH_GOODS) || iPathTurns > MAX_TURNS_WITH_GOODS;
 }
 
 // WTP: put passengers ashore whose destination is this plot or who have none; settlers and treasures stay aboard
@@ -11002,6 +11033,7 @@ bool CvUnitAI::AI_spreadTradePosts()
 		if (pLoopUnit != NULL && pLoopUnit != this && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getDomainType() == DOMAIN_SEA
 			&& CvPlayerAI::AI_isWfShip(*pLoopUnit) && !static_cast<CvUnitAI*>(pLoopUnit)->AI_isNativeTradeShip()
 			&& pLoopUnit->AI_getUnitAIState() != UNITAI_STATE_EXPLORER_SHIP && canLoadUnit(pLoopUnit, plot(), true)
+			&& !static_cast<CvUnitAI*>(pLoopUnit)->AI_goodsComeFirst(*pBestWaterPlot)
 			&& pLoopUnit->getGroup()->generatePath(plot(), pBestWaterPlot, MOVE_IGNORE_DANGER, true, NULL))
 		{
 			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_TRADE, getOwnerINLINE(), "WTP trader: Player %d (%S) turn %d %S boards %S in %S for a trade post in %S (waited %d turns)", getOwnerINLINE(), kOwner.getCivilizationDescription(0),

@@ -535,6 +535,7 @@ protected:
 	void AI_unloadPassengers(bool bAll);
 	bool AI_wfTravelByShip(const CvCity& kTarget, CvCity* pPreferredPort);
 	bool AI_canCarryTo(const CvUnit& kPassenger) const; // WTP
+	bool AI_goodsComeFirst(const CvPlot& kDestination) const; // WTP
 	bool AI_isAfricaWorthy(YieldTypes eYield) const; // WTP
 	bool AI_collectGoodsForAfrica(); // WTP
 	bool AI_isSoldier() const;
