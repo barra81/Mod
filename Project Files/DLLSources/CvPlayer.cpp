@@ -21432,18 +21432,6 @@ void CvPlayer::doExpertQueueEuropeTurn()
 		m_iExpertFetchShip = -1;
 		pFetch = NULL;
 	}
-	if (pFetch != NULL)
-	{
-		// arrived in Europe (also if its Europe routine did not run): the experts board, it sails back
-		CvUnit* const pFetchShip = getUnit(m_iExpertFetchShip);
-		if (pFetchShip->getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE && pFetchShip->getUnitTravelTimer() <= 0)
-		{
-			loadExpertQueueUnits(*pFetchShip);
-			m_iExpertFetchShip = -1;
-			pFetchShip->crossOcean(UNIT_TRAVEL_STATE_FROM_EUROPE);
-		}
-		return;
-	}
 	int iWaiting = 0;
 	bool bWaitedLong = false;
 	for (uint i = 0; i < m_aExpertQueueUnits.size(); ++i)
@@ -21453,6 +21441,24 @@ void CvPlayer::doExpertQueueEuropeTurn()
 			++iWaiting;
 			bWaitedLong = bWaitedLong || iTurn - m_aExpertQueueUnits[i].second >= 2;
 		}
+	}
+	if (pFetch != NULL)
+	{
+		CvUnit* const pFetchShip = getUnit(m_iExpertFetchShip);
+		if (pFetchShip->getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE && pFetchShip->getUnitTravelTimer() <= 0)
+		{
+			// arrived in Europe (also if its Europe routine did not run): the experts board, it sails back
+			loadExpertQueueUnits(*pFetchShip);
+			m_iExpertFetchShip = -1;
+			pFetchShip->crossOcean(UNIT_TRAVEL_STATE_FROM_EUROPE);
+		}
+		else if (iWaiting == 0)
+		{
+			// another ship took them meanwhile: the fetch ship is free again (on the map it goes back to its usual work; already crossing
+			// the ocean, it does in Europe what an automated transport does there)
+			m_iExpertFetchShip = -1;
+		}
+		return;
 	}
 	if (!bWaitedLong)
 	{
