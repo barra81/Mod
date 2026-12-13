@@ -175,7 +175,6 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	def readRecipes(self):
 		dEdges = {}
 		iFood = gc.getInfoTypeForString("YIELD_FOOD")
-		aIngredients = [gc.getInfoTypeForString("YIELD_BARLEY"), gc.getInfoTypeForString("YIELD_RICE"), gc.getInfoTypeForString("YIELD_CASSAVA")]
 		for iProfession in range(gc.getNumProfessionInfos()):
 			kProfession = gc.getProfessionInfo(iProfession)
 			aIn = []
@@ -188,8 +187,9 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 					aOut.append(kProfession.getYieldsProduced(i))
 			for iIn in aIn:
 				for iOut in aOut:
-					# (the bakers that turn barley, rice or cassava into food are no chain of their own: these goods are only ingredients, they make no food by themselves)
-					if iIn != iOut and not (iOut == iFood and iIn in aIngredients):
+					# (food is no chain: barley, rice, cassava and the livestock are only ingredients, they make no food by themselves; the butchers stay in the chains of the
+					# goods they make besides food: hides, wool, down)
+					if iIn != iOut and iOut != iFood:
 						dEdges[(iIn, iOut)] = True
 		self.aRecipes = dEdges.keys()
 		self.aRecipes.sort()
