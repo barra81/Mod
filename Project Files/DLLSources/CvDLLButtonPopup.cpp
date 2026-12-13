@@ -4702,7 +4702,7 @@ static bool launchExpertQueueQuickMenu(CvPopup* pPopup, CvPopupInfo& info, const
 		}
 		const bool bTrainable = kCity.canTeach(eExpert) || kPlayer.isExpertQueueUnitTrainable(eExpert);
 		// (Europe sells experts for a job only: those without a job are not bought)
-		const int iPrice = (eProfession != NO_PROFESSION && bEuropeTrade) ? kPlayer.getEuropeUnitBuyPrice(eExpert, false) : -1;
+		const int iPrice = (eProfession != NO_PROFESSION && bEuropeTrade) ? kPlayer.getEuropeUnitBuyPrice(eExpert) : -1; // (the price now, with the rise by earlier purchases)
 
 		// one line: [expert icon] [job] [Train] [Buy in Europe (price)]
 		gDLL->getInterfaceIFace()->popupStartHLayout(pPopup, 0);
@@ -4907,7 +4907,7 @@ bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &i
 		// WIDGET_EXPERT_QUEUE with data2 = 10 + city ID: the tooltip lists the equipment the expert needs for active service and where he can be trained (a click does nothing)
 		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"", GC.getUnitInfo(eExpert).getButton(), -1, WIDGET_EXPERT_QUEUE, eExpert, 10 + pCity->getID());
 		// Europe: Europe sells the expert (the price in the row)
-		const int iEuropePrice = bEurope && kPlayer.canTradeWithEurope() ? kPlayer.getEuropeUnitBuyPrice(eExpert, false) : -1;
+		const int iEuropePrice = bEurope && kPlayer.canTradeWithEurope() ? kPlayer.getEuropeUnitBuyPrice(eExpert) : -1; // (the price now, with the rise by earlier purchases)
 		const bool bTrainable = bEurope ? iEuropePrice >= 0 : (pCity->canTeach(eExpert) || (bAllSchools && kPlayer.isExpertQueueUnitTrainable(eExpert)));
 		if (iEuropePrice >= 0)
 		{

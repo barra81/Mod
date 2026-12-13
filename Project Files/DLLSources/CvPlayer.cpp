@@ -20435,7 +20435,7 @@ void CvPlayer::doExpertQueueEuropeTurn()
 			}
 			const ExpertQueueEntry kEntry = m_aExpertQueue[i];
 			CvCity* const pCity = getCity(kEntry.iCityID);
-			const int iPrice = getEuropeUnitBuyPrice(kEntry.eUnit, false);
+			const int iPrice = getEuropeUnitBuyPrice(kEntry.eUnit); // (the price now, as buyEuropeUnit takes it)
 			if (pCity == NULL || kEntry.eProfession == NO_PROFESSION || iPrice < 0)
 			{
 				++i;
