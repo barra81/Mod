@@ -544,9 +544,9 @@ class CvMainInterface:
 	dBarSpecial = {}
 	BUTTON_BUILDING_UPGRADE_CLOSE = 760 # WTP: building upgrade panel of the city screen: close
 	# expert queue: buy the Europe entries at turn start (switch) and the gold kept after a purchase (arrows)
-	BUTTON_EXPERT_AUTO_BUY = 760
-	BUTTON_EXPERT_RESERVE_DOWN = 761
-	BUTTON_EXPERT_RESERVE_UP = 762
+	BUTTON_EXPERT_AUTO_BUY = 790
+	BUTTON_EXPERT_RESERVE_DOWN = 791
+	BUTTON_EXPERT_RESERVE_UP = 792
 	iExpertReservePending = None # the reserve last clicked until the game has it
 
 	def numPlotListButtons( self ):
