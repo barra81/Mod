@@ -116,7 +116,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.iCity = g_PresetCity
 			g_PresetCity = None
 		self.iYield = -1 # the good of the curves: -1: all goods (value in gold)
-		self.bChains = False # the table shows the goods (False) or the production chains (True)
+		self.bChains = True # the table shows the goods (False) or the production chains (True, standard)
 		self.iChartWin = 0 # the period of the curve: the number in CHART_WINDOWS (a click on a row of the table starts with the last 20 turns)
 		self.tChain = None # the chain of the curve CURVE_CHAIN: (raw material, product)
 		self.aTableRows = [] # what the rows of the table stand for: the good (goods table) or the pair (raw material, product) (chains table); a click on a row shows its curve
@@ -174,6 +174,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	# that changes them is followed), sorted by the names
 	def readRecipes(self):
 		dEdges = {}
+		iFood = gc.getInfoTypeForString("YIELD_FOOD")
+		aIngredients = [gc.getInfoTypeForString("YIELD_BARLEY"), gc.getInfoTypeForString("YIELD_RICE"), gc.getInfoTypeForString("YIELD_CASSAVA")]
 		for iProfession in range(gc.getNumProfessionInfos()):
 			kProfession = gc.getProfessionInfo(iProfession)
 			aIn = []
@@ -186,7 +188,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 					aOut.append(kProfession.getYieldsProduced(i))
 			for iIn in aIn:
 				for iOut in aOut:
-					if iIn != iOut:
+					# (the bakers that turn barley, rice or cassava into food are no chain of their own: these goods are only ingredients, they make no food by themselves)
+					if iIn != iOut and not (iOut == iFood and iIn in aIngredients):
 						dEdges[(iIn, iOut)] = True
 		self.aRecipes = dEdges.keys()
 		self.aRecipes.sort()
@@ -855,16 +858,16 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				continue
 			iSurplus = dMade.get(iRaw, 0) - dUsed.get(iRaw, 0)
 			(iChainUsed, iChainMade) = dChains.get((iRaw, iProduct), (0, 0))
-			# the figures of the columns after the name, the key of a column is its figure (the name: the names of the raw material and the product); the standard: the product made, the most first
+			# the figures of the columns after the name, the key of a column is its figure (the name: the names of the raw material and the product); the standard: what the citizens of the chain take now (used by chain; the chains that really run first), the most first
 			aFigures = [dMade.get(iRaw, 0), dUsed.get(iRaw, 0), iChainUsed, iSurplus, dStock.get(iRaw, 0), dMade.get(iProduct, 0), iChainMade, dStock.get(iProduct, 0)]
 			if self.aSortCol[1] < 0:
-				aKey = dMade.get(iProduct, 0)
+				aKey = iChainUsed
 			elif self.aSortCol[1] == 0:
 				aKey = gc.getYieldInfo(iRaw).getDescription() + u" " + gc.getYieldInfo(iProduct).getDescription()
 			else:
 				aKey = aFigures[self.aSortCol[1] - 1]
 			# (ties: by the product made, then by the names, so the order stays the same from click to click)
-			aSorted.append((aKey, dMade.get(iProduct, 0), gc.getYieldInfo(iProduct).getDescription(), iRaw, iProduct, aFigures))
+			aSorted.append((aKey, iChainMade, gc.getYieldInfo(iProduct).getDescription(), iRaw, iProduct, aFigures))
 		aSorted.sort()
 		if self.aSortDesc[1]:
 			aSorted.reverse()
