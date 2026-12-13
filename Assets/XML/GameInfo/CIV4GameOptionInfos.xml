@@ -178,6 +178,13 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
+			<Type>GAMEOPTION_NEW_MOVEMENT_COST</Type>
+			<Description>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST</Description>
+			<Help>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST_HELP</Help>
+			<bDefault>1</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
 			<Type>GAMEOPTION_HEADER_INTERFACE</Type>
 			<Description>TXT_KEY_GAMEOPTION_HEADER_INTERFACE</Description>
 			<Help>TXT_KEY_GAMEOPTION_HEADER_HELP</Help>
@@ -217,13 +224,6 @@
 			<Description>TXT_KEY_GAMEOPTION_HEADER_LEGACY</Description>
 			<Help>TXT_KEY_GAMEOPTION_HEADER_LEGACY_HELP</Help>
 			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
-			<Type>GAMEOPTION_NEW_MOVEMENT_COST</Type>
-			<Description>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST</Description>
-			<Help>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST_HELP</Help>
-			<bDefault>1</bDefault>
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
