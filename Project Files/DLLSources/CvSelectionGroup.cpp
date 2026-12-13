@@ -440,6 +440,30 @@ void CvSelectionGroup::pushMission(MissionTypes eMission, int iData1, int iData2
 
 	FAssert(getOwnerINLINE() != NO_PLAYER);
 
+	// WTP: transport to a city or plot: no mission in the queue; each unit of the group sets out alone with the travel
+	// automation (it walks or takes an automated transport)
+	if (eMission == MISSION_TRANSPORT_TO)
+	{
+		if (isBusy())
+		{
+			return;
+		}
+		std::vector<CvUnitAI*> apUnits;
+		for (CLLNode<IDInfo>* pUnitNode = headUnitNode(); pUnitNode != NULL; pUnitNode = nextUnitNode(pUnitNode))
+		{
+			CvUnit* const pLoopUnit = ::getUnit(pUnitNode->m_data);
+			if (pLoopUnit != NULL && pLoopUnit->canTransportTo())
+			{
+				apUnits.push_back(static_cast<CvUnitAI*>(pLoopUnit));
+			}
+		}
+		for (uint i = 0; i < apUnits.size(); ++i)
+		{
+			apUnits[i]->AI_startTravel(iData1, iData2);
+		}
+		return;
+	}
+
 	if (!bAppend)
 	{
 		if (isBusy())
@@ -687,6 +711,17 @@ bool CvSelectionGroup::canStartMission(int iMission, int iData1, int iData2, CvP
 		case MISSION_ROUTE_TO_COUNTRY_ROAD:
 			{
 				if (!(pPlot->at(iData1, iData2)) || canBuildRoute(pPlot, ROUTE_COUNTRY_ROAD))
+				{
+					return true;
+				}
+				break;
+			}
+
+		// WTP: transport to a plot: a land plot other than the unit's own
+		case MISSION_TRANSPORT_TO:
+			{
+				const CvPlot* const pTarget = GC.getMap().plotINLINE(iData1, iData2);
+				if (pTarget != NULL && !pTarget->isWater() && !pPlot->at(iData1, iData2) && pLoopUnit->canTransportTo())
 				{
 					return true;
 				}
@@ -1663,6 +1698,14 @@ bool CvSelectionGroup::canDoInterfaceMode(InterfaceModeTypes eInterfaceMode) con
 				{
 					return true;
 				}
+			}
+			break;
+
+		// WTP: transport to a plot (walks or takes an automated transport)
+		case INTERFACEMODE_TRANSPORT_TO:
+			if (pLoopUnit->canTransportTo())
+			{
+				return true;
 			}
 			break;
 		}
@@ -2711,7 +2754,7 @@ bool CvSelectionGroup::groupDeclareWar(CvPlot* pPlot, bool bForce)
 	{
 		if (ePlotTeam != NO_TEAM && kTeam.AI_isSneakAttackReady(ePlotTeam))
 		{
-			if (kTeam.canDeclareWar(ePlotTeam))
+			if (kTeam.canDeclareWar(ePlotTeam) && kTeam.AI_mayDeclareWarAsNative(ePlotTeam))
 			{
 				kTeam.declareWar(ePlotTeam, true, NO_WARPLAN);
 			}
@@ -3526,21 +3569,70 @@ bool CvSelectionGroup::isAutomated() const
 }
 
 
-void CvSelectionGroup::setAutomateType(AutomateTypes eNewValue)
+void CvSelectionGroup::setAutomateType(AutomateTypes eNewValue, bool bImplicit)
 {
 	FAssert(getOwnerINLINE() != NO_PLAYER);
 
 	if (getAutomateType() != eNewValue)
 	{
+		const AutomateTypes eOldValue = getAutomateType();
 		m_eAutomateType = eNewValue;
 
 		clearMissionQueue();
 		setActivityType(ACTIVITY_AWAKE);
 
+		// WTP: native trade automation: the ship gets its home colony and trade state (a ship that lost the automation on its way
+		// to or from Europe keeps them); it drops them when switched to another automation
+		if (eNewValue == AUTOMATE_NATIVE_TRADE && getHeadUnit() != NULL)
+		{
+			CvUnitAI* const pTrader = static_cast<CvUnitAI*>(getHeadUnit());
+			if (!pTrader->AI_hasNativeTradeAutomation())
+			{
+				pTrader->AI_startNativeTrade();
+			}
+		}
+		else if (eOldValue == AUTOMATE_NATIVE_TRADE && eNewValue != NO_AUTOMATE && getHeadUnit() != NULL)
+		{
+			getHeadUnit()->AI_setUnitAIState(UNITAI_STATE_DEFAULT);
+		}
+		// WTP: native supply automation: the ship gets its home colony (the nearest one) and drops it when switched off
+		if (eNewValue == AUTOMATE_NATIVE_SUPPLY && getHeadUnit() != NULL)
+		{
+			static_cast<CvUnitAI*>(getHeadUnit())->AI_startNativeSupply();
+		}
+		else if (eOldValue == AUTOMATE_NATIVE_SUPPLY && eNewValue != AUTOMATE_NATIVE_TRADE && getHeadUnit() != NULL)
+		{
+			static_cast<CvUnitAI*>(getHeadUnit())->AI_clearNativeTradeHome();
+		}
+		// WTP: automatic job assignment: the colonist gets its job (none: the automation is off again); switched off, it drops it
+		if (eNewValue == AUTOMATE_ASSIGN_JOB && getHeadUnit() != NULL)
+		{
+			CvUnitAI* const pColonist = static_cast<CvUnitAI*>(getHeadUnit());
+			if (pColonist->AI_getWfTask() != CvUnitAI::WF_ASSIGN && !pColonist->AI_startAutoAssign())
+			{
+				m_eAutomateType = NO_AUTOMATE;
+			}
+		}
+		else if (eOldValue == AUTOMATE_ASSIGN_JOB && !bImplicit && getHeadUnit() != NULL
+			&& static_cast<CvUnitAI*>(getHeadUnit())->AI_getWfTask() == CvUnitAI::WF_ASSIGN)
+		{
+			static_cast<CvUnitAI*>(getHeadUnit())->AI_clearWfTask();
+		}
+		// WTP: transport to a city or plot: switched off, the unit drops its journey
+		if (eOldValue == AUTOMATE_TRAVEL && !bImplicit && getHeadUnit() != NULL
+			&& static_cast<CvUnitAI*>(getHeadUnit())->AI_getWfTask() == CvUnitAI::WF_TRAVEL)
+		{
+			static_cast<CvUnitAI*>(getHeadUnit())->AI_clearWfTask();
+		}
+
 		// if canceling automation, cancel on cargo as well
 		if (eNewValue == NO_AUTOMATE)
 		{
-			getHeadUnit()->AI_setUnitAIState(UNITAI_STATE_DEFAULT);
+			// WTP: not when a unit only leaves the group (the native trade ship keeps its trade state)
+			if (!bImplicit && getHeadUnit() != NULL)
+			{
+				getHeadUnit()->AI_setUnitAIState(UNITAI_STATE_DEFAULT);
+			}
 
 			CvPlot* pPlot = plot();
 			if (pPlot != NULL)
@@ -3555,7 +3647,8 @@ void CvSelectionGroup::setAutomateType(AutomateTypes eNewValue)
 						CvUnit* pTransportUnit = pCargoUnit->getTransportUnit();
 						if (pTransportUnit != NULL && pTransportUnit->getGroup() == this)
 						{
-							pCargoUnit->getGroup()->setAutomateType(NO_AUTOMATE);
+							// WTP: passengers keep their tasks (colonists with the job automation keep their job)
+							pCargoUnit->getGroup()->setAutomateType(NO_AUTOMATE, true);
 						}
 					}
 				}
@@ -3683,6 +3776,7 @@ int CvSelectionGroup::getPathLength() const
 // generatePath and thus attempting to access the internal pf state to get the nodes will be invalid!
 bool CvSelectionGroup::generatePath(const CvPlot* pFromPlot, const CvPlot* pToPlot, int iFlags, bool bReuse, int* piPathTurns, int iMaxPath, bool bUseTempFinder, bool bCalledFromPython) const
 {
+	MOD_PROFILE("CvSelectionGroup::generatePath");
 	PROFILE("CvSelectionGroup::generatePath()");
 
 	if (pFromPlot == NULL || pToPlot == NULL) {
@@ -3818,7 +3912,7 @@ CLLNode<IDInfo>* CvSelectionGroup::deleteUnitNode(CLLNode<IDInfo>* pNode)
 
 	if (getOwnerINLINE() != NO_PLAYER)
 	{
-		setAutomateType(NO_AUTOMATE);
+		setAutomateType(NO_AUTOMATE, true); // WTP: implicit (the unit keeps its task)
 		clearMissionQueue();
 
 		switch (getActivityType())
