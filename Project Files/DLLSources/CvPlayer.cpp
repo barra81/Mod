@@ -20369,7 +20369,8 @@ void CvPlayer::startExpertQueueJob(CvUnit& kUnit, CvCity& kCity, ProfessionTypes
 // sails; in a colony they go ashore and on to their job). Returns how many boarded.
 int CvPlayer::loadExpertQueueUnits(CvUnit& kShip)
 {
-	if (!isHuman() || kShip.getOwnerINLINE() != getID() || kShip.getUnitTravelState() != UNIT_TRAVEL_STATE_IN_EUROPE || kShip.cargoSpace() <= 0)
+	if (!isHuman() || kShip.getOwnerINLINE() != getID() || kShip.getUnitTravelState() != UNIT_TRAVEL_STATE_IN_EUROPE || kShip.cargoSpace() <= 0
+		|| !kShip.canCarryPeople()) // (a ship that takes no colonists, e.g. a fishing or cargo-only ship)
 	{
 		return 0;
 	}
