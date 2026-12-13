@@ -444,6 +444,7 @@ public:
 	int getExpertBuyReserve() const;
 	bool isExpertQueueTeachable(int iUnit) const;
 	python::list getExpertQueueStudentPlan() const;
+	python::list getIncomingAssignJobs(int iCityID) const; // WTP: colonists on their way to a job in the city: (unit type, profession, city plot index or -1 for a building, unit ID)
 	int getExpertUnitForProfession(int iProfession) const;
 	// expert queue - end
 

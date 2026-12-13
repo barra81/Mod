@@ -1103,5 +1103,11 @@
 		<German>Details...</German>
 		<Russian>Подробнее...</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_ASSIGN_JOB_INCOMING</Tag>
+		<English>%s1 is on the way to this job (Auto-Assign).</English>
+		<German>%s1 ist auf dem Weg zu diesem Arbeitsplatz (Auto-Assign).</German>
+		<Russian>%s1 уже в пути к этой работе (автоназначение).</Russian>
+	</TEXT>
 	<!-- expert queue - end -->
 </Civ4GameText>

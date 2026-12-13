@@ -92,6 +92,7 @@ void CyPlayerPythonInterface4(python::class_<CyPlayer>& x)
 		.def("isExpertAutoBuy", &CyPlayer::isExpertAutoBuy, "bool () - the Europe entries are bought at turn start")
 		.def("getExpertBuyReserve", &CyPlayer::getExpertBuyReserve, "int () - gold kept after a purchase of a Europe entry")
 		.def("isExpertQueueTeachable", &CyPlayer::isExpertQueueTeachable, "bool (int /*UnitTypes*/ iUnit)")
+		.def("getIncomingAssignJobs", &CyPlayer::getIncomingAssignJobs, "list (int iCityID) - colonists on their way to a job in the city: (unit type, profession, city plot index or -1, unit ID)")
 		.def("getExpertQueueStudentPlan", &CyPlayer::getExpertQueueStudentPlan, "list () - [number of students, (school city ID, turns) per queue entry]")
 		.def("getExpertUnitForProfession", &CyPlayer::getExpertUnitForProfession, "int /*UnitTypes*/ (int /*ProfessionTypes*/ iProfession)")
 		// expert queue - end
