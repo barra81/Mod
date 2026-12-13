@@ -2048,6 +2048,33 @@ class CvTransportRoutesOverview:
 				aRows.append((iTurn, dTurns.get(iTurn, [0, 0, 0])))
 		return aRows
 
+	# the gold of the goods of the last iTurns completed turns (the period of the curve): {good: [sold gold, bought gold, value unloaded in colonies]}, from the history per turn and
+	# good (it has no amounts of goods and no places, so only the value by good in gold follows the period)
+	def readGoodWindowSums(self, aUnits, iTurns):
+		dSums = {}
+		try:
+			szData = self.player.getTransportGoodHistoryData(u",".join([str(i) for i in aUnits]))
+		except:
+			return dSums
+		iLast = gc.getGame().getGameTurn() - 1
+		iFirst = iLast - iTurns + 1
+		for szLine in szData.split(u"\n"):
+			aParts = szLine.split(u"\t")
+			if len(aParts) < 5:
+				continue
+			try:
+				iTurn = int(aParts[0])
+				if iTurn < iFirst or iTurn > iLast:
+					continue
+				iYield = int(aParts[1])
+				if not dSums.has_key(iYield):
+					dSums[iYield] = [0, 0, 0]
+				for i in range(3):
+					dSums[iYield][i] += int(aParts[2 + i])
+			except:
+				pass
+		return dSums
+
 	# the details of the transports added up: "yields" good -> [sold amount, sold gold, taxes, bought amount, bought gold, colony amount, colony value, deal amount],
 	# "places" [(key, name, amount, value, turns standing still)], "danger" [turns near an enemy, stops, attacked, turns], "blocks" [(start turn, [earnings,
 	# slots, colony value, turns])] (the last block is the one that runs now). None without data
@@ -2328,6 +2355,13 @@ class CvTransportRoutesOverview:
 		self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_RANK", ()), iX, iY2, iThirdW)
 		self.addChartButton(iX, iY2, iThirdW, 30, BTN_GOODS) # (after the title: a later widget gets the click)
 		self.addChartText(self.getLegendText([cGreen, cBlue], [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_SOLD", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]), iX + 10, iY2 + 32, iThirdW - 20, 26)
+		# the period of the curve (a click on the curve) also counts for the value in gold; the amounts of goods have no history per turn and stay as the view above has them
+		if (not self.bGoodsAmount) and CvTroLook.PERIODS[self.iDetCurveWin] > 0 and dDetail.has_key("units"):
+			dWindow = self.readGoodWindowSums(dDetail["units"], CvTroLook.PERIODS[self.iDetCurveWin])
+			dYields = {}
+			for iYield in dWindow.keys():
+				aWindow = dWindow[iYield]
+				dYields[iYield] = [0, aWindow[0], 0, 0, aWindow[1], 0, aWindow[2], 0]
 		aRows = []
 		for iYield in dYields.keys():
 			aValues = dYields[iYield]
