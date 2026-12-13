@@ -1733,7 +1733,8 @@ void CvGame::updateSelectionList()
 	CvUnit* pHeadSelectedUnit = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
 
 	if (pHeadSelectedUnit != NULL && pHeadSelectedUnit->getID() == g_iKeepSelectedUnit && g_iKeepSelectedTurn == getGameTurn()
-		&& pHeadSelectedUnit->getOwnerINLINE() == getActivePlayer() && pHeadSelectedUnit->getGroup()->isAutomated())
+		&& pHeadSelectedUnit->getOwnerINLINE() == getActivePlayer() && pHeadSelectedUnit->getGroup()->isAutomated()
+		&& pHeadSelectedUnit->getGroup()->canAllMove()) // (once it has used its moves, the game goes on to the next unit)
 	{
 		return;
 	}
