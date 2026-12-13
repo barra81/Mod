@@ -209,6 +209,12 @@ class CvExpertQueueScreen:
 				szStudent = localText.changeTextColor(localText.getText("TXT_KEY_EXPERT_QUEUE_STUDENT_NONE", ()), ColorTypes.COLOR_RED)
 
 			iCost = self.getCost(lCities, pSchool, iUnit, iCity)
+			# bought in Europe (request popup, mode "Buy in Europe"): no school, the price in Europe
+			if player.isExpertQueueEuropeEntry(i):
+				szEurope = localText.getText("TXT_KEY_EXPERT_QUEUE_MODE_EUROPE", ())
+				szSchools = szEurope
+				szStudent = szEurope
+				iCost = player.getEuropeUnitBuyPrice(iUnit)
 			szCost = u"-"
 			if iCost >= 0:
 				iTotalCost += iCost

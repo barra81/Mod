@@ -14989,7 +14989,19 @@ bool CvCity::trainExpertQueueEntry(int iStudentId, int iEntryID)
 	if (pExpert != NULL)
 	{
 		CvCity* pTarget = (kEntry.iCityID != -1) ? kOwner.getCity(kEntry.iCityID) : NULL;
-		pExpert->startExpertQueueTrip(*this, pTarget, kEntry.eProfession);
+		if (pTarget != NULL && kEntry.eProfession != NO_PROFESSION && pExpert->isOnMap_())
+		{
+			// a job: the job automation brings the expert there and seats him (in this colony: at once)
+			const CvWString szJob = GC.getProfessionInfo(kEntry.eProfession).getDescription();
+			CvWString szBuffer = gDLL->getText((pTarget == this) ? "TXT_KEY_EXPERT_QUEUE_GRADUATED_SEATED" : "TXT_KEY_EXPERT_QUEUE_GRADUATED_TO_JOB",
+				pExpert->getUnitInfo().getTextKeyWide(), getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+			gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, pExpert->coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, pExpert->getButton(), COLOR_WHITE, true, true);
+			kOwner.startExpertQueueJob(*pExpert, *pTarget, kEntry.eProfession, kEntry.iCityPlot);
+		}
+		else
+		{
+			pExpert->startExpertQueueTrip(*this, pTarget, kEntry.eProfession);
+		}
 	}
 	return true;
 }

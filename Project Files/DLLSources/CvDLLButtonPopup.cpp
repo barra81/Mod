@@ -41,7 +41,10 @@ static const int WP_BUTTON_BASE = 1000000000;
 // trained by any school. false = this city: only the experts the school of the city of the popup can teach; the entries made in this mode
 // are only for the school of this city. Changed by the button at the top of the popup, which opens the popup again. Local to the player
 // (user interface only).
-static bool s_bExpertQueueAllSchools = true;
+// WTP: third mode: buy in Europe. The entries made in it are bought at turn start (switch and gold reserve in the main interface),
+// the expert sails over and goes to his job by himself.
+enum { EXPERT_QUEUE_MODE_ALL, EXPERT_QUEUE_MODE_CITY, EXPERT_QUEUE_MODE_EUROPE, NUM_EXPERT_QUEUE_MODES };
+static int s_iExpertQueueMode = EXPERT_QUEUE_MODE_ALL;
 static const int EXPERT_QUEUE_TOGGLE_BUTTON = 1000; // button number of that button
 
 // Spinners of the request popup (launchExpertQueueJobPopup). Count spinner: the profession of a job, or NUM_PROFESSION_TYPES + unit for
@@ -59,10 +62,11 @@ static int expertQueuePrioritySpinner(ProfessionTypes eProfession, UnitTypes eUn
 // The entries of one row of the popup: a job at a spot (eProfession, iCityPlot) or an expert without a job (eUnit) for the city.
 static void getExpertQueueRowEntries(const CvPlayer& kPlayer, int iCityID, ProfessionTypes eProfession, UnitTypes eUnit, int iCityPlot, std::vector<int>& aiIDs)
 {
+	const bool bEurope = (s_iExpertQueueMode == EXPERT_QUEUE_MODE_EUROPE);
 	for (int i = 0; i < kPlayer.getExpertQueueSize(); ++i)
 	{
 		const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(i);
-		if (kEntry.iCityID != iCityID)
+		if (kEntry.iCityID != iCityID || kPlayer.isExpertQueueEuropeEntry(i) != bEurope)
 		{
 			continue;
 		}
@@ -113,7 +117,7 @@ static bool isExpertQueueRowRequestBefore(const ExpertQueueRowRequest& kFirst, c
 // bSchoolOnly: the experts that are added are only for the school of the city iCityID (mode "this city" of the popup)
 static void syncExpertQueueRows(PlayerTypes ePlayer, int iCityID, std::vector<ExpertQueueRowRequest>& aRows, bool bSchoolOnly)
 {
-	const int iSchoolFlag = bSchoolOnly ? CvPlayer::EXPERT_QUEUE_SCHOOL_ONLY_FLAG : 0;
+	const int iSchoolFlag = (s_iExpertQueueMode == EXPERT_QUEUE_MODE_EUROPE) ? CvPlayer::EXPERT_QUEUE_EUROPE_FLAG : (bSchoolOnly ? CvPlayer::EXPERT_QUEUE_SCHOOL_ONLY_FLAG : 0);
 	const CvPlayer& kPlayer = GET_PLAYER(ePlayer);
 	for (uint i = 0; i < aRows.size(); ++i)
 	{
@@ -1679,11 +1683,11 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 				kRow.iRank = pPopupReturn->getSpinnerWidgetValue(expertQueuePrioritySpinner(NO_PROFESSION, eUnit));
 				aRows.push_back(kRow);
 			}
-			syncExpertQueueRows(ePlayer, pCity->getID(), aRows, !s_bExpertQueueAllSchools);
+			syncExpertQueueRows(ePlayer, pCity->getID(), aRows, s_iExpertQueueMode == EXPERT_QUEUE_MODE_CITY);
 			if (pPopupReturn->getButtonClicked() == EXPERT_QUEUE_TOGGLE_BUTTON)
 			{
-				// switch between the school of this city and all schools: the same popup again (the settings above are already sent)
-				s_bExpertQueueAllSchools = !s_bExpertQueueAllSchools;
+				// next mode (all schools, the school of this city, buy in Europe): the same popup again (the settings above are already sent)
+				s_iExpertQueueMode = (s_iExpertQueueMode + 1) % NUM_EXPERT_QUEUE_MODES;
 				CvPopupInfo* pReopen = new CvPopupInfo(BUTTONPOPUP_EXPERT_QUEUE_JOB, info.getData1(), info.getData2(), info.getData3());
 				gDLL->getInterfaceIFace()->addPopup(pReopen, ePlayer, true, true);
 			}
@@ -5154,8 +5158,9 @@ bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &i
 	gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_JOB_POPUP_BODY"));
 
 	// button at the top: switch between the school of this city and the schools of all cities (the popup opens again, the settings made so far are kept)
-	const bool bAllSchools = s_bExpertQueueAllSchools;
-	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText(bAllSchools ? "TXT_KEY_EXPERT_QUEUE_MODE_ALL" : "TXT_KEY_EXPERT_QUEUE_MODE_CITY").c_str(), NULL, EXPERT_QUEUE_TOGGLE_BUTTON, WIDGET_GENERAL, EXPERT_QUEUE_TOGGLE_BUTTON, 0, true, POPUP_LAYOUT_STRETCH, DLL_FONT_CENTER_JUSTIFY);
+	const bool bEurope = (s_iExpertQueueMode == EXPERT_QUEUE_MODE_EUROPE);
+	const bool bAllSchools = (s_iExpertQueueMode == EXPERT_QUEUE_MODE_ALL);
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText(bEurope ? "TXT_KEY_EXPERT_QUEUE_MODE_EUROPE" : (bAllSchools ? "TXT_KEY_EXPERT_QUEUE_MODE_ALL" : "TXT_KEY_EXPERT_QUEUE_MODE_CITY")).c_str(), NULL, EXPERT_QUEUE_TOGGLE_BUTTON, WIDGET_GENERAL, EXPERT_QUEUE_TOGGLE_BUTTON, 0, true, POPUP_LAYOUT_STRETCH, DLL_FONT_CENTER_JUSTIFY);
 
 	// highest number of rows the popup can have: every expert that can be set here (for the highest number of the rank spinners)
 	int iRowBound = 0;
@@ -5239,7 +5244,8 @@ bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &i
 			}
 		}
 
-		const int iQueued = kPlayer.countExpertQueueEntries(pCity->getID(), eProfession, (pPlot != NULL) ? iCityPlot : -1);
+		const int iQueued = kPlayer.countExpertQueueEntries(pCity->getID(), eProfession, (pPlot != NULL) ? iCityPlot : -1,
+			bEurope ? CvPlayer::EXPERT_QUEUE_SOURCE_EUROPE : CvPlayer::EXPERT_QUEUE_SOURCE_SCHOOL);
 		abListed[eExpert] = true;
 
 		// one line per job: [expert icon] [job: input -> output] [number]. The popup width is fixed,
@@ -5247,13 +5253,22 @@ bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &i
 		gDLL->getInterfaceIFace()->popupStartHLayout(pPopup, 0);
 		// WIDGET_EXPERT_QUEUE with data2 = 10 + city ID: the tooltip lists the equipment the expert needs for active service and where he can be trained (a click does nothing)
 		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"", GC.getUnitInfo(eExpert).getButton(), -1, WIDGET_EXPERT_QUEUE, eExpert, 10 + pCity->getID());
-		const bool bTrainable = (pCity->canTeach(eExpert) || (bAllSchools && kPlayer.isExpertQueueUnitTrainable(eExpert)));
+		// Europe: Europe sells the expert (the price in the row)
+		const int iEuropePrice = bEurope && kPlayer.canTradeWithEurope() ? kPlayer.getEuropeUnitBuyPrice(eExpert, false) : -1;
+		const bool bTrainable = bEurope ? iEuropePrice >= 0 : (pCity->canTeach(eExpert) || (bAllSchools && kPlayer.isExpertQueueUnitTrainable(eExpert)));
+		if (iEuropePrice >= 0)
+		{
+			szText += CvWString::format(L" (%d%c)", iEuropePrice, GC.getSymbolID(GOLD_CHAR));
+		}
 		if (bTrainable || iQueued > 0)
 		{
 			// (a grey row that has experts queued, e.g. set in the mode of all schools, keeps its spinners: they can still be taken back)
 			gDLL->getInterfaceIFace()->popupSetBodyString(pPopup, bTrainable ? szText : gDLL->getText("TXT_KEY_EXPERT_QUEUE_GREY", szText.GetCString()));
 			gDLL->getInterfaceIFace()->popupCreateSpinBox(pPopup, expertQueueCountSpinner(eProfession, NO_UNIT), L"", iQueued, 1, bTrainable ? std::max(iMaxPerJob, iQueued) : iQueued, 0);
-			addExpertQueuePrioritySpinner(pPopup, kPlayer, pCity->getID(), eProfession, NO_UNIT, (pPlot != NULL) ? iCityPlot : -1, eExpert, iRowBound, !bAllSchools);
+			if (!bEurope) // (Europe: bought in the order of the queue, no rank)
+			{
+				addExpertQueuePrioritySpinner(pPopup, kPlayer, pCity->getID(), eProfession, NO_UNIT, (pPlot != NULL) ? iCityPlot : -1, eExpert, iRowBound, !bAllSchools);
+			}
 		}
 		else
 		{
@@ -5265,8 +5280,8 @@ bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &i
 	}
 
 	// school: experts without a job (soldiers, pioneers, scouts, ...); stockade/fort: military experts.
-	// They only get a go-to order to this colony.
-	if (pPlot == NULL)
+	// They only get a go-to order to this colony. (Europe: only experts for a job are bought)
+	if (pPlot == NULL && !bEurope)
 	{
 		for (uint iSortedUnit = 0; iSortedUnit < aeSortedUnits.size(); ++iSortedUnit)
 		{
@@ -5312,7 +5327,7 @@ bool CvDLLButtonPopup::launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &i
 
 	// second section: every other expert the school of this city can teach (no fixed job: the expert walks to this colony and the player assigns it);
 	// third section, grey and without a number to set: experts the school of this city cannot teach
-	for (int iSection = 0; iSection < 2; ++iSection)
+	for (int iSection = 0; iSection < 2 && !bEurope; ++iSection)
 	{
 		const bool bAvailable = (iSection == 0);
 		bool bHeader = false;
@@ -5936,6 +5951,26 @@ bool CvDLLButtonPopup::launchAssignJobMenuPopup(CvPopup* pPopup, CvPopupInfo &in
 		if (eJobYield == YIELD_HAPPINESS)
 		{
 			szJob += gDLL->getText("TXT_KEY_AUTO_ASSIGN_MENU_HAPPINESS", kPlayer.AI_humanPlannedHappiness(*pCity, pUnit));
+		}
+		// expert queue: an expert for this job is planned in a school (the book of the education): the job is still offered. (A job for an
+		// expert bought in Europe is not: he holds it with the job automation.)
+		{
+			const int iJobPlot = (kJob.iX >= 0) ? (int)pCity->getCityPlotIndex(GC.getMap().plotINLINE(kJob.iX, kJob.iY)) : -1;
+			int iPlanned = 0;
+			for (int iEntry = 0; iEntry < kPlayer.getExpertQueueSize(); ++iEntry)
+			{
+				const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(iEntry);
+				if (!kPlayer.isExpertQueueEuropeEntry(iEntry) && kEntry.iCityID == kJob.iCityID && kEntry.eProfession == kJob.eProfession
+					&& (kEntry.iCityPlot == -1 || iJobPlot == -1 || kEntry.iCityPlot == iJobPlot))
+				{
+					++iPlanned;
+				}
+			}
+			if (iPlanned > 0)
+			{
+				szJob += CvWString::format(L" %c", GC.getYieldInfo(YIELD_EDUCATION).getChar());
+				szJob += gDLL->getText("TXT_KEY_AUTO_ASSIGN_MENU_EXPERT_PLANNED", iPlanned);
+			}
 		}
 		// WTP (user 2026-10-31): what the job really produces per turn, in front of the job
 		CvWString szOutput;

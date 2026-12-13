@@ -86,6 +86,9 @@ const bool defaultFoundedFirstCity = false;
 const bool defaultStrike = false;
 const bool defaultTaxMigrationDone = false;
 const int defaultExpertQueueNextID = 0;
+const bool defaultExpertAutoBuy = false;
+const int defaultExpertBuyReserve = 0;
+const int defaultExpertFetchShip = -1;
 
 // expert queue: each entry is saved as this many ints (ID, unit, city ID, profession, city plot)
 static const int EXPERT_QUEUE_SAVE_INTS = 8; // per entry: ID, unit, city, profession, city plot, rank, school city of the rank, school the entry is bound to. The data starts with EXPERT_QUEUE_SAVE_MARKER
@@ -379,6 +382,11 @@ enum SavegameVariableTypes
 	PlayerSave_LedgerEntries,
 	PlayerSave_LedgerBlock,
 	PlayerSave_LedgerCities,
+	// expert queue (Europe purchase), at the end so older savegames keep their values
+	PlayerSave_ExpertAutoBuy,
+	PlayerSave_ExpertBuyReserve,
+	PlayerSave_ExpertQueueUnits,
+	PlayerSave_ExpertFetchShip,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -630,6 +638,10 @@ const char* getSavedEnumNamePlayer(SavegameVariableTypes eType)
 	case PlayerSave_LedgerEntries: return "PlayerSave_LedgerEntries";
 	case PlayerSave_LedgerBlock: return "PlayerSave_LedgerBlock";
 	case PlayerSave_LedgerCities: return "PlayerSave_LedgerCities";
+	case PlayerSave_ExpertAutoBuy: return "PlayerSave_ExpertAutoBuy";
+	case PlayerSave_ExpertBuyReserve: return "PlayerSave_ExpertBuyReserve";
+	case PlayerSave_ExpertQueueUnits: return "PlayerSave_ExpertQueueUnits";
+	case PlayerSave_ExpertFetchShip: return "PlayerSave_ExpertFetchShip";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -749,6 +761,10 @@ void CvPlayer::resetSavedData(PlayerTypes eID, bool bConstructorCall)
 	m_iLedgerBlock = -1;
 	m_mapLedgerCityTurns.clear();
 	m_mapLedgerIndex.clear();
+	m_bExpertAutoBuy = defaultExpertAutoBuy;
+	m_iExpertBuyReserve = defaultExpertBuyReserve;
+	m_aExpertQueueUnits.clear();
+	m_iExpertFetchShip = defaultExpertFetchShip;
 	m_iExpertQueueRevision = 0;
 
 	m_eID = eID;
@@ -1277,6 +1293,21 @@ void CvPlayer::read(CvSavegameReader reader)
 				}
 			}
 			break;
+		case PlayerSave_ExpertAutoBuy: reader.Read(m_bExpertAutoBuy); break;
+		case PlayerSave_ExpertBuyReserve: reader.Read(m_iExpertBuyReserve); break;
+		case PlayerSave_ExpertQueueUnits:
+		{
+			// pairs: unit ID, turn it was bought in Europe (-1 = graduate)
+			std::vector<int> aiData;
+			reader.Read(aiData);
+			m_aExpertQueueUnits.clear();
+			for (unsigned int i = 0; i + 1 < aiData.size(); i += 2)
+			{
+				m_aExpertQueueUnits.push_back(std::make_pair(aiData[i], aiData[i + 1]));
+			}
+			break;
+		}
+		case PlayerSave_ExpertFetchShip: reader.Read(m_iExpertFetchShip); break;
 
 		case PlayerSave_CacheUpdate:
 			// Updating cache prior to reading anything, which relies on cache to load properly or set other caches
@@ -1703,6 +1734,19 @@ void CvPlayer::write(CvSavegameWriter writer)
 		}
 		writer.Write(PlayerSave_LedgerCities, aiFlat);
 	}
+	writer.Write(PlayerSave_ExpertAutoBuy, m_bExpertAutoBuy, defaultExpertAutoBuy);
+	writer.Write(PlayerSave_ExpertBuyReserve, m_iExpertBuyReserve, defaultExpertBuyReserve);
+	if (!m_aExpertQueueUnits.empty())
+	{
+		std::vector<int> aiData;
+		for (unsigned int i = 0; i < m_aExpertQueueUnits.size(); ++i)
+		{
+			aiData.push_back(m_aExpertQueueUnits[i].first);
+			aiData.push_back(m_aExpertQueueUnits[i].second);
+		}
+		writer.Write(PlayerSave_ExpertQueueUnits, aiData);
+	}
+	writer.Write(PlayerSave_ExpertFetchShip, m_iExpertFetchShip, defaultExpertFetchShip);
 	// expert queue - end
 
 	writer.Write(PlayerSave_END);

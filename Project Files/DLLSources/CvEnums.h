@@ -773,6 +773,7 @@ enum PlayerActionTypes
 	PLAYER_ACTION_EXPERT_QUEUE_EDUCATE,    // iData1 = school city ID, iData2 = student unit ID, iData3 = entry ID (picked by hand)
 	PLAYER_ACTION_EXPERT_SCHOOL_SETTINGS,  // iData1 = city ID, iData2 = minimum teach level, iData3 = max travel turns (-1 = unlimited)
 	PLAYER_ACTION_EXPERT_QUEUE_SET_RANK,   // iData1 = entry ID, iData2 = rank (0 = none; a rank that another entry has in the ranking of the same school is ignored)
+	PLAYER_ACTION_EXPERT_AUTO_BUY,         // iData1 = 1: buy the Europe entries of the queue at turn start, 0: don't; iData2 = gold reserve (kept after a purchase)
 	// expert queue - end
 
 	NUM_PLAYER_ACTION_TYPES
