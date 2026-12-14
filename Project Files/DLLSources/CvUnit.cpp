@@ -15202,7 +15202,7 @@ int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, boo
 
 	if (!isEmpty(kTrigger.getPythonCanDoUnit()))
 	{
-		long lResult;
+		long lResult = 0; // a call that fails (a function missing in CvRandomEventInterface.py) gives 0, the trigger is not done (it was undefined)
 
 		CyArgsList argsList;
 		argsList.add(eTrigger);
