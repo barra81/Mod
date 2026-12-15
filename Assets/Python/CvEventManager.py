@@ -413,6 +413,7 @@ class CvEventManager:
 		return ""
 
 	def onLoadGame(self, argsList):
+		CvMarketBoom.resetCache() # (the market boom of the quest list is read from the savegame again)
 		return 0
 
 	def onGameStart(self, argsList):
