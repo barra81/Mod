@@ -428,7 +428,9 @@ class CvMainInterface:
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
 	iTradeTipYield = -1
 	szTradeTipText = u""
-	iTradeFrameBase = 0 # the number of frozen windows when the frame was set; more of them: the frozen tooltip of the good exists
+	iTradeFrameCity = -1 # the colony of the import / export window that the frame belongs to
+	iTradeFrameMiss = 0 # frames in a row without the frozen tooltip of the good (after it existed): the frame goes after a few of them
+	tTradeFrameOther = (-1, 0.0) # the other good whose picture is under the cursor and since when (the frame goes when the cursor rests on it)
 	bTradeFrameArmed = False # the frozen tooltip of the good has existed (the frame goes when it is closed)
 	iTradeFrameYield = -1 # the good that has the magenta frame in the import / export window (the window was opened with a right click on its picture in the goods bar), -1 = none
 	tPostJump = None # after a jump: the tooltip of the good is shown and frozen once the cursor is on its picture
@@ -8022,43 +8024,68 @@ class CvMainInterface:
 		return False
 
 	# WTP: the magenta frame around the picture of the good IN THE IMPORT / EXPORT WINDOW after a right click on the good in the goods bar of the city screen (the goods bar
-	# only starts it). The window draws the frame (CvTradeRouteScreen.setMarkYield: a ring on the picture, the frames of the rows are not covered). It lasts until the cursor is over the
-	# picture of another good of the window and / or the frozen tooltip of the good (it is frozen shortly after the right click, tPostJump) is closed, whichever comes first; the
-	# window drops it when it is closed (it does not come back when the window is opened again).
+	# only starts it). The window draws the frame (CvTradeRouteScreen.setMarkYield: a ring on the picture, the frames of the rows are not covered). It lasts until the frozen
+	# tooltip of the good (it is frozen shortly after the right click, tPostJump) is closed, the window is closed (it does not come back when the window is opened again) or the
+	# cursor rests on the picture of another good of the window for a moment (passing over the pictures on the way to the tooltip does not end it).
+	# The frozen tooltip is found by its good (dTraderWin), not by the number of the frozen windows: other windows that are frozen or closed meanwhile (the tooltip of the
+	# goods bar, child windows, the tooltip that a change in the window makes again with a new name) do not touch the frame.
 	def showTradeYieldFrame( self, iYield ):
 		try:
 			self.iTradeFrameYield = iYield
-			self.iTradeFrameBase = len(self.aFrozen)
+			self.iTradeFrameCity = CvScreensInterface.tradeRouteScreen.iCity
 			self.bTradeFrameArmed = False
+			self.iTradeFrameMiss = 0
+			self.tTradeFrameOther = (-1, 0.0)
 			CvScreensInterface.tradeRouteScreen.setMarkYield(iYield)
 		except:
 			self.iTradeFrameYield = -1
 
 	def hideTradeYieldFrame( self ):
 		self.iTradeFrameYield = -1
+		self.bTradeFrameArmed = False
 		try:
 			CvScreensInterface.tradeRouteScreen.setMarkYield(-1)
 		except:
 			pass
 
-	# every frame: the frame goes when the window is closed, the frozen tooltip is closed or the cursor is over the picture of another good of the window
+	# every frame: the frame goes when the window is closed or shows another colony, when the frozen tooltip of the good is gone (after it existed; a few frames in a row, so
+	# that a tooltip that is made again does not end it) or when the cursor rests on the picture of another good of the window
 	def updateTradeYieldFrame( self ):
 		if self.iTradeFrameYield < 0:
 			return
 		try:
 			tWin = CvScreensInterface.tradeRouteScreen
-			if not tWin.isOpen():
+			if not tWin.isOpen() or tWin.iCity != self.iTradeFrameCity:
 				self.hideTradeYieldFrame()
 				return
-			# the frozen tooltip: it exists once there are more frozen windows than at the right click; when they are fewer again it has been closed
-			if len(self.aFrozen) > self.iTradeFrameBase:
+			# (the window drew its rows anew without the ring, e.g. it was opened again for the same colony: the ring is drawn again)
+			if getattr(tWin, "iMarkYield", -1) != self.iTradeFrameYield:
+				tWin.setMarkYield(self.iTradeFrameYield)
+			if self.tPostJump is not None:
+				# (the jump is still running: the cursor is put on the picture of the good in these frames and the tooltip is frozen at the end)
+				return
+			bTip = False
+			for tFz in self.aFrozen:
+				if self.dTraderWin.get(tFz[0], -1) == self.iTradeFrameYield:
+					bTip = True
+					break
+			if bTip:
 				self.bTradeFrameArmed = True
+				self.iTradeFrameMiss = 0
 			elif self.bTradeFrameArmed:
-				self.hideTradeYieldFrame()
-				return
+				self.iTradeFrameMiss += 1
+				if self.iTradeFrameMiss >= 3:
+					self.hideTradeYieldFrame()
+					return
 			iOther = tWin.getIconYieldAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
 			if iOther >= 0 and iOther != self.iTradeFrameYield:
-				self.hideTradeYieldFrame()
+				fNow = time.clock() # (not time.time(): it does not advance between the frames of the game)
+				if self.tTradeFrameOther[0] != iOther:
+					self.tTradeFrameOther = (iOther, fNow)
+				elif fNow - self.tTradeFrameOther[1] >= 0.5:
+					self.hideTradeYieldFrame()
+			else:
+				self.tTradeFrameOther = (-1, 0.0)
 		except:
 			self.hideTradeYieldFrame()
 
@@ -9516,7 +9543,16 @@ class CvMainInterface:
 			szHelp = gc.getGame().getWidgetHelpFor(int(WidgetTypes.WIDGET_HELP_YIELD), t["yield"], CvScreensInterface.tradeRouteScreen.iCity, False)
 			if szHelp and len(szHelp) > 0:
 				szHelp = self.addRawNote(szHelp, t["yield"])
-				self.showCursorTooltip(screen, szHelp, True, True)
+				# (the tooltip is forced: a mouse that was moved away quickly after the right click is no longer on the picture of the good, the city screen would not show it
+				# then and it could not be frozen; the same way as refreshTradeTips makes it)
+				self.szSuppressHelp = u""
+				self.szCursorTipText = u""
+				self.bCursorTipShown = False
+				self.bForceTradeTip = True
+				try:
+					self.showCursorTooltip(screen, szHelp, True, True)
+				finally:
+					self.bForceTradeTip = False
 				self.freezeCursorTooltip()
 		except:
 			self.tPostJump = None
