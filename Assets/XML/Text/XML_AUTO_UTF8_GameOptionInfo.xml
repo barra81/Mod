@@ -581,6 +581,18 @@
 		<Russian>ИИ сохраняет лишь часть бонусов уровня сложности: более дешёвые юниты и цены в Европе, более быструю иммиграцию, более быстрый рост городов и более дешёвые здания, бонус +50% к настроению мятежа в его городах (он даёт городу бонусы ко всем доходам), а также полную цену за товары, переполняющие склад и сразу продаваемые. Кроме того, ИИ ограничивает свою армию: он стремится быть сильнее собственного экспедиционного корпуса (войск, которые король пришлёт после объявления независимости) и сильнейшего игрока-человека, но заметно выше этого перестаёт строить и покупать солдат, потому что большая колониальная армия лишь заставляет короля вооружаться дальше. Войны с европейскими державами и война за независимость не ограничиваются. ИИ основывает меньше колоний и имеет меньше юнитов, что экономит время хода на больших картах. Ограничение начинается с уровня сложности «Конкистадор» и ступенчато: на более высоких уровнях ИИ сохраняет чуть больше своего бонуса. Значения для каждого уровня можно изменить в WTP_Settings.txt.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_IDLE_BRAKE</Tag>
+		<English>AI Idle Colonist Brake</English>
+		<German>Bremse für arbeitslose KI-Kolonisten</German>
+		<Russian>Тормоз для безработных колонистов ИИ</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_AI_IDLE_BRAKE_HELP</Tag>
+		<English>In long games the colonial AI gathers hundreds of colonists without work, because its colonies grow and immigrants keep coming while it founds no new colonies. They cost turn time and memory. With this option a colonial AI that has more colonists without a job than a limit (10 per colony) buys no more colonists in Europe (settlers for a wanted new colony, pioneers and experts for a free job excepted), leaves its new immigrants on the docks in Europe, makes fewer crosses, and lets its idle colonists take weak jobs in colonies that have food to spare. The values can be changed in WTP_Settings.txt.</English>
+		<German>In langen Spielen sammelt die koloniale KI Hunderte Kolonisten ohne Arbeit an, weil ihre Kolonien wachsen und weiter Einwanderer kommen, während sie keine neuen Kolonien gründet. Sie kosten Rundenzeit und Arbeitsspeicher. Mit dieser Option kauft eine koloniale KI, die mehr Kolonisten ohne Arbeit hat als eine Grenze (10 pro Kolonie), keine Kolonisten mehr in Europa (ausgenommen Siedler für eine gewünschte neue Kolonie, Pioniere und Experten für eine freie Stelle), lässt ihre neuen Einwanderer im Hafen in Europa, erzeugt weniger Kreuze und lässt ihre arbeitslosen Kolonisten schwache Arbeiten in Kolonien mit Nahrungsüberschuss übernehmen. Die Werte lassen sich in WTP_Settings.txt ändern.</German>
+		<Russian>В долгих играх колониальный ИИ накапливает сотни колонистов без работы: его колонии растут, иммигранты продолжают прибывать, а новых колоний он не основывает. Они стоят времени хода и памяти. С этой опцией колониальный ИИ, у которого колонистов без работы больше предела (10 на колонию), больше не покупает колонистов в Европе (кроме поселенцев для желаемой новой колонии, пионеров и экспертов для свободного места), оставляет новых иммигрантов в порту Европы, производит меньше крестов и даёт безработным колонистам слабую работу в колониях с избытком еды. Значения можно изменить в WTP_Settings.txt.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_3</Tag>
 		<English>At most 3 European AI players</English>
 		<German>Höchstens 3 europäische KI-Spieler</German>

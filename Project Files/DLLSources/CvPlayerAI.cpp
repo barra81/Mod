@@ -1438,7 +1438,7 @@ void CvPlayerAI::AI_buySiegePowder(CvCity& kCity, int iAmount)
 		return;
 	}
 	const int iPrice = GET_PLAYER(getParent()).getYieldSellPrice(YIELD_BLACK_POWDER) * iAmount;
-	changeGold(-iPrice);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_EUROPE, -1, YIELD_BLACK_POWDER, getParent()); changeGold(-iPrice); } // WTP: the ledger of the treasury
 	kCity.changeYieldStored(YIELD_BLACK_POWDER, iAmount);
 	m_iWarMilitarySpent += iPrice;
 	if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), "WTP decision: Player %d (%S) war: buys %d black powder for a wagon train in %S for %d gold",
@@ -10745,6 +10745,13 @@ void CvPlayerAI::AI_doEurope()
 		iUnitPrice = getEuropeUnitBuyPrice(eBuyUnit);
 	}
 
+	// WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE): no colonist from the general purchase either
+	if (eBuyUnit != NO_UNIT && eBuyUnitAI == UNITAI_COLONIST && AI_isIdleBrakeActive())
+	{
+		AI_noteIdleBrake(1, 0);
+		eBuyUnit = NO_UNIT;
+	}
+
 	if ((eBuyUnit != NO_UNIT) && ((iBuyUnitValue > iBuyProfessionValue) || (iUnitPrice < getGold())))
 	{
 		if (getGold() > iUnitPrice)
@@ -13313,11 +13320,12 @@ void wtpLogAiStats()
 	{
 		s_bWtpRunLinePending = false;
 		const WtpTiming::Data& kSet = WtpTiming::data();
-		fprintf(f, "run | counters from turn %d | difficulty=%S | speed=%S | world=%S | options: settlement brake %s, ship limit %s, bonus brake %s | ship floor %d base %d | AI kept units %d%% / growth %d%% / production %d%% / rebel %d%% / overflow sales %d%% (Conquistador column, see WTP_Settings.txt)\n",
+		fprintf(f, "run | counters from turn %d | difficulty=%S | speed=%S | world=%S | options: settlement brake %s, ship limit %s, bonus brake %s, idle colonist brake %s (limit %d per colony, crosses %d%%) | ship floor %d base %d | AI kept units %d%% / growth %d%% / production %d%% / rebel %d%% / overflow sales %d%% (Conquistador column, see WTP_Settings.txt)\n",
 			s_iWtpStatsFromTurn, GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getDescription(), GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getDescription(),
 			NO_WORLDSIZE != GC.getMap().getWorldSize() ? GC.getWorldInfo(GC.getMap().getWorldSize()).getDescription() : L"?",
 			GC.getGameINLINE().isOption(GAMEOPTION_AI_CITY_BRAKE) ? "on" : "off", GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) ? "on" : "off",
-			GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) ? "on" : "off", kSet.iShipFloor, kSet.iShipBase,
+			GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) ? "on" : "off", GC.getGameINLINE().isOption(GAMEOPTION_AI_IDLE_BRAKE) ? "on" : "off",
+			kSet.iIdlePerCity, kSet.iIdleCrossPct, kSet.iShipFloor, kSet.iShipBase,
 			kSet.aiBonusKept[0][1], kSet.aiBonusKept[1][1], kSet.aiBonusKept[2][1], kSet.aiBonusKept[3][1], kSet.aiBonusKept[4][1]);
 	}
 	for (PlayerTypes ePlayer = FIRST_PLAYER; ePlayer < NUM_PLAYER_TYPES; ++ePlayer)
@@ -13571,6 +13579,81 @@ static void wtpLogShipLimit(CvPlayerAI& kPlayer)
 	}
 }
 
+// WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, WtpTiming.h note 41): figures per player for the 'idle |' lines of WTP_AiBrake.txt (every 25 turns
+// per colonial AI). Only for the log, nothing here changes the game (no saving, no network sync needed).
+struct WtpIdleStats
+{
+	int iIdle;          // colonists without a job after step 3 of the last workforce plan
+	int iLimit;         // the limit (AiIdleColonistsPerCity x colonies)
+	int iPlans;         // plans since the last line
+	int iBrakePlans;    // of them with the brake on
+	int iJoined;        // idle colonists that took a weak job since the last line
+	int iBuySkipped;    // purchases of colonists left out since the last line
+	int iLeftInEurope;  // idle colonists a ship left on the docks since the last line (counted per ship visit)
+	int iLastTurn;      // turn of the last line, -1: none yet
+};
+static WtpIdleStats s_aWtpIdle[MAX_PLAYERS];
+static int s_iWtpIdleGame = -1;
+
+static WtpIdleStats* wtpIdleStats(int iID)
+{
+	if (s_iWtpIdleGame != WtpTiming::gameNumber())
+	{
+		s_iWtpIdleGame = WtpTiming::gameNumber();
+		for (int i = 0; i < MAX_PLAYERS; i++)
+		{
+			WtpIdleStats& kStats = s_aWtpIdle[i];
+			kStats.iIdle = 0;
+			kStats.iLimit = 0;
+			kStats.iPlans = 0;
+			kStats.iBrakePlans = 0;
+			kStats.iJoined = 0;
+			kStats.iBuySkipped = 0;
+			kStats.iLeftInEurope = 0;
+			kStats.iLastTurn = -1;
+		}
+	}
+	return (iID >= 0 && iID < MAX_PLAYERS) ? &s_aWtpIdle[iID] : NULL;
+}
+
+void CvPlayerAI::AI_noteIdleBrake(int iBuySkipped, int iLeftInEurope)
+{
+	WtpIdleStats* const pStats = wtpIdleStats((int)getID());
+	if (pStats != NULL)
+	{
+		pStats->iBuySkipped += iBuySkipped;
+		pStats->iLeftInEurope += iLeftInEurope;
+	}
+}
+
+static void wtpLogIdleBrake(CvPlayerAI& kPlayer)
+{
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_IDLE_BRAKE) || !kPlayer.AI_isWorkforcePlanned())
+	{
+		return;
+	}
+	WtpIdleStats* const pStats = wtpIdleStats((int)kPlayer.getID());
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (pStats == NULL || pStats->iLastTurn == iTurn || (pStats->iLastTurn >= 0 && iTurn % 25 != 0))
+	{
+		return;
+	}
+	pStats->iLastTurn = iTurn;
+	FILE* f = wtpOpenBrakeLog();
+	if (f != NULL)
+	{
+		fprintf(f, "idle | turn %d | player %d | cities %d | colonists without a job %d (limit %d) | brake %s | since last line: plans %d (brake on in %d), weak jobs taken %d, colonist purchases left out %d, idle colonists left on the docks %d (per ship visit) | in Europe %d | units %d\n",
+			iTurn, (int)kPlayer.getID(), kPlayer.getNumCities(), pStats->iIdle, pStats->iLimit, kPlayer.AI_isIdleBrakeActive() ? "on" : "off", pStats->iPlans, pStats->iBrakePlans,
+			pStats->iJoined, pStats->iBuySkipped, pStats->iLeftInEurope, kPlayer.getNumEuropeUnits(), kPlayer.getNumUnits());
+		fclose(f);
+	}
+	pStats->iPlans = 0;
+	pStats->iBrakePlans = 0;
+	pStats->iJoined = 0;
+	pStats->iBuySkipped = 0;
+	pStats->iLeftInEurope = 0;
+}
+
 // WTP: figures of the settlement brake per player for the log lines of WTP_AiBrake.txt (every 25 turns per AI): what the soft limit is made of
 // (filled by AI_getCityBrakeLimit), the wish for further cities before and after the brake and the checks the brake changed (wtpBrakeNoteWish, called
 // from AI_desiredCityCount), the cities founded / gained / lost since the last line (AI_wtpNoteCityEvent, called from CvPlayer::found, CvPlayer::acquireCity
@@ -13684,6 +13767,10 @@ static FILE* wtpOpenBrakeLog()
 		fputs("#   the strongest human player, HT = H x AiMilitaryHumanPct. X = the lower of V/KT and A/HT. Above 100 the wish for military units falls, at AiMilitaryStopPct it is 0 (defenders of a colony\n", f);
 		fputs("#   without one excepted). In a war with a European nation both targets are raised by AiMilitaryWarPct (150); the war of independence has no limit. 'rebels R% (needed N%), revolution: no / preparing / declaring / declared': the rebel percentage of the team and the share the AI needs before it\n", f);
 		fputs("#   prepares its revolution (AI_REBELS_FOR_REVOLUTION), and how far it is. Code: CvPlayerAI.cpp wtpMilitaryArmy / wtpMilitaryLimit / wtpLogMilitary, used in AI_unitAIValueMultipler and AI_doWarMilitaryPurchase.\n", f);
+		fputs("# 'idle | turn T | player P | cities C | colonists without a job N (limit L) | brake on/off | since last line: plans, weak jobs taken, colonist purchases left out, idle colonists left on the docks | in Europe E | units U':\n", f);
+		fputs("#   the game option 'AI Idle Colonist Brake' (every 25 turns per colonial AI). N = colonists the last workforce plan left without a job (learners excepted, Europe and Africa included), L = AiIdleColonistsPerCity x C.\n", f);
+		fputs("#   Above L the brake is on: no colonists are bought (settlers, pioneers and experts for a free job excepted), idle colonists stay on the docks, crosses count AiIdleCrossesPct percent, idle colonists in America\n", f);
+		fputs("#   take weak jobs in colonies with food to spare. Code: CvPlayerAI.cpp AI_doWorkforcePlan step 3b, AI_doCivilianPurchases, AI_buyExpertForOpportunity, AI_doEurope, wtpLogIdleBrake; CvUnitAI.cpp AI_europe.\n", f);
 		fputs("# The cost of the AI per player (turn time, cities, units) and the units by AI type are in WTP_Timing.txt ('per player' and 'units by AI type' tables): compare by game turn.\n", f);
 		fputs("# ---- end of legend ----\n", f);
 	}
@@ -14803,7 +14890,7 @@ int CvPlayerAI::AI_unitAIValueMultipler(UnitAITypes eUnitAI)
 
 					//iValue += 25 * std::max(0, AI_countYieldWaiting() - 4 * iCount);
 					iValue += 25 * std::max(0, AI_countYieldWaiting() - iCount);
-					iValue += 25 * std::max(0, getNumEuropeUnits() - 4 * iCount);
+					iValue += 25 * std::max(0, AI_numEuropeUnitsToFetch() - 4 * iCount);
 				}
 				// TAC - AI purchases military units - koma13 - END
 			}
@@ -20920,6 +21007,7 @@ void CvPlayerAI::AI_doPeaceWarships()
 	wtpLogShipLimit(*this); // (log line of the ship limit, only with the game option)
 	wtpLogAiBonus(*this); // (log line of the AI bonus brake, only with the game option)
 	wtpLogMilitary(*this); // (log line of the military limit, the same option)
+	wtpLogIdleBrake(*this); // (log line of the idle colonist brake, only with its game option)
 	const bool bGuardCoast = GC.getGameINLINE().getGameTurn() >= 60;
 	if (!AI_isWorkforcePlanned())
 	{
@@ -21031,8 +21119,11 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	m_iWfIdleCount = 0;
 	m_iWfFoodCityID = -1;
 	m_bWfFoodWater = false;
+	// WTP: idle colonist brake (note 41 of WtpTiming.h): the state the last plan left decides the value of the crosses in this one; this plan sets it anew
+	const bool bWfFewerCrosses = m_iWfIdleBrake != 0 && GC.getGameINLINE().isOption(GAMEOPTION_AI_IDLE_BRAKE);
 	if (!AI_isWorkforcePlanned() || getNumCities() == 0)
 	{
+		m_iWfIdleBrake = 0;
 		return;
 	}
 
@@ -21053,9 +21144,9 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		std::vector<CvUnit*> apToClear;
 		for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
 		{
-			if (pCity->isBesieged())
+			if (pCity->isBesieged() || pCity->isDisorder())
 			{
-				continue; // WTP: siege: the plan ignores a besieged colony
+				continue; // WTP: siege: the plan ignores a besieged colony; disorder: no unit can join it, so no citizen can be replaced (clearSpecialty)
 			}
 			for (int i = 0; i < pCity->getPopulation(); ++i)
 			{
@@ -21442,6 +21533,40 @@ void CvPlayerAI::AI_doWorkforcePlan()
 
 	// output table: gold x100 of the non-food output (inputs deducted) and food per (unit type, job)
 	const int iNumTypes = (int)aeTypes.size();
+	// WTP performance: wfIsExpertFor depends only on the unit type (the ideal profession comes from the unit class, the bonuses from
+	// the unit info), so it is worked out once per (unit type, profession) here; step 3 asked it for every pair (hundreds of millions
+	// of calls per turn change in long games). WF_EXPERT_FOR(w, eProfession) gives the same answer as wfIsExpertFor(*aWorkers[w].pUnit, eProfession).
+	const int iNumWfProfessions = GC.getNumProfessionInfos();
+	std::vector<bool> abWfExpertFor(iNumTypes * iNumWfProfessions, false);
+	{
+		// (only the professions of the jobs: the table is read for these only, and wfIsExpertFor reads the first yield a profession produces)
+		std::vector<bool> abJobProfession(iNumWfProfessions, false);
+		for (int j = 0; j < iNumJobs; ++j)
+		{
+			if (aJobs[j].eProfession != NO_PROFESSION)
+			{
+				abJobProfession[aJobs[j].eProfession] = true;
+			}
+		}
+		std::vector<bool> abTypeDone(iNumTypes, false);
+		for (int w = 0; w < iNumWorkers; ++w)
+		{
+			const int t = aWorkers[w].iTypeIdx;
+			if (abTypeDone[t])
+			{
+				continue;
+			}
+			abTypeDone[t] = true;
+			for (int p = 0; p < iNumWfProfessions; ++p)
+			{
+				if (abJobProfession[p])
+				{
+					abWfExpertFor[t * iNumWfProfessions + p] = wfIsExpertFor(*aWorkers[w].pUnit, (ProfessionTypes)p);
+				}
+			}
+		}
+	}
+	#define WF_EXPERT_FOR(w, eProf) ((eProf) != NO_PROFESSION && abWfExpertFor[aWorkers[w].iTypeIdx * iNumWfProfessions + (eProf)])
 	// an expert never studies: its student jobs (school) use an extra row in which no job is possible
 	const int iNoStudentType = iNumTypes;
 	std::vector<int> aiGold((iNumTypes + 1) * iNumJobs, 0);
@@ -21501,12 +21626,18 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					iGold -= wfInputGold(*kJob.pCity, kJob.eYield, eInput, iOutput);
 				}
 			}
+			// WTP: idle colonist brake: fewer preachers (fewer crosses, fewer new immigrants) while too many colonists have no job;
+			// expert preachers keep their trade (a must job of step 3)
+			if (bWfFewerCrosses && kJob.eYield == YIELD_CROSSES && iGold > 0)
+			{
+				iGold = iGold * WtpTiming::data().iIdleCrossPct / 100;
+			}
 			aiGold[t * iNumJobs + j] = iGold;
 		}
 	}
 
 	// the unit type that does the job: an expert outside its trade works like a free colonist (side bonuses ignored), it never studies
-	#define WF_TYPE(w, j) ((aWorkers[w].bExpert && aJobs[j].eYield == YIELD_EDUCATION) ? iNoStudentType : (aWorkers[w].bExpert && !wfIsExpertFor(*aWorkers[w].pUnit, aJobs[j].eProfession)) ? 0 : aWorkers[w].iTypeIdx)
+	#define WF_TYPE(w, j) ((aWorkers[w].bExpert && aJobs[j].eYield == YIELD_EDUCATION) ? iNoStudentType : (aWorkers[w].bExpert && !WF_EXPERT_FOR(w, aJobs[j].eProfession)) ? 0 : aWorkers[w].iTypeIdx)
 
 	// the jobs worked now and the tasks held
 	std::vector<int> aiPlotTaken(GC.getMap().numPlotsINLINE(), -1); // plot number -> job holding it in the target plan
@@ -21835,11 +21966,13 @@ void CvPlayerAI::AI_doWorkforcePlan()
 			}
 		}
 	}
-	// WTP performance: classes of identical regular colonists. The value of a pair of a regular (not expert) colonist and a job of the
-	// colony depends only on its unit type, the travel time to the colony, whether its home colony is another one (the x2/3 for a
-	// colonist that would move), and whether it holds a job of this colony now (the x1.2 for exactly that job); the home colony itself
-	// and a job of another colony do not matter for the scan of this colony, so colonists that differ only there are one class (an
-	// expert is never in a class: wfIsExpertFor is only true for an expert). Each list a scan keeps changes only for a strictly higher value
+	// WTP performance: classes of identical colonists. The value of a pair of a colonist and a job of the colony depends only on its
+	// unit type, the travel time to the colony, whether its home colony is another one (the x2/3 for a colonist that would move), and
+	// whether it holds a job of this colony now (the x1.2 for exactly that job); the home colony itself and a job of another colony do
+	// not matter for the scan of this colony, so colonists that differ only there are one class. This holds for experts too: whether a
+	// unit is an expert for a job (WF_EXPERT_FOR, the pair type WF_TYPE, the must rules of expert builders and farmers) depends only on
+	// its unit type (experts were left out until 2026-12-14; in long games the idle experts were most of the 565 million pairs looked
+	// at per turn change). Each list a scan keeps changes only for a strictly higher value
 	// and holds at most three entries (two distinct workers in the food and lumber lists), so the fourth identical colonist
 	// of a scan offers what the first ones have offered already and changes no list: a scan looks at three of them at most. The
 	// chosen pairs stay the same (tie breaks included: an equal value never replaces a kept candidate).
@@ -21854,10 +21987,6 @@ void CvPlayerAI::AI_doWorkforcePlan()
 			for (size_t i = 0; i < aiListed.size(); ++i)
 			{
 				const int w = aiListed[i];
-				if (aWorkers[w].bExpert)
-				{
-					continue;
-				}
 				const int iCurrentJobHere = (aWorkers[w].iCurrentJob >= 0 && aJobs[aWorkers[w].iCurrentJob].iCity == c) ? aWorkers[w].iCurrentJob : -1;
 				const int iMoves = (aiHomeCity[w] >= 0 && aiHomeCity[w] != c) ? 1 : 0;
 				const std::pair<std::pair<int, int>, std::pair<int, int> > kKey(
@@ -21920,11 +22049,12 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	WfPairBase kPairBaseInit = { -1, false, false, 0, 0, 0 };
 	std::vector<WfPairBase> aPairBase((iNumTypes + 1) * iWtpMaxCityJobs, kPairBaseInit);
 	int iPairBaseStamp = 0;
-	// WTP performance: for a regular (not expert) colonist the type of the pair is its own unit type for every job, and whether a job of the colony
-	// can be a pair does not depend on the colonist (it has to be free, have a gold value, and not be dead; the travel time of the colonists
-	// of the scan is 12 turns at most, see aaiCityWorkers). So the first regular colonist of a type in a scan notes the jobs that can be
-	// pairs (in the order of the jobs), and the other colonists of the type look at these jobs only (the dead and blocked ones were
-	// skipped one by one for each of them: about half of the 99 million pairs looked at per turn change). Same pairs, same order.
+	// WTP performance: the type of a pair (WF_TYPE) depends only on the unit type of the colonist and the job (a regular colonist: its own
+	// type; an expert: its own type in its trade, the free colonist outside of it), and whether a job of the colony can be a pair does not
+	// depend on anything else (it has to be free, have a gold value, and not be dead; the travel time is tested after the note). So the
+	// first colonist of a unit type in a scan notes the jobs that can be pairs (in the order of the jobs), and the other colonists of the
+	// type look at these jobs only (the dead and blocked ones were skipped one by one for each of them: about half of the 99 million pairs
+	// looked at per turn change). Same pairs, same order. (Experts too since 2026-12-14.)
 	std::vector<std::vector<int> > aaiLiveJobs(iNumTypes + 1);
 	std::vector<int> aiLiveStamp(iNumTypes + 1, -1);
 	int iWtpRounds = 0; // (counters of the timing report)
@@ -22010,8 +22140,8 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					++aiClassSeen[iWorkerClass];
 				}
-				// regular colonist: the jobs noted for its type in this scan (or all jobs of the colony while the first one notes them)
-				std::vector<int>* const pLiveJobs = (!kWorker.bExpert) ? &aaiLiveJobs[kWorker.iTypeIdx] : NULL;
+				// the jobs noted for its unit type in this scan (or all jobs of the colony while the first one notes them)
+				std::vector<int>* const pLiveJobs = &aaiLiveJobs[kWorker.iTypeIdx];
 				const bool bUseLive = pLiveJobs != NULL && aiLiveStamp[kWorker.iTypeIdx] == iPairBaseStamp;
 				const bool bNoteLive = pLiveJobs != NULL && !bUseLive;
 				if (bNoteLive)
@@ -22094,7 +22224,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					if (bNoteLive)
 					{
-						pLiveJobs->push_back(iCityJob); // (a regular colonist of the scan reaches every job in time, so the travel time does not matter here)
+						pLiveJobs->push_back(iCityJob); // (the travel time is tested below, after the note: the list holds the jobs of the type, not of this colonist)
 					}
 					if (aiEta[w * iNumCities + kJob.iCity] >= 1000)
 					{
@@ -22102,7 +22232,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					// a regular colonist takes only jobs it reaches within 12 turns (one 35 turns away held a coal mine, and the
 					// colonist standing in for it left the lumber the carpenters needed); experts go to a job of their trade anywhere
-					if (aiEta[w * iNumCities + kJob.iCity] > 12 && !wfIsExpertFor(*kWorker.pUnit, kJob.eProfession))
+					if (aiEta[w * iNumCities + kJob.iCity] > 12 && !WF_EXPERT_FOR(w, kJob.eProfession))
 					{
 						continue;
 					}
@@ -22119,7 +22249,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					const int iJobGold = kBase.iJobGold;
 					// the first carpenter of a colony is a must; expert carpenters, statesmen and preachers always work in their
 					// trade (other experts get their job by value like everybody else)
-					const bool bExpertBuilding = !kProfession.isWorkPlot() && wfIsExpertFor(*kWorker.pUnit, kJob.eProfession)
+					const bool bExpertBuilding = !kProfession.isWorkPlot() && WF_EXPERT_FOR(w, kJob.eProfession)
 						&& (kJob.eYield == YIELD_HAMMERS || kJob.eYield == YIELD_BELLS || kJob.eYield == YIELD_CROSSES);
 					// the first carpenter job is a must for colonists in the colony (someone works as carpenter now, an expert on
 					// its way takes another carpenter job and the first one when it has arrived); not for an expert of another trade
@@ -22128,7 +22258,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					const bool bOtherTradeExpert = kWorker.bExpert && !bExpertBuilding;
 					// expert farmers always farm (a land plot with 4 food or more as a free colonist works it), expert fishermen
 					// always fish (a water plot with food)
-					const bool bExpertFood = kJob.bFood && kJob.pPlot != NULL && kProfession.isWorkPlot() && wfIsExpertFor(*kWorker.pUnit, kJob.eProfession)
+					const bool bExpertFood = kJob.bFood && kJob.pPlot != NULL && kProfession.isWorkPlot() && WF_EXPERT_FOR(w, kJob.eProfession)
 						&& (kJob.pPlot->isWater() ? aiFood[j] > 0 : aiFood[j] >= 4);
 					// WTP (user 2026-10-23): a job on a gold, silver or gem deposit comes before the first carpenter and lumberjack
 					// (a colony founded for the deposit mined nothing while the plan seated a carpenter and a lumberjack)
@@ -22378,6 +22508,88 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	WtpTiming::count(WtpTiming::CNT_WF_WORKERS_SKIPPED, iWtpSkipped);
 	WtpTiming::count(WtpTiming::CNT_WF_WORKER_CLASSES, iNumWorkerClasses);
 	#undef WF_PLAN_TOUCH
+
+	// 3b. WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, WtpTiming.h note 41). The colonists left without a job by step 3 (learners
+	// excepted, in Europe and Africa included) are counted; above AiIdleColonistsPerCity per colony the brake is on: the purchases of colonists stop
+	// (AI_doCivilianPurchases, AI_buyExpertForOpportunity, AI_doEurope), idle immigrants stay on the docks (CvUnitAI::AI_europe), the next plan
+	// counts the crosses at AiIdleCrossesPct percent, and here the idle colonists in America take a weak job: the free job (value 0 or less allowed)
+	// of the nearest colony within 12 turns that keeps its food surplus at WF_FOOD_MIN, the best one of that colony. Without a job a citizen
+	// leaves its colony in step 5 and waits on the map (a unit on the map costs turn time and memory, a citizen much less).
+	{
+		int iWfIdleNow = 0;
+		for (int w = 0; w < iNumWorkers; ++w)
+		{
+			if (aWorkers[w].iJob < 0 && !aWorkers[w].bLearning)
+			{
+				++iWfIdleNow;
+			}
+		}
+		const int iIdleLimit = WtpTiming::data().iIdlePerCity * std::max(1, iNumCities);
+		m_iWfIdleBrake = (GC.getGameINLINE().isOption(GAMEOPTION_AI_IDLE_BRAKE) && is(CIV_CATEGORY_COLONIAL) && iWfIdleNow > iIdleLimit) ? 1 : 0;
+		int iJoined = 0;
+		if (m_iWfIdleBrake != 0)
+		{
+			for (int w = 0; w < iNumWorkers; ++w)
+			{
+				const WfWorker& kWorker = aWorkers[w];
+				if (kWorker.iJob >= 0 || kWorker.bLearning)
+				{
+					continue;
+				}
+				const CvUnitAI& kUnit = *kWorker.pUnit;
+				if (kWorker.pPopCity == NULL && (!kUnit.isOnMap() || kUnit.isCargo()))
+				{
+					continue; // (in Europe or Africa, on a ship or among the natives)
+				}
+				int iBestJob = -1;
+				int iBestEta = MAX_INT;
+				int iBestValue = 0;
+				for (int j = 0; j < iNumJobs; ++j)
+				{
+					const int iEta = aiEta[w * iNumCities + aJobs[j].iCity];
+					if (iEta > 12 || iEta > iBestEta || !WF_IS_FREE_JOB(j))
+					{
+						continue;
+					}
+					const int iT = WF_TYPE(w, j);
+					const int iGold = aiGold[iT * iNumJobs + j];
+					if (iGold <= -1000000)
+					{
+						continue;
+					}
+					const WfCity& kJoinCity = aCities[aJobs[j].iCity];
+					const int iFoodDelta = aiFood[iT * iNumJobs + j] - iConsumption;
+					if (kJoinCity.iSurplus + iFoodDelta < WF_FOOD_MIN)
+					{
+						continue;
+					}
+					const int iValue = iGold + wfFoodGold(kJoinCity.iSurplus, iFoodDelta);
+					if (iBestJob < 0 || iEta < iBestEta || iValue > iBestValue)
+					{
+						iBestJob = j;
+						iBestEta = iEta;
+						iBestValue = iValue;
+					}
+				}
+				if (iBestJob >= 0)
+				{
+					WF_ASSIGN(w, iBestJob);
+					++iJoined;
+					if (gPlayerLogLevel >= 1) logWTPCity(*aJobs[iBestJob].pCity, "WTP plan: idle colonist brake: %S takes the weak job %S in %S (value %d, %d turns away)", kUnit.getName().GetCString(),
+						GC.getProfessionInfo(aJobs[iBestJob].eProfession).getDescription(), aJobs[iBestJob].pCity->getName().GetCString(), iBestValue / 100, iBestEta);
+				}
+			}
+		}
+		WtpIdleStats* const pIdleStats = wtpIdleStats((int)getID());
+		if (pIdleStats != NULL)
+		{
+			pIdleStats->iIdle = iWfIdleNow;
+			pIdleStats->iLimit = iIdleLimit;
+			++pIdleStats->iPlans;
+			pIdleStats->iBrakePlans += m_iWfIdleBrake;
+			pIdleStats->iJoined += iJoined;
+		}
+	}
 
 	wtpLap.next(WtpTiming::SLOT_WF_S4);
 	// 4. seats now: the planned colonists present in the colony, food jobs first, as far as the present food carries
@@ -22991,6 +23203,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 			kOpen.iValue = iGain;
 			kOpen.iPrice = iPrice;
 			kOpen.bAfrica = false;
+			kOpen.bReplaces = kJob.iHolder >= 0;
 			m_aWfOpenOpportunities.push_back(kOpen);
 		}
 		// African slaves (bought in Africa) for the cotton, tobacco, indigo and sugar plots, by value per price like the experts
@@ -23045,6 +23258,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 				kOpen.iValue = iGain;
 				kOpen.iPrice = iSlavePrice;
 				kOpen.bAfrica = true;
+				kOpen.bReplaces = kJob.iHolder >= 0;
 				m_aWfOpenOpportunities.push_back(kOpen);
 			}
 		}
@@ -23105,6 +23319,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 				kOpen.iValue = iGain;
 				kOpen.iPrice = iPrice;
 				kOpen.bAfrica = iKind == 2;
+				kOpen.bReplaces = false; // (a food provider for a free food plot)
 				m_aWfOpenOpportunities.push_back(kOpen);
 				if (iGain > iBestFoodGain)
 				{
@@ -23398,6 +23613,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		}
 	}
 	#undef WF_TYPE
+	#undef WF_EXPERT_FOR
 	#undef WF_ASSIGN
 	#undef WF_IS_FREE_JOB
 	#undef WF_GROUP_FREE
@@ -24347,7 +24563,40 @@ bool CvPlayerAI::AI_isEuropeBacklog() const
 			iRoom += pLoopUnit->cargoSpace();
 		}
 	}
-	return getNumEuropeUnits() > 2 * iRoom;
+	return AI_numEuropeUnitsToFetch() > 2 * iRoom;
+}
+
+// WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, WtpTiming.h note 41): a colonist on the docks without a job in the workforce plan (task WF_WAIT
+// or none) stays there while the brake is on (CvUnitAI::AI_europe)
+bool CvPlayerAI::AI_isIdleKeptOnDock(const CvUnit& kUnit) const
+{
+	if (!AI_isIdleBrakeActive() || kUnit.AI_getUnitAIType() != UNITAI_COLONIST)
+	{
+		return false;
+	}
+	const int iTask = static_cast<const CvUnitAI&>(kUnit).AI_getWfTask();
+	return iTask == CvUnitAI::WF_WAIT || iTask == CvUnitAI::WF_NONE;
+}
+
+// WTP: the units in Europe a ship should fetch: all of them, without the idle colonists the idle colonist brake keeps on the docks. The ships, the transport
+// purchases and the backlog checks ask this instead of getNumEuropeUnits, so they do not sail to Europe for units they will not take.
+int CvPlayerAI::AI_numEuropeUnitsToFetch() const
+{
+	const int iNum = getNumEuropeUnits();
+	if (!AI_isIdleBrakeActive())
+	{
+		return iNum;
+	}
+	int iKept = 0;
+	for (int i = 0; i < iNum; ++i)
+	{
+		const CvUnit* const pUnit = getEuropeUnit(i);
+		if (pUnit != NULL && AI_isIdleKeptOnDock(*pUnit))
+		{
+			++iKept;
+		}
+	}
+	return iNum - iKept;
 }
 
 bool CvPlayerAI::AI_buyExpertForOpportunity()
@@ -24366,6 +24615,11 @@ bool CvPlayerAI::AI_buyExpertForOpportunity()
 		// the same expert for the same colony at most every 15 turns (it may still be on its way)
 		const std::map<int, int>::const_iterator itRecent = m_mapWfRecentBuy.find(kOpp.iCityID * 10000 + (int)kOpp.eExpertClass);
 		if ((itRecent != m_mapWfRecentBuy.end() && GC.getGameINLINE().getGameTurn() - itRecent->second < 15) || (bEuropeBacklog && !kOpp.bAfrica))
+		{
+			continue;
+		}
+		// WTP: idle colonist brake (WtpTiming.h note 41): only colonists for a free job, none that would make the regular colonist in its job idle
+		if (kOpp.bReplaces && AI_isIdleBrakeActive())
 		{
 			continue;
 		}
@@ -25188,7 +25442,7 @@ bool CvPlayerAI::AI_doTransportPurchase()
 			++iTransports;
 		}
 	}
-	const int iWaiting = getNumEuropeUnits();
+	const int iWaiting = AI_numEuropeUnitsToFetch(); // (without the idle colonists the idle colonist brake keeps on the docks)
 	// WTP: goods pile up: at least 2 coastal colonies more than 90% full for more than 3 turns, or a colony with a storage
 	// of more than 2000 more than 90% full (user decision)
 	bool bGoodsPileUp = false;
@@ -25559,6 +25813,17 @@ void CvPlayerAI::AI_doCivilianPurchases()
 
 	if (iBought >= 2 || getNumCities() == 0)
 	{
+		return;
+	}
+
+	// WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, WtpTiming.h note 41): with too many colonists without a job only colonists for a
+	// free job of the workforce plan are bought (AI_buyExpertForOpportunity leaves out the ones that would replace a regular colonist); no food experts,
+	// no hurried immigrants, no other experts
+	if (AI_isIdleBrakeActive())
+	{
+		AI_buyExpertForOpportunity();
+		AI_noteIdleBrake(1, 0);
+		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), "WTP decision:   idle colonist brake: %d colonists without a job, no further colonists bought", m_iWfIdleCount);
 		return;
 	}
 

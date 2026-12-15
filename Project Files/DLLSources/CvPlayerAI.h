@@ -543,6 +543,12 @@ public:
 	int AI_numWarshipsAsTransports() const; // WTP
 	bool AI_isWorkforcePlanned() const; // WTP: the workforce plan places all colonists of this player (colonial AI)
 	int AI_getWfIdleCount() const { return m_iWfIdleCount; } // WTP: colonists without a job in the last plan
+	// WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, WtpTiming.h note 41): the last workforce plan left more colonists without a job than
+	// AiIdleColonistsPerCity per colony; then no colonists are bought, idle immigrants stay in Europe, crosses are worth less and idle colonists take weak jobs
+	bool AI_isIdleBrakeActive() const { return m_iWfIdleBrake != 0; }
+	void AI_noteIdleBrake(int iBuySkipped, int iLeftInEurope); // (for the 'idle |' lines of WTP_AiBrake.txt only)
+	bool AI_isIdleKeptOnDock(const CvUnit& kUnit) const; // the brake keeps this colonist on the docks in Europe
+	int AI_numEuropeUnitsToFetch() const; // units in Europe a ship should fetch (without the ones the brake keeps there)
 	static int AI_nativeDeliveryPrice(YieldTypes eYield); // WTP
 	CvCity* AI_wfTeachingVillage(UnitClassTypes eExpertClass, const CvCity& kNearCity, int iMaxDistance = 7) const; // WTP
 	int AI_foodSurplusForNewcomer(const CvCity& kCity, int iSkipUnitID = -1) const; // WTP
@@ -693,6 +699,7 @@ protected:
 	int m_iWarCivilianSpent;
 	int m_iNativeTraderTurn; // WTP: the turn the last native trader was equipped in Europe (one about every 8 turns); saved
 	int m_iWagonImpulseTurn; // WTP: the turn the last extra wagon for full inland storage was ordered (one every 10 turns at most); saved
+	int m_iWfIdleBrake; // WTP: 1 while the idle colonist brake is on (set by the workforce plan, read by the next plan and the purchases); saved
 	int m_aiEarlySettlerIDs[2]; // settlers of Opportunistic Resources
 	void AI_startEarlyStrategy();
 	bool AI_doEarlyExplorer();
@@ -797,6 +804,7 @@ protected:
 		int iValue;
 		int iPrice;
 		bool bAfrica; // bought in Africa (an African slave as food provider)
+		bool bReplaces; // the colonist replaces a regular colonist in its job (that one is free then); not bought while the idle colonist brake is on
 	};
 	std::vector<WfOpenOpportunity> m_aWfOpenOpportunities;
 	int m_iWfIdleCount; // WTP: colonists without a job in the last plan (not saved)
