@@ -2865,7 +2865,7 @@ void CvGameTextMgr::setPlotListHelp(CvWStringBuffer &szString, const CvPlot* pPl
 
 	if (iNumVisibleUnits > 0)
 	{
-		// WTP: the sell prices of a cargo yield are shown once, for the first slot of this yield only
+		// WTP: a cargo yield is listed once (first slot, with the sell prices of the total of all its slots); the further slots of it are left out
 		std::vector<bool> abYieldPricesShown(NUM_YIELD_TYPES, false);
 		std::vector<int> aiYieldTotal(NUM_YIELD_TYPES, 0);
 		for (uint iK = 0; iK < plotUnits.size(); ++iK)
@@ -2896,8 +2896,13 @@ void CvGameTextMgr::setPlotListHelp(CvWStringBuffer &szString, const CvPlot* pPl
 			CvUnit* pLoopUnit = plotUnits[iI];
 			if (pLoopUnit != pCenterUnit)
 			{
-				szString.append(NEWLINE);
 				YieldTypes eLoopYield = pLoopUnit->getYield();
+				if (eLoopYield != NO_YIELD && abYieldPricesShown[eLoopYield])
+				{
+					// WTP: the further slots of a yield that is already listed are not listed again (its first line shows the total of all slots)
+					continue;
+				}
+				szString.append(NEWLINE);
 				if (eLoopYield != NO_YIELD)
 				{
 					m_bSkipYieldPrices = abYieldPricesShown[eLoopYield];
