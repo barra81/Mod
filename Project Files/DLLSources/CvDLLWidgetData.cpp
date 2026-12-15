@@ -1883,6 +1883,96 @@ void CvDLLWidgetData::parsePlayerHurryHelp(const CvWidgetDataStruct &widgetDataS
 }
 
 
+// WTP: the tooltip of the HUD button of a harbour (0 Europe, 1 Africa, 2 Port Royal) lists the ships of the active player on the way to it (turns left, number of ships and
+// what their cargo is worth there, as the profit functions say: boycotted goods count 0) and the ships on the way back (turns left, number of ships). Ships that arrive in
+// the same number of turns are one line. The ships are off the map: their goods are found over all units of the player (only when the tooltip is shown).
+static void wtpAppendHarbourShips(CvWStringBuffer& szBuffer, int iHarbour)
+{
+	if (GC.getGameINLINE().getActivePlayer() == NO_PLAYER)
+	{
+		return;
+	}
+	const UnitTravelStates aeTo[3] = {UNIT_TRAVEL_STATE_TO_EUROPE, UNIT_TRAVEL_STATE_TO_AFRICA, UNIT_TRAVEL_STATE_TO_PORT_ROYAL};
+	const UnitTravelStates aeFrom[3] = {UNIT_TRAVEL_STATE_FROM_EUROPE, UNIT_TRAVEL_STATE_FROM_AFRICA, UNIT_TRAVEL_STATE_FROM_PORT_ROYAL};
+	CvPlayer& kPlayer = GET_PLAYER(GC.getGameINLINE().getActivePlayer());
+
+	std::map<int, std::pair<int, int> > mapTo; // turns left -> (ships, value of the cargo)
+	std::map<int, int> mapBack; // turns left -> ships
+	std::map<int, int> mapShipTurns; // id of a ship on the way there -> its turns left (to find its cargo)
+	std::map<int, std::vector<int> > mapOnBoard; // id of a ship on the way there -> the goods on board
+	int iLoop;
+	for (CvUnit* pShip = kPlayer.firstUnit(&iLoop); pShip != NULL; pShip = kPlayer.nextUnit(&iLoop))
+	{
+		if (pShip->getDomainType() != DOMAIN_SEA)
+		{
+			continue;
+		}
+		if (pShip->getUnitTravelState() == aeTo[iHarbour])
+		{
+			mapShipTurns[pShip->getID()] = pShip->getUnitTravelTimer();
+			mapTo[pShip->getUnitTravelTimer()].first++;
+		}
+		else if (pShip->getUnitTravelState() == aeFrom[iHarbour])
+		{
+			mapBack[pShip->getUnitTravelTimer()]++;
+		}
+	}
+	if (mapTo.empty() && mapBack.empty())
+	{
+		return;
+	}
+	if (!mapShipTurns.empty())
+	{
+		for (CvUnit* pCargo = kPlayer.firstUnit(&iLoop); pCargo != NULL; pCargo = kPlayer.nextUnit(&iLoop))
+		{
+			if (pCargo->getYield() == NO_YIELD || pCargo->getYieldStored() <= 0 || pCargo->getTransportUnit() == NULL)
+			{
+				continue;
+			}
+			const int iShipId = pCargo->getTransportUnit()->getID();
+			if (mapShipTurns.find(iShipId) == mapShipTurns.end())
+			{
+				continue;
+			}
+			std::vector<int>& aiOnBoard = mapOnBoard[iShipId];
+			aiOnBoard.resize(NUM_YIELD_TYPES, 0);
+			aiOnBoard[pCargo->getYield()] += pCargo->getYieldStored();
+		}
+		for (std::map<int, std::vector<int> >::const_iterator it = mapOnBoard.begin(); it != mapOnBoard.end(); ++it)
+		{
+			int iValue = 0;
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				if (it->second[eYield] > 0)
+				{
+					iValue += (iHarbour == 0) ? kPlayer.getSellToEuropeProfit(eYield, it->second[eYield]) : (iHarbour == 1) ? kPlayer.getSellToAfricaProfit(eYield, it->second[eYield]) : kPlayer.getSellToPortRoyalProfit(eYield, it->second[eYield]);
+				}
+			}
+			mapTo[mapShipTurns[it->first]].second += iValue;
+		}
+	}
+	if (!mapTo.empty())
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_WTP_HUD_SHIPS_TO"));
+		for (std::map<int, std::pair<int, int> >::const_iterator it = mapTo.begin(); it != mapTo.end(); ++it)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_WTP_HUD_SHIPS_LINE_TO", it->first, it->second.first, it->second.second));
+		}
+	}
+	if (!mapBack.empty())
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_WTP_HUD_SHIPS_BACK"));
+		for (std::map<int, int>::const_iterator it = mapBack.begin(); it != mapBack.end(); ++it)
+		{
+			szBuffer.append(NEWLINE);
+			szBuffer.append(gDLL->getText("TXT_KEY_WTP_HUD_SHIPS_LINE_BACK", it->first, it->second));
+		}
+	}
+}
+
 void CvDLLWidgetData::parseActionHelp(const CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
 {
 	CLLNode<IDInfo>* pSelectedUnitNode;
@@ -2720,12 +2810,14 @@ void CvDLLWidgetData::parseActionHelp(const CvWidgetDataStruct &widgetDataStruct
 			const CvPlayer& kTaxPlayer = GET_PLAYER(GC.getGameINLINE().getActivePlayer());
 			szBuffer.append(NEWLINE);
 			szBuffer.append(gDLL->getText("TXT_KEY_MISC_TAX_RATE", kTaxPlayer.getTaxRate(), kTaxPlayer.NBMOD_GetMaxTaxRate()));
+			wtpAppendHarbourShips(szBuffer, eControl == CONTROL_EUROPE_SCREEN ? 0 : 1); // the ships on the way there and back
 		}
 		// WTP: the button of Port Royal shows the port tax that is deducted from every sale there (no tax rate of the king)
 		else if (eControl == CONTROL_PORT_ROYAL_SCREEN)
 		{
 			szBuffer.append(NEWLINE);
 			szBuffer.append(gDLL->getText("TXT_KEY_WTP_PORT_ROYAL_TAX_RATE", GC.getDefineINT("PORT_ROYAL_PORT_TAX")));
+			wtpAppendHarbourShips(szBuffer, 2);
 		}
 	}
 

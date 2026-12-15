@@ -2517,6 +2517,7 @@ class CvMainInterface:
 			if (CyUserProfile().isClockOn()):
 				screen.setLabel("ClockText", "Background", self.setFontSize(getClockText(), 0), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 24, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 				screen.show("ClockText")
+			self.drawVictoryText(screen, xResolution, yResolution)
 
 			if (gc.getPlayer(ePlayer).isAlive()):
 				szText = CyGameTextMgr().getGoldStr(ePlayer)
@@ -2949,6 +2950,8 @@ class CvMainInterface:
 
 			screen.hide("TimeText")
 			screen.hide("GoldText")
+			screen.hide("WTPVictoryText")
+			screen.hide("WTPVictoryText")
 
 		else: # CITY SCREEN IS DOWN
 			self.MINIMAP_SIDE_MARGIN = MINIMAP_HEIGHT * 13 / 100
@@ -3191,6 +3194,8 @@ class CvMainInterface:
 		else:
 			screen.show("TimeText")
 			screen.show("GoldText")
+			if self.bVictoryTextShown:
+				screen.show("WTPVictoryText")
 			screen.setTableColumnHeader("CityBuildQueue", 0, u"", QueueWidth - (QueueWidth * 3 / 10))
 			screen.setTableColumnHeader("CityBuildQueue", 1, u"", QueueWidth * 3 / 10)
 
@@ -3932,6 +3937,54 @@ class CvMainInterface:
 
 		return u""
 
+	# WTP: the victory of the game. The game itself drew it in the middle of the screen for the rest of the game (TXT_KEY_MISC_WINS_VICTORY, now an
+	# invisible text); here it is big in the middle in the turn it is seen first, from the next turn on smaller at the top in the middle (between the
+	# edge of the screen and the buttons of the HUD). The turn it was first seen is kept in the savegame (sdToolKit 'WTPVictory'); a game that was won
+	# before this change shows it at the top at once. Russian works here (the text of the game crashed the exe with Cyrillic letters)
+	bVictoryTextShown = False
+
+	def drawVictoryText( self, screen, xResolution, yResolution ):
+		screen.hide("WTPVictoryText")
+		self.bVictoryTextShown = False
+		try:
+			eWinner = gc.getGame().getWinner()
+			eVictory = gc.getGame().getVictory()
+			if eWinner < 0 or eVictory < 0:
+				return
+			iTurn = gc.getGame().getGameTurn()
+			iFirstTurn = -1
+			if sdToolKit.sdEntityExists('WTPVictory', 0):
+				if sdToolKit.sdGetVal('WTPVictory', 0, 'Winner') == eWinner and sdToolKit.sdGetVal('WTPVictory', 0, 'Victory') == eVictory:
+					iFirstTurn = sdToolKit.sdGetVal('WTPVictory', 0, 'FirstTurn')
+			if iFirstTurn < 0:
+				# (seen for the first time now; an old game without the entry that was won long ago also lands here: only if the game ended
+				# in this turn or the turn before it is big, otherwise it goes to the top at once)
+				iFirstTurn = iTurn
+				if not self.isVictoryOfThisTurn(eWinner):
+					iFirstTurn = -2
+				sdToolKit.sdEntityInit('WTPVictory', 0, {'Winner': eWinner, 'Victory': eVictory, 'FirstTurn': iFirstTurn})
+			szText = localText.getText("TXT_KEY_WTP_WINS_VICTORY", (gc.getTeam(eWinner).getName(), gc.getVictoryInfo(eVictory).getDescription()))
+			if iFirstTurn == iTurn:
+				screen.setLabel("WTPVictoryText", "Background", u"<font=4b>" + szText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, xResolution / 2, yResolution * 72 / 100, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			else:
+				screen.setLabel("WTPVictoryText", "Background", u"<font=2>" + szText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, xResolution / 2, 6, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.show("WTPVictoryText")
+			self.bVictoryTextShown = True
+		except:
+			pass
+
+	# WTP: is the victory from the turn that just ended (the replay message of the victory is in the last two turns)? For games won before the victory
+	# text was kept in the savegame
+	def isVictoryOfThisTurn( self, eWinner ):
+		try:
+			iTurn = gc.getGame().getGameTurn()
+			for i in range(CyGame().getNumReplayMessages() - 1, -1, -1):
+				if CyGame().getReplayMessageType(i) == ReplayMessageTypes.REPLAY_MESSAGE_MAJOR_EVENT and CyGame().getReplayMessagePlayer(i) == gc.getTeam(eWinner).getLeaderID():
+					return CyGame().getReplayMessageTurn(i) >= iTurn - 1
+		except:
+			pass
+		return True
+
 	def timeTextHelp(self):
 		player = gc.getPlayer(gc.getGame().getActivePlayer())
 		team = gc.getTeam(player.getTeam())
@@ -3953,6 +4006,9 @@ class CvMainInterface:
 
 		if gc.getGame().isOption(GameOptionTypes.GAMEOPTION_NO_MORE_VARIABLES_HIDDEN):
 			szMessage += localText.getText("TXT_KEY_CURRENT_ERA", (gc.getEraInfo(player.getCurrentEra()).getText(),()))
+		if WTP_SHOW_TURN:
+			# WTP: the top right shows the turn number: the tooltip shows the date instead of the turn
+			szMessage = localText.getText("TXT_KEY_WTP_TIMETEXT_DATE", (unicode(CyGameTextMgr().getInterfaceTimeStr(gc.getGame().getActivePlayer())),))
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_IMMIGRATION_TITLE", ())
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_IMMIGRATION", (player.getCrossesStored(), player.immigrationThreshold(), gc.getYieldInfo(YieldTypes.YIELD_CROSSES).getChar(), player.getYieldRate(YieldTypes.YIELD_CROSSES)))
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_REBELS_TITLE", ())

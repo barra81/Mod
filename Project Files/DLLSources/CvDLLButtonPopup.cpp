@@ -3666,6 +3666,7 @@ struct WtpProfessionButton
 	ProfessionTypes eProfession;
 	bool bOutside; // outside of the settlement (second block)
 	bool bStudent;
+	bool bUnavailable; // not selectable yet (shown greyed at the bottom with what is missing)
 };
 
 static WtpProfessionButton wtpMakeProfessionButton(const CvProfessionInfo& kProfession, const CvWString& szLabel, ProfessionTypes eProfession, bool bOutside)
@@ -3676,6 +3677,7 @@ static WtpProfessionButton wtpMakeProfessionButton(const CvProfessionInfo& kProf
 	kButton.eProfession = eProfession;
 	kButton.bOutside = bOutside;
 	kButton.bStudent = false;
+	kButton.bUnavailable = false;
 	for (int i = 0; i < kProfession.getNumYieldsProduced(); ++i)
 	{
 		if (kProfession.getYieldsProduced(i) == YIELD_EDUCATION)
@@ -3688,6 +3690,10 @@ static WtpProfessionButton wtpMakeProfessionButton(const CvProfessionInfo& kProf
 
 static bool wtpProfessionButtonLess(const WtpProfessionButton& kA, const WtpProfessionButton& kB)
 {
+	if (kA.bUnavailable != kB.bUnavailable)
+	{
+		return kB.bUnavailable; // the professions that are not available yet at the very bottom
+	}
 	if (kA.bOutside != kB.bOutside)
 	{
 		return kB.bOutside; // the professions inside of the settlement first
@@ -3722,6 +3728,10 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 	}
 	if (!pUnit) pUnit = GET_PLAYER(ePlayer).getUnit(info.getData2());
 	if (!pUnit || pUnit->getProfession() == NO_PROFESSION) return false;
+
+	// WTP: a unit that is a citizen of the colony (works in it): the greyed professions (not available yet) are the ones of the colony and the ones for outside; any other unit
+	// (garrison, a unit of the plot, in Europe): only the ones for outside of the settlement (scout, soldier, pioneer, ...)
+	const bool bCityUnit = (pCity != NULL && pCity->getPopulationUnitById(info.getData2()) != NULL);
 
 	// Decode filter flags
 	const bool showNon = (info.getData3() == 0);
@@ -3828,9 +3838,26 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 		bool allowCurrent =
 			(eLoopProfession != pUnit->getProfession()) ||
 			showPlot || showBuild;
-		if (!allowCurrent ||
-			!pUnit->canHaveProfession(eLoopProfession, false))
+		if (!allowCurrent)
 			continue;
+		if (!pUnit->canHaveProfession(eLoopProfession, false))
+		{
+			// WTP: a profession that is blocked only by something that can be fulfilled (equipment, free place, gold)
+			// is shown greyed at the bottom with what is missing (not for the plot / building views)
+			CvWString szMissing;
+			// (the greyed ones only: the professions of the colony only for a citizen of the colony in the general view, for any other unit only the ones for outside of
+			// the settlement; what the popup offers anyway is not changed)
+			if (!showPlot && !showBuild && (!kProfessionInfo.isCitizen() || (bCityUnit && !showNon)) && pUnit->getProfessionMissing(eLoopProfession, szMissing))
+			{
+				WtpProfessionButton kButton = wtpMakeProfessionButton(kProfessionInfo, L"", eLoopProfession, false);
+				kButton.bUnavailable = true;
+				// grey text (the same markup as the colored numbers elsewhere in the DLL)
+				kButton.szLabel = CvWString::format(L"<color=128,128,128,255>%s</color>",
+					gDLL->getText("TXT_KEY_WTP_PROF_UNAVAILABLE", kProfessionInfo.getDescription(), szMissing.GetCString()).GetCString());
+				aProfessionButtons.push_back(kButton);
+			}
+			continue;
+		}
 
 		// Citizen professions inside a city
 		if (kProfessionInfo.isCitizen() && pCity)
@@ -3951,7 +3978,8 @@ bool CvDLLButtonPopup::launchChooseProfessionPopup(CvPopup* pPopup, CvPopupInfo&
 		gDLL->getInterfaceIFace()->popupAddGenericButton(
 			pPopup, aProfessionButtons[iButton].szLabel,
 			GC.getProfessionInfo(aProfessionButtons[iButton].eProfession).getButton(),
-			aProfessionButtons[iButton].eProfession,
+			// WTP: a button that is not available yet gets an id no profession has: a click on it only closes the popup (see the result handler)
+			aProfessionButtons[iButton].bUnavailable ? GC.getNumProfessionInfos() : aProfessionButtons[iButton].eProfession,
 			WIDGET_GENERAL);
 	}
 

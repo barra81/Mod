@@ -3370,4 +3370,10 @@
 		<Russian>ничего</Russian>
 	</TEXT>
 
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WINS_VICTORY</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] wins by %s2_VctryName Victory!!!!</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] trägt den Sieg in der Kategorie %s2_VctryName davon!!!!</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] одерживает победу в категории: %s2_VctryName!!!!</Russian>
+	</TEXT>
 </Civ4GameText>

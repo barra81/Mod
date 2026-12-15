@@ -4831,4 +4831,58 @@
 		<German>Produziert %d1 %s2</German>
 		<Russian>Произвести %d1 %s2</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_UNAVAILABLE</Tag>
+		<English>%s1 - missing: %s2</English>
+		<German>%s1 - fehlt: %s2</German>
+		<Russian>%s1 - не хватает: %s2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_MISSING_YIELD</Tag>
+		<English>%d1 more %s2</English>
+		<German>noch %d1 %s2</German>
+		<Russian>ещё %d1 %s2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_MISSING_SLOT</Tag>
+		<English>no free place in the building</English>
+		<German>kein freier Platz im Gebäude</German>
+		<Russian>нет свободного места в здании</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_MISSING_GOLD</Tag>
+		<English>%d1 more gold</English>
+		<German>noch %d1 Gold</German>
+		<Russian>ещё %d1 золота</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIMETEXT_DATE</Tag>
+		<English>[COLOR_FONT_CREAM]Date :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</English>
+		<German>[COLOR_FONT_CREAM]Datum :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</German>
+		<Russian>[COLOR_FONT_CREAM]Дата :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_TO</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]On the way there:[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Auf dem Weg dorthin:[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]В пути туда:[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_BACK</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]On the way back:[COLOR_REVERT]</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Auf dem Rückweg:[COLOR_REVERT]</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]В пути обратно:[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_LINE_TO</Tag>
+		<English>  %d1 turns: %d2 ships, cargo %d3[ICON_GOLD]</English>
+		<German>  %d1 Runden: %d2 Schiffe, Ladung %d3[ICON_GOLD]</German>
+		<Russian>  %d1 ход.: %d2 кор., груз %d3[ICON_GOLD]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_LINE_BACK</Tag>
+		<English>  %d1 turns: %d2 ships</English>
+		<German>  %d1 Runden: %d2 Schiffe</German>
+		<Russian>  %d1 ход.: %d2 кор.</Russian>
+	</TEXT>
 </Civ4GameText>
