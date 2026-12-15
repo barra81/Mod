@@ -77,6 +77,7 @@ void CyPlayerPythonInterface4(python::class_<CyPlayer>& x)
 		.def("getTeachUnitTypes", &CyPlayer::getTeachUnitTypes, python::return_value_policy<python::manage_new_object>(), "CyInfoArray (int)")
 		.def("getMaxTeachLevel", &CyPlayer::getMaxTeachLevel, "int ()")
 
+		.def("getQuestListData", &CyPlayer::getQuestListData, "str () - WTP: the running quests, lines id<tab>start turn<tab>turn of the last change<tab>text (lines of the text separated by the character 0x1f)")
 		.def("getCivEffectCount", &CyPlayer::getCivEffectCount, "int (CivEffectTypes eCivEffect)")
 		.def("getNumUnitsOnDock", &CyPlayer::getNumUnitsOnDock, "unsigned int ()")
 		.def("getViableTradeRoutes", &CyPlayer::getViableTradeRoutesForUnit, "list (CyUnit* pUnit)")

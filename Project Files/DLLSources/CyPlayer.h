@@ -428,6 +428,7 @@ public:
 	CyInfoArray* getTeachUnitTypes(int iTeachLevel) const;
 	int getMaxTeachLevel() const;
 
+	std::wstring getQuestListData() const; // WTP: the running quests for the quest list of the message panel: lines id<tab>start turn<tab>turn of the last change<tab>text (CvPlayer::getQuestListData)
 	int getCivEffectCount(CivEffectTypes eCivEffect) const;
 
 	unsigned int getNumUnitsOnDock() const;

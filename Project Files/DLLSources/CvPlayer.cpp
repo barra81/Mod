@@ -14346,6 +14346,14 @@ void CvPlayer::refreshQuestMessages()
 		}
 
 		const CvWString szNew = szMessageBuffer.getCString();
+		{
+			// WTP: the turn in which the text of the quest changed (for the quest list of the message panel)
+			std::map<int, CvWString>::const_iterator itOld = m_mapQuestMessages.find(kTriggeredData.getID());
+			if (itOld != m_mapQuestMessages.end() && itOld->second != szNew)
+			{
+				m_mapQuestUpdateTurn[kTriggeredData.getID()] = GC.getGameINLINE().getGameTurn();
+			}
+		}
 		m_mapQuestMessages[kTriggeredData.getID()] = szNew;
 
 		gDLL->getInterfaceIFace()->addQuestMessage(getID(), szNew, kTriggeredData.getID());
@@ -14373,6 +14381,66 @@ void CvPlayer::refreshQuestMessages()
 	}
 
 	gDLL->getInterfaceIFace()->dirtyTurnLog(getID());
+}
+
+// WTP: the running quests (events with isQuest) for the quest list of the message panel (CvMainInterface.py): per line quest id, turn of the start, turn of the last change
+// of its text (the start turn if it did not change), the text with the current standings (made as refreshQuestMessages makes it; the lines of the text are
+// separated by the character 0x1f, the lines of the result by a line break). The change of the text is noticed here too, so the list is up to date during the turn
+CvWString CvPlayer::getQuestListData() const
+{
+	CvWString szResult;
+	CvPlayer* pThis = const_cast<CvPlayer*>(this);
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	for (CvEventMap::const_iterator it = m_mapEventsOccured.begin(); it != m_mapEventsOccured.end(); ++it)
+	{
+		const EventTypes eEvent = it->first;
+		EventTriggeredData kTriggeredData = it->second;
+		CvEventInfo& kEvent = GC.getEventInfo(eEvent);
+		if (!kEvent.isQuest())
+		{
+			continue;
+		}
+		CvWStringBuffer szMessageBuffer;
+		szMessageBuffer.append(kEvent.getDescription());
+		if (!isEmpty(kEvent.getPythonHelp()))
+		{
+			CvWString szHelp;
+			CyArgsList argsList;
+			argsList.add(gDLL->getPythonIFace()->makePythonObject(&kTriggeredData));
+			argsList.add(eEvent);
+			gDLL->getPythonIFace()->callFunction(PYRandomEventModule, kEvent.getPythonHelp(), argsList.makeFunctionArgs(), &szHelp);
+			szMessageBuffer.append(NEWLINE);
+			szMessageBuffer.append(szHelp);
+		}
+		CvWString szText = szMessageBuffer.getCString();
+		const int iId = kTriggeredData.getID();
+		std::map<int, CvWString>::const_iterator itOld = m_mapQuestMessages.find(iId);
+		if (itOld != m_mapQuestMessages.end() && itOld->second != szText)
+		{
+			pThis->m_mapQuestUpdateTurn[iId] = iTurn;
+			pThis->m_mapQuestMessages[iId] = szText;
+		}
+		int iUpdate = kTriggeredData.m_iTurn;
+		std::map<int, int>::const_iterator itUpdate = m_mapQuestUpdateTurn.find(iId);
+		if (itUpdate != m_mapQuestUpdateTurn.end())
+		{
+			iUpdate = itUpdate->second;
+		}
+		for (size_t i = 0; i < szText.length(); ++i)
+		{
+			if (szText[i] == L'\n' || szText[i] == L'\r')
+			{
+				szText[i] = L'\x1f';
+			}
+		}
+		if (!szResult.empty())
+		{
+			szResult += L"\n";
+		}
+		szResult += CvWString::format(L"%d\t%d\t%d\t", iId, kTriggeredData.m_iTurn, iUpdate);
+		szResult += szText;
+	}
+	return szResult;
 }
 
 void CvPlayer::setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered, bool bOthers)

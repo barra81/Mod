@@ -1720,6 +1720,11 @@ CyInfoArray* CyPlayer::getTeachUnitTypes(int iTeachLevel) const
 	return new CyInfoArray(em);
 }
 
+std::wstring CyPlayer::getQuestListData() const
+{
+	return m_pPlayer != NULL ? std::wstring(m_pPlayer->getQuestListData().GetCString()) : std::wstring();
+}
+
 int CyPlayer::getMaxTeachLevel() const
 {
 	int iLevel = 0;

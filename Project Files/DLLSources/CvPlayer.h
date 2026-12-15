@@ -718,6 +718,7 @@ public:
 	void setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered, bool bOthers = true);
 	void resetEventOccured(EventTypes eEvent, bool bAnnounce = true);
 	void refreshQuestMessages();
+	CvWString getQuestListData() const; // WTP: the running quests for the quest list of the message panel (see the .cpp)
 	void setTriggerFired(const EventTriggeredData& kTriggeredData, bool bOthers = true, bool bAnnounce = true);
 	void resetTriggerFired(EventTriggerTypes eEventTrigger);
 	void trigger(EventTriggerTypes eEventTrigger);
@@ -1224,6 +1225,7 @@ protected:
 
 	// === NEW: Persistent quest log texts ===
 	std::map<int, CvWString> m_mapQuestMessages;
+	std::map<int, int> m_mapQuestUpdateTurn; // WTP: quest id -> turn in which its text changed the last time (not saved: after a load a quest shows the turn of its start until its text changes)
 	CvEventMap m_mapEventsOccured;
 	CvEventMap m_mapEventCountdown;
 	UnitCombatPromotionArray m_aFreeUnitCombatPromotions;
