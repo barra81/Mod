@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- WTP: headings of the option list in the custom game screen (GAMEOPTION_HEADER_* in CIV4GameOptionInfos.xml) -->
+<Civ4GameText xmlns="http://www.firaxis.com">
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_WORLD</Tag>
+		<English>---------- World ----------</English>
+		<French>---------- Monde ----------</French>
+		<German>---------- Welt ----------</German>
+		<Italian>---------- Mondo ----------</Italian>
+		<Spanish>---------- Mundo ----------</Spanish>
+		<Portuguese>---------- Mundo ----------</Portuguese>
+		<Russian>---------- Мир ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_RULES</Tag>
+		<English>---------- Rules ----------</English>
+		<French>---------- Règles ----------</French>
+		<German>---------- Regeln ----------</German>
+		<Italian>---------- Regole ----------</Italian>
+		<Spanish>---------- Reglas ----------</Spanish>
+		<Portuguese>---------- Regras ----------</Portuguese>
+		<Russian>---------- Правила ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_INTERFACE</Tag>
+		<English>---------- Interface ----------</English>
+		<French>---------- Interface ----------</French>
+		<German>---------- Oberfläche ----------</German>
+		<Italian>---------- Interfaccia ----------</Italian>
+		<Spanish>---------- Interfaz ----------</Spanish>
+		<Portuguese>---------- Interface ----------</Portuguese>
+		<Russian>---------- Интерфейс ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_LEGACY</Tag>
+		<English>---------- Legacy (not officially supported) ----------</English>
+		<French>---------- Anciennes règles (non prises en charge officiellement) ----------</French>
+		<German>---------- Alte Regeln (nicht offiziell unterstützt) ----------</German>
+		<Italian>---------- Vecchie regole (non supportate ufficialmente) ----------</Italian>
+		<Spanish>---------- Reglas antiguas (sin soporte oficial) ----------</Spanish>
+		<Portuguese>---------- Regras antigas (sem suporte oficial) ----------</Portuguese>
+		<Russian>---------- Старые правила (официально не поддерживаются) ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_LEGACY_HELP</Tag>
+		<English>Heading of the following options, which bring back old rules. Using the old rules is not officially supported: they are not balanced or tested any more, and bugs that occur with them may not be fixed. The heading itself has no effect and cannot be switched on.</English>
+		<French>Titre des options suivantes, qui rétablissent d'anciennes règles. L'utilisation des anciennes règles n'est pas prise en charge officiellement : elles ne sont plus équilibrées ni testées, et les bugs qui surviennent avec elles risquent de ne pas être corrigés. Le titre lui-même n'a aucun effet et ne peut pas être activé.</French>
+		<German>Überschrift der folgenden Optionen, die alte Regeln zurückbringen. Die Nutzung der alten Regeln wird nicht offiziell unterstützt: Sie werden nicht mehr ausbalanciert oder getestet, und Fehler, die mit ihnen auftreten, werden möglicherweise nicht behoben. Die Überschrift selbst hat keine Wirkung und kann nicht eingeschaltet werden.</German>
+		<Italian>Titolo delle opzioni seguenti, che ripristinano vecchie regole. L'uso delle vecchie regole non è supportato ufficialmente: non vengono più bilanciate né testate e i bug che si verificano con esse potrebbero non essere corretti. Il titolo stesso non ha alcun effetto e non può essere attivato.</Italian>
+		<Spanish>Encabezado de las opciones siguientes, que recuperan reglas antiguas. El uso de las reglas antiguas no tiene soporte oficial: ya no se equilibran ni se prueban, y es posible que los errores que surjan con ellas no se corrijan. El encabezado en sí no tiene ningún efecto y no se puede activar.</Spanish>
+		<Portuguese>Título das opções seguintes, que trazem de volta regras antigas. O uso das regras antigas não tem suporte oficial: elas não são mais balanceadas nem testadas, e erros que ocorram com elas podem não ser corrigidos. O título em si não tem efeito e não pode ser ativado.</Portuguese>
+		<Russian>Заголовок следующих настроек, которые возвращают старые правила. Использование старых правил официально не поддерживается: они больше не балансируются и не тестируются, а ошибки, возникающие с ними, могут не исправляться. Сам заголовок не имеет эффекта и не может быть включён.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_AI</Tag>
+		<English>---------- AI ----------</English>
+		<French>---------- IA ----------</French>
+		<German>---------- KI ----------</German>
+		<Italian>---------- IA ----------</Italian>
+		<Spanish>---------- IA ----------</Spanish>
+		<Portuguese>---------- IA ----------</Portuguese>
+		<Russian>---------- ИИ ----------</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_GAMEOPTION_HEADER_HELP</Tag>
+		<English>Heading of the following options. It has no effect and cannot be switched on.</English>
+		<French>Titre des options suivantes. Il n'a aucun effet et ne peut pas être activé.</French>
+		<German>Überschrift der folgenden Optionen. Sie hat keine Wirkung und kann nicht eingeschaltet werden.</German>
+		<Italian>Titolo delle opzioni seguenti. Non ha alcun effetto e non può essere attivato.</Italian>
+		<Spanish>Encabezado de las opciones siguientes. No tiene ningún efecto y no se puede activar.</Spanish>
+		<Portuguese>Título das opções seguintes. Não tem efeito e não pode ser ativado.</Portuguese>
+		<Russian>Заголовок следующих настроек. Не имеет эффекта и не может быть включён.</Russian>
+	</TEXT>
+</Civ4GameText>

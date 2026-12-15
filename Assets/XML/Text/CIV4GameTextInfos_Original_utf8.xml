@@ -3858,15 +3858,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_WINS_VICTORY</Tag>
+		<!-- WTP: the game shows this text itself in the middle of the screen as long as the game has a winner; it is only a space in the transparent COLOR_CLEAR now (a no-break space showed a question mark, and the exe shows XML entities such as &amp;lt; as they are). The main interface draws the victory instead (TXT_KEY_WTP_WINS_VICTORY, CvMainInterface.drawVictoryText): in the middle in the turn it is first seen, from the next turn on smaller at the top. -->
 		<!-- WARNING: the exe crashes when displaying victory if this line has non-Latin characters, such as Russian. No known workaround known at this time -->
-		<English>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] wins by %s2_VctryName Victory!!!!</English>
-		<Portuguese>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] vence por %s2_VctryName Vitória!!!!</Portuguese>
-		<French>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] remporte une victoire de type : %s2_VctryName !</French>
-		<German>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] trägt den Sieg in der Kategorie %s2_VctryName davon!!!!</German>
-		<Italian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] conquista una vittoria %s2_VctryName!</Italian>
-		<Spanish>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] ha obtenido una victoria %s2_VctryName</Spanish>
-		<!--<Russian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] одерживает победу в категории : %s2_VctryName!!!!</Russian>-->
-		<Hungarian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] %s2_VctryName Győzelmet aratott!</Hungarian>
+		<English>[COLOR_CLEAR] [COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CLEAR] [COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CLEAR] [COLOR_REVERT]</French>
+		<German>[COLOR_CLEAR] [COLOR_REVERT]</German>
+		<Italian>[COLOR_CLEAR] [COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CLEAR] [COLOR_REVERT]</Spanish>
+		<Hungarian>[COLOR_CLEAR] [COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_OUT_OF_SYNC</Tag>
