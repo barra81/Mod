@@ -1928,6 +1928,10 @@ bool CvPlayer::isHuman() const
 	return m_bHuman;
 }
 
+bool CvPlayer::isHumanOrAutoplay() const
+{
+	return m_bHuman || m_bDisableHuman;
+}
 void CvPlayer::updateHuman()
 {
 	if (getID() == NO_PLAYER)
@@ -11806,6 +11810,11 @@ void CvPlayer::doGold()
 			m_iMilitaryDismissTurn = GC.getGameINLINE().getGameTurn() + 1;
 		}
 		iGoldChange -= std::min(iUpkeep, std::max(0, getGold()));
+		if (gPlayerLogLevel >= 1 && !isHuman() && iUpkeep > 0)
+		{
+			logWTP(WTP_LOG_BUY, getID(), " WTP upkeep: Player %d (%S) turn %d military upkeep %d gold for %d units, paid %d (gold before %d)",
+				getID(), getCivilizationDescription(), GC.getGameINLINE().getGameTurn(), iUpkeep, (int)aPaid.size(), std::min(iUpkeep, std::max(0, getGold())), getGold());
+		}
 	}
 
 	FAssert(isHuman() || ((getGold() + iGoldChange) >= 0));

@@ -13733,17 +13733,15 @@ bool CvUnit::setProfession(ProfessionTypes eProfession, bool bForce, bool bRemov
 		processProfession(getProfession(), 1, true, bRemoveYieldsFromCity);
 		resetPowder(); // WTP: new artillery starts with full black powder
 
-		bool shouldReloadEntity = true;
-		if (eOldProfession != NO_PROFESSION && m_eProfession != NO_PROFESSION)
-		{
-			const CvProfessionInfo& kOldProfessionInfo = GC.getProfessionInfo(eOldProfession);
-			const CvProfessionInfo& kProfession = GC.getProfessionInfo(eProfession);
-
-			// Reloading the unit entity is not necessary when changing citizen profession since the
-			// unit is not visible on the map while working inside the city 
-			if (kOldProfessionInfo.isCitizen() && kProfession.isCitizen())
-				shouldReloadEntity = false;
-		}
+		// Reloading the unit entity is not necessary when changing citizen profession since the
+		// unit is not visible on the map while working inside the city.
+		// WTP: the same for the change between a citizen profession and no profession: the city AI (AI_parallelAssignToBestJob) and the workforce
+		// plan take the displaced citizen to NO_PROFESSION for a moment and give it a citizen profession again; each change rebuilt the model of a
+		// unit that is not on the map (about 2,500 rebuilds per turn in a late game; the game engine keeps memory of the models it builds). When the
+		// unit leaves the city it gets a profession for the map, and that change rebuilds the model as before.
+		const bool bOldOffMap = (eOldProfession == NO_PROFESSION || GC.getProfessionInfo(eOldProfession).isCitizen());
+		const bool bNewOffMap = (m_eProfession == NO_PROFESSION || GC.getProfessionInfo(m_eProfession).isCitizen());
+		const bool shouldReloadEntity = !(bOldOffMap && bNewOffMap);
 		
 		if (shouldReloadEntity)
 		{ 

@@ -187,6 +187,8 @@ void wtpCrashLogNote(const char* pcKind, const char* pcText, bool bCallChain); /
 #include "CvCityAI.h"
 #include "CvSelectionGroupAI.h"
 #include "CvUnitAI.h"
+#include "WtpTiming.h" // WTP: turn timing and runtime settings
+#include "WtpTurnClock.h" // WTP: the time of the last turn change for the interface
 
 // ScaledNum port from AdvCiv
 #include "IntegerConversion.h" // advc

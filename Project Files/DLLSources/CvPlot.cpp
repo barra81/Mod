@@ -6546,7 +6546,20 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue, int iVariety)
 			updateSeeFromSight(true);
 		}
 
-		updateFeatureSymbol();
+		// WTP: the tile art (forests and other trees, ice) is built again only if the old or the new feature has some: the weather (storm, fog, ...)
+		// comes and goes on many plots every turn and has none (about 400 rebuilds per turn on a big map). A memory probe (2026-12-14) showed 512 x 512
+		// pictures in the heap of the game that are never freed; an A/B test of 50 turns from the same savegame: with this rule and the one of
+		// CvUnit::setProfession the address space grew 10.5 MB per turn, without them 14.1 MB
+		bool bTileArt = false;
+		if (eOldFeature != NO_FEATURE && GC.getFeatureInfo(eOldFeature).getArtInfo()->getTileArtType() != TILE_ART_TYPE_NONE)
+		{
+			bTileArt = true;
+		}
+		if (eNewValue != NO_FEATURE && GC.getFeatureInfo(eNewValue).getArtInfo()->getTileArtType() != TILE_ART_TYPE_NONE)
+		{
+			bTileArt = true;
+		}
+		updateFeatureSymbol(false, bTileArt);
 
 		if (getFeatureType() == NO_FEATURE)
 		{

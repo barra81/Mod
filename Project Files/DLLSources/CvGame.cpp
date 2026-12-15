@@ -5637,6 +5637,49 @@ void CvGame::addShipName(const CvWString& szName)
 
 void CvGame::doTurn()
 {
+	// WTP: the data of the timing report (map, players: type, civilization, cities, units)
+	WtpTiming::noteMap(GC.getMap().getGridWidthINLINE(), GC.getMap().getGridHeightINLINE());
+	WtpTiming::noteGame(
+		((int)getGameSpeedType() >= 0) ? GC.getGameSpeedInfo(getGameSpeedType()).getType() : "",
+		((int)getHandicapType() >= 0) ? GC.getHandicapInfo(getHandicapType()).getType() : "",
+		((int)GC.getMap().getWorldSize() >= 0) ? GC.getWorldInfo(GC.getMap().getWorldSize()).getType() : "",
+		((int)GC.getMap().getClimate() >= 0) ? GC.getClimateInfo(GC.getMap().getClimate()).getType() : "",
+		((int)GC.getMap().getSeaLevel() >= 0) ? GC.getSeaLevelInfo(GC.getMap().getSeaLevel()).getType() : "",
+		isGameMultiPlayer());
+	for (int iWtpPlayer = 0; iWtpPlayer < MAX_PLAYERS; ++iWtpPlayer)
+	{
+		const CvPlayer& kWtpPlayer = GET_PLAYER((PlayerTypes)iWtpPlayer);
+		if (kWtpPlayer.isAlive())
+		{
+			const char cWtpType = kWtpPlayer.isHuman() ? 'H' : (kWtpPlayer.isNative() ? 'N' : (kWtpPlayer.isEurope() ? 'K' : 'A'));
+			const char* szWtpCiv = (kWtpPlayer.getCivilizationType() != NO_CIVILIZATION) ? GC.getCivilizationInfo(kWtpPlayer.getCivilizationType()).getType() : "";
+			WtpTiming::notePlayer(iWtpPlayer, cWtpType, kWtpPlayer.getNumCities(), kWtpPlayer.getNumUnits(), szWtpCiv);
+		}
+	}
+	{
+		// WTP: the data of the DLL for the memory line of the timing report (all players, also dead ones: their lists stay)
+		int iWtpMessages = 0;
+		int iWtpMessagesNotHuman = 0;
+		int iWtpEvents = 0;
+		int iWtpLandCostKB = 0;
+		for (int iWtpPlayer = 0; iWtpPlayer < MAX_PLAYERS; ++iWtpPlayer)
+		{
+			const CvPlayerAI& kWtpPlayer = GET_PLAYER((PlayerTypes)iWtpPlayer);
+			const int iWtpPlayerMessages = (int)kWtpPlayer.getGameMessages().size();
+			iWtpMessages += iWtpPlayerMessages;
+			if (!GC.getInitCore().getHuman((PlayerTypes)iWtpPlayer))
+			{
+				iWtpMessagesNotHuman += iWtpPlayerMessages;
+			}
+			iWtpEvents += kWtpPlayer.getNumEventsTriggered();
+			iWtpLandCostKB += kWtpPlayer.AI_wfLandCostKB();
+		}
+		WtpTiming::noteMemory(iWtpMessages, iWtpMessagesNotHuman, iWtpEvents, iWtpLandCostKB);
+	}
+	WtpTiming::flush(getGameTurn());
+	WtpTurnClock::finishBlock(getGameTurn()); // WTP: the time of the last turn change (interface)
+	WtpTurnClock::Scope wtpClock;
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_GAME_DOTURN);
 	MOD_PROFILE("CvGame::doTurn");
 	PROFILE_FUNC();
 

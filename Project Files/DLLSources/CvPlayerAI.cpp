@@ -12871,9 +12871,7 @@ int CvPlayerAI::AI_desiredCityCount()
 	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 	{
 		iTotal += pLoopCity->getPopulation();
-	}
 	for (CvUnit* pLoopUnit = firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iLoop))
-	{
 		if (pLoopUnit->getUnitInfo().isFound() && pLoopUnit->isOnMap())
 		{
 			++iTotal;
@@ -15126,20 +15124,15 @@ void CvPlayerAI::AI_doSuppressRevolution()
 {
 	const HandicapTypes eHandicap = GC.getGameINLINE().getHandicapType();
 
-	// First‐time init: set counters and reveal map
+	// First‐time init: set counters
+	// WTP (2026-12-08): the map is no longer revealed here. Since the refactoring of May 2025 (upstream commit 2cf24c2a) the reveal stood in this init block, before the checks for
+	// the war against a colony and for ships in Europe, so every AI saw the whole map from turn 1. Before, only the king saw it, once he was at war with a colony and had ships
+	// in Europe (TAC - AI Revolution, koma13): the reveal is back there, see below.
 	if (AI_getLastWave() == -1)
 	{
 		AI_setLastWave(0);
 		AI_setWaveIndex(0);
-		for (int i = 0; i < GC.getMap().numPlotsINLINE(); ++i)
-		{
-			CvPlot* pPlot = GC.getMap().plotByIndexINLINE(i);
-			if (pPlot)
-			{
-				pPlot->setRevealed(getTeam(), true, false, NO_TEAM);
-			}
-				}
-			}
+	}
 
 	// Early exit if all waves sent
 	const int iNumWaves = GC.getHandicapInfo(eHandicap).getNumWaves();
@@ -15256,6 +15249,20 @@ void CvPlayerAI::AI_doSuppressRevolution()
 	}
 	if (iShipCount == 0)
 		return;
+
+	// WTP (2026-12-08): the king sees the whole map for his invasion once he is at war with a colony and has ships in Europe (as before the refactoring of May 2025),
+	// not before the first wave is sent (setRevealed does nothing for a plot that is revealed already, so it costs little while the first wave waits for its delay)
+	if (AI_getWaveIndex() == 0)
+	{
+		for (int i = 0; i < GC.getMap().numPlotsINLINE(); ++i)
+		{
+			CvPlot* pRevealPlot = GC.getMap().plotByIndexINLINE(i);
+			if (pRevealPlot != NULL)
+			{
+				pRevealPlot->setRevealed(getTeam(), true, false, NO_TEAM);
+			}
+		}
+	}
 
 	// Delay logic: first wave fires immediately; later only after iWaveTurns
 	const int iWaveTurns = GC.getHandicapInfo(eHandicap).getWaveTurns();
@@ -19069,17 +19076,50 @@ bool CvPlayerAI::AI_isWfUnreachable(int iUnitID, int iCityID) const
 void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 {
 	MOD_PROFILE("CvPlayerAI::AI_wfUpdateTravel");
-	m_mapWfLandCost.clear();
+	// WTP: memory: the colonists without a way to a colony are only remembered for 10 turns (AI_isWfUnreachable); older entries are taken
+	// out here (they stayed for good)
+	{
+		const int iTurn = GC.getGameINLINE().getGameTurn();
+		std::map<std::pair<int, int>, int>::iterator itOld = m_mapWfUnreachable.begin();
+		while (itOld != m_mapWfUnreachable.end())
+		{
+			if (iTurn - itOld->second >= 10)
+			{
+				m_mapWfUnreachable.erase(itOld++);
+			}
+			else
+			{
+				++itOld;
+			}
+		}
+	}
+	// WTP: memory: the tables of the colonies that still exist are filled again in their memory (a table of the whole map for every
+	// colony, newly allocated every few turns, broke up the memory of the game); the tables of colonies that are gone are taken out
+	{
+		std::map<int, WfLandCosts>::iterator itCost = m_mapWfLandCost.begin();
+		while (itCost != m_mapWfLandCost.end())
+		{
+			if (getCity(itCost->first) == NULL)
+			{
+				m_mapWfLandCost.erase(itCost++);
+			}
+			else
+			{
+				++itCost;
+			}
+		}
+	}
 	m_mapWfSeaTurns.clear();
 	const CvMap& kMap = GC.getMap();
 	const int iNumPlots = kMap.numPlotsINLINE();
 	m_iWfLandMoves = std::max(1, kColonist.maxMoves());
-	const int iMaxCost = 40 * m_iWfLandMoves;
+	// (the costs have to fit into the table: only with more than 27 moves per turn the 40 turns would not fit)
+	const int iMaxCost = std::min(40 * m_iWfLandMoves, WF_LAND_NO_WAY - 1);
 	int iLoop;
 	for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
 	{
-		std::vector<int>& aiCost = m_mapWfLandCost[pCity->getID()];
-		aiCost.assign(iNumPlots, MAX_INT);
+		WfLandCosts& aiCost = m_mapWfLandCost[pCity->getID()];
+		aiCost.assign(iNumPlots, (unsigned short)WF_LAND_NO_WAY);
 		// Dijkstra backwards from the colony: the cost of a plot is the cost of the way from it to the colony
 		std::priority_queue<std::pair<int, int> > aQueue; // (-cost, plot number)
 		const int iStart = kMap.plotNumINLINE(pCity->getX_INLINE(), pCity->getY_INLINE());
@@ -19090,7 +19130,7 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 			const int iCost = -aQueue.top().first;
 			const int iPlot = aQueue.top().second;
 			aQueue.pop();
-			if (iCost > aiCost[iPlot])
+			if (iCost > (int)aiCost[iPlot])
 			{
 				continue;
 			}
@@ -19105,9 +19145,9 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 				}
 				const int iNewCost = iCost + pTo->movementCost(&kColonist, pFrom);
 				const int iFrom = kMap.plotNumINLINE(pFrom->getX_INLINE(), pFrom->getY_INLINE());
-				if (iNewCost < aiCost[iFrom] && iNewCost <= iMaxCost)
+				if (iNewCost < (int)aiCost[iFrom] && iNewCost <= iMaxCost)
 				{
-					aiCost[iFrom] = iNewCost;
+					aiCost[iFrom] = (unsigned short)iNewCost;
 					aQueue.push(std::make_pair(-iNewCost, iFrom));
 				}
 			}
@@ -19194,6 +19234,24 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 	}
 }
 
+// WTP: timing log, memory line: the memory of the land cost tables in KB
+int CvPlayerAI::AI_wfLandCostKB() const
+{
+	unsigned int iBytes = 0;
+	for (std::map<int, WfLandCosts>::const_iterator it = m_mapWfLandCost.begin(); it != m_mapWfLandCost.end(); ++it)
+	{
+		iBytes += it->second.capacity() * sizeof(unsigned short);
+	}
+	return (int)(iBytes / 1024);
+}
+
+// WTP: the cost of a plot in the land cost table of a colony (see AI_wfUpdateTravel), MAX_INT: no way
+static int wfLandCost(const CvPlayerAI::WfLandCosts& aiCost, int iPlot)
+{
+	const int iCost = aiCost[iPlot];
+	return (iCost == CvPlayerAI::WF_LAND_NO_WAY) ? MAX_INT : iCost;
+}
+
 // WTP: turns a colonist on kFrom needs to the colony kTo: over land, or walking to a port, waiting for a transport there
 // and sailing (the faster way; the ship only if it saves 2 turns). piPortCityID gets the port (-1: over land). MAX_INT if
 // there is no way (or no travel times yet)
@@ -19201,10 +19259,10 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 // a foreign city or a native village (a village is a city: the Dijkstra never steps from such a plot) is not in the land costs:
 // the way from the best land plot next to it, one plot's moves more (it stood there without a job; before, the job automation
 // found no job for a colonist standing in a village)
-static int wfLandCostFrom(const std::vector<int>& aiCost, const CvPlot& kFrom, int iStepCost)
+static int wfLandCostFrom(const CvPlayerAI::WfLandCosts& aiCost, const CvPlot& kFrom, int iStepCost)
 {
 	const CvMap& kMap = GC.getMap();
-	const int iCost = aiCost[kMap.plotNumINLINE(kFrom.getX_INLINE(), kFrom.getY_INLINE())];
+	const int iCost = wfLandCost(aiCost, kMap.plotNumINLINE(kFrom.getX_INLINE(), kFrom.getY_INLINE()));
 	if (iCost != MAX_INT || !((kFrom.isPeak() && kFrom.getRouteType() == NO_ROUTE) || kFrom.isCity()))
 	{
 		return iCost;
@@ -19217,7 +19275,7 @@ static int wfLandCostFrom(const std::vector<int>& aiCost, const CvPlot& kFrom, i
 		{
 			continue;
 		}
-		const int iAdjacent = aiCost[kMap.plotNumINLINE(pAdjacent->getX_INLINE(), pAdjacent->getY_INLINE())];
+		const int iAdjacent = wfLandCost(aiCost, kMap.plotNumINLINE(pAdjacent->getX_INLINE(), pAdjacent->getY_INLINE()));
 		if (iAdjacent != MAX_INT && iAdjacent + iStepCost < iBest)
 		{
 			iBest = iAdjacent + iStepCost;
@@ -19236,7 +19294,7 @@ int CvPlayerAI::AI_wfTravelTurns(const CvPlot& kFrom, const CvCity& kTo, int* pi
 	}
 	const int iFrom = GC.getMap().plotNumINLINE(kFrom.getX_INLINE(), kFrom.getY_INLINE());
 	int iLand = MAX_INT;
-	const std::map<int, std::vector<int> >::const_iterator itTo = m_mapWfLandCost.find(kTo.getID());
+	const std::map<int, WfLandCosts>::const_iterator itTo = m_mapWfLandCost.find(kTo.getID());
 	if (itTo != m_mapWfLandCost.end() && wfLandCostFrom(itTo->second, kFrom, m_iWfLandMoves) != MAX_INT)
 	{
 		iLand = (wfLandCostFrom(itTo->second, kFrom, m_iWfLandMoves) + m_iWfLandMoves - 1) / m_iWfLandMoves;
@@ -19249,7 +19307,7 @@ int CvPlayerAI::AI_wfTravelTurns(const CvPlot& kFrom, const CvCity& kTo, int* pi
 		{
 			continue;
 		}
-		const std::map<int, std::vector<int> >::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
+		const std::map<int, WfLandCosts>::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
 		if (itPort == m_mapWfLandCost.end() || wfLandCostFrom(itPort->second, kFrom, m_iWfLandMoves) == MAX_INT)
 		{
 			continue;
@@ -19272,8 +19330,8 @@ int CvPlayerAI::AI_wfTravelTurns(const CvPlot& kFrom, const CvCity& kTo, int* pi
 			{
 				continue;
 			}
-			const int iOnFoot = itTo->second[GC.getMap().plotNumINLINE(pLanding->getX_INLINE(), pLanding->getY_INLINE())];
-			const std::map<int, std::vector<int> >::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
+			const int iOnFoot = wfLandCost(itTo->second, GC.getMap().plotNumINLINE(pLanding->getX_INLINE(), pLanding->getY_INLINE()));
+			const std::map<int, WfLandCosts>::const_iterator itPort = m_mapWfLandCost.find(it->first.first);
 			if (iOnFoot == MAX_INT || itPort == m_mapWfLandCost.end() || wfLandCostFrom(itPort->second, kFrom, m_iWfLandMoves) == MAX_INT)
 			{
 				continue;
@@ -19478,6 +19536,15 @@ namespace
 		int iFoodDelta;
 	};
 
+	struct WfPairBase
+	{
+		int iStamp; // the scan this was worked out in
+		bool bDead; // no colonist of the type can have a candidate for the job (a job without input, a value of 0 or less that no must rule can change)
+		bool bInput;
+		int iOutput;
+		int iJobGold;
+		int iFoodDelta;
+	};
 	// gold x100 of iDelta food (positive: produced, negative: eaten) at a planned surplus of iSurplus
 	int wfFoodGold(int iSurplus, int iDelta)
 	{
@@ -19770,6 +19837,8 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		return;
 	}
 
+	WtpTiming::PlayerScope wtpPlanPlayerTimer(WtpTiming::PS_WORKFORCEPLAN, (int)getID());
+	WtpTiming::Lap wtpLap(WtpTiming::SLOT_WF_S0);
 	const CvCivilizationInfo& kCiv = GC.getCivilizationInfo(getCivilizationType());
 	const int iTurn = GC.getGameINLINE().getGameTurn();
 	const ProfessionTypes eDefaultProfession = kCiv.getDefaultProfession();
@@ -19872,10 +19941,12 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		}
 		if (pColonist != NULL)
 		{
+			WtpTiming::Scope wtpTravelTimer(WtpTiming::SLOT_WF_TRAVEL);
 			AI_wfUpdateTravel(*pColonist);
 		}
 	}
 
+	wtpLap.next(WtpTiming::SLOT_WF_S1);
 	// 1. jobs
 	std::vector<ProfessionTypes> aePlotProfessions;
 	std::vector<ProfessionTypes> aeBuildingProfessions;
@@ -20049,6 +20120,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	}
 	const int iNumJobs = (int)aJobs.size();
 
+	wtpLap.next(WtpTiming::SLOT_WF_S2);
 	// 2. workforce
 	std::vector<WfWorker> aWorkers;
 	std::vector<UnitTypes> aeTypes; // unit types of the output table
@@ -20171,6 +20243,40 @@ void CvPlayerAI::AI_doWorkforcePlan()
 
 	// output table: gold x100 of the non-food output (inputs deducted) and food per (unit type, job)
 	const int iNumTypes = (int)aeTypes.size();
+	// WTP performance: wfIsExpertFor depends only on the unit type (the ideal profession comes from the unit class, the bonuses from
+	// the unit info), so it is worked out once per (unit type, profession) here; step 3 asked it for every pair (hundreds of millions
+	// of calls per turn change in long games). WF_EXPERT_FOR(w, eProfession) gives the same answer as wfIsExpertFor(*aWorkers[w].pUnit, eProfession).
+	const int iNumWfProfessions = GC.getNumProfessionInfos();
+	std::vector<bool> abWfExpertFor(iNumTypes * iNumWfProfessions, false);
+	{
+		// (only the professions of the jobs: the table is read for these only, and wfIsExpertFor reads the first yield a profession produces)
+		std::vector<bool> abJobProfession(iNumWfProfessions, false);
+		for (int j = 0; j < iNumJobs; ++j)
+		{
+			if (aJobs[j].eProfession != NO_PROFESSION)
+			{
+				abJobProfession[aJobs[j].eProfession] = true;
+			}
+		}
+		std::vector<bool> abTypeDone(iNumTypes, false);
+		for (int w = 0; w < iNumWorkers; ++w)
+		{
+			const int t = aWorkers[w].iTypeIdx;
+			if (abTypeDone[t])
+			{
+				continue;
+			}
+			abTypeDone[t] = true;
+			for (int p = 0; p < iNumWfProfessions; ++p)
+			{
+				if (abJobProfession[p])
+				{
+					abWfExpertFor[t * iNumWfProfessions + p] = wfIsExpertFor(*aWorkers[w].pUnit, (ProfessionTypes)p);
+				}
+			}
+		}
+	}
+	#define WF_EXPERT_FOR(w, eProf) ((eProf) != NO_PROFESSION && abWfExpertFor[aWorkers[w].iTypeIdx * iNumWfProfessions + (eProf)])
 	// an expert never studies: its student jobs (school) use an extra row in which no job is possible
 	const int iNoStudentType = iNumTypes;
 	std::vector<int> aiGold((iNumTypes + 1) * iNumJobs, 0);
@@ -20235,7 +20341,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	}
 
 	// the unit type that does the job: an expert outside its trade works like a free colonist (side bonuses ignored), it never studies
-	#define WF_TYPE(w, j) ((aWorkers[w].bExpert && aJobs[j].eYield == YIELD_EDUCATION) ? iNoStudentType : (aWorkers[w].bExpert && !wfIsExpertFor(*aWorkers[w].pUnit, aJobs[j].eProfession)) ? 0 : aWorkers[w].iTypeIdx)
+	#define WF_TYPE(w, j) ((aWorkers[w].bExpert && aJobs[j].eYield == YIELD_EDUCATION) ? iNoStudentType : (aWorkers[w].bExpert && !WF_EXPERT_FOR(w, aJobs[j].eProfession)) ? 0 : aWorkers[w].iTypeIdx)
 
 	// the jobs worked now and the tasks held
 	std::vector<int> aiPlotTaken(GC.getMap().numPlotsINLINE(), -1); // plot number -> job holding it in the target plan
@@ -20530,225 +20636,276 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		}
 	}
 
+	wtpLap.next(WtpTiming::SLOT_WF_S3SETUP);
 	// 3. target plan: greedy, the best (worker, job) pair (or pair of a job and a food job, or of a carpenter and a lumberjack)
 	// first. The first carpenter of a colony (with its lumber) comes before all other jobs (a colony without hammers builds
 	// nothing), and expert carpenters, statesmen and preachers always get a job of their trade.
 	const int WF_PRIORITY = 10000000;
-	for (int iRound = 0; iRound < iNumWorkers * 2 + 10; ++iRound)
+	// WTP performance: a round scanned every free worker with every free job of all colonies and took one pair, so the plan cost
+	// (workers x workers x jobs) and was by far the largest part of the turn of an AI with many colonies. What the scan finds for a
+	// colony (its best pair and its partner candidates) depends only on the state of that colony (surplus, raw goods, free jobs) and
+	// on which workers are free. So it is kept per colony and made again only for the colonies an assignment touched: the colony of
+	// the job, the colonies that have a job on the same plot, and the colonies whose kept candidates name the assigned worker (a
+	// worker that is named nowhere in the kept candidates of a colony changes none of them by leaving). The pairs chosen are the
+	// same as with the full scan, tie breaks included (checked with a model of both variants on random cases).
+	const WfCand kWfNoCand = { -1, -1, 0, 0 };
+	std::vector<std::vector<int> > aaiCityJobs(iNumCities);
+	for (int j = 0; j < iNumJobs; ++j)
 	{
-		for (int c = 0; c < iNumCities; ++c)
-		{
-			aCities[c].iBlockedValue = 0;
-			aCities[c].iBlockedJob = -1;
-		}
-		WfCand kBest = { -1, -1, 0, 0 };
-		// per colony: the two best food jobs and the two best lumber jobs (distinct workers), the three best jobs that need
-		// more food and the two best carpenter jobs that need lumber
-		std::vector<WfCand> aFood1(iNumCities, kBest);
-		std::vector<WfCand> aFood2(iNumCities, kBest);
-		std::vector<WfCand> aLumber1(iNumCities, kBest);
-		std::vector<WfCand> aLumber2(iNumCities, kBest);
-		std::vector<WfCand> aShort(iNumCities * 3, kBest);
-		std::vector<WfCand> aNoLumber(iNumCities * 2, kBest);
-		// WTP: per (colony, yield): a building job that uses this mine good is still free
-		std::vector<bool> abMaterialSlot(iNumCities * NUM_YIELD_TYPES, false);
-		for (int j = 0; j < iNumJobs; ++j)
-		{
-			if (aJobs[j].pPlot != NULL || !WF_IS_FREE_JOB(j))
-			{
-				continue;
-			}
-			const CvProfessionInfo& kFreeProfession = GC.getProfessionInfo(aJobs[j].eProfession);
-			for (int k = 0; k < kFreeProfession.getNumYieldsConsumed(); ++k)
-			{
-				const YieldTypes eInput = (YieldTypes)kFreeProfession.getYieldsConsumed(k);
-				if (eInput != NO_YIELD)
-				{
-					abMaterialSlot[aJobs[j].iCity * NUM_YIELD_TYPES + eInput] = true;
-				}
-			}
-		}
+		aaiCityJobs[aJobs[j].iCity].push_back(j);
+	}
+	// WTP performance: the workers a scan of a colony has to look at: not learning, a trip of less than 1000 turns, and either at most
+	// 12 turns away or an expert (a regular colonist takes only jobs it reaches within 12 turns, see the scan; wfIsExpertFor is
+	// only true for an expert). The scan skipped all the others one by one for every job; in the order of the workers, so the
+	// chosen pairs stay the same. Whether a worker is free is still checked in the scan (that changes during the plan).
+	std::vector<std::vector<int> > aaiCityWorkers(iNumCities);
+	for (int c = 0; c < iNumCities; ++c)
+	{
 		for (int w = 0; w < iNumWorkers; ++w)
 		{
-			const WfWorker& kWorker = aWorkers[w];
-			if (kWorker.iJob >= 0 || kWorker.bLearning)
+			const int iEtaPlan = aiEta[w * iNumCities + c];
+			if (!aWorkers[w].bLearning && iEtaPlan < 1000 && (iEtaPlan <= 12 || aWorkers[w].bExpert))
+			{
+				aaiCityWorkers[c].push_back(w);
+			}
+		}
+	}
+	// WTP performance: classes of identical colonists. The value of a pair of a colonist and a job of the colony depends only on its
+	// unit type, the travel time to the colony, whether its home colony is another one (the x2/3 for a colonist that would move), and
+	// whether it holds a job of this colony now (the x1.2 for exactly that job); the home colony itself and a job of another colony do
+	// not matter for the scan of this colony, so colonists that differ only there are one class. This holds for experts too: whether a
+	// unit is an expert for a job (WF_EXPERT_FOR, the pair type WF_TYPE, the must rules of expert builders and farmers) depends only on
+	// its unit type (experts were left out until 2026-12-14; in long games the idle experts were most of the 565 million pairs looked
+	// at per turn change). Each list a scan keeps changes only for a strictly higher value
+	// and holds at most three entries (two distinct workers in the food and lumber lists), so the fourth identical colonist
+	// of a scan offers what the first ones have offered already and changes no list: a scan looks at three of them at most. The
+	// chosen pairs stay the same (tie breaks included: an equal value never replaces a kept candidate).
+	std::vector<std::vector<int> > aaiCityWorkerClass(iNumCities);
+	int iNumWorkerClasses = 0;
+	{
+		std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, int> mapClasses;
+		for (int c = 0; c < iNumCities; ++c)
+		{
+			const std::vector<int>& aiListed = aaiCityWorkers[c];
+			aaiCityWorkerClass[c].assign(aiListed.size(), -1);
+			for (size_t i = 0; i < aiListed.size(); ++i)
+			{
+				const int w = aiListed[i];
+				const int iCurrentJobHere = (aWorkers[w].iCurrentJob >= 0 && aJobs[aWorkers[w].iCurrentJob].iCity == c) ? aWorkers[w].iCurrentJob : -1;
+				const int iMoves = (aiHomeCity[w] >= 0 && aiHomeCity[w] != c) ? 1 : 0;
+				const std::pair<std::pair<int, int>, std::pair<int, int> > kKey(
+					std::make_pair(c * 10000 + aWorkers[w].iTypeIdx, iMoves), std::make_pair(iCurrentJobHere, aiEta[w * iNumCities + c]));
+				std::map<std::pair<std::pair<int, int>, std::pair<int, int> >, int>::iterator it = mapClasses.find(kKey);
+				if (it == mapClasses.end())
+				{
+					it = mapClasses.insert(std::make_pair(kKey, iNumWorkerClasses++)).first;
+				}
+				aaiCityWorkerClass[c][i] = it->second;
+			}
+		}
+	}
+	std::vector<int> aiClassSeen(iNumWorkerClasses + 1, 0);
+	std::vector<int> aiClassTouched;
+	int iWtpSkipped = 0;
+	std::vector<bool> abWfDirty(iNumCities, true);
+	std::vector<WfCand> aCityBest(iNumCities, kWfNoCand);
+	// per colony: the two best food jobs and the two best lumber jobs (distinct workers), the three best jobs that need
+	// more food and the two best carpenter jobs that need lumber
+	std::vector<WfCand> aFood1(iNumCities, kWfNoCand);
+	std::vector<WfCand> aFood2(iNumCities, kWfNoCand);
+	std::vector<WfCand> aLumber1(iNumCities, kWfNoCand);
+	std::vector<WfCand> aLumber2(iNumCities, kWfNoCand);
+	std::vector<WfCand> aShort(iNumCities * 3, kWfNoCand);
+	std::vector<WfCand> aNoLumber(iNumCities * 2, kWfNoCand);
+	// WTP: per (colony, yield): a building job that uses this mine good is still free
+	std::vector<bool> abMaterialSlot(iNumCities * NUM_YIELD_TYPES, false);
+	// after an assignment: the colonies whose kept candidates are not valid any more
+	#define WF_PLAN_TOUCH(wTouch, jTouch) \
+	{ \
+		const int iTouchWorker = (wTouch); \
+		const int iTouchJob = (jTouch); \
+		abWfDirty[aJobs[iTouchJob].iCity] = true; \
+		if (aJobs[iTouchJob].iPlotKey >= 0) \
+		{ \
+			for (int iTouchOther = 0; iTouchOther < iNumJobs; ++iTouchOther) \
+			{ \
+				if (aJobs[iTouchOther].iPlotKey == aJobs[iTouchJob].iPlotKey) abWfDirty[aJobs[iTouchOther].iCity] = true; \
+			} \
+		} \
+		for (int iTouchCity = 0; iTouchCity < iNumCities; ++iTouchCity) \
+		{ \
+			if (abWfDirty[iTouchCity]) continue; \
+			if (aCityBest[iTouchCity].iWorker == iTouchWorker || aFood1[iTouchCity].iWorker == iTouchWorker || aFood2[iTouchCity].iWorker == iTouchWorker \
+				|| aLumber1[iTouchCity].iWorker == iTouchWorker || aLumber2[iTouchCity].iWorker == iTouchWorker \
+				|| aShort[iTouchCity * 3].iWorker == iTouchWorker || aShort[iTouchCity * 3 + 1].iWorker == iTouchWorker || aShort[iTouchCity * 3 + 2].iWorker == iTouchWorker \
+				|| aNoLumber[iTouchCity * 2].iWorker == iTouchWorker || aNoLumber[iTouchCity * 2 + 1].iWorker == iTouchWorker) \
+			{ \
+				abWfDirty[iTouchCity] = true; \
+			} \
+		} \
+	}
+	// the worker independent part of the pairs of a scan (see WfPairBase)
+	size_t iWtpMaxCityJobs = 0;
+	for (int iBaseCity = 0; iBaseCity < iNumCities; ++iBaseCity)
+	{
+		iWtpMaxCityJobs = std::max(iWtpMaxCityJobs, aaiCityJobs[iBaseCity].size());
+	}
+	WfPairBase kPairBaseInit = { -1, false, false, 0, 0, 0 };
+	std::vector<WfPairBase> aPairBase((iNumTypes + 1) * iWtpMaxCityJobs, kPairBaseInit);
+	int iPairBaseStamp = 0;
+	// WTP performance: the type of a pair (WF_TYPE) depends only on the unit type of the colonist and the job (a regular colonist: its own
+	// type; an expert: its own type in its trade, the free colonist outside of it), and whether a job of the colony can be a pair does not
+	// depend on anything else (it has to be free, have a gold value, and not be dead; the travel time is tested after the note). So the
+	// first colonist of a unit type in a scan notes the jobs that can be pairs (in the order of the jobs), and the other colonists of the
+	// type look at these jobs only (the dead and blocked ones were skipped one by one for each of them: about half of the 99 million pairs
+	// looked at per turn change). Same pairs, same order. (Experts too since 2026-12-14.)
+	int iWtpRounds = 0; // (counters of the timing report)
+	int iWtpScans = 0;
+	int iWtpPairsLooked = 0;
+	int iWtpPairsFree = 0;
+	int iWtpPairsValued = 0;
+	{ // (a block of its own: the timer of step 3 ends with it)
+	WtpTiming::Scope wtpPlanTimer(WtpTiming::SLOT_WF_PLAN);
+	for (int iRound = 0; iRound < iNumWorkers * 2 + 10; ++iRound)
+	{
+		++iWtpRounds;
+		for (int iScanCity = 0; iScanCity < iNumCities; ++iScanCity)
+		{
+			if (!abWfDirty[iScanCity])
 			{
 				continue;
 			}
-			for (int j = 0; j < iNumJobs; ++j)
+			++iWtpScans;
+			++iPairBaseStamp;
+			abWfDirty[iScanCity] = false;
+			aCities[iScanCity].iBlockedValue = 0;
+			aCities[iScanCity].iBlockedJob = -1;
+			aCityBest[iScanCity] = kWfNoCand;
+			aFood1[iScanCity] = kWfNoCand;
+			aFood2[iScanCity] = kWfNoCand;
+			aLumber1[iScanCity] = kWfNoCand;
+			aLumber2[iScanCity] = kWfNoCand;
+			for (int s = 0; s < 3; ++s)
 			{
-				if (!WF_IS_FREE_JOB(j))
+				aShort[iScanCity * 3 + s] = kWfNoCand;
+			}
+			for (int s = 0; s < 2; ++s)
+			{
+				aNoLumber[iScanCity * 2 + s] = kWfNoCand;
+			}
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				abMaterialSlot[iScanCity * NUM_YIELD_TYPES + eYield] = false;
+			}
+			const std::vector<int>& aiCityJobs = aaiCityJobs[iScanCity];
+			const int iNumCityJobs = (int)aiCityJobs.size();
+			// (the best pair of this colony; the best one of all colonies is picked below)
+			WfCand& kBest = aCityBest[iScanCity];
+			for (int iCityJob = 0; iCityJob < iNumCityJobs; ++iCityJob)
+			{
+				const int j = aiCityJobs[iCityJob];
+				if (aJobs[j].pPlot != NULL || !WF_IS_FREE_JOB(j))
 				{
 					continue;
 				}
-				const WfJob& kJob = aJobs[j];
-				const int iT = WF_TYPE(w, j);
-				const int iGold = aiGold[iT * iNumJobs + j];
-				if (iGold <= -1000000 || aiEta[w * iNumCities + kJob.iCity] >= 1000)
+				const CvProfessionInfo& kFreeProfession = GC.getProfessionInfo(aJobs[j].eProfession);
+				for (int k = 0; k < kFreeProfession.getNumYieldsConsumed(); ++k)
 				{
-					continue;
-				}
-				// a regular colonist takes only jobs it reaches within 12 turns (one 35 turns away held a coal mine, and the
-				// colonist standing in for it left the lumber the carpenters needed); experts go to a job of their trade anywhere
-				if (aiEta[w * iNumCities + kJob.iCity] > 12 && !wfIsExpertFor(*kWorker.pUnit, kJob.eProfession))
-				{
-					continue;
-				}
-				WfCity& kCity = aCities[kJob.iCity];
-				const int iOutput = aiOutput[iT * iNumJobs + j];
-				const bool bCarpenter = kJob.eYield == YIELD_HAMMERS;
-				// a building job needs its input (stock, center plot or planned production); a carpenter without lumber may
-				// still be planned together with a lumberjack
-				const CvProfessionInfo& kProfession = GC.getProfessionInfo(kJob.eProfession);
-				bool bInput;
-				WF_JOB_HAS_INPUT(kCity, kProfession, iOutput, bInput);
-				if (!bInput && !bCarpenter)
-				{
-					continue;
-				}
-				const int iFoodDelta = aiFood[iT * iNumJobs + j] - iConsumption;
-				int iJobGold = iGold;
-				// lumber the carpenters need (planned ones, or the first one still to come) is worth WF_LUMBER_SHORT_GOLD
-				if (kJob.eYield == YIELD_LUMBER && kJob.pPlot != NULL)
-				{
-					const int iUse = kCity.aiUse[YIELD_LUMBER];
-					const int iNeed = iUse + ((iUse == 0 && abHammerJob[kJob.iCity]) ? 3 : 0) - kCity.aiRaw[YIELD_LUMBER];
-					if (iNeed > 0 && iOutput > 0)
+					const YieldTypes eInput = (YieldTypes)kFreeProfession.getYieldsConsumed(k);
+					if (eInput != NO_YIELD)
 					{
-						const int iForCarpenters = std::min(iNeed, iOutput);
-						iJobGold = std::max(iGold, iGold * (iOutput - iForCarpenters) / iOutput + iForCarpenters * WF_LUMBER_SHORT_GOLD);
+						abMaterialSlot[aJobs[j].iCity * NUM_YIELD_TYPES + eInput] = true;
 					}
 				}
-				// WTP (user 2026-10-31): a mine good the smiths lack (planned ones, or a free slot of theirs) is worth what they make of it
-				else if (kJob.pPlot != NULL && wfIsMineGood(kJob.eYield) && iOutput > 0)
+			}
+			const std::vector<int>& aiScanWorkers = aaiCityWorkers[iScanCity];
+			const std::vector<int>& aiScanClasses = aaiCityWorkerClass[iScanCity];
+			for (size_t iScanWorker = 0; iScanWorker < aiScanWorkers.size(); ++iScanWorker)
+			{
+				const int w = aiScanWorkers[iScanWorker];
 				{
-					const int iMaterialIndex = kJob.iCity * NUM_YIELD_TYPES + kJob.eYield;
-					if (aiMaterialGold[iMaterialIndex] > 0)
+					continue;
+				}
+				const int iWorkerClass = aiScanClasses[iScanWorker];
+				if (iWorkerClass >= 0)
+				{
+					if (aiClassSeen[iWorkerClass] >= 3)
 					{
-						const int iNeed = kCity.aiUse[kJob.eYield] + (abMaterialSlot[iMaterialIndex] ? 3 : 0) - kCity.aiRaw[kJob.eYield];
-						if (iNeed > 0)
+						++iWtpSkipped;
+						continue;
+					}
+					if (aiClassSeen[iWorkerClass] == 0)
+					{
+						aiClassTouched.push_back(iWorkerClass);
+					}
+					++aiClassSeen[iWorkerClass];
+				}
+				// the jobs noted for its unit type in this scan (or all jobs of the colony while the first one notes them)
+				std::vector<int>* const pLiveJobs = &aaiLiveJobs[kWorker.iTypeIdx];
+					const int j = aiCityJobs[iCityJob];
+					if (!WF_IS_FREE_JOB(j))
+					{
+						continue;
+					}
+					const WfJob& kJob = aJobs[j];
+					++iWtpPairsLooked;
+					if (iGold <= -1000000)
+					{
+						continue;
+					}
+					// the part of the pair that is the same for all colonists of the type (once per scan, type and job)
+					WfPairBase& kBase = aPairBase[(size_t)iT * iWtpMaxCityJobs + iCityJob];
+					if (kBase.iStamp != iPairBaseStamp)
+					{
+						kBase.iStamp = iPairBaseStamp;
+						WfCity& kBaseCity = aCities[kJob.iCity];
+						kBase.iOutput = aiOutput[iT * iNumJobs + j];
+						const bool bBaseCarpenter = kJob.eYield == YIELD_HAMMERS;
+						const CvProfessionInfo& kBaseProfession = GC.getProfessionInfo(kJob.eProfession);
+						WF_JOB_HAS_INPUT(kBaseCity, kBaseProfession, kBase.iOutput, kBase.bInput);
+						kBase.iFoodDelta = aiFood[iT * iNumJobs + j] - iConsumption;
+						kBase.iJobGold = iGold;
+						const int iBaseOutput = kBase.iOutput;
+						// lumber the carpenters need (planned ones, or the first one still to come) is worth WF_LUMBER_SHORT_GOLD
+						if (kJob.eYield == YIELD_LUMBER && kJob.pPlot != NULL)
 						{
-							const int iForSmiths = std::min(iNeed, iOutput);
-							iJobGold = std::max(iGold, iGold * (iOutput - iForSmiths) / iOutput + iForSmiths * aiMaterialGold[iMaterialIndex]);
-						}
-					}
-				}
-				// the first carpenter of a colony is a must; expert carpenters, statesmen and preachers always work in their
-				// trade (other experts get their job by value like everybody else)
-				const bool bExpertBuilding = !kProfession.isWorkPlot() && wfIsExpertFor(*kWorker.pUnit, kJob.eProfession)
-					&& (kJob.eYield == YIELD_HAMMERS || kJob.eYield == YIELD_BELLS || kJob.eYield == YIELD_CROSSES);
-				// the first carpenter job is a must for colonists in the colony (someone works as carpenter now, an expert on
-				// its way takes another carpenter job and the first one when it has arrived); not for an expert of another trade
-				// (a prospector, a fisherman): it gets 30 gold more there and takes the job unless it earns clearly more elsewhere
-				const bool bFirstCarpenterHere = bCarpenter && kJob.iSlot == 0 && aiEta[w * iNumCities + kJob.iCity] == 0;
-				const bool bOtherTradeExpert = kWorker.bExpert && !bExpertBuilding;
-				// expert farmers always farm (a land plot with 4 food or more as a free colonist works it), expert fishermen
-				// always fish (a water plot with food)
-				const bool bExpertFood = kJob.bFood && kJob.pPlot != NULL && kProfession.isWorkPlot() && wfIsExpertFor(*kWorker.pUnit, kJob.eProfession)
-					&& (kJob.pPlot->isWater() ? aiFood[j] > 0 : aiFood[j] >= 4);
-				// WTP (user 2026-10-23): a job on a gold, silver or gem deposit comes before the first carpenter and lumberjack
-				// (a colony founded for the deposit mined nothing while the plan seated a carpenter and a lumberjack)
-				const bool bPrecious = kProfession.isWorkPlot() && wfIsPreciousJob(kJob);
-				const bool bMust = (bFirstCarpenterHere && !bOtherTradeExpert) || bExpertBuilding || bExpertFood || bPrecious;
-				int iValue = iJobGold + wfFoodGold(kCity.iSurplus, iFoodDelta);
-				if (bFirstCarpenterHere && bOtherTradeExpert)
-				{
-					iValue += 3000;
-				}
-				if (iValue <= 0 && !bMust)
-				{
-					continue;
-				}
-				iValue = std::max(1, iValue) * 20 / (20 + aiEta[w * iNumCities + kJob.iCity]);
-				// a colonist in a colony or on its way to one goes to another colony only for a job worth half as much again
-				// (no going back and forth between two colonies for jobs of about the same value)
-				if (aiHomeCity[w] >= 0 && aiHomeCity[w] != kJob.iCity)
-				{
-					iValue = iValue * 2 / 3;
-				}
-				// the job held already x1.2 (no moving for a slightly better job); experts are fixed only on a resource of their
-				// trade, while learning or on their way
-				if (kWorker.iCurrentJob == j)
-				{
-					iValue = iValue * 6 / 5;
-				}
-				if (bFirstCarpenterHere && !bOtherTradeExpert)
-				{
-					iValue += WF_PRIORITY;
-				}
-				if (bExpertBuilding || bExpertFood)
-				{
-					iValue += WF_PRIORITY / 2;
-				}
-				if (bPrecious)
-				{
-					iValue += WF_PRIORITY * 2;
-				}
-				WfCand kCand = { w, j, iValue, iFoodDelta };
-				// a lumber job is a partner for a carpenter without lumber
-				if (kJob.eYield == YIELD_LUMBER && kJob.pPlot != NULL && iOutput > 0)
-				{
-					WfCand& kL1 = aLumber1[kJob.iCity];
-					WfCand& kL2 = aLumber2[kJob.iCity];
-					if (iValue > kL1.iValue)
-					{
-						if (kL1.iWorker != w)
-						{
-							kL2 = kL1;
-						}
-						kL1 = kCand;
-					}
-					else if (iValue > kL2.iValue && kL1.iWorker != w)
-					{
-						kL2 = kCand;
-					}
-				}
-				if (!bInput)
-				{
-					// a carpenter without lumber: only together with a lumberjack
-					for (int s = 0; s < 2; ++s)
-					{
-						WfCand& kNo = aNoLumber[kJob.iCity * 2 + s];
-						if (iValue > kNo.iValue)
-						{
-							if (s == 0)
+							const int iUse = kBaseCity.aiUse[YIELD_LUMBER];
+							const int iNeed = iUse + ((iUse == 0 && abHammerJob[kJob.iCity]) ? 3 : 0) - kBaseCity.aiRaw[YIELD_LUMBER];
+							if (iNeed > 0 && iBaseOutput > 0)
 							{
-								aNoLumber[kJob.iCity * 2 + 1] = kNo;
+								const int iForCarpenters = std::min(iNeed, iBaseOutput);
+								kBase.iJobGold = std::max(iGold, iGold * (iBaseOutput - iForCarpenters) / iBaseOutput + iForCarpenters * WF_LUMBER_SHORT_GOLD);
 							}
-							kNo = kCand;
-							break;
 						}
-					}
-					continue;
-				}
-				// a job that raises the surplus is always possible (a colony below the green zone gets there with food jobs)
-				// (a must job, the first carpenter or an expert carpenter, statesman or preacher, may go below it: the food
-				// jobs planned afterwards bring the colony back)
-				if (kCity.iSurplus + iFoodDelta >= WF_FOOD_MIN || iFoodDelta > 0 || bMust)
-				{
-					if (iValue > kBest.iValue)
-					{
-						kBest = kCand;
-					}
-					// every job that raises the surplus (food jobs, hunters, fruit pickers, ...) is a food partner
-					if (iFoodDelta > 0)
-					{
-						WfCand& kF1 = aFood1[kJob.iCity];
-						WfCand& kF2 = aFood2[kJob.iCity];
-						if (iValue > kF1.iValue)
+						// WTP (user 2026-10-31): a mine good the smiths lack (planned ones, or a free slot of theirs) is worth what they make of it
+						else if (kJob.pPlot != NULL && wfIsMineGood(kJob.eYield) && iBaseOutput > 0)
 						{
-							if (kF1.iWorker != w)
+							const int iMaterialIndex = kJob.iCity * NUM_YIELD_TYPES + kJob.eYield;
+							if (aiMaterialGold[iMaterialIndex] > 0)
 							{
-								kF2 = kF1;
+								const int iNeed = kBaseCity.aiUse[kJob.eYield] + (abMaterialSlot[iMaterialIndex] ? 3 : 0) - kBaseCity.aiRaw[kJob.eYield];
+								if (iNeed > 0)
+								{
+									const int iForSmiths = std::min(iNeed, iBaseOutput);
+									kBase.iJobGold = std::max(iGold, iGold * (iBaseOutput - iForSmiths) / iBaseOutput + iForSmiths * aiMaterialGold[iMaterialIndex]);
+								}
 							}
-							kF1 = kCand;
 						}
-						else if (iValue > kF2.iValue && kF1.iWorker != w)
+						// a dead pair: no input (and not a carpenter), or a value of 0 or less that none of the rules of a must job can lift
+						kBase.bDead = false;
+						if (!kBase.bInput && !bBaseCarpenter)
 						{
-							kF2 = kCand;
+							kBase.bDead = true;
+						}
+						else if (kBase.iJobGold + wfFoodGold(kBaseCity.iSurplus, kBase.iFoodDelta) <= 0)
+						{
+							const bool bMustPossible = (bBaseCarpenter && kJob.iSlot == 0)
+								|| (!kBaseProfession.isWorkPlot() && (kJob.eYield == YIELD_HAMMERS || kJob.eYield == YIELD_BELLS || kJob.eYield == YIELD_CROSSES))
+								|| (kJob.bFood && kJob.pPlot != NULL && kBaseProfession.isWorkPlot())
+								|| (kBaseProfession.isWorkPlot() && wfIsPreciousJob(kJob));
+							kBase.bDead = !bMustPossible;
 						}
 					}
-				}
 				else
 				{
 					// too little food: a candidate for a pair with a food job; also the blocked value of the colony
@@ -20759,18 +20916,184 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					for (int s = 0; s < 3; ++s)
 					{
-						WfCand& kShort = aShort[kJob.iCity * 3 + s];
-						if (iValue > kShort.iValue)
+						pLiveJobs->push_back(iCityJob); // (the travel time is tested below, after the note: the list holds the jobs of the type, not of this colonist)
+					{
+						continue;
+					}
+					// a regular colonist takes only jobs it reaches within 12 turns (one 35 turns away held a coal mine, and the
+					// colonist standing in for it left the lumber the carpenters needed); experts go to a job of their trade anywhere
+					if (aiEta[w * iNumCities + kJob.iCity] > 12 && !WF_EXPERT_FOR(w, kJob.eProfession))
+					{
+						continue;
+					}
+					++iWtpPairsFree;
+					WfCity& kCity = aCities[kJob.iCity];
+					const int iOutput = kBase.iOutput;
+					const bool bCarpenter = kJob.eYield == YIELD_HAMMERS;
+					// a building job needs its input (stock, center plot or planned production); a carpenter without lumber may
+					// still be planned together with a lumberjack
+					const CvProfessionInfo& kProfession = GC.getProfessionInfo(kJob.eProfession);
+					const bool bInput = kBase.bInput;
+					const int iFoodDelta = kBase.iFoodDelta;
+					// (the job value with the adjustments for lumber (carpenters) and mine goods (smiths) was worked out once per scan: WfPairBase above)
+					const int iJobGold = kBase.iJobGold;
+					// the first carpenter of a colony is a must; expert carpenters, statesmen and preachers always work in their
+					// trade (other experts get their job by value like everybody else)
+					const bool bExpertBuilding = !kProfession.isWorkPlot() && WF_EXPERT_FOR(w, kJob.eProfession)
+						&& (kJob.eYield == YIELD_HAMMERS || kJob.eYield == YIELD_BELLS || kJob.eYield == YIELD_CROSSES);
+					// the first carpenter job is a must for colonists in the colony (someone works as carpenter now, an expert on
+					// its way takes another carpenter job and the first one when it has arrived); not for an expert of another trade
+					// (a prospector, a fisherman): it gets 30 gold more there and takes the job unless it earns clearly more elsewhere
+					const bool bFirstCarpenterHere = bCarpenter && kJob.iSlot == 0 && aiEta[w * iNumCities + kJob.iCity] == 0;
+					const bool bOtherTradeExpert = kWorker.bExpert && !bExpertBuilding;
+					// expert farmers always farm (a land plot with 4 food or more as a free colonist works it), expert fishermen
+					// always fish (a water plot with food)
+					const bool bExpertFood = kJob.bFood && kJob.pPlot != NULL && kProfession.isWorkPlot() && WF_EXPERT_FOR(w, kJob.eProfession)
+						&& (kJob.pPlot->isWater() ? aiFood[j] > 0 : aiFood[j] >= 4);
+					// WTP (user 2026-10-23): a job on a gold, silver or gem deposit comes before the first carpenter and lumberjack
+					// (a colony founded for the deposit mined nothing while the plan seated a carpenter and a lumberjack)
+					const bool bPrecious = kProfession.isWorkPlot() && wfIsPreciousJob(kJob);
+					const bool bMust = (bFirstCarpenterHere && !bOtherTradeExpert) || bExpertBuilding || bExpertFood || bPrecious;
+					int iValue = iJobGold + wfFoodGold(kCity.iSurplus, iFoodDelta);
+					if (bFirstCarpenterHere && bOtherTradeExpert)
+					{
+						iValue += 3000;
+					}
+					if (iValue <= 0 && !bMust)
+					{
+						continue;
+					}
+					++iWtpPairsValued;
+					iValue = std::max(1, iValue) * 20 / (20 + aiEta[w * iNumCities + kJob.iCity]);
+					// a colonist in a colony or on its way to one goes to another colony only for a job worth half as much again
+					// (no going back and forth between two colonies for jobs of about the same value)
+					if (aiHomeCity[w] >= 0 && aiHomeCity[w] != kJob.iCity)
+					{
+						iValue = iValue * 2 / 3;
+					}
+					// the job held already x1.2 (no moving for a slightly better job); experts are fixed only on a resource of their
+					// trade, while learning or on their way
+					if (kWorker.iCurrentJob == j)
+					{
+						iValue = iValue * 6 / 5;
+					}
+					if (bFirstCarpenterHere && !bOtherTradeExpert)
+					{
+						iValue += WF_PRIORITY;
+					}
+					if (bExpertBuilding || bExpertFood)
+					{
+						iValue += WF_PRIORITY / 2;
+					}
+					if (bPrecious)
+					{
+						iValue += WF_PRIORITY * 2;
+					}
+					WfCand kCand = { w, j, iValue, iFoodDelta };
+					// a lumber job is a partner for a carpenter without lumber
+					if (kJob.eYield == YIELD_LUMBER && kJob.pPlot != NULL && iOutput > 0)
+					{
+						WfCand& kL1 = aLumber1[kJob.iCity];
+						WfCand& kL2 = aLumber2[kJob.iCity];
+						if (iValue > kL1.iValue)
 						{
-							for (int s2 = 2; s2 > s; --s2)
+							if (kL1.iWorker != w)
 							{
-								aShort[kJob.iCity * 3 + s2] = aShort[kJob.iCity * 3 + s2 - 1];
+								kL2 = kL1;
 							}
-							kShort = kCand;
-							break;
+							kL1 = kCand;
+						}
+						else if (iValue > kL2.iValue && kL1.iWorker != w)
+						{
+							kL2 = kCand;
+						}
+					}
+					if (!bInput)
+					{
+						// a carpenter without lumber: only together with a lumberjack
+						for (int s = 0; s < 2; ++s)
+						{
+							WfCand& kNo = aNoLumber[kJob.iCity * 2 + s];
+							if (iValue > kNo.iValue)
+							{
+								if (s == 0)
+								{
+									aNoLumber[kJob.iCity * 2 + 1] = kNo;
+								}
+								kNo = kCand;
+								break;
+							}
+						}
+						continue;
+					}
+					// a job that raises the surplus is always possible (a colony below the green zone gets there with food jobs)
+					// (a must job, the first carpenter or an expert carpenter, statesman or preacher, may go below it: the food
+					// jobs planned afterwards bring the colony back)
+					if (kCity.iSurplus + iFoodDelta >= WF_FOOD_MIN || iFoodDelta > 0 || bMust)
+					{
+						if (iValue > kBest.iValue)
+						{
+							kBest = kCand;
+						}
+						// every job that raises the surplus (food jobs, hunters, fruit pickers, ...) is a food partner
+						if (iFoodDelta > 0)
+						{
+							WfCand& kF1 = aFood1[kJob.iCity];
+							WfCand& kF2 = aFood2[kJob.iCity];
+							if (iValue > kF1.iValue)
+							{
+								if (kF1.iWorker != w)
+								{
+									kF2 = kF1;
+								}
+								kF1 = kCand;
+							}
+							else if (iValue > kF2.iValue && kF1.iWorker != w)
+							{
+								kF2 = kCand;
+							}
+						}
+					}
+					else
+					{
+						// too little food: a candidate for a pair with a food job; also the blocked value of the colony
+						if (iValue > kCity.iBlockedValue)
+						{
+							kCity.iBlockedValue = iValue;
+							kCity.iBlockedJob = j;
+						}
+						for (int s = 0; s < 3; ++s)
+						{
+							WfCand& kShort = aShort[kJob.iCity * 3 + s];
+							if (iValue > kShort.iValue)
+							{
+								for (int s2 = 2; s2 > s; --s2)
+								{
+									aShort[kJob.iCity * 3 + s2] = aShort[kJob.iCity * 3 + s2 - 1];
+								}
+								kShort = kCand;
+								break;
+							}
 						}
 					}
 				}
+			}
+		}
+		// (the classes seen in the scans of this round: counted again in the next ones)
+		for (size_t iTouched = 0; iTouched < aiClassTouched.size(); ++iTouched)
+		{
+			aiClassSeen[aiClassTouched[iTouched]] = 0;
+		}
+		aiClassTouched.clear();
+		// the best pair of all colonies: the highest value, on a tie the first one in the order of the full scan (worker, then job)
+		WfCand kBest = kWfNoCand;
+		for (int c = 0; c < iNumCities; ++c)
+		{
+			const WfCand& kCityCand = aCityBest[c];
+			if (kCityCand.iWorker >= 0 && (kCityCand.iValue > kBest.iValue || (kCityCand.iValue == kBest.iValue && kBest.iWorker >= 0
+				&& (kCityCand.iWorker < kBest.iWorker || (kCityCand.iWorker == kBest.iWorker && kCityCand.iJob < kBest.iJob)))))
+			{
+				kBest = kCityCand;
 			}
 		}
 		// pairs: a job short of food together with a food job, or a carpenter without lumber together with a lumberjack, of
@@ -20848,14 +21171,33 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		if (kPairJob.iWorker >= 0 && iBestPairValue > kBest.iValue)
 		{
 			WF_ASSIGN(kPairFood.iWorker, kPairFood.iJob);
+			WF_PLAN_TOUCH(kPairFood.iWorker, kPairFood.iJob);
 			WF_ASSIGN(kPairJob.iWorker, kPairJob.iJob);
+			WF_PLAN_TOUCH(kPairJob.iWorker, kPairJob.iJob);
 		}
 		else
 		{
 			WF_ASSIGN(kBest.iWorker, kBest.iJob);
+			WF_PLAN_TOUCH(kBest.iWorker, kBest.iJob);
 		}
 	}
+	}
+	WtpTiming::count(WtpTiming::CNT_WF_PLANS, 1);
+	WtpTiming::count(WtpTiming::CNT_WF_COLONIES, iNumCities);
+	WtpTiming::count(WtpTiming::CNT_WF_WORKERS, iNumWorkers);
+	WtpTiming::count(WtpTiming::CNT_WF_JOBS, iNumJobs);
+	WtpTiming::count(WtpTiming::CNT_WF_ROUNDS, iWtpRounds);
+	WtpTiming::count(WtpTiming::CNT_WF_COLONY_SCANS, iWtpScans);
+	WtpTiming::count(WtpTiming::CNT_WF_PAIRS_LOOKED, iWtpPairsLooked);
+	WtpTiming::count(WtpTiming::CNT_WF_PAIRS_FREE, iWtpPairsFree);
+	WtpTiming::count(WtpTiming::CNT_WF_PAIRS_VALUED, iWtpPairsValued);
+	WtpTiming::count(WtpTiming::CNT_WF_WORKERS_SKIPPED, iWtpSkipped);
+	WtpTiming::count(WtpTiming::CNT_WF_WORKER_CLASSES, iNumWorkerClasses);
+	#undef WF_PLAN_TOUCH
 
+	}
+
+	wtpLap.next(WtpTiming::SLOT_WF_S4);
 	// 4. seats now: the planned colonists present in the colony, food jobs first, as far as the present food carries
 	std::vector<int> aiOrder;
 	// (for the diagnosis log: the stand-ins of this turn: worker, job left (-1), job taken, value of both)
@@ -21041,6 +21383,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		}
 	}
 
+	wtpLap.next(WtpTiming::SLOT_WF_S5);
 	// 5. carry out: the colony the idle colonists wait in (where they are, else the colony with the most valuable job
 	// short of food, else the first one)
 	CvCity* pIdleCity = NULL;
@@ -21873,6 +22216,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		}
 	}
 	#undef WF_TYPE
+	#undef WF_EXPERT_FOR
 	#undef WF_ASSIGN
 	#undef WF_IS_FREE_JOB
 	#undef WF_GROUP_FREE
@@ -24546,6 +24890,61 @@ bool CvPlayerAI::AI_isInForeignColonyRadius(const CvPlot& kPlot) const
 	return false;
 }
 
+// WTP: the distance of every plot to the nearest plot of the way to Europe in the east, in steps to one of the 8 neighbours (the same as the smallest
+// square of plotXY around a plot that reaches such a plot; map edges and wrapping alike). bHasEast: the map has such a plot at all. Built once per game and
+// turn when it is needed: AI_isFirstColonySiteAllowed looked at a square of 31 x 31 plots and more for every plot of the map, now it reads one number.
+static const std::vector<int>& wtpEastEuropeDistances(EuropeTypes eEuropeEast, bool& bHasEast)
+{
+	static std::vector<int> aiDistance; // -1: no such plot reachable (none on the map)
+	static bool bMapHasEast = false;
+	static int iTurn = -1;
+	static int iGame = -1; // (a loaded savegame or another map builds it again, see WtpTiming::gameNumber)
+	const CvMap& kMap = GC.getMap();
+	const int iNumPlots = kMap.numPlotsINLINE();
+	if (iTurn != GC.getGameINLINE().getGameTurn() || iGame != WtpTiming::gameNumber() || (int)aiDistance.size() != iNumPlots)
+	{
+		iTurn = GC.getGameINLINE().getGameTurn();
+		iGame = WtpTiming::gameNumber();
+		aiDistance.assign(iNumPlots, -1);
+		bMapHasEast = false;
+		std::vector<int> aiQueue;
+		aiQueue.reserve(iNumPlots);
+		if (eEuropeEast != NO_EUROPE)
+		{
+			for (int iI = 0; iI < iNumPlots; ++iI)
+			{
+				if (kMap.plotByIndexINLINE(iI)->getEurope() == eEuropeEast)
+				{
+					aiDistance[iI] = 0;
+					aiQueue.push_back(iI);
+				}
+			}
+		}
+		bMapHasEast = !aiQueue.empty();
+		// breadth first: every step to one of the 8 neighbours is one more
+		for (uint iHead = 0; iHead < aiQueue.size(); ++iHead)
+		{
+			const CvPlot* const pPlot = kMap.plotByIndexINLINE(aiQueue[iHead]);
+			const int iNext = aiDistance[aiQueue[iHead]] + 1;
+			for (int iDir = 0; iDir < NUM_DIRECTION_TYPES; ++iDir)
+			{
+				const CvPlot* const pAdjacent = plotDirection(pPlot->getX_INLINE(), pPlot->getY_INLINE(), (DirectionTypes)iDir);
+				if (pAdjacent != NULL)
+				{
+					const int iAdjacent = kMap.plotNumINLINE(pAdjacent->getX_INLINE(), pAdjacent->getY_INLINE());
+					if (aiDistance[iAdjacent] < 0)
+					{
+						aiDistance[iAdjacent] = iNext;
+						aiQueue.push_back(iAdjacent);
+					}
+				}
+			}
+		}
+	}
+	bHasEast = bMapHasEast;
+	return aiDistance;
+}
+
 bool CvPlayerAI::AI_isFirstColonySiteAllowed(const CvPlot& kPlot) const
 {
 	// WTP: the longer we look for a first site, the more the soft rules are relaxed (the deep water coast rule always stays):
@@ -24569,32 +24968,16 @@ bool CvPlayerAI::AI_isFirstColonySiteAllowed(const CvPlot& kPlot) const
 	}
 
 	// WTP (user 2026-11-01): and it lies within 15 plots of the way to Europe in the east, not only of the one on the Pacific coast.
-	// Always applies, unless the map has no way to Europe in the east at all (checked once per turn, this runs for every plot)
+	// Always applies, unless the map has no way to Europe in the east at all. (The distances of all plots come from wtpEastEuropeDistances, once per
+	// game and turn: this runs for every plot; before, the turn alone was compared, so a loaded savegame of another map kept the answer of the map before)
 	static const EuropeTypes eEuropeEast = (EuropeTypes)GC.getInfoTypeForString("EUROPE_EAST");
-	static int iEastCheckTurn = -1;
-	static bool bMapHasEast = false;
-	if (iEastCheckTurn != GC.getGameINLINE().getGameTurn())
-	{
-		iEastCheckTurn = GC.getGameINLINE().getGameTurn();
-		bMapHasEast = false;
-		for (int iI = 0; iI < GC.getMap().numPlotsINLINE() && !bMapHasEast; ++iI)
-		{
-			bMapHasEast = GC.getMap().plotByIndexINLINE(iI)->getEurope() == eEuropeEast;
-		}
-	}
+	bool bMapHasEast = false;
+	const std::vector<int>& aiEastDistance = wtpEastEuropeDistances(eEuropeEast, bMapHasEast);
 	if (bMapHasEast)
 	{
 		const int iMaxEastDistance = 15 + iRelaxSteps;
-		bool bNearEast = false;
-		for (int iDX = -iMaxEastDistance; iDX <= iMaxEastDistance && !bNearEast; ++iDX)
-		{
-			for (int iDY = -iMaxEastDistance; iDY <= iMaxEastDistance && !bNearEast; ++iDY)
-			{
-				const CvPlot* const pLoopPlot = plotXY(kPlot.getX_INLINE(), kPlot.getY_INLINE(), iDX, iDY);
-				bNearEast = pLoopPlot != NULL && pLoopPlot->getEurope() == eEuropeEast;
-			}
-		}
-		if (!bNearEast)
+		const int iEastDistance = aiEastDistance[GC.getMap().plotNumINLINE(kPlot.getX_INLINE(), kPlot.getY_INLINE())];
+		if (iEastDistance < 0 || iEastDistance > iMaxEastDistance)
 		{
 			return false;
 		}

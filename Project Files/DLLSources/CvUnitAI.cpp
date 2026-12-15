@@ -477,6 +477,7 @@ bool CvUnitAI::AI_update()
 // AI_update returns true when we should abort the loop and wait until next slice
 bool CvUnitAI::AI_europeUpdate()
 {
+	WtpTiming::Scope wtpEuropeTimer(WtpTiming::SLOT_UA_EUROPE); // WTP: timing log
 	PROFILE_FUNC();
 
 	if (getDomainType() == DOMAIN_LAND)
@@ -1653,7 +1654,7 @@ void CvUnitAI::AI_colonistMove()
 		{
 			return;
 		}
-		if (AI_changeUnitAIType(99) || AI_changeUnitAIType(49))
+		if (AI_changeUnitAIType(99, 49))
 		{
 			return;
 		}
@@ -5320,6 +5321,7 @@ int CvUnitAI::AI_getCostDifferenceFreeVsSlave() const
 /// <summary>Find the best port given the conditions</summary>
 bool CvUnitAI::AI_sailToPreferredPort(bool bMove)
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_SAILPORT); // WTP: timing log
 	if (!hasAnyUnitInCargo())
 	{
 		const CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
@@ -5442,6 +5444,20 @@ void CvUnitAI::AI_transportCoastMove()
 			{
 				return;
 			}
+		}
+	}
+
+	// WTP (user 2026-12-07, performance): an empty coastal transport of the AI in its own colony plans its next trip only every second turn
+	// (half of them in a turn, unit id + turn): the planning (paths to many colonies) cost the AI about 2 s per turn change on a massive map,
+	// 85 ms per transport. One with cargo always plans (it unloads there), the human player's transports are not touched.
+	if (!isHuman() && getCargo() == 0 && ((getID() + GC.getGameINLINE().getGameTurn()) % 2) != 0)
+	{
+		const CvCity* const pHere = plot()->getPlotCity();
+		if (pHere != NULL && pHere->getOwnerINLINE() == getOwnerINLINE())
+		{
+			WtpTiming::count(WtpTiming::CNT_COAST_PLAN_SKIPPED, 1);
+			getGroup()->pushMission(MISSION_SKIP);
+			return;
 		}
 	}
 
@@ -5891,6 +5907,7 @@ void CvUnitAI::AI_logShipTarget()
 // there is gone, user 2026-10-24.)
 bool CvUnitAI::AI_sailForAfricaUnits()
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_AFRICA); // WTP: timing log
 	// (a goods-only ship such as the smuggling ship cannot bring the waiting units)
 	if (hasAnyUnitInCargo() || getDomainType() != DOMAIN_SEA || !canCarryPeople())
 	{
@@ -5932,6 +5949,8 @@ bool CvUnitAI::AI_sailForAfricaUnits()
 void CvUnitAI::AI_transportSeaMove()
 {
 	PROFILE_FUNC();
+
+	WtpTiming::Lap wtpTsLap(WtpTiming::SLOT_TS_START); // WTP: timing log (the sections of this function, to find where the path searches of the transports come from)
 
 	// TAC - AI Improved Naval AI - koma13 - START
 	if (AI_retreatFromDanger())
@@ -6073,6 +6092,7 @@ void CvUnitAI::AI_transportSeaMove()
 			return;
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_SAIL);
 		if (AI_getUnitAIState() == UNITAI_STATE_SAIL)
 		{
 			s_szWtpShipReason = "sail state";
@@ -6161,6 +6181,7 @@ void CvUnitAI::AI_transportSeaMove()
 			return;
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_PICKUP);
 		if (AI_getUnitAIState() == UNITAI_STATE_PICKUP)
 		{
 			s_szWtpShipReason = "pickup state";
@@ -6180,6 +6201,7 @@ void CvUnitAI::AI_transportSeaMove()
 			}
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_EMPTY);
 		if (bEmpty)
 		{
 			if (AI_respondToPickup(MAX_INT, UNITAI_SETTLER))
@@ -6223,6 +6245,7 @@ void CvUnitAI::AI_transportSeaMove()
 			}
 		}
 
+		wtpTsLap.next(WtpTiming::SLOT_TS_REST);
 		int iSettlerCount = 0;
 		if (!bEmpty)
 		{
@@ -8502,6 +8525,7 @@ bool CvUnitAI::AI_sailToMergeTreasures()
 // these either, or when no treasure waits for a ship. The AI's transports do as before.
 bool CvUnitAI::AI_treasureTransportMove()
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_TREASURE); // WTP: timing log
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
 	AI_mergeAndLoadTreasures();
 	const bool bEmpty = !getGroup()->hasCargo();
@@ -8619,7 +8643,7 @@ bool CvUnitAI::AI_treasureShipEurope()
 		CvPlot* const pHomeArrival = (pOldest != NULL) ? findNearbyOceanPlot(*pOldest->plot()) : NULL;
 		if (pHomeArrival == NULL)
 		{
-		return false;
+			return false;
 		}
 		if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d treasure ship %S sails from Europe to the oldest colony %S (%d passengers)",
 			getOwnerINLINE(), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pOldest->getName().GetCString(), getCargo());
@@ -9197,6 +9221,7 @@ CvPlot* CvUnitAI::findNearbyOceanPlot(const CvPlot& kPlot) const
 
 bool CvUnitAI::AI_travelToPort(int iMinPercent, int iMaxPath)
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_TRAVELPORT); // WTP: timing log
 	PROFILE_FUNC();
 	//Later on I'll make it so it can completely full yield units, for now though not.
 	FAssert(!isFull());
@@ -9287,6 +9312,7 @@ bool CvUnitAI::AI_travelToPort(int iMinPercent, int iMaxPath)
 
 bool CvUnitAI::AI_collectGoods()
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_COLLECT); // WTP: timing log
 	bool bLoaded = false;
 	CvCity* const pCity = plot()->getPlotCity();
 
@@ -9416,6 +9442,7 @@ bool CvUnitAI::AI_collectGoodsForAfrica()
 // Returns true if a cargo unit has pushed a mission for us, false otherwise. If eUnitAI is valid, then only units with this UnitAI will be allowed to push a mission.
 bool CvUnitAI::AI_deliverUnits(UnitAITypes eUnitAI)
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_DELIVER); // WTP: timing log
 
 	CvUnit* pColonistUnit = NULL;
 
@@ -10859,7 +10886,9 @@ bool CvUnitAI::AI_upgradeProfession()
 	return true;
 }
 
-bool CvUnitAI::AI_changeUnitAIType(int iMinMultiplier)
+// WTP: iFallbackMinMultiplier >= 0 (lower than iMinMultiplier) is the second try of the callers that asked twice (first with the high, then with the low
+// limit): one pass over the professions finds the best of both, so the result is the same as for two calls but the work is done only once
+bool CvUnitAI::AI_changeUnitAIType(int iMinMultiplier, int iFallbackMinMultiplier)
 {
 	CvCity* pCity = plot()->getPlotCity();
 	if (pCity == NULL || pCity->getOwnerINLINE() != getOwnerINLINE())
@@ -10867,9 +10896,16 @@ bool CvUnitAI::AI_changeUnitAIType(int iMinMultiplier)
 		return false;
 	}
 
+	// (iLowLimit: what a candidate needs at least; the best of those that also pass the high limit wins over the best of all)
+	const int iLowLimit = (iFallbackMinMultiplier >= 0 && iFallbackMinMultiplier < iMinMultiplier) ? iFallbackMinMultiplier : iMinMultiplier;
 	int iBestValue = 0;
 	ProfessionTypes eBestProfession = NO_PROFESSION;
 	UnitAITypes eBestUnitAI = NO_UNITAI;
+	int iBestHighValue = 0;
+	ProfessionTypes eBestHighProfession = NO_PROFESSION;
+	UnitAITypes eBestHighUnitAI = NO_UNITAI;
+	// (whether the unit can have the profession here does not depend on the unit AI: asked once per profession)
+	std::vector<signed char> aiCanHave(GC.getNumProfessionInfos(), -1);
 
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
 
@@ -10882,20 +10918,24 @@ bool CvUnitAI::AI_changeUnitAIType(int iMinMultiplier)
 
 			int iMultiplier = kOwner.AI_unitAIValueMultipler(eLoopUnitAI);
 
-			if (iMultiplier > iMinMultiplier)
+			if (iMultiplier > iLowLimit)
 			{
 				for (int iProfession = 0; iProfession < GC.getNumProfessionInfos(); ++iProfession)
 				{
 					ProfessionTypes eLoopProfession = (ProfessionTypes)iProfession;
 
-					if (canHaveProfession(eLoopProfession, false, plot()))
+					if (aiCanHave[iProfession] < 0)
+					{
+						aiCanHave[iProfession] = canHaveProfession(eLoopProfession, false, plot()) ? 1 : 0;
+					}
+					if (aiCanHave[iProfession] > 0)
 					{
 						int iProfessionValue = kOwner.AI_professionValue(eLoopProfession, eLoopUnitAI);
 						if (iProfessionValue > 0)
 						{
 							iProfessionValue = kOwner.AI_professionSuitability(this, eLoopProfession, plot(), eLoopUnitAI);
 							iProfessionValue /= 100;
-							if (iProfessionValue > iMinMultiplier)
+							if (iProfessionValue > iLowLimit)
 							{
 								int iValue = iProfessionValue * iMultiplier;
 								// WTP: experts for bells, crosses and hammers become settlers only if nothing else is left
@@ -10910,6 +10950,12 @@ bool CvUnitAI::AI_changeUnitAIType(int iMinMultiplier)
 									eBestProfession = eLoopProfession;
 									eBestUnitAI = eLoopUnitAI;
 								}
+								if (iMultiplier > iMinMultiplier && iProfessionValue > iMinMultiplier && iValue > iBestHighValue)
+								{
+									iBestHighValue = iValue;
+									eBestHighProfession = eLoopProfession;
+									eBestHighUnitAI = eLoopUnitAI;
+								}
 							}
 						}
 					}
@@ -10918,6 +10964,11 @@ bool CvUnitAI::AI_changeUnitAIType(int iMinMultiplier)
 		}
 	}
 
+	if (eBestHighUnitAI != NO_UNITAI)
+	{
+		eBestProfession = eBestHighProfession;
+		eBestUnitAI = eBestHighUnitAI;
+	}
 	if (eBestUnitAI != NO_UNITAI)
 	{
 		setProfession(eBestProfession);
@@ -11228,6 +11279,7 @@ bool CvUnitAI::AI_seaPatrol()
 
 bool CvUnitAI::AI_moveTowardsOcean(int iRange)
 {
+	WtpTiming::Scope wtpWarshipTimer(WtpTiming::SLOT_CS_OCEAN); // WTP: timing log
 	int iBestValue = MAX_INT;
 	CvPlot* pBestPlot = NULL;
 	for (int iX = -iRange; iX <= iRange; iX++)
@@ -11270,6 +11322,7 @@ bool CvUnitAI::AI_moveTowardsOcean(int iRange)
 // TAC - AI Improved Naval AI - koma13 - START
 bool CvUnitAI::AI_moveTowardsDanger(int iMaxPath)
 {
+	WtpTiming::Scope wtpWarshipTimer(WtpTiming::SLOT_CS_DANGER); // WTP: timing log
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
 
 	CvPlot* pBestPlot = NULL;
@@ -11330,6 +11383,7 @@ bool CvUnitAI::AI_moveTowardsDanger(int iMaxPath)
 
 bool CvUnitAI::AI_moveTowardsVictimCity()
 {
+	WtpTiming::Scope wtpWarshipTimer(WtpTiming::SLOT_CS_VICTIM); // WTP: timing log
 	int iBestValue = 0;
 	CvPlot* pBestPlot = NULL;
 	CvPlot* pBestMissionPlot = NULL;
@@ -11364,6 +11418,16 @@ bool CvUnitAI::AI_moveTowardsVictimCity()
 							CvPlot* pDirectionPlot = plotDirection(pCityPlot->getX_INLINE(), pCityPlot->getY_INLINE(), (DirectionTypes)iDirection);
 							if ((pDirectionPlot != NULL) && pDirectionPlot->isWater())
 							{
+								// WTP performance: a plot that cannot beat the best value found so far gets no path search (one search for the
+								// water plots around every coastal city of every other player took about 8 s per turn change on a big map). The
+								// value is at most (city value / (distance to the ocean + 1) + crumbs) / 5 (the divisor is 2 + max(3, turns), the
+								// later divisions only make it smaller) times 3 / 2; so a plot whose upper bound is not above the best value
+								// cannot replace it ("iValue > iBestValue"): the same plot is chosen as before.
+								const int iUpperValue = ((iCityValue / (pDirectionPlot->getDistanceToOcean() + 1) + pCityPlot->getCrumbs()) / 5) * 3 / 2;
+								if (iUpperValue <= iBestValue)
+								{
+									continue;
+								}
 								int iPathTurns;
 								if (generatePath(pDirectionPlot, MOVE_THROUGH_ENEMY, true, &iPathTurns))
 								{
@@ -12046,6 +12110,7 @@ void CvUnitAI::AI_wakeTransportForPickup(const CvPlot* pPickupPlot)
 //This is very fast when no units need picking up.
 bool CvUnitAI::AI_respondToPickup(int iMaxPath, UnitAITypes eUnitAI, bool bAlongTheWay)
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_PICKUP); // WTP: timing log
 	PROFILE_FUNC();
 	int iBestValue = 0;
 	CvPlot* pBestPlot = NULL;
@@ -13545,6 +13610,7 @@ bool CvUnitAI::AI_heal(int iDamagePercent, int iMaxPath)
 // Returns true if a mission was pushed...
 bool CvUnitAI::AI_afterAttack()
 {
+	WtpTiming::Scope wtpAfterAttackTimer(WtpTiming::SLOT_UA_AFTERATTACK); // WTP: timing log
 	if (isHuman())
 	{
 		return false;
@@ -14278,7 +14344,35 @@ bool CvUnitAI::AI_goody(bool bIgnoreCity)
 
 bool CvUnitAI::AI_goodyRange(int iRange, bool bIgnoreCity, int iMaxPathTurns)
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_GOODY); // WTP: timing log
 	PROFILE_FUNC();
+
+	// WTP: a search that found nothing is not repeated in the same turn for the same unit at the same place with the same parameters (the
+	// unit AI is asked again and again in one turn; the search costs about 12 ms per call on a big map, the result does not change
+	// without the unit moving)
+	static int iNoGoodyTurn = -1;
+	static std::map<int, __int64> aiNoGoodyKey;
+	const int iNoGoodyUnit = (int)getOwnerINLINE() * 1000000 + getID();
+	const __int64 iNoGoodyKey = (((__int64)getX_INLINE() * 1000 + getY_INLINE()) * 64 + iRange) * 2 + (bIgnoreCity ? 1 : 0) + (__int64)iMaxPathTurns * 100000000;
+	// WTP: a goody plot that a unit could not reach this turn is not searched again for another unit of the same owner and type that starts in
+	// the same water (area) or on the same plot: the search of a plot that cannot be reached goes through all of the water that can be reached (about
+	// 1 ms on a big map) and ten of them per ship and turn, for all warships, were 6 s per turn change (turns 480-482, wars of the kings)
+	static std::set<__int64> asUnreachableGoody;
+	if (iNoGoodyTurn != GC.getGameINLINE().getGameTurn())
+	{
+		iNoGoodyTurn = GC.getGameINLINE().getGameTurn();
+		aiNoGoodyKey.clear();
+		asUnreachableGoody.clear();
+	}
+	const __int64 iGoodyStart = (plot()->isWater() ? (__int64)plot()->getArea() : (__int64)1000000 + (__int64)getX_INLINE() * 1000 + getY_INLINE());
+	const __int64 iGoodyUnitKey = ((__int64)getOwnerINLINE() * 1000 + (__int64)getUnitType()) * 4000000 + iGoodyStart;
+	{
+		const std::map<int, __int64>::const_iterator itNoGoody = aiNoGoodyKey.find(iNoGoodyUnit);
+		if (itNoGoody != aiNoGoodyKey.end() && itNoGoody->second == iNoGoodyKey)
+		{
+			return false;
+		}
+	}
 
 	int iBestValue = 0;
 	CvPlot* pBestPlot = NULL;
@@ -14317,7 +14411,26 @@ bool CvUnitAI::AI_goodyRange(int iRange, bool bIgnoreCity, int iMaxPathTurns)
 						if (GET_PLAYER(getOwnerINLINE()).AI_plotTargetMissionAIs(pLoopPlot, MISSIONAI_EXPLORE, getGroup(), 1) == 0)
 						{
 							int iPathTurns = 0;
-							if (!atPlot(pLoopPlot) && generatePath(pLoopPlot, MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns) && iPathTurns <= iMaxPathTurns)
+							const __int64 iGoodyFailKey = iGoodyUnitKey * 1000000 + (__int64)pLoopPlot->getX_INLINE() * 1000 + pLoopPlot->getY_INLINE();
+							bool bGoodyPath = false;
+							if (!atPlot(pLoopPlot))
+							{
+								if (asUnreachableGoody.find(iGoodyFailKey) != asUnreachableGoody.end())
+								{
+									WtpTiming::count(WtpTiming::CNT_GOODY_MEMO_HITS, 1);
+								}
+								else
+								{
+									WtpTiming::count(WtpTiming::CNT_GOODY_SEARCHES, 1);
+									bGoodyPath = generatePath(pLoopPlot, MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns);
+									if (!bGoodyPath)
+									{
+										asUnreachableGoody.insert(iGoodyFailKey);
+										WtpTiming::count(WtpTiming::CNT_GOODY_SEARCHES_FAILED, 1);
+									}
+								}
+							}
+							if (bGoodyPath && iPathTurns <= iMaxPathTurns)
 							{
 								iValue += GC.getGameINLINE().getSorenRandNum(250 * abs(xDistance(getX_INLINE(), pLoopPlot->getX_INLINE())) + abs(yDistance(getY_INLINE(), pLoopPlot->getY_INLINE())), "AI explore");
 
@@ -14345,6 +14458,7 @@ bool CvUnitAI::AI_goodyRange(int iRange, bool bIgnoreCity, int iMaxPathTurns)
 		return true;
 	}
 
+	aiNoGoodyKey[iNoGoodyUnit] = iNoGoodyKey; // WTP: nothing found: not asked again this turn from here
 	return false;
 
 }
@@ -14725,6 +14839,7 @@ bool CvUnitAI::AI_exploreFromShip(int iMaxPath)
 
 bool CvUnitAI::AI_exploreCoast(int iRange)
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_EXPLORE); // WTP: timing log
 	PROFILE_FUNC();
 
 	CvPlot* pBestPlot = NULL;
@@ -14823,6 +14938,7 @@ bool CvUnitAI::AI_exploreCoast(int iRange)
 
 bool CvUnitAI::AI_exploreOcean(int iRange)
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_EXPLORE); // WTP: timing log
 	PROFILE_FUNC();
 
 	CvPlot* pBestPlot = NULL;
@@ -14922,6 +15038,7 @@ bool CvUnitAI::AI_exploreOcean(int iRange)
 
 bool CvUnitAI::AI_exploreDeep()
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_EXPLORE); // WTP: timing log
 	int iBestValue = 0;
 	CvPlot* pBestPlot = NULL;
 	CvPlot* pBestExplorePlot = NULL;
@@ -16363,6 +16480,7 @@ bool CvUnitAI::AI_canBesiege(const CvCity* pCity) const
 // SIEGE_BLOCKADE_SHIPS are needed for the naval blockade, more may join) and stays within SIEGE_BLOCKADE_RANGE plots of it
 bool CvUnitAI::AI_siegeBlockade()
 {
+	WtpTiming::Scope wtpWarshipTimer(WtpTiming::SLOT_CS_SIEGE); // WTP: timing log
 	if (!canAttack() || getDomainType() != DOMAIN_SEA || isCargo())
 	{
 		return false;
@@ -16790,6 +16908,7 @@ bool CvUnitAI::AI_cityAttack(int iRange, int iOddsThreshold, bool bFollow)
 //bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool bFollow)
 bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool bFollow, bool bAllowCities)
 {
+	WtpTiming::Scope wtpWarshipTimer(WtpTiming::SLOT_CS_ANYATTACK); // WTP: timing log
 	PROFILE_FUNC();
 
 	FAssert(canMove());
@@ -16882,6 +17001,7 @@ bool CvUnitAI::AI_anyAttack(int iRange, int iOddsThreshold, int iMinStack, bool 
 // WTP, Schmiddie, Naval AI adjacent attack - START
 bool CvUnitAI::AI_adjacentSeaAttack(int iOddsThreshold)
 {
+	WtpTiming::Scope wtpWarshipTimer(WtpTiming::SLOT_CS_ADJACENT); // WTP: timing log
 	if (!canMove())
 	{
 		return false;
@@ -19143,6 +19263,7 @@ bool CvUnitAI::AI_yieldNativeDestination(int iMaxPath)
 
 bool CvUnitAI::AI_tradeWithCity()
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_TRADECITY); // WTP: timing log
 	bool bSaleMade = false;
 	CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
 
@@ -22794,6 +22915,7 @@ int CvUnitAI::AI_harmlessWaterFlags() const
 
 bool CvUnitAI::AI_retreatFromDanger()
 {
+	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_RETREAT); // WTP: timing log
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
 
 	if (kOwner.isHuman())
@@ -22849,6 +22971,15 @@ bool CvUnitAI::AI_retreatFromDanger()
 				{
 					if (!(pLoopPlot->isVisibleEnemyUnit(this)))
 					{
+						// WTP: only a city or a plot to cross the ocean from can get a value above 0 (the best plot needs more than
+						// 0); every other plot searched a path for nothing (a hurt or threatened ship searched all plots around it)
+						const bool bCrossEurope = canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_EUROPE);
+						const bool bCrossAfrica = canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_AFRICA);
+						if (!bCrossEurope && !bCrossAfrica && pLoopPlot->getPlotCity() == NULL)
+						{
+							continue;
+						}
+
 						int iPathTurns;
 						if (generatePath(pLoopPlot, MOVE_IGNORE_DANGER, true, &iPathTurns))
 						{
@@ -22859,11 +22990,11 @@ bool CvUnitAI::AI_retreatFromDanger()
 
 								if (iPathLength < iMovesLeft)
 								{
-									if (canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_EUROPE))
+									if (bCrossEurope)
 									{
 										iValue += (eMissionAI == MISSIONAI_SAIL_TO_EUROPE) ? 1000 : 500;
 									}
-									if (canCrossOcean(pLoopPlot, UNIT_TRAVEL_STATE_TO_AFRICA))
+									if (bCrossAfrica)
 									{
 										iValue += (eMissionAI == MISSIONAI_SAIL_TO_AFRICA) ? 1000 : 500;
 									}
@@ -22938,16 +23069,23 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 
 	// WTP: treasures go to the nearest own colony with a deep water harbour, where a galleon can pick them up; other
 	// colonies only if there is no such harbour within reach. Paths only to the 3 nearest colonies (by distance) of a pass
-	for (int iPass = 0; iPass < 4; iPass++)
+	// (the own colonies by distance are the same in every pass: sorted once)
+	std::vector<std::pair<int, int> > aCities; // (distance, city ID)
 	{
-		const bool bDeepWaterOnly = iPass < 2;
-		std::vector<std::pair<int, int> > aCities; // (distance, city ID)
 		int iLoop;
 		for (CvCity* pLoopCity = GET_PLAYER(getOwnerINLINE()).firstCity(&iLoop); pLoopCity != NULL; pLoopCity = GET_PLAYER(getOwnerINLINE()).nextCity(&iLoop))
 		{
 			aCities.push_back(std::make_pair(plotDistance(getX_INLINE(), getY_INLINE(), pLoopCity->getX_INLINE(), pLoopCity->getY_INLINE()), pLoopCity->getID()));
 		}
 		std::sort(aCities.begin(), aCities.end());
+	}
+	// the move flags of the pass that found the best plot (passes 1 and 3 ignore the danger). Before, the move order read the loop variable iPass
+	// after the loop, which only VC++ 2003 keeps alive (its value was the pass that found the plot, the loop ends with that pass)
+	int iBestMoveFlags = 0;
+	for (int iPass = 0; iPass < 4; iPass++)
+	{
+		const bool bDeepWaterOnly = iPass < 2;
+		const int iMoveFlags = (iPass % 2 > 0) ? MOVE_IGNORE_DANGER : 0;
 		int iSearched = 0;
 		for (uint iCity = 0; iCity < aCities.size() && iSearched < 3; ++iCity)
 		{
@@ -22965,7 +23103,7 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 					{
 						int iPathTurns = 0;
 						++iSearched;
-						if (atPlot(pLoopPlot) || generatePath(pLoopPlot, ((iPass % 2 > 0) ? MOVE_IGNORE_DANGER : 0), true, &iPathTurns, iMaxPathTurns))
+						if (atPlot(pLoopPlot) || generatePath(pLoopPlot, iMoveFlags, true, &iPathTurns, iMaxPathTurns))
 						{
 							int iValue = 3 + pLoopPlot->getDistanceToOcean();
 							iValue *= 3 + iPathTurns;
@@ -22987,6 +23125,7 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 								iBestValue = iValue;
 								pBestPlot = atPlot(pLoopPlot) ? pLoopPlot : getPathEndTurnPlot();
 								pBestMissionPlot = pLoopPlot;
+								iBestMoveFlags = iMoveFlags;
 							}
 						}
 					}
@@ -23014,7 +23153,7 @@ bool CvUnitAI::AI_treasureRetreat(int iMaxPathTurns)
 		}
 		else
 		{
-			getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(), ((iPass % 2 > 0) ? MOVE_IGNORE_DANGER : 0), false, false, MISSIONAI_AWAIT_PICKUP, pBestMissionPlot);
+			getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(), iBestMoveFlags, false, false, MISSIONAI_AWAIT_PICKUP, pBestMissionPlot);
 			return true;
 		}
 	}
@@ -26688,10 +26827,42 @@ bool CvUnitAI::AI_doWfTask()
 			if (m_iWfTask == WF_EXPERT_JOB || m_iWfTask == WF_WAIT)
 			{
 				// a colonist without a job becomes a soldier, pioneer, ... if the AI needs one
-				if (m_iWfTask == WF_WAIT && (AI_changeUnitAIType(99) || AI_changeUnitAIType(49)))
+				if (m_iWfTask == WF_WAIT)
 				{
-					AI_clearWfTask();
-					return true;
+					// WTP: with many waiting colonists (WTP_CHANGEAI_HALF_MIN_UNITS and more asked in the last turn change) a colonist looks for a new profession only every
+					// second turn (half of them in one turn, the other half in the next: unit id + turn is even); one that waits changes its profession a turn later at most
+					static const int WTP_CHANGEAI_HALF_MIN_UNITS = 500;
+					static int iChangeAiTurn = -1;
+					static int iChangeAiGame = -1;
+					static int iChangeAiCallsLastTurn = 0;
+					static int iChangeAiCallsThisTurn = 0;
+					if (iChangeAiGame != WtpTiming::gameNumber())
+					{
+						// a loaded savegame or another game: no count of the turn before (the same as after a start of the program, see WtpTiming::gameNumber)
+						iChangeAiGame = WtpTiming::gameNumber();
+						iChangeAiTurn = -1;
+						iChangeAiCallsThisTurn = 0;
+					}
+					if (iChangeAiTurn != GC.getGameINLINE().getGameTurn())
+					{
+						iChangeAiTurn = GC.getGameINLINE().getGameTurn();
+						iChangeAiCallsLastTurn = iChangeAiCallsThisTurn;
+						iChangeAiCallsThisTurn = 0;
+					}
+					++iChangeAiCallsThisTurn;
+					if (iChangeAiCallsLastTurn >= WTP_CHANGEAI_HALF_MIN_UNITS && ((getID() + GC.getGameINLINE().getGameTurn()) % 2) != 0)
+					{
+						WtpTiming::count(WtpTiming::CNT_CHANGEAI_HALF_SKIPPED, 1);
+					}
+					else
+					{
+						WtpTiming::Scope wtpChangeTimer(WtpTiming::SLOT_COL_CHANGEAI); // WTP: timing log
+						if (AI_changeUnitAIType(99, 49))
+						{
+							AI_clearWfTask();
+							return true;
+						}
+					}
 				}
 				getGroup()->pushMission(MISSION_SKIP);
 				return true;

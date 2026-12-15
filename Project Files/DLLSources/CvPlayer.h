@@ -259,6 +259,7 @@ public:
 	int getTotalPlayerPortRoyalSellProfitModifierInPercent() const; // WTP, Africa and Port Royal Profit Modifiers - START
 	int getTotalPlayerDomesticMarketProfitModifierInPercent() const; // WTP, ray, Domestic Market Profit Modifier -START
 	DllExport bool isHuman() const;
+	bool isHumanOrAutoplay() const; // WTP: a human player, also while the autoplay (AI autoplay) lets the AI play for him: for the statistics that the window of the markets shows
 	DllExport void updateHuman();
 	bool isNative() const;
 	bool isColonialNation() const;

@@ -924,6 +924,7 @@ void CvSelectionGroupAI::processTradeRoute(CvTradeRoute* pRoute, std::map<IDInfo
 }
 
 bool CvSelectionGroupAI::AI_tradeRoutes()
+
 {
 	PROFILE_FUNC();
 
