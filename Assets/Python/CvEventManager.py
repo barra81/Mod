@@ -470,6 +470,11 @@ class CvEventManager:
 
 		iData1, iData2, iData3, iData4, iData5 = argsList
 
+		# WTP: storage / upkeep multiplier of the game options in a network game (iData2: player, iData3: storage index, iData4: upkeep index, iData5: speed dependence)
+		if (iData1 == WtpGameOptions.MSG_OPTIONS):
+			WtpGameOptions.onNetMessage(iData2, iData3, iData4, iData5)
+			return
+
 		# Territorial Influence
 		if (iData1 == 750):
 			iPlayer = iData2
@@ -592,11 +597,14 @@ class CvEventManager:
 		return ""
 
 	def onLoadGame(self, argsList):
+		# WTP: storage / upkeep multiplier of the game options
+		WtpGameOptions.applyToGame("LoadGame")
 		CvMarketBoom.resetCache() # (the market boom of the quest list is read from the savegame again)
 		return 0
 
 	def onGameStart(self, argsList):
 		'Called at the start of the game'
+		WtpGameOptions.applyToGame("GameStart")
 		if (gc.getGame().getGameTurnYear() == GlobalDefines.START_YEAR and not gc.getGame().isOption(GameOptionTypes.GAMEOPTION_ADVANCED_START)):
 			for iPlayer in range(gc.getMAX_PLAYERS()):
 				player = gc.getPlayer(iPlayer)
@@ -635,6 +643,8 @@ class CvEventManager:
 	def onBeginGameTurn(self, argsList):
 		'Called at the beginning of the end of each turn'
 		iGameTurn = argsList[0]
+		# WTP: storage / upkeep multiplier of the game options
+		WtpGameOptions.applyToGame("BeginGameTurn")
 
 	def onEndGameTurn(self, argsList):
 		'Called at the end of the end of each turn'
@@ -644,6 +654,9 @@ class CvEventManager:
 		'Called at the beginning of a players turn'
 		iGameTurn, iPlayer = argsList
 		CvMarketBoom.showPendingMessage(iPlayer) # the message of the market boom (waits for the first turn, see CvMarketBoom)
+		# WTP: storage / upkeep multiplier of the game options (also here: the active player starts his turn)
+		if iPlayer == gc.getGame().getActivePlayer():
+			WtpGameOptions.applyToGame("BeginPlayerTurn")
 		CvRandomEventInterface.checkEuropeanBorderDisputeKingWarDemand(iPlayer)
 		CvRandomEventInterface.checkTradeQuestLeadershipChanges(iPlayer)
 

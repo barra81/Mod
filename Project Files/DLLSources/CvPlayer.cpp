@@ -11744,7 +11744,9 @@ void CvPlayer::doGold()
 	// After a dismissal no unit may be armed as a soldier in the coming turn.
 	// WTP (user 2026-10-27): only when the gold falls short a second time within MILITARY_UPKEEP_GRACE_TURNS turns; the first time
 	// the player is warned and pays what he has
-	static const int MILITARY_UPKEEP_GRACE_TURNS = 30;
+	// (all values of the military upkeep are defines in GlobalDefinesAlt.xml, MILITARY_UPKEEP_*)
+	const int MILITARY_UPKEEP_GRACE_TURNS = GC.getDefineINT("MILITARY_UPKEEP_GRACE_TURNS");
+	const int iMaxDismissals = GC.getDefineINT("MILITARY_UPKEEP_MAX_DISMISSALS");
 	// WTP (user 2026-12-05): the colonial AI players pay the upkeep too (at the AI difficulty level), but they never dismiss units:
 	// short of gold they pay what they have
 	if (isPayingMilitaryUpkeep())
@@ -11766,12 +11768,13 @@ void CvPlayer::doGold()
 			if (!bDismiss && isHuman())
 			{
 				const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_WARNING", iUpkeep, MILITARY_UPKEEP_GRACE_TURNS);
+				WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 				gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, Coordinates::invalidCoord(), "AS2D_POSITIVE_DINK",
 					MESSAGE_TYPE_MAJOR_EVENT, NULL, COLOR_RED);
 				WtpHudMessages::setPriority(false);
 			}
 		}
-		for (int iDismissed = 0; bDismiss && iDismissed < 2 && iUpkeep > getGold(); ++iDismissed)
+		for (int iDismissed = 0; bDismiss && iDismissed < iMaxDismissals && iUpkeep > getGold(); ++iDismissed)
 		{
 			// candidates: 0 non-veteran soldiers, 1 veteran soldiers, 2 units that leave
 			std::vector<int> aiCandidates[3];
@@ -11814,6 +11817,7 @@ void CvPlayer::doGold()
 			if (isHuman())
 			{
 				const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_DISMISSED", pUnit->getName().GetCString());
+				WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 				gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MAJOR_EVENT, pUnit->getButton(), COLOR_RED, pUnit->getX_INLINE(), pUnit->getY_INLINE());
 				WtpHudMessages::setPriority(false);
 			}
@@ -11844,6 +11848,34 @@ void CvPlayer::doGold()
 	OOS_LOG("doGold", iGoldChange);
 	changeGold(iGoldChange);
 }
+// WTP: a gold value of the military upkeep (define) scaled with the game speed in percent (MILITARY_UPKEEP_SPEED_*), 100 = unchanged
+static int WTP_getMilitaryUpkeepValue(const char* szDefine)
+{
+	const int iBase = GC.getDefineINT(szDefine);
+	const GameSpeedTypes eSpeed = GC.getGameINLINE().getGameSpeedType();
+	if (eSpeed == NO_GAMESPEED)
+	{
+		return iBase;
+	}
+	const char* szType = GC.getGameSpeedInfo(eSpeed).getType();
+	const char* szSpeedDefine = NULL;
+	if (strcmp(szType, "GAMESPEED_TAC_QUICK") == 0) szSpeedDefine = "MILITARY_UPKEEP_SPEED_QUICK";
+	else if (strcmp(szType, "GAMESPEED_TAC_EPIC") == 0) szSpeedDefine = "MILITARY_UPKEEP_SPEED_EPIC";
+	else if (strcmp(szType, "GAMESPEED_TAC_MARATHON") == 0) szSpeedDefine = "MILITARY_UPKEEP_SPEED_MARATHON";
+	else if (strcmp(szType, "GAMESPEED_TAC_NORMAL") == 0) szSpeedDefine = "MILITARY_UPKEEP_SPEED_NORMAL";
+	else if (strcmp(szType, "GAMESPEED_TAC_BUILDUP_MODE") == 0) szSpeedDefine = "MILITARY_UPKEEP_SPEED_BUILDUP";
+	if (szSpeedDefine == NULL)
+	{
+		return iBase;
+	}
+	const int iPercent = GC.getDefineINT(szSpeedDefine);
+	if (iBase <= 0)
+	{
+		return iBase;
+	}
+	// a paying unit never becomes free by the multiplier
+	return std::max(1, (iBase * iPercent + 50) / 100);
+}
 
 // WTP: the upkeep of a military unit per turn; iFreePool: the free units it may be one of (0: none, 1: land units, 2: warships)
 int CvPlayer::getMilitaryUpkeepCost(const CvUnit& kUnit, int& iFreePool) const
@@ -11863,7 +11895,7 @@ int CvPlayer::getMilitaryUpkeepCost(const CvUnit& kUnit, int& iFreePool) const
 			return 0;
 		}
 		iFreePool = 2;
-		return kInfo.getTerrainImpassable(TERRAIN_SHALLOW_COAST) ? 100 : 50;
+		return kInfo.getTerrainImpassable(TERRAIN_SHALLOW_COAST) ? WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_BIG_SHIP") : WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_SMALL_SHIP");
 	}
 	if (kUnit.getDomainType() != DOMAIN_LAND)
 	{
@@ -11877,30 +11909,30 @@ int CvPlayer::getMilitaryUpkeepCost(const CvUnit& kUnit, int& iFreePool) const
 	if (eClass == UNITCLASS_RANGER || eClass == UNITCLASS_MILITIA)
 	{
 		iFreePool = 1;
-		return 40;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_LIGHT");
 	}
 	if (eClass == UNITCLASS_CONQUISTADOR || eClass == UNITCLASS_MOUNTED_CONQUISTADOR)
 	{
 		iFreePool = 1;
-		return 60;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_MEDIUM");
 	}
 	if (eClass == eSlaveHunter || eClass == eSlaveMaster)
 	{
 		iFreePool = 1;
-		return 40;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_LIGHT");
 	}
 	if (eClass == UNITCLASS_NATIVE_MERC || eClass == eBuccanneer)
 	{
 		iFreePool = 1;
-		return 60;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_MEDIUM");
 	}
 	if (eClass == UNITCLASS_CONTINENTAL_GUARD)
 	{
-		return 80;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_HEAVY");
 	}
 	if (eClass == eHessian || eClass == UNITCLASS_MORTAR)
 	{
-		return 120;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_ELITE");
 	}
 	return 0;
 }
@@ -11920,20 +11952,20 @@ int CvPlayer::getMilitaryProfessionUpkeep(ProfessionTypes eProfession, int& iFre
 	if (eProfession == eTownGuard || eProfession == eColonialMilitia)
 	{
 		iFreePool = 1;
-		return 40;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_LIGHT");
 	}
 	if (eProfession == eDragoon)
 	{
 		iFreePool = 1;
-		return 80;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_HEAVY");
 	}
 	if (eProfession == eLineInfantry || eProfession == eHeavyCavalry || eProfession == eLightArtillery)
 	{
-		return 80;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_HEAVY");
 	}
 	if (eProfession == eHeavyArtillery)
 	{
-		return 120;
+		return WTP_getMilitaryUpkeepValue("MILITARY_UPKEEP_ELITE");
 	}
 	return 0;
 }
@@ -11947,15 +11979,17 @@ bool CvPlayer::isMilitaryEquipBlocked() const
 // WTP: 5 units are free, one more for each colony of size 5 and another one at size 20
 int CvPlayer::getMilitaryUpkeepFreeUnits() const
 {
-	int iFree = 5;
+	int iFree = GC.getDefineINT("MILITARY_UPKEEP_FREE_UNITS");
+	const int iSizeFirst = GC.getDefineINT("MILITARY_UPKEEP_FREE_COLONY_SIZE");
+	const int iSizeSecond = GC.getDefineINT("MILITARY_UPKEEP_FREE_COLONY_SIZE_BIG");
 	int iLoop;
 	for (const CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 	{
-		if (pLoopCity->getPopulation() >= 5)
+		if (pLoopCity->getPopulation() >= iSizeFirst)
 		{
 			++iFree;
 		}
-		if (pLoopCity->getPopulation() >= 20)
+		if (pLoopCity->getPopulation() >= iSizeSecond)
 		{
 			++iFree;
 		}
