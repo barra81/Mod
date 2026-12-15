@@ -12601,6 +12601,9 @@ void CvUnit::doTransportStats()
 			m_aiTsSnapPrev.clear();
 			m_aiTsPlacesSnapCur.clear();
 			m_aiTsPlacesSnapPrev.clear();
+			m_aiTsGoodPlaces.clear();
+			m_aiTsGoodPlacesSnapCur.clear();
+			m_aiTsGoodPlacesSnapPrev.clear();
 			m_iTsRecentBlock = -1;
 			m_aiTsHistBase.clear();
 			m_aiTsHistory.clear();
@@ -12942,6 +12945,7 @@ void CvUnit::noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor, i
 		addTransportYieldStat(eYield, TSY_SOLD_GOLD, iSoldFor);
 		addTransportYieldStat(eYield, TSY_SOLD_TAX, std::max(0, iGross - iSoldFor));
 		addTransportPlace(wtpTransportPlace(this), iAmount, iSoldFor, 0);
+		addTransportGoodPlace(eYield, wtpTransportPlace(this), iAmount, iSoldFor);
 	}
 	else if (!g_bWtpTransportInDeal)
 	{
@@ -12951,12 +12955,14 @@ void CvUnit::noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor, i
 		addTransportYieldStat(eYield, TSY_COLONY_AMOUNT, iAmount);
 		addTransportYieldStat(eYield, TSY_COLONY_VALUE, iEstimate);
 		addTransportPlace(wtpTransportPlace(this), iAmount, iEstimate, 0);
+		addTransportGoodPlace(eYield, wtpTransportPlace(this), iAmount, iEstimate);
 	}
 	else
 	{
 		// (a deal: the gold comes afterwards for all goods together, noteTransportDeliveredValue)
 		addTransportYieldStat(eYield, TSY_DEAL_AMOUNT, iAmount);
 		addTransportPlace(wtpTransportPlace(this), iAmount, 0, 0);
+		addTransportGoodPlace(eYield, wtpTransportPlace(this), iAmount, 0);
 	}
 	const int iPlace = wtpTransportPlace(this);
 	int iLeft = iAmount;
@@ -13128,6 +13134,27 @@ int CvUnit::getTransportYieldStat(YieldTypes eYield, int iTsy, bool bRecent) con
 	return (iIndex < (int)aiSnap.size()) ? iNow - aiSnap[iIndex] : iNow;
 }
 
+// the amount or the value of the entry of a good at a place in the last turns: the counter now minus the one at the start of the previous block
+int CvUnit::getTransportGoodPlaceRecent(int iIndex, int iValue) const
+{
+	if (iIndex < 0 || (iIndex + 1) * TSGP_SIZE > (int)m_aiTsGoodPlaces.size() || iValue <= TSGP_PLACE || iValue >= TSGP_SIZE)
+	{
+		return 0;
+	}
+	const int iYield = m_aiTsGoodPlaces[iIndex * TSGP_SIZE + TSGP_YIELD];
+	const int iPlace = m_aiTsGoodPlaces[iIndex * TSGP_SIZE + TSGP_PLACE];
+	int iNow = m_aiTsGoodPlaces[iIndex * TSGP_SIZE + iValue];
+	for (int i = 0; i + TSGP_SIZE <= (int)m_aiTsGoodPlacesSnapPrev.size(); i += TSGP_SIZE)
+	{
+		if (m_aiTsGoodPlacesSnapPrev[i + TSGP_YIELD] == iYield && m_aiTsGoodPlacesSnapPrev[i + TSGP_PLACE] == iPlace)
+		{
+			iNow -= m_aiTsGoodPlacesSnapPrev[i + iValue];
+			break;
+		}
+	}
+	return iNow;
+}
+
 int CvUnit::getTransportPlaceRecent(int iIndex, int iValue) const
 {
 	if (iIndex < 0 || (iIndex + 1) * TSP_SIZE > (int)m_aiTsPlaces.size() || iValue <= TSP_PLACE || iValue >= TSP_SIZE)
@@ -13231,6 +13258,46 @@ void CvUnit::addTransportPlace(int iPlace, int iAmount, int iValue, int iIdle)
 	m_aiTsPlaces[i + TSP_IDLE] += iIdle;
 }
 
+// WTP: what of a good was unloaded at a place (the amount and the value as in addTransportPlace); the list of the entries is kept short: an entry for a new place of a good,
+// when TSGP_MAX_ENTRIES exist, is summed up as place 0
+void CvUnit::addTransportGoodPlace(YieldTypes eYield, int iPlace, int iAmount, int iValue)
+{
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield < 0 || eYield >= NUM_YIELD_TYPES)
+	{
+		return;
+	}
+	int i = 0;
+	for (; i + TSGP_SIZE <= (int)m_aiTsGoodPlaces.size(); i += TSGP_SIZE)
+	{
+		if (m_aiTsGoodPlaces[i + TSGP_YIELD] == (int)eYield && m_aiTsGoodPlaces[i + TSGP_PLACE] == iPlace)
+		{
+			break;
+		}
+	}
+	if (i + TSGP_SIZE > (int)m_aiTsGoodPlaces.size())
+	{
+		if ((int)m_aiTsGoodPlaces.size() >= TSGP_MAX_ENTRIES * TSGP_SIZE)
+		{
+			iPlace = 0;
+			for (i = 0; i + TSGP_SIZE <= (int)m_aiTsGoodPlaces.size(); i += TSGP_SIZE)
+			{
+				if (m_aiTsGoodPlaces[i + TSGP_YIELD] == (int)eYield && m_aiTsGoodPlaces[i + TSGP_PLACE] == 0)
+				{
+					break;
+				}
+			}
+		}
+		if (i + TSGP_SIZE > (int)m_aiTsGoodPlaces.size())
+		{
+			m_aiTsGoodPlaces.push_back((int)eYield);
+			m_aiTsGoodPlaces.push_back(iPlace);
+			m_aiTsGoodPlaces.insert(m_aiTsGoodPlaces.end(), TSGP_SIZE - 2, 0);
+		}
+	}
+	m_aiTsGoodPlaces[i + TSGP_AMOUNT] += iAmount;
+	m_aiTsGoodPlaces[i + TSGP_VALUE] += iValue;
+}
+
 void CvUnit::addTransportYieldStat(YieldTypes eYield, int iTsy, int iChange)
 {
 	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield < 0 || eYield >= NUM_YIELD_TYPES || iTsy < 0 || iTsy >= NUM_TSY || iChange == 0)
@@ -13253,6 +13320,7 @@ void CvUnit::rollTransportStats()
 		getTransportFlatStats(aiFlat);
 		wtpStatsRecentApply(iStep, aiFlat, m_aiTsSnapCur, m_aiTsSnapPrev);
 		wtpStatsRecentApply(iStep, m_aiTsPlaces, m_aiTsPlacesSnapCur, m_aiTsPlacesSnapPrev);
+		wtpStatsRecentApply(iStep, m_aiTsGoodPlaces, m_aiTsGoodPlacesSnapCur, m_aiTsGoodPlacesSnapPrev);
 	}
 	std::vector<int> aiNow;
 	getTransportHistoryNow(aiNow);
