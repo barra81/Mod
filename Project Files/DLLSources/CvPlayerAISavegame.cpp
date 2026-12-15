@@ -109,6 +109,7 @@ enum SavegameVariableTypes
 	PlayerSaveAI_SiegeCounterIDs, // WTP: siege
 	PlayerSaveAI_NativeTraderTurn, // WTP: the turn the last native trader was equipped
 	PlayerSaveAI_WagonImpulseTurn, // WTP: the turn the last extra wagon for full inland storage was ordered
+	PlayerSaveAI_WfIdleBrake, // WTP: the idle colonist brake is on (game option GAMEOPTION_AI_IDLE_BRAKE)
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -170,6 +171,7 @@ const char* getSavedEnumNamePlayerAi(SavegameVariableTypes eType)
 	case PlayerSaveAI_SiegeCounterIDs: return "PlayerSaveAI_SiegeCounterIDs";
 	case PlayerSaveAI_NativeTraderTurn: return "PlayerSaveAI_NativeTraderTurn";
 	case PlayerSaveAI_WagonImpulseTurn: return "PlayerSaveAI_WagonImpulseTurn";
+	case PlayerSaveAI_WfIdleBrake: return "PlayerSaveAI_WfIdleBrake";
 
 		case PlayerSaveAI_AICitySites: return "PlayerSaveAI_AICitySites";
 		case PlayerSaveAI_unitPriorityHeap: return "PlayerSaveAI_unitPriorityHeap";
@@ -290,6 +292,7 @@ void CvPlayerAI::AI_resetSavedData()
 	m_iWarCivilianSpent = defaultEarlyZero;
 	m_iNativeTraderTurn = defaultEarlyZero;
 	m_iWagonImpulseTurn = defaultEarlyZero;
+	m_iWfIdleBrake = defaultEarlyZero;
 
 	m_aiAICitySites.clear();
 	m_unitPriorityHeap.clear();
@@ -393,6 +396,7 @@ void CvPlayerAI::read(CvSavegameReader reader)
 			break;
 		}
 		case PlayerSaveAI_WagonImpulseTurn: reader.Read(m_iWagonImpulseTurn); break;
+		case PlayerSaveAI_WfIdleBrake: reader.Read(m_iWfIdleBrake); break;
 
 		case PlayerSaveAI_AICitySites: reader.Read(m_aiAICitySites); break;
 		case PlayerSaveAI_unitPriorityHeap: reader.Read(m_unitPriorityHeap); break;
@@ -486,6 +490,7 @@ void CvPlayerAI::write(CvSavegameWriter writer)
 		writer.Write(PlayerSaveAI_SiegeCounterIDs, aiIDs);
 	}
 	writer.Write(PlayerSaveAI_WagonImpulseTurn, m_iWagonImpulseTurn, defaultEarlyZero);
+	writer.Write(PlayerSaveAI_WfIdleBrake, m_iWfIdleBrake, defaultEarlyZero);
 
 	writer.Write(PlayerSaveAI_AICitySites, m_aiAICitySites);
 	writer.Write(PlayerSaveAI_unitPriorityHeap, m_unitPriorityHeap);

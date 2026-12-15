@@ -5328,7 +5328,7 @@ bool CvUnitAI::AI_sailToPreferredPort(bool bMove)
 
 		// WTP: fetch farm workers from Africa if a colony needs food and slaves are the cheaper choice
 		// WTP: no trips to Africa while more than 3 units wait in Europe
-		const bool bEuropeWaiting = GET_PLAYER(getOwnerINLINE()).getNumEuropeUnits() > 3;
+		const bool bEuropeWaiting = GET_PLAYER(getOwnerINLINE()).AI_numEuropeUnitsToFetch() > 3;
 		if (!bEuropeWaiting && AI_getUnitAIType() == UNITAI_TRANSPORT_SEA && GET_PLAYER(getOwnerINLINE()).AI_wantsAfricaFoodWorkers())
 		{
 			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) ship %S sails to Africa for farm workers", getOwnerINLINE(),
@@ -5339,8 +5339,9 @@ bool CvUnitAI::AI_sailToPreferredPort(bool bMove)
 		// WTP: people waiting in Europe come first: with a shipload of them waiting (or an empty hold and anybody
 		// waiting) the transport sails to Europe, whatever goods it has. An empty transport used to stay here
 		// because its cargo was "worthless", so nobody was picked up
-		if (kOwner.getParent() != NO_PLAYER && kOwner.getNumEuropeUnits() > 0
-			&& (kOwner.getNumEuropeUnits() >= cargoSpace() || getCargo() == 0))
+		// (AI_numEuropeUnitsToFetch: without the idle colonists the idle colonist brake leaves on the docks)
+		if (kOwner.getParent() != NO_PLAYER && kOwner.AI_numEuropeUnitsToFetch() > 0
+			&& (kOwner.AI_numEuropeUnitsToFetch() >= cargoSpace() || getCargo() == 0))
 		{
 			return AI_sailToEurope(bMove);
 		}
@@ -6011,7 +6012,7 @@ void CvUnitAI::AI_transportSeaMove()
 		// TAC - AI Improved Naval AI - koma13 - START
 		bool bAtWar = GET_TEAM(getTeam()).getAnyWarPlanCount();
 		int iExtra = (kOwner.AI_isStrategy(STRATEGY_REVOLUTION_PREPARING) && !bAtWar) ? cargoSpace() : 0;
-		bool bPickupUnitsFromEurope = ((kOwner.AI_cargoSpaceToEurope(getGroup()) + iExtra) < kOwner.getNumEuropeUnits());
+		bool bPickupUnitsFromEurope = ((kOwner.AI_cargoSpaceToEurope(getGroup()) + iExtra) < kOwner.AI_numEuropeUnitsToFetch());
 		// TAC - AI Improved Naval AI - koma13 - END
 
 		int iGoodsCount = 0;
@@ -6299,7 +6300,7 @@ void CvUnitAI::AI_transportSeaMove()
 		// WTP: exploring and goodies come last: only an empty ship explores, when hardly any goods wait in the colonies,
 		// fewer than 3 units wait in Europe and nobody on the map waits for a ship (ships do not trade with natives; goods
 		// aboard go to Europe). Goodies were chased before everything else and kept the Danish ships from Europe.
-		const bool bIdle = bEmpty && kOwner.getNumEuropeUnits() < 3 && kOwner.AI_countYieldWaiting() < 3;
+		const bool bIdle = bEmpty && kOwner.AI_numEuropeUnitsToFetch() < 3 && kOwner.AI_countYieldWaiting() < 3;
 		if (bIdle && AI_respondToPickup())
 		{
 			s_szWtpShipReason = "idle: pickup";
@@ -6432,7 +6433,7 @@ void CvUnitAI::AI_imperialTransportMove()
 		getGroup()->pushMission(MISSION_SKIP);
 		return;
 	}
-	if (kOwner.getNumEuropeUnits() > 0 && AI_sailToEurope())
+	if (kOwner.AI_numEuropeUnitsToFetch() > 0 && AI_sailToEurope())
 	{
 		return;
 	}
@@ -7179,8 +7180,54 @@ void CvUnitAI::AI_escortSeaMove()
 
 // TAC - AI Escort Sea - koma13, jdog5000(BBAI) - END
 
+// WTP: is the colonial AI at peace as far as its ships are concerned? Wars with natives do not count (they have no ships), nor do the barbarians; war plans do. One answer per player and turn.
+static bool wtpShipsAtPeace(PlayerTypes ePlayer)
+{
+	static int s_iTurn = -1;
+	static int s_iGame = -1; // (a loaded savegame or another game asks again, see WtpTiming::gameNumber)
+	static signed char s_aiPeace[MAX_PLAYERS];
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (s_iTurn != iTurn || s_iGame != WtpTiming::gameNumber())
+	{
+		s_iTurn = iTurn;
+		s_iGame = WtpTiming::gameNumber();
+		for (int i = 0; i < MAX_PLAYERS; i++)
+		{
+			s_aiPeace[i] = -1;
+		}
+	}
+	if (s_aiPeace[ePlayer] < 0)
+	{
+		const CvTeamAI& kTeam = GET_TEAM(GET_PLAYER(ePlayer).getTeam());
+		bool bWar = kTeam.getAnyWarPlanCount() > 0;
+		for (PlayerTypes eOther = FIRST_PLAYER; eOther < NUM_PLAYER_TYPES && !bWar; ++eOther)
+		{
+			const CvPlayer& kOther = GET_PLAYER(eOther);
+			bWar = kOther.isAlive() && kOther.getTeam() != GET_PLAYER(ePlayer).getTeam() && !kOther.isNative() && !GC.getGameINLINE().isBarbarianPlayer(eOther)
+				&& kTeam.isAtWar(kOther.getTeam());
+		}
+		s_aiPeace[ePlayer] = bWar ? 0 : 1;
+	}
+	return s_aiPeace[ePlayer] == 1;
+}
+
 void CvUnitAI::AI_combatSeaMove()
 {
+	// WTP: game option AI Ship Limit: in peace a warship of a colonial AI that carries no goods acts only every N-th turn (AiWarshipPeaceEvery, 2 = half of the ships per turn, the
+	// ships take turns by unit id + turn). The warships of the colonial AIs spent most of their time guarding, going back to the harbour and around the coast (path searches).
+	// A hurt ship does not wait (it heals), and wars with natives count as peace as they have no ships.
+	{
+		const int iEvery = WtpTiming::data().iWarshipPeaceEvery;
+		if (iEvery > 1 && GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) && !isHurt() && !hasCargo() && !GET_PLAYER(getOwnerINLINE()).isHuman()
+			&& GET_PLAYER(getOwnerINLINE()).is(CIV_CATEGORY_COLONIAL) && wtpShipsAtPeace(getOwnerINLINE())
+			&& ((getID() + GC.getGameINLINE().getGameTurn()) % iEvery) != 0)
+		{
+			WtpTiming::count(WtpTiming::CNT_WARSHIP_PEACE_SKIPPED, 1);
+			getGroup()->pushMission(MISSION_SKIP);
+			return;
+		}
+	}
+
 	if (AI_goodyRange(baseMoves(), /*bIgnoreCity*/true))
 	{
 		return;
@@ -7232,7 +7279,15 @@ void CvUnitAI::AI_combatSeaMove()
 
 	if (plot()->getDistanceToOcean() == 0)
 	{
-		if (AI_moveTowardsVictimCity())
+		// WTP: game option AI Ship Limit: in peace the warship searches the coastal cities of the other nations (about 40 path searches per call, in long games a quarter of the turn time)
+		// only every N-th turn (AiWarshipVictimEvery, the ships take turns by unit id + turn); in a war every turn. The privateers (AI_pirateMove) are not held back.
+		const int iVictimEvery = WtpTiming::data().iWarshipVictimEvery;
+		if (iVictimEvery > 1 && GC.getGameINLINE().isOption(GAMEOPTION_AI_SHIP_LIMIT) && !GET_PLAYER(getOwnerINLINE()).isHuman() && GET_PLAYER(getOwnerINLINE()).is(CIV_CATEGORY_COLONIAL)
+			&& wtpShipsAtPeace(getOwnerINLINE()) && ((getID() + GC.getGameINLINE().getGameTurn()) % iVictimEvery) != 0)
+		{
+			WtpTiming::count(WtpTiming::CNT_WARSHIP_VICTIM_SKIPPED, 1);
+		}
+		else if (AI_moveTowardsVictimCity())
 		{
 			return;
 		}
@@ -8723,7 +8778,7 @@ bool CvUnitAI::AI_europe()
 
 	// WTP: hurrying immigrants is only done now and then: at most one per visit, on about every third visit and with the
 	// gold reserve of civilian purchases (it used to fill every transport's free space, all gold went into immigrants)
-	if (bLoadUnits && kOwner.AI_shouldHurryUnit() && iEstimatedUnemploymentCount < kOwner.getNumCities() * 2
+	if (bLoadUnits && kOwner.AI_shouldHurryUnit() && iEstimatedUnemploymentCount < kOwner.getNumCities() * 2 && !kOwner.AI_isIdleBrakeActive()
 		&& GC.getGameINLINE().getSorenRandNum(3, "AI hurry dock unit on visit") == 0
 		&& kOwner.AI_canAffordCivilianPurchase(kOwner.getHurryGold(HURRY_IMMIGRANT, 0)))
 	{
@@ -8771,10 +8826,19 @@ bool CvUnitAI::AI_europe()
 		aUnits.push_back(kOwner.getEuropeUnit(i));
 	}
 
+	// WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, WtpTiming.h note 41): colonists without a job in the workforce plan (task WF_WAIT
+	// or none) stay on the docks while the AI has too many idle colonists in America; colonists with a job, settlers and soldiers are taken as before
+	const bool bIdleBrake = kOwner.AI_isIdleBrakeActive();
+	int iIdleLeft = 0;
 	while (bLoadUnits && !aUnits.empty() && !isFull())
 	{
 		CvUnit* pUnit = aUnits.front();
 		aUnits.pop_front();
+		if (bIdleBrake && kOwner.AI_isIdleKeptOnDock(*pUnit))
+		{
+			++iIdleLeft;
+			continue;
+		}
 		if (pUnit->canLoadUnit(this, plot(), false))
 		{
 			kOwner.loadUnitFromEurope(pUnit, this);
@@ -8784,6 +8848,10 @@ bool CvUnitAI::AI_europe()
 				pUnit->getGroup()->setAutomateType(AUTOMATE_FULL);
 			}
 		}
+	}
+	if (iIdleLeft > 0)
+	{
+		kOwner.AI_noteIdleBrake(0, iIdleLeft);
 	}
 
 	if (kOwner.getParent() != NO_PLAYER)	// TAC - AI King no Europe trading bugfix - koma13
@@ -20084,7 +20152,7 @@ void CvUnitAI::AI_nativeTradeShipMove()
 	}
 
 	// pulled off for a while: many immigrants wait in Europe and the colonies have work for few of them
-	if (!bHuman && iGoods == 0 && kOwner.canTradeWithEurope() && kOwner.getNumEuropeUnits() > 10 && kOwner.AI_estimateUnemploymentCount() <= 2)
+	if (!bHuman && iGoods == 0 && kOwner.canTradeWithEurope() && kOwner.AI_numEuropeUnitsToFetch() > 10 && kOwner.AI_estimateUnemploymentCount() <= 2)
 	{
 		if (gUnitLogLevel >= 1) logWTP(WTP_LOG_TRADE, getOwnerINLINE(), "WTP native trade: Player %d (%S) turn %d %S is pulled off to fetch the %d units waiting in Europe",
 			getOwnerINLINE(), kOwner.getCivilizationDescription(0), iTurn, getName().GetCString(), kOwner.getNumEuropeUnits());

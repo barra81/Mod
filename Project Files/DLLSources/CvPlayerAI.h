@@ -409,6 +409,9 @@ public:
 	UnitTypes AI_bestUnit(UnitAITypes eUnitAI = NO_UNITAI, CvArea* pArea = NULL);
 
 	int AI_desiredCityCount();
+	int AI_getCityBrakeLimit(); // WTP: soft limit of the AI settlement brake (game option)
+	// WTP: log of the settlement brake (WTP_AiBrake.txt): a city of ePlayer was founded (iEvent 0), gained by conquest / trade (1) or lost (2: conquered or razed)
+	static void AI_wtpNoteCityEvent(PlayerTypes ePlayer, int iEvent);
 
 	int AI_professionValue(ProfessionTypes eProfession, UnitAITypes eUnitAI) const;
 	int AI_professionGoldValue(ProfessionTypes eProfession);
@@ -540,6 +543,12 @@ public:
 	int AI_numWarshipsAsTransports() const; // WTP
 	bool AI_isWorkforcePlanned() const; // WTP: the workforce plan places all colonists of this player (colonial AI)
 	int AI_getWfIdleCount() const { return m_iWfIdleCount; } // WTP: colonists without a job in the last plan
+	// WTP: idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, WtpTiming.h note 41): the last workforce plan left more colonists without a job than
+	// AiIdleColonistsPerCity per colony; then no colonists are bought, idle immigrants stay in Europe, crosses are worth less and idle colonists take weak jobs
+	bool AI_isIdleBrakeActive() const { return m_iWfIdleBrake != 0; }
+	void AI_noteIdleBrake(int iBuySkipped, int iLeftInEurope); // (for the 'idle |' lines of WTP_AiBrake.txt only)
+	bool AI_isIdleKeptOnDock(const CvUnit& kUnit) const; // the brake keeps this colonist on the docks in Europe
+	int AI_numEuropeUnitsToFetch() const; // units in Europe a ship should fetch (without the ones the brake keeps there)
 	static int AI_nativeDeliveryPrice(YieldTypes eYield); // WTP
 	CvCity* AI_wfTeachingVillage(UnitClassTypes eExpertClass, const CvCity& kNearCity, int iMaxDistance = 7) const; // WTP
 	int AI_foodSurplusForNewcomer(const CvCity& kCity, int iSkipUnitID = -1) const; // WTP
@@ -690,6 +699,7 @@ protected:
 	int m_iWarCivilianSpent;
 	int m_iNativeTraderTurn; // WTP: the turn the last native trader was equipped in Europe (one about every 8 turns); saved
 	int m_iWagonImpulseTurn; // WTP: the turn the last extra wagon for full inland storage was ordered (one every 10 turns at most); saved
+	int m_iWfIdleBrake; // WTP: 1 while the idle colonist brake is on (set by the workforce plan, read by the next plan and the purchases); saved
 	int m_aiEarlySettlerIDs[2]; // settlers of Opportunistic Resources
 	void AI_startEarlyStrategy();
 	bool AI_doEarlyExplorer();
@@ -745,7 +755,7 @@ public:
 		int iOutput; // WTP: what the job produces per turn of the profession's first yield, with the colony's yield modifier (menu)
 		int iOutputFood; // WTP: the same for food as its second yield (hunters, ...); 0 if the first yield is food (menu)
 		bool bFoodShortage; // a food job (net 3 food or more) in a colony short of food, for a worker who may be offered it
-		bool bLowFood; // WTP: the menu warns: with the new citizen the colony loses more than 3 food per turn and at most 30% of its food storage is filled
+		bool bLowFood; // WTP: a new citizen without food of its own where food is not to spare (offered with HUMAN_JOB_FOOD_STOCK stored)
 	};
 	void AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJobs, int iMaxJobs, std::vector<HumanJob>* paFoodJobs = NULL);
 	bool AI_humanFindJob(const CvUnit& kUnit, int& iCityID, ProfessionTypes& eBestProfession, int& iX, int& iY, int& iDisplaceID, int& iTurns, int& iGold);
@@ -797,6 +807,7 @@ protected:
 		int iValue;
 		int iPrice;
 		bool bAfrica; // bought in Africa (an African slave as food provider)
+		bool bReplaces; // the colonist replaces a regular colonist in its job (that one is free then); not bought while the idle colonist brake is on
 	};
 	std::vector<WfOpenOpportunity> m_aWfOpenOpportunities;
 	int m_iWfIdleCount; // WTP: colonists without a job in the last plan (not saved)
@@ -884,6 +895,18 @@ protected:
 
 	friend class CvGameTextMgr;
 };
+
+// WTP: figures for the log WTP_AiStats.txt (CvPlayerAI.cpp): iKind 0 = ship refused by the ship limit, 1 = free AI immigrant given, 2 = free AI immigrant skipped by the bonus brake
+void wtpAiStatsNote(PlayerTypes ePlayer, int iKind);
+// WTP: gold income of a colonial player by source for WTP_AiStats.txt (iKind: 0 sales on ships to Europe / Africa / Port Royal, 1 sale of the overflow of a warehouse, 2 domestic market, 3 gold of a deal,
+// 4 all gold the player receives, CvPlayer::changeGold)
+void wtpAiStatsIncome(PlayerTypes ePlayer, int iKind, int iAmount);
+// WTP: a unit of the player came onto the map or left it (CvUnit::jumpTo, CvUnit::setUnitTravelState): CvPlayerAI::AI_desiredCityCount counts the colonists on the map again
+void wtpNoteMapUnitsChange(PlayerTypes ePlayer);
+// WTP: the gold of a sale or a deal with the extra trade percent of the difficulty level for AI to AI (CvPlayer::getExtraTradeMultiplier); notes the amount and the bonus part
+int wtpTradeGoldNoted(const CvPlayer& kPlayer, int iAmount, PlayerTypes eOther, int iKind);
+// the state of all colonial players every 10 turns (called from CvGame::doTurn)
+void wtpLogAiStats();
 
 // helper for accessing static functions
 #define GET_PLAYER CvPlayerAI::getPlayer

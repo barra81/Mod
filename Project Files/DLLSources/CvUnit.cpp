@@ -9807,10 +9807,10 @@ int CvUnit::upgradePrice(UnitTypes eUnit) const
 
 	if (!isHuman())
 	{
-		iPrice *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIUnitUpgradePercent();
+		iPrice *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIUnitUpgradePercent(), WTP_AIBONUS_UNITS);
 		iPrice /= 100;
 
-		iPrice *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
+		iPrice *= std::max(0, ((GET_PLAYER(getOwnerINLINE()).wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
 		iPrice /= 100;
 	}
 
@@ -12377,6 +12377,11 @@ void CvUnit::jumpTo(Coordinates toCoord, bool bGroup, bool bUpdate, bool bShow, 
 	{
 		m_coord.resetInvalid();
 		AI_setMovePriority(0);
+	}
+	// WTP: the unit came onto the map or left it: AI_desiredCityCount counts the colonists on the map again (after the change of m_coord, see wtpFoundersOnMap)
+	if ((pOldPlot == NULL) != (pNewPlot == NULL))
+	{
+		wtpNoteMapUnitsChange(getOwnerINLINE());
 	}
 
 	FAssertMsg(plot() == pNewPlot, "plot is expected to equal pNewPlot");
@@ -16461,6 +16466,7 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 
 		UnitTravelStates eFromState = getUnitTravelState();
 		m_eUnitTravelState = eState;
+		wtpNoteMapUnitsChange(getOwnerINLINE()); // WTP: on the map or not depends on the travel state too (see wtpFoundersOnMap)
 
 		if (pPlot != NULL)
 		{
@@ -18916,10 +18922,10 @@ void CvUnit::useProductionSupplies()
 
 	if (!isHuman() && !isNative())
 	{
-		iProductionSuppliesToBeUsed *= GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent();
+		iProductionSuppliesToBeUsed *= GET_PLAYER(getOwnerINLINE()).wtpAiBonusPercent(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAITrainPercent(), WTP_AIBONUS_UNITS);
 		iProductionSuppliesToBeUsed /= 100;
 
-		iProductionSuppliesToBeUsed *= std::max(0, ((GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier() * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
+		iProductionSuppliesToBeUsed *= std::max(0, ((GET_PLAYER(getOwnerINLINE()).wtpAiBonusEra(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIPerEraModifier(), WTP_AIBONUS_UNITS) * GET_PLAYER(getOwnerINLINE()).getCurrentEra()) + 100));
 		iProductionSuppliesToBeUsed /= 100;
 	}
 

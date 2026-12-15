@@ -262,6 +262,29 @@ void doNewGameErrorTesting();
 //
 // Set initial items (units, techs, etc...)
 //
+// WTP: game options "Max. European AI players" (3 to 7; 8 is not offered: with 8 European AI players the same nation can be drawn twice,
+// each nation exists with two leaders): smallest chosen value, -1 if none is chosen
+static int wtpMaxEuropeanAIs()
+{
+	static const struct { GameOptionTypes eOption; int iMax; } aOptions[] =
+	{
+		{ GAMEOPTION_MAX_EUROPEAN_AI_3, 3 },
+		{ GAMEOPTION_MAX_EUROPEAN_AI_4, 4 },
+		{ GAMEOPTION_MAX_EUROPEAN_AI_5, 5 },
+		{ GAMEOPTION_MAX_EUROPEAN_AI_6, 6 },
+		{ GAMEOPTION_MAX_EUROPEAN_AI_7, 7 },
+	};
+	int iMax = -1;
+	for (int i = 0; i < (int)(sizeof(aOptions) / sizeof(aOptions[0])); i++)
+	{
+		if (GC.getGameINLINE().isOption(aOptions[i].eOption) && (iMax < 0 || aOptions[i].iMax < iMax))
+		{
+			iMax = aOptions[i].iMax;
+		}
+	}
+	return iMax;
+}
+
 void CvGame::setInitialItems(bool bScenario)
 {
 	PROFILE_FUNC();
@@ -278,6 +301,127 @@ void CvGame::setInitialItems(bool bScenario)
 	createChurchPlayer(); // R&R, ray, the Church - START
 
 	shuffleFatherCosts();
+
+	// WTP: game options "Max. European AI players": surplus European AI players (highest player ids first) become native players, so that
+	// the slots of the start screen that are left on "Random" do not all turn into European powers. A native civ is only chosen if it
+	// is not placed yet (and, without random settlement areas, if it fits the region of the map). If no such native civ is left (the
+	// maps with fixed natives already use all of them) the surplus European AI is removed from the game instead (no cities, no units yet).
+	// The king of such a surplus AI (its parent player: King of Sweden, Tsar of Russia ...) is removed with it, otherwise he would stay
+	// in the score list and in the diplomacy of the game without a colony. Human players are never touched.
+	{
+		const int iMaxEuropean = wtpMaxEuropeanAIs();
+		if (iMaxEuropean >= 0)
+		{
+			int iEuropean = 0;
+			for (PlayerTypes ePlayer = FIRST_PLAYER; ePlayer < NUM_PLAYER_TYPES; ++ePlayer)
+			{
+				const CvPlayer& kPlayer = CvPlayerAI::getPlayer(ePlayer);
+				if (kPlayer.isAlive() && !kPlayer.isHuman() && kPlayer.getCivCategoryTypes() == CIV_CATEGORY_COLONIAL)
+				{
+					iEuropean++;
+				}
+			}
+			int iConverted = 0;
+			int iRemoved = 0;
+			int iKingsRemoved = 0;
+			for (int iPlayer = (int)NUM_PLAYER_TYPES - 1; iPlayer >= (int)FIRST_PLAYER && iEuropean > iMaxEuropean; --iPlayer)
+			{
+				const PlayerTypes ePlayer = (PlayerTypes)iPlayer;
+				CvPlayer& kPlayer = CvPlayerAI::getPlayer(ePlayer);
+				if (!kPlayer.isAlive() || kPlayer.isHuman() || kPlayer.getCivCategoryTypes() != CIV_CATEGORY_COLONIAL)
+				{
+					continue;
+				}
+				const PlayerTypes eKing = kPlayer.getParent(); // (read before the player is changed: init() below resets the parent)
+				bool bDone = false;
+				for (CivilizationTypes eCiv = FIRST_CIVILIZATION; eCiv < NUM_CIVILIZATION_TYPES && !bDone; ++eCiv)
+				{
+					CvCivilizationInfo& kCiv = GC.getCivilizationInfo(eCiv);
+					if (kCiv.getCivCategoryTypes() != CIV_CATEGORY_NATIVE)
+					{
+						continue;
+					}
+					if (!isOption(GAMEOPTION_RANDOM_SETTLEMENT_AREAS))
+					{
+						if ((kCiv.isNorthAmericanNative() && !isWBNorthAmericanNative())
+							|| (kCiv.isCentralAmericanNative() && !isWBCentralAmericanNative())
+							|| (kCiv.isSouthAmericanNative() && !isWBSouthAmericanNative()))
+						{
+							continue;
+						}
+					}
+					bool bPlaced = false;
+					for (PlayerTypes eOther = FIRST_PLAYER; eOther < NUM_PLAYER_TYPES; ++eOther)
+					{
+						const CvPlayer& kOther = CvPlayerAI::getPlayer(eOther);
+						if (kOther.isAlive() && kOther.isNative() && kOther.getCivilizationType() == eCiv)
+						{
+							bPlaced = true;
+							break;
+						}
+					}
+					if (bPlaced)
+					{
+						continue;
+					}
+					for (LeaderHeadTypes eLeader = FIRST_LEADER; eLeader < NUM_LEADER_TYPES; ++eLeader)
+					{
+						if (kCiv.isLeaders(eLeader))
+						{
+							GC.getInitCore().setColor(ePlayer, kCiv.getDefaultPlayerColor());
+							GC.getInitCore().setLeader(ePlayer, eLeader);
+							GC.getInitCore().setCiv(ePlayer, eCiv);
+							GC.getInitCore().setSlotStatus(ePlayer, SS_COMPUTER);
+							kPlayer.init(ePlayer);
+							bDone = true;
+							break;
+						}
+					}
+				}
+				if (bDone)
+				{
+					iEuropean--;
+					iConverted++;
+				}
+				else
+				{
+					kPlayer.setAlive(false); // no message (kill() would announce the destruction of the civ)
+					iEuropean--;
+					iRemoved++;
+				}
+				// the king of the surplus AI goes too (no colony of his is left); only if no other living player has him as parent
+				if (eKing != NO_PLAYER && eKing != ePlayer)
+				{
+					CvPlayer& kKing = CvPlayerAI::getPlayer(eKing);
+					if (kKing.isAlive() && kKing.is(CIV_CATEGORY_KING))
+					{
+						bool bOtherChild = false;
+						for (PlayerTypes eChild = FIRST_PLAYER; eChild < NUM_PLAYER_TYPES; ++eChild)
+						{
+							const CvPlayer& kChild = CvPlayerAI::getPlayer(eChild);
+							if (eChild != ePlayer && kChild.isAlive() && kChild.getParent() == eKing)
+							{
+								bOtherChild = true;
+								break;
+							}
+						}
+						if (!bOtherChild)
+						{
+							kKing.setAlive(false); // no message
+							iKingsRemoved++;
+						}
+					}
+				}
+			}
+			// log: what the option did (same file as the settlement brake)
+			FILE* f = fopen(wtpLogPath("WTP_AiBrake.txt").c_str(), "a");
+			if (f != NULL)
+			{
+				fprintf(f, "max European AIs=%d | European AIs left=%d | converted to natives=%d | removed=%d | kings removed=%d\n", iMaxEuropean, iEuropean, iConverted, iRemoved, iKingsRemoved);
+				fclose(f);
+			}
+		}
+	}
 
 	// R&R, ray, Correct Geographical Placement of Natives - START
 	if (!GC.getGameINLINE().isOption(GAMEOPTION_RANDOM_SETTLEMENT_AREAS))
@@ -5637,6 +5781,8 @@ void CvGame::addShipName(const CvWString& szName)
 
 void CvGame::doTurn()
 {
+	// WTP: a network game uses the built-in values of the settings that change the course of the game (see WtpTiming::forceNetworkDefaults)
+	WtpTiming::setNetworkGame(isNetworkMultiPlayer());
 	// WTP: the data of the timing report (map, players: type, civilization, cities, units)
 	WtpTiming::noteMap(GC.getMap().getGridWidthINLINE(), GC.getMap().getGridHeightINLINE());
 	WtpTiming::noteGame(
@@ -5654,6 +5800,18 @@ void CvGame::doTurn()
 			const char cWtpType = kWtpPlayer.isHuman() ? 'H' : (kWtpPlayer.isNative() ? 'N' : (kWtpPlayer.isEurope() ? 'K' : 'A'));
 			const char* szWtpCiv = (kWtpPlayer.getCivilizationType() != NO_CIVILIZATION) ? GC.getCivilizationInfo(kWtpPlayer.getCivilizationType()).getType() : "";
 			WtpTiming::notePlayer(iWtpPlayer, cWtpType, kWtpPlayer.getNumCities(), kWtpPlayer.getNumUnits(), szWtpCiv);
+#ifdef WTP_TIMING
+			// the units by unit AI type for the table "units by AI type" (not for natives: 1,000 and more units, only the totals are of interest there)
+			if (cWtpType != 'N')
+			{
+				int iWtpLoop;
+				CvPlayer& kWtpUnitPlayer = GET_PLAYER((PlayerTypes)iWtpPlayer);
+				for (CvUnit* pWtpUnit = kWtpUnitPlayer.firstUnit(&iWtpLoop); pWtpUnit != NULL; pWtpUnit = kWtpUnitPlayer.nextUnit(&iWtpLoop))
+				{
+					WtpTiming::noteUnitAI(iWtpPlayer, (int)pWtpUnit->AI_getUnitAIType());
+				}
+			}
+#endif
 		}
 	}
 	{
@@ -5695,6 +5853,8 @@ void CvGame::doTurn()
 
 	doDeals();
 
+	wtpLogAiStats(); // WTP: state of all colonial players for the before / after comparison (WTP_AiStats.txt, every 10 turns)
+
 	// TAC - AI More Immigrants - koma13 - START
 	if (GC.getGameINLINE().getGameTurn() > 1)
 	{
@@ -5716,6 +5876,14 @@ void CvGame::doTurn()
 				{
 					if (!kPlayer.isHuman() && !kPlayer.isEurope() && !kPlayer.isNative())
 					{
+						// WTP: AI bonus brake (game option): each AI gets the free immigrant only with the growth percentage of its difficulty level (100 = always, as before; WtpTiming.h note 37)
+						const int iKeptPercent = kPlayer.wtpAiImmigrantPercent();
+						if (iKeptPercent < 100 && getSorenRandNum(100, "WTP AI immigrant brake") >= iKeptPercent)
+						{
+							wtpAiStatsNote(ePlayer, 2);
+							continue;
+						}
+						wtpAiStatsNote(ePlayer, 1);
 						kPlayer.doAIImmigrant(1);
 					}
 				}
