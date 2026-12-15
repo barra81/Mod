@@ -1941,6 +1941,11 @@ int CyPlayer::getTransportStatsRecentStart() const
 	return wtpStatsRecentStartTurn();
 }
 
+std::wstring CyPlayer::getQuestListData() const
+{
+	return m_pPlayer != NULL ? std::wstring(m_pPlayer->getQuestListData().GetCString()) : std::wstring();
+}
+
 std::wstring CyPlayer::getTransportGoodHistoryData(const std::wstring& szUnitIds) const
 {
 	if (m_pPlayer == NULL)

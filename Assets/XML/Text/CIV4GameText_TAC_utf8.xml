@@ -3289,18 +3289,6 @@
 		<Russian>Отменить выбор всех</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_EXPAND</Tag>
-		<English>[COLOR_FONT_CREAM]Messages of this turn: %d1_Num  (click to expand)[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]Meldungen dieser Runde: %d1_Num  (Klick zum Aufklappen)[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Сообщения этого хода: %d1_Num  (щёлкните, чтобы развернуть)[COLOR_REVERT]</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_COLLAPSE</Tag>
-		<English>[COLOR_FONT_CREAM]Messages of this turn: %d1_Num  (click to collapse)[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]Meldungen dieser Runde: %d1_Num  (Klick zum Zuklappen)[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Сообщения этого хода: %d1_Num  (щёлкните, чтобы свернуть)[COLOR_REVERT]</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_LBD_VETERAN_BY_MILITARY_SERVICE</Tag>
 		<English>[COLOR_POSITIVE_TEXT]A free colonist has survived enough combat to now be a %s1_expert[COLOR_REVERT]</English>
 		<Portuguese>[COLOR_POSITIVE_TEXT]Um colono livre sobreviveu a combates suficientes para agora ser um %s1_expert[COLOR_REVERT]</Portuguese>
@@ -5398,21 +5386,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_PREVIOUS_HEADER</Tag>
-		<English>[COLOR_FONT_CREAM]Messages of the previous turn: %d1_Num[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]Meldungen der vorherigen Runde: %d1_Num[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Сообщения предыдущего хода: %d1_Num[COLOR_REVERT]</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_AUTO_ON</Tag>
-		<English>[COLOR_FONT_CREAM]Auto expand: [COLOR_POSITIVE_TEXT]on[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]Auto-Ausklappen: [COLOR_POSITIVE_TEXT]an[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Автоматическое разворачивание: [COLOR_POSITIVE_TEXT]вкл.[COLOR_REVERT]</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_AUTO_OFF</Tag>
-		<English>[COLOR_FONT_CREAM]Auto expand: [COLOR_NEGATIVE_TEXT]off[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]Auto-Ausklappen: [COLOR_NEGATIVE_TEXT]aus[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Автоматическое разворачивание: [COLOR_NEGATIVE_TEXT]выкл.[COLOR_REVERT]</Russian>
+		<English>[COLOR_FONT_CREAM]Previous messages: %d1_Num[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Frühere Meldungen: %d1_Num[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]Прежние сообщения: %d1_Num[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_AUTO_HELP</Tag>
@@ -5422,33 +5398,27 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_LAND</Tag>
-		<English>[COLOR_FONT_CREAM]List WPs: [COLOR_POSITIVE_TEXT]land[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]WP-Liste: [COLOR_POSITIVE_TEXT]Land[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Список путевых точек: [COLOR_POSITIVE_TEXT]суша[COLOR_REVERT]</Russian>
+		<English>List WPs: land</English>
+		<German>WP-Liste: Land</German>
+		<Russian>Список путевых точек: суша</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_SEA</Tag>
-		<English>[COLOR_FONT_CREAM]List WPs: [COLOR_POSITIVE_TEXT]sea[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]WP-Liste: [COLOR_POSITIVE_TEXT]See[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Список путевых точек: [COLOR_POSITIVE_TEXT]море[COLOR_REVERT]</Russian>
+		<English>List WPs: sea</English>
+		<German>WP-Liste: See</German>
+		<Russian>Список путевых точек: море</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_OFF</Tag>
-		<English>[COLOR_FONT_CREAM]List WPs: [COLOR_NEGATIVE_TEXT]off[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]WP-Liste: [COLOR_NEGATIVE_TEXT]aus[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Список путевых точек: [COLOR_NEGATIVE_TEXT]выкл.[COLOR_REVERT]</Russian>
+		<English>List WPs</English>
+		<German>WP-Liste</German>
+		<Russian>Список путевых точек</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER_EXPAND</Tag>
-		<English>[COLOR_FONT_CREAM]Waypoints: %d1_Num  (click to expand)[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]Wegpunkte: %d1_Num  (Klick zum Ausklappen)[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Путевые точки: %d1_Num  (щёлкните, чтобы развернуть)[COLOR_REVERT]</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER_COLLAPSE</Tag>
-		<English>[COLOR_FONT_CREAM]Waypoints: %d1_Num  (click to collapse)[COLOR_REVERT]</English>
-		<German>[COLOR_FONT_CREAM]Wegpunkte: %d1_Num  (Klick zum Einklappen)[COLOR_REVERT]</German>
-		<Russian>[COLOR_FONT_CREAM]Путевые точки: %d1_Num  (щёлкните, чтобы свернуть)[COLOR_REVERT]</Russian>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER</Tag>
+		<English>[COLOR_FONT_CREAM]Waypoints: %d1_Num[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Wegpunkte: %d1_Num[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]Путевые точки: %d1_Num[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_EMPTY</Tag>
@@ -7115,6 +7085,12 @@
 		<Russian>За ход</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_WINS_VICTORY</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] wins by %s2_VctryName Victory!!!!</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] trägt den Sieg in der Kategorie %s2_VctryName davon!!!!</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] одерживает победу в категории: %s2_VctryName!!!!</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_TITLE</Tag>
 		<English>Growth and production</English>
 		<German>Wachstum und Produktion</German>
@@ -7671,5 +7647,47 @@
 		<English>[COLOR_YELLOW]Range from turn %d1: Shift+click the end (click: cancel)[COLOR_REVERT]</English>
 		<German>[COLOR_YELLOW]Bereich ab Runde %d1: Shift+Klick auf das Ende (Klick: abbrechen)[COLOR_REVERT]</German>
 		<Russian>[COLOR_YELLOW]Диапазон с хода %d1: Shift+щелчок на конце (щелчок: отмена)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_HEADER</Tag>
+		<English>[COLOR_FONT_CREAM]Messages: %d1_Num[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Meldungen: %d1_Num[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]Сообщения: %d1_Num[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_AUTO</Tag>
+		<English>Auto expand</English>
+		<German>Auto-Ausklappen</German>
+		<Russian>Авторазворачивание</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUESTS</Tag>
+		<English>Quests</English>
+		<German>Aufträge</German>
+		<Russian>Задания</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_HEADER</Tag>
+		<English>[COLOR_FONT_CREAM]Quests: %d1_Num[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Aufträge: %d1_Num[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]Задания: %d1_Num[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_EMPTY</Tag>
+		<English>[COLOR_FONT_CREAM]No quests are running.[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Es laufen keine Aufträge.[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]Активных заданий нет.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURN</Tag>
+		<English>[COLOR_FONT_CREAM]Since turn %d1_Start[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Seit Runde %d1_Start[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]С хода %d1_Start[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURNS</Tag>
+		<English>[COLOR_FONT_CREAM]Since turn %d1_Start, updated in turn %d2_Update[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Seit Runde %d1_Start, aktualisiert in Runde %d2_Update[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]С хода %d1_Start, обновлено в ход %d2_Update[COLOR_REVERT]</Russian>
 	</TEXT>
 </Civ4GameText>

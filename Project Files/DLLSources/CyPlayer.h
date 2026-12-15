@@ -457,6 +457,7 @@ public:
 	std::wstring getTransportStatsSumText(const std::wstring& szUnitIds) const; // WTP: the statistics of the listed own transports (unit IDs as text "12,40,7") added up, as marked text
 	void setTransportStatsRecent(bool bRecent) const; // WTP: the statistics texts and figures of the transports show the last turns (set back to False after the calls)
 	int getTransportStatsRecentStart() const; // WTP: the turn from which "the last turns" count
+	std::wstring getQuestListData() const; // WTP: the running quests for the quest list of the message panel: lines id<tab>start turn<tab>turn of the last change<tab>text (CvPlayer::getQuestListData)
 	std::wstring getTransportGoodHistoryData(const std::wstring& szUnitIds) const; // WTP: the history per good of these own transports added up: lines "turn<tab>good<tab>gold received, gold paid, value unloaded in colonies" (CvUnit::TG_...)
 	std::wstring getTransportDetailData(const std::wstring& szUnitIds, bool bRecent) const; // WTP: per good, per place, danger, history of these own transports added up (CvGameTextMgr.cpp wtpTransportDetailText)
 	std::wstring getUpkeepHistoryData() const; // WTP: lines "start turn\tgold paid\tunits (summed over the turns)\tturns" per block, the last line is the block that runs now
