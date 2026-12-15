@@ -589,6 +589,7 @@ class CvEventManager:
 		return ""
 
 	def onLoadGame(self, argsList):
+		CvMarketBoom.resetCache() # (the market boom of the quest list is read from the savegame again)
 		return 0
 
 	def onGameStart(self, argsList):
@@ -639,6 +640,7 @@ class CvEventManager:
 	def onBeginPlayerTurn(self, argsList):
 		'Called at the beginning of a players turn'
 		iGameTurn, iPlayer = argsList
+		CvMarketBoom.showPendingMessage(iPlayer) # the message of the market boom (waits for the first turn, see CvMarketBoom)
 		CvRandomEventInterface.checkEuropeanBorderDisputeKingWarDemand(iPlayer)
 		CvRandomEventInterface.checkTradeQuestLeadershipChanges(iPlayer)
 

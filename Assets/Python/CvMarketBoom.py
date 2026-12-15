@@ -4,9 +4,15 @@
 ## to equilibrium through the normal price correction.
 
 from CvPythonExtensions import *
+import sdToolKit
 
 gc = CyGlobalContext()
 localText = CyTranslator()
+
+# the boom of a player is kept in the savegame (sdToolKit) for the quest list of the message panel: the turn, the three raw goods and their prices in Europe before the boom
+SD_MOD_ID = 'WTPMarketBoom'
+# (the first text of the entry in the quest list begins with this marker: the list draws its title in the magenta of the message of the boom)
+QUEST_MAGENTA = u"[[WTPMAGENTA]]"
 
 TROPICAL, TEMPERATE, ARID, COLD = range(4)
 
@@ -66,6 +72,7 @@ def checkMarketBoom():
     booms = (first, second, third)
 
     kings = []
+    dBefore = {} # king -> the prices of the three raw goods in Europe before the boom (the boom is over for the quest list when they are back)
     for iPlayer in range(gc.getMAX_PLAYERS()):
         player = gc.getPlayer(iPlayer)
         if not player.isAlive() or player.isNative() or player.isEurope():
@@ -75,6 +82,7 @@ def checkMarketBoom():
             continue
         kings.append(eKing)
         king = gc.getPlayer(eKing)
+        dBefore[eKing] = [king.getYieldBuyPrice(gc.getInfoTypeForString(boom[0])) for boom in booms]
         # Europe prices are capped at the xml maximum; only newer DLLs offer a setter that may exceed it
         if hasattr(king, "setYieldBuyPriceAboveMax"):
             _raise(booms, king.getYieldBuyPrice, king.setYieldBuyPriceAboveMax)
@@ -85,7 +93,7 @@ def checkMarketBoom():
     for iPlayer in range(gc.getMAX_PLAYERS()):
         player = gc.getPlayer(iPlayer)
         if player.isAlive() and player.isHuman() and player.getParent() in kings:
-            _showBoom(iPlayer, gc.getPlayer(player.getParent()), booms)
+            _showBoom(iPlayer, gc.getPlayer(player.getParent()), booms, dBefore.get(player.getParent(), []))
 
 
 def _raise(booms, getPrice, setPrice):
@@ -108,7 +116,8 @@ def _raise(booms, getPrice, setPrice):
             setPrice(eYield, getPrice(eYield) + iChange, False)
 
 
-def _showBoom(iPlayer, king, booms):
+def _showBoom(iPlayer, king, booms, before):
+    saveBoom(iPlayer, booms, before)
     szText = localText.getText("TXT_KEY_MARKET_BOOM_TITLE", ())
     szNames = []
     for szRaw, iPrice, iZone, products in booms:
@@ -127,5 +136,111 @@ def _showBoom(iPlayer, king, booms):
     popupInfo.setText(szText)
     popupInfo.addPopup(iPlayer)
 
-    CyInterface().addMessage(iPlayer, True, 10, localText.getText("TXT_KEY_MARKET_BOOM_MESSAGE", (szNames[0], szNames[1], szNames[2])),
-                             "", 0, "", ColorTypes(8), -1, -1, False, False)
+    # the message is not sent now: onGameStart comes before the options of the players (e.g. "New message panel") are known to the DLL,
+    # so the message would go to the game's own message area (and overlap the panel). The main interface sends it as soon as the option is known
+    # (CvMainInterface.updatePendingGameMessages, active player), for the other players (hotseat) it is sent when their turn begins. The text of the
+    # popup is the tooltip of the line in the message panel
+    g_pendingMessages[iPlayer] = (localText.getText("TXT_KEY_MARKET_BOOM_MESSAGE", (szNames[0], szNames[1], szNames[2])), szText)
+
+
+# the messages of the market boom that wait for the first frames of the game / the turn of their player (player id -> (message, text of the popup))
+g_pendingMessages = {}
+
+
+def showPendingMessage(iPlayer):
+    "Sends the message of the market boom to the player (once): the active player gets it as a message of the mod (message panel, magenta, with the popup text as tooltip), the others as a game message"
+    tMessage = g_pendingMessages.pop(iPlayer, None)
+    if tMessage is None:
+        return
+    szMessage, szPopup = tMessage
+    if iPlayer == gc.getGame().getActivePlayer():
+        try:
+            import CvScreensInterface
+            # (the popup text has the line breaks of a popup: "\n")
+            CvScreensInterface.mainInterface.showModMessage(szMessage, None, None, szPopup, u"<color=255,0,255,255>")
+            return
+        except:
+            pass
+    # (CyGame().addMessage of the message panel goes through the DLL, so the panel gets the message; CyInterface goes to the exe directly)
+    addMessage = getattr(CyGame(), "addMessage", None) or CyInterface().addMessage
+    addMessage(iPlayer, True, 10, szMessage, "", 0, "", ColorTypes(8), -1, -1, False, False)
+
+
+# ---- the boom as an entry of the quest list of the message panel (CvMainInterface.getQuestData) ----
+
+# the boom of a player as read from the savegame: player id -> (game turn of the read, (turn of the boom, raw goods, prices before) or None). The script data
+# of the game is unpacked at every read and the quest list asks again and again, so it is read once per turn (resetCache at every load)
+g_cache = {}
+
+
+def resetCache():
+    g_cache.clear()
+
+
+def saveBoom(iPlayer, booms, before):
+    "Keeps the boom of a player in the savegame (the quest list shows it as long as it lasts)"
+    try:
+        sdToolKit.sdEntityInit(SD_MOD_ID, iPlayer, {'Turn': CyGame().getGameTurn(), 'Raws': [boom[0] for boom in booms], 'Before': list(before)})
+        g_cache.pop(iPlayer, None)
+    except:
+        pass
+
+
+def _loadBoom(iPlayer):
+    iTurn = CyGame().getGameTurn()
+    tCache = g_cache.get(iPlayer)
+    if tCache is not None and tCache[0] == iTurn:
+        return tCache[1]
+    tData = None
+    try:
+        if sdToolKit.sdEntityExists(SD_MOD_ID, iPlayer):
+            tData = (sdToolKit.sdGetVal(SD_MOD_ID, iPlayer, 'Turn'), tuple(sdToolKit.sdGetVal(SD_MOD_ID, iPlayer, 'Raws')), tuple(sdToolKit.sdGetVal(SD_MOD_ID, iPlayer, 'Before')))
+    except:
+        tData = None
+    g_cache[iPlayer] = (iTurn, tData)
+    return tData
+
+
+def getQuestLine(iPlayer):
+    """The market boom as a line of the quest list (like CvPlayer::getQuestListData makes them: id, start turn, turn of the last change, the text with its lines
+    separated by the character 0x1f); empty if the player has no boom (any more). The boom lasts while one of its three raw goods is dearer in Europe than
+    before; the prices in the text are the ones of now. The first text begins with QUEST_MAGENTA (the title of the entry is magenta like the message of the boom)"""
+    try:
+        tData = _loadBoom(iPlayer)
+        if tData is None:
+            return u""
+        iStart, aRaws, aBefore = tData
+        eKing = gc.getPlayer(iPlayer).getParent()
+        if eKing < 0 or not gc.getPlayer(eKing).isEurope():
+            return u"" # (no king any more: the market of Europe is gone)
+        king = gc.getPlayer(eKing)
+        bOver = CyGame().getGameTurn() > iStart
+        szNames = []
+        aLines = []
+        aShown = []
+        for iBoom in range(len(aRaws)):
+            tBoom = None
+            for tGood in BOOM_GOODS:
+                if tGood[0] == aRaws[iBoom]:
+                    tBoom = tGood
+            eRaw = gc.getInfoTypeForString(aRaws[iBoom])
+            if tBoom is None or eRaw < 0 or iBoom >= len(aBefore):
+                continue
+            szNames.append(gc.getYieldInfo(eRaw).getDescription())
+            if king.getYieldBuyPrice(eRaw) > aBefore[iBoom]:
+                bOver = False
+            for szYield in (tBoom[0],) + tBoom[3]:
+                eYield = gc.getInfoTypeForString(szYield)
+                if eYield < 0 or eYield in aShown:
+                    continue
+                aShown.append(eYield)
+                kYield = gc.getYieldInfo(eYield)
+                aLines.append(localText.getText("TXT_KEY_MARKET_BOOM_PRICE", (kYield.getDescription(), kYield.getChar(),
+                    king.getYieldBuyPrice(eYield), king.getYieldPortRoyalBuyPriceNoModifier(eYield))))
+        if bOver or len(szNames) < 3:
+            return u""
+        aTexts = [QUEST_MAGENTA + localText.getText("TXT_KEY_MARKET_BOOM_MESSAGE", (szNames[0], szNames[1], szNames[2]))] + aLines
+        aTexts.append(localText.getText("TXT_KEY_MARKET_BOOM_FOOTER", ()))
+        return u"-1\t%d\t%d\t" % (iStart, iStart) + u"\x1f".join(aTexts)
+    except:
+        return u""
