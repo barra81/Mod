@@ -13,6 +13,7 @@ import CvTradeRoutesAdvisor
 import CvTransportRoutesOverview
 import CvMarketStatsScreen
 import CvGrowthStatsScreen
+import CvBalanceStatsScreen
 # TAC - Trade Route Advisor - koma13 - END
 
 import CvRevolutionAdvisor
@@ -143,6 +144,12 @@ def showMarketStatsScreen(argsList):
 growthStatsScreen = CvGrowthStatsScreen.CvGrowthStatsScreen()
 def showGrowthStatsScreen(argsList):
 		growthStatsScreen.interfaceScreen()
+# WTP: balance: income and expenses of the player (button of the Large Logistics Manager)
+balanceStatsScreen = CvBalanceStatsScreen.CvBalanceStatsScreen()
+def showBalanceStatsScreen(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		balanceStatsScreen.interfaceScreen()
 	DesyncDetectorInstance = gc.startDesyncMonitor()
 	if (-1 != CyGame().getActivePlayer()):
 
@@ -829,6 +836,7 @@ HandleCloseMap = {  DAWN_OF_MAN : dawnOfMan,
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
 					MARKET_STATS_SCREEN : marketStatsScreen,
 					GROWTH_STATS_SCREEN : growthStatsScreen,
+					BALANCE_STATS_SCREEN : balanceStatsScreen,
 				}
 #######################################################################################
 ## Handle Mouseover Map
@@ -906,6 +914,7 @@ HandleInputMap = {  MAIN_INTERFACE : mainInterface,
 					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
 					MARKET_STATS_SCREEN : marketStatsScreen,
 					GROWTH_STATS_SCREEN : growthStatsScreen,
+					BALANCE_STATS_SCREEN : balanceStatsScreen,
 					XML_EDITOR : xmlEditor,
 				}
 

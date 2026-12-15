@@ -2777,7 +2777,7 @@ void CvCity::hurry(HurryTypes eHurry)
 	}
 	// TAC - AI Military Buildup - koma13 - END
 	OOS_LOG_3("Hurry", CvString(getName()).c_str(), getID());
-	GET_PLAYER(getOwnerINLINE()).changeGold(-iHurryGold);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_BUILDING, getID()); GET_PLAYER(getOwnerINLINE()).changeGold(-iHurryGold); } // WTP: the ledger of the treasury
 	GET_PLAYER(getOwnerINLINE()).AI_changeHurrySpending(iHurryGold);
 	changePopulation(-iHurryPopulation);
 
@@ -7779,7 +7779,7 @@ void CvCity::doGrowth()
 							CvString(getName()).c_str(),
 							iGoldToPayedForStarvationDonation);
 
-						kPlayer.changeGold(-iGoldToPayedForStarvationDonation);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iGoldToPayedForStarvationDonation); } // WTP: the ledger of the treasury
 						changeFood(iFoodReceivedForStarvationDonation);
 
 						gDLL->UI().addPlayerMessage(
@@ -7825,11 +7825,11 @@ void CvCity::doGrowth()
 
 					if (iGold > iGoldForAI)
 					{
-						kPlayer.changeGold(-iGoldForAI);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iGoldForAI); } // WTP: the ledger of the treasury
 					}
 					else
 					{
-						kPlayer.changeGold(-iGold);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iGold); } // WTP: the ledger of the treasury
 					}
 
 					changeFood(iFoodReceivedForStarvationDonation);
@@ -7895,7 +7895,7 @@ void CvCity::doYields()
 
 				const int iProfit = rProfit.round();
 				aiYields[eYield] -= iAmount;
-				GET_PLAYER(getOwnerINLINE()).changeGold(iProfit);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_MARKET, getID(), eYield); GET_PLAYER(getOwnerINLINE()).changeGold(iProfit); } // WTP: the ledger of the treasury
 				iTotalProfitFromDomesticMarket = iTotalProfitFromDomesticMarket + iProfit;
 				addMarketStat(eSold, MS_MARKET_AMOUNT, aiSold[eSold]); // WTP: statistics of the market
 				addMarketStat(eSold, MS_MARKET_GOLD, aiSaleProfit[eSold]);
@@ -8045,7 +8045,7 @@ void CvCity::doYields()
 					{
 						CvPlayer& kPlayerEurope = GET_PLAYER(GET_PLAYER(getOwnerINLINE()).getParent());
 						OOS_LOG_3("doYields", CvString(getName()).c_str(), iProfit);
-						GET_PLAYER(getOwnerINLINE()).changeGold(iProfit * GET_PLAYER(getOwnerINLINE()).getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+						{ WtpLedgerScope kLedger(bHasUnlockedTradeSettings ? WTP_LEDGER_CUSTOM_HOUSE : WTP_LEDGER_OVERFLOW, getID(), eYield, kPlayerEurope.getID()); GET_PLAYER(getOwnerINLINE()).changeGold(iProfit * GET_PLAYER(getOwnerINLINE()).getExtraTradeMultiplier(kPlayerEurope.getID()) / 100); GET_PLAYER(getOwnerINLINE()).noteLedgerTax(bHasUnlockedTradeSettings ? WTP_LEDGER_CUSTOM_HOUSE : WTP_LEDGER_OVERFLOW, iProfit, GET_PLAYER(getOwnerINLINE()).getTaxRate(), getID(), eYield, kPlayerEurope.getID()); } // WTP: the ledger of the treasury
 
 						int iDiscountedLoss = iOverflowYieldSellPercent * iLoss / 100;
 						const TradeLocationTypes BestPort = iEuropeProfit > iAfricaProfit ? TRADE_LOCATION_EUROPE : TRADE_LOCATION_AFRICA;
@@ -10866,7 +10866,7 @@ void CvCity::doCityCrime()
 	if (kPlayer.getGold() > iCityCrime)
 	{
 		OOS_LOG_3("Crime", CvString(getName()).c_str(), iCityCrime);
-		kPlayer.changeGold(-iCityCrime);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iCityCrime); } // WTP: the ledger of the treasury
 
 		// add message
 		CvWString szBuffer = gDLL->getText("TXT_KEY_CITY_GOLD_STOLEN_BECAUSE_CRIME", getNameKey(), iCityCrime);
@@ -13335,7 +13335,7 @@ bool CvCity::educateStudent(int iUnitId, UnitTypes eUnit)
 
 	setEducationThresholdMultiplier((getEducationThresholdMultiplier() * (100 + GC.getEDUCATION_THRESHOLD_INCREASE())) / 100);
 	OOS_LOG_3("educateStudent", CvString(getName()).c_str(), iPrice);
-	kPlayer.changeGold(-iPrice);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_TRAINING, getID()); kPlayer.changeGold(-iPrice); } // WTP: the ledger of the treasury
 
 	BuildingTypes eSchoolBuilding = getYieldBuilding(YIELD_EDUCATION);
 	FAssert(eSchoolBuilding != NO_BUILDING);
@@ -15317,7 +15317,7 @@ void CvCity::doEntertainmentBuildings()
 	if (highestLevelEntertainmentBuilding != NO_BUILDING && iGoldthroughCulture > 0)
 	{
 		OOS_LOG_3("Entertainment building", CvString(getName()).c_str(), iGoldthroughCulture);
-		GET_PLAYER(getOwnerINLINE()).changeGold(iGoldthroughCulture);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_COLONY_OTHER, getID()); GET_PLAYER(getOwnerINLINE()).changeGold(iGoldthroughCulture); } // WTP: the ledger of the treasury
 
 		//CvWString szBuffer = gDLL->getText("TXT_KEY_GOLD_BY_ENTERTAINMENT", GC.getBuildingInfo(highestLevelEntertainmentBuilding).getDescription(), getNameKey(), iGoldthroughCulture);
 		//gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), NULL, MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);

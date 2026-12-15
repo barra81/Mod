@@ -2410,6 +2410,46 @@ bool generatePathForHypotheticalUnit(const CvPlot* pFrom, const CvPlot* pTo, Pla
 	FAssert(iAssets == kPlayer.getAssets());
 }
 
+// WTP: the scope of the ledger (see CvGameCoreUtils.h, CvPlayer::noteLedger)
+static int s_aiLedgerScope[4] = { WTP_LEDGER_OTHER, -1, -1, -1 };
+static bool s_bLedgerScopeSet = false;
+
+WtpLedgerScope::WtpLedgerScope(int iKind, int iCity, int iYield, int iPartner)
+{
+	for (int i = 0; i < 4; ++i)
+	{
+		m_aiSaved[i] = s_aiLedgerScope[i];
+	}
+	m_bSavedSet = s_bLedgerScopeSet;
+	s_aiLedgerScope[0] = iKind;
+	s_aiLedgerScope[1] = iCity;
+	s_aiLedgerScope[2] = iYield;
+	s_aiLedgerScope[3] = iPartner;
+	s_bLedgerScopeSet = true;
+}
+
+WtpLedgerScope::~WtpLedgerScope()
+{
+	for (int i = 0; i < 4; ++i)
+	{
+		s_aiLedgerScope[i] = m_aiSaved[i];
+	}
+	s_bLedgerScopeSet = m_bSavedSet;
+}
+
+void WtpLedgerScope::get(int& iKind, int& iCity, int& iYield, int& iPartner)
+{
+	iKind = s_aiLedgerScope[0];
+	iCity = s_aiLedgerScope[1];
+	iYield = s_aiLedgerScope[2];
+	iPartner = s_aiLedgerScope[3];
+}
+
+bool WtpLedgerScope::isSet()
+{
+	return s_bLedgerScopeSet;
+}
+
 // WTP: the counters of the statistics windows with a view of the last turns and a history (see CvGameCoreUtils.h)
 int wtpStatsRecentStartTurn()
 {

@@ -1937,7 +1937,7 @@ void CvUnit::updateCombat(bool bQuick)
 				iGold += (iGold * getAnimalGoldChange()) / 100;
 				//WTP, ray, Animal Promotions increase gold from Animals - END
 				OOS_LOG_3("Gold for killling animal", getOwnerINLINE(), iGold);
-				GET_PLAYER(getOwnerINLINE()).changeGold(iGold);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_EVENTS); GET_PLAYER(getOwnerINLINE()).changeGold(iGold); } // WTP: the ledger of the treasury
 				szBuffer = gDLL->getText("TXT_KEY_ANIMAL_REWARD", pDefender->getUnitInfo().getDescription(), iGold);
 			}
 			// R&R, ray, changes to Wild Animals - END
@@ -8042,7 +8042,7 @@ bool CvUnit::pillage()
 			if (iPillageGold > 0)
 			{
 				OOS_LOG("CvUnit::pillage gold", iPillageGold);
-				GET_PLAYER(getOwnerINLINE()).changeGold(iPillageGold);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE); GET_PLAYER(getOwnerINLINE()).changeGold(iPillageGold); } // WTP: the ledger of the treasury
 
 				szBuffer = gDLL->getText("TXT_KEY_MISC_PLUNDERED_GOLD_FROM_IMP", iPillageGold, GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide());
 				gDLL->UI().addPlayerMessage(getOwnerINLINE(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_PILLAGE", MESSAGE_TYPE_INFO, getButton(), COLOR_GREEN, pPlot->getX_INLINE(), pPlot->getY_INLINE());
@@ -8300,9 +8300,9 @@ void CvUnit::buyLandAfterAcquire()
 		}
 
 		OOS_LOG("CvUnit::buyLandAfterAcquire", m_iMoneyToBuyLand);
-		GET_PLAYER(m_ePlayerToBuyLand).changeGold((m_iMoneyToBuyLand * GLOBAL_DEFINE_BUY_PLOT_SELLER_INCOME_PERCENT) / 100);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LAND, -1, -1, getOwnerINLINE()); GET_PLAYER(m_ePlayerToBuyLand).changeGold((m_iMoneyToBuyLand * GLOBAL_DEFINE_BUY_PLOT_SELLER_INCOME_PERCENT) / 100); } // WTP: the ledger of the treasury
 		GET_PLAYER(getOwnerINLINE()).AI_changeGoldTradedTo(m_ePlayerToBuyLand, m_iMoneyToBuyLand);
-		GET_PLAYER(getOwnerINLINE()).changeGold(m_iMoneyToBuyLand * -1);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LAND, -1, -1, m_ePlayerToBuyLand); GET_PLAYER(getOwnerINLINE()).changeGold(m_iMoneyToBuyLand * -1); } // WTP: the ledger of the treasury
 	}
 }
 //Ende ray18
@@ -8670,7 +8670,7 @@ bool CvUnit::build(BuildTypes eBuild)
 	NotifyEntity((MissionTypes)GC.getBuildInfo(eBuild).getMissionType());
 
 	OOS_LOG("CvUnit::build", getTypeStr(eBuild));
-	GET_PLAYER(getOwnerINLINE()).changeGold(-(GET_PLAYER(getOwnerINLINE()).getBuildCost(plot(), eBuild)));
+	{ WtpLedgerScope kLedger(WTP_LEDGER_BUILDING); GET_PLAYER(getOwnerINLINE()).changeGold(-(GET_PLAYER(getOwnerINLINE()).getBuildCost(plot(), eBuild))); } // WTP: the ledger of the treasury
 
 	bFinished = plot()->changeBuildProgress(eBuild, workRate(false), getTeam());
 
@@ -9590,7 +9590,7 @@ void CvUnit::upgrade(UnitTypes eUnit)
 		return;
 	}
 
-	GET_PLAYER(getOwnerINLINE()).changeGold(-(upgradePrice(eUnit)));
+	{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); GET_PLAYER(getOwnerINLINE()).changeGold(-(upgradePrice(eUnit))); } // WTP: the ledger of the treasury
 
 	OOS_LOG("CvUnit::upgrade", getTypeStr(eUnit));
 	pUpgradeUnit = GET_PLAYER(getOwnerINLINE()).initUnit(eUnit, getProfession(), getX_INLINE(), getY_INLINE(), AI_getUnitAIType());
@@ -16937,11 +16937,11 @@ bool CvUnit::raidTreasury(CvCity* pCity)
 	}
 
 	OOS_LOG("Raid gold A", iNumTotalGold);
-	GET_PLAYER(getOwnerINLINE()).changeGold(iNumTotalGold);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE, -1, -1, eTargetPlayer); GET_PLAYER(getOwnerINLINE()).changeGold(iNumTotalGold); } // WTP: the ledger of the treasury
 	if (NO_PLAYER != eTargetPlayer)
 	{
 		OOS_LOG("Raid gold B", iNumTotalGold);
-		GET_PLAYER(eTargetPlayer).changeGold(-iNumTotalGold);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, -1, -1, getOwnerINLINE()); GET_PLAYER(eTargetPlayer).changeGold(-iNumTotalGold); } // WTP: the ledger of the treasury
 	}
 
 	GET_TEAM(getTeam()).AI_changeDamages(pCity->getTeam(), -iNumTotalGold);
@@ -18464,7 +18464,7 @@ void CvUnit::grantFreedom()
 
 	if (iReleasePrice > 0)
 	{
-		kPlayer.changeGold(-iReleasePrice);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); kPlayer.changeGold(-iReleasePrice); } // WTP: the ledger of the treasury
 	}
 
 	// A Prisoner of War released into indentured service must serve for a while
@@ -18562,7 +18562,7 @@ void CvUnit::sellSlave()
 
 	CvPlayer& kPlayer = GET_PLAYER(getOwnerINLINE());
 
-	kPlayer.changeGold(iSellPrice);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); kPlayer.changeGold(iSellPrice); } // WTP: the ledger of the treasury
 
 	kill(false);
 }

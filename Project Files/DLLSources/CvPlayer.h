@@ -1130,6 +1130,21 @@ protected:
 	int m_iGcLastTurn;
 	std::vector<int> m_aiGoldTurns; // WTP: the treasury turn by turn, see rollGoldHistory
 	int m_iGoldTurnLast;
+	// WTP: the ledger (see noteLedger)
+	int m_iLedgerKinds; // the number of kinds of the counters (WTP_LEDGER_NUM; a save of an older version may have fewer: converted on load)
+	int m_iLedgerStart; // the first turn that was counted (-1: none yet)
+	std::vector<int> m_aiLedgerTotals; // 2 per kind: income, expenses (the whole game)
+	std::vector<int> m_aiLedgerTurns; // 2 * m_iLedgerKinds per turn, oldest first, the last row is the turn m_iLedgerTurnLast
+	int m_iLedgerTurnLast;
+	std::vector<int> m_aiLedgerEntries; // LEDGER_ENTRY per entry: kind, dim, key, income, expenses (the whole game), then income and expenses per block (0: the block that runs now)
+	int m_iLedgerBlock; // the block (turn / WTP_STATS_RECENT_BLOCK) of the block 0 of the entries (-1: none yet)
+	std::map<int, std::vector<int> > m_mapLedgerCityTurns; // city ID -> income and expenses per turn (the same rows as m_aiLedgerTurns)
+	mutable std::map<std::pair<int, int>, int> m_mapLedgerIndex; // (kind * WTP_LEDGER_DIMS + dim, key) -> the place of the entry (not saved, see getLedgerEntry)
+	int getLedgerEntry(int iKind, int iDim, int iKey);
+	void addLedger(int iKind, int iIncome, int iExpenses, int iCity, int iYield, int iPartner);
+	void ensureLedgerTurn();
+	void ensureLedgerBlock();
+	void convertLedgerKinds();
 	std::vector<int> m_aiUpkeepNow; // WTP: counters of the military upkeep paid (UPH_...), see noteMilitaryUpkeep
 	std::vector<int> m_aiUpkeepBase;
 	std::vector<int> m_aiUpkeepHistory;
@@ -1293,8 +1308,23 @@ protected:
 	const std::vector<int>& getGoldTurns() const { return m_aiGoldTurns; }
 	int getGoldTurnLast() const { return m_iGoldTurnLast; }
 	void rollGoldHistory();
+	// WTP: the ledger of the treasury (window "Balance"): every change of the gold (changeGold) with its kind (WTP_LEDGER_..., the scope that is set, see WtpLedgerScope),
+	// income and expenses apart. Only human players (also during the autoplay). Kept: the sums of the whole game per kind; one row per turn (income and expenses of every
+	// kind) for the last WTP_STATS_HISTORY_BLOCKS turns; per colony one pair (income, expenses) per turn for the same turns; and the split of every kind by colony, good and
+	// partner (the sums of the whole game and of the last LEDGER_BLOCKS blocks of WTP_STATS_RECENT_BLOCK turns, so the periods of the view of 20 to 100 turns are in it)
+	enum { LEDGER_BLOCKS = 11, LEDGER_ENTRY = 5 + 2 * LEDGER_BLOCKS };
+	bool isLedgerPlayer() const;
+	void noteLedger(int iChange); // from changeGold, with the scope that is set
+	// gold that is counted without a change of the treasury: the taxes of a sale (the sale counts with the taxes as income, the taxes as an expense of WTP_LEDGER_TAX), iNet:
+	// the gold that the player received, iTaxPercent: the tax rate of the sale
+	void noteLedgerTax(int iKind, int iNet, int iTaxPercent, int iCity, int iYield, int iPartner);
+	void rollLedger(); // the row of the turn (the start of the turn of the player)
+	std::wstring getLedgerText() const; // "S\tfirst turn", "K\tkind\tincome\texpenses" (the whole game)
+	std::wstring getLedgerTurnText(int iCity) const; // one line per turn: "turn\tincome\texpenses" of each kind (iCity -1), or of the colony
+	std::wstring getLedgerSplitText(int iDim, int iFromTurn, int iToTurn) const; // "kind\tkey\tincome\texpenses" (iFromTurn < 0: the whole game, else the blocks in the turns)
 	// WTP: growth and production history of the whole player (window "Growth and production", see wtpGrowthRecord): per turn GSP_... and per good the amount
 	// produced, consumed and stored (summed over the colonies, so that colonies that were lost or founded are in it too). Only human players (also during the autoplay).
+	// GSP_UNITS: the units outside the colonies without the goods in the cargo slots (they count as units too, see recordGrowthStats).
 	enum { GSP_COLONIES, GSP_POP, GSP_FIELD, GSP_BUILDING, GSP_IDLE, GSP_UNITS, GSP_SIZE };
 	void recordGrowthStats();
 	std::wstring getGrowthHistoryText() const;

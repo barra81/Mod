@@ -208,7 +208,7 @@ GO_TO_CITY = 1003
 
 # Achievements START
 ACHIEVE_ADVISOR_SCREEN_MI = 4200
-WTP_CYCLE_PREV = 4300 # arrows above the R / C button: the previous / next automated transport (data2: the automate type)
+WTP_CYCLE_PREV = 4300 # arrows above the R / C button (and the other automation buttons with a ring): the previous / next unit automated the same way (data2: the automate type)
 WTP_CYCLE_NEXT = 4301
 # Achievements END
 
@@ -1848,9 +1848,12 @@ class CvMainInterface:
 	# WTP: the automate type a HUD button stands for (R button: trade routes, C button: full automation), -1 for other buttons
 	def getAutomateTypeOfButton(self, iAction):
 		try:
-			# the buttons of the native trade and native supply automation get the arrows too (their ships are cycled by the automate type)
+			# the buttons of the native trade and native supply automation, of the patrol and of the treasure automations (a treasure and a treasure ship)
+			# get the ring and the arrows too (their units are cycled by the automate type)
 			iAutomate = int(gc.getActionInfo(iAction).getAutomateType())
-			if iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_TRADE) or iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_SUPPLY):
+			if iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_TRADE) or iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_SUPPLY) or iAutomate == int(AutomateTypes.AUTOMATE_PATROL):
+				return iAutomate
+			if iAutomate == int(AutomateTypes.AUTOMATE_TREASURE) or iAutomate == int(AutomateTypes.AUTOMATE_TREASURE_SHIP):
 				return iAutomate
 			szButton = gc.getActionInfo(iAction).getButton().lower()
 			if "automate_city_high_res" in szButton:
@@ -1910,7 +1913,7 @@ class CvMainInterface:
 		except:
 			pass
 
-	# WTP: is the selected transport automated the way this button does it? R button (trade routes) / Shift+Alt+C button (full automation) / native trade and native supply button
+	# WTP: is the selected unit automated the way this button does it? R button (trade routes) / Shift+Alt+C button (full automation) / native trade and native supply button / patrol / treasure automations
 	def isAutomateMarked(self, iAction, pUnit):
 		try:
 			iType = self.getAutomateTypeOfButton(iAction)
@@ -4553,9 +4556,28 @@ class CvMainInterface:
 			elif iData1 == TIMETEXT_ID:
 				return self.timeTextHelp()
 			elif iData1 == DATETEXT_ID:
-				return self.timeTextHelp() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
+				# the tooltip of the date: like the one of the turn, then the settings of the game (difficulty, game speed, map), then the hint for the click
+				return self.timeTextHelp() + self.gameSettingsText() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
 
 		return u""
+
+	# WTP: the settings of the running game for the tooltip of the date: difficulty, game speed, map (script and size), version of the mod; the texts are the ones of the
+	# victory screen (TXT_KEY_SETTINGS_...)
+	def gameSettingsText(self):
+		player = gc.getPlayer(gc.getGame().getActivePlayer())
+		szText = u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_DIFFICULTY", (gc.getHandicapInfo(player.getHandicapType()).getTextKey(),)) + u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_GAME_SPEED", (gc.getGameSpeedInfo(gc.getGame().getGameSpeedType()).getTextKey(),)) + u"\n"
+		szText += unicode(gc.getMap().getMapScriptName()) + u", " + localText.getText("TXT_KEY_SETTINGS_MAP_SIZE", (gc.getWorldInfo(gc.getMap().getWorldSize()).getTextKey(),)) + u"\n"
+		# the version of the mod (text: release and WTP base) with the revision and the build date of the DLL (an older DLL without the functions: only "?")
+		try:
+			szRevision = gc.getGame().getModVersion()
+			szBuild = gc.getGame().getModBuildDate()
+		except:
+			szRevision = "?"
+			szBuild = "?"
+		szText += localText.getText("TXT_KEY_WTP_MODVERSION", (szRevision, szBuild)) + u"\n"
+		return szText
 
 	def timeTextHelp(self):
 		player = gc.getPlayer(gc.getGame().getActivePlayer())

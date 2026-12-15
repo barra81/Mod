@@ -178,6 +178,9 @@ enum SavegameVariableTypes
 	UnitSave_TgRows,
 	UnitSave_TgLastTurn,
 	UnitSave_TgBase,
+	UnitSave_TsGoodPlaces, // WTP: the goods per place of the transport statistics (see CvUnit::TSGP_...) and the snapshots for the last turns
+	UnitSave_TsGoodPlacesSnapCur,
+	UnitSave_TsGoodPlacesSnapPrev,
 
 	NUM_SAVE_ENUM_VALUES,
 };
@@ -266,6 +269,9 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_TsSnapPrev: return "UnitSave_TsSnapPrev";
 	case UnitSave_TsPlacesSnapCur: return "UnitSave_TsPlacesSnapCur";
 	case UnitSave_TsPlacesSnapPrev: return "UnitSave_TsPlacesSnapPrev";
+	case UnitSave_TsGoodPlaces: return "UnitSave_TsGoodPlaces";
+	case UnitSave_TsGoodPlacesSnapCur: return "UnitSave_TsGoodPlacesSnapCur";
+	case UnitSave_TsGoodPlacesSnapPrev: return "UnitSave_TsGoodPlacesSnapPrev";
 	case UnitSave_TsHistBase: return "UnitSave_TsHistBase";
 	case UnitSave_TsHistory: return "UnitSave_TsHistory";
 	case UnitSave_TsRecentBlock: return "UnitSave_TsRecentBlock";
@@ -349,6 +355,9 @@ void CvUnit::resetSavedData(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool b
 	m_aiTsSnapPrev.clear();
 	m_aiTsPlacesSnapCur.clear();
 	m_aiTsPlacesSnapPrev.clear();
+	m_aiTsGoodPlaces.clear();
+	m_aiTsGoodPlacesSnapCur.clear();
+	m_aiTsGoodPlacesSnapPrev.clear();
 	m_aiTsHistBase.clear();
 	m_aiTsHistory.clear();
 	m_aiTgIds.clear();
@@ -503,6 +512,9 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_TsSnapPrev: reader.Read(m_aiTsSnapPrev); break;
 		case UnitSave_TsPlacesSnapCur: reader.Read(m_aiTsPlacesSnapCur); break;
 		case UnitSave_TsPlacesSnapPrev: reader.Read(m_aiTsPlacesSnapPrev); break;
+		case UnitSave_TsGoodPlaces: reader.Read(m_aiTsGoodPlaces); break;
+		case UnitSave_TsGoodPlacesSnapCur: reader.Read(m_aiTsGoodPlacesSnapCur); break;
+		case UnitSave_TsGoodPlacesSnapPrev: reader.Read(m_aiTsGoodPlacesSnapPrev); break;
 		case UnitSave_TsHistBase: reader.Read(m_aiTsHistBase); break;
 		case UnitSave_TsHistory: reader.Read(m_aiTsHistory); bOldTsHistory = true; break;
 		case UnitSave_TsHistory1: reader.Read(m_aiTsHistory); break;
@@ -666,6 +678,18 @@ void CvUnit::write(CvSavegameWriter writer)
 	if (!m_aiTsPlacesSnapPrev.empty())
 	{
 		writer.Write(UnitSave_TsPlacesSnapPrev, m_aiTsPlacesSnapPrev);
+	}
+	if (!m_aiTsGoodPlaces.empty())
+	{
+		writer.Write(UnitSave_TsGoodPlaces, m_aiTsGoodPlaces);
+	}
+	if (!m_aiTsGoodPlacesSnapCur.empty())
+	{
+		writer.Write(UnitSave_TsGoodPlacesSnapCur, m_aiTsGoodPlacesSnapCur);
+	}
+	if (!m_aiTsGoodPlacesSnapPrev.empty())
+	{
+		writer.Write(UnitSave_TsGoodPlacesSnapPrev, m_aiTsGoodPlacesSnapPrev);
 	}
 	if (!m_aiTsHistBase.empty())
 	{

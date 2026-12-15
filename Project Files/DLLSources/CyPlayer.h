@@ -126,6 +126,7 @@ public:
 	int getMilitaryUpkeepUnitCount(); // WTP: the units that the upkeep counts (the paid ones)
 	void setGold(int iNewValue);
 	void changeGold(int iChange);
+	void changeGoldKind(int iChange, int iKind, int iPartner); // WTP: changeGold with the kind of the ledger (WTP_LEDGER_...) and the partner (-1: none)
 	int getAdvancedStartPoints();
 	void setAdvancedStartPoints(int iNewValue);
 	void changeAdvancedStartPoints(int iChange);
@@ -439,9 +440,12 @@ public:
 	std::wstring getTransportGoodHistoryData(const std::wstring& szUnitIds) const; // WTP: the history per good of these own transports added up: lines "turn<tab>good<tab>gold received, gold paid, value unloaded in colonies" (CvUnit::TG_...)
 	std::wstring getTransportDetailData(const std::wstring& szUnitIds, bool bRecent) const; // WTP: per good, per place, danger, history of these own transports added up (CvGameTextMgr.cpp wtpTransportDetailText)
 	std::wstring getUpkeepHistoryData() const; // WTP: lines "start turn\tgold paid\tunits (summed over the turns)\tturns" per block, the last line is the block that runs now
+	std::wstring getLedgerData() const; // WTP: the ledger of the treasury (window "Balance"), see CvPlayer::getLedgerText
+	std::wstring getLedgerTurnData(int iCity) const; // WTP: see CvPlayer::getLedgerTurnText
+	std::wstring getLedgerSplitData(int iDim, int iFromTurn, int iToTurn) const; // WTP: see CvPlayer::getLedgerSplitText
 	std::wstring getGoldTurnData() const; // WTP: the treasury turn by turn: one line "turn\ttreasury" per turn (0 = no value), oldest first
 	std::wstring getChainHistoryData() const; // WTP: history of the production chains of all colonies: first line "Y<tab>pairs" (raw material * NUM_YIELD_TYPES + product), then per turn "turn<tab>consumed and made per pair"
-	std::wstring getGrowthHistoryData() const; // WTP: growth and production history of the player: first line "Y<tab>good ids", then per turn "turn<tab>colonies, citizens, on plots, in buildings, without work, units<tab>produced, consumed and stored per good (three numbers each)"
+	std::wstring getGrowthHistoryData() const; // WTP: growth and production history of the player: first line "Y<tab>good ids", then per turn "turn<tab>colonies, citizens, on plots, in buildings, without work, units outside the colonies (without goods in cargo slots)<tab>produced, consumed and stored per good (three numbers each)"
 	std::wstring getGoldHistoryData() const; // WTP: lines "start turn\ttreasury" per block (0 = no value), the last line is the block that runs now
 	python::list getTransportLossData(bool bRecent) const; // WTP: lost transports [ships, their cargo amount, its value, land transports, amount, value]
 	int getCivEffectCount(CivEffectTypes eCivEffect) const;

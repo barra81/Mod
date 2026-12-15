@@ -513,6 +513,9 @@ public:
 	// the places of the statistics (m_aiTsPlaces, TSP_SIZE numbers per place: the place as in the log, then the numbers): unloaded there (amount, value: sold, deal or
 	// colony), turns standing still there
 	enum { TSP_PLACE, TSP_AMOUNT, TSP_VALUE, TSP_IDLE, TSP_SIZE, TSP_MAX_PLACES = 64 };
+	// the goods per place (m_aiTsGoodPlaces, TSGP_SIZE numbers per entry): the good, the place as in TSP_PLACE, what of that good was unloaded there (amount, value as in
+	// TSP_VALUE). A place that gets a good for the first time when TSGP_MAX_ENTRIES entries exist is summed up as place 0 ("other places") for that good
+	enum { TSGP_YIELD, TSGP_PLACE, TSGP_AMOUNT, TSGP_VALUE, TSGP_SIZE, TSGP_MAX_ENTRIES = 256 };
 	// the history of a transport (m_aiTsHistory, TSH_SIZE numbers per block of WTP_STATS_HISTORY_BLOCK turns): earnings (gold received in sales and deals minus gold paid
 	// for goods), slots unloaded (hundredths), value unloaded in colonies, turns in service
 	enum { TSH_EARNINGS, TSH_SLOTS, TSH_COLONY, TSH_TURNS, TSH_SIZE };
@@ -529,6 +532,8 @@ public:
 	int getTransportYieldStat(YieldTypes eYield, int iTsy, bool bRecent) const;
 	const std::vector<int>& getTransportPlaces() const { return m_aiTsPlaces; }
 	int getTransportPlaceRecent(int iIndex, int iValue) const; // a number of the place at iIndex (TSP_...) in the last turns
+	const std::vector<int>& getTransportGoodPlaces() const { return m_aiTsGoodPlaces; }
+	int getTransportGoodPlaceRecent(int iIndex, int iValue) const; // a number of the entry at iIndex (TSGP_...) in the last turns
 	enum { TG_SOLD_GOLD, TG_BOUGHT_GOLD, TG_COLONY_VALUE, TG_SIZE };
 	const std::vector<int>& getTransportGoodIds() const { return m_aiTgIds; }
 	const std::vector<int>& getTransportGoodRows() const { return m_aiTgRows; }
@@ -1082,6 +1087,9 @@ protected:
 	std::vector<int> m_aiTsSnapPrev;
 	std::vector<int> m_aiTsPlacesSnapCur;
 	std::vector<int> m_aiTsPlacesSnapPrev;
+	std::vector<int> m_aiTsGoodPlaces; // the goods per place (TSGP_...), the snapshots for the last turns like the ones of the places
+	std::vector<int> m_aiTsGoodPlacesSnapCur;
+	std::vector<int> m_aiTsGoodPlacesSnapPrev;
 	int m_iTsRecentBlock;
 	std::vector<int> m_aiTsHistBase;
 	std::vector<int> m_aiTsHistory;
@@ -1097,6 +1105,7 @@ protected:
 	void getTransportHistoryNow(std::vector<int>& aiNow) const;
 	void getTransportExtraHistoryNow(std::vector<int>& aiNow) const;
 	void addTransportPlace(int iPlace, int iAmount, int iValue, int iIdle);
+	void addTransportGoodPlace(YieldTypes eYield, int iPlace, int iAmount, int iValue);
 	void addTransportYieldStat(YieldTypes eYield, int iTsy, int iChange);
 	void rollTransportStats(); // the snapshots and the history at the turn change (doTransportStats)
 	UnitTravelStates m_eUnitTravelState;

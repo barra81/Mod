@@ -1090,7 +1090,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade)
 		iCaptureGold = (int)lCaptureGold;
 	}
 
-	changeGold(iCaptureGold);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE, -1, -1, pOldCity->getOwnerINLINE()); changeGold(iCaptureGold); } // WTP: the ledger of the treasury (the owner of the captured colony: eOldOwner is set only further below)
 
 	pabHasRealBuilding = new bool[GC.getNumBuildingInfos()];
 	paiBuildingOriginalOwner = new int[GC.getNumBuildingInfos()];
@@ -1627,7 +1627,7 @@ bool CvPlayer::initEuropeSettler(bool bPayEquipment)
 		// if it does not have the money it does not get the Settler in Europe and returns false
 		if(getGold() >= iEquipmentCosts)
 		{
-			changeGold(-iEquipmentCosts);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_TRAINING, -1, -1, getParent()); changeGold(-iEquipmentCosts); } // WTP: the ledger of the treasury
 			UnitTypes eUnit = GC.getCivilizationInfo(getCivilizationType()).getCivilizationUnits(GLOBAL_DEFINE_DEFAULT_POPULATION_UNIT);
 			CvUnit* pUnit = initUnit(eUnit, eSettlerProfession, Coordinates::invalidCoord(), UNITAI_SETTLER, NO_DIRECTION);
 			unloadUnitToEurope(pUnit);
@@ -2203,6 +2203,7 @@ void CvPlayer::doTurn()
 
 	rollTransportLossStats(); // WTP: statistics of the lost transports
 	rollGoldHistory(); // WTP: the treasury for the curve of the window of the markets
+	rollLedger(); // WTP: the ledger of the treasury (window "Balance")
 	recordGrowthStats(); // WTP: growth and production history
 
 	doUpdateCacheOnTurn();
@@ -3250,10 +3251,10 @@ CvCity* CvPlayer::buyUnitFromPlayer(PlayerTypes eSellingPlayer, UnitTypes eUnitT
 			}
 
 			//pay
-			changeGold(-iPriceToPay);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, eSellingPlayer); changeGold(-iPriceToPay); } // WTP: the ledger of the treasury
 			if(bReceivePrice)
 			{
-				kSellingPlayer.changeGold(iPriceToPay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); kSellingPlayer.changeGold(iPriceToPay); } // WTP: the ledger of the treasury
 			}
 
 			//add message if requested
@@ -3406,7 +3407,7 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 		break;
 
 	case DIPLOEVENT_ACCEPT_KING_GOLD:
-		GET_PLAYER(ePlayer).changeGold(-iData1);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); GET_PLAYER(ePlayer).changeGold(-iData1); } // WTP: the ledger of the treasury
 		GET_PLAYER(ePlayer).doREFReduction(iData1);
 		/** NBMOD TAX **/
 		GET_PLAYER(ePlayer).NBMOD_DecreaseMaxTaxRate();
@@ -3516,9 +3517,9 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 					}
 					FAssert(pSlaveUnit != NULL);
 					//pay the king
-					changeGold(pricetopay);
+					{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); changeGold(pricetopay); } // WTP: the ledger of the treasury
 					AI_changeAttitudeExtra(ePlayer, 1);
-					kPlayer.changeGold(-pricetopay);
+					{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); kPlayer.changeGold(-pricetopay); } // WTP: the ledger of the treasury
 
 					CvWString szBuffer = gDLL->getText("TXT_KEY_BOUGHT_AFRICAN_SLAVE", locationToAppear->getNameKey());
 					gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, pSlaveUnit, "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, pSlaveUnit->getButton(), COLOR_WHITE, true, true);
@@ -3560,13 +3561,13 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 						pPrisonerUnit = kPlayer.initUnit(ePrisonerType, GC.getUnitInfo(ePrisonerType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 					}
 					//pay the king
-					changeGold(pricetopay);
+					{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); changeGold(pricetopay); } // WTP: the ledger of the treasury
 					AI_changeAttitudeExtra(ePlayer, 1);
 					if (availableGold < pricetopay)
 					{
 						pricetopay = availableGold;
 					}
-					kPlayer.changeGold(-pricetopay);
+					{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); kPlayer.changeGold(-pricetopay); } // WTP: the ledger of the treasury
 
 					CvWString szBuffer = gDLL->getText("TXT_KEY_BOUGHT_PRISONERS", locationToAppear->getNameKey());
 					gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, pPrisonerUnit, "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, pPrisonerUnit->getButton(), COLOR_WHITE, true, true);
@@ -3598,8 +3599,8 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 			if (availableGold >= pricetopay)
 			{
 				//pay the church
-				changeGold(pricetopay);
-				kPlayer.changeGold(-pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); changeGold(pricetopay); } // WTP: the ledger of the treasury
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); kPlayer.changeGold(-pricetopay); } // WTP: the ledger of the treasury
 
 				int iLoop;
 				CvCity* pCity = kPlayer.firstCity(&iLoop);
@@ -3779,8 +3780,8 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 			if (kPlayer.getGold() >= pricetopay)
 			{
 				//pay the church
-				changeGold(pricetopay);
-				kPlayer.changeGold(-pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); changeGold(pricetopay); } // WTP: the ledger of the treasury
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); kPlayer.changeGold(-pricetopay); } // WTP: the ledger of the treasury
 
 				//increase counter that affects price for church favour
 				kPlayer.increaseNumChurchFavoursReceived();
@@ -4178,11 +4179,11 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 			int availableGold = kPlayer.getGold();
 			if (availableGold >= pricetopay)
 			{
-				kPlayer.changeGold(-pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); kPlayer.changeGold(-pricetopay); } // WTP: the ledger of the treasury
 			}
 			else
 			{
-				kPlayer.changeGold(-availableGold);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); kPlayer.changeGold(-availableGold); } // WTP: the ledger of the treasury
 			}
 		}
 		break;
@@ -4390,8 +4391,8 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 						gDLL->getEventReporterIFace()->emmigrantAtDocks(ePlayer, pUnit->getID());
 					}
 
-					changeGold(priceStealingImmigrant); // pay parent
-					kPlayer.changeGold(-priceStealingImmigrant); // substract gold from human player
+					{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); changeGold(priceStealingImmigrant); } // WTP: the ledger of the treasury - pay parent
+					{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); kPlayer.changeGold(-priceStealingImmigrant); } // WTP: the ledger of the treasury - substract gold from human player
 
 					// chance that victim notices and gets angry
 					int randForVictimNoticing = GC.getGameINLINE().getSorenRandNum(3, "Stealing Immigrant noticed");
@@ -4466,11 +4467,11 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 				// just for safety - do not know if an event might mess with the Gold stack in between
 				if (kPlayer.getGold() > iGoldModifiedByAttitude)
 				{
-					kPlayer.changeGold(-iGoldModifiedByAttitude);
+					{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); kPlayer.changeGold(-iGoldModifiedByAttitude); } // WTP: the ledger of the treasury
 				}
 				else
 				{
-					kPlayer.changeGold(-getGold());
+					{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); kPlayer.changeGold(-getGold()); } // WTP: the ledger of the treasury
 				}
 			}
 
@@ -4598,7 +4599,7 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 						if (kPlayer.getGold() >= priceToPay)
 						{
 							// European pays gold amd receives goods
-							kPlayer.changeGold(-priceToPay);
+							{ WtpLedgerScope kLedger(WTP_LEDGER_NATIVES, (pOtherCity != NULL) ? pOtherCity->getID() : -1, yieldToTrade, getID()); kPlayer.changeGold(-priceToPay); } // WTP: the ledger of the treasury
 
 							// WTP, ray trying to fix negative storage bug - START
 							if (iAmountToTrade > 0)
@@ -4608,7 +4609,7 @@ void CvPlayer::handleDiploEvent(DiploEventTypes eDiploEvent, PlayerTypes ePlayer
 							 // WTP, ray trying to fix negative storage bug - END
 
 							// Native receives gold and looses goods
-							changeGold(priceToPay);
+							{ WtpLedgerScope kLedger(WTP_LEDGER_NATIVES, -1, yieldToTrade, getID()); changeGold(priceToPay); } // WTP: the ledger of the treasury
 							// bugfix start - Nightinggale
 							if (pHomeCity != NULL)
 							{
@@ -5687,7 +5688,7 @@ int CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 
 		if (!bTreasure)
 		{
-			changeGold(iGold);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_EVENTS); changeGold(iGold); } // WTP: the ledger of the treasury
 			szBuffer += gDLL->getText("TXT_KEY_MISC_RECEIVED_GOLD", iGold);
 		}
 	}
@@ -7838,6 +7839,7 @@ void CvPlayer::setGold(int iNewValue)
 void CvPlayer::changeGold(int iChange)
 {
 	setGold(getGold() + iChange);
+	noteLedger(iChange); // WTP: the ledger of the treasury (window "Balance")
 	if (iChange > 0)
 	{
 		GET_PLAYER(getID()).AI_changeTotalIncome(iChange);
@@ -11659,7 +11661,7 @@ void CvPlayer::doGold()
 	FAssert(isHuman() || ((getGold() + iGoldChange) >= 0));
 
 	OOS_LOG("doGold", iGoldChange);
-	changeGold(iGoldChange);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_UPKEEP); changeGold(iGoldChange); } // WTP: the ledger of the treasury
 }
 
 int CvPlayer::getMilitaryUpkeepUnitCount() const
@@ -15520,12 +15522,12 @@ void CvPlayer::applyEvent(EventTypes eEvent, const EventTriggeredData& kTriggere
 	if (iGold != 0)
 	{
 		OOS_LOG("Apply event gold A", iGold);
-		changeGold(iGold);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_EVENTS, -1, -1, kTriggeredData.m_eOtherPlayer); changeGold(iGold); } // WTP: the ledger of the treasury
 
 		if (NO_PLAYER != kTriggeredData.m_eOtherPlayer && kEvent.isGoldToPlayer())
 		{
 			OOS_LOG("Apply event gold B", iGold);
-			GET_PLAYER(kTriggeredData.m_eOtherPlayer).changeGold(-iGold);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_EVENTS, -1, -1, getID()); GET_PLAYER(kTriggeredData.m_eOtherPlayer).changeGold(-iGold); } // WTP: the ledger of the treasury
 		}
 	}
 
@@ -17396,7 +17398,7 @@ void CvPlayer::sellYieldUnitToEurope(CvUnit* pUnit, int iAmount, int iCommission
 					iSellPrice = kPlayerEurope.getYieldBuyPrice(eYield); // R&R, vetiarvind, Price dependent tax rate change
 				}
 				// R&R, ray, Smuggling - END
-				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_EUROPE, -1, eYield, kPlayerEurope.getID()); changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100); noteLedgerTax(WTP_LEDGER_EUROPE, iProfit, (bSmuggling && (!isYieldEuropeTradable(eYield) || !(GLOBAL_DEFINE_SMUGGLING_BRIBE_RATE > iCommission))) ? GLOBAL_DEFINE_SMUGGLING_BRIBE_RATE : getTaxRate(), -1, eYield, kPlayerEurope.getID()); } // WTP: the ledger of the treasury
 
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				if (!pUnit->is(UNITAI_STATE_YIELD_BOUGHT_OFFMAP)) // don't count sales if the cargo was bought at an offmap trading location. This avoids a quest exploit - Nightinggale
@@ -17449,7 +17451,7 @@ void CvPlayer::sellYieldUnitToEurope(CvUnit* pUnit, int iAmount, int iCommission
 			int iAmount = pUnit->getYieldStored();
 			int iNetAmount = iAmount * (100 - iCommission) / 100;
 			iNetAmount -= (iNetAmount * getTaxRate()) / 100;
-			changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE, -1, -1, kPlayerEurope.getID()); changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100); noteLedgerTax(WTP_LEDGER_TREASURE, iNetAmount, getTaxRate(), -1, -1, kPlayerEurope.getID()); } // WTP: the ledger of the treasury
 
 			pUnit->setYieldStored(0);
 			pUnit->setTransportUnit(NULL);
@@ -17592,7 +17594,7 @@ CvUnit* CvPlayer::buyYieldUnit(YieldTypes eYield, int iAmount, CvUnit* pTranspor
 		else {
 			pTransport->groupTransportedYieldUnits(pUnit);
 		}
-		changeGold(-iPrice);
+		{ WtpLedgerScope kLedger((eLocation == TRADE_LOCATION_AFRICA) ? WTP_LEDGER_AFRICA : ((eLocation == TRADE_LOCATION_PORT_ROYAL) ? WTP_LEDGER_PORT_ROYAL : WTP_LEDGER_EUROPE), -1, eYield, getParent()); changeGold(-iPrice); } // WTP: the ledger of the treasury
 		pTransport->noteTransportPurchase(iPrice, eYield, iAmount); // WTP: statistics of the transport (balance in the tooltip of the ship)
 		if (gPlayerLogLevel >= 1 && !isHuman()) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %d %S in %s for %d gold (gold left %d)",
 			getID(), getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), iAmount, GC.getYieldInfo(eYield).getDescription(),
@@ -18215,7 +18217,7 @@ void CvPlayer::sellYieldUnitToAfrica(CvUnit* pUnit, int iAmount, int iCommission
 					iSellPrice = kPlayerEurope.getYieldAfricaBuyPrice(eYield);// R&R, vetiarvind, Price dependent tax rate change
 				}
 				// R&R, ray, Smuggling - END
-				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_AFRICA, -1, eYield, kPlayerEurope.getID()); changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100); noteLedgerTax(WTP_LEDGER_AFRICA, iProfit, bSmuggling ? iBribe : getTaxRate(), -1, eYield, kPlayerEurope.getID()); } // WTP: the ledger of the treasury
 				// R&R, vetiarvind, Price dependent tax rate change - Start
 				changeYieldTradedCounters(TRADE_LOCATION_AFRICA, eYield, iAmount, iSellPrice); // WTP, ray, Yields Traded Total for Africa and Port Royal - START
 				// R&R, vetiarvind, Price dependent tax rate change - End
@@ -18266,7 +18268,7 @@ void CvPlayer::sellYieldUnitToAfrica(CvUnit* pUnit, int iAmount, int iCommission
 			int iAmount = pUnit->getYieldStored();
 			int iNetAmount = iAmount * (100 - iCommission) / 100;
 			iNetAmount -= (iNetAmount * getTaxRate()) / 100;
-			changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE, -1, -1, kPlayerEurope.getID()); changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100); noteLedgerTax(WTP_LEDGER_TREASURE, iNetAmount, getTaxRate(), -1, -1, kPlayerEurope.getID()); } // WTP: the ledger of the treasury
 
 			pUnit->setYieldStored(0);
 			pUnit->setTransportUnit(NULL);
@@ -18757,7 +18759,7 @@ void CvPlayer::sellYieldUnitToPortRoyal(CvUnit* pUnit, int iAmount, int iCommiss
 
 				int iProfit = getSellToPortRoyalProfit(eYield, iAmount * (100 - iCommission) / 100);
 				int iSellPrice = kPlayerEurope.getYieldPortRoyalBuyPrice(eYield);
-				changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_PORT_ROYAL, -1, eYield, WTP_LEDGER_PARTNER_PORT_ROYAL); changeGold(iProfit * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100); noteLedgerTax(WTP_LEDGER_PORT_ROYAL, iProfit, GC.getDefineINT("PORT_ROYAL_PORT_TAX"), -1, eYield, WTP_LEDGER_PARTNER_PORT_ROYAL); } // WTP: the ledger of the treasury
 
 				changeYieldTradedCounters(TRADE_LOCATION_PORT_ROYAL, eYield, iAmount, iSellPrice);
 
@@ -18795,7 +18797,7 @@ void CvPlayer::sellYieldUnitToPortRoyal(CvUnit* pUnit, int iAmount, int iCommiss
 			int iAmount = pUnit->getYieldStored();
 			int iNetAmount = iAmount * (100 - iCommission) / 100;
 			iNetAmount -= (iNetAmount * GC.getDefineINT("PORT_ROYAL_PORT_TAX")) / 100;
-			changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE, -1, -1, WTP_LEDGER_PARTNER_PORT_ROYAL); changeGold(iNetAmount * getExtraTradeMultiplier(kPlayerEurope.getID()) / 100); noteLedgerTax(WTP_LEDGER_TREASURE, iNetAmount, GC.getDefineINT("PORT_ROYAL_PORT_TAX"), -1, -1, WTP_LEDGER_PARTNER_PORT_ROYAL); } // WTP: the ledger of the treasury
 
 			pUnit->setYieldStored(0);
 			pUnit->setTransportUnit(NULL);
@@ -18886,7 +18888,7 @@ CvUnit* CvPlayer::buyEuropeUnit(UnitTypes eUnit, int iPriceModifier)
 	FAssert(NULL != pUnit);
 	if (NULL != pUnit)
 	{
-		changeGold(-iPrice);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-iPrice); } // WTP: the ledger of the treasury
 		GET_TEAM(getTeam()).changeUnitsPurchasedHistory(pUnit->getUnitClassType(), 1);
 		gDLL->getEventReporterIFace()->unitBoughtFromEurope(getID(), pUnit->getID());
 		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %S in EUROPE for %d gold (gold left %d)",
@@ -19029,7 +19031,7 @@ CvUnit* CvPlayer::buyAfricaUnit(UnitTypes eUnit, int iPriceModifier)
 	FAssert(NULL != pUnit);
 	if (NULL != pUnit)
 	{
-		changeGold(-iPrice);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-iPrice); } // WTP: the ledger of the treasury
 		GET_TEAM(getTeam()).changeUnitsPurchasedHistory(pUnit->getUnitClassType(), 1);
 		//gDLL->getEventReporterIFace()->unitBoughtFromEurope(getID(), pUnit->getID());
 		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %S in AFRICA for %d gold (gold left %d)",
@@ -19143,7 +19145,7 @@ CvUnit* CvPlayer::buyPortRoyalUnit(UnitTypes eUnit, int iPriceModifier)
 	FAssert(NULL != pUnit);
 	if (NULL != pUnit)
 	{
-		changeGold(-iPrice);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, WTP_LEDGER_PARTNER_PORT_ROYAL); changeGold(-iPrice); } // WTP: the ledger of the treasury
 		GET_TEAM(getTeam()).changeUnitsPurchasedHistory(pUnit->getUnitClassType(), 1);
 		//gDLL->getEventReporterIFace()->unitBoughtFromEurope(getID(), pUnit->getID());
 		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %S in PORT ROYAL for %d gold (gold left %d)",
@@ -21115,7 +21117,7 @@ void CvPlayer::hurry(HurryTypes eHurry, int iIndex)
 			OOS_LOG("hurry gold", getHurryGold(eHurry, iIndex));
 			if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d hurries immigrant %S (dock %d) for %d gold (gold before %d)",
 				getID(), getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), GC.getUnitInfo(getDocksNextUnit(iIndex)).getDescription(), iIndex, getHurryGold(eHurry, iIndex), getGold());
-			changeGold(-getHurryGold(eHurry, iIndex));
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-getHurryGold(eHurry, iIndex)); } // WTP: the ledger of the treasury
 
 			int iMissingCrosses = immigrationThreshold() - getCrossesStored();
 			changeCrossesStored(iMissingCrosses);
@@ -21254,14 +21256,14 @@ void CvPlayer::buyLand(CvPlot* pPlot, bool bFree)
 		if (!GET_TEAM(pPlot->getTeam()).isAtWar(getTeam()))
 		{
 			OOS_LOG("buy land war", pPlot->getTeam());
-			GET_PLAYER(eOldOwner).changeGold((iGoldCost * GC.getDefineINT("BUY_PLOT_SELLER_INCOME_PERCENT")) / 100);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_LAND, -1, -1, getID()); GET_PLAYER(eOldOwner).changeGold((iGoldCost * GC.getDefineINT("BUY_PLOT_SELLER_INCOME_PERCENT")) / 100); } // WTP: the ledger of the treasury
 			GET_PLAYER(getID()).AI_changeGoldTradedTo(eOldOwner, iGoldCost);
 		}
 	}
 
 	OOS_LOG("buy land", iGoldCost);
 	pPlot->changeCulture(getID(), iCulture, true);
-	changeGold(-iGoldCost);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_LAND, -1, -1, eOldOwner); changeGold(-iGoldCost); } // WTP: the ledger of the treasury
 }
 
 int CvPlayer::getNumTradeMessages() const
@@ -21803,7 +21805,7 @@ void CvPlayer::changeProfessionEurope(int iUnitId, ProfessionTypes eProfession)
 		}
 		pUnit->setProfession(eProfession);
 		OOS_LOG_3("change profession Europe", getTypeStr(eProfession), iCost);
-		changeGold(-iCost);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_TRAINING, -1, -1, getParent()); changeGold(-iCost); } // WTP: the ledger of the treasury
 		gDLL->getInterfaceIFace()->setDirty(EuropeScreen_DIRTY_BIT, true);
 	}
 }
@@ -23020,8 +23022,8 @@ void CvPlayer::checkForNativeSlaves()
 
 							//exchanging gold
 							OOS_LOG("CvPlayer::checkForNativeSlaves AI", totalslaveprice);
-							potentialSlavePlayer.changeGold(totalslaveprice);
-							changeGold(-totalslaveprice);
+							{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); potentialSlavePlayer.changeGold(totalslaveprice); } // WTP: the ledger of the treasury
+							{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, potentialSlavePlayer.getID()); changeGold(-totalslaveprice); } // WTP: the ledger of the treasury
 							m_iTimerNativeSlave = GC.getTIMER_NATIVE_SLAVE() * gamespeedMod / 100; // WTP, ray, small correction in balancing
 
 							//creating unit
@@ -23140,9 +23142,9 @@ void CvPlayer::checkForAfricanSlaves()
 				}
 				//pay the king
 				OOS_LOG("CvPlayer::checkForAfricanSlaves AI", totalslavesprice);
-				King.changeGold(totalslavesprice);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); King.changeGold(totalslavesprice); } // WTP: the ledger of the treasury
 				King.AI_changeAttitudeExtra(getID(), 1);
-				changeGold(-totalslavesprice);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, King.getID()); changeGold(-totalslavesprice); } // WTP: the ledger of the treasury
 				m_iTimerAfricanSlaves = GC.getTIMER_AFRICAN_SLAVE()*gamespeedMod / 200; // African Slaves offered more frequently to AI
 			}
 		}
@@ -23248,9 +23250,9 @@ void CvPlayer::checkForPrisonsCrowded()
 				}
 				//pay the king
 				OOS_LOG("CvPlayer::checkForPrisonsCrowded AI", totalprisonersprice);
-				King.changeGold(totalprisonersprice);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); King.changeGold(totalprisonersprice); } // WTP: the ledger of the treasury
 				King.AI_changeAttitudeExtra(getID(), 1);
-				changeGold(-totalprisonersprice);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, King.getID()); changeGold(-totalprisonersprice); } // WTP: the ledger of the treasury
 				m_iTimerPrisonsCrowded = GC.getTIMER_PRISONS_CROWDED()*gamespeedMod/100;
 			}
 		}
@@ -23351,9 +23353,9 @@ void CvPlayer::checkForRevolutionaryNoble()
 				NobleUnit = initUnit(NobleType, GC.getUnitInfo(NobleType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 				//pay the king
 				OOS_LOG("CvPlayer::checkForRevolutionNoble AI", pricetopay);
-				GET_PLAYER(getParent()).changeGold(pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); GET_PLAYER(getParent()).changeGold(pricetopay); } // WTP: the ledger of the treasury
 				GET_PLAYER(getParent()).AI_changeAttitudeExtra(getID(), 5);
-				changeGold(-pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 				m_iTimerRevolutionaryNoble = GC.getTIMER_REVOLUTIONARY_NOBLE()*gamespeedMod/100;
 			}
 		}
@@ -23469,8 +23471,8 @@ void CvPlayer::checkForBishop()
 				BishopUnit = initUnit(BishopType, GC.getUnitInfo(BishopType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 				//pay the king
 				OOS_LOG("CvPlayer::checkForBishop AI", pricetopay);
-				Church.changeGold(pricetopay);
-				changeGold(-pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getID()); Church.changeGold(pricetopay); } // WTP: the ledger of the treasury
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, Church.getID()); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 				m_iTimerBishop = GC.getTIMER_BISHOP()*gamespeedMod/100;
 			}
 		}
@@ -23825,7 +23827,7 @@ void CvPlayer::checkForStealingImmigrant()
 				}
 
 				OOS_LOG("CvPlayer::checkForStealingImmigrants AI", priceStealingImmigrant);
-				changeGold(-priceStealingImmigrant);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-priceStealingImmigrant); } // WTP: the ledger of the treasury
 			}
 		}
 	}
@@ -23957,7 +23959,7 @@ void CvPlayer::checkForSmugglers()
 			SmugglingShipUnit = initUnit(SmugglingShipType, GC.getUnitInfo(SmugglingShipType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 			//pay
 			OOS_LOG("CvPlayer::checkForSmugglers AI", pricetopay);
-			changeGold(-pricetopay);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 			m_iTimerSmugglingShip = GC.getTIMER_SMUGGLING_SHIP()*gamespeedMod/100;
 		}
 	}
@@ -24042,7 +24044,7 @@ void CvPlayer::checkForRangers()
 				CvUnit* RangerUnit = initUnit(RangerType, GC.getUnitInfo(RangerType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 				//pay
 				OOS_LOG("CvPlayer::checkForRangers AI", pricetopay);
-				changeGold(-pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 			}
 		}
 	}
@@ -24165,7 +24167,7 @@ void CvPlayer::checkForConquistadors()
 					ConquistadorUnit = initUnit(ConquistadorType, GC.getUnitInfo(ConquistadorType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 					//pay
 					OOS_LOG("CvPlayer::checkForConquistadors AI", pricetopay);
-					changeGold(-iMercPriceAI);
+					{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-iMercPriceAI); } // WTP: the ledger of the treasury
 				}
 			}
 		}
@@ -24306,7 +24308,7 @@ void CvPlayer::checkForPirates()
 			PirateShipUnit = initUnit(PirateShipType, GC.getUnitInfo(PirateShipType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 			//pay
 			OOS_LOG("CvPlayer::checkForPirates AI", pricetopay);
-			changeGold(-pricetopay);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 			m_iTimerPirates = GC.getTIMER_PIRATES() * GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getTrainPercent() / 100;
 		}
 	}
@@ -24561,7 +24563,7 @@ void CvPlayer::checkForRoyalIntervention()
 			if (getGold() > iGoldModifiedByAttitude)
 			{
 				OOS_LOG("CvPlayer::checkForRoyalIntervention AI", iGoldModifiedByAttitude);
-				changeGold(-iGoldModifiedByAttitude);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getParent()); changeGold(-iGoldModifiedByAttitude); } // WTP: the ledger of the treasury
 			}
 			// otherwise AI needs to accept the tax
 			else
@@ -24971,7 +24973,7 @@ void CvPlayer::checkForContinentalGuard()
 			ContinentalGuardUnit = initUnit(ContinentalGuardType, GC.getUnitInfo(ContinentalGuardType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 			//pay
 			OOS_LOG("CvPlayer::checkForMortar AI1", pricetopay);
-			changeGold(-pricetopay);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 			m_iTimerContinentalGuard = GC.getTIMER_CONTINENTAL_GUARD()*gamespeedMod/100;
 		}
 	}
@@ -25088,7 +25090,7 @@ void CvPlayer::checkForMortar()
 			MortarUnit = initUnit(MortarType, GC.getUnitInfo(MortarType).getDefaultProfession(), locationToAppear->coord(), NO_UNITAI);
 			//pay
 			OOS_LOG("CvPlayer::checkForMortar AI2", pricetopay);
-			changeGold(-pricetopay);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 			m_iTimerMortar = GC.getTIMER_MORTAR()*gamespeedMod/100;
 		}
 	}
@@ -25159,7 +25161,7 @@ void CvPlayer::checkForMilitiaOrUnrest()
 						CvUnit* MilitiaUnit = initUnit(MilitiaType, GC.getUnitInfo(MilitiaType).getDefaultProfession(), pLoopCity->getX_INLINE(), pLoopCity->getY_INLINE(), NO_UNITAI);
 						//pay
 						OOS_LOG("CvPlayer::checkForMilitiaOrUnrest Human get militia", pricetopay);
-						changeGold(-pricetopay);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 						pLoopCity->changeYieldStored(YIELD_FOOD, -foodQty);
 						// add message
 						CvWString szBuffer = gDLL->getText("TXT_KEY_CITY_LEVIED_MILITIA_FOR_PROTECTION", pLoopCity->getNameKey());
@@ -25189,7 +25191,7 @@ void CvPlayer::checkForMilitiaOrUnrest()
 						CvUnit* MilitiaUnit = initUnit(MilitiaType, GC.getUnitInfo(MilitiaType).getDefaultProfession(), pLoopCity->coord(), NO_UNITAI);
 						//pay
 						OOS_LOG("CvPlayer::checkForMilitiaOrUnrest AI get militia", pricetopay);
-						changeGold(-pricetopay);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 						pLoopCity->changeYieldStored(YIELD_FOOD, -foodQty);
 					}
 				}
@@ -25277,8 +25279,8 @@ void CvPlayer::checkForChurchContact()
 
 				// pay
 				OOS_LOG("CvPlayer::checkForChurchContact", pricetopay);
-				ChurchPlayer.changeGold(pricetopay);
-				changeGold(-pricetopay);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, getID()); ChurchPlayer.changeGold(pricetopay); } // WTP: the ledger of the treasury
+				{ WtpLedgerScope kLedger(WTP_LEDGER_DEMANDS, -1, -1, ChurchPlayer.getID()); changeGold(-pricetopay); } // WTP: the ledger of the treasury
 
 				// reset timer
 				m_iTimerChurchDemand = GC.getTIMER_CHURCH_DEMAND() * gamespeedMod /100;
@@ -25684,7 +25686,7 @@ void CvPlayer::acquireUsedShip(UnitClassTypes iUsedShipClassType, int iPrice)
 			OOS_LOG_3("CvPlayer::acquireUsedShip", getTypeStr(eUnit), iPrice);
 
 			// we pay the Gold
-			changeGold(-iPrice);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-iPrice); } // WTP: the ledger of the treasury
 
 			// we post a message
 			CvWString szBuffer;
@@ -25949,7 +25951,7 @@ void CvPlayer::acquireForeignImmigrant(UnitClassTypes iForeignImmigrantClassType
 	}
 
 	// we pay the Gold
-	changeGold(-iPrice);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(-iPrice); } // WTP: the ledger of the treasury
 
 	// check the Colonization Specific Unit
 	UnitTypes eUnit = (UnitTypes)GC.getCivilizationInfo(getCivilizationType()).getCivilizationUnits(iForeignImmigrantClassType);
@@ -27336,7 +27338,16 @@ void CvPlayer::recordGrowthStats()
 			aiYields[2 * NUM_YIELD_TYPES + eYield] += pCity->getYieldStored(eYield);
 		}
 	}
-	aiFixed[GSP_UNITS] = getNumUnits();
+	// WTP: the units outside the colonies (the citizens are counted by the colonies: they are not in the unit list of the player); the goods in the cargo slots of a ship or a
+	// wagon are units of their own (CvUnit::isGoods), they are not counted
+	int iUnitLoop;
+	for (CvUnit* pLoopUnit = firstUnit(&iUnitLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iUnitLoop))
+	{
+		if (!pLoopUnit->isGoods())
+		{
+			++aiFixed[GSP_UNITS];
+		}
+	}
 	wtpGrowthRecord(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GC.getGameINLINE().getGameTurn(), aiFixed, 3, aiYields);
 	wtpGrowthRecord(m_aiGcIds, m_aiGcRows, m_iGcLastTurn, GC.getGameINLINE().getGameTurn(), std::vector<int>(), 2, aiChains, NUM_YIELD_TYPES * NUM_YIELD_TYPES);
 }
@@ -27349,6 +27360,323 @@ std::wstring CvPlayer::getChainHistoryText() const
 std::wstring CvPlayer::getGrowthHistoryText() const
 {
 	return std::wstring(wtpGrowthText(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GSP_SIZE, 3).GetCString());
+}
+
+// WTP: the ledger of the treasury (see CvPlayer.h)
+bool CvPlayer::isLedgerPlayer() const
+{
+	return !isNative() && !isEurope() && isHumanOrAutoplay();
+}
+
+void CvPlayer::noteLedger(int iChange)
+{
+	if (iChange == 0 || !isLedgerPlayer())
+	{
+		return;
+	}
+	int iKind = WTP_LEDGER_OTHER;
+	int iCity = -1;
+	int iYield = -1;
+	int iPartner = -1;
+	if (WtpLedgerScope::isSet())
+	{
+		WtpLedgerScope::get(iKind, iCity, iYield, iPartner);
+	}
+	if (iPartner == (int)getID())
+	{
+		iPartner = -1; // (a scope that both sides of a payment share: the partner of the player is the other one)
+	}
+	addLedger(iKind, std::max(0, iChange), std::max(0, -iChange), iCity, iYield, iPartner);
+}
+
+void CvPlayer::noteLedgerTax(int iKind, int iNet, int iTaxPercent, int iCity, int iYield, int iPartner)
+{
+	if (iNet <= 0 || iTaxPercent <= 0 || iTaxPercent >= 100 || !isLedgerPlayer())
+	{
+		return;
+	}
+	// the taxes that were taken from the sale (the gold received is what is left after them)
+	const int iTax = iNet * iTaxPercent / (100 - iTaxPercent);
+	if (iTax <= 0)
+	{
+		return;
+	}
+	addLedger(iKind, iTax, 0, iCity, iYield, iPartner); // (the sale with its taxes)
+	addLedger(WTP_LEDGER_TAX, 0, iTax, iCity, iYield, iPartner);
+}
+
+void CvPlayer::rollLedger()
+{
+	if (!isLedgerPlayer())
+	{
+		return;
+	}
+	ensureLedgerTurn();
+	ensureLedgerBlock();
+}
+
+void CvPlayer::ensureLedgerTurn()
+{
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	const int iRow = 2 * WTP_LEDGER_NUM;
+	if (m_iLedgerStart < 0)
+	{
+		m_iLedgerStart = iTurn;
+	}
+	if (m_iLedgerTurnLast >= 0 && iTurn <= m_iLedgerTurnLast && !m_aiLedgerTurns.empty())
+	{
+		return; // (the row of this turn is there; an older turn is added to the last row)
+	}
+	int iAdd = 1;
+	if (m_iLedgerTurnLast >= 0 && !m_aiLedgerTurns.empty())
+	{
+		iAdd = std::min(iTurn - m_iLedgerTurnLast, (int)WTP_STATS_HISTORY_BLOCKS); // (turns that were not seen: rows of zeros)
+	}
+	m_aiLedgerTurns.resize(m_aiLedgerTurns.size() + iAdd * iRow, 0);
+	for (std::map<int, std::vector<int> >::iterator it = m_mapLedgerCityTurns.begin(); it != m_mapLedgerCityTurns.end(); ++it)
+	{
+		it->second.resize(it->second.size() + 2 * iAdd, 0);
+	}
+	const int iRows = (int)m_aiLedgerTurns.size() / iRow;
+	if (iRows > WTP_STATS_HISTORY_BLOCKS)
+	{
+		const int iCut = iRows - WTP_STATS_HISTORY_BLOCKS;
+		m_aiLedgerTurns.erase(m_aiLedgerTurns.begin(), m_aiLedgerTurns.begin() + iCut * iRow);
+		for (std::map<int, std::vector<int> >::iterator it = m_mapLedgerCityTurns.begin(); it != m_mapLedgerCityTurns.end(); ++it)
+		{
+			const int iCityCut = std::min((int)it->second.size(), 2 * iCut);
+			it->second.erase(it->second.begin(), it->second.begin() + iCityCut);
+		}
+	}
+	m_iLedgerTurnLast = iTurn;
+}
+
+void CvPlayer::ensureLedgerBlock()
+{
+	const int iNewBlock = GC.getGameINLINE().getGameTurn() / WTP_STATS_RECENT_BLOCK;
+	if (m_iLedgerBlock < 0)
+	{
+		m_iLedgerBlock = iNewBlock;
+		return;
+	}
+	if (iNewBlock <= m_iLedgerBlock)
+	{
+		return;
+	}
+	// the blocks move on: block 0 is the one that runs now, the oldest ones fall out
+	const int iStep = std::min(iNewBlock - m_iLedgerBlock, (int)LEDGER_BLOCKS);
+	for (int iEntry = 0; iEntry + LEDGER_ENTRY <= (int)m_aiLedgerEntries.size(); iEntry += LEDGER_ENTRY)
+	{
+		for (int iBlock = LEDGER_BLOCKS - 1; iBlock >= 0; --iBlock)
+		{
+			const int iFrom = iBlock - iStep;
+			for (int i = 0; i < 2; ++i)
+			{
+				m_aiLedgerEntries[iEntry + 5 + 2 * iBlock + i] = (iFrom >= 0) ? m_aiLedgerEntries[iEntry + 5 + 2 * iFrom + i] : 0;
+			}
+		}
+	}
+	m_iLedgerBlock = iNewBlock;
+}
+
+int CvPlayer::getLedgerEntry(int iKind, int iDim, int iKey)
+{
+	const int iEntries = (int)m_aiLedgerEntries.size() / LEDGER_ENTRY;
+	if ((int)m_mapLedgerIndex.size() != iEntries)
+	{
+		// (after a load: the index is made again)
+		m_mapLedgerIndex.clear();
+		for (int iEntry = 0; iEntry < iEntries; ++iEntry)
+		{
+			const int iPos = iEntry * LEDGER_ENTRY;
+			m_mapLedgerIndex[std::make_pair(m_aiLedgerEntries[iPos] * WTP_LEDGER_DIMS + m_aiLedgerEntries[iPos + 1], m_aiLedgerEntries[iPos + 2])] = iPos;
+		}
+	}
+	const std::pair<int, int> kKey = std::make_pair(iKind * WTP_LEDGER_DIMS + iDim, iKey);
+	std::map<std::pair<int, int>, int>::const_iterator it = m_mapLedgerIndex.find(kKey);
+	if (it != m_mapLedgerIndex.end())
+	{
+		return it->second;
+	}
+	const int iPos = (int)m_aiLedgerEntries.size();
+	m_aiLedgerEntries.resize(iPos + LEDGER_ENTRY, 0);
+	m_aiLedgerEntries[iPos] = iKind;
+	m_aiLedgerEntries[iPos + 1] = iDim;
+	m_aiLedgerEntries[iPos + 2] = iKey;
+	m_mapLedgerIndex[kKey] = iPos;
+	return iPos;
+}
+
+void CvPlayer::addLedger(int iKind, int iIncome, int iExpenses, int iCity, int iYield, int iPartner)
+{
+	if (iIncome == 0 && iExpenses == 0)
+	{
+		return;
+	}
+	if (iKind < 0 || iKind >= WTP_LEDGER_NUM)
+	{
+		iKind = WTP_LEDGER_OTHER;
+	}
+	ensureLedgerTurn();
+	ensureLedgerBlock();
+	m_aiLedgerTotals.resize(2 * WTP_LEDGER_NUM, 0);
+	m_aiLedgerTotals[2 * iKind] += iIncome;
+	m_aiLedgerTotals[2 * iKind + 1] += iExpenses;
+	const int iRowStart = (int)m_aiLedgerTurns.size() - 2 * WTP_LEDGER_NUM;
+	if (iRowStart >= 0)
+	{
+		m_aiLedgerTurns[iRowStart + 2 * iKind] += iIncome;
+		m_aiLedgerTurns[iRowStart + 2 * iKind + 1] += iExpenses;
+	}
+	int aiKeys[WTP_LEDGER_DIMS];
+	aiKeys[WTP_LEDGER_DIM_COLONY] = iCity;
+	aiKeys[WTP_LEDGER_DIM_GOOD] = (iYield >= 0 && iYield < NUM_YIELD_TYPES) ? iYield : -1;
+	aiKeys[WTP_LEDGER_DIM_PARTNER] = iPartner;
+	if (iCity >= 0)
+	{
+		std::vector<int>& aiCity = m_mapLedgerCityTurns[iCity];
+		const int iRows = (int)m_aiLedgerTurns.size() / (2 * WTP_LEDGER_NUM);
+		if ((int)aiCity.size() < 2 * iRows)
+		{
+			aiCity.insert(aiCity.begin(), 2 * iRows - (int)aiCity.size(), 0); // (a new colony: zeros for the turns before)
+		}
+		if (!aiCity.empty())
+		{
+			aiCity[aiCity.size() - 2] += iIncome;
+			aiCity[aiCity.size() - 1] += iExpenses;
+		}
+	}
+	for (int iDim = 0; iDim < WTP_LEDGER_DIMS; ++iDim)
+	{
+		if (aiKeys[iDim] == -1)
+		{
+			continue;
+		}
+		const int iPos = getLedgerEntry(iKind, iDim, aiKeys[iDim]);
+		m_aiLedgerEntries[iPos + 3] += iIncome;
+		m_aiLedgerEntries[iPos + 4] += iExpenses;
+		m_aiLedgerEntries[iPos + 5] += iIncome;
+		m_aiLedgerEntries[iPos + 6] += iExpenses;
+	}
+}
+
+// a save of an older version with fewer kinds: the rows get the new kinds (zeros) at their end
+void CvPlayer::convertLedgerKinds()
+{
+	if (m_iLedgerKinds <= 0 || m_iLedgerKinds >= WTP_LEDGER_NUM)
+	{
+		m_iLedgerKinds = WTP_LEDGER_NUM;
+		return;
+	}
+	const int iOld = 2 * m_iLedgerKinds;
+	const int iNew = 2 * WTP_LEDGER_NUM;
+	m_aiLedgerTotals.resize(iNew, 0);
+	std::vector<int> aiTurns;
+	for (int iRow = 0; iRow + iOld <= (int)m_aiLedgerTurns.size(); iRow += iOld)
+	{
+		for (int i = 0; i < iNew; ++i)
+		{
+			aiTurns.push_back((i < iOld) ? m_aiLedgerTurns[iRow + i] : 0);
+		}
+	}
+	m_aiLedgerTurns = aiTurns;
+	m_iLedgerKinds = WTP_LEDGER_NUM;
+}
+
+std::wstring CvPlayer::getLedgerText() const
+{
+	CvWString szText;
+	if (m_iLedgerStart < 0)
+	{
+		return std::wstring();
+	}
+	szText += CvWString::format(L"S\t%d\n", m_iLedgerStart);
+	for (int iKind = 0; iKind < WTP_LEDGER_NUM && 2 * iKind + 1 < (int)m_aiLedgerTotals.size(); ++iKind)
+	{
+		if (m_aiLedgerTotals[2 * iKind] != 0 || m_aiLedgerTotals[2 * iKind + 1] != 0)
+		{
+			szText += CvWString::format(L"K\t%d\t%d\t%d\n", iKind, m_aiLedgerTotals[2 * iKind], m_aiLedgerTotals[2 * iKind + 1]);
+		}
+	}
+	return std::wstring(szText.GetCString());
+}
+
+std::wstring CvPlayer::getLedgerTurnText(int iCity) const
+{
+	CvWString szText;
+	const int iRow = 2 * WTP_LEDGER_NUM;
+	const int iRows = (int)m_aiLedgerTurns.size() / iRow;
+	if (iRows <= 0 || m_iLedgerTurnLast < 0)
+	{
+		return std::wstring();
+	}
+	const std::vector<int>* paiCity = NULL;
+	if (iCity >= 0)
+	{
+		std::map<int, std::vector<int> >::const_iterator it = m_mapLedgerCityTurns.find(iCity);
+		if (it == m_mapLedgerCityTurns.end())
+		{
+			return std::wstring();
+		}
+		paiCity = &it->second;
+	}
+	for (int iIndex = 0; iIndex < iRows; ++iIndex)
+	{
+		szText += CvWString::format(L"%d", m_iLedgerTurnLast - iRows + 1 + iIndex);
+		if (paiCity != NULL)
+		{
+			// (the rows of the colony end with the same turn as the rows of the player)
+			const int iPos = (int)paiCity->size() - 2 * (iRows - iIndex);
+			szText += CvWString::format(L"\t%d\t%d", (iPos >= 0) ? (*paiCity)[iPos] : 0, (iPos >= 0) ? (*paiCity)[iPos + 1] : 0);
+		}
+		else
+		{
+			for (int i = 0; i < iRow; ++i)
+			{
+				szText += CvWString::format(L"\t%d", m_aiLedgerTurns[iIndex * iRow + i]);
+			}
+		}
+		szText += L"\n";
+	}
+	return std::wstring(szText.GetCString());
+}
+
+std::wstring CvPlayer::getLedgerSplitText(int iDim, int iFromTurn, int iToTurn) const
+{
+	CvWString szText;
+	for (int iPos = 0; iPos + LEDGER_ENTRY <= (int)m_aiLedgerEntries.size(); iPos += LEDGER_ENTRY)
+	{
+		if (m_aiLedgerEntries[iPos + 1] != iDim)
+		{
+			continue;
+		}
+		int iIncome = 0;
+		int iExpenses = 0;
+		if (iFromTurn < 0)
+		{
+			iIncome = m_aiLedgerEntries[iPos + 3];
+			iExpenses = m_aiLedgerEntries[iPos + 4];
+		}
+		else
+		{
+			// the blocks that start in the turns (the first block is the one in which iFromTurn lies)
+			const int iFirstStart = (iFromTurn / WTP_STATS_RECENT_BLOCK) * WTP_STATS_RECENT_BLOCK;
+			for (int iBlock = 0; iBlock < LEDGER_BLOCKS; ++iBlock)
+			{
+				const int iStart = (m_iLedgerBlock - iBlock) * WTP_STATS_RECENT_BLOCK;
+				if (iStart >= iFirstStart && iStart <= iToTurn)
+				{
+					iIncome += m_aiLedgerEntries[iPos + 5 + 2 * iBlock];
+					iExpenses += m_aiLedgerEntries[iPos + 6 + 2 * iBlock];
+				}
+			}
+		}
+		if (iIncome != 0 || iExpenses != 0)
+		{
+			szText += CvWString::format(L"%d\t%d\t%d\t%d\n", m_aiLedgerEntries[iPos], m_aiLedgerEntries[iPos + 2], iIncome, iExpenses);
+		}
+	}
+	return std::wstring(szText.GetCString());
 }
 
 void CvPlayer::rollGoldHistory()
