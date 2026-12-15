@@ -11589,8 +11589,10 @@ void CvPlayer::doGold()
 			if (!bDismiss)
 			{
 				const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_WARNING", iUpkeep, MILITARY_UPKEEP_GRACE_TURNS);
+				WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 				gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, Coordinates::invalidCoord(), "AS2D_POSITIVE_DINK",
 					MESSAGE_TYPE_MAJOR_EVENT, NULL, COLOR_RED);
+				WtpHudMessages::setPriority(false);
 			}
 		}
 		for (int iDismissed = 0; bDismiss && iDismissed < iMaxDismissals && iUpkeep > getGold(); ++iDismissed)
@@ -11634,7 +11636,9 @@ void CvPlayer::doGold()
 			}
 			CvUnit* const pUnit = getUnit(aPaid[iChosen].second);
 			const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_DISMISSED", pUnit->getName().GetCString());
+			WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 			gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MAJOR_EVENT, pUnit->getButton(), COLOR_RED, pUnit->getX_INLINE(), pUnit->getY_INLINE());
+			WtpHudMessages::setPriority(false);
 			if (pUnit->getProfession() != NO_PROFESSION)
 			{
 				// lays down the arms: back to a free colonist (the equipment stays in the colony if the unit is in one)
