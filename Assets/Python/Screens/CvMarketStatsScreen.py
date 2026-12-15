@@ -9,6 +9,7 @@ import CvUtil
 import CvScreenEnums
 import CvTroLook
 import re
+import time
 
 gc = CyGlobalContext()
 localText = CyTranslator()
@@ -17,11 +18,19 @@ ArtFileMgr = CyArtFileMgr()
 BTN_EXIT = 40001
 BTN_VIEW = 40002
 BTN_GOOD_BACK = 40004 # the title of the curve of one good: the click goes back to the curve of all goods
+BTN_TABLE_BACK = 40005 # the title of the table of one good by colony: the click goes back to the table of the goods
+BTN_TREASURY = 40006 # the caption of the treasury in the curve of the gold: a click shows or hides the treasury
 BTN_CHART = 40003 # the curve: a click steps the period (the market window: the same as the button of the view; the growth window: the period of its own curve)
 BTN_KPI = 40050 # + the number of the tile
 BTN_SORT = 40100 # + the column of the table of the goods
 BTN_GOODS = 40200 # the title of the card of the best goods: switches between the gold and the amount
+BTN_LOST_BACK = 40299 # the card of the lost goods in the view of one good: a click goes back to the goods
+BTN_LOST = 40300 # + the row of the card of the lost goods: a click shows that good by colony
 BTN_COLONIES = 40201 # the same for the card of the best colonies
+BTN_GOODS_BACK = 40298 # the card of the best goods in the view of one good: a click below the title goes back to the goods
+BTN_GOODS_ROW = 40400 # + the row of the card of the best goods: a click shows that good by colony
+BTN_COLONIES_BACK = 40297 # the card of the best colonies in the view of one colony: a click below the title goes back to the colonies
+BTN_COLONIES_ROW = 40500 # + the row of the card of the best colonies: a click shows that colony by good
 
 # the numbers per good of CyCity.getMarketStatsData (CvCity::MarketStats)
 MS_MARKET_AMOUNT = 0
@@ -47,6 +56,12 @@ THICK_LINE_MAX = 100 # up to this number of points a curve is drawn three times 
 g_FromTRM = False
 
 class CvMarketStatsScreen:
+	# a range of turns chosen with two Shift + clicks on the curve (first and last turn, None: the period of the view / curve) and the turn of the first click while the
+	# range is chosen (-1: none). The range replaces the period for the curve and all tiles that follow the view (the growth window uses the same); the DLL counts the
+	# figures per good of the market in blocks of VIEW_BLOCK turns, so these follow the range in blocks
+	tRange = None
+	iRangePick = -1
+
 	"Markets and custom houses of the colonies (dashboard)"
 
 	def __init__(self):
@@ -68,9 +83,19 @@ class CvMarketStatsScreen:
 		self.iHoverRight = -1 # right edge of the text under the cursor over the curve: -1 the right edge of the curve; the card of a curve with a hint at its right edge (growth window) sets it left of the hint
 		self.iView = 0 # the period of the view: the number in VIEW_WINDOWS
 		self.iGood = -1 # the good of the curve (a click on a row of the table chooses it), -1: the curve of the gold of all sources
+		self.iGoodCity = -1 # the curve of the good is the one of this colony (a click on a colony of the table by colony), -1: of the chosen colonies
+		self.iTableGood = -1 # the table of the goods: the good that is shown by colony (Shift + click, right click or double click on its row), -1: the table of the goods
+		self.tLastTableClick = (None, 0.0) # the last click on a row of the table of the goods: (good, time), for the double click
 		self.bGoodCurve = False # the curve that is shown now is the one of a good (no treasury in the text under the cursor)
 		self.aTableRows = [] # the goods of the rows of the table of the goods (the click on a row)
-		self.iChartWin = 0 # the period of the curve: the number in CvTroLook.PERIODS (the button of the view sets it, a click on the curve changes only the curve)
+		self.iLostGood = -1 # the card of the lost goods: the good that is shown by colony (a click on its row), -1: the list of the goods
+		self.aLostRows = [] # the goods of the rows of the card of the lost goods
+		self.iBestGood = -1 # the card of the best goods: the good that is shown by colony (a click on its row), -1: the list of the goods
+		self.aBestRows = [] # the goods of the rows of the card of the best goods
+		self.iBestCity = -1 # the card of the best colonies: the colony that is shown by good (a click on its row), -1: the list of the colonies
+		self.aBestCityRows = [] # the colonies of the rows of the card of the best colonies
+		self.bShowTreasury = True # the treasury is drawn in a band of its own above the curves of the gold (BTN_TREASURY hides it)
+		self.iChartWin = 0 # the period of the curve: the number in CvTroLook.PERIODS (always the same as the view: the button of the view and a click on the curve set both, see setView)
 		self.aChartColors = self.getSourceColors()
 		self.aChartNames = self.getSourceNames()
 		self.dUpkeep = {}
@@ -160,6 +185,33 @@ class CvMarketStatsScreen:
 				aIds.append(iBuilding)
 		return aIds
 
+	# the numbers per good of a colony for the last iWindow turns (0: the whole game): good -> the NUM_MS numbers
+	def readStatsWindow(self, pCity, iWindow):
+		dYields = {}
+		for szLine in pCity.getMarketStatsData(iWindow).split(u"\n"):
+			aParts = szLine.split(u"\t")
+			if len(aParts) < 1 + NUM_MS:
+				continue
+			try:
+				dYields[int(aParts[0])] = [int(x) for x in aParts[1:1 + NUM_MS]]
+			except:
+				pass
+		return dYields
+
+	# the numbers per good of a colony in the chosen range of turns: what the DLL counts since the start of the range minus what it counts since its end (both in the
+	# blocks of the DLL, so the range is rounded to them)
+	def readStatsRange(self, pCity):
+		iNow = gc.getGame().getGameTurn()
+		dFrom = self.readStatsWindow(pCity, max(1, iNow - self.tRange[0]))
+		dTo = {}
+		if iNow - self.tRange[1] > 0:
+			dTo = self.readStatsWindow(pCity, iNow - self.tRange[1])
+		dYields = {}
+		for iYield in dFrom.keys():
+			aTo = dTo.get(iYield, [0] * NUM_MS)
+			dYields[iYield] = [max(0, dFrom[iYield][i] - aTo[i]) for i in range(NUM_MS)]
+		return dYields
+
 	def readData(self):
 		# per colony: good -> the NUM_MS numbers (in the view that is chosen), and the history: start turn of the block -> the NUM_MSH numbers
 		self.dStats = {}
@@ -169,15 +221,10 @@ class CvMarketStatsScreen:
 			pCity = self.player.getCity(iCity)
 			if pCity == None or pCity.isNone():
 				continue
-			dYields = {}
-			for szLine in pCity.getMarketStatsData(VIEW_WINDOWS[self.iView]).split(u"\n"):
-				aParts = szLine.split(u"\t")
-				if len(aParts) < 1 + NUM_MS:
-					continue
-				try:
-					dYields[int(aParts[0])] = [int(x) for x in aParts[1:1 + NUM_MS]]
-				except:
-					pass
+			if self.tRange is not None:
+				dYields = self.readStatsRange(pCity)
+			else:
+				dYields = self.readStatsWindow(pCity, VIEW_WINDOWS[self.iView])
 			self.dStats[iCity] = dYields
 			dBlocks = {}
 			for szLine in pCity.getMarketHistoryData().split(u"\n"):
@@ -263,6 +310,19 @@ class CvMarketStatsScreen:
 		for (szName, iCity) in self.aCities:
 			aIds.append(iCity)
 		return aIds
+
+	# good -> the stock now in the warehouses of the chosen colonies (live: the history keeps the sales, not the stock)
+	def getStockOfChosen(self):
+		dStock = {}
+		for iCity in self.getChosenCities():
+			pCity = self.player.getCity(iCity)
+			if pCity == None or pCity.isNone():
+				continue
+			for iYield in range(YieldTypes.NUM_YIELD_TYPES):
+				iAmount = pCity.getYieldStored(iYield)
+				if iAmount > 0:
+					dStock[iYield] = dStock.get(iYield, 0) + iAmount
+		return dStock
 
 	# good -> the numbers added up over the chosen colonies
 	def getYieldSums(self):
@@ -423,6 +483,12 @@ class CvMarketStatsScreen:
 	def gold(self):
 		return u"%c" % gc.getSymbolID(FontSymbols.GOLD_CHAR)
 
+	# the icon in the brackets of the title of a ranking: the coin (by the gold) or the small box of the trade goods (by the amount)
+	def rankingIcon(self, bAmount):
+		if bAmount:
+			return u"%c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
+		return self.gold()
+
 	def yieldLabel(self, iYield):
 		kYield = gc.getYieldInfo(iYield)
 		return u"%c %s" % (kYield.getChar(), kYield.getDescription())
@@ -466,6 +532,62 @@ class CvMarketStatsScreen:
 			return 0
 		return max(0, (gc.getGame().getGameTurn() / VIEW_BLOCK - VIEW_WINDOWS[self.iView] / VIEW_BLOCK) * VIEW_BLOCK)
 
+	# sets the period of the view (the number in VIEW_WINDOWS): the curve, the text of the button of the view, the data and all tiles take it (the curve and the button of the
+	# view are the higher level; the tiles can be stepped one by one afterwards)
+	def setView(self, iView):
+		self.clearRange()
+		self.iView = iView
+		self.iChartWin = iView
+		self.aKpiWindow = [0] * 7
+		self.drawViewButton()
+		self.readData()
+
+	# --- the range of turns (Shift + click twice on a curve) ---
+
+	def clearRange(self):
+		self.tRange = None
+		self.iRangePick = -1
+
+	# the line of the curve: the period, the chosen range, or the hint after the first click of a range
+	def periodLabel(self):
+		return CvTroLook.rangeText(localText, self.tRange, self.iRangePick, self.iChartWin)
+
+	# the rows of a curve for the chosen range or the period of the curve
+	def cutChart(self, aRows):
+		if self.tRange is not None:
+			return CvTroLook.cutRange(aRows, self.tRange)
+		return CvTroLook.cutRows(aRows, self.iChartWin)
+
+	# the turn under the cursor on the curve (the one that is drawn), -1 if there is no curve
+	def getChartTurnAtCursor(self):
+		if self.tLineChart == None:
+			return -1
+		(szCanvas, iX, iY, iW, iH, aBlocks) = self.tLineChart
+		iBlocks = len(aBlocks)
+		if iBlocks < 1:
+			return -1
+		iBlock = max(0, min(iBlocks - 1, ((gc.getGame().getCursorClientX() - iX) * (iBlocks - 1) + iW / 2) / max(1, iW)))
+		return aBlocks[iBlock][0]
+
+	# Shift + click on the curve: the first click marks the start, the second the end of the range (the same turn twice, or the click on the start again: no range); all
+	# tiles that follow the view and the curve then take the range. The caller draws the window again
+	def rangeShiftClick(self):
+		iTurn = self.getChartTurnAtCursor()
+		if iTurn < 0:
+			return
+		if self.iRangePick < 0:
+			self.iRangePick = iTurn
+			return
+		iFirst = min(self.iRangePick, iTurn)
+		iLast = max(self.iRangePick, iTurn)
+		self.iRangePick = -1
+		if iLast > iFirst:
+			self.tRange = (iFirst, iLast)
+		else:
+			self.tRange = None
+		self.aKpiWindow = [0] * len(self.aKpiWindow)
+		self.readData()
+
 	def drawViewButton(self):
 		screen = self.getScreen()
 		if self.iView > 0:
@@ -489,7 +611,10 @@ class CvMarketStatsScreen:
 		iY2 = iY1 + self.iCardH + self.GAP
 		# the curve has a period of its own (the history has a block per turn; the last block is the one that runs now, the curve leaves it out)
 		aChart = aHistory
-		if CvTroLook.PERIODS[self.iChartWin] > 0:
+		if self.tRange is not None:
+			# (one block more than the range: the card leaves out the last block, the one that runs now)
+			aChart = CvTroLook.cutRange(aHistory, (self.tRange[0], self.tRange[1] + HISTORY_BLOCK))
+		elif CvTroLook.PERIODS[self.iChartWin] > 0:
 			aChart = aHistory[-(CvTroLook.PERIODS[self.iChartWin] + 1):]
 		self.bGoodCurve = (self.iGood >= 0)
 		if self.bGoodCurve:
@@ -516,7 +641,10 @@ class CvMarketStatsScreen:
 		# the gold per turn, as the view: whole game: the average of all blocks of the history that are over (the history keeps the last 60 blocks); view since
 		# a turn: the gold since that turn divided by the turns that have passed
 		iPerTurn = 0
-		if self.iView > 0:
+		if self.tRange is not None:
+			iPerTurn = iGold / max(1, self.tRange[1] - self.tRange[0])
+			szPerTurnNote = localText.getText("TXT_KEY_WTP_MS_KPI_PER_TURN_SINCE", (self.tRange[0], max(1, self.tRange[1] - self.tRange[0])))
+		elif self.iView > 0:
 			iStart = self.getViewStart()
 			iTurns = max(1, gc.getGame().getGameTurn() - iStart)
 			iPerTurn = iGold / iTurns
@@ -546,10 +674,17 @@ class CvMarketStatsScreen:
 		aDone = aHistory[:-1]
 		dAmounts = self.getAmountSums()
 		for iTile in range(len(aTiles)):
+			# the window of the tile; a tile that was not stepped follows the view above (the period of the view is the higher one: its click resets the tiles)
 			iWindow = KPI_WINDOWS[self.aKpiWindow[iTile]]
 			if iWindow <= 0:
+				iWindow = VIEW_WINDOWS[self.iView]
+			if iWindow <= 0 and self.tRange is None:
 				continue
-			aLast = aDone[-(iWindow / HISTORY_BLOCK):]
+			if self.tRange is not None and self.aKpiWindow[iTile] == 0:
+				# (a tile that was not stepped: the chosen range)
+				aLast = CvTroLook.cutRange(aDone, self.tRange)
+			else:
+				aLast = aDone[-(iWindow / HISTORY_BLOCK):]
 			if iTile == 6:
 				# the military upkeep: the average per turn of the window (the blocks that the DLL has recorded) and the average of the units that were counted
 				iPaidSum = 0
@@ -612,9 +747,12 @@ class CvMarketStatsScreen:
 
 	# the history of the sales of a good of the chosen colonies, added up: a list of (turn, [gold of the sales, value lost]) with a row for every turn from the first one the
 	# colonies recorded to the last (turns without a sale: zeros); the DLL records it per colony (CvCity::recordMarketGoodHistory)
-	def getGoodRows(self, iYield):
+	def getGoodRows(self, iYield, iOnlyCity = -1):
 		dTurns = {}
-		for iCity in self.getChosenCities():
+		aCities = self.getChosenCities()
+		if iOnlyCity >= 0:
+			aCities = [iOnlyCity] # (the curve of one colony)
+		for iCity in aCities:
 			pCity = self.player.getCity(iCity)
 			if pCity == None or pCity.isNone():
 				continue
@@ -653,8 +791,15 @@ class CvMarketStatsScreen:
 	# the curve of the sales of one good (a click on a row of the table of the goods): the gold of the sales (market, custom house and sold surplus) and the value lost per turn,
 	# of the chosen colonies; a click on the title goes back to the curve of all goods
 	def drawGoodCurveCard(self, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOOD_CURVE", (gc.getYieldInfo(self.iGood).getDescription(),)), iX, iY, iW, iH)
-		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
+		szGood = gc.getYieldInfo(self.iGood).getDescription()
+		for (szName, iCity) in self.aCities:
+			if iCity == self.iGoodCity:
+				szGood += u" - " + szName # (the curve of one colony: its name behind the good)
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOOD_CURVE", (szGood,)), iX, iY, iW, iH)
+		szHint = localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ())
+		self.addLabel(u"<font=1>" + szHint + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
+		# the text under the cursor lies in the same line: it ends left of the hint
+		self.iHoverRight = iX + iW - 12 - 7 * len(re.sub(u"<[^>]*>", u"", szHint)) - 20
 		self.getScreen().setButtonGFC(self.newName("MSGoodBack"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOOD_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		aSource = self.getSourceColors()
 		aColors = [aSource[0], aSource[3]]
@@ -662,8 +807,8 @@ class CvMarketStatsScreen:
 		self.aChartColors = aColors
 		self.aChartNames = aNames
 		self.addLabel(u"<font=2>" + self.getLegend(aColors, aNames) + u"</font>", iX + 12, iY + 36)
-		self.addLabel(u"<font=1>" + CvTroLook.periodText(localText, self.iChartWin) + u"</font>", iX + iW - 12, iY + 38, CvUtil.FONT_RIGHT_JUSTIFY, 620, 24)
-		aRows = CvTroLook.cutRows(self.getGoodRows(self.iGood), self.iChartWin)
+		self.addLabel(u"<font=1>" + self.periodLabel() + u"</font>", iX + iW - 12, iY + 38, CvUtil.FONT_RIGHT_JUSTIFY, 620, 24)
+		aRows = self.cutChart(self.getGoodRows(self.iGood, self.iGoodCity))
 		if len(aRows) < 2:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_HISTORY", (2 * HISTORY_BLOCK,)) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
 			return
@@ -672,6 +817,7 @@ class CvMarketStatsScreen:
 	# the curve of the gold per turn (market, custom house, overflow sold, overflow lost); the block that runs now is left out
 	def drawHistoryCard(self, aHistory, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_HISTORY", ()), iX, iY, iW, iH)
+		self.iHoverRight = -1 # (no hint in the title line: the text under the cursor ends at the right edge of the curve)
 		aColors = self.getSourceColors()
 		aDone = aHistory[:-1]
 		aNames = self.getSourceNames()
@@ -697,7 +843,8 @@ class CvMarketStatsScreen:
 		for (iTurn, aValues) in aDone:
 			if self.dGold.has_key(iTurn):
 				iGoldBlocks += 1
-		bGold = (iGoldBlocks >= 2)
+		bGoldData = (iGoldBlocks >= 2)
+		bGold = (bGoldData and self.bShowTreasury)
 		aLegendColors = aColors
 		aLegendNames = aNames
 		if bGold:
@@ -705,7 +852,7 @@ class CvMarketStatsScreen:
 			aLegendNames = aLegendNames + [localText.getText("TXT_KEY_WTP_MS_LEG_GOLD", ())]
 		self.addLabel(u"<font=2>" + self.getLegend(aLegendColors, aLegendNames) + u"</font>", iX + 12, iY + 36)
 		# the period of the curve (the one of the view above) right in the line of the legend, as in the other curves of the manager
-		szPeriod = CvTroLook.periodText(localText, self.iChartWin)
+		szPeriod = self.periodLabel()
 		self.addLabel(u"<font=1>" + szPeriod + u"</font>", iX + iW - 12, iY + 38, CvUtil.FONT_RIGHT_JUSTIFY, 620, 24)
 		if len(aDone) < 2:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_HISTORY", (2 * HISTORY_BLOCK,)) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
@@ -714,10 +861,19 @@ class CvMarketStatsScreen:
 		if bGold:
 			iRightSpace = 90 # (the figures of the scale of the treasury)
 		self.drawLineChart(aDone, aColors, iX + 90, iY + 70, iW - 90 - 20 - iRightSpace, iH - 70 - 36, bGold)
+		if bGoldData:
+			# the caption of the treasury (top left in the chart) with a transparent button over it, made after the button of the curve so that it lies over it
+			if bGold:
+				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_HIDE", ())
+			else:
+				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_SHOW", ())
+			self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_WHITE")) + szCaption + u"</color></font>", iX + 90 + 8, iY + 70 + 4, CvUtil.FONT_LEFT_JUSTIFY, 260, 24)
+			self.getScreen().setButtonGFC(self.newName("MSTreasury"), u"", "", iX + 90, iY + 70, 270, 28, WidgetTypes.WIDGET_GENERAL, BTN_TREASURY, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	# a curve per number of the blocks (aBlocks: (start turn, numbers)), with lines of the grid, the figures of the axes and a line under the cursor (update)
-	# bGold: the treasury of each block (self.dGold) as a white curve on a linear scale of its own (figures at the right edge): the treasury is far bigger than the
-	# gold of the sources, so a common scale would press the four curves to the bottom
+	# bGold: the treasury of each block (self.dGold) as a white curve on a linear scale of its own (figures at the right edge) in a band at the top of the chart (30 % of
+	# its height; the curves of the sources and the scale at the left use the rest): the treasury is far bigger than the gold of the sources, so a common scale would
+	# press the four curves to the bottom, and in the full height it would run through them and hide them
 	# iSide: the last iSide series of aColors / the numbers of the blocks are drawn on a scale of their own from 0 (figures at the right edge, the caller leaves 90 pixels
 	# there), as the stock and the storage limit in the curve of the production: they are far bigger than the amounts per turn
 	# bLastBehind: the last series is drawn first, so the other curves lie over it (the storage limit: a fixed mark that the others may cover)
@@ -729,6 +885,10 @@ class CvMarketStatsScreen:
 			for i in range(iSeries):
 				iMax = max(iMax, aValues[i])
 		iTop = self.roundTop(iMax)
+		iBandH = 0
+		if bGold:
+			iBandH = iH * 30 / 100
+		iSrcH = iH - iBandH # (the height of the curves of the sources: below the band of the treasury)
 		iSideTop = 1
 		if iSide > 0:
 			iSideMax = 1
@@ -743,7 +903,7 @@ class CvMarketStatsScreen:
 		cGrid = self.getColor("COLOR_GREY", "COLOR_WHITE")
 		# the lines of the grid and the figures of the scale (4 steps)
 		for iLine in range(5):
-			iLineY = iH - iH * iLine / 4
+			iLineY = iH - iSrcH * iLine / 4
 			screen.addLineGFC(szCanvas, self.newLineName("MSGrid"), 0, iLineY, iW, iLineY, cGrid)
 			self.addLabel(u"<font=1>" + self.groupDigits(iTop * iLine / 4) + u"</font>", iX - 8, iY + iLineY - 10, CvUtil.FONT_RIGHT_JUSTIFY, 84, 26)
 		iBlocks = len(aBlocks)
@@ -757,21 +917,29 @@ class CvMarketStatsScreen:
 		if iSide > 0:
 			# the figures of the scale of the side series (0, the middle, the top) at the right edge
 			for iLine in range(3):
-				self.addLabel(u"<font=1>" + self.groupDigits(iSideTop * iLine / 2) + u"</font>", iX + iW + 8, iY + iH - iH * iLine / 2 - 10, CvUtil.FONT_LEFT_JUSTIFY, 84, 26)
+				self.addLabel(u"<font=1>" + self.groupDigits(iSideTop * iLine / 2) + u"</font>", iX + iW + 8, iY + iH - iSrcH * iLine / 2 - 10, CvUtil.FONT_LEFT_JUSTIFY, 84, 26)
 		# the curves (each line drawn three times, one pixel apart, so that it is thicker; as the info screen F9 does; with many points only once)
 		bThick = (iBlocks <= THICK_LINE_MAX)
 		aOrder = range(len(aColors))
 		if bLastBehind and len(aOrder) > 1:
 			aOrder = [aOrder[-1]] + aOrder[:-1]
-		for i in aOrder:
+		# the heights of all points first: lines that meet or run side by side are shifted against each other (CvTroLook.spreadLines), so that none hides another
+		aaY = []
+		for i in range(len(aColors)):
 			iScaleTop = iTop
 			if i >= iSeries:
 				iScaleTop = iSideTop
+			aY = []
+			for iIndex in range(iBlocks):
+				aY.append(iH - iSrcH * min(aBlocks[iIndex][1][i], iScaleTop) / iScaleTop)
+			aaY.append(aY)
+		aaY = CvTroLook.spreadLines(aaY)
+		for i in aOrder:
 			iOldX = -1
 			iOldY = -1
 			for iIndex in range(iBlocks):
 				iPX = iW * iIndex / max(1, iBlocks - 1)
-				iPY = iH - iH * min(aBlocks[iIndex][1][i], iScaleTop) / iScaleTop
+				iPY = aaY[i][iIndex]
 				if iOldX >= 0:
 					screen.addLineGFC(szCanvas, self.newLineName("MSLine"), iOldX, iOldY, iPX, iPY, aColors[i])
 					if bThick:
@@ -780,24 +948,36 @@ class CvMarketStatsScreen:
 				iOldX = iPX
 				iOldY = iPY
 		if bGold:
-			self.drawGoldCurve(szCanvas, aBlocks, iX, iY, iW, iH)
+			self.drawGoldCurve(szCanvas, aBlocks, iX, iY, iW, iBandH)
+		if self.iRangePick >= 0:
+			# the first click of a range: a yellow line at its turn
+			for iIndex in range(iBlocks):
+				if aBlocks[iIndex][0] == self.iRangePick:
+					iPX = iW * iIndex / max(1, iBlocks - 1)
+					screen.addLineGFC(szCanvas, self.newLineName("MSPick"), iPX, 0, iPX, iH, self.getColor("COLOR_YELLOW", "COLOR_WHITE"))
+					screen.addLineGFC(szCanvas, self.newLineName("MSPick"), iPX + 1, 0, iPX + 1, iH, self.getColor("COLOR_YELLOW", "COLOR_WHITE"))
 		self.tLineChart = (szCanvas, iX, iY, iW, iH, aBlocks)
 		# a transparent button over the curve (after the canvas, so it lies over it): the click steps the period, right click: back (see handleInput)
 		screen.setButtonGFC(self.newName("MSChart"), u"", "", iX, iY, iW, iH, WidgetTypes.WIDGET_GENERAL, BTN_CHART, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		self.szHoverLine = self.newLineName("MSHover")
 		self.szHoverText = None
 
-	# a round top of a scale: 1, 2 or 5 times a power of ten that reaches iMax
+	# the top of a scale with 4 equal steps that lies just above iMax (about 5 % more): the step is a round figure (1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8 times a power of
+	# ten, whole numbers), so the highest point that is shown reaches nearly the top of the chart
 	def roundTop(self, iMax):
-		iStep = 1
-		while iStep * 10 < iMax:
-			iStep *= 10
-		for iFactor in (1, 2, 5, 10):
-			if iStep * iFactor >= iMax:
-				return iStep * iFactor
-		return iStep
+		iNeed = max(4, iMax + iMax / 20 + 1)
+		iPower = 1
+		while True:
+			for iBase in (10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 80):
+				iStep = iBase * iPower
+				if iStep % 10 != 0:
+					continue
+				iStep = iStep / 10
+				if iStep * 4 >= iNeed:
+					return iStep * 4
+			iPower *= 10
 
-	# the treasury as a white curve with a scale of its own at the right edge (one point per turn). The scale is zoomed to the range of the shown points (from a round figure below the
+	# the treasury as a white curve with a scale of its own at the right edge (one point per turn), in the band at the top of the chart (iH: the height of the band). The scale is zoomed to the range of the shown points (from a round figure below the
 	# lowest to a round figure above the highest treasury, figures at the bottom, the middle and the top), not from 0: otherwise a treasury that changes by a few
 	# percent would be a flat line and the peaks and lows could not be seen
 	def drawGoldCurve(self, szCanvas, aBlocks, iX, iY, iW, iH):
@@ -934,12 +1114,13 @@ class CvMarketStatsScreen:
 		return szText
 
 	def drawColonyCard(self, iX, iY, iW, iH):
-		# gold (standard) or amount of goods, a click on the title switches
-		if self.bColoniesAmount:
-			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_COLONIES_AMOUNT", ()), iX, iY, iW, iH)
-		else:
-			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_COLONIES", ()), iX, iY, iW, iH)
-		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_GOODS_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 200, 24)
+		# gold (standard) or amount of goods, a click on the title switches; a click on a colony shows it by good (drawColonyByGood)
+		self.aBestCityRows = []
+		if self.iBestCity >= 0:
+			self.drawColonyByGood(iX, iY, iW, iH)
+			return
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_COLONIES", (self.rankingIcon(self.bColoniesAmount),)), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_COLONIES_HINT_ROWS", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
 		self.getScreen().setButtonGFC(self.newName("MSColonies"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		aColors = self.getSourceColors()
 		self.addLabel(u"<font=2>" + self.getLegend(aColors[:3], self.getSourceNames()[:3]) + u"</font>", iX + 12, iY + 36)
@@ -964,24 +1145,66 @@ class CvMarketStatsScreen:
 			szLabel = self.cut(szName, 24)
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
-			aRows.append((iSum, szLabel, aSums))
+			aRows.append((iSum, szLabel, aSums, iCity))
 		aRows.sort()
 		aRows.reverse()
 		if len(aRows) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_DATA", ()) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
 			return
 		aBars = []
-		for (iSum, szLabel, aSums) in aRows:
+		for (iSum, szLabel, aSums, iCity) in aRows:
 			aBars.append((szLabel, iSum, [(aSums[0], aColors[0]), (aSums[1], aColors[1]), (aSums[2], aColors[2])]))
-		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		iMaxRows = (iH - 80) / 28
+		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, iMaxRows)
+		# a transparent button over each row: the click shows the colony by good
+		for iRow in range(min(len(aRows), iMaxRows)):
+			self.aBestCityRows.append(aRows[iRow][3])
+			self.getScreen().setButtonGFC(self.newName("MSBestCity"), u"", "", iX + 12, iY + 68 + 28 * iRow, iW - 24, 26, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES_ROW + iRow, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
-	# the best goods: by the gold (standard) or by the amount of goods, a click on the title switches
-	def drawGoodsCard(self, dYields, iX, iY, iW, iH):
-		if self.bGoodsAmount:
-			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOODS_AMOUNT", ()), iX, iY, iW, iH)
+	# the colony of one row of the best colonies, by good: market, custom house and overflow sold, by the gold or the amount as the list of the colonies (independent
+	# of the colony of the dropdown); a click on the title still switches gold / amount, a click below it goes back to the list of the colonies
+	def drawColonyByGood(self, iX, iY, iW, iH):
+		szCity = u""
+		for (szName, iCity) in self.aCities:
+			if iCity == self.iBestCity:
+				szCity = szName
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_COLONY_BY_GOOD", (szCity, self.rankingIcon(self.bColoniesAmount))), iX, iY, iW, iH)
+		if self.bColoniesAmount:
+			aIndex = [MS_MARKET_AMOUNT, MS_CUSTOM_AMOUNT, MS_SURPLUS_AMOUNT]
 		else:
-			self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOODS", ()), iX, iY, iW, iH)
-		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_GOODS_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 200, 24)
+			aIndex = [MS_MARKET_GOLD, MS_CUSTOM_GOLD, MS_SURPLUS_GOLD]
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_COLONIES_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
+		aColors = self.getSourceColors()
+		self.addLabel(u"<font=2>" + self.getLegend(aColors[:3], self.getSourceNames()[:3]) + u"</font>", iX + 12, iY + 36)
+		dYields = self.dStats.get(self.iBestCity, {})
+		aRows = []
+		for iYield in dYields.keys():
+			aValues = dYields[iYield]
+			aSums = [aValues[aIndex[0]], aValues[aIndex[1]], aValues[aIndex[2]]]
+			iSum = aSums[0] + aSums[1] + aSums[2]
+			if iSum > 0:
+				aRows.append((iSum, iYield, aSums))
+		aRows.sort()
+		aRows.reverse()
+		if len(aRows) == 0:
+			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_DATA", ()) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
+		else:
+			aBars = []
+			for (iSum, iYield, aSums) in aRows:
+				aBars.append((self.cut(self.yieldLabel(iYield), 26), iSum, [(aSums[0], aColors[0]), (aSums[1], aColors[1]), (aSums[2], aColors[2])]))
+			self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		# below the title: back to the list of the colonies; the title: gold / amount (as in the list)
+		self.getScreen().setButtonGFC(self.newName("MSBestCityBack"), u"", "", iX, iY + 34, iW, iH - 34, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+		self.getScreen().setButtonGFC(self.newName("MSColonies"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+
+	# the best goods: by the gold (standard) or by the amount of goods, a click on the title switches; a click on a good shows it by colony (drawGoodByColony)
+	def drawGoodsCard(self, dYields, iX, iY, iW, iH):
+		self.aBestRows = []
+		if self.iBestGood >= 0:
+			self.drawGoodByColony(iX, iY, iW, iH)
+			return
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOODS", (self.rankingIcon(self.bGoodsAmount),)), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_GOODS_HINT_ROWS", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
 		# a transparent button over the title: the click switches between the gold and the amount
 		self.getScreen().setButtonGFC(self.newName("MSGoods"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOODS, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		aColors = self.getSourceColors()
@@ -1008,11 +1231,60 @@ class CvMarketStatsScreen:
 			else:
 				aPieces = [(aValues[MS_MARKET_GOLD], aColors[0]), (aValues[MS_CUSTOM_GOLD], aColors[1]), (aValues[MS_SURPLUS_GOLD], aColors[2])]
 			aBars.append((self.cut(self.yieldLabel(iYield), 26), iSum, aPieces))
-		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		iMaxRows = (iH - 80) / 28
+		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, iMaxRows)
+		# a transparent button over each row: the click shows the good by colony
+		for iRow in range(min(len(aRows), iMaxRows)):
+			self.aBestRows.append(aRows[iRow][1])
+			self.getScreen().setButtonGFC(self.newName("MSBest"), u"", "", iX + 12, iY + 68 + 28 * iRow, iW - 24, 26, WidgetTypes.WIDGET_GENERAL, BTN_GOODS_ROW + iRow, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+
+	# the good of one row of the best goods, by colony (all colonies, not only the one of the dropdown; that one is highlighted): market, custom house and overflow sold,
+	# by the gold or the amount as the list of the goods; a click on the title still switches gold / amount, a click below it goes back to the list of the goods
+	def drawGoodByColony(self, iX, iY, iW, iH):
+		szGood = gc.getYieldInfo(self.iBestGood).getDescription()
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_GOOD_BY_COLONY", (szGood, self.rankingIcon(self.bGoodsAmount))), iX, iY, iW, iH)
+		if self.bGoodsAmount:
+			aIndex = [MS_MARKET_AMOUNT, MS_CUSTOM_AMOUNT, MS_SURPLUS_AMOUNT]
+		else:
+			aIndex = [MS_MARKET_GOLD, MS_CUSTOM_GOLD, MS_SURPLUS_GOLD]
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_GOODS_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
+		aColors = self.getSourceColors()
+		self.addLabel(u"<font=2>" + self.getLegend(aColors[:3], self.getSourceNames()[:3]) + u"</font>", iX + 12, iY + 36)
+		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
+		aRows = []
+		for (szName, iCity) in self.aCities:
+			aValues = self.dStats.get(iCity, {}).get(self.iBestGood)
+			if aValues is None:
+				continue
+			aSums = [aValues[aIndex[0]], aValues[aIndex[1]], aValues[aIndex[2]]]
+			iSum = aSums[0] + aSums[1] + aSums[2]
+			if iSum <= 0:
+				continue
+			szLabel = self.cut(szName, 24)
+			if iCity == self.iCity:
+				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
+			aRows.append((iSum, szLabel, aSums))
+		aRows.sort()
+		aRows.reverse()
+		if len(aRows) == 0:
+			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_DATA", ()) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
+		else:
+			aBars = []
+			for (iSum, szLabel, aSums) in aRows:
+				aBars.append((szLabel, iSum, [(aSums[0], aColors[0]), (aSums[1], aColors[1]), (aSums[2], aColors[2])]))
+			self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		# below the title: back to the list of the goods; the title: gold / amount (as in the list)
+		self.getScreen().setButtonGFC(self.newName("MSBestBack"), u"", "", iX, iY + 34, iW, iH - 34, WidgetTypes.WIDGET_GENERAL, BTN_GOODS_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+		self.getScreen().setButtonGFC(self.newName("MSGoods"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOODS, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	def drawLostCard(self, dYields, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_LOST", ()), iX, iY, iW, iH)
 		cRed = self.getSourceColors()[3]
+		self.aLostRows = []
+		if self.iLostGood >= 0:
+			self.drawLostByColony(iX, iY, iW, iH, cRed)
+			return
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_LOST", ()), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_LOST_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
 		aRows = []
 		for iYield in dYields.keys():
 			if dYields[iYield][MS_LOST_VALUE] > 0:
@@ -1024,10 +1296,42 @@ class CvMarketStatsScreen:
 			return
 		aBars = []
 		for (iValue, iYield) in aRows:
-			szLabel = self.cut(self.yieldLabel(iYield), 18) + u" (" + self.groupDigits(dYields[iYield][MS_LOST_AMOUNT]) + u")"
+			szLabel = self.cut(self.yieldLabel(iYield), 18) + u" (" + self.groupDigits(dYields[iYield][MS_LOST_AMOUNT]) + u" %c)" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar() # behind the amount: the small box (as in the tiles)
 			aBars.append((szLabel, iValue, [(iValue, cRed)]))
 		self.addLabel(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_LOST_NOTE", ()) + u"</font>", iX + 12, iY + 36)
-		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		iMaxRows = (iH - 80) / 28
+		self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, iMaxRows)
+		# a transparent button over each row: the click shows the good by colony
+		for iRow in range(min(len(aRows), iMaxRows)):
+			self.aLostRows.append(aRows[iRow][1])
+			self.getScreen().setButtonGFC(self.newName("MSLost"), u"", "", iX + 12, iY + 68 + 28 * iRow, iW - 24, 26, WidgetTypes.WIDGET_GENERAL, BTN_LOST + iRow, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+
+	# the lost good of one row, by colony (all colonies, not only the one of the dropdown; that one is highlighted): the value lost and, in brackets, the amount; a click
+	# anywhere on the card goes back to the list of the goods
+	def drawLostByColony(self, iX, iY, iW, iH, cRed):
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_LOST_BY_COLONY", (gc.getYieldInfo(self.iLostGood).getDescription(),)), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_LOST_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
+		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
+		aRows = []
+		for (szName, iCity) in self.aCities:
+			aValues = self.dStats.get(iCity, {}).get(self.iLostGood)
+			if aValues is None or aValues[MS_LOST_VALUE] <= 0:
+				continue
+			szLabel = self.cut(szName, 18)
+			if iCity == self.iCity:
+				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
+			aRows.append((aValues[MS_LOST_VALUE], szLabel + u" (" + self.groupDigits(aValues[MS_LOST_AMOUNT]) + u" %c)" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()))
+		aRows.sort()
+		aRows.reverse()
+		if len(aRows) == 0:
+			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_LOSS", ()) + u"</font>", iX + 12, iY + 44, iW - 24, 60)
+		else:
+			self.addLabel(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_LOST_NOTE", ()) + u"</font>", iX + 12, iY + 36)
+			aBars = []
+			for (iValue, szLabel) in aRows:
+				aBars.append((szLabel, iValue, [(iValue, cRed)]))
+			self.drawBarList(aBars, iX + 12, iY + 68, iW - 24, (iH - 80) / 28)
+		self.getScreen().setButtonGFC(self.newName("MSLostBack"), u"", "", iX, iY, iW, iH, WidgetTypes.WIDGET_GENERAL, BTN_LOST_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	# the shares: gold by source, the custom house by port, the overflow sold against lost (amount)
 	def drawSharesCard(self, dYields, iX, iY, iW, iH):
@@ -1069,25 +1373,22 @@ class CvMarketStatsScreen:
 			self.addLabel(u"<font=2>" + self.getLegend(aShareColors, aLegendNames) + u"</font>", iX + 12, iRowY)
 			iRowY += 40
 
-	# the table of all goods (sorted by the gold, the most first, until a click on a header sorts it by that column)
-	def drawTableCard(self, dYields, iX, iY, iW, iH):
-		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_TABLE", ()), iX, iY, iW, iH)
-		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_ROW", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
+	# the headers of a table of the goods (the goods and the colonies): the names, the widths (the first column and the one of the average price are narrower than the others,
+	# the stock needed a column too) and, with bSort, the sorting mark and a transparent button over each header (the header of the game reports no clicks)
+	def addTableColumns(self, szTable, aColumns, iX, iY, iTableW, bSort):
 		screen = self.getScreen()
-		szTable = self.newName("MSTable")
-		aColumns = ["TXT_KEY_WTP_MS_COL_GOOD", "TXT_KEY_WTP_MS_COL_MARKET_AMOUNT", "TXT_KEY_WTP_MS_COL_MARKET_GOLD", "TXT_KEY_WTP_MS_COL_CUSTOM_AMOUNT", "TXT_KEY_WTP_MS_COL_CUSTOM_GOLD", "TXT_KEY_WTP_MS_COL_SURPLUS_AMOUNT", "TXT_KEY_WTP_MS_COL_SURPLUS_GOLD", "TXT_KEY_WTP_MS_COL_LOST_AMOUNT", "TXT_KEY_WTP_MS_COL_LOST_VALUE", "TXT_KEY_WTP_MS_COL_PRICE"]
-		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
-		iGoodW = 230
-		iOtherW = (iTableW - iGoodW - 20) / (len(aColumns) - 1)
+		iFirstW = 190
+		iPriceW = 90
+		iOtherW = (iTableW - iFirstW - iPriceW - 20) / (len(aColumns) - 2)
 		iColX = iX + 12
 		for i in range(len(aColumns)):
 			iColW = iOtherW
 			if i == 0:
-				iColW = iGoodW
+				iColW = iFirstW
+			elif i == len(aColumns) - 1:
+				iColW = iPriceW
 			szHead = localText.getText(aColumns[i], ())
-			if i == self.iSortCol:
+			if bSort and i == self.iSortCol:
 				# the column that the table is sorted by: highlighted, with the direction (v: biggest first, ^: smallest first)
 				if self.bSortDesc:
 					szMark = u" v"
@@ -1095,10 +1396,58 @@ class CvMarketStatsScreen:
 					szMark = u" ^"
 				szHead = self.colorTag(self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")) + szHead + szMark + u"</color>"
 			screen.setTableColumnHeader(szTable, i, u"<font=2>" + szHead + u"</font>", iColW)
-			# a transparent button over the header of the column: the click sorts the table (the header of the game reports no clicks)
-			szButton = self.newName("MSSort")
-			screen.setButtonGFC(szButton, u"", "", iColX, iY + 40, iColW, 24, WidgetTypes.WIDGET_GENERAL, BTN_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+			if bSort:
+				szButton = self.newName("MSSort")
+				screen.setButtonGFC(szButton, u"", "", iColX, iY + 40, iColW, 24, WidgetTypes.WIDGET_GENERAL, BTN_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 			iColX += iColW
+
+	# one row of a table of the goods: the name (a good or a colony), the sales and the losses, the stock and the average price of a piece that was sold (all ways together)
+	def addTableRow(self, szTable, szName, aValues, iStock, nColumns):
+		screen = self.getScreen()
+		cRed = self.getSourceColors()[3]
+		iRow = screen.appendTableRow(szTable)
+		screen.setTableText(szTable, 0, iRow, u"<font=2>" + szName + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+		aCells = [aValues[MS_MARKET_AMOUNT], aValues[MS_MARKET_GOLD], aValues[MS_CUSTOM_AMOUNT], aValues[MS_CUSTOM_GOLD], aValues[MS_SURPLUS_AMOUNT], aValues[MS_SURPLUS_GOLD], aValues[MS_LOST_AMOUNT], aValues[MS_LOST_VALUE]]
+		for i in range(len(aCells)):
+			szCell = u""
+			if aCells[i] != 0:
+				szCell = self.groupDigits(aCells[i])
+				if i >= 6:
+					szCell = self.colorTag(cRed) + szCell + u"</color>"
+			screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + szCell + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+		# the stock now (empty: none)
+		szStock = u""
+		if iStock != 0:
+			szStock = self.groupDigits(iStock)
+		screen.setTableText(szTable, nColumns - 2, iRow, u"<font=2>" + szStock + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+		iGold = aValues[MS_MARKET_GOLD] + aValues[MS_CUSTOM_GOLD] + aValues[MS_SURPLUS_GOLD]
+		iSoldAmount = aValues[MS_MARKET_AMOUNT] + aValues[MS_CUSTOM_AMOUNT] + aValues[MS_SURPLUS_AMOUNT]
+		szPrice = u""
+		if iSoldAmount > 0:
+			iPrice10 = (10 * iGold + iSoldAmount / 2) / iSoldAmount
+			szPrice = u"%d,%d" % (iPrice10 / 10, iPrice10 % 10)
+		screen.setTableText(szTable, nColumns - 1, iRow, u"<font=2>" + szPrice + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+
+	# the columns of the tables of the goods: the first one is the good or the colony, the last two are the stock and the average price
+	def getTableColumns(self, szFirst):
+		return [szFirst, "TXT_KEY_WTP_MS_COL_MARKET_AMOUNT", "TXT_KEY_WTP_MS_COL_MARKET_GOLD", "TXT_KEY_WTP_MS_COL_CUSTOM_AMOUNT", "TXT_KEY_WTP_MS_COL_CUSTOM_GOLD", "TXT_KEY_WTP_MS_COL_SURPLUS_AMOUNT", "TXT_KEY_WTP_MS_COL_SURPLUS_GOLD", "TXT_KEY_WTP_MS_COL_LOST_AMOUNT", "TXT_KEY_WTP_MS_COL_LOST_VALUE", "TXT_KEY_WTP_MS_COL_STOCK", "TXT_KEY_WTP_MS_COL_PRICE"]
+
+	# the table of all goods (sorted by the gold, the most first, until a click on a header sorts it by that column); Shift + click (or right click, or a double click) on a row
+	# shows that good by colony (drawTableByColony)
+	def drawTableCard(self, dYields, iX, iY, iW, iH):
+		if self.iTableGood >= 0:
+			self.drawTableByColony(iX, iY, iW, iH)
+			return
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_TABLE", ()), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_ROW", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 520, 24)
+		screen = self.getScreen()
+		szTable = self.newName("MSTable")
+		aColumns = self.getTableColumns("TXT_KEY_WTP_MS_COL_GOOD")
+		dStock = self.getStockOfChosen()
+		iTableW = iW - 24
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.setStyle(szTable, "Table_StandardCiv_Style")
+		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, True)
 		aRows = []
 		iSortCol = self.iSortCol
 		for iYield in dYields.keys():
@@ -1114,6 +1463,8 @@ class CvMarketStatsScreen:
 				aKey = 0
 				if iSoldSum > 0:
 					aKey = (10 * iGoldSum + iSoldSum / 2) / iSoldSum
+			elif iSortCol == len(aColumns) - 2:
+				aKey = dStock.get(iYield, 0)
 			else:
 				aKey = [aValues[MS_MARKET_AMOUNT], aValues[MS_MARKET_GOLD], aValues[MS_CUSTOM_AMOUNT], aValues[MS_CUSTOM_GOLD], aValues[MS_SURPLUS_AMOUNT], aValues[MS_SURPLUS_GOLD], aValues[MS_LOST_AMOUNT], aValues[MS_LOST_VALUE]][iSortCol - 1]
 			# (ties: by the gold of the sales, then by the lost value, so the order stays the same from click to click)
@@ -1121,29 +1472,50 @@ class CvMarketStatsScreen:
 		aRows.sort()
 		if self.bSortDesc:
 			aRows.reverse()
-		aRows = [(a[1], a[2], a[3]) for a in aRows]
-		cRed = self.getSourceColors()[3]
 		self.aTableRows = []
-		for (iGold, iLost, iYield) in aRows:
-			aValues = dYields[iYield]
-			iRow = screen.appendTableRow(szTable)
+		for tRow in aRows:
+			iYield = tRow[3]
 			self.aTableRows.append(iYield)
-			screen.setTableText(szTable, 0, iRow, u"<font=2>" + self.yieldLabel(iYield) + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
-			aCells = [aValues[MS_MARKET_AMOUNT], aValues[MS_MARKET_GOLD], aValues[MS_CUSTOM_AMOUNT], aValues[MS_CUSTOM_GOLD], aValues[MS_SURPLUS_AMOUNT], aValues[MS_SURPLUS_GOLD], aValues[MS_LOST_AMOUNT], aValues[MS_LOST_VALUE]]
-			for i in range(len(aCells)):
-				szCell = u""
-				if aCells[i] != 0:
-					szCell = self.groupDigits(aCells[i])
-					if i >= 6:
-						szCell = self.colorTag(cRed) + szCell + u"</color>"
-				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + szCell + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
-			# the average price of a piece that was sold (all ways together)
-			iSoldAmount = aValues[MS_MARKET_AMOUNT] + aValues[MS_CUSTOM_AMOUNT] + aValues[MS_SURPLUS_AMOUNT]
-			szPrice = u""
-			if iSoldAmount > 0:
-				iPrice10 = (10 * iGold + iSoldAmount / 2) / iSoldAmount
-				szPrice = u"%d,%d" % (iPrice10 / 10, iPrice10 % 10)
-			screen.setTableText(szTable, len(aColumns) - 1, iRow, u"<font=2>" + szPrice + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+			self.addTableRow(szTable, self.yieldLabel(iYield), dYields[iYield], dStock.get(iYield, 0), len(aColumns))
+		if len(aRows) == 0:
+			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_DATA", ()) + u"</font>", iX + 24, iY + 80, iW - 48, 60)
+
+	# the good of the table by colony: all colonies (not only the one of the dropdown; that one is highlighted), the same columns as the table of the goods, the most gold of the
+	# sales first; a click on a colony shows the curve of the good for that colony, a click on the title (or Shift + click on a row) goes back to the table of the goods
+	def drawTableByColony(self, iX, iY, iW, iH):
+		self.addCard(localText.getText("TXT_KEY_WTP_MS_CH_TABLE_BY_COLONY", (gc.getYieldInfo(self.iTableGood).getDescription(),)), iX, iY, iW, iH)
+		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_TABLE_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 520, 24)
+		screen = self.getScreen()
+		screen.setButtonGFC(self.newName("MSTableBack"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_TABLE_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+		szTable = self.newName("MSTable")
+		aColumns = self.getTableColumns("TXT_KEY_WTP_MS_COL_COLONY")
+		iTableW = iW - 24
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.setStyle(szTable, "Table_StandardCiv_Style")
+		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, False)
+		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
+		aRows = []
+		for (szName, iCity) in self.aCities:
+			aValues = self.dStats.get(iCity, {}).get(self.iTableGood)
+			iStock = 0
+			pCity = self.player.getCity(iCity)
+			if pCity != None and not pCity.isNone():
+				iStock = pCity.getYieldStored(self.iTableGood)
+			if aValues is None:
+				aValues = [0] * NUM_MS
+			if iStock == 0 and aValues == [0] * NUM_MS:
+				continue
+			iGoldSum = aValues[MS_MARKET_GOLD] + aValues[MS_CUSTOM_GOLD] + aValues[MS_SURPLUS_GOLD]
+			aRows.append((iGoldSum, aValues[MS_LOST_VALUE], szName, iCity, aValues, iStock))
+		aRows.sort()
+		aRows.reverse()
+		self.aTableRows = []
+		for (iGoldSum, iLost, szName, iCity, aValues, iStock) in aRows:
+			self.aTableRows.append(iCity) # (a click on the row: the curve of the good for this colony)
+			szLabel = szName
+			if iCity == self.iCity:
+				szLabel = self.colorTag(cHighlight) + szName + u"</color>"
+			self.addTableRow(szTable, szLabel, aValues, iStock, len(aColumns))
 		if len(aRows) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_DATA", ()) + u"</font>", iX + 24, iY + 80, iW - 48, 60)
 
@@ -1160,9 +1532,38 @@ class CvMarketStatsScreen:
 				# a click on a row of the table of the goods (the game cuts the digits off the end of the name of a widget in its events; the row is reported in the mouse Y):
 				# the curve of that good, with the last 20 turns first
 				iRow = inputClass.getMouseY()
+				bShift = (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP) or CyInterface().shiftKey() # (the game reports no right click of a table: Shift + click and the double click do the same)
+				if self.iTableGood >= 0:
+					# the table of one good by colony: Shift + click (or right click) or a double click goes back to the goods, a click on a colony shows the curve of the good for that colony
+					# (the first click of a double click already shows that curve; the second one goes back and shows the good of all colonies)
+					fNowBack = time.clock() # (not time.time(): it does not advance between the frames of the game)
+					bBack = iRow >= 0 and iRow < len(self.aTableRows) and self.aTableRows[iRow] == self.tLastTableClick[0] and fNowBack - self.tLastTableClick[1] < 0.5
+					if bShift or bBack:
+						self.tLastTableClick = (None, 0.0)
+						if bBack:
+							self.iGoodCity = -1
+						self.iTableGood = -1
+						self.drawDashboard()
+					elif iRow >= 0 and iRow < len(self.aTableRows):
+						self.tLastTableClick = (self.aTableRows[iRow], fNowBack)
+						self.iGood = self.iTableGood
+						self.iGoodCity = self.aTableRows[iRow]
+						self.setView(1)
+						self.drawDashboard()
+					return 1
 				if iRow >= 0 and iRow < len(self.aTableRows):
-					self.iGood = self.aTableRows[iRow]
-					self.iChartWin = 1
+					iYield = self.aTableRows[iRow]
+					fNow = time.clock() # (not time.time(): it does not advance between the frames of the game)
+					if bShift or (iYield == self.tLastTableClick[0] and fNow - self.tLastTableClick[1] < 0.5):
+						# Shift + click, right click or a double click (two clicks on the same row within half a second): this good by colony
+						self.tLastTableClick = (None, 0.0)
+						self.iTableGood = iYield
+						self.drawDashboard()
+						return 1
+					self.tLastTableClick = (iYield, fNow)
+					self.iGood = iYield
+					self.iGoodCity = -1
+					self.setView(1) # (the curve starts with the last 20 turns: the view and the tiles follow)
 					self.drawDashboard()
 				return 1
 			if inputClass.getFunctionName() == "MSCity":
@@ -1184,6 +1585,36 @@ class CvMarketStatsScreen:
 					else:
 						self.aKpiWindow[iTile] = (self.aKpiWindow[iTile] + 1) % len(KPI_WINDOWS)
 					self.drawDashboard()
+					return 1
+				elif iData == BTN_LOST_BACK:
+					self.iLostGood = -1
+					self.drawDashboard()
+					return 1
+				elif iData == BTN_COLONIES_BACK:
+					self.iBestCity = -1
+					self.drawDashboard()
+					return 1
+				elif iData >= BTN_COLONIES_ROW and iData < BTN_COLONIES_ROW + 40:
+					iRow = iData - BTN_COLONIES_ROW
+					if iRow < len(self.aBestCityRows):
+						self.iBestCity = self.aBestCityRows[iRow]
+						self.drawDashboard()
+					return 1
+				elif iData == BTN_GOODS_BACK:
+					self.iBestGood = -1
+					self.drawDashboard()
+					return 1
+				elif iData >= BTN_GOODS_ROW and iData < BTN_GOODS_ROW + 40:
+					iRow = iData - BTN_GOODS_ROW
+					if iRow < len(self.aBestRows):
+						self.iBestGood = self.aBestRows[iRow]
+						self.drawDashboard()
+					return 1
+				elif iData >= BTN_LOST and iData < BTN_LOST + 40:
+					iRow = iData - BTN_LOST
+					if iRow < len(self.aLostRows):
+						self.iLostGood = self.aLostRows[iRow]
+						self.drawDashboard()
 					return 1
 				elif iData >= BTN_SORT and iData < BTN_SORT + 20:
 					# a click on the header of a column of the table of the goods (right click: standard sorting): the same column turns the direction, another one starts with the biggest first
@@ -1208,21 +1639,32 @@ class CvMarketStatsScreen:
 					self.bGoodsAmount = not self.bGoodsAmount
 					self.drawDashboard()
 					return 1
+				elif iData == BTN_TABLE_BACK:
+					self.iTableGood = -1
+					self.drawDashboard()
+					return 1
 				elif iData == BTN_GOOD_BACK:
 					self.iGood = -1
+					self.iGoodCity = -1
+					self.drawDashboard()
+					return 1
+				elif iData == BTN_CHART and CyInterface().shiftKey():
+					# Shift + click: the start, then the end of a range of turns (the right click goes back to the periods)
+					self.rangeShiftClick()
+					self.drawDashboard()
+					return 1
+				elif iData == BTN_TREASURY:
+					self.bShowTreasury = not self.bShowTreasury
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_CHART:
-					# a click on the curve steps its period (right click: the whole game); the rest of the window stays as the view above has it
-					self.iChartWin = CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					# a click on the curve steps the period like the button of the view (right click: the whole game): the view, its text and all tiles follow
+					self.setView(CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_VIEW:
 					# a click steps the period of the view (the whole game, the last 20, 40, 60, 100 turns, again the whole game), right click: the whole game; the curve takes the period too
-					self.iView = CvTroLook.nextPeriod(self.iView, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
-					self.iChartWin = self.iView
-					self.drawViewButton()
-					self.readData()
+					self.setView(CvTroLook.nextPeriod(self.iView, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))
 					self.drawDashboard()
 					return 1
 		return 0

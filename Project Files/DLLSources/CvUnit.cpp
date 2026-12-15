@@ -1977,7 +1977,7 @@ void CvUnit::updateCombat(bool bQuick)
 				iGold += (iGold * getAnimalGoldChange()) / 100;
 				//WTP, ray, Animal Promotions increase gold from Animals - END
 				OOS_LOG_3("Gold for killling animal", getOwnerINLINE(), iGold);
-				GET_PLAYER(getOwnerINLINE()).changeGold(iGold);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_EVENTS); GET_PLAYER(getOwnerINLINE()).changeGold(iGold); } // WTP: the ledger of the treasury
 				szBuffer = gDLL->getText("TXT_KEY_ANIMAL_REWARD", pDefender->getUnitInfo().getDescription(), iGold);
 			}
 			// R&R, ray, changes to Wild Animals - END
@@ -6031,6 +6031,13 @@ void CvUnit::clearSpecialty()
 	{
 		pNewUnit->convert(this, false);
 		pCity->replaceCitizen(pNewUnit->getID(), getID(), false);
+		// WTP fix: replaceCitizen does nothing when the new unit cannot join the colony (e.g. the colony is in disorder); the new unit
+		// was not a citizen then, setColonistLocked crashed (no colony), and the old unit was deleted all the same. Now nothing changes.
+		if (kPlayer.getPopulationUnitCity(pNewUnit->getID()) != pCity)
+		{
+			pNewUnit->kill(false);
+			return;
+		}
 		pNewUnit->setColonistLocked(bLocked);
 		// TAC - Clear specialty fix - koma13 - START
 		//pCity->removePopulationUnit(this, true, NO_PROFESSION);
@@ -8834,7 +8841,7 @@ bool CvUnit::pillage()
 			if (iPillageGold > 0)
 			{
 				OOS_LOG("CvUnit::pillage gold", iPillageGold);
-				GET_PLAYER(getOwnerINLINE()).changeGold(iPillageGold);
+				{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE); GET_PLAYER(getOwnerINLINE()).changeGold(iPillageGold); } // WTP: the ledger of the treasury
 
 				szBuffer = gDLL->getText("TXT_KEY_MISC_PLUNDERED_GOLD_FROM_IMP", iPillageGold, GC.getImprovementInfo(pPlot->getImprovementType()).getTextKeyWide());
 				gDLL->UI().addPlayerMessage(getOwnerINLINE(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_PILLAGE", MESSAGE_TYPE_INFO, getButton(), COLOR_GREEN, pPlot->getX_INLINE(), pPlot->getY_INLINE());
@@ -9092,9 +9099,9 @@ void CvUnit::buyLandAfterAcquire()
 		}
 
 		OOS_LOG("CvUnit::buyLandAfterAcquire", m_iMoneyToBuyLand);
-		GET_PLAYER(m_ePlayerToBuyLand).changeGold((m_iMoneyToBuyLand * GLOBAL_DEFINE_BUY_PLOT_SELLER_INCOME_PERCENT) / 100);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LAND, -1, -1, getOwnerINLINE()); GET_PLAYER(m_ePlayerToBuyLand).changeGold((m_iMoneyToBuyLand * GLOBAL_DEFINE_BUY_PLOT_SELLER_INCOME_PERCENT) / 100); } // WTP: the ledger of the treasury
 		GET_PLAYER(getOwnerINLINE()).AI_changeGoldTradedTo(m_ePlayerToBuyLand, m_iMoneyToBuyLand);
-		GET_PLAYER(getOwnerINLINE()).changeGold(m_iMoneyToBuyLand * -1);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LAND, -1, -1, m_ePlayerToBuyLand); GET_PLAYER(getOwnerINLINE()).changeGold(m_iMoneyToBuyLand * -1); } // WTP: the ledger of the treasury
 
 		// WTP: paid land is treated like land bought when founding: the culture of the natives is gone and can't come back.
 		// The same plots as the price in doAcquireCheckNatives, the unit still stands in the conquered city
@@ -9514,7 +9521,7 @@ bool CvUnit::build(BuildTypes eBuild)
 	NotifyEntity((MissionTypes)GC.getBuildInfo(eBuild).getMissionType());
 
 	OOS_LOG("CvUnit::build", getTypeStr(eBuild));
-	GET_PLAYER(getOwnerINLINE()).changeGold(-(GET_PLAYER(getOwnerINLINE()).getBuildCost(plot(), eBuild)));
+	{ WtpLedgerScope kLedger(WTP_LEDGER_BUILDING); GET_PLAYER(getOwnerINLINE()).changeGold(-(GET_PLAYER(getOwnerINLINE()).getBuildCost(plot(), eBuild))); } // WTP: the ledger of the treasury
 
 	bFinished = plot()->changeBuildProgress(eBuild, workRate(false), getTeam());
 
@@ -10459,7 +10466,7 @@ void CvUnit::upgrade(UnitTypes eUnit)
 		return;
 	}
 
-	GET_PLAYER(getOwnerINLINE()).changeGold(-(upgradePrice(eUnit)));
+	{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); GET_PLAYER(getOwnerINLINE()).changeGold(-(upgradePrice(eUnit))); } // WTP: the ledger of the treasury
 
 	OOS_LOG("CvUnit::upgrade", getTypeStr(eUnit));
 	pUpgradeUnit = GET_PLAYER(getOwnerINLINE()).initUnit(eUnit, getProfession(), getX_INLINE(), getY_INLINE(), AI_getUnitAIType());
@@ -13494,6 +13501,9 @@ void CvUnit::doTransportStats()
 			m_aiTsSnapPrev.clear();
 			m_aiTsPlacesSnapCur.clear();
 			m_aiTsPlacesSnapPrev.clear();
+			m_aiTsGoodPlaces.clear();
+			m_aiTsGoodPlacesSnapCur.clear();
+			m_aiTsGoodPlacesSnapPrev.clear();
 			m_iTsRecentBlock = -1;
 			m_aiTsHistBase.clear();
 			m_aiTsHistory.clear();
@@ -13839,6 +13849,7 @@ void CvUnit::noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor, i
 		addTransportYieldStat(eYield, TSY_SOLD_GOLD, iSoldFor);
 		addTransportYieldStat(eYield, TSY_SOLD_TAX, std::max(0, iGross - iSoldFor));
 		addTransportPlace(wtpTransportPlace(this), iAmount, iSoldFor, 0);
+		addTransportGoodPlace(eYield, wtpTransportPlace(this), iAmount, iSoldFor);
 	}
 	else if (!g_bWtpTransportInDeal)
 	{
@@ -13848,12 +13859,14 @@ void CvUnit::noteTransportUnload(YieldTypes eYield, int iAmount, int iSoldFor, i
 		addTransportYieldStat(eYield, TSY_COLONY_AMOUNT, iAmount);
 		addTransportYieldStat(eYield, TSY_COLONY_VALUE, iEstimate);
 		addTransportPlace(wtpTransportPlace(this), iAmount, iEstimate, 0);
+		addTransportGoodPlace(eYield, wtpTransportPlace(this), iAmount, iEstimate);
 	}
 	else
 	{
 		// (a deal: the gold comes afterwards for all goods together, noteTransportDeliveredValue)
 		addTransportYieldStat(eYield, TSY_DEAL_AMOUNT, iAmount);
 		addTransportPlace(wtpTransportPlace(this), iAmount, 0, 0);
+		addTransportGoodPlace(eYield, wtpTransportPlace(this), iAmount, 0);
 	}
 	const int iPlace = wtpTransportPlace(this);
 	int iLeft = iAmount;
@@ -14025,6 +14038,27 @@ int CvUnit::getTransportYieldStat(YieldTypes eYield, int iTsy, bool bRecent) con
 	return (iIndex < (int)aiSnap.size()) ? iNow - aiSnap[iIndex] : iNow;
 }
 
+// the amount or the value of the entry of a good at a place in the last turns: the counter now minus the one at the start of the previous block
+int CvUnit::getTransportGoodPlaceRecent(int iIndex, int iValue) const
+{
+	if (iIndex < 0 || (iIndex + 1) * TSGP_SIZE > (int)m_aiTsGoodPlaces.size() || iValue <= TSGP_PLACE || iValue >= TSGP_SIZE)
+	{
+		return 0;
+	}
+	const int iYield = m_aiTsGoodPlaces[iIndex * TSGP_SIZE + TSGP_YIELD];
+	const int iPlace = m_aiTsGoodPlaces[iIndex * TSGP_SIZE + TSGP_PLACE];
+	int iNow = m_aiTsGoodPlaces[iIndex * TSGP_SIZE + iValue];
+	for (int i = 0; i + TSGP_SIZE <= (int)m_aiTsGoodPlacesSnapPrev.size(); i += TSGP_SIZE)
+	{
+		if (m_aiTsGoodPlacesSnapPrev[i + TSGP_YIELD] == iYield && m_aiTsGoodPlacesSnapPrev[i + TSGP_PLACE] == iPlace)
+		{
+			iNow -= m_aiTsGoodPlacesSnapPrev[i + iValue];
+			break;
+		}
+	}
+	return iNow;
+}
+
 int CvUnit::getTransportPlaceRecent(int iIndex, int iValue) const
 {
 	if (iIndex < 0 || (iIndex + 1) * TSP_SIZE > (int)m_aiTsPlaces.size() || iValue <= TSP_PLACE || iValue >= TSP_SIZE)
@@ -14128,6 +14162,46 @@ void CvUnit::addTransportPlace(int iPlace, int iAmount, int iValue, int iIdle)
 	m_aiTsPlaces[i + TSP_IDLE] += iIdle;
 }
 
+// WTP: what of a good was unloaded at a place (the amount and the value as in addTransportPlace); the list of the entries is kept short: an entry for a new place of a good,
+// when TSGP_MAX_ENTRIES exist, is summed up as place 0
+void CvUnit::addTransportGoodPlace(YieldTypes eYield, int iPlace, int iAmount, int iValue)
+{
+	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield < 0 || eYield >= NUM_YIELD_TYPES)
+	{
+		return;
+	}
+	int i = 0;
+	for (; i + TSGP_SIZE <= (int)m_aiTsGoodPlaces.size(); i += TSGP_SIZE)
+	{
+		if (m_aiTsGoodPlaces[i + TSGP_YIELD] == (int)eYield && m_aiTsGoodPlaces[i + TSGP_PLACE] == iPlace)
+		{
+			break;
+		}
+	}
+	if (i + TSGP_SIZE > (int)m_aiTsGoodPlaces.size())
+	{
+		if ((int)m_aiTsGoodPlaces.size() >= TSGP_MAX_ENTRIES * TSGP_SIZE)
+		{
+			iPlace = 0;
+			for (i = 0; i + TSGP_SIZE <= (int)m_aiTsGoodPlaces.size(); i += TSGP_SIZE)
+			{
+				if (m_aiTsGoodPlaces[i + TSGP_YIELD] == (int)eYield && m_aiTsGoodPlaces[i + TSGP_PLACE] == 0)
+				{
+					break;
+				}
+			}
+		}
+		if (i + TSGP_SIZE > (int)m_aiTsGoodPlaces.size())
+		{
+			m_aiTsGoodPlaces.push_back((int)eYield);
+			m_aiTsGoodPlaces.push_back(iPlace);
+			m_aiTsGoodPlaces.insert(m_aiTsGoodPlaces.end(), TSGP_SIZE - 2, 0);
+		}
+	}
+	m_aiTsGoodPlaces[i + TSGP_AMOUNT] += iAmount;
+	m_aiTsGoodPlaces[i + TSGP_VALUE] += iValue;
+}
+
 void CvUnit::addTransportYieldStat(YieldTypes eYield, int iTsy, int iChange)
 {
 	if (!GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield < 0 || eYield >= NUM_YIELD_TYPES || iTsy < 0 || iTsy >= NUM_TSY || iChange == 0)
@@ -14151,6 +14225,7 @@ void CvUnit::rollTransportStats()
 		getTransportFlatStats(aiFlat);
 		wtpStatsRecentApply(iStep, aiFlat, m_aiTsSnapCur, m_aiTsSnapPrev);
 		wtpStatsRecentApply(iStep, m_aiTsPlaces, m_aiTsPlacesSnapCur, m_aiTsPlacesSnapPrev);
+		wtpStatsRecentApply(iStep, m_aiTsGoodPlaces, m_aiTsGoodPlacesSnapCur, m_aiTsGoodPlacesSnapPrev);
 	}
 	std::vector<int> aiNow;
 	getTransportHistoryNow(aiNow);
@@ -14906,17 +14981,15 @@ bool CvUnit::setProfession(ProfessionTypes eProfession, bool bForce, bool bRemov
 		processProfession(getProfession(), 1, true, bRemoveYieldsFromCity);
 		resetPowder(); // WTP: new artillery starts with full black powder
 
-		bool shouldReloadEntity = true;
-		if (eOldProfession != NO_PROFESSION && m_eProfession != NO_PROFESSION)
-		{
-			const CvProfessionInfo& kOldProfessionInfo = GC.getProfessionInfo(eOldProfession);
-			const CvProfessionInfo& kProfession = GC.getProfessionInfo(eProfession);
-
-			// Reloading the unit entity is not necessary when changing citizen profession since the
-			// unit is not visible on the map while working inside the city 
-			if (kOldProfessionInfo.isCitizen() && kProfession.isCitizen())
-				shouldReloadEntity = false;
-		}
+		// Reloading the unit entity is not necessary when changing citizen profession since the
+		// unit is not visible on the map while working inside the city.
+		// WTP: the same for the change between a citizen profession and no profession: the city AI (AI_parallelAssignToBestJob) and the workforce
+		// plan take the displaced citizen to NO_PROFESSION for a moment and give it a citizen profession again; each change rebuilt the model of a
+		// unit that is not on the map (about 2,500 rebuilds per turn in a late game; the game engine keeps memory of the models it builds). When the
+		// unit leaves the city it gets a profession for the map, and that change rebuilds the model as before.
+		const bool bOldOffMap = (eOldProfession == NO_PROFESSION || GC.getProfessionInfo(eOldProfession).isCitizen());
+		const bool bNewOffMap = (m_eProfession == NO_PROFESSION || GC.getProfessionInfo(m_eProfession).isCitizen());
+		const bool shouldReloadEntity = !(bOldOffMap && bNewOffMap);
 		
 		if (shouldReloadEntity)
 		{ 
@@ -15217,6 +15290,157 @@ bool CvUnit::canHaveProfession(ProfessionTypes eProfession, bool bBumpOther, con
 	// bonus instead (CvCity::getBarracksDefensePercent)
 
 
+	return true;
+}
+
+// WTP: for the profession popup: what is missing for a profession the unit cannot have yet?
+// Returns true if the profession is blocked only by requirements that can be fulfilled (equipment not in stock in the city, no free place in the building, gold in Europe;
+// a special building that is not built does not count) and fills szMissing with a text of them. Returns false if the profession is
+// available (nothing missing) or blocked for good (the unit type / civilization / profession does not allow it): such professions are not shown.
+// The checks mirror canHaveProfession (keep both in sync).
+bool CvUnit::getProfessionMissing(ProfessionTypes eProfession, CvWString& szMissing) const
+{
+	szMissing.clear();
+	if (eProfession == NO_PROFESSION || eProfession == getProfession())
+	{
+		return false;
+	}
+	if (GC.getUnitInfo(getUnitType()).getProfessionsNotAllowed(eProfession))
+	{
+		return false;
+	}
+	const CvProfessionInfo& kNewProfession = GC.getProfessionInfo(eProfession);
+	CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
+	if (!kOwner.isProfessionValid(eProfession, getUnitType()))
+	{
+		return false;
+	}
+	if (eProfession == PROFESSION_WHALING_BOAT_WORKING && !isWhalingBoat())
+	{
+		return false;
+	}
+	if (eProfession == PROFESSION_FISHING_BOAT_WORKING && !isFishingBoat())
+	{
+		return false;
+	}
+	for (int i = 0; i < kNewProfession.getNumYieldsProduced(); i++)
+	{
+		if (kNewProfession.getYieldsProduced(i) == YIELD_EDUCATION && m_pUnitInfo->getStudentWeight() <= 0)
+		{
+			return false;
+		}
+	}
+	if (kOwner.isMilitaryEquipBlocked())
+	{
+		int iFreePool;
+		if (CvPlayer::getMilitaryProfessionUpkeep(eProfession, iFreePool) > 0)
+		{
+			return false; // (blocked for this turn, not something the player can fulfil here)
+		}
+	}
+
+	// (the colony as canHaveProfession finds it: the one of the plot first, else the one the unit works in)
+	CvCity* pCity = NULL;
+	if (plot() != NULL && plot()->getOwnerINLINE() == getOwnerINLINE())
+	{
+		pCity = plot()->getPlotCity();
+	}
+	if (pCity == NULL)
+	{
+		pCity = kOwner.getPopulationUnitCity(getID());
+	}
+	const bool bEuropeUnit = (pCity == NULL && kOwner.getEuropeUnitById(getID()) != NULL);
+	std::vector<CvWString> aszMissing;
+
+	if (pCity != NULL)
+	{
+		if (pCity->AI_isWorkforceHack())
+		{
+			return false;
+		}
+		if (!canLeaveCity() && !kNewProfession.isCitizen())
+		{
+			return false;
+		}
+		if (!kNewProfession.isCitizen() && movesLeft() <= 0 && kOwner.getCivilizationInfo().getDefaultProfession() != eProfession)
+		{
+			return false;
+		}
+		// equipment that is not in stock
+		if (kOwner.hasContentsYieldEquipmentAmountSecure(getProfession()) || kOwner.hasContentsYieldEquipmentAmount(eProfession))
+		{
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				int iYieldCarried = kOwner.getYieldEquipmentAmountSecure(getProfession(), eYield);
+				if (eYield == YIELD_BLACK_POWDER)
+				{
+					iYieldCarried = std::max(0, iYieldCarried - getPowderShortfall());
+				}
+				const int iYieldRequired = kOwner.getYieldEquipmentAmount(eProfession, eYield);
+				if (iYieldRequired > 0)
+				{
+					const int iLack = iYieldRequired - iYieldCarried - pCity->getYieldStored(eYield);
+					if (iLack > 0)
+					{
+						CvWString szYield;
+						szYield.Format(L"%c %s", GC.getYieldInfo(eYield).getChar(), GC.getYieldInfo(eYield).getDescription());
+						aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_YIELD", iLack, szYield.GetCString()));
+					}
+				}
+			}
+		}
+		// special building
+		if (kNewProfession.getSpecialBuilding() != NO_SPECIALBUILDING)
+		{
+			if (pCity->getProfessionOutput(eProfession, this) <= 0)
+			{
+				return false; // (the building is not built: not shown, not even greyed)
+			}
+			else if (!pCity->isAvailableProfessionSlot(eProfession, this))
+			{
+				aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_SLOT"));
+			}
+		}
+		else if (!pCity->isAvailableProfessionSlot(eProfession, this))
+		{
+			aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_SLOT"));
+		}
+	}
+	else if (bEuropeUnit && !kOwner.isEurope())
+	{
+		const int iLackGold = getEuropeProfessionChangeCost(eProfession) - kOwner.getGold();
+		if (iLackGold > 0)
+		{
+			aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_GOLD", iLackGold));
+		}
+		if (kOwner.hasContentsYieldEquipmentAmount(eProfession))
+		{
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				if (!kOwner.isYieldEuropeTradable(eYield) && kOwner.getYieldEquipmentAmount(eProfession, eYield) > kOwner.getYieldEquipmentAmount(getProfession(), eYield))
+				{
+					return false; // (not for sale in Europe: cannot be fulfilled here)
+				}
+			}
+		}
+	}
+	else
+	{
+		return false;
+	}
+
+	if (aszMissing.empty())
+	{
+		return false;
+	}
+	for (size_t i = 0; i < aszMissing.size(); ++i)
+	{
+		if (i > 0)
+		{
+			szMissing += L", ";
+		}
+		szMissing += aszMissing[i];
+	}
 	return true;
 }
 
@@ -17208,7 +17432,7 @@ int CvUnit::getTriggerValue(EventTriggerTypes eTrigger, const CvPlot* pPlot, boo
 
 	if (!isEmpty(kTrigger.getPythonCanDoUnit()))
 	{
-		long lResult;
+		long lResult = 0; // WTP: a call that fails (a function missing in CvRandomEventInterface.py) gives 0, the trigger is not done (it was undefined)
 
 		CyArgsList argsList;
 		argsList.add(eTrigger);
@@ -18197,6 +18421,10 @@ void CvUnit::setColonistLocked(bool bNewValue)
 			CvCity* pCity = GET_PLAYER(getOwnerINLINE()).getPopulationUnitCity(getID());
 
 			FAssert(pCity != NULL);
+			if (pCity == NULL)
+			{
+				return; // WTP fix: not a citizen (no colony to read the worked plot from)
+			}
 
 			CvPlot* pPlot = pCity->getPlotWorkedByUnit(this);
 
@@ -18442,11 +18670,11 @@ bool CvUnit::raidTreasury(CvCity* pCity)
 	}
 
 	OOS_LOG("Raid gold A", iNumTotalGold);
-	GET_PLAYER(getOwnerINLINE()).changeGold(iNumTotalGold);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_TREASURE, -1, -1, eTargetPlayer); GET_PLAYER(getOwnerINLINE()).changeGold(iNumTotalGold); } // WTP: the ledger of the treasury
 	if (NO_PLAYER != eTargetPlayer)
 	{
 		OOS_LOG("Raid gold B", iNumTotalGold);
-		GET_PLAYER(eTargetPlayer).changeGold(-iNumTotalGold);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, -1, -1, getOwnerINLINE()); GET_PLAYER(eTargetPlayer).changeGold(-iNumTotalGold); } // WTP: the ledger of the treasury
 	}
 
 	GET_TEAM(getTeam()).AI_changeDamages(pCity->getTeam(), -iNumTotalGold);
@@ -19965,6 +20193,13 @@ void CvUnit::grantFreedom()
 	{
 		pNewUnit->convert(this, false);
 		pCity->replaceCitizen(pNewUnit->getID(), getID(), false);
+		// WTP fix: replaceCitizen does nothing when the new unit cannot join the colony (e.g. the colony is in disorder); the new unit
+		// was not a citizen then, setColonistLocked crashed (no colony), and the old unit was deleted all the same. Now nothing changes.
+		if (kPlayer.getPopulationUnitCity(pNewUnit->getID()) != pCity)
+		{
+			pNewUnit->kill(false);
+			return;
+		}
 		pNewUnit->setColonistLocked(bLocked);
 
 		if (kPlayer.getPopulationUnitCity(getID()) != NULL)
@@ -19983,7 +20218,7 @@ void CvUnit::grantFreedom()
 
 	if (iReleasePrice > 0)
 	{
-		kPlayer.changeGold(-iReleasePrice);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); kPlayer.changeGold(-iReleasePrice); } // WTP: the ledger of the treasury
 	}
 
 	// A Prisoner of War released into indentured service must serve for a while
@@ -20081,7 +20316,7 @@ void CvUnit::sellSlave()
 
 	CvPlayer& kPlayer = GET_PLAYER(getOwnerINLINE());
 
-	kPlayer.changeGold(iSellPrice);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); kPlayer.changeGold(iSellPrice); } // WTP: the ledger of the treasury
 
 	kill(false);
 }

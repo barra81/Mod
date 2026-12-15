@@ -371,6 +371,14 @@ enum SavegameVariableTypes
 	PlayerSave_GcIds, // WTP: history of the production chains
 	PlayerSave_GcRows,
 	PlayerSave_GcLastTurn,
+	PlayerSave_LedgerKinds, // WTP: the ledger of the treasury (see CvPlayer::noteLedger)
+	PlayerSave_LedgerStart,
+	PlayerSave_LedgerTotals,
+	PlayerSave_LedgerTurns,
+	PlayerSave_LedgerTurnLast,
+	PlayerSave_LedgerEntries,
+	PlayerSave_LedgerBlock,
+	PlayerSave_LedgerCities,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -614,6 +622,14 @@ const char* getSavedEnumNamePlayer(SavegameVariableTypes eType)
 	case PlayerSave_GcLastTurn: return "PlayerSave_GcLastTurn";
 	case PlayerSave_GoldTurns: return "PlayerSave_GoldTurns";
 	case PlayerSave_GoldTurnLast: return "PlayerSave_GoldTurnLast";
+	case PlayerSave_LedgerKinds: return "PlayerSave_LedgerKinds";
+	case PlayerSave_LedgerStart: return "PlayerSave_LedgerStart";
+	case PlayerSave_LedgerTotals: return "PlayerSave_LedgerTotals";
+	case PlayerSave_LedgerTurns: return "PlayerSave_LedgerTurns";
+	case PlayerSave_LedgerTurnLast: return "PlayerSave_LedgerTurnLast";
+	case PlayerSave_LedgerEntries: return "PlayerSave_LedgerEntries";
+	case PlayerSave_LedgerBlock: return "PlayerSave_LedgerBlock";
+	case PlayerSave_LedgerCities: return "PlayerSave_LedgerCities";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -724,6 +740,15 @@ void CvPlayer::resetSavedData(PlayerTypes eID, bool bConstructorCall)
 	m_iUpkeepHistBlock = -1;
 	m_aiGoldTurns.clear();
 	m_iGoldTurnLast = -1;
+	m_iLedgerKinds = WTP_LEDGER_NUM;
+	m_iLedgerStart = -1;
+	m_aiLedgerTotals.clear();
+	m_aiLedgerTurns.clear();
+	m_iLedgerTurnLast = -1;
+	m_aiLedgerEntries.clear();
+	m_iLedgerBlock = -1;
+	m_mapLedgerCityTurns.clear();
+	m_mapLedgerIndex.clear();
 	m_iExpertQueueRevision = 0;
 
 	m_eID = eID;
@@ -1231,6 +1256,27 @@ void CvPlayer::read(CvSavegameReader reader)
 		case PlayerSave_GcLastTurn: reader.Read(m_iGcLastTurn); break;
 		case PlayerSave_GoldTurns: reader.Read(m_aiGoldTurns); break;
 		case PlayerSave_GoldTurnLast: reader.Read(m_iGoldTurnLast); break;
+		case PlayerSave_LedgerKinds: reader.Read(m_iLedgerKinds); break;
+		case PlayerSave_LedgerStart: reader.Read(m_iLedgerStart); break;
+		case PlayerSave_LedgerTotals: reader.Read(m_aiLedgerTotals); break;
+		case PlayerSave_LedgerTurns: reader.Read(m_aiLedgerTurns); break;
+		case PlayerSave_LedgerTurnLast: reader.Read(m_iLedgerTurnLast); break;
+		case PlayerSave_LedgerEntries: reader.Read(m_aiLedgerEntries); break;
+		case PlayerSave_LedgerBlock: reader.Read(m_iLedgerBlock); break;
+		case PlayerSave_LedgerCities:
+			{
+				// city ID, number of values, the values (income and expenses per turn)
+				std::vector<int> aiFlat;
+				reader.Read(aiFlat);
+				m_mapLedgerCityTurns.clear();
+				for (int iPos = 0; iPos + 2 <= (int)aiFlat.size();)
+				{
+					const int iCount = std::max(0, std::min(aiFlat[iPos + 1], (int)aiFlat.size() - iPos - 2));
+					m_mapLedgerCityTurns[aiFlat[iPos]] = std::vector<int>(aiFlat.begin() + iPos + 2, aiFlat.begin() + iPos + 2 + iCount);
+					iPos += 2 + iCount;
+				}
+			}
+			break;
 
 		case PlayerSave_CacheUpdate:
 			// Updating cache prior to reading anything, which relies on cache to load properly or set other caches
@@ -1267,6 +1313,8 @@ void CvPlayer::read(CvSavegameReader reader)
 	{
 		wtpStatsConvertOldHistory(m_aiUpkeepHistory, m_iUpkeepHistBlock, UPH_SIZE, true);
 	}
+	convertLedgerKinds(); // WTP: a ledger with fewer kinds (older version)
+	m_mapLedgerIndex.clear();
 
 	// We need to defer this until we have loaded the actual m_units
 	if (iTempUnitId != -1)
@@ -1637,6 +1685,24 @@ void CvPlayer::write(CvSavegameWriter writer)
 		writer.Write(PlayerSave_GoldTurns, m_aiGoldTurns);
 	}
 	writer.Write(PlayerSave_GoldTurnLast, m_iGoldTurnLast, -1);
+	if (m_iLedgerStart >= 0)
+	{
+		writer.Write(PlayerSave_LedgerKinds, m_iLedgerKinds, -1); // (always written: a save without it has no ledger)
+		writer.Write(PlayerSave_LedgerStart, m_iLedgerStart, -1);
+		writer.Write(PlayerSave_LedgerTotals, m_aiLedgerTotals);
+		writer.Write(PlayerSave_LedgerTurns, m_aiLedgerTurns);
+		writer.Write(PlayerSave_LedgerTurnLast, m_iLedgerTurnLast, -1);
+		writer.Write(PlayerSave_LedgerEntries, m_aiLedgerEntries);
+		writer.Write(PlayerSave_LedgerBlock, m_iLedgerBlock, -1);
+		std::vector<int> aiFlat;
+		for (std::map<int, std::vector<int> >::const_iterator it = m_mapLedgerCityTurns.begin(); it != m_mapLedgerCityTurns.end(); ++it)
+		{
+			aiFlat.push_back(it->first);
+			aiFlat.push_back((int)it->second.size());
+			aiFlat.insert(aiFlat.end(), it->second.begin(), it->second.end());
+		}
+		writer.Write(PlayerSave_LedgerCities, aiFlat);
+	}
 	// expert queue - end
 
 	writer.Write(PlayerSave_END);

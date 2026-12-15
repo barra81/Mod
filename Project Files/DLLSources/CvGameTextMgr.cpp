@@ -12214,6 +12214,7 @@ void CvGameTextMgr::setUnitLayerInfo(UnitLayerOptionTypes eOption, CvWString& sz
 // WTP: the details of the statistics of transports for the trade route manager (several transports added up), as lines with tabs:
 // Y yield, then the NUM_TSY numbers (CvUnit::TransportYieldStats);
 // P place key, name, amount unloaded, value unloaded, turns standing still;
+// G a good at a place: the good, the place key (as in P), the amount unloaded there, the value (the lines of the places of one good; only with numbers);
 // D turns near an enemy, automation stopped for an enemy, attacked, turns in service;
 // B start turn of the block, then the CvUnit::TSH_SIZE numbers of the history (the blocks of WTP_STATS_HISTORY_BLOCK turns, oldest first; the last line
 // is the block that runs now, so far)
@@ -12222,6 +12223,7 @@ CvWString wtpTransportDetailText(const std::vector<const CvUnit*>& aUnits, bool 
 	CvWString szText;
 	std::vector<int> aiYield(NUM_YIELD_TYPES * CvUnit::NUM_TSY, 0);
 	std::vector<int> aiPlaces; // place, amount, value, idle
+	std::vector<int> aiGoodPlaces; // good, place, amount, value (CvUnit::TSGP_...)
 	int aiDanger[4] = { 0, 0, 0, 0 };
 	std::map<int, std::vector<int> > mapHistory; // block -> numbers
 	for (size_t iUnit = 0; iUnit < aUnits.size(); ++iUnit)
@@ -12258,6 +12260,31 @@ CvWString wtpTransportDetailText(const std::vector<const CvUnit*>& aUnits, bool 
 			for (int iValue = CvUnit::TSP_AMOUNT; iValue <= CvUnit::TSP_IDLE; ++iValue)
 			{
 				aiPlaces[i + iValue] += bRecent ? pUnit->getTransportPlaceRecent(iIndex, iValue) : aiUnitPlaces[iIndex * CvUnit::TSP_SIZE + iValue];
+			}
+		}
+		// (the goods per place: the entries of the same good and place of all transports are added up)
+		const std::vector<int>& aiUnitGoodPlaces = pUnit->getTransportGoodPlaces();
+		for (int iIndex = 0; (iIndex + 1) * CvUnit::TSGP_SIZE <= (int)aiUnitGoodPlaces.size(); ++iIndex)
+		{
+			const int iGood = aiUnitGoodPlaces[iIndex * CvUnit::TSGP_SIZE + CvUnit::TSGP_YIELD];
+			const int iGoodPlace = aiUnitGoodPlaces[iIndex * CvUnit::TSGP_SIZE + CvUnit::TSGP_PLACE];
+			size_t i = 0;
+			for (; i + CvUnit::TSGP_SIZE <= aiGoodPlaces.size(); i += CvUnit::TSGP_SIZE)
+			{
+				if (aiGoodPlaces[i + CvUnit::TSGP_YIELD] == iGood && aiGoodPlaces[i + CvUnit::TSGP_PLACE] == iGoodPlace)
+				{
+					break;
+				}
+			}
+			if (i + CvUnit::TSGP_SIZE > aiGoodPlaces.size())
+			{
+				aiGoodPlaces.push_back(iGood);
+				aiGoodPlaces.push_back(iGoodPlace);
+				aiGoodPlaces.insert(aiGoodPlaces.end(), CvUnit::TSGP_SIZE - 2, 0);
+			}
+			for (int iValue = CvUnit::TSGP_AMOUNT; iValue <= CvUnit::TSGP_VALUE; ++iValue)
+			{
+				aiGoodPlaces[i + iValue] += bRecent ? pUnit->getTransportGoodPlaceRecent(iIndex, iValue) : aiUnitGoodPlaces[iIndex * CvUnit::TSGP_SIZE + iValue];
 			}
 		}
 		const int aiDangerStats[4] = { CvUnit::TS_DANGER_TURNS, CvUnit::TS_DANGER_STOPS, CvUnit::TS_ATTACKED, CvUnit::TS_TURNS };
@@ -12323,6 +12350,14 @@ CvWString wtpTransportDetailText(const std::vector<const CvUnit*>& aUnits, bool 
 			// (place 0: the places that did not fit any more, Python names them)
 			const CvWString szName = (aiPlaces[i] == 0) ? CvWString() : wtpTransportPlaceName(aiPlaces[i]);
 			szText += CvWString::format(L"P\t%d\t%s\t%d\t%d\t%d\n", aiPlaces[i], szName.GetCString(), aiPlaces[i + 1], aiPlaces[i + 2], aiPlaces[i + 3]);
+		}
+	}
+	// (G: a good at a place: good, place (as in the P lines), amount, value)
+	for (size_t i = 0; i + CvUnit::TSGP_SIZE <= aiGoodPlaces.size(); i += CvUnit::TSGP_SIZE)
+	{
+		if (aiGoodPlaces[i + CvUnit::TSGP_AMOUNT] != 0 || aiGoodPlaces[i + CvUnit::TSGP_VALUE] != 0)
+		{
+			szText += CvWString::format(L"G\t%d\t%d\t%d\t%d\n", aiGoodPlaces[i + CvUnit::TSGP_YIELD], aiGoodPlaces[i + CvUnit::TSGP_PLACE], aiGoodPlaces[i + CvUnit::TSGP_AMOUNT], aiGoodPlaces[i + CvUnit::TSGP_VALUE]);
 		}
 	}
 	szText += CvWString::format(L"D\t%d\t%d\t%d\t%d\n", aiDanger[0], aiDanger[1], aiDanger[2], aiDanger[3]);

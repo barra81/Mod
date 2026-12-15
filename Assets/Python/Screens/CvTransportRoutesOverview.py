@@ -55,7 +55,18 @@ BTN_PLACES_PAGE = 39216 # + 0 / + 1: the same for the card "Destinations"
 BTN_IDLE_PAGE = 39218 # + 0 / + 1: the same for the card "Standing still"
 BTN_GOODS_PAGE = 39214 # + 0 / + 1: the same for the card "Value by good" of the details (more goods than fit in the card)
 BTN_RANK_RUNS_PAGE = 39212 # + 0 / + 1: the same for the ranking of the runs
+GOLD_FIGURES = (("TXT_KEY_WTP_TRO_CH_VALUE", 0), ("TXT_KEY_WTP_TRO_CH_PAID", 1), ("TXT_KEY_WTP_TRO_CH_TAX", 2), ("TXT_KEY_WTP_TRO_CH_BALANCE", 3), ("TXT_KEY_WTP_TRO_CH_EUROPE", 0), ("TXT_KEY_WTP_TRO_CH_AFRICA", 0), ("TXT_KEY_WTP_TRO_CH_ROYAL", 0), ("TXT_KEY_WTP_TRO_CH_DEAL", 0), ("TXT_KEY_WTP_TRO_CH_COLONY", 0)) # the figures of the card of the gold and the sources of the revenue (statistics window): (title, color: 0 green, 1 red, 2 yellow, 3 blue)
 RANK_ROWS = 12 # the rows of a page of the two rankings of the statistics window
+BTN_DET_CARD_ROW = 39300 # + the row of the card "Value by good" (details page): the click lists the transports for that good (the same for the cards of the destinations and of standing still)
+BTN_DET_PLACES_ROW = 39350 # + the row of the card of the destinations
+BTN_DET_IDLE_ROW = 39400 # + the row of the card of standing still
+BTN_DET_CARD_BACK = 39290 # a click on the rows of the card "Value by good" in its view of one good by transport goes back to the goods
+BTN_DET_PLACES_BACK = 39291 # the same for the card of the destinations
+BTN_DET_IDLE_BACK = 39292 # the same for the card of standing still
+BTN_DET_TABLE_BACK = 39293 # the title of the table of one good by transport: the click goes back to the table of the goods
+BTN_GOLD_ROW = 39230 # + the figure (GOLD_FIGURES) of the card of the gold or of the sources of the revenue (statistics window, overview): the click lists the transports for it
+BTN_GOLD_BACK = 39203 # the title of that list of the transports: the click goes back to the figures
+BTN_GOLD_PAGE = 39220 # + 0 / + 1: the pages of that list (more than RANK_ROWS transports)
 BTN_RANK_RUNS = 39201 # the title of the ranking of the runs: the click steps through empty, up to half, more than half, full
 BTN_STAT_TILE = 39000 # + the number of the tile of the statistics window: the click steps its time window (STAT_WINDOWS), the right click goes back
 BTN_DET_GOOD_BACK = 39121 # the title of the curve of one good (details): the click goes back to the curve of the earnings
@@ -65,12 +76,21 @@ HISTORY_BLOCK = 1 # turns per block of the history (WTP_STATS_HISTORY_BLOCK of t
 STAT_WINDOWS = CvTroLook.PERIODS # the turns that the tiles step through (0: the view as it is chosen)
 BTN_STATS_VIEW = 30015 # the statistics window: everything since the transports are in service, or the last turns (DLL: wtpStatsRecentStartTurn)
 BTN_GROWTH = 30016 # opens the window of the growth and production of the colonies (CvGrowthStatsScreen), the same way
+BTN_BALANCE = 30017 # opens the window of the balance (income and expenses of the player, CvBalanceStatsScreen), the same way
 BTN_MARKETS = 30013 # opens the window of the markets and custom houses of the colonies (CvMarketStatsScreen); closing it opens the manager again
 BTN_DANGER = 35000 # + the slot of the column: enemies near: the transport stops (waits for orders) / goes on and only evades them (COMMAND_IGNORE_DANGER)
 
 # the trade routes that can be assigned to a transport (CyPlayer.getViableTradeRoutes is the slow part of opening the window): kept for the turn,
 # unit ID -> ((turn, number of cities), routes). Reopening the window within the turn reads only which of them are assigned now.
 g_RouteCache = {}
+
+# does a unit of the group have room for cargo? (a ship with units on board does not pass canAssignTradeRoute, but it is a transport and is listed)
+def hasCargoSpace(pGroup):
+	for iUnit in range(pGroup.getNumUnits()):
+		pUnit = pGroup.getUnitAt(iUnit)
+		if pUnit != None and not pUnit.isNone() and pUnit.cargoSpace() > 0:
+			return True
+	return False
 
 def readViableRoutes(pPlayer, pHead):
 	aRoutes = []
@@ -194,7 +214,7 @@ class CvTransportRoutesOverview:
 		self.aShownRoutes = {} # slot -> the routes in the order of the rows
 		self.aVisible = [] # indices of the transports that pass the filters
 		self.iTypeFilter = 1 # 0 trade routes (R: transports with assigned routes), 1 fully automatic (Shift+Alt+C, the standard when the window opens), 2 native trade / native supply automation,
-		# 3 manual transports (not automated in any way and without an assigned route: the player moves them by hand; the place to give a transport its first routes)
+		# 3 manual transports (not fully automatic and without an assigned route: moved by hand, or with another automation such as treasures; the place to give a transport its first routes)
 		self.iMiniBottom = 0
 		self.szTip = None # the text in the box below the minimap
 		self.aPopupLines = []
@@ -233,11 +253,22 @@ class CvTransportRoutesOverview:
 		self.iRankGoldPages = 1
 		self.iRankRunsPage = 0
 		self.iRankRunsPages = 1
+		self.iGoldDetail = -1 # the card of the gold and of the sources of the revenue (overview) lists the transports for this figure (GOLD_FIGURES), -1: the figures as they are
+		self.iGoldPage = 0 # the page of that list and how many pages it has (set when it is drawn)
+		self.iGoldPages = 1
 		self.iDetSortCol = -1 # the table of the goods of the details page: the column that it is sorted by (-1: by the value) and the direction
 		self.bDetSortDesc = True
 		self.iDetCurveWin = 0 # the period of the curve of the details page: the number in STAT_WINDOWS
+		self.tDetRange = None # a range of turns of the curve of the details page (two Shift + clicks on it: first and last turn); it replaces the period for the curve and the tiles that were not stepped
+		self.iDetPick = -1 # the turn of the first Shift + click of a range (-1: none)
 		self.iDetGood = -1 # the good of the curve of the details page (a click on a row of the table of the goods chooses it), -1: the curve of the earnings
-		self.aDetTableRows = [] # the goods of the rows of the table of the goods of the details (the click on a row)
+		self.aDetTableRows = [] # the goods of the rows of the table of the goods of the details (the click on a row; in the view by place: the places)
+		self.iDetTableGood = -1 # the table of the goods lists the places that received this good (Shift + click, right click or double click on its row), -1: the goods
+		self.tDetLastClick = (None, 0.0) # the last click on a row of the table of the details: (the good of the row, time), for the double click
+		self.iDetCardGood = -1 # the card "Value by good" lists the transports for this good, -1: the goods
+		self.iDetPlaceKey = None # the card of the destinations lists the transports for this place (the key of the place), None: the places
+		self.iDetIdleKey = None # the same for the card of standing still
+		self.dRowIds = {} # per base of the buttons of the rows of a card (drawDetailBars): what its shown rows stand for (the good or the place)
 		self.tSwitches = None # where the switches of the statistics window are (for their help texts), None without them
 		self.tDetailChart = None # the curve of the page of the details (for the line under the cursor, see updateDetailHover)
 		self.iPopupSlot = 0 # the column and the kind (log or statistics) of the statistics window of one transport (it is made again by the switches)
@@ -274,7 +305,8 @@ class CvTransportRoutesOverview:
 				pHead = SelectionGroup.getHeadUnit()
 				if pHead != None and not pHead.isNone():
 					self.Transports.append(self.readNative(SelectionGroup, pHead))
-			elif SelectionGroup.canAssignTradeRoute(-1, False):
+			elif SelectionGroup.canAssignTradeRoute(-1, False) or hasCargoSpace(SelectionGroup):
+				# (a transport with units on board is listed too, without routes until the units are unloaded: see readTransport)
 				pHead = SelectionGroup.getHeadUnit()
 				if pHead != None and not pHead.isNone():
 					self.Transports.append(self.readTransport(SelectionGroup, pHead))
@@ -324,12 +356,20 @@ class CvTransportRoutesOverview:
 		self.EXIT_Y = self.YResolution - 45
 		self.NAV_Y = self.EXIT_Y - 42
 		self.updateColumnLayout()
-		self.MINI_Y = self.TOOLBAR_Y + 8 * 42 + 52 # below the buttons and the note of the stop button
+		self.MINI_Y = self.TOOLBAR_Y + 9 * 42 + 52 # below the buttons and the note of the stop button
 		self.iSelectedUnit = -1 # the transport that was clicked: it blinks on the minimap
 		tRestore = self.takeRestore()
+		# a new opening (not the return from the window of the markets) starts with the statistics of all transports of the first group that has statistics (see pickStatsGroup)
+		bOpenTotal = False
+		if tRestore is None:
+			iPicked = self.pickStatsGroup()
+			if iPicked >= 0:
+				self.iTypeFilter = iPicked
+				bOpenTotal = True
 		self.szTip = None # (the box of the help text is new when the window opens)
 		self.bStatsDetails = False
 		self.bStatsRecent = False
+		self.iDetCurveWin = 0 # (the view of the statistics starts with the whole service)
 		self.tDetailChart = None
 		self.fBlink = 0.0
 		self.bBlinkOn = True
@@ -363,6 +403,11 @@ class CvTransportRoutesOverview:
 		self.drawColumns()
 		self.refreshMinimap() # (the transports of the list are known now)
 		self.restorePopup(tRestore)
+		if bOpenTotal:
+			try:
+				self.showTotal(1)
+			except:
+				pass
 		return 0
 
 	# the state that the overview had before the window of the markets and custom houses opened (see openMarkets): the filters, the search, the page and the marks
@@ -386,6 +431,7 @@ class CvTransportRoutesOverview:
 		try:
 			self.bStatsDetails = dRestore["details"]
 			self.bStatsRecent = dRestore["recent"]
+			self.iDetCurveWin = dRestore["period"]
 			if dRestore["popup"] == "total":
 				self.showTotal(dRestore["totalShown"], True)
 			else:
@@ -441,10 +487,10 @@ class CvTransportRoutesOverview:
 		iW = self.LEFT_W
 		iY = self.TOOLBAR_Y
 		screen.addDropDownBoxGFC("TROType", iX, iY, iW, WidgetTypes.WIDGET_GENERAL, -1, -1, FontTypes.GAME_FONT)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_ROUTES", ()), 0, 0, False)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_MANUAL", ()), 3, 3, False)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_AUTO", ()), 1, 1, True)
-		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_NATIVE", ()), 2, 2, False)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_ROUTES", ()), 0, 0, self.iTypeFilter == 0)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_MANUAL", ()), 3, 3, self.iTypeFilter == 3)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_AUTO", ()), 1, 1, self.iTypeFilter == 1)
+		screen.addPullDownString("TROType", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_NATIVE", ()), 2, 2, self.iTypeFilter == 2)
 		iY += 42
 		screen.addDropDownBoxGFC("TRODomain", iX, iY, iW, WidgetTypes.WIDGET_GENERAL, -1, -1, FontTypes.GAME_FONT)
 		screen.addPullDownString("TRODomain", localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_LAND_SEA", ()), 0, 0, True)
@@ -462,8 +508,10 @@ class CvTransportRoutesOverview:
 		screen.setButtonGFC("TROMarkets", u"<font=2>" + localText.getText("TXT_KEY_WTP_TRO_BTN_MARKETS", ()) + u"</font>", "", iX, self.TOOLBAR_Y + 5 * 42 - 2, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_MARKETS, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 		# below it: the window of the growth and production of the colonies
 		screen.setButtonGFC("TROGrowth", u"<font=2>" + localText.getText("TXT_KEY_WTP_TRO_BTN_GROWTH", ()) + u"</font>", "", iX, self.TOOLBAR_Y + 6 * 42 - 2, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GROWTH, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
-		# below the danger buttons: the statistics of all transports that are shown, added up (window of the statistics), and the button that stops them all
-		iY += 84 + 84 + 42
+		# below it: the window of the balance (income and expenses of the player)
+		screen.setButtonGFC("TROBalance", u"<font=2>" + localText.getText("TXT_KEY_WTP_TRO_BTN_BALANCE", ()) + u"</font>", "", iX, self.TOOLBAR_Y + 7 * 42 - 2, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_BALANCE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		# below the windows: the statistics of all transports that are shown, added up (window of the statistics), and the button that stops them all
+		iY += 84 + 84 + 42 + 42
 		self.iTotalX = iX
 		self.iTotalY = iY - 2
 		self.iTotalW = iW
@@ -624,7 +672,30 @@ class CvTransportRoutesOverview:
 		self.oSearch.find(self.szQuery, self.dCandidates)
 		self.szSuggestion = self.oSearch.szSuggestion
 
-	# the group of the dropdown "type" (trade routes (R), manual transports, fully automatic, native trade); the groups do not overlap; the filter of land and sea and the search come on top
+	# the group that the window opens with: the first one that has statistics, in the order fully automatic, trade routes, manual (with another automation), native trade (land and
+	# sea together); -1: none has statistics yet. Early in the game only the manual transports may have some, as soon as the fully automatic ones or those with routes have them they
+	# come first
+	def pickStatsGroup(self):
+		iOld = self.iTypeFilter
+		iFound = -1
+		for iGroup in (1, 0, 3, 2):
+			self.iTypeFilter = iGroup
+			aUnits = []
+			for dTransport in self.Transports:
+				if self.inGroup(dTransport):
+					aUnits.append(str(dTransport["unit"]))
+			if len(aUnits) == 0:
+				continue
+			try:
+				if len(self.getStatLines(self.player.getTransportStatsSumText(u",".join(aUnits)), False)) > 0:
+					iFound = iGroup
+					break
+			except:
+				pass
+		self.iTypeFilter = iOld
+		return iFound
+
+	# the group of the dropdown "type" (trade routes (R), manual transports and those with another automation, fully automatic, native trade); the groups do not overlap; the filter of land and sea and the search come on top
 	# of it. The total statistics use the group and the filter of land and sea
 	def inGroup(self, dTransport):
 		# the ships of the native trade have the third view, all others the others
@@ -640,7 +711,7 @@ class CvTransportRoutesOverview:
 		if self.iTypeFilter == 1:
 			return bAuto
 		if self.iTypeFilter == 3:
-			return (not bAuto) and iAssigned == 0 and not dTransport.get("otherAuto", False)
+			return (not bAuto) and iAssigned == 0 # (manual or another automation such as treasures; not the fully automatic ones and not the ones with routes)
 		return True
 
 	# the name of the group for the texts of the total statistics, as the dropdowns show it
@@ -751,7 +822,14 @@ class CvTransportRoutesOverview:
 		dTransport["auto"] = (int(pGroup.getAutomateType()) == int(AutomateTypes.AUTOMATE_TRANSPORT_FULL))
 		dTransport["otherAuto"] = (int(pGroup.getAutomateType()) != int(AutomateTypes.NO_AUTOMATE) and not dTransport["auto"]) # (automated in another way: not "manual")
 		dTransport["autoType"] = int(pGroup.getAutomateType()) # (to put the automation back, see restoreTransport)
+		dTransport["autoName"] = u"" # (the name of another automation, for the * after the name and the tooltip of the unit)
+		if dTransport["otherAuto"]:
+			try:
+				dTransport["autoName"] = gc.getAutomateInfo(dTransport["autoType"]).getDescription()
+			except:
+				dTransport["autoName"] = u"?"
 		dTransport["rawName"] = pHead.getNameNoDesc()
+		dTransport["unitsAboard"] = not pGroup.canAssignTradeRoute(-1, False) # (units on board: no routes can be assigned, only yields as cargo allow that)
 		dTransport["evade"] = pHead.isIgnoreDanger()
 		pPlot = pHead.plot()
 		szWhere = u"(%d, %d)" % (pHead.getX(), pHead.getY())
@@ -790,6 +868,10 @@ class CvTransportRoutesOverview:
 			if t[8]:
 				return (1, t[2], t[1], t)
 			return (0, t)
+		if dTransport["unitsAboard"]:
+			aRoutes = []
+			dAssigned = {}
+			dOriginal = {}
 		aRoutes.sort(key=sortRoutes)
 		dTransport["routes"] = aRoutes
 		dTransport["assigned"] = dAssigned
@@ -918,6 +1000,8 @@ class CvTransportRoutesOverview:
 		screen.setImageButton(szUnit, dTransport["button"], iX, self.HEAD_Y, 48, 48, WidgetTypes.WIDGET_GENERAL, BTN_UNIT + iSlot, -1)
 		screen.show(szUnit)
 		szName = dTransport["name"]
+		if dTransport.get("otherAuto", False) and not dTransport.get("native", False):
+			szName = szName + u"*" # (another automation than the full one: the tooltip of the unit names it)
 		if dTransport["size"] > 1:
 			szName = szName + u" (%d)" % dTransport["size"]
 		# a click on the name renames the transport
@@ -1204,6 +1288,8 @@ class CvTransportRoutesOverview:
 				break
 			dTransport = self.Transports[self.aVisible[iIndex]]
 			iX = self.aColumnX[iSlot]
+			if dTransport.get("otherAuto", False) and not dTransport.get("native", False):
+				aRects.append((iX, self.HEAD_Y, 48, 48, "TXT_KEY_WTP_TRO_TIP_OTHERAUTO", dTransport["autoName"]))
 			aRects.append((iX + 56, self.HEAD_Y + 2, self.COL_WIDTH - 56, 24, "TXT_KEY_WTP_TRO_TIP_NAME", None))
 			if dTransport.get("manualSet", False):
 				aRects.append((iX + 56, self.HEAD_Y + 46, 170, 26, "TXT_KEY_WTP_TRO_TIP_MANUAL_UNDO", None))
@@ -1475,6 +1561,15 @@ class CvTransportRoutesOverview:
 		finally:
 			self.setStatsRecent(False)
 
+	# sets the period of the view (the number in CvTroLook.PERIODS; 0: the whole service): the button of the view, the curve and all tiles take it, and the figures that the DLL
+	# counts (bStatsRecent) show its last turns (the DLL has only the last 10 to 20 turns; the history by turn follows the period exactly)
+	def setStatsPeriod(self, iIndex):
+		self.tDetRange = None
+		self.iDetPick = -1
+		self.iDetCurveWin = iIndex
+		self.aStatWindow = [iIndex] * 6
+		self.bStatsRecent = (iIndex > 0)
+
 	def setStatsRecent(self, bRecent):
 		try:
 			self.player.setTransportStatsRecent(bRecent)
@@ -1614,7 +1709,7 @@ class CvTransportRoutesOverview:
 			elif iChartW >= 1000:
 				# two blocks side by side: the figures of the statistics (as before), and standing still and the comparison of the transports
 				iBlockW = (iChartW - 24) / 2
-				self.drawCharts(aChartData, iChartX, iChartY, iBlockW, iChartH)
+				self.drawCharts(aChartData, iChartX, iChartY, iBlockW, iChartH, aUnits)
 				self.drawCharts2(aChartData, aUnits, iChartX + iBlockW + 24, iChartY, iBlockW, iChartH)
 			else:
 				self.drawCharts(aChartData, iChartX, iChartY, iChartW, iChartH)
@@ -1742,7 +1837,7 @@ class CvTransportRoutesOverview:
 		return iColor
 
 	# the diagrams in the area right of the table: the utilization of the turns, the gold, the sources of the revenue, the goods of the logged turns
-	def drawCharts(self, aData, iX, iY, iW, iHeight):
+	def drawCharts(self, aData, iX, iY, iW, iHeight, aUnits = None):
 		cRed = self.getChartColor("COLOR_NEGATIVE_TEXT", "COLOR_EMPTY")
 		cYellow = self.getChartColor("COLOR_YELLOW", "COLOR_CITY_BLUE")
 		cBlue = self.getChartColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE")
@@ -1756,7 +1851,7 @@ class CvTransportRoutesOverview:
 		iBarH = 22
 		iRow = 24
 		# 1. the utilization of the turns in service: empty, up to half, more than half, full
-		self.addChartText(localText.getText("TXT_KEY_WTP_TRO_CH_UTIL", (aData[0],)), iX, iY, iW, iRow)
+		self.addChartText(u"<font=2b>" + localText.getText("TXT_KEY_WTP_TRO_CH_UTIL", (aData[0],)) + u"</font>", iX, iY, iW, iRow)
 		iY += iRow
 		self.addChartBar(iX, iY, iW, iBarH, [float(iEmpty) / iTurns, float(iHalf) / iTurns, float(iMiddle) / iTurns, float(iFull) / iTurns], [cRed, cYellow, cBlue, cGreen])
 		iY += iBarH + 4
@@ -1770,15 +1865,33 @@ class CvTransportRoutesOverview:
 		iPaid = min(max(0, aData[7]), max(0, iValue))
 		aParts = [(max(0, iValue - aData[7]), cGreen), (iPaid, cRed), (aData[8], cYellow)]
 		aGold = [(localText.getText("TXT_KEY_WTP_TRO_CH_VALUE", ()), iValue + aData[8], cGreen, aParts), (localText.getText("TXT_KEY_WTP_TRO_CH_PAID", ()), aData[7], cRed), (localText.getText("TXT_KEY_WTP_TRO_CH_TAX", ()), aData[8], cYellow), (localText.getText("TXT_KEY_WTP_TRO_CH_BALANCE", ()), iValue - aData[7], cBlue)]
-		iY = self.drawBarRows(localText.getText("TXT_KEY_WTP_TRO_CH_GOLD", ()), aGold, iX, iY, iW)
+		# (with the transports of a window, a click on a row lists the transports for that figure: it covers the gold and the sources of the revenue)
+		bByTransport = (aUnits is not None and len(aUnits) >= 2)
+		if bByTransport and self.iGoldDetail >= 0:
+			iY = self.drawGoldByTransport(aUnits, iX, iY, iW)
+			return
+		aGoldIds = None
+		if bByTransport:
+			aGoldIds = [BTN_GOLD_ROW, BTN_GOLD_ROW + 1, BTN_GOLD_ROW + 2, BTN_GOLD_ROW + 3]
+		iTitleY = iY
+		iY = self.drawBarRows(localText.getText("TXT_KEY_WTP_TRO_CH_GOLD", ()), aGold, iX, iY, iW, None, aGoldIds)
+		if bByTransport:
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_ROWS", ()), iX, iTitleY, iW)
 		iY += 12
 		# 3. the sources of the revenue
 		aRev = []
+		aRevIds = []
 		for (szKey, iIndex) in (("TXT_KEY_WTP_TRO_CH_EUROPE", 9), ("TXT_KEY_WTP_TRO_CH_AFRICA", 10), ("TXT_KEY_WTP_TRO_CH_ROYAL", 11), ("TXT_KEY_WTP_TRO_CH_DEAL", 12), ("TXT_KEY_WTP_TRO_CH_COLONY", 13)):
 			if aData[iIndex] != 0:
 				aRev.append((localText.getText(szKey, ()), aData[iIndex], cGreen))
+				aRevIds.append(BTN_GOLD_ROW + iIndex - 5) # (GOLD_FIGURES: 4 to 8)
 		if len(aRev) > 0:
-			iY = self.drawBarRows(localText.getText("TXT_KEY_WTP_TRO_CH_REVENUE", ()), aRev, iX, iY, iW)
+			if not bByTransport:
+				aRevIds = None
+			iTitleY = iY
+			iY = self.drawBarRows(localText.getText("TXT_KEY_WTP_TRO_CH_REVENUE", ()), aRev, iX, iY, iW, None, aRevIds)
+			if bByTransport:
+				self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_ROWS", ()), iX, iTitleY, iW)
 			iY += 12
 		# 4. the goods of the logged turns (one transport): on board (blue) and unloaded (green) per turn, the newest turn on top
 		iLog = aData[15]
@@ -1786,7 +1899,7 @@ class CvTransportRoutesOverview:
 			iMax = 1
 			for i in range(iLog):
 				iMax = max(iMax, aData[16 + 3 * i + 1] + aData[16 + 3 * i + 2])
-			self.addChartText(localText.getText("TXT_KEY_WTP_TRO_CH_LOG", (iLog,)), iX, iY, iW, iRow)
+			self.addChartText(u"<font=2b>" + localText.getText("TXT_KEY_WTP_TRO_CH_LOG", (iLog,)) + u"</font>", iX, iY, iW, iRow)
 			iY += iRow
 			for i in range(iLog - 1, -1, -1):
 				if iY + iBarH > iHeight:
@@ -1813,7 +1926,7 @@ class CvTransportRoutesOverview:
 		if len(aData) > iIdleIndex:
 			iTurns = max(1, aData[0])
 			iIdle = max(0, min(aData[iIdleIndex], aData[0]))
-			self.addChartText(localText.getText("TXT_KEY_WTP_TRO_CH_IDLE", (aData[0],)), iX, iY, iW, iRow)
+			self.addChartText(u"<font=2b>" + localText.getText("TXT_KEY_WTP_TRO_CH_IDLE", (aData[0],)) + u"</font>", iX, iY, iW, iRow)
 			iY += iRow
 			self.addChartBar(iX, iY, iW, iBarH, [float(iIdle) / iTurns, float(iTurns - iIdle) / iTurns, 0.0, 0.0], [cRed, cGreen, cEmpty, cEmpty])
 			iY += iBarH + 4
@@ -1910,10 +2023,10 @@ class CvTransportRoutesOverview:
 		return (iY, iPage, iPages)
 
 	# the small hint at the right end of the title row of a diagram that a click switches
-	def addChartHint(self, szText, iX, iY, iW):
+	def addChartHint(self, szText, iX, iY, iW, iHintW = 230, iRightGap = 0):
 		screen = self.getScreen()
 		szName = "TROChartT" + self.nextChartId()
-		screen.addMultilineText(szName, u"<font=1>" + szText + u"</font>", iX + iW - 230, iY + 3, 230, 22, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+		screen.addMultilineText(szName, u"<font=1>" + szText + u"</font>", iX + iW - iHintW - iRightGap, iY + 3, iHintW, 22, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		screen.show(szName)
 		self.aChartWidgets.append(szName)
 
@@ -1928,11 +2041,12 @@ class CvTransportRoutesOverview:
 	# what the bar shows), it is not in the figure that stands right of the bar
 	# aRows: (text, figure, color) per bar; an optional 4th element is a list of up to 4 parts (amount, color) that the bar is split into instead (the figure
 	# is the printed number and the length of the bar, the parts should add up to it)
-	def drawBarRows(self, szTitle, aRows, iX, iY, iW, iMaxValue = None):
+	# aButtonIds: one button id per row (a transparent button over the row, made after its texts), None: no buttons
+	def drawBarRows(self, szTitle, aRows, iX, iY, iW, iMaxValue = None, aButtonIds = None):
 		iBarH = 22
 		MAX_LABEL = 34
 		cEmpty = self.getChartColor("COLOR_EMPTY", "COLOR_EMPTY")
-		self.addChartText(szTitle, iX, iY, iW, 24)
+		self.addChartText(u"<font=2b>" + szTitle + u"</font>", iX, iY, iW, 24) # (the heading of a diagram in bold)
 		iY += 24
 		iMax = 1
 		if iMaxValue is not None:
@@ -1940,7 +2054,9 @@ class CvTransportRoutesOverview:
 		else:
 			for tRow in aRows:
 				iMax = max(iMax, abs(tRow[1]))
+		iRowNumber = -1
 		for tRow in aRows:
+			iRowNumber += 1
 			aFractions = [float(abs(tRow[1])) / iMax, 0.0, 0.0, 0.0]
 			aColors = [tRow[2], cEmpty, cEmpty, cEmpty]
 			if len(tRow) > 3:
@@ -1959,8 +2075,63 @@ class CvTransportRoutesOverview:
 			self.addChartText(szLabel, iX, iY, 250, iBarH)
 			self.addChartBar(iX + 250, iY, iW - 250 - 120, iBarH, aFractions, aColors)
 			self.addChartText(self.groupDigits(tRow[1]), iX + iW - 110, iY, 110, iBarH)
+			if aButtonIds is not None and iRowNumber < len(aButtonIds):
+				self.addChartButton(iX, iY, iW, iBarH + 2, aButtonIds[iRowNumber])
 			iY += iBarH + 3
 		return iY
+
+	# the card of the gold and of the sources of the revenue as a list of the transports of the window: the figure that was clicked (GOLD_FIGURES) per transport, the biggest
+	# first, from the height of the first row of the gold; a click on the title goes back. The figures of a transport are the ones of the card (see drawCharts)
+	def drawGoldByTransport(self, aUnits, iX, iY, iW):
+		cGreen = self.getChartColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
+		cRed = self.getChartColor("COLOR_NEGATIVE_TEXT", "COLOR_EMPTY")
+		cYellow = self.getChartColor("COLOR_YELLOW", "COLOR_CITY_BLUE")
+		cBlue = self.getChartColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE")
+		(szKey, cColor) = GOLD_FIGURES[self.iGoldDetail]
+		cColor = (cGreen, cRed, cYellow, cBlue)[cColor]
+		dNames = {}
+		for iIndex in self.aVisible:
+			dNames[self.Transports[iIndex]["unit"]] = self.Transports[iIndex]["name"]
+		aList = []
+		for iUnit in aUnits:
+			try:
+				aUnitData = self.readChartData(0, self.player.getUnit(iUnit).getTransportChartData())
+			except:
+				aUnitData = None
+			if aUnitData is None:
+				continue
+			iFigure = self.getGoldFigure(aUnitData, self.iGoldDetail)
+			if iFigure == 0:
+				continue
+			szName = dNames.get(iUnit, None)
+			if szName is None:
+				szName = self.player.getUnit(iUnit).getName()
+			aList.append((iFigure, szName))
+		aList.sort()
+		aList.reverse()
+		aRows = []
+		for tFigure in aList:
+			aRows.append((tFigure[1], tFigure[0], cColor))
+		iTitleY = iY
+		(iY, self.iGoldPage, self.iGoldPages) = self.drawRankList(localText.getText("TXT_KEY_WTP_TRO_CH_BY_TRANSPORT", (localText.getText(szKey, ()),)), localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_BACK", ()), aRows, iX, iY, iW, BTN_GOLD_BACK, BTN_GOLD_PAGE, self.iGoldPage)
+		# a click on a row goes back too, like in the windows of the markets and of the growth (the button is made after the rows, it covers them and not the buttons of the pages)
+		iShown = min(RANK_ROWS, len(aRows) - self.iGoldPage * RANK_ROWS)
+		if iShown > 0:
+			self.addChartButton(iX, iTitleY + 24, iW, 25 * iShown, BTN_GOLD_BACK)
+		return iY
+
+	# one figure of the card of the gold or of the sources of the revenue (GOLD_FIGURES) from the data of the statistics (aData of drawCharts)
+	def getGoldFigure(self, aData, iFigure):
+		iValue = aData[6] - aData[13]
+		if iFigure == 0:
+			return iValue + aData[8] # unloaded value before the taxes and fees
+		elif iFigure == 1:
+			return aData[7] # paid for the goods
+		elif iFigure == 2:
+			return aData[8] # taxes and fees
+		elif iFigure == 3:
+			return iValue - aData[7] # earnings
+		return aData[iFigure + 5] # the sources of the revenue: Europe, Africa, Port Royal, deals, colonies (9 to 13)
 
 	# --- the dashboard of the statistics window: tiles, switches, the page of the details (data: DLL, CyPlayer.getTransportDetailData) ---
 
@@ -1989,6 +2160,35 @@ class CvTransportRoutesOverview:
 				aRows.append((iTurn, dTurns.get(iTurn, [0, 0, 0])))
 		return aRows
 
+	# the gold of the goods of the last iTurns completed turns (the period of the curve): {good: [sold gold, bought gold, value unloaded in colonies]}, from the history per turn and
+	# good (it has no amounts of goods and no places, so only the value by good in gold follows the period)
+	def readGoodWindowSums(self, aUnits, iTurns, tRange = None):
+		dSums = {}
+		try:
+			szData = self.player.getTransportGoodHistoryData(u",".join([str(i) for i in aUnits]))
+		except:
+			return dSums
+		iLast = gc.getGame().getGameTurn() - 1
+		iFirst = iLast - iTurns + 1
+		if tRange is not None:
+			(iFirst, iLast) = tRange # (a chosen range of turns, both included)
+		for szLine in szData.split(u"\n"):
+			aParts = szLine.split(u"\t")
+			if len(aParts) < 5:
+				continue
+			try:
+				iTurn = int(aParts[0])
+				if iTurn < iFirst or iTurn > iLast:
+					continue
+				iYield = int(aParts[1])
+				if not dSums.has_key(iYield):
+					dSums[iYield] = [0, 0, 0]
+				for i in range(3):
+					dSums[iYield][i] += int(aParts[2 + i])
+			except:
+				pass
+		return dSums
+
 	# the details of the transports added up: "yields" good -> [sold amount, sold gold, taxes, bought amount, bought gold, colony amount, colony value, deal amount],
 	# "places" [(key, name, amount, value, turns standing still)], "danger" [turns near an enemy, stops, attacked, turns], "blocks" [(start turn, [earnings,
 	# slots, colony value, turns])] (the last block is the one that runs now). None without data
@@ -1999,7 +2199,7 @@ class CvTransportRoutesOverview:
 			szData = self.player.getTransportDetailData(u",".join([str(i) for i in aUnits]), self.bStatsRecent)
 		except:
 			return None
-		dDetail = {"yields": {}, "places": [], "danger": [0, 0, 0, 0], "blocks": [], "blocksX": {}, "units": list(aUnits)}
+		dDetail = {"yields": {}, "places": [], "goodplaces": [], "danger": [0, 0, 0, 0], "blocks": [], "blocksX": {}, "units": list(aUnits)}
 		for szLine in szData.split(u"\n"):
 			aParts = szLine.split(u"\t")
 			try:
@@ -2010,6 +2210,8 @@ class CvTransportRoutesOverview:
 					if int(aParts[1]) == 0:
 						szName = localText.getText("TXT_KEY_WTP_TRO_DT_PLACE_OTHER", ())
 					dDetail["places"].append((int(aParts[1]), szName, int(aParts[3]), int(aParts[4]), int(aParts[5])))
+				elif aParts[0] == u"G" and len(aParts) >= 5:
+					dDetail["goodplaces"].append((int(aParts[1]), int(aParts[2]), int(aParts[3]), int(aParts[4])))
 				elif aParts[0] == u"D" and len(aParts) >= 5:
 					dDetail["danger"] = [int(x) for x in aParts[1:5]]
 				elif aParts[0] == u"B" and len(aParts) >= 6:
@@ -2073,6 +2275,11 @@ class CvTransportRoutesOverview:
 			return szText[:iMax - 3] + u"..."
 		return szText
 
+	# the figure of the tiles of the earnings: the earnings, then after a slash the "theoretical" earnings in blue (the colors of the curve of the colonies): the value
+	# of the goods that were only moved between colonies (value of Europe, no sale, no gold: aData[13]); one gold sign at the end
+	def twoFigures(self, iEarn, iColony, cBlue, cWhite, szGold):
+		return self.groupDigits(iEarn) + u"</color>" + self.colorTag(cWhite) + u" / </color>" + self.colorTag(cBlue) + self.groupDigits(iColony) + szGold
+
 	# the tiles with the key figures; returns their height
 	def drawStatTiles(self, aData, dDetail, iX, iY, iW):
 		iH = 84
@@ -2085,6 +2292,7 @@ class CvTransportRoutesOverview:
 		cGreen = self.getChartColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
 		cRed = self.getChartColor("COLOR_NEGATIVE_TEXT", "COLOR_EMPTY")
 		cWhite = self.getChartColor("COLOR_WHITE", "COLOR_WHITE")
+		cBlue = self.getChartColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE")
 		cEarn = cGreen
 		if iEarnings < 0:
 			cEarn = cRed
@@ -2097,8 +2305,8 @@ class CvTransportRoutesOverview:
 			iUtil = 100 * aData[4] / aData[5]
 		szGold = u"%c" % gc.getSymbolID(FontSymbols.GOLD_CHAR)
 		aTiles = [
-			("TXT_KEY_WTP_TRO_TILE_EARNINGS", self.groupDigits(iEarnings) + szGold, localText.getText("TXT_KEY_WTP_TRO_TILE_EARNINGS_SUB", ()), cEarn),
-			("TXT_KEY_WTP_TRO_TILE_PER_TURN", self.groupDigits(iEarnings / iTurns) + szGold, localText.getText("TXT_KEY_WTP_TRO_TILE_PER_TURN_SUB", (self.groupDigits(aData[0]),)), cEarn),
+			("TXT_KEY_WTP_TRO_TILE_EARNINGS", self.twoFigures(iEarnings, aData[13], cBlue, cWhite, szGold), localText.getText("TXT_KEY_WTP_TRO_TILE_EARNINGS_SUB", ()), cEarn),
+			("TXT_KEY_WTP_TRO_TILE_PER_TURN", self.twoFigures(iEarnings / iTurns, aData[13] / iTurns, cBlue, cWhite, szGold), localText.getText("TXT_KEY_WTP_TRO_TILE_PER_TURN_SUB", (self.groupDigits(aData[0]),)), cEarn),
 			("TXT_KEY_WTP_TRO_TILE_UTIL", u"%d%%" % iUtil, localText.getText("TXT_KEY_WTP_TRO_TILE_UTIL_SUB", ()), cWhite),
 			("TXT_KEY_WTP_TRO_TILE_EMPTY", u"%d%%" % (100 * aData[1] / iTurns), localText.getText("TXT_KEY_WTP_TRO_TILE_SHARE_SUB", (self.groupDigits(aData[1]),)), cWhite),
 			("TXT_KEY_WTP_TRO_TILE_IDLE", u"%d%%" % (100 * iIdle / iTurns), localText.getText("TXT_KEY_WTP_TRO_TILE_SHARE_SUB", (self.groupDigits(iIdle),)), cWhite),
@@ -2108,11 +2316,17 @@ class CvTransportRoutesOverview:
 			aBlocks = dDetail["blocks"][:-1]
 			for iTile in range(5):
 				iWindow = STAT_WINDOWS[self.aStatWindow[iTile]]
-				if iWindow <= 0:
+				bRange = (self.tDetRange is not None and self.aStatWindow[iTile] == 0)
+				if iWindow <= 0 and not bRange:
 					continue
-				aLast = aBlocks[-(iWindow / HISTORY_BLOCK):]
+				if bRange:
+					# (a tile that was not stepped: the chosen range of the curve)
+					aLast = CvTroLook.cutRange(aBlocks, self.tDetRange)
+				else:
+					aLast = aBlocks[-(iWindow / HISTORY_BLOCK):]
 				iWTurns = 0
 				iWEarn = 0
+				iWColony = 0
 				iWSlots = 0
 				iWCap = 0
 				iWEmpty = 0
@@ -2121,6 +2335,7 @@ class CvTransportRoutesOverview:
 				for (iBTurn, aBValues) in aLast:
 					iWTurns += aBValues[3]
 					iWEarn += aBValues[0]
+					iWColony += aBValues[2]
 					if dDetail["blocksX"].has_key(iBTurn):
 						aX = dDetail["blocksX"][iBTurn]
 						iWSlots += aX[0]
@@ -2136,12 +2351,12 @@ class CvTransportRoutesOverview:
 					cW = cGreen
 					if iWEarn < 0:
 						cW = cRed
-					aTiles[iTile] = (szKey, self.groupDigits(iWEarn) + szGold, szWSub, cW)
+					aTiles[iTile] = (szKey, self.twoFigures(iWEarn, iWColony, cBlue, cWhite, szGold), szWSub, cW)
 				elif iTile == 1 and iWTurns > 0:
 					cW = cGreen
 					if iWEarn < 0:
 						cW = cRed
-					aTiles[iTile] = (szKey, self.groupDigits(iWEarn / iWTurns) + szGold, szWSub, cW)
+					aTiles[iTile] = (szKey, self.twoFigures(iWEarn / iWTurns, iWColony / iWTurns, cBlue, cWhite, szGold), szWSub, cW)
 				elif iTile == 2 and bExtra and iWCap > 0:
 					aTiles[iTile] = (szKey, u"%d%%" % (100 * iWSlots / iWCap), szWSub, cColor)
 				elif iTile == 3 and bExtra and iWTurns > 0:
@@ -2157,7 +2372,14 @@ class CvTransportRoutesOverview:
 		for (szKey, szValue, szSub, cColor) in aTiles:
 			self.addChartPanel(None, iTileX, iY, iTileW, iH)
 			self.addChartText(self.cutText(localText.getText(szKey, ()), 30), iTileX + 10, iY + 4, iTileW - 20, 26)
-			self.addChartText(u"<font=4b>" + self.colorTag(cColor) + szValue + u"</color></font>", iTileX + 10, iY + 24, iTileW - 20, 40)
+			szFont = u"4b"
+			# (the two figures of the earnings: a smaller font when they are long, by the characters that are seen, without the color tags and the gold sign counting as one)
+			iSeen = len(re.sub(u"<[^>]*>", u"", szValue))
+			if iSeen > 18:
+				szFont = u"2"
+			elif iSeen > 10:
+				szFont = u"3b"
+			self.addChartText(u"<font=" + szFont + u">" + self.colorTag(cColor) + szValue + u"</color></font>", iTileX + 10, iY + 24, iTileW - 20, 40)
 			self.addChartText(u"<font=1>" + self.cutText(szSub, 44) + u"</font>", iTileX + 10, iY + 60, iTileW - 20, 24)
 			if iTileNumber < 5:
 				# a transparent button over the tile (the tile of the margin has no time window)
@@ -2175,13 +2397,8 @@ class CvTransportRoutesOverview:
 			szPage = localText.getText("TXT_KEY_WTP_TRO_STATS_PAGE_DETAILS", ())
 		else:
 			szPage = localText.getText("TXT_KEY_WTP_TRO_STATS_PAGE_OVERVIEW", ())
-		if self.bStatsRecent:
-			iStart = 0
-			try:
-				iStart = self.player.getTransportStatsRecentStart()
-			except:
-				pass
-			szView = localText.getText("TXT_KEY_WTP_TRO_STATS_VIEW_RECENT", (iStart,))
+		if self.iDetCurveWin > 0:
+			szView = localText.getText("TXT_KEY_WTP_TRO_STATS_VIEW_PERIOD", (CvTroLook.PERIODS[self.iDetCurveWin],))
 		else:
 			szView = localText.getText("TXT_KEY_WTP_TRO_STATS_VIEW_TOTAL", ())
 		self.tSwitches = (iX, iY)
@@ -2209,15 +2426,15 @@ class CvTransportRoutesOverview:
 		bGoodCurve = (self.iDetGood >= 0 and dDetail.has_key("units") and dDetail["yields"].has_key(self.iDetGood))
 		if bGoodCurve:
 			self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_GOOD_CURVE", (gc.getYieldInfo(self.iDetGood).getDescription(),)), iX, iY, iW, iRow1H)
-			self.addChartText(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ()) + u"</font>", iX + iW - 370, iY + 12, 360, 24)
+			self.addChartHint(localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ()), iX, iY, iW, 360, 10) # (right-justified, ending where the line of the period of the curve under it ends)
 		else:
 			self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_HISTORY", ()), iX, iY, iW, iRow1H)
 		aNames = [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_EARNINGS", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]
 		cWhite = self.getChartColor("COLOR_WHITE", "COLOR_WHITE")
 		aBlocks = []
 		iAmountBlocks = 0
-		aCurveBlocks = CvTroLook.cutRows(dDetail["blocks"][:-1], self.iDetCurveWin)
-		szPeriod = CvTroLook.periodText(localText, self.iDetCurveWin)
+		aCurveBlocks = self.cutDetRows(dDetail["blocks"][:-1])
+		szPeriod = CvTroLook.rangeText(localText, self.tDetRange, self.iDetPick, self.iDetCurveWin)
 		for (iTurn, aValues) in aCurveBlocks:
 			# the goods delivered (sold, unloaded in colonies, given in deals) as a third curve with a scale of its own: None where the DLL has not recorded it
 			iAmount = None
@@ -2232,7 +2449,7 @@ class CvTransportRoutesOverview:
 			aNames = aNames + [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_AMOUNT", ())]
 		if bGoodCurve:
 			# the curve of one good (a click on a row of the table): gold received, gold paid, value unloaded in colonies, per turn
-			aBlocks = CvTroLook.cutRows(self.readGoodRows(dDetail["units"], self.iDetGood), self.iDetCurveWin)
+			aBlocks = self.cutDetRows(self.readGoodRows(dDetail["units"], self.iDetGood))
 			bAmount = False
 			aColors = [cGreen, cRed, cBlue]
 			aNames = [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_SOLD", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_BOUGHT", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]
@@ -2265,10 +2482,25 @@ class CvTransportRoutesOverview:
 		szGoodsKey = "TXT_KEY_WTP_TRO_DT_GOODS"
 		if self.bGoodsAmount:
 			szGoodsKey = "TXT_KEY_WTP_TRO_DT_GOODS_AMOUNT"
-		self.addChartPanel(localText.getText(szGoodsKey, ()), iX, iY2, iThirdW, iRow2H)
-		self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_RANK", ()), iX, iY2, iThirdW)
+		# (a click on a row lists the transports for that good: the card is then "<good> by transport", a click on its rows goes back; the title still switches gold / goods)
+		bCardByTransport = (self.iDetCardGood >= 0 and dDetail.has_key("units"))
+		szCardTitle = localText.getText(szGoodsKey, ())
+		if bCardByTransport:
+			szCardTitle = localText.getText("TXT_KEY_WTP_TRO_CH_BY_TRANSPORT", (gc.getYieldInfo(self.iDetCardGood).getDescription(),))
+		self.addChartPanel(szCardTitle, iX, iY2, iThirdW, iRow2H)
+		if bCardByTransport:
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_DT_HINT_CARD_BACK", ()), iX, iY2, iThirdW, 330)
+		else:
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_DT_HINT_CARD_ROWS", ()), iX, iY2, iThirdW, 330)
 		self.addChartButton(iX, iY2, iThirdW, 30, BTN_GOODS) # (after the title: a later widget gets the click)
 		self.addChartText(self.getLegendText([cGreen, cBlue], [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_SOLD", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]), iX + 10, iY2 + 32, iThirdW - 20, 26)
+		# the period of the curve (a click on the curve) also counts for the value in gold; the amounts of goods have no history per turn and stay as the view above has them
+		if (not self.bGoodsAmount) and (CvTroLook.PERIODS[self.iDetCurveWin] > 0 or self.tDetRange is not None) and dDetail.has_key("units"):
+			dWindow = self.readGoodWindowSums(dDetail["units"], CvTroLook.PERIODS[self.iDetCurveWin], self.tDetRange)
+			dYields = {}
+			for iYield in dWindow.keys():
+				aWindow = dWindow[iYield]
+				dYields[iYield] = [0, aWindow[0], 0, 0, aWindow[1], 0, aWindow[2], 0]
 		aRows = []
 		for iYield in dYields.keys():
 			aValues = dYields[iYield]
@@ -2293,42 +2525,155 @@ class CvTransportRoutesOverview:
 		szGoodsSuffix = szCoin
 		if self.bGoodsAmount:
 			szGoodsSuffix = szBox
-		(self.iGoodsPage, self.iGoodsPages) = self.drawDetailBars(aBars, iX + 10, iY2 + 62, iThirdW - 20, (iRow2H - 70) / 27, szGoodsSuffix, BTN_GOODS_PAGE, self.iGoodsPage)
+		if bCardByTransport:
+			aBars = self.getCardByTransportBars(dDetail, cGreen, cBlue)
+			(self.iGoodsPage, self.iGoodsPages) = self.drawDetailBars(aBars, iX + 10, iY2 + 62, iThirdW - 20, (iRow2H - 70) / 27, szGoodsSuffix, BTN_GOODS_PAGE, self.iGoodsPage, -1, None, BTN_DET_CARD_BACK, iY2 + 30)
+		else:
+			aCardIds = [tRow[1] for tRow in aRows]
+			(self.iGoodsPage, self.iGoodsPages) = self.drawDetailBars(aBars, iX + 10, iY2 + 62, iThirdW - 20, (iRow2H - 70) / 27, szGoodsSuffix, BTN_GOODS_PAGE, self.iGoodsPage, BTN_DET_CARD_ROW, aCardIds)
 		# 3. the destinations: the value unloaded there (the amount in brackets)
-		self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_PLACES", ()), iX + iThirdW + iGap, iY2, iThirdW, iRow2H)
-		aRows = []
-		for (iKey, szName, iAmount, iValue, iIdle) in dDetail["places"]:
-			if iValue > 0:
-				aRows.append((iValue, szName, iAmount))
-		aRows.sort()
-		aRows.reverse()
-		aBars = []
-		for (iValue, szName, iAmount) in aRows:
-			aBars.append((self.cutText(szName, 16) + u" (" + self.groupDigits(iAmount) + szBox + u")", iValue, [(iValue, cGreen)]))
-		(self.iPlacesPage, self.iPlacesPages) = self.drawDetailBars(aBars, iX + iThirdW + iGap + 10, iY2 + 40, iThirdW - 20, (iRow2H - 48) / 27, szCoin, BTN_PLACES_PAGE, self.iPlacesPage)
+		iPlacesX = iX + iThirdW + iGap
+		bPlaceByTransport = (self.iDetPlaceKey is not None and dDetail.has_key("units"))
+		szPlacesTitle = localText.getText("TXT_KEY_WTP_TRO_DT_PLACES", ())
+		if bPlaceByTransport:
+			szPlacesTitle = localText.getText("TXT_KEY_WTP_TRO_CH_BY_TRANSPORT", (self.getPlaceName(dDetail, self.iDetPlaceKey),))
+		self.addChartPanel(szPlacesTitle, iPlacesX, iY2, iThirdW, iRow2H)
+		if bPlaceByTransport:
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_BACK", ()), iPlacesX, iY2, iThirdW, 330)
+			aBars = []
+			aUnitRows = []
+			for (szUnitName, iUnit, dUnit) in self.readUnitDetails(dDetail["units"]):
+				for (iKey, szName, iAmount, iValue, iIdle) in dUnit["places"]:
+					if iKey == self.iDetPlaceKey and iValue > 0:
+						aUnitRows.append((iValue, szUnitName, iAmount))
+			aUnitRows.sort()
+			aUnitRows.reverse()
+			for (iValue, szUnitName, iAmount) in aUnitRows:
+				aBars.append((self.cutText(szUnitName, 16) + u" (" + self.groupDigits(iAmount) + szBox + u")", iValue, [(iValue, cGreen)]))
+			(self.iPlacesPage, self.iPlacesPages) = self.drawDetailBars(aBars, iPlacesX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 48) / 27, szCoin, BTN_PLACES_PAGE, self.iPlacesPage, -1, None, BTN_DET_PLACES_BACK, iY2)
+		else:
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_ROWS", ()), iPlacesX, iY2, iThirdW, 330)
+			aRows = []
+			for (iKey, szName, iAmount, iValue, iIdle) in dDetail["places"]:
+				if iValue > 0:
+					aRows.append((iValue, szName, iAmount, iKey))
+			aRows.sort()
+			aRows.reverse()
+			aBars = []
+			aPlaceIds = []
+			for (iValue, szName, iAmount, iKey) in aRows:
+				aBars.append((self.cutText(szName, 16) + u" (" + self.groupDigits(iAmount) + szBox + u")", iValue, [(iValue, cGreen)]))
+				aPlaceIds.append(iKey)
+			(self.iPlacesPage, self.iPlacesPages) = self.drawDetailBars(aBars, iPlacesX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 48) / 27, szCoin, BTN_PLACES_PAGE, self.iPlacesPage, BTN_DET_PLACES_ROW, aPlaceIds)
 		# 4. where the transports stood still (turns)
-		self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_IDLE", ()), iX + 2 * (iThirdW + iGap), iY2, iThirdW, iRow2H)
-		aRows = []
-		for (iKey, szName, iAmount, iValue, iIdle) in dDetail["places"]:
-			if iIdle > 0:
-				aRows.append((iIdle, szName))
-		aRows.sort()
-		aRows.reverse()
-		aBars = []
-		for (iIdle, szName) in aRows:
-			aBars.append((self.cutText(szName, 22), iIdle, [(iIdle, cRed)]))
-		(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iX + 2 * (iThirdW + iGap) + 10, iY2 + 40, iThirdW - 20, (iRow2H - 48) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage)
+		iIdleX = iX + 2 * (iThirdW + iGap)
+		bIdleByTransport = (self.iDetIdleKey is not None and dDetail.has_key("units"))
+		szIdleTitle = localText.getText("TXT_KEY_WTP_TRO_DT_IDLE", ())
+		if bIdleByTransport:
+			szIdleTitle = localText.getText("TXT_KEY_WTP_TRO_CH_BY_TRANSPORT", (self.getPlaceName(dDetail, self.iDetIdleKey),))
+		self.addChartPanel(szIdleTitle, iIdleX, iY2, iThirdW, iRow2H)
+		if bIdleByTransport:
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_BACK", ()), iIdleX, iY2, iThirdW, 330)
+			aBars = []
+			aUnitRows = []
+			for (szUnitName, iUnit, dUnit) in self.readUnitDetails(dDetail["units"]):
+				for (iKey, szName, iAmount, iValue, iIdle) in dUnit["places"]:
+					if iKey == self.iDetIdleKey and iIdle > 0:
+						aUnitRows.append((iIdle, szUnitName))
+			aUnitRows.sort()
+			aUnitRows.reverse()
+			for (iIdle, szUnitName) in aUnitRows:
+				aBars.append((self.cutText(szUnitName, 22), iIdle, [(iIdle, cRed)]))
+			(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iIdleX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 48) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage, -1, None, BTN_DET_IDLE_BACK, iY2)
+		else:
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_ROWS", ()), iIdleX, iY2, iThirdW, 330)
+			aRows = []
+			for (iKey, szName, iAmount, iValue, iIdle) in dDetail["places"]:
+				if iIdle > 0:
+					aRows.append((iIdle, szName, iKey))
+			aRows.sort()
+			aRows.reverse()
+			aBars = []
+			aIdleIds = []
+			for (iIdle, szName, iKey) in aRows:
+				aBars.append((self.cutText(szName, 22), iIdle, [(iIdle, cRed)]))
+				aIdleIds.append(iKey)
+			(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iIdleX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 48) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage, BTN_DET_IDLE_ROW, aIdleIds)
 		# 5. the table of the goods
 		self.drawDetailTable(dDetail, iX, iY3, 2 * iThirdW + iGap, iRow3H)
 		# 6. the danger (and, in the total statistics, the transports of the player that were lost)
 		self.drawDetailDanger(dDetail, iX + 2 * (iThirdW + iGap), iY3, iThirdW, iRow3H, bTotal)
 
+	# the name of a place of the destinations (its key as in dDetail["places"])
+	def getPlaceName(self, dDetail, iKey):
+		for (iPlaceKey, szName, iAmount, iValue, iIdle) in dDetail["places"]:
+			if iPlaceKey == iKey:
+				return szName
+		return u"?"
+
+	# the rows of the card "Value by good" in its view of one good: per transport sold (green) and unloaded in colonies (blue), in gold or in amount like the card, with the
+	# period of the curve for the gold (as the card has it); the biggest first
+	def getCardByTransportBars(self, dDetail, cGreen, cBlue):
+		bWindow = (not self.bGoodsAmount) and (CvTroLook.PERIODS[self.iDetCurveWin] > 0 or self.tDetRange is not None)
+		aList = []
+		for (szName, iUnit, dUnit) in self.readUnitDetails(dDetail["units"]):
+			iSold = 0
+			iColony = 0
+			if bWindow:
+				aWindow = self.readGoodWindowSums([iUnit], CvTroLook.PERIODS[self.iDetCurveWin], self.tDetRange).get(self.iDetCardGood, None)
+				if aWindow is not None:
+					iSold = aWindow[0]
+					iColony = aWindow[2]
+			else:
+				aValues = dUnit["yields"].get(self.iDetCardGood, None)
+				if aValues is not None:
+					if self.bGoodsAmount:
+						iSold = aValues[0]
+						iColony = aValues[5]
+					else:
+						iSold = aValues[1]
+						iColony = aValues[6]
+			if iSold + iColony > 0:
+				aList.append((iSold + iColony, szName, iSold, iColony))
+		aList.sort()
+		aList.reverse()
+		aBars = []
+		for (iSum, szName, iSold, iColony) in aList:
+			aBars.append((self.cutText(szName, 22), iSum, [(iSold, cGreen), (iColony, cBlue)]))
+		return aBars
+
+	# the details of each transport of aUnits alone: [(name, unit, details as readDetailData gives them)]; for the views of the details page by transport
+	def readUnitDetails(self, aUnits):
+		dNames = {}
+		for iIndex in self.aVisible:
+			dNames[self.Transports[iIndex]["unit"]] = self.Transports[iIndex]["name"]
+		aResult = []
+		for iUnit in aUnits:
+			dUnit = self.readDetailData([iUnit])
+			if dUnit is None:
+				continue
+			szName = dNames.get(iUnit, None)
+			if szName is None:
+				try:
+					szName = self.player.getUnit(iUnit).getName()
+				except:
+					szName = u"?"
+			aResult.append((szName, iUnit, dUnit))
+		return aResult
+
 	# rows of bars: (label, figure, [(amount, color), ...]); the longest bar belongs to the largest figure
 	# szSuffix: a symbol behind the figure at the right (the coin for gold)
 	# iPageButton >= 0: more rows than fit are shown page by page (buttons -1 / +1 under the rows, the longest bar of all rows is the scale); returns (page, pages)
-	def drawDetailBars(self, aRows, iX, iY, iW, iMaxRows, szSuffix = u"", iPageButton = -1, iPage = 0):
+	# iRowButton >= 0: a transparent button over each shown row (iRowButton + the row of the page; aIds: what each row of aRows stands for, kept in self.dRowIds[iRowButton]);
+	# iBackButton >= 0: one button over all shown rows from iBackTop (the y of the top of the card; -1: the first row) that goes back (the view of one good or place by transport)
+	def drawDetailBars(self, aRows, iX, iY, iW, iMaxRows, szSuffix = u"", iPageButton = -1, iPage = 0, iRowButton = -1, aIds = None, iBackButton = -1, iBackTop = -1):
+		iStartY = iY
+		if iBackTop < 0:
+			iBackTop = iY
 		if len(aRows) == 0:
 			self.addChartText(localText.getText("TXT_KEY_WTP_TRO_DT_NO_DATA", ()), iX, iY, iW, 50)
+			if iBackButton >= 0:
+				self.addChartButton(iX, iBackTop, iW, iY + 50 - iBackTop, iBackButton)
 			return (0, 1)
 		iPer = max(1, iMaxRows)
 		iPages = 1
@@ -2342,6 +2687,9 @@ class CvTransportRoutesOverview:
 		iLabelW = iW * 45 / 100
 		iNumberW = 90
 		iBarH = 20
+		if iRowButton >= 0 and aIds is not None:
+			self.dRowIds[iRowButton] = aIds[iPage * iPer:(iPage + 1) * iPer]
+		iShownRow = 0
 		for tRow in aRows[iPage * iPer:(iPage + 1) * iPer]:
 			self.addChartText(tRow[0], iX, iY, iLabelW, iBarH + 6)
 			aFractions = []
@@ -2355,7 +2703,12 @@ class CvTransportRoutesOverview:
 				aColors.append(cEmpty)
 			self.addChartBar(iX + iLabelW, iY + 2, iW - iLabelW - iNumberW, iBarH, aFractions, aColors)
 			self.addChartText(self.groupDigits(tRow[1]) + szSuffix, iX + iW - iNumberW + 8, iY, iNumberW - 8, iBarH + 6)
+			if iRowButton >= 0 and aIds is not None:
+				self.addChartButton(iX, iY, iW, iBarH + 5, iRowButton + iShownRow)
+			iShownRow += 1
 			iY += iBarH + 7
+		if iBackButton >= 0:
+			self.addChartButton(iX, iBackTop, iW, iY - iBackTop, iBackButton)
 		if iPages > 1:
 			screen = self.getScreen()
 			for (iStep, szSign, iButtonX) in ((0, u"-1", iX), (1, u"+1", iX + 90)): # (not "<": the text of the game takes it for the start of a tag)
@@ -2369,6 +2722,35 @@ class CvTransportRoutesOverview:
 	# the curve of the details (aBlocks: (start turn, [numbers])); the earnings can be below zero (goods bought in one block and sold in a later one)
 	# iOwn: the series (if >= 0) that has a scale of its own at the right edge (0 to a round top, figures at 0, half and top); its values may be None (no value:
 	# the curve is interrupted)
+	# the rows of a curve of the details page for the chosen range of turns or the period of the curve
+	def cutDetRows(self, aRows):
+		if self.tDetRange is not None:
+			return CvTroLook.cutRange(aRows, self.tDetRange)
+		return CvTroLook.cutRows(aRows, self.iDetCurveWin)
+
+	# Shift + click on the curve of the details page: the first click marks the start, the second the end of a range of turns (the same turn twice: no range); the tiles
+	# that were not stepped, the curve and the value by good (gold) take the range
+	def detRangeShiftClick(self):
+		if self.tDetailChart is None:
+			return
+		(szCanvas, iX, iY, iW, iH, aBlocks) = self.tDetailChart[:6]
+		iBlocks = len(aBlocks)
+		if iBlocks < 1:
+			return
+		iBlock = max(0, min(iBlocks - 1, ((gc.getGame().getCursorClientX() - iX) * (iBlocks - 1) + iW / 2) / max(1, iW)))
+		iTurn = aBlocks[iBlock][0]
+		if self.iDetPick < 0:
+			self.iDetPick = iTurn
+			return
+		iFirst = min(self.iDetPick, iTurn)
+		iLast = max(self.iDetPick, iTurn)
+		self.iDetPick = -1
+		if iLast > iFirst:
+			self.tDetRange = (iFirst, iLast)
+		else:
+			self.tDetRange = None
+		self.aStatWindow = [0] * 6
+
 	def drawDetailCurve(self, aBlocks, aColors, aNames, iX, iY, iW, iH, iOwn = -1):
 		screen = self.getScreen()
 		iMax = 1
@@ -2419,25 +2801,43 @@ class CvTransportRoutesOverview:
 		aThick = ((0, 0), (0, 1), (1, 0))
 		if iBlocks > 100:
 			aThick = ((0, 0),)
+		# the heights of all points first: lines that meet or run side by side are shifted against each other (CvTroLook.spreadLines), so that none hides another
+		aaY = []
+		for iSeries in range(len(aColors)):
+			aY = []
+			for iIndex in range(iBlocks):
+				iPointValue = aBlocks[iIndex][1][iSeries]
+				if iPointValue is None:
+					aY.append(None)
+				elif iSeries == iOwn:
+					aY.append(iH - iH * iPointValue / iOwnTop)
+				else:
+					aY.append(iH - iH * (iPointValue - iBottom) / iRange)
+			aaY.append(aY)
+		aaY = CvTroLook.spreadLines(aaY)
 		for iSeries in range(len(aColors)):
 			iOldX = -1
 			iOldY = -1
 			for iIndex in range(iBlocks):
 				iPX = iW * iIndex / max(1, iBlocks - 1)
-				iPointValue = aBlocks[iIndex][1][iSeries]
-				if iPointValue is None:
+				iPY = aaY[iSeries][iIndex]
+				if iPY is None:
 					iOldX = -1
 					continue
-				if iSeries == iOwn:
-					iPY = iH - iH * iPointValue / iOwnTop
-				else:
-					iPY = iH - iH * (iPointValue - iBottom) / iRange
 				if iOldX >= 0:
 					for (iDX, iDY) in aThick:
 						iLine += 1
 						screen.addLineGFC(szCanvas, szCanvas + "L" + str(iLine), iOldX + iDX, iOldY + iDY, iPX + iDX, iPY + iDY, aColors[iSeries])
 				iOldX = iPX
 				iOldY = iPY
+		if self.iDetPick >= 0:
+			# the first click of a range: a yellow line at its turn
+			for iIndex in range(iBlocks):
+				if aBlocks[iIndex][0] == self.iDetPick:
+					iPX = iW * iIndex / max(1, iBlocks - 1)
+					cPick = self.getChartColor("COLOR_YELLOW", "COLOR_WHITE")
+					screen.addLineGFC(szCanvas, szCanvas + "P1", iPX, 0, iPX, iH, cPick)
+					screen.addLineGFC(szCanvas, szCanvas + "P2", iPX + 1, 0, iPX + 1, iH, cPick)
 		self.tDetailChart = (szCanvas, iX, iY, iW, iH, aBlocks, aColors, aNames, -2, None)
 		# a transparent button over the curve (after the canvas): the click steps the period of the curve
 		szCurveButton = "TROChartK" + self.nextChartId()
@@ -2487,7 +2887,8 @@ class CvTransportRoutesOverview:
 					continue
 				szHover += u"   " + self.colorTag(aColors[i]) + aNames[i] + u": " + self.groupDigits(aValues[i]) + u"</color>"
 			szText = "TROChartHover" + self.nextChartId()
-			screen.addMultilineText(szText, u"<font=2>" + szHover + u"</font>", iX, iY - 62, iW, 30, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+			# (centered in the line of the title of the card: the title is at the left, the hint of the card at the right edge)
+			screen.addMultilineText(szText, u"<font=2>" + szHover + u"</font>", iX, iY - 56, iW, 30, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_CENTER_JUSTIFY)
 			screen.show(szText)
 			self.aChartWidgets.append(szText)
 		self.tDetailChart = (szCanvas, iX, iY, iW, iH, aBlocks, aColors, aNames, iBlock, szText)
@@ -2496,7 +2897,12 @@ class CvTransportRoutesOverview:
 	# the margin on the paid goods
 	def drawDetailTable(self, dDetail, iX, iY, iW, iH):
 		screen = self.getScreen()
+		if self.iDetTableGood >= 0 and dDetail.has_key("goodplaces"):
+			# (one good by place: the card has its own title and hint, nothing of the table of the goods is drawn under it)
+			self.drawDetailTableByPlace(dDetail, iX, iY, iW, iH)
+			return
 		self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_TABLE", ()), iX, iY, iW, iH)
+		self.addChartText(u"<font=1>" + localText.getText("TXT_KEY_WTP_TRO_DT_HINT_TABLE", ()) + u"</font>", iX + 130, iY + 12, 400, 24)
 		tMargin = self.computeMargin(dDetail)
 		if tMargin is not None:
 			szGold = u"%c" % gc.getSymbolID(FontSymbols.GOLD_CHAR)
@@ -2575,23 +2981,72 @@ class CvTransportRoutesOverview:
 			iRow = screen.appendTableRow(szTable)
 			self.aDetTableRows.append(iYield)
 			screen.setTableText(szTable, 0, iRow, u"<font=2>%c %s</font>" % (kYield.getChar(), kYield.getDescription()), "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
-			szSell = u""
-			szBuy = u""
-			szProfit = u""
-			if aValues[0] > 0:
-				szSell = self.price10(aValues[1], aValues[0])
-			if aValues[3] > 0:
-				szBuy = self.price10(aValues[4], aValues[3])
-			if aValues[0] > 0 and aValues[3] > 0:
-				# (the profit per piece in tenths of gold)
-				iProfit10 = (10 * aValues[1] + aValues[0] / 2) / aValues[0] - (10 * aValues[4] + aValues[3] / 2) / aValues[3]
-				cColor = cGreen
-				szSign = u"+"
-				if iProfit10 < 0:
-					cColor = cRed
-					szSign = u"-"
-				szProfit = self.colorTag(cColor) + szSign + u"%d,%d" % (abs(iProfit10) / 10, abs(iProfit10) % 10) + u"</color>"
-			aCells = [self.groupDigitsOrEmpty(aValues[0]), szSell, self.groupDigitsOrEmpty(aValues[3]), szBuy, szProfit, self.groupDigitsOrEmpty(aValues[5]), self.groupDigitsOrEmpty(aValues[7])]
+			aCells = self.getDetailCells(aValues, cGreen, cRed)
+			for i in range(len(aCells)):
+				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+		screen.show(szTable)
+
+	# the seven figure cells of a row of the table of the goods (sold, average sale, bought, average purchase, profit per piece, to colonies, in deals) from the figures of a good
+	# (aValues as in the "yields" of the details)
+	def getDetailCells(self, aValues, cGreen, cRed):
+		szSell = u""
+		szBuy = u""
+		szProfit = u""
+		if aValues[0] > 0:
+			szSell = self.price10(aValues[1], aValues[0])
+		if aValues[3] > 0:
+			szBuy = self.price10(aValues[4], aValues[3])
+		if aValues[0] > 0 and aValues[3] > 0:
+			# (the profit per piece in tenths of gold)
+			iProfit10 = (10 * aValues[1] + aValues[0] / 2) / aValues[0] - (10 * aValues[4] + aValues[3] / 2) / aValues[3]
+			cColor = cGreen
+			szSign = u"+"
+			if iProfit10 < 0:
+				cColor = cRed
+				szSign = u"-"
+			szProfit = self.colorTag(cColor) + szSign + u"%d,%d" % (abs(iProfit10) / 10, abs(iProfit10) % 10) + u"</color>"
+		return [self.groupDigitsOrEmpty(aValues[0]), szSell, self.groupDigitsOrEmpty(aValues[3]), szBuy, szProfit, self.groupDigitsOrEmpty(aValues[5]), self.groupDigitsOrEmpty(aValues[7])]
+
+	# the table of the goods in its view of one good: a row per place that received it (colonies and ports, from the goods per place that the DLL records), the most value
+	# first: the amount unloaded there, its value (sold: the gold received, in a colony: the price of Europe, a deal: none) and the average price. A click on a row (or on the
+	# title, Shift + click, a double click) goes back to the goods
+	def drawDetailTableByPlace(self, dDetail, iX, iY, iW, iH):
+		screen = self.getScreen()
+		iYield = self.iDetTableGood
+		self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_BY_PLACE", (gc.getYieldInfo(iYield).getDescription(),)), iX, iY, iW, iH)
+		self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_DT_HINT_TABLE_BACK", ()), iX, iY, iW, 420)
+		szBack = "TROChartG" + self.nextChartId()
+		screen.setButtonGFC(szBack, u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_DET_TABLE_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+		screen.show(szBack)
+		self.aChartWidgets.append(szBack)
+		szTable = "TROChartTbl" + self.nextChartId()
+		aColumns = ["PLACE", "AMOUNT", "VALUE", "AVG"]
+		iTableW = iW - 20
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 10, iY + 40, iTableW, iH - 50, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.setStyle(szTable, "Table_StandardCiv_Style")
+		self.aChartWidgets.append(szTable)
+		self.aDetTableRows = []
+		iFirstW = 300
+		iOtherW = (iTableW - iFirstW - 20) / (len(aColumns) - 1)
+		for i in range(len(aColumns)):
+			iColW = iOtherW
+			if i == 0:
+				iColW = iFirstW
+			screen.setTableColumnHeader(szTable, i, u"<font=2>" + localText.getText("TXT_KEY_WTP_TRO_DT_COL_" + aColumns[i], ()) + u"</font>", iColW)
+		aList = []
+		for (iGood, iPlace, iAmount, iValue) in dDetail["goodplaces"]:
+			if iGood == iYield:
+				aList.append((iValue, iAmount, self.getPlaceName(dDetail, iPlace), iPlace))
+		aList.sort()
+		aList.reverse()
+		for (iValue, iAmount, szPlace, iPlace) in aList:
+			iRow = screen.appendTableRow(szTable)
+			self.aDetTableRows.append(iPlace)
+			screen.setTableText(szTable, 0, iRow, u"<font=2>" + szPlace + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+			szAvg = u""
+			if iAmount > 0 and iValue > 0:
+				szAvg = self.price10(iValue, iAmount)
+			aCells = [self.groupDigitsOrEmpty(iAmount), self.groupDigitsOrEmpty(iValue), szAvg]
 			for i in range(len(aCells)):
 				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		screen.show(szTable)
@@ -2700,10 +3155,28 @@ class CvTransportRoutesOverview:
 				self.refresh()
 			elif szName[:11] == "TROChartTbl":
 				# a click on a row of the table of the goods of the details (the game cuts the digits off the end of the name; the row is reported in the mouse Y): the curve of that good, with the last 20 turns first
+				# Shift + click, right click (the game reports no right click of a table) or a double click (two clicks on the same row within half a second): that good by place
+				# (the places that received it); in that view a click on a row goes back to the goods
 				iRow = inputClass.getMouseY()
+				bShift = (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP) or CyInterface().shiftKey()
+				fNow = time.clock() # (not time.time(): it does not advance between the frames of the game)
 				if iRow >= 0 and iRow < len(self.aDetTableRows):
-					self.iDetGood = self.aDetTableRows[iRow]
-					self.iDetCurveWin = 1
+					iRowId = self.aDetTableRows[iRow]
+					bDouble = (iRowId == self.tDetLastClick[0] and fNow - self.tDetLastClick[1] < 0.5)
+					if self.iDetTableGood >= 0:
+						# (the view by place: a click on a row goes back to the goods)
+						self.iDetTableGood = -1
+						self.tDetLastClick = (None, 0.0)
+						self.reopenStats()
+						return 0
+					if bShift or bDouble:
+						self.tDetLastClick = (None, 0.0)
+						self.iDetTableGood = iRowId
+						self.reopenStats()
+						return 0
+					self.tDetLastClick = (iRowId, fNow)
+					self.iDetGood = iRowId
+					self.setStatsPeriod(1) # (the curve starts with the last 20 turns: the view and the tiles follow)
 					self.reopenStats()
 			elif szName[:8] == "TROTable" and len(szName) == 9:
 				try:
@@ -2748,12 +3221,16 @@ class CvTransportRoutesOverview:
 				elif iData == BTN_GROWTH:
 					self.openMarkets(True)
 					return 0
+				elif iData == BTN_BALANCE:
+					self.openMarkets(False, True)
+					return 0
 				elif iData == BTN_STATS_PAGE:
 					self.bStatsDetails = not self.bStatsDetails
 					self.reopenStats()
 					return 0
 				elif iData == BTN_STATS_VIEW:
-					self.bStatsRecent = not self.bStatsRecent
+					# a click steps the period like in the window of the markets (right click: the whole service); the curve and the tiles take it too
+					self.setStatsPeriod(CvTroLook.nextPeriod(self.iDetCurveWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))
 					self.reopenStats()
 					return 0
 				elif iData == BTN_GOODS:
@@ -2781,6 +3258,20 @@ class CvTransportRoutesOverview:
 					self.iRankRunsPage = (self.iRankRunsPage + 2 * (iData - BTN_RANK_RUNS_PAGE) - 1) % self.iRankRunsPages
 					self.reopenStats()
 					return 0
+				elif iData >= BTN_GOLD_ROW and iData < BTN_GOLD_ROW + len(GOLD_FIGURES):
+					self.iGoldDetail = iData - BTN_GOLD_ROW
+					self.iGoldPage = 0
+					self.reopenStats()
+					return 0
+				elif iData == BTN_GOLD_BACK:
+					self.iGoldDetail = -1
+					self.iGoldPage = 0
+					self.reopenStats()
+					return 0
+				elif iData == BTN_GOLD_PAGE or iData == BTN_GOLD_PAGE + 1:
+					self.iGoldPage = (self.iGoldPage + 2 * (iData - BTN_GOLD_PAGE) - 1) % self.iGoldPages
+					self.reopenStats()
+					return 0
 				elif iData == BTN_RANK_GOLD:
 					self.bRankAmount = not self.bRankAmount
 					self.iRankGoldPage = 0
@@ -2804,8 +3295,55 @@ class CvTransportRoutesOverview:
 					self.iDetGood = -1
 					self.reopenStats()
 					return 0
+				elif iData == BTN_DET_TABLE_BACK:
+					self.iDetTableGood = -1
+					self.reopenStats()
+					return 0
+				elif iData == BTN_DET_CARD_BACK:
+					self.iDetCardGood = -1
+					self.iGoodsPage = 0
+					self.reopenStats()
+					return 0
+				elif iData == BTN_DET_PLACES_BACK:
+					self.iDetPlaceKey = None
+					self.iPlacesPage = 0
+					self.reopenStats()
+					return 0
+				elif iData == BTN_DET_IDLE_BACK:
+					self.iDetIdleKey = None
+					self.iIdlePage = 0
+					self.reopenStats()
+					return 0
+				elif iData >= BTN_DET_CARD_ROW and iData < BTN_DET_CARD_ROW + 40:
+					aIds = self.dRowIds.get(BTN_DET_CARD_ROW, [])
+					if iData - BTN_DET_CARD_ROW < len(aIds):
+						self.iDetCardGood = aIds[iData - BTN_DET_CARD_ROW]
+						self.iGoodsPage = 0
+						self.reopenStats()
+					return 0
+				elif iData >= BTN_DET_PLACES_ROW and iData < BTN_DET_PLACES_ROW + 40:
+					aIds = self.dRowIds.get(BTN_DET_PLACES_ROW, [])
+					if iData - BTN_DET_PLACES_ROW < len(aIds):
+						self.iDetPlaceKey = aIds[iData - BTN_DET_PLACES_ROW]
+						self.iPlacesPage = 0
+						self.reopenStats()
+					return 0
+				elif iData >= BTN_DET_IDLE_ROW and iData < BTN_DET_IDLE_ROW + 40:
+					aIds = self.dRowIds.get(BTN_DET_IDLE_ROW, [])
+					if iData - BTN_DET_IDLE_ROW < len(aIds):
+						self.iDetIdleKey = aIds[iData - BTN_DET_IDLE_ROW]
+						self.iIdlePage = 0
+						self.reopenStats()
+					return 0
+				elif iData == BTN_DET_CURVE and CyInterface().shiftKey():
+					# Shift + click: the start, then the end of a range of turns
+					self.detRangeShiftClick()
+					self.reopenStats()
+					return 0
 				elif iData == BTN_DET_CURVE:
-					self.iDetCurveWin = CvTroLook.nextPeriod(self.iDetCurveWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					# a click on the curve steps the period like the button of the view below (right click: the whole service): the view and all tiles take it (STAT_WINDOWS are the periods
+					# of the curve); the tiles can be stepped one by one afterwards
+					self.setStatsPeriod(CvTroLook.nextPeriod(self.iDetCurveWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))
 					self.reopenStats()
 					return 0
 				elif iData >= BTN_DET_SORT and iData < BTN_DET_SORT + 20:
@@ -2978,7 +3516,7 @@ class CvTransportRoutesOverview:
 			self.aStopped.append(dTransport)
 			iStopped += 1
 		szNote = localText.getText("TXT_KEY_WTP_TRO_STOP_DONE", (iStopped, iOnVoyage))
-		self.getScreen().addMultilineText("TROStopNote", u"<font=2><color=255,60,60>" + szNote + u"</color></font>", self.LEFT_X, self.TOOLBAR_Y + 7 * 42 - 2, self.LEFT_W, 48, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+		self.getScreen().addMultilineText("TROStopNote", u"<font=2><color=255,60,60>" + szNote + u"</color></font>", self.LEFT_X, self.TOOLBAR_Y + 8 * 42 - 2, self.LEFT_W, 48, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 		self.getScreen().show("TROStopNote")
 		self.drawStopButton()
 		self.drawColumns()
@@ -3125,17 +3663,22 @@ class CvTransportRoutesOverview:
 	# the window of the markets and custom houses replaces the overview: the overview closes (its changes are sent) and opens again when that window closes
 	# (exit or Esc, see CvMarketStatsScreen.onClose), with the state that it had (see g_Restore). Two Python screens cannot lie over each other: closing the
 	# upper one closed the lower one too
-	# bGrowth: the window of the growth and production (CvGrowthStatsScreen) instead of the one of the markets; it returns the same way
-	def openMarkets(self, bGrowth = False):
+	# bGrowth: the window of the growth and production (CvGrowthStatsScreen) instead of the one of the markets, bBalance: the one of the balance (CvBalanceStatsScreen);
+	# they return the same way
+	def openMarkets(self, bGrowth = False, bBalance = False):
 		global g_Restore
 		try:
 			import CvMarketStatsScreen
 			import CvGrowthStatsScreen
+			import CvBalanceStatsScreen
 			g_Restore = self.makeRestore()
 			self.bNoReturn = True
 			self.getScreen().hideScreen()
 			szScreen = u"showMarketStatsScreen"
-			if bGrowth:
+			if bBalance:
+				CvBalanceStatsScreen.g_FromTRM = True
+				szScreen = u"showBalanceStatsScreen"
+			elif bGrowth:
 				CvGrowthStatsScreen.g_FromTRM = True
 				szScreen = u"showGrowthStatsScreen"
 			else:
@@ -3151,7 +3694,7 @@ class CvTransportRoutesOverview:
 	# the state of the overview for opening it again (see takeRestore)
 	def makeRestore(self):
 		return {"type": self.iTypeFilter, "domain": self.iDomainFilter, "query": self.szQuery, "first": self.iFirst, "marked": self.dMarked,
-			"popup": self.szPopup, "totalShown": self.iTotalShown, "details": self.bStatsDetails, "recent": self.bStatsRecent}
+			"popup": self.szPopup, "totalShown": self.iTotalShown, "details": self.bStatsDetails, "recent": self.bStatsRecent, "period": self.iDetCurveWin}
 
 	def onClose(self):
 		# the changes are sent when the screen is closed (as the R screen does), then the advisor opens again
@@ -3162,6 +3705,8 @@ class CvTransportRoutesOverview:
 		# closed completely (not only for the window of the markets, which opens the overview again with its state): the next opening starts with the
 		# standard views of the tiles of the statistics window and the standard sorting of its table of the goods
 		self.aStatWindow = [0] * 6
+		self.tDetRange = None
+		self.iDetPick = -1
 		self.iDetSortCol = -1
 		self.bDetSortDesc = True
 		global g_FromHotkey

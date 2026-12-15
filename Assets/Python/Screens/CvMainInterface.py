@@ -216,7 +216,7 @@ GO_TO_CITY = 1003
 
 # Achievements START
 ACHIEVE_ADVISOR_SCREEN_MI = 4200
-WTP_CYCLE_PREV = 4300 # arrows above the R / C button: the previous / next automated transport (data2: the automate type)
+WTP_CYCLE_PREV = 4300 # arrows above the R / C button (and the other automation buttons with a ring): the previous / next unit automated the same way (data2: the automate type)
 WTP_CYCLE_NEXT = 4301
 # Achievements END
 
@@ -464,7 +464,9 @@ class CvMainInterface:
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
 	iTradeTipYield = -1
 	szTradeTipText = u""
-	iTradeFrameBase = 0 # the number of frozen windows when the frame was set; more of them: the frozen tooltip of the good exists
+	iTradeFrameCity = -1 # the colony of the import / export window that the frame belongs to
+	iTradeFrameMiss = 0 # frames in a row without the frozen tooltip of the good (after it existed): the frame goes after a few of them
+	tTradeFrameOther = (-1, 0.0) # the other good whose picture is under the cursor and since when (the frame goes when the cursor rests on it)
 	bTradeFrameArmed = False # the frozen tooltip of the good has existed (the frame goes when it is closed)
 	iTradeFrameYield = -1 # the good that has the magenta frame in the import / export window (the window was opened with a right click on its picture in the goods bar), -1 = none
 	tPostJump = None # after a jump: the tooltip of the good is shown and frozen once the cursor is on its picture
@@ -501,6 +503,7 @@ class CvMainInterface:
 	aszMessageTexts = []
 	dMessageTips = {} # WTP: message index -> tooltip text (messages with WTP_HUD_TIP_MARKER: the quests with their race standings)
 	WTP_HUD_TIP_MARKER = u"[[WTPTIP]]" # the same as in the DLL (CvTalkingHeadMessage.h)
+	WTP_QUEST_MAGENTA = u"[[WTPMAGENTA]]" # an entry of the quest list whose first text begins with it has a magenta title (the market boom, see CvMarketBoom.getQuestLine)
 	WTP_HUD_SHIP_MARKER = u"[[WTPSHIP]]" # the same
 	dMessageShips = {} # WTP: message index -> ID of the ship of a native trade report (messages with WTP_HUD_SHIP_MARKER)
 	WTP_HUD_UNIT_MARKER = u"[[WTPUNIT]]" # the same
@@ -511,12 +514,15 @@ class CvMainInterface:
 	BUTTON_MESSAGE_AUTO = 761 # WTP: message panel: auto expand at the start of a turn on / off
 	BUTTON_MESSAGE_LINE = 757 # WTP: a line of a message of the message panel (click: center the map on its place)
 	BUTTON_MESSAGE_WPS = 763 # WTP: message panel: the toggle "List WPs" (the panel shows the waypoints instead of the messages)
+	BUTTON_MESSAGE_QUESTS = 767 # WTP: message panel: the toggle "Quests" (the panel shows the list of the running quests instead of the messages)
 	BUTTON_MESSAGE_WP = 764 # WTP: message panel: a waypoint of the list (iData2 = its index in aMsgWpEntries)
 	dMessagePediaAll = {} # the same with gold at the end instead of left out (mouse wheel list of the message panel)
 	dMessageLineIndex = {}
 	dMessageRects = {} # message -> (x, y, width, height) of its rows in the panel
 	tMsgPanelRect = None
 	tMsgAutoRect = None # the auto expand label at the top right of the panel (for its help window)
+	bMsgQuestView = False # the message panel shows the list of the running quests
+	iMsgQuestPage = 0
 	bMsgWpView = False # the message panel shows the list of the waypoints
 	bMsgWpSea = False # ... of the ships (otherwise of the land units); the toggle: off, land, sea, off ...
 	iMsgWpPage = 0
@@ -2266,9 +2272,12 @@ class CvMainInterface:
 	# WTP: the automate type a HUD button stands for (R button: trade routes, C button: full automation), -1 for other buttons
 	def getAutomateTypeOfButton(self, iAction):
 		try:
-			# the buttons of the native trade and native supply automation get the arrows too (their ships are cycled by the automate type)
+			# the buttons of the native trade and native supply automation, of the patrol and of the treasure automations (a treasure and a treasure ship)
+			# get the ring and the arrows too (their units are cycled by the automate type)
 			iAutomate = int(gc.getActionInfo(iAction).getAutomateType())
-			if iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_TRADE) or iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_SUPPLY):
+			if iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_TRADE) or iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_SUPPLY) or iAutomate == int(AutomateTypes.AUTOMATE_PATROL):
+				return iAutomate
+			if iAutomate == int(AutomateTypes.AUTOMATE_TREASURE) or iAutomate == int(AutomateTypes.AUTOMATE_TREASURE_SHIP):
 				return iAutomate
 			szButton = gc.getActionInfo(iAction).getButton().lower()
 			if "automate_city_high_res" in szButton:
@@ -2328,7 +2337,7 @@ class CvMainInterface:
 		except:
 			pass
 
-	# WTP: is the selected transport automated the way this button does it? R button (trade routes) / Shift+Alt+C button (full automation) / native trade and native supply button
+	# WTP: is the selected unit automated the way this button does it? R button (trade routes) / Shift+Alt+C button (full automation) / native trade and native supply button / patrol / treasure automations
 	def isAutomateMarked(self, iAction, pUnit):
 		try:
 			iType = self.getAutomateTypeOfButton(iAction)
@@ -3213,6 +3222,7 @@ class CvMainInterface:
 				screen.setLabel("ClockText", "Background", self.setFontSize(getClockText(), 0), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 24, 62, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 				screen.show("ClockText")
 			self.drawTurnTimeText(screen, xResolution, CyUserProfile().isClockOn())
+			self.drawVictoryText(screen, xResolution, yResolution)
 
 			if (gc.getPlayer(ePlayer).isAlive()):
 				szText = CyGameTextMgr().getGoldStr(ePlayer)
@@ -3804,6 +3814,7 @@ class CvMainInterface:
 
 			screen.hide("TimeText")
 			screen.hide("GoldText")
+			screen.hide("WTPVictoryText")
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
 
@@ -4063,6 +4074,7 @@ class CvMainInterface:
 		if (CyEngine().isGlobeviewUp() or CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_HIDE_ALL):
 			screen.hide("TimeText")
 			screen.hide("GoldText")
+			screen.hide("WTPVictoryText")
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
 			for iYield in EMPHASIZEYIELDS:
@@ -4081,6 +4093,8 @@ class CvMainInterface:
 		else:
 			screen.show("TimeText")
 			screen.show("GoldText")
+			if self.bVictoryTextShown:
+				screen.show("WTPVictoryText")
 			for szPart in ("Text", "Sign", "Amount", "Rest"):
 				screen.show("DomesticIncome" + szPart)
 			screen.setTableColumnHeader("CityBuildQueue", 0, u"", QueueWidth - (QueueWidth * 3 / 10))
@@ -8938,43 +8952,68 @@ class CvMainInterface:
 		return False
 
 	# WTP: the magenta frame around the picture of the good IN THE IMPORT / EXPORT WINDOW after a right click on the good in the goods bar of the city screen (the goods bar
-	# only starts it). The window draws the frame (CvTradeRouteScreen.setMarkYield: a ring on the picture, the frames of the rows are not covered). It lasts until the cursor is over the
-	# picture of another good of the window and / or the frozen tooltip of the good (it is frozen shortly after the right click, tPostJump) is closed, whichever comes first; the
-	# window drops it when it is closed (it does not come back when the window is opened again).
+	# only starts it). The window draws the frame (CvTradeRouteScreen.setMarkYield: a ring on the picture, the frames of the rows are not covered). It lasts until the frozen
+	# tooltip of the good (it is frozen shortly after the right click, tPostJump) is closed, the window is closed (it does not come back when the window is opened again) or the
+	# cursor rests on the picture of another good of the window for a moment (passing over the pictures on the way to the tooltip does not end it).
+	# The frozen tooltip is found by its good (dTraderWin), not by the number of the frozen windows: other windows that are frozen or closed meanwhile (the tooltip of the
+	# goods bar, child windows, the tooltip that a change in the window makes again with a new name) do not touch the frame.
 	def showTradeYieldFrame( self, iYield ):
 		try:
 			self.iTradeFrameYield = iYield
-			self.iTradeFrameBase = len(self.aFrozen)
+			self.iTradeFrameCity = CvScreensInterface.tradeRouteScreen.iCity
 			self.bTradeFrameArmed = False
+			self.iTradeFrameMiss = 0
+			self.tTradeFrameOther = (-1, 0.0)
 			CvScreensInterface.tradeRouteScreen.setMarkYield(iYield)
 		except:
 			self.iTradeFrameYield = -1
 
 	def hideTradeYieldFrame( self ):
 		self.iTradeFrameYield = -1
+		self.bTradeFrameArmed = False
 		try:
 			CvScreensInterface.tradeRouteScreen.setMarkYield(-1)
 		except:
 			pass
 
-	# every frame: the frame goes when the window is closed, the frozen tooltip is closed or the cursor is over the picture of another good of the window
+	# every frame: the frame goes when the window is closed or shows another colony, when the frozen tooltip of the good is gone (after it existed; a few frames in a row, so
+	# that a tooltip that is made again does not end it) or when the cursor rests on the picture of another good of the window
 	def updateTradeYieldFrame( self ):
 		if self.iTradeFrameYield < 0:
 			return
 		try:
 			tWin = CvScreensInterface.tradeRouteScreen
-			if not tWin.isOpen():
+			if not tWin.isOpen() or tWin.iCity != self.iTradeFrameCity:
 				self.hideTradeYieldFrame()
 				return
-			# the frozen tooltip: it exists once there are more frozen windows than at the right click; when they are fewer again it has been closed
-			if len(self.aFrozen) > self.iTradeFrameBase:
+			# (the window drew its rows anew without the ring, e.g. it was opened again for the same colony: the ring is drawn again)
+			if getattr(tWin, "iMarkYield", -1) != self.iTradeFrameYield:
+				tWin.setMarkYield(self.iTradeFrameYield)
+			if self.tPostJump is not None:
+				# (the jump is still running: the cursor is put on the picture of the good in these frames and the tooltip is frozen at the end)
+				return
+			bTip = False
+			for tFz in self.aFrozen:
+				if self.dTraderWin.get(tFz[0], -1) == self.iTradeFrameYield:
+					bTip = True
+					break
+			if bTip:
 				self.bTradeFrameArmed = True
+				self.iTradeFrameMiss = 0
 			elif self.bTradeFrameArmed:
-				self.hideTradeYieldFrame()
-				return
+				self.iTradeFrameMiss += 1
+				if self.iTradeFrameMiss >= 3:
+					self.hideTradeYieldFrame()
+					return
 			iOther = tWin.getIconYieldAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
 			if iOther >= 0 and iOther != self.iTradeFrameYield:
-				self.hideTradeYieldFrame()
+				fNow = time.clock() # (not time.time(): it does not advance between the frames of the game)
+				if self.tTradeFrameOther[0] != iOther:
+					self.tTradeFrameOther = (iOther, fNow)
+				elif fNow - self.tTradeFrameOther[1] >= 0.5:
+					self.hideTradeYieldFrame()
+			else:
+				self.tTradeFrameOther = (-1, 0.0)
 		except:
 			self.hideTradeYieldFrame()
 
@@ -10486,7 +10525,16 @@ class CvMainInterface:
 			szHelp = gc.getGame().getWidgetHelpFor(int(WidgetTypes.WIDGET_HELP_YIELD), t["yield"], CvScreensInterface.tradeRouteScreen.iCity, False)
 			if szHelp and len(szHelp) > 0:
 				szHelp = self.addRawNote(szHelp, t["yield"])
-				self.showCursorTooltip(screen, szHelp, True, True)
+				# (the tooltip is forced: a mouse that was moved away quickly after the right click is no longer on the picture of the good, the city screen would not show it
+				# then and it could not be frozen; the same way as refreshTradeTips makes it)
+				self.szSuppressHelp = u""
+				self.szCursorTipText = u""
+				self.bCursorTipShown = False
+				self.bForceTradeTip = True
+				try:
+					self.showCursorTooltip(screen, szHelp, True, True)
+				finally:
+					self.bForceTradeTip = False
 				self.freezeCursorTooltip()
 		except:
 			self.tPostJump = None
@@ -11310,13 +11358,16 @@ class CvMainInterface:
 				self.setMessageAutoExpand(not self.getMessageAutoExpand())
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_MORE):
-				if self.bMsgWpView:
+				if self.bMsgQuestView:
+					self.iMsgQuestPage += 1 # (the list starts again with the first page after the last one)
+				elif self.bMsgWpView:
 					self.iMsgWpPage += 1 # (the list starts again with the first page after the last one)
 				else:
 					self.iMessagePage += 1 # (the panel starts again with the newest messages after the last page)
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_WPS):
 				# (the toggle: the first click lists the waypoints of the land units, the second one those of the ships, the third one switches off)
+				self.bMsgQuestView = False
 				if not self.bMsgWpView:
 					self.bMsgWpView = True
 					self.bMsgWpSea = False
@@ -11331,6 +11382,17 @@ class CvMainInterface:
 				self.bMessagePanelPrevious = False
 				self.iMessagePage = 0
 				self.tMsgWpSel = self.getMsgSelectionKey()
+				self.tMessagePanelKey = None
+				self.updateMessagePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_QUESTS):
+				# (the toggle: the panel shows the list of the running quests instead of the messages, or the messages again)
+				self.bMsgQuestView = not self.bMsgQuestView
+				self.bMsgWpView = False
+				self.bMsgWpSea = False
+				self.iMsgQuestPage = 0
+				self.bMessagePanelExpanded = False
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
 				self.tMessagePanelKey = None
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_PREVIOUS):
@@ -12126,6 +12188,7 @@ class CvMainInterface:
 		screen.hide("HudMsgHeader")
 		screen.hide("HudMsgAuto")
 		screen.hide("HudMsgWps")
+		screen.hide("HudMsgQuests")
 		screen.hide("HudMsgFooterMore")
 		screen.hide("HudMsgFooterPrevious")
 
@@ -12168,7 +12231,7 @@ class CvMainInterface:
 				iNum = iNumCurrent
 			# (MESSAGE_PANEL_ENABLED = 0: the DLL collects no messages, so there is nothing to show)
 			# (the choice buttons of the pioneer plan and of the private pioneer take its place: it is hidden as long as they are there)
-			bShow = ((iNumCurrent > 0 or self.bMsgWpView) and self.isMessagePanelOption()
+			bShow = ((iNumCurrent > 0 or self.bMsgWpView or self.bMsgQuestView) and self.isMessagePanelOption()
 				and CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_SHOW and not CyInterface().isCityScreenUp()
 				and not (self.bPioneerPlanMode or self.bPrivateBuildMode))
 			if iNumCurrent == 0:
@@ -12195,7 +12258,11 @@ class CvMainInterface:
 			if self.bMsgWpView:
 				aWpEntries = self.getMsgWaypointEntries()
 				tWpKey = (self.iMsgWpPage, tuple([t[5] for t in aWpEntries]))
-			tKey = (self.iMessagePlayer, iNumCurrent, iNumPrevious, iNumPriority, bPrevious, self.iMessagePage, self.bMessagePanelExpanded, self.getMessageAutoExpand(), self.iMsgMoveX, self.iMsgMoveY, xRes, yRes, self.bMsgWpView, self.bMsgWpSea, tWpKey, self.isMessagePanelIdle())
+			szQuestData = u""
+			if self.bMsgQuestView:
+				szQuestData = self.getQuestData()
+				tWpKey = (self.iMsgQuestPage, szQuestData)
+			tKey = (self.iMessagePlayer, iNumCurrent, iNumPrevious, iNumPriority, bPrevious, self.iMessagePage, self.bMessagePanelExpanded, self.getMessageAutoExpand(), self.iMsgMoveX, self.iMsgMoveY, xRes, yRes, self.bMsgWpView, self.bMsgWpSea, tWpKey, self.bMsgQuestView, self.isMessagePanelIdle())
 			if tKey == self.tMessagePanelKey:
 				return
 			self.tMessagePanelKey = tKey
@@ -12224,6 +12291,9 @@ class CvMainInterface:
 			# characters per line (measured: about 6.6 pixels per character at 22 pixels line distance)
 			iCharsPerLine = max(20, int((iWidth - 2 * iPad - iIndent) / (iLine * 0.32)))
 
+			if self.bMsgQuestView:
+				self.drawMsgQuestView(screen, szQuestData, iX, iY, iWidth, iLine, iPad, iHeaderHeight, iGap, yRes, iCharsPerLine, iIndent)
+				return
 			if self.bMsgWpView:
 				self.drawMsgWaypointView(screen, aWpEntries, iX, iY, iWidth, iLine, iPad, iHeaderHeight, iGap, yRes)
 				return
@@ -12344,9 +12414,9 @@ class CvMainInterface:
 				if bPrevious:
 					szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_PREVIOUS_HEADER", (iNum,))
 				else:
-					szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_COLLAPSE", (iNum,))
+					szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_HEADER", (iNum,))
 			else:
-				szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_EXPAND", (iNum,))
+				szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_HEADER", (iNum,))
 
 			# the old labels are hidden, the ones that are needed again are shown by setText
 			for szName in self.aszMessageLines:
@@ -12428,16 +12498,13 @@ class CvMainInterface:
 			screen.show("HudMsgHeader")
 			screen.moveToFront("HudMsgHeader")
 			# the option at the top right corner
-			if self.getMessageAutoExpand():
-				szAuto = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_ON", ())
-			else:
-				szAuto = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_OFF", ())
+			szAuto = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", self.getMessageAutoExpand())
 			iAutoWidth = int(len(re.sub(u"<[^>]*>", u"", szAuto)) * iLine * 0.32) + iPad
 			self.tMsgAutoRect = (iX + iWidth - iPad - iAutoWidth, iY, iAutoWidth + iPad, iHeaderHeight + iPad)
 			screen.setText("HudMsgAuto", "Background", self.fadeMessageText(self.setFontSize(szAuto, -1), bIdle), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
 			screen.show("HudMsgAuto")
 			screen.moveToFront("HudMsgAuto")
-			self.drawMsgWpToggle(screen, iX, iY, iPad)
+			self.drawMsgWpToggle(screen, iX, iY, iPad, iWidth, iLine)
 			self.liftPioneerPlanWidgets(screen)
 		except:
 			# the panel must never break the main interface
@@ -12479,13 +12546,27 @@ class CvMainInterface:
 			return 0.0
 
 	# the toggle "List WPs" at the top left corner of the message panel
-	def drawMsgWpToggle( self, screen, iX, iY, iPad ):
+	# the text of a toggle of the panel: white when it is off, green when it is on (no words for the state)
+	def getMsgToggleText( self, szKey, bOn ):
+		szText = localText.getText(szKey, ())
+		if bOn:
+			return u"<color=0,255,0,255>" + szText + u"</color>"
+		return u"<color=255,255,255,255>" + szText + u"</color>"
+
+	def drawMsgWpToggle( self, screen, iX, iY, iPad, iWidth = 0, iLine = 22 ):
 		if self.bMsgWpView and self.bMsgWpSea:
-			szWps = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_SEA", ())
+			szWps = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_SEA", True)
 		elif self.bMsgWpView:
-			szWps = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_LAND", ())
+			szWps = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_LAND", True)
 		else:
-			szWps = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_OFF", ())
+			szWps = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_OFF", False)
+		# the toggle "Quests": left of the toggle "Auto expand" (the header is in the middle)
+		szAuto = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", ())
+		iAutoWidth = int(len(szAuto) * iLine * 0.32) + iPad
+		szQuests = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS", self.bMsgQuestView)
+		screen.setText("HudMsgQuests", "Background", self.setFontSize(szQuests, -1), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad - iAutoWidth - iPad * 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_QUESTS, -1)
+		screen.show("HudMsgQuests")
+		screen.moveToFront("HudMsgQuests")
 		screen.setText("HudMsgWps", "Background", self.setFontSize(szWps, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_WPS, -1)
 		screen.show("HudMsgWps")
 		screen.moveToFront("HudMsgWps")
@@ -12586,23 +12667,157 @@ class CvMainInterface:
 			screen.show("HudMsgFooterMore")
 			screen.moveToFront("HudMsgFooterMore")
 
-		if self.bMessagePanelExpanded:
-			szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER_COLLAPSE", (len(aEntries),))
-		else:
-			szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER_EXPAND", (len(aEntries),))
+		szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER", (len(aEntries),))
 		screen.setText("HudMsgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
 		screen.show("HudMsgHeader")
 		screen.moveToFront("HudMsgHeader")
-		if self.getMessageAutoExpand():
-			szAuto = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_ON", ())
-		else:
-			szAuto = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_OFF", ())
+		szAuto = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", self.getMessageAutoExpand())
 		iAutoWidth = int(len(re.sub(u"<[^>]*>", u"", szAuto)) * iLine * 0.32) + iPad
 		self.tMsgAutoRect = (iX + iWidth - iPad - iAutoWidth, iY, iAutoWidth + iPad, iHeaderHeight + iPad)
 		screen.setText("HudMsgAuto", "Background", self.setFontSize(szAuto, -1), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
 		screen.show("HudMsgAuto")
 		screen.moveToFront("HudMsgAuto")
-		self.drawMsgWpToggle(screen, iX, iY, iPad)
+		self.drawMsgWpToggle(screen, iX, iY, iPad, iWidth, iLine)
+		self.liftPioneerPlanWidgets(screen)
+
+	# the running quests as text from the DLL: lines "id<tab>start turn<tab>turn of the last change<tab>text" (the lines of the text separated by 0x1f);
+	# the DLL refreshes the standings of the trade races (CvPlayer::getQuestListData). The market boom of the start of the game is one of the quests
+	# as long as it lasts (a line of the same kind with the id -1 from CvMarketBoom.getQuestLine)
+	def getQuestData( self ):
+		szData = u""
+		try:
+			szData = gc.getPlayer(gc.getGame().getActivePlayer()).getQuestListData()
+		except:
+			pass
+		try:
+			import CvMarketBoom
+			szBoom = CvMarketBoom.getQuestLine(gc.getGame().getActivePlayer())
+			if szBoom != u"":
+				if szData != u"":
+					szData += u"\n"
+				szData += szBoom
+		except:
+			pass
+		return szData
+
+	# the entries of the quest list: (id, start turn, turn of the last change, [lines of the text]); the newest quests first
+	def getQuestEntries( self, szData ):
+		aEntries = []
+		for szLine in szData.split(u"\n"):
+			aParts = szLine.split(u"\t", 3)
+			if len(aParts) < 4:
+				continue
+			try:
+				iId = int(aParts[0])
+				iStart = int(aParts[1])
+				iUpdate = int(aParts[2])
+			except:
+				continue
+			szText = re.sub(u"\\[\\[TQLEAD:.*?\\]\\]", u"", aParts[3])
+			aTexts = [szPart for szPart in szText.split(u"\x1f") if szPart.strip() != u""]
+			aEntries.append((iId, iStart, iUpdate, aTexts))
+		aEntries.sort(lambda a, b: cmp(b[1], a[1]) or cmp(b[0], a[0]))
+		return aEntries
+
+	# the message panel with the list of the running quests (trade races with the standings, orders of the king, of the church and of the founding fathers, event
+	# quests, the market boom of the start of the game while it lasts): per quest its text and a line with the turn in which it began and the turn in which it changed the last time; a page of the height that the
+	# expanded panel has, the footer shows the next page
+	def drawMsgQuestView( self, screen, szData, iX, iY, iWidth, iLine, iPad, iHeaderHeight, iGap, yRes, iCharsPerLine, iIndent ):
+		self.aszMessageTexts = []
+		self.atMessageTargets = []
+		self.aMsgWaypoints = []
+		aEntries = self.getQuestEntries(szData)
+		aLines = []
+		for (iId, iStart, iUpdate, aTexts) in aEntries:
+			szTitleColor = u"<color=255,255,0,255>" # (the title of a quest is yellow; the market boom has the magenta of its message)
+			if len(aTexts) > 0 and aTexts[0].startswith(self.WTP_QUEST_MAGENTA):
+				aTexts[0] = aTexts[0][len(self.WTP_QUEST_MAGENTA):]
+				szTitleColor = u"<color=255,0,255,255>"
+			for k in range(len(aTexts)):
+				aWrapped = self.wrapMessage(aTexts[k], iCharsPerLine)
+				for iPart in range(len(aWrapped)):
+					if k == 0 and iPart == 0:
+						aLines.append((szTitleColor + re.sub(u"<color=[^>]*>|</color>", u"", aWrapped[iPart]) + u"</color>", 0))
+					else:
+						aLines.append((aWrapped[iPart], iIndent))
+			if iUpdate != iStart:
+				szTurns = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURNS", (iStart, iUpdate))
+			else:
+				szTurns = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURN", (iStart,))
+			aLines.append((szTurns, iIndent))
+			aLines.append((u"", 0))
+		if len(aLines) > 0:
+			aLines.pop()
+		iBottomLimit = int(yRes * 0.80)
+		if self.iMsgMoveY != 0:
+			iBottomLimit = yRes - 10
+		iMaxRows = max(6, int((iBottomLimit - iY - iHeaderHeight - iGap - 2 * iPad) / iLine) - 2)
+		if not self.bMessagePanelExpanded:
+			iMaxRows = 6
+		iPages = max(1, (len(aLines) + iMaxRows - 1) / iMaxRows)
+		if self.iMsgQuestPage >= iPages:
+			self.iMsgQuestPage = 0
+		aShow = aLines[self.iMsgQuestPage * iMaxRows:(self.iMsgQuestPage + 1) * iMaxRows]
+		iRows = max(1, len(aShow))
+		iFooterHeight = 0
+		if iPages > 1:
+			iFooterHeight = iLine + iGap / 2
+		iHeight = iHeaderHeight + iGap + int(iRows * iLine) + iPad / 2 + iFooterHeight + iPad
+
+		for szName in self.aszMessageLines:
+			screen.hide(szName)
+		self.aszMessageLines = []
+		self.dMessageCapitals = {}
+		self.dMessageLineIndex = {}
+		self.dMessageRects = {}
+		self.aMsgWpRects = []
+		self.tMsgPanelRect = (iX, iY, iWidth, iHeight)
+		screen.deleteWidget("HudMsgPanel")
+		screen.deleteWidget("HudMsgPanelBack1")
+		screen.deleteWidget("HudMsgPanelBack2")
+		screen.addPanel("HudMsgPanelBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show("HudMsgPanelBack1")
+		screen.moveToFront("HudMsgPanelBack1")
+		screen.addPanel("HudMsgPanelBack2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show("HudMsgPanelBack2")
+		screen.moveToFront("HudMsgPanelBack2")
+		screen.addPanel("HudMsgPanel", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+		screen.show("HudMsgPanel")
+		screen.moveToFront("HudMsgPanel")
+
+		iTextY = iY + iHeaderHeight + iGap
+		if len(aEntries) == 0:
+			aShow = [(localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_EMPTY", ()), 0)]
+		for i in range(len(aShow)):
+			(szText, iLineIndent) = aShow[i]
+			if szText == u"":
+				continue
+			szName = "HudMsgLine%d" % i
+			screen.setText(szName, "Background", self.setFontSize(szText, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad + iLineIndent, iTextY + int(i * iLine), -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.show(szName)
+			screen.moveToFront(szName)
+			self.aszMessageLines.append(szName)
+
+		screen.hide("HudMsgFooterMore")
+		screen.hide("HudMsgFooterPrevious")
+		if iPages > 1:
+			iFooterY = iTextY + int(iRows * iLine) + iPad / 2 + iGap / 2
+			szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE", (self.iMsgQuestPage + 1, iPages))
+			screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
+			screen.show("HudMsgFooterMore")
+			screen.moveToFront("HudMsgFooterMore")
+
+		szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_HEADER", (len(aEntries),))
+		screen.setText("HudMsgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+		screen.show("HudMsgHeader")
+		screen.moveToFront("HudMsgHeader")
+		szAuto = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", self.getMessageAutoExpand())
+		iAutoWidth = int(len(re.sub(u"<[^>]*>", u"", szAuto)) * iLine * 0.32) + iPad
+		self.tMsgAutoRect = (iX + iWidth - iPad - iAutoWidth, iY, iAutoWidth + iPad, iHeaderHeight + iPad)
+		screen.setText("HudMsgAuto", "Background", self.setFontSize(szAuto, -1), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
+		screen.show("HudMsgAuto")
+		screen.moveToFront("HudMsgAuto")
+		self.drawMsgWpToggle(screen, iX, iY, iPad, iWidth, iLine)
 		self.liftPioneerPlanWidgets(screen)
 
 	# a text with tags (<color=...>, <font=...>) cut to the width of iMax average letters (by the real width of its visible letters, narrow letters
@@ -13795,7 +14010,8 @@ class CvMainInterface:
 			elif iData1 == TIMETEXT_ID:
 				return self.timeTextHelp()
 			elif iData1 == DATETEXT_ID:
-				return self.timeTextHelp() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
+				# the tooltip of the date: like the one of the turn, then the settings of the game (difficulty, game speed, map), then the hint for the click
+				return self.timeTextHelp() + self.gameSettingsText() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
 			elif iData1 == TURNTIME_ID:
 				return self.turnTimeHelp()
 
@@ -13846,6 +14062,54 @@ class CvMainInterface:
 			return u"-"
 		return u"%d s" % ((iMs + 500) / 1000) # (always in whole seconds, rounded)
 
+	# WTP: the victory of the game. The game itself drew it in the middle of the screen for the rest of the game (TXT_KEY_MISC_WINS_VICTORY, now an
+	# invisible text); here it is big in the middle in the turn it is seen first, from the next turn on smaller at the top in the middle (between the
+	# edge of the screen and the buttons of the HUD). The turn it was first seen is kept in the savegame (sdToolKit 'WTPVictory'); a game that was won
+	# before this change shows it at the top at once. Russian works here (the text of the game crashed the exe with Cyrillic letters)
+	bVictoryTextShown = False
+
+	def drawVictoryText( self, screen, xResolution, yResolution ):
+		screen.hide("WTPVictoryText")
+		self.bVictoryTextShown = False
+		try:
+			eWinner = gc.getGame().getWinner()
+			eVictory = gc.getGame().getVictory()
+			if eWinner < 0 or eVictory < 0:
+				return
+			iTurn = gc.getGame().getGameTurn()
+			iFirstTurn = -1
+			if sdToolKit.sdEntityExists('WTPVictory', 0):
+				if sdToolKit.sdGetVal('WTPVictory', 0, 'Winner') == eWinner and sdToolKit.sdGetVal('WTPVictory', 0, 'Victory') == eVictory:
+					iFirstTurn = sdToolKit.sdGetVal('WTPVictory', 0, 'FirstTurn')
+			if iFirstTurn < 0:
+				# (seen for the first time now; an old game without the entry that was won long ago also lands here: only if the game ended
+				# in this turn or the turn before it is big, otherwise it goes to the top at once)
+				iFirstTurn = iTurn
+				if not self.isVictoryOfThisTurn(eWinner):
+					iFirstTurn = -2
+				sdToolKit.sdEntityInit('WTPVictory', 0, {'Winner': eWinner, 'Victory': eVictory, 'FirstTurn': iFirstTurn})
+			szText = localText.getText("TXT_KEY_WTP_WINS_VICTORY", (gc.getTeam(eWinner).getName(), gc.getVictoryInfo(eVictory).getDescription()))
+			if iFirstTurn == iTurn:
+				screen.setLabel("WTPVictoryText", "Background", u"<font=4b>" + szText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, xResolution / 2, yResolution * 72 / 100, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			else:
+				screen.setLabel("WTPVictoryText", "Background", u"<font=2>" + szText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, xResolution / 2, 6, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.show("WTPVictoryText")
+			self.bVictoryTextShown = True
+		except:
+			pass
+
+	# WTP: is the victory from the turn that just ended (the replay message of the victory is in the last two turns)? For games won before the victory
+	# text was kept in the savegame
+	def isVictoryOfThisTurn( self, eWinner ):
+		try:
+			iTurn = gc.getGame().getGameTurn()
+			for i in range(CyGame().getNumReplayMessages() - 1, -1, -1):
+				if CyGame().getReplayMessageType(i) == ReplayMessageTypes.REPLAY_MESSAGE_MAJOR_EVENT and CyGame().getReplayMessagePlayer(i) == gc.getTeam(eWinner).getLeaderID():
+					return CyGame().getReplayMessageTurn(i) >= iTurn - 1
+		except:
+			pass
+		return True
+
 	def drawTurnTimeText( self, screen, xResolution, bClockOn ):
 		# (between the date and the clock, right aligned with the clock, 1440p; without the clock at its place)
 		try:
@@ -13864,6 +14128,24 @@ class CvMainInterface:
 		if tStats[2] <= 0:
 			return localText.getText("TXT_KEY_WTP_TURNTIME_HELP_NONE", ())
 		return localText.getText("TXT_KEY_WTP_TURNTIME_HELP", (self.formatTurnTime(tStats[0]), self.formatTurnTime(tStats[1]), tStats[2], tStats[3]))
+
+	# WTP: the settings of the running game for the tooltip of the date: difficulty, game speed, map (script and size), version of the mod; the texts are the ones of the
+	# victory screen (TXT_KEY_SETTINGS_...)
+	def gameSettingsText(self):
+		player = gc.getPlayer(gc.getGame().getActivePlayer())
+		szText = u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_DIFFICULTY", (gc.getHandicapInfo(player.getHandicapType()).getTextKey(),)) + u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_GAME_SPEED", (gc.getGameSpeedInfo(gc.getGame().getGameSpeedType()).getTextKey(),)) + u"\n"
+		szText += unicode(gc.getMap().getMapScriptName()) + u", " + localText.getText("TXT_KEY_SETTINGS_MAP_SIZE", (gc.getWorldInfo(gc.getMap().getWorldSize()).getTextKey(),)) + u"\n"
+		# the version of the mod (text: release and WTP base) with the revision and the build date of the DLL (an older DLL without the functions: only "?")
+		try:
+			szRevision = gc.getGame().getModVersion()
+			szBuild = gc.getGame().getModBuildDate()
+		except:
+			szRevision = "?"
+			szBuild = "?"
+		szText += localText.getText("TXT_KEY_WTP_MODVERSION", (szRevision, szBuild)) + u"\n"
+		return szText
 
 	def timeTextHelp(self):
 		player = gc.getPlayer(gc.getGame().getActivePlayer())
@@ -13886,6 +14168,9 @@ class CvMainInterface:
 
 		if gc.getGame().isOption(GameOptionTypes.GAMEOPTION_NO_MORE_VARIABLES_HIDDEN):
 			szMessage += localText.getText("TXT_KEY_CURRENT_ERA", (gc.getEraInfo(player.getCurrentEra()).getText(),()))
+		if WTP_SHOW_TURN:
+			# WTP: the top right shows the turn number: the tooltip shows the date instead of the turn
+			szMessage = localText.getText("TXT_KEY_WTP_TIMETEXT_DATE", (unicode(CyGameTextMgr().getInterfaceTimeStr(gc.getGame().getActivePlayer())),))
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_IMMIGRATION_TITLE", ())
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_IMMIGRATION", (player.getCrossesStored(), player.immigrationThreshold(), gc.getYieldInfo(YieldTypes.YIELD_CROSSES).getChar(), player.getYieldRate(YieldTypes.YIELD_CROSSES)))
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_REBELS_TITLE", ())

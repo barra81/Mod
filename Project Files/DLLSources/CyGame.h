@@ -81,6 +81,8 @@ public:
 	int getStartYear() const;
 	void setStartYear(int iNewValue);
 	int getEstimateEndTurn() const;
+	std::string getModVersion() const; // WTP: the revision of the build (szGitVersion), for the tooltip of the date
+	std::string getModBuildDate() const; // WTP: date and time of the build
 	void setEstimateEndTurn(int iNewValue);
 	int getTurnSlice() const;
 	int getMinutesPlayed() const;

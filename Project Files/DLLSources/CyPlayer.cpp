@@ -427,6 +427,24 @@ void CyPlayer::changeGold(int iChange)
 	if (m_pPlayer)
 	{
 		OOS_LOG_3("Python change gold", m_pPlayer->getID(), iChange);
+		// WTP: the ledger: the gold that Python changes comes from the events (a scope that is set already stays)
+		if (WtpLedgerScope::isSet())
+		{
+			pointer(CREATE_ASSERT_DATA)->changeGold(iChange);
+		}
+		else
+		{
+			WtpLedgerScope kLedger(WTP_LEDGER_EVENTS);
+			pointer(CREATE_ASSERT_DATA)->changeGold(iChange);
+		}
+	}
+}
+void CyPlayer::changeGoldKind(int iChange, int iKind, int iPartner)
+{
+	if (m_pPlayer)
+	{
+		OOS_LOG_3("Python change gold", m_pPlayer->getID(), iChange);
+		WtpLedgerScope kLedger(iKind, -1, -1, iPartner);
 		pointer(CREATE_ASSERT_DATA)->changeGold(iChange);
 	}
 }
@@ -1998,6 +2016,21 @@ std::wstring CyPlayer::getUpkeepHistoryData() const
 		szText += L"\n";
 	}
 	return std::wstring(szText.GetCString());
+}
+
+std::wstring CyPlayer::getLedgerData() const
+{
+	return (m_pPlayer != NULL) ? m_pPlayer->getLedgerText() : std::wstring();
+}
+
+std::wstring CyPlayer::getLedgerTurnData(int iCity) const
+{
+	return (m_pPlayer != NULL) ? m_pPlayer->getLedgerTurnText(iCity) : std::wstring();
+}
+
+std::wstring CyPlayer::getLedgerSplitData(int iDim, int iFromTurn, int iToTurn) const
+{
+	return (m_pPlayer != NULL) ? m_pPlayer->getLedgerSplitText(iDim, iFromTurn, iToTurn) : std::wstring();
 }
 
 std::wstring CyPlayer::getGoldTurnData() const

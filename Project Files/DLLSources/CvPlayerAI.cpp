@@ -762,7 +762,7 @@ void CvPlayerAI::AI_doFleetModernization()
 
 	pBestOldUnit->kill(false);
 
-	changeGold(-iBestCost);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-iBestCost); } // WTP: the ledger of the treasury
 
 	CvUnit* pNewUnit = initUnit(eBestNewUnit, NO_PROFESSION, iOldX, iOldY, eBestUnitAI, NO_DIRECTION);
 
@@ -1611,7 +1611,7 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 
 		if (pScrapUnit != NULL)
 		{
-			changeGold(iScrapValue);
+			{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS); changeGold(iScrapValue); } // WTP: the ledger of the treasury
 			pScrapUnit->scrap();
 		}
 	}
@@ -10894,7 +10894,7 @@ void CvPlayerAI::AI_nativeTrade(CvUnit* pUnit)
 					{
 						OOS_LOG_3("CvPlayerAI::AI_nativeTrade", getTypeStr(eBestYield), priceToPay);
 						pOtherCity->changeYieldStored(eBestYield, iYieldAmount);
-						kOtherPlayer.changeGold(-priceToPay);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_NATIVES, pOtherCity->getID(), eBestYield, getID()); kOtherPlayer.changeGold(-priceToPay); } // WTP: the ledger of the treasury
 						pHomeCity->changeYieldStored(eBestYield, -iYieldAmount);
 						GET_PLAYER(pHomeCity->getOwnerINLINE()).changeGold(priceToPay);
 					}

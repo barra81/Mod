@@ -495,6 +495,14 @@ class CvEventManager:
 
 		return 0
 
+	# WTP: a change of the gold with its kind in the ledger of the treasury (window Balance, CvPlayer::noteLedger; iKind: WTP_LEDGER_..., iPartner: a player or -1).
+	# A DLL without the ledger: the plain change
+	def changeGoldLedger(self, player, iChange, iKind, iPartner):
+		if hasattr(player, "changeGoldKind"):
+			player.changeGoldKind(iChange, iKind, iPartner)
+		else:
+			player.changeGold(iChange)
+
 	def onModNetMessage(self, argsList):
 		'Called whenever CyMessageControl().sendModNetMessage() is called - this is all for you modders!'
 
@@ -1547,12 +1555,13 @@ class CvEventManager:
 			CyGame().setAIAutoPlay(50)
 		iMoneyTree = 0
 		iMoneyTree = popupReturn.getSpinnerWidgetValue(int(1))
+		# (WTP: the gold of this menu counts as "other" in the ledger of the treasury, window Balance: kind 0)
 		if (iMoneyTree > 0):
-			iPlayer.changeGold(iMoneyTree)
+			self.changeGoldLedger(iPlayer, iMoneyTree, 0, -1)
 		if (autoIdx == 3):
-			iPlayer.changeGold(1000)
+			self.changeGoldLedger(iPlayer, 1000, 0, -1)
 		if (autoIdx == 4):
-			iPlayer.changeGold(5000)
+			self.changeGoldLedger(iPlayer, 5000, 0, -1)
 		return
 # Dale - AoD: AoDCheatMenu END
 
@@ -1594,14 +1603,14 @@ class CvEventManager:
 		elif iMode == SELL_SHIP_IN_EUROPE:
 			if (not transport.isNone() and not iSellPrice == -1):
 				transport.kill(False)
-				player.changeGold(iSellPrice)
+				self.changeGoldLedger(player, iSellPrice, 9, player.getParent()) # (WTP: the ledger of the treasury: units sold, kind 9 = WTP_LEDGER_UNITS)
 				CyInterface().setDirty(InterfaceDirtyBits.EuropeScreen_DIRTY_BIT, True)
 				CyInterface().setDirty(InterfaceDirtyBits.AfricaScreen_DIRTY_BIT, True)
 				CyInterface().setDirty(InterfaceDirtyBits.PortRoyalScreen_DIRTY_BIT, True)
 		elif iMode == LIFT_BOYCOTT_IN_EUROPE:
 			if (not iYield == -1 and (player.getGold() - iBoycottPrice) >= 0):
 				player.setYieldEuropeTradable(iYield, True)
-				player.changeGold(-iBoycottPrice)
+				self.changeGoldLedger(player, -iBoycottPrice, 16, player.getParent()) # (WTP: the ledger of the treasury: demands of the king, kind 16 = WTP_LEDGER_DEMANDS)
 				CyInterface().setDirty(InterfaceDirtyBits.EuropeScreen_DIRTY_BIT, True)
 				CyInterface().setDirty(InterfaceDirtyBits.AfricaScreen_DIRTY_BIT, True)
 				

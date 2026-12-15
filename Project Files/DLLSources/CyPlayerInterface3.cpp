@@ -56,6 +56,7 @@ void CyPlayerPythonInterface3(python::class_<CyPlayer>& x)
 		.def("startPrivateBuild", &CyPlayer::startPrivateBuild, "bool (int iX, int iY, int iBuild)") // WTP
 		.def("setGold", &CyPlayer::setGold, "void (int iNewValue)")
 		.def("changeGold", &CyPlayer::changeGold, "void (int iChange)")
+		.def("changeGoldKind", &CyPlayer::changeGoldKind, "void (int iChange, int iKind, int iPartner) - WTP: changeGold with the kind of the ledger of the treasury (window Balance) and the partner (-1: none)")
 		.def("getAdvancedStartPoints", &CyPlayer::getAdvancedStartPoints, "int ()")
 		.def("setAdvancedStartPoints", &CyPlayer::setAdvancedStartPoints, "void (int iNewValue)")
 		.def("changeAdvancedStartPoints", &CyPlayer::changeAdvancedStartPoints, "void (int iChange)")

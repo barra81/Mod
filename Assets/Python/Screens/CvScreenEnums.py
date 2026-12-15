@@ -60,6 +60,9 @@ MARKET_STATS_SCREEN = 38
 # WTP: growth and production of the colonies (dashboard, opened from the Large Logistics Manager)
 GROWTH_STATS_SCREEN = 39
 
+# WTP: balance: income and expenses of the player (dashboard, opened from the Large Logistics Manager)
+BALANCE_STATS_SCREEN = 40
+
 MAIN_INTERFACE = 99
 
 ### XML editor - start - Nightinggale
