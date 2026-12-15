@@ -232,6 +232,13 @@
 //     2cf24c2a, moved the reveal in front of the checks; the Original TAC code revealed it for the king only, once he was at war with a colony and had ships in Europe). The reveal
 //     is back behind these checks and only until the first wave is sent. Colony AIs and kings in peace explore the map themselves now. Applies to new games; a savegame that was
 //     played with the old code keeps the map the AIs already have.
+// 40. Workforce plan step 3 in a long game (2026-12-14, Massive map, turn 787, 11,500 units): step 3 took 16.3 s of a 40 s turn change and grew
+//     fastest of all parts (0.5 s at turn 450): 565 million pairs looked at in 4,689 scans of a colony (8,837 free colonists, 17,773 free jobs, 5 plans),
+//     while the classes of identical colonists (note 13) skipped only 2.8 million. The experts were left out of the classes and of the noted jobs
+//     (note 24), and step 3 asked wfIsExpertFor (a loop over the professions) for every pair. All three depend only on the unit type (the ideal
+//     profession comes from the unit class), so: experts are in the classes too, they use the noted jobs of their unit type, and WF_EXPERT_FOR reads
+//     a table of (unit type, profession) made once per plan. Same pairs, same order. To check: 'pairs looked at', 'colonist visits skipped' and the
+//     time of step 3 at the same game turns.
 // 36. AI_desiredCityCount (2026-12-04, agreed with the tester): the loop over all units of the player (the colonists that can found a colony and stand on the
 //     map) ran at every call; the production of the cities, the settler gate and the AI of the units ask thousands of times per turn. Now CvPlayerAI.cpp
 //     wtpFoundersOnMap keeps the number until a unit of the player comes onto the map or leaves it (CvUnit::jumpTo with / without a plot, CvUnit::setUnitTravelState
@@ -449,7 +456,7 @@ namespace WtpTiming
 		"  of these: the colonist can do the job and reaches it in time",
 		"  of these: the job has its input and a value above 0 (the pair is worth a candidate)",
 		"colonist visits skipped in the scans of step 3 (a fourth identical colonist cannot change a kept candidate)",
-		"classes of identical regular colonists (per colony) in the plans",
+		"classes of identical colonists (per colony, experts included) in the plans",
 		"AI_goodyRange: calls that searched (not answered by the memory of the unit)",
 		"AI_goodyRange: path searches to a goody plot",
 		"  of these: no path found (the search went through all water that can be reached)",

@@ -20142,6 +20142,10 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		std::vector<CvUnit*> apToClear;
 		for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
 		{
+			if (pCity->isDisorder())
+			{
+				continue; // WTP: disorder: no unit can join the colony, so no citizen can be replaced (clearSpecialty)
+			}
 			for (int i = 0; i < pCity->getPopulation(); ++i)
 			{
 				CvUnitAI* const pCitizen = static_cast<CvUnitAI*>(pCity->getPopulationUnitByIndex(i));
@@ -20514,6 +20518,40 @@ void CvPlayerAI::AI_doWorkforcePlan()
 
 	// output table: gold x100 of the non-food output (inputs deducted) and food per (unit type, job)
 	const int iNumTypes = (int)aeTypes.size();
+	// WTP performance: wfIsExpertFor depends only on the unit type (the ideal profession comes from the unit class, the bonuses from
+	// the unit info), so it is worked out once per (unit type, profession) here; step 3 asked it for every pair (hundreds of millions
+	// of calls per turn change in long games). WF_EXPERT_FOR(w, eProfession) gives the same answer as wfIsExpertFor(*aWorkers[w].pUnit, eProfession).
+	const int iNumWfProfessions = GC.getNumProfessionInfos();
+	std::vector<bool> abWfExpertFor(iNumTypes * iNumWfProfessions, false);
+	{
+		// (only the professions of the jobs: the table is read for these only, and wfIsExpertFor reads the first yield a profession produces)
+		std::vector<bool> abJobProfession(iNumWfProfessions, false);
+		for (int j = 0; j < iNumJobs; ++j)
+		{
+			if (aJobs[j].eProfession != NO_PROFESSION)
+			{
+				abJobProfession[aJobs[j].eProfession] = true;
+			}
+		}
+		std::vector<bool> abTypeDone(iNumTypes, false);
+		for (int w = 0; w < iNumWorkers; ++w)
+		{
+			const int t = aWorkers[w].iTypeIdx;
+			if (abTypeDone[t])
+			{
+				continue;
+			}
+			abTypeDone[t] = true;
+			for (int p = 0; p < iNumWfProfessions; ++p)
+			{
+				if (abJobProfession[p])
+				{
+					abWfExpertFor[t * iNumWfProfessions + p] = wfIsExpertFor(*aWorkers[w].pUnit, (ProfessionTypes)p);
+				}
+			}
+		}
+	}
+	#define WF_EXPERT_FOR(w, eProf) ((eProf) != NO_PROFESSION && abWfExpertFor[aWorkers[w].iTypeIdx * iNumWfProfessions + (eProf)])
 	// an expert never studies: its student jobs (school) use an extra row in which no job is possible
 	const int iNoStudentType = iNumTypes;
 	std::vector<int> aiGold((iNumTypes + 1) * iNumJobs, 0);
@@ -20578,7 +20616,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	}
 
 	// the unit type that does the job: an expert outside its trade works like a free colonist (side bonuses ignored), it never studies
-	#define WF_TYPE(w, j) ((aWorkers[w].bExpert && aJobs[j].eYield == YIELD_EDUCATION) ? iNoStudentType : (aWorkers[w].bExpert && !wfIsExpertFor(*aWorkers[w].pUnit, aJobs[j].eProfession)) ? 0 : aWorkers[w].iTypeIdx)
+	#define WF_TYPE(w, j) ((aWorkers[w].bExpert && aJobs[j].eYield == YIELD_EDUCATION) ? iNoStudentType : (aWorkers[w].bExpert && !WF_EXPERT_FOR(w, aJobs[j].eProfession)) ? 0 : aWorkers[w].iTypeIdx)
 
 	// the jobs worked now and the tasks held
 	std::vector<int> aiPlotTaken(GC.getMap().numPlotsINLINE(), -1); // plot number -> job holding it in the target plan
@@ -20907,11 +20945,13 @@ void CvPlayerAI::AI_doWorkforcePlan()
 			}
 		}
 	}
-	// WTP performance: classes of identical regular colonists. The value of a pair of a regular (not expert) colonist and a job of the
-	// colony depends only on its unit type, the travel time to the colony, whether its home colony is another one (the x2/3 for a
-	// colonist that would move), and whether it holds a job of this colony now (the x1.2 for exactly that job); the home colony itself
-	// and a job of another colony do not matter for the scan of this colony, so colonists that differ only there are one class (an
-	// expert is never in a class: wfIsExpertFor is only true for an expert). Each list a scan keeps changes only for a strictly higher value
+	// WTP performance: classes of identical colonists. The value of a pair of a colonist and a job of the colony depends only on its
+	// unit type, the travel time to the colony, whether its home colony is another one (the x2/3 for a colonist that would move), and
+	// whether it holds a job of this colony now (the x1.2 for exactly that job); the home colony itself and a job of another colony do
+	// not matter for the scan of this colony, so colonists that differ only there are one class. This holds for experts too: whether a
+	// unit is an expert for a job (WF_EXPERT_FOR, the pair type WF_TYPE, the must rules of expert builders and farmers) depends only on
+	// its unit type (experts were left out until 2026-12-14; in long games the idle experts were most of the 565 million pairs looked
+	// at per turn change). Each list a scan keeps changes only for a strictly higher value
 	// and holds at most three entries (two distinct workers in the food and lumber lists), so the fourth identical colonist
 	// of a scan offers what the first ones have offered already and changes no list: a scan looks at three of them at most. The
 	// chosen pairs stay the same (tie breaks included: an equal value never replaces a kept candidate).
@@ -20926,10 +20966,6 @@ void CvPlayerAI::AI_doWorkforcePlan()
 			for (size_t i = 0; i < aiListed.size(); ++i)
 			{
 				const int w = aiListed[i];
-				if (aWorkers[w].bExpert)
-				{
-					continue;
-				}
 				const int iCurrentJobHere = (aWorkers[w].iCurrentJob >= 0 && aJobs[aWorkers[w].iCurrentJob].iCity == c) ? aWorkers[w].iCurrentJob : -1;
 				const int iMoves = (aiHomeCity[w] >= 0 && aiHomeCity[w] != c) ? 1 : 0;
 				const std::pair<std::pair<int, int>, std::pair<int, int> > kKey(
@@ -20992,11 +21028,12 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	WfPairBase kPairBaseInit = { -1, false, false, 0, 0, 0 };
 	std::vector<WfPairBase> aPairBase((iNumTypes + 1) * iWtpMaxCityJobs, kPairBaseInit);
 	int iPairBaseStamp = 0;
-	// WTP performance: for a regular (not expert) colonist the type of the pair is its own unit type for every job, and whether a job of the colony
-	// can be a pair does not depend on the colonist (it has to be free, have a gold value, and not be dead; the travel time of the colonists
-	// of the scan is 12 turns at most, see aaiCityWorkers). So the first regular colonist of a type in a scan notes the jobs that can be
-	// pairs (in the order of the jobs), and the other colonists of the type look at these jobs only (the dead and blocked ones were
-	// skipped one by one for each of them: about half of the 99 million pairs looked at per turn change). Same pairs, same order.
+	// WTP performance: the type of a pair (WF_TYPE) depends only on the unit type of the colonist and the job (a regular colonist: its own
+	// type; an expert: its own type in its trade, the free colonist outside of it), and whether a job of the colony can be a pair does not
+	// depend on anything else (it has to be free, have a gold value, and not be dead; the travel time is tested after the note). So the
+	// first colonist of a unit type in a scan notes the jobs that can be pairs (in the order of the jobs), and the other colonists of the
+	// type look at these jobs only (the dead and blocked ones were skipped one by one for each of them: about half of the 99 million pairs
+	// looked at per turn change). Same pairs, same order. (Experts too since 2026-12-14.)
 	std::vector<std::vector<int> > aaiLiveJobs(iNumTypes + 1);
 	std::vector<int> aiLiveStamp(iNumTypes + 1, -1);
 	int iWtpRounds = 0; // (counters of the timing report)
@@ -21082,8 +21119,8 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					++aiClassSeen[iWorkerClass];
 				}
-				// regular colonist: the jobs noted for its type in this scan (or all jobs of the colony while the first one notes them)
-				std::vector<int>* const pLiveJobs = (!kWorker.bExpert) ? &aaiLiveJobs[kWorker.iTypeIdx] : NULL;
+				// the jobs noted for its unit type in this scan (or all jobs of the colony while the first one notes them)
+				std::vector<int>* const pLiveJobs = &aaiLiveJobs[kWorker.iTypeIdx];
 				const bool bUseLive = pLiveJobs != NULL && aiLiveStamp[kWorker.iTypeIdx] == iPairBaseStamp;
 				const bool bNoteLive = pLiveJobs != NULL && !bUseLive;
 				if (bNoteLive)
@@ -21166,7 +21203,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					if (bNoteLive)
 					{
-						pLiveJobs->push_back(iCityJob); // (a regular colonist of the scan reaches every job in time, so the travel time does not matter here)
+						pLiveJobs->push_back(iCityJob); // (the travel time is tested below, after the note: the list holds the jobs of the type, not of this colonist)
 					}
 					if (aiEta[w * iNumCities + kJob.iCity] >= 1000)
 					{
@@ -21174,7 +21211,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					}
 					// a regular colonist takes only jobs it reaches within 12 turns (one 35 turns away held a coal mine, and the
 					// colonist standing in for it left the lumber the carpenters needed); experts go to a job of their trade anywhere
-					if (aiEta[w * iNumCities + kJob.iCity] > 12 && !wfIsExpertFor(*kWorker.pUnit, kJob.eProfession))
+					if (aiEta[w * iNumCities + kJob.iCity] > 12 && !WF_EXPERT_FOR(w, kJob.eProfession))
 					{
 						continue;
 					}
@@ -21191,7 +21228,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					const int iJobGold = kBase.iJobGold;
 					// the first carpenter of a colony is a must; expert carpenters, statesmen and preachers always work in their
 					// trade (other experts get their job by value like everybody else)
-					const bool bExpertBuilding = !kProfession.isWorkPlot() && wfIsExpertFor(*kWorker.pUnit, kJob.eProfession)
+					const bool bExpertBuilding = !kProfession.isWorkPlot() && WF_EXPERT_FOR(w, kJob.eProfession)
 						&& (kJob.eYield == YIELD_HAMMERS || kJob.eYield == YIELD_BELLS || kJob.eYield == YIELD_CROSSES);
 					// the first carpenter job is a must for colonists in the colony (someone works as carpenter now, an expert on
 					// its way takes another carpenter job and the first one when it has arrived); not for an expert of another trade
@@ -21200,7 +21237,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 					const bool bOtherTradeExpert = kWorker.bExpert && !bExpertBuilding;
 					// expert farmers always farm (a land plot with 4 food or more as a free colonist works it), expert fishermen
 					// always fish (a water plot with food)
-					const bool bExpertFood = kJob.bFood && kJob.pPlot != NULL && kProfession.isWorkPlot() && wfIsExpertFor(*kWorker.pUnit, kJob.eProfession)
+					const bool bExpertFood = kJob.bFood && kJob.pPlot != NULL && kProfession.isWorkPlot() && WF_EXPERT_FOR(w, kJob.eProfession)
 						&& (kJob.pPlot->isWater() ? aiFood[j] > 0 : aiFood[j] >= 4);
 					// WTP (user 2026-10-23): a job on a gold, silver or gem deposit comes before the first carpenter and lumberjack
 					// (a colony founded for the deposit mined nothing while the plan seated a carpenter and a lumberjack)
@@ -22470,6 +22507,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		}
 	}
 	#undef WF_TYPE
+	#undef WF_EXPERT_FOR
 	#undef WF_ASSIGN
 	#undef WF_IS_FREE_JOB
 	#undef WF_GROUP_FREE
