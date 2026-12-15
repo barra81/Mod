@@ -2795,6 +2795,7 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 		// WTP: pass 0 loads for the best destination. Pass 1 (human player's automated transport only) fills the free slots
 		// with yields for other colonies that lie on the way to it
 		std::set<IDInfo> aFillDestinations;
+		int iReservedSlots = 0; // WTP: slots that stay free for the main load (goods that are fetched in the best destination)
 		for (int iPass = 0; iPass < 2; ++iPass)
 		{
 		if (iPass == 1)
@@ -2825,6 +2826,39 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 			if (!bBestOk)
 			{
 				break;
+			}
+			// WTP: the main load comes first. If nothing on board is for the best destination, the transport goes there to fetch goods: the slots that these
+			// goods need stay free (a ship filled up here for a colony on the way arrived with a full hold and could not load what it came for)
+			bool bFetchTrip = true;
+			for (uint i = 0; i < routes.size() && bFetchTrip; ++i)
+			{
+				bFetchTrip = !(routes[i]->getDestinationCity() == kBestDestination && aiYieldsLoaded[routes[i]->getYield()] > 0);
+			}
+			if (bFetchTrip)
+			{
+				const int iFetchSlotCapacity = std::max(1, GC.getGameINLINE().getCargoYieldCapacity());
+				std::vector<bool> abFetchCounted(NUM_YIELD_TYPES, false);
+				for (uint i = 0; i < routes.size(); ++i)
+				{
+					const YieldTypes eFetchYield = routes[i]->getYield();
+					if (routes[i]->getSourceCity() != kBestDestination || routeValues[i] <= 0 || abFetchCounted[eFetchYield])
+					{
+						continue;
+					}
+					abFetchCounted[eFetchYield] = true;
+					// (what will be there at the arrival)
+					const int iFetchAmount = pBestCity->getYieldStored(eFetchYield) - pBestCity->getAutoMaintainThreshold(eFetchYield)
+						+ std::max(0, pBestCity->getYieldRate(eFetchYield)) * std::max(0, iToBest) - getPartialYieldSpace(eFetchYield);
+					if (iFetchAmount > 0)
+					{
+						iReservedSlots += (iFetchAmount + iFetchSlotCapacity - 1) / iFetchSlotCapacity;
+					}
+				}
+				kTrLog.line("  fetch trip to %S: %d slots needed there, %d free", pBestCity->getName().GetCString(), iReservedSlots, getFreeSlotCount());
+				if (iReservedSlots > 0 && getFreeSlotCount() <= iReservedSlots)
+				{
+					break;
+				}
 			}
 			for (uint i = 0; i < routes.size(); ++i)
 			{
@@ -2884,6 +2918,10 @@ bool CvSelectionGroupAI::AI_tradeRoutes()
 		// WTP: also a full transport loads into a partly filled slot of the same yield (the game merges the load into it)
 		while (!isFull() || (bFillHold && getPartialYieldSpace(NO_YIELD) > 0))
 		{
+			if (iReservedSlots > 0 && getFreeSlotCount() <= iReservedSlots)
+			{
+				break; // WTP: the other slots are for the main load
+			}
 			int iBestRoute = -1;
 			int iBestRouteValue = 0;
 			// R&R mod, vetiarvind, max yield import limit - start
