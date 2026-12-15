@@ -1637,6 +1637,7 @@ void CvGame::update()
 		s_bCrashLogTested = true;
 		wtpCrashLogSelfTest();
 	}
+	wtpDiplomacyMinimapTick(); // WTP: the nearest settlement blinks on the minimap (diplomacy option "where is their nearest settlement?")
 	doCloseCityScreenOnMiddleMouse();
 	wtpHangWatch(); // WTP: emergency exit and watch of a stuck turn change (WTP_Hang.txt)
 

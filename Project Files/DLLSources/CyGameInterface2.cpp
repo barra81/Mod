@@ -102,6 +102,8 @@ void CyGamePythonInterface2(python::class_<CyGame>& x)
 		.def("isVirtualKeyPressed", &CyGame::isVirtualKeyPressed, "bool (int iVirtualKey) - is the key with this Windows virtual key code down")
 		.def("sendYieldTransfer", &CyGame::sendYieldTransfer, "void (int iUnitID, int iData3, int iYield, int iAmount, bool bPlayerAction) - transfers goods like the amount popup (bPlayerAction: Europe / Africa / Port Royal)")
 		.def("sendDiploYieldAmount", &CyGame::sendDiploYieldAmount, "void (int iYield, int iAmount, int iFromPlayer) - sets the amount of goods of a diplomacy deal")
+		.def("diplomacyPlaceAvailable", &CyGame::diplomacyPlaceAvailable, "bool (int) - diplomacy screen: is there a settlement of this player to name")
+		.def("diplomacyShowPlace", &CyGame::diplomacyShowPlace, "void (int) - diplomacy screen: message with the nearest settlement of this player, blinking on the minimap")
 		.def("diplomacyShowEnemy", &CyGame::diplomacyShowEnemy, "void (int) - diplomacy screen: the settlements of the possible enemy (the team) blink on the minimap too (red and the color of its attitude)")
 		.def("getReplayInfo", &CyGame::getReplayInfo, python::return_value_policy<python::manage_new_object>())
 		;

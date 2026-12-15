@@ -5822,6 +5822,138 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Hungarian>Shift + egérgörgő: választás a(z) %d1 találat közül</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>USER_DIPLO_WTP_SHOW_PLACE</Tag>
+		<English>Show me their settlements</English>
+		<Portuguese>Mostre-me os assentamentos deles</Portuguese>
+		<French>Montrez-moi leurs villages</French>
+		<German>Zeig mir ihre Siedlungen</German>
+		<Italian>Mostratemi i loro insediamenti</Italian>
+		<Spanish>Muéstrame sus asentamientos</Spanish>
+		<Russian>Покажи мне их поселения</Russian>
+		<Hungarian>Mutasd meg a településeiket</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>USER_DIPLO_WTP_SHOW_ENEMY</Tag>
+		<English>Show them on the map</English>
+		<Portuguese>Mostre-os no mapa</Portuguese>
+		<French>Montrez-les sur la carte</French>
+		<German>Zeig sie mir auf der Karte</German>
+		<Italian>Mostrateli sulla mappa</Italian>
+		<Spanish>Muéstralos en el mapa</Spanish>
+		<Russian>Покажи их на карте</Russian>
+		<Hungarian>Mutasd meg őket a térképen</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_NEAREST_SETTLEMENT</Tag>
+		<English>%s1 (%s2): nearest settlement to your colonies is %s3, %d4 plots %s5 of %s6</English>
+		<Portuguese>%s1 (%s2): o assentamento mais próximo das suas colônias é %s3, a %d4 lotes (%s5) de %s6</Portuguese>
+		<French>%s1 (%s2) : le village le plus proche de vos colonies est %s3, à %d4 cases (%s5) de %s6</French>
+		<German>%s1 (%s2): Die nächste Siedlung zu deinen Kolonien ist %s3, %d4 Felder %s5 von %s6</German>
+		<Italian>%s1 (%s2): l'insediamento più vicino alle tue colonie è %s3, a %d4 caselle (%s5) da %s6</Italian>
+		<Spanish>%s1 (%s2): el asentamiento más cercano a tus colonias es %s3, a %d4 casillas (%s5) de %s6</Spanish>
+		<Russian>%s1 (%s2): ближайшее к вашим колониям поселение — %s3, в %d4 клетках %s5 от %s6</Russian>
+		<Hungarian>%s1 (%s2): a kolóniáidhoz legközelebbi település: %s3, %d4 mezőnyire %s5 innen: %s6</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_0</Tag>
+		<English>north</English>
+		<Portuguese>norte</Portuguese>
+		<French>nord</French>
+		<German>nördlich</German>
+		<Italian>nord</Italian>
+		<Spanish>norte</Spanish>
+		<Russian>к северу</Russian>
+		<Hungarian>északra</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_1</Tag>
+		<English>northeast</English>
+		<Portuguese>nordeste</Portuguese>
+		<French>nord-est</French>
+		<German>nordöstlich</German>
+		<Italian>nord-est</Italian>
+		<Spanish>noreste</Spanish>
+		<Russian>к северо-востоку</Russian>
+		<Hungarian>északkeletre</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_2</Tag>
+		<English>east</English>
+		<Portuguese>leste</Portuguese>
+		<French>est</French>
+		<German>östlich</German>
+		<Italian>est</Italian>
+		<Spanish>este</Spanish>
+		<Russian>к востоку</Russian>
+		<Hungarian>keletre</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_3</Tag>
+		<English>southeast</English>
+		<Portuguese>sudeste</Portuguese>
+		<French>sud-est</French>
+		<German>südöstlich</German>
+		<Italian>sud-est</Italian>
+		<Spanish>sureste</Spanish>
+		<Russian>к юго-востоку</Russian>
+		<Hungarian>délkeletre</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_4</Tag>
+		<English>south</English>
+		<Portuguese>sul</Portuguese>
+		<French>sud</French>
+		<German>südlich</German>
+		<Italian>sud</Italian>
+		<Spanish>sur</Spanish>
+		<Russian>к югу</Russian>
+		<Hungarian>délre</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_5</Tag>
+		<English>southwest</English>
+		<Portuguese>sudoeste</Portuguese>
+		<French>sud-ouest</French>
+		<German>südwestlich</German>
+		<Italian>sud-ovest</Italian>
+		<Spanish>suroeste</Spanish>
+		<Russian>к юго-западу</Russian>
+		<Hungarian>délnyugatra</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_6</Tag>
+		<English>west</English>
+		<Portuguese>oeste</Portuguese>
+		<French>ouest</French>
+		<German>westlich</German>
+		<Italian>ovest</Italian>
+		<Spanish>oeste</Spanish>
+		<Russian>к западу</Russian>
+		<Hungarian>nyugatra</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_DIRECTION_7</Tag>
+		<English>northwest</English>
+		<Portuguese>noroeste</Portuguese>
+		<French>nord-ouest</French>
+		<German>nordwestlich</German>
+		<Italian>nord-ovest</Italian>
+		<Spanish>noroeste</Spanish>
+		<Russian>к северо-западу</Russian>
+		<Hungarian>északnyugatra</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_SAME_LAND</Tag>
+		<English>Same landmass.</English>
+		<Portuguese>Na mesma terra.</Portuguese>
+		<French>Sur les mêmes terres.</French>
+		<German>Auf demselben Festland.</German>
+		<Italian>Sulla stessa terra.</Italian>
+		<Spanish>En la misma tierra.</Spanish>
+		<Russian>На том же материке.</Russian>
+		<Hungarian>Ugyanazon a szárazföldön.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_DIPLO_ENEMY_UNKNOWN</Tag>
 		<English>No settlements of the %s1 are known to you yet.</English>
 		<Portuguese>Você ainda não conhece nenhum assentamento deste povo: %s1.</Portuguese>
@@ -5831,6 +5963,17 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Spanish>Aún no conoces ningún asentamiento de este pueblo: %s1.</Spanish>
 		<Russian>Вам пока не известны поселения: %s1.</Russian>
 		<Hungarian>Még egyetlen településüket sem ismered: %s1.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_DIPLO_OTHER_LAND</Tag>
+		<English>On another landmass.</English>
+		<Portuguese>Em outra terra.</Portuguese>
+		<French>Sur d'autres terres.</French>
+		<German>Auf einem anderen Festland.</German>
+		<Italian>Su un'altra terra.</Italian>
+		<Spanish>En otra tierra.</Spanish>
+		<Russian>На другом материке.</Russian>
+		<Hungarian>Másik szárazföldön.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_HEADER</Tag>

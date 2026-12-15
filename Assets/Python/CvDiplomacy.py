@@ -7,6 +7,10 @@ DebugLogging = False
 
 gc = CyGlobalContext()
 
+# WTP: the last comment of the AI. The game makes a new CvDiplomacy object for every call (CvDiplomacyInterface.py: the comment of the AI, the click on an answer), so the
+# comment can not be kept in the object: the click on "show me their settlements" needs to know if the AI asked for help against another nation
+g_wtpLastAIComment = None
+
 class CvDiplomacy:
 	"Code used by Civ Diplomacy interface"
 
@@ -16,6 +20,11 @@ class CvDiplomacy:
 			print "Launching Diplomacy"
 
 		self.iLastResponseID = -1
+		# WTP: last AI comment (for the option "show the land on the map")
+		self.wtpLastAIComment = None
+		self.wtpLastAIArgs = ()
+		self.wtpNoShowPlace = False
+		self.wtpShowPlaceAdded = False
 
 		self.diploScreen = CyDiplomacy()
 
@@ -41,6 +50,8 @@ class CvDiplomacy:
 
 		# Eliminate previous comments
 		self.diploScreen.clearUserComments()
+		self.wtpNoShowPlace = False
+		self.wtpShowPlaceAdded = False
 
 		# If the AI is declaring war
 		if (self.isComment(eComment, "AI_DIPLOCOMMENT_DECLARE_WAR") ):
@@ -52,9 +63,14 @@ class CvDiplomacy:
 		# If this is the first time we are being contacted by the AI
 		elif (self.isComment(eComment, "AI_DIPLOCOMMENT_FIRST_CONTACT")):
 
+			# WTP: Escape takes the last answer, so peace (leaving the window) comes last, below the declaration of war and
+			# "show me their settlements"
+			self.addDeclareWarCommentIfValid()
+			if (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
+				self.wtpShowPlaceAdded = True
+				self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_PLACE", -1, -1)
 			# We say hi and begin our peace
 			self.addUserComment("USER_DIPLOCOMMENT_PEACE", -1, -1)
-			self.addDeclareWarCommentIfValid()
 			self.diploScreen.endTrade()
 
 		# The AI refuses to talk
@@ -401,6 +417,7 @@ class CvDiplomacy:
 
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_YES", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_YES_BUT", -1, -1)
+			self.wtpAddShowEnemy() # WTP: show the enemy on the map, above the refusal (Escape takes the last answer)
 			self.addUserComment("USER_DIPLOCOMMENT_EUROPE_WAR_NO", -1, -1)
 		# TAC European Wars
 		
@@ -444,6 +461,7 @@ class CvDiplomacy:
 
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_YES", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_YES_BUT", -1, -1)
+			self.wtpAddShowEnemy() # WTP: show the enemy on the map, above the refusal (Escape takes the last answer)
 			self.addUserComment("USER_DIPLOCOMMENT_CHURCH_WAR_NO", -1, -1)
 		# RaR, ray Church Wars
 
@@ -483,6 +501,8 @@ class CvDiplomacy:
 
 			# We can accept their demands
 			self.addUserComment("USER_DIPLOCOMMENT_JOIN_WAR", -1, -1)
+			# WTP: "show me their settlements" (also the ones of the enemy that we are to fight, see handleUserResponse), above the rejection
+			self.wtpAddShowPlaceOption()
 			# Or reject them...
 			self.addUserComment("USER_DIPLOCOMMENT_NO_JOIN_WAR", -1, -1)
 
@@ -491,6 +511,8 @@ class CvDiplomacy:
 
 			# We can accept their demands
 			self.addUserComment("USER_DIPLOCOMMENT_STOP_TRADING", -1, -1)
+			# WTP: "show me their settlements" (also the ones of their enemy), above the rejection
+			self.wtpAddShowPlaceOption()
 			# Or reject them...
 			self.addUserComment("USER_DIPLOCOMMENT_NO_STOP_TRADING", -1, -1)
 
@@ -500,6 +522,7 @@ class CvDiplomacy:
 			# Exit option
 			self.addUserComment("USER_DIPLOCOMMENT_NEVERMIND", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
+			self.wtpNoShowPlace = True # WTP: no option "show the land" here (setting the comment again would start the trade again)
 			self.diploScreen.startTrade( eComment, True)
 
 		#RWL Bargaining Start 
@@ -621,6 +644,7 @@ class CvDiplomacy:
 			# Exit option
 			self.addUserComment("USER_DIPLOCOMMENT_NEVERMIND", -1, -1)
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
+			self.wtpNoShowPlace = True # WTP: no option "show the land" here (setting the comment again would start the trade again)
 			self.diploScreen.startTrade( eComment, False )
 
 		elif (self.isComment(eComment, "AI_DIPLOCOMMENT_SOMETHING_ELSE")):
@@ -703,6 +727,10 @@ class CvDiplomacy:
 			self.addUserComment("USER_DIPLOCOMMENT_EXIT", -1, -1)
 			self.diploScreen.endTrade();
 
+		# WTP: the option "show me their settlements" (was: where is their nearest settlement?) stands directly above the line with EXIT (see
+		# addUserComment) or, at the first contact, above peace; it is not added at the bottom of other answers any more, as Escape takes
+		# the last answer (showing the settlements keeps the window open)
+
 	def addDeclareWarCommentIfValid(self):
 		eActiveTeam = gc.getGame().getActiveTeam()
 		eOtherTeam = gc.getPlayer(self.diploScreen.getWhoTradingWith()).getTeam()
@@ -713,14 +741,48 @@ class CvDiplomacy:
 		else:
 			self.addUserComment("USER_DIPLOCOMMENT_WAR", -1, -1)
 
+	def wtpAddShowEnemy(self):
+		# WTP: the request of the church or of the king to fight a nation (the data is the player of the enemy): the last option "show them on the map" (the settlements of the
+		# enemy blink on the minimap, message with the nearest one as for "show me their settlements"), only if a settlement of the enemy is known
+		try:
+			if CyGame().diplomacyPlaceAvailable(self.diploScreen.getData()):
+				self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_ENEMY", -1, -1)
+		except:
+			pass
+
+	def wtpAddShowPlaceOption(self):
+		# WTP: the option "show me their settlements" in the middle of the answers (the requests to join a war or to stop trading have no line with EXIT that it could stand above; the
+		# last answer stays the rejection, as Escape takes the last one)
+		if (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
+			self.wtpShowPlaceAdded = True
+			iShowComment = self.getCommentID("USER_DIPLOCOMMENT_WTP_SHOW_PLACE")
+			self.diploScreen.addUserComment(iShowComment, -1, -1, self.getDiplomacyComment(iShowComment), ())
+
+	def wtpWantShowPlace(self):
+		# WTP: is the option "show me their settlements" (was: where is their nearest settlement?) to be offered (not in the trade, a settlement of the partner is known)
+		try:
+			iWho = self.diploScreen.getWhoTradingWith()
+			return (not self.wtpNoShowPlace) and iWho != -1 and iWho != gc.getGame().getActivePlayer() and CyGame().diplomacyPlaceAvailable(iWho)
+		except:
+			return False
+
 	def addUserComment(self, eComment, iData1, iData2, *args):
 		" Helper for adding User Comments "
 		# WTP: the option "show me their settlements" (was: where is their nearest settlement?) always stands directly above the line with EXIT (Farewell), so it is added before it
+		if (eComment == "USER_DIPLOCOMMENT_EXIT") and (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
+			self.wtpShowPlaceAdded = True
+			iShowComment = self.getCommentID("USER_DIPLOCOMMENT_WTP_SHOW_PLACE")
+			self.diploScreen.addUserComment(iShowComment, -1, -1, self.getDiplomacyComment(iShowComment), ())
 		iComment = self.getCommentID( eComment )
 		self.diploScreen.addUserComment( iComment, iData1, iData2, self.getDiplomacyComment(iComment), args)
 
 	def setAIComment (self, eComment, *args):
 		" Handles the determining the AI comments"
+		# WTP: the comment is kept, the option "show the land on the map" sets it again (handleUserResponse)
+		global g_wtpLastAIComment
+		g_wtpLastAIComment = eComment # (for the next object: see above)
+		self.wtpLastAIComment = eComment
+		self.wtpLastAIArgs = args
 		AIString = self.getDiplomacyComment(eComment)
 
 		if DebugLogging:
@@ -899,9 +961,34 @@ class CvDiplomacy:
 		DesyncDetectorInstance = gc.startDesyncMonitor()
 
 		diploScreen = CyDiplomacy()
+		# WTP: show the land of the partner on the map; the window stays open (the AI comment and the answers are set again)
+		if (self.isComment(eComment, "USER_DIPLOCOMMENT_WTP_SHOW_PLACE")):
+			try:
+				CyGame().diplomacyShowPlace(self.diploScreen.getWhoTradingWith())
+			except:
+				pass
+			# the partner asks for help against another nation (join its war, stop trading with it; the data of the request is the team of the possible enemy): the
+			# settlements of the enemy blink too, in turns in red and in the color of its attitude to me
+			try:
+				if g_wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_JOIN_WAR") or g_wtpLastAIComment == self.getCommentID("AI_DIPLOCOMMENT_STOP_TRADING"):
+					CyGame().diplomacyShowEnemy(self.diploScreen.getData())
+			except:
+				pass
+			# (the comment of this object is only set if it was made in the same call; as the game makes a new object for the click, the window then just stays as it is)
+			if self.wtpLastAIComment != None:
+				self.setAIComment(self.wtpLastAIComment, *self.wtpLastAIArgs)
+
+		# WTP: the request of the church or of the king to fight a nation: show the enemy on the map (the window stays open, the request and the answers are set again)
+		elif (self.isComment(eComment, "USER_DIPLOCOMMENT_WTP_SHOW_ENEMY")):
+			try:
+				CyGame().diplomacyShowPlace(self.diploScreen.getData())
+			except:
+				pass
+			if self.wtpLastAIComment != None:
+				self.setAIComment(self.wtpLastAIComment, *self.wtpLastAIArgs)
 
 		# If we accept peace
-		if (self.isComment(eComment, "USER_DIPLOCOMMENT_PEACE")):
+		elif (self.isComment(eComment, "USER_DIPLOCOMMENT_PEACE")):
 			self.setAIComment(self.getCommentID("AI_DIPLOCOMMENT_PEACE"))
 
 		# If we choose war
