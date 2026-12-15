@@ -2569,6 +2569,21 @@ def canTriggerDiscoveryStart(argsList):
 
 	return True
 
+# the unit test of the trigger (PythonCanDoUnit in CIV4EventTriggerInfos.xml), called by the DLL for every unit of every colonial player at every check
+# of the trigger (CvUnit::getTriggerValue). It was missing: every call failed, the game lost its arguments (a memory leak of about 3,000 Python
+# tuples per turn) and the DLL used an undefined result. The same conditions as canTriggerDiscoveryStart for the unit: a settler before the second city.
+def canTriggerDiscoveryStartUnit(argsList):
+	eTrigger, ePlayer, iUnitId = argsList
+	player = gc.getPlayer(ePlayer)
+	if player.isNone() or player.getNumCities() > 1:
+		return False
+	if not player.isPlayable() or player.isNative():
+		return False
+	unit = player.getUnit(iUnitId)
+	if unit is None or unit.isNone():
+		return False
+	return unit.getProfession() == gc.getInfoTypeForString("PROFESSION_SETTLER")
+
 def getHelpDiscoveryStart1(argsList):
 	kTriggeredData = argsList[0]
 	player = gc.getPlayer(kTriggeredData.ePlayer)
