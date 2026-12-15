@@ -5465,6 +5465,13 @@ void CvUnit::clearSpecialty()
 	{
 		pNewUnit->convert(this, false);
 		pCity->replaceCitizen(pNewUnit->getID(), getID(), false);
+		// WTP fix: replaceCitizen does nothing when the new unit cannot join the colony (e.g. the colony is in disorder); the new unit
+		// was not a citizen then, setColonistLocked crashed (no colony), and the old unit was deleted all the same. Now nothing changes.
+		if (kPlayer.getPopulationUnitCity(pNewUnit->getID()) != pCity)
+		{
+			pNewUnit->kill(false);
+			return;
+		}
 		pNewUnit->setColonistLocked(bLocked);
 		// TAC - Clear specialty fix - koma13 - START
 		//pCity->removePopulationUnit(this, true, NO_PROFESSION);
@@ -16035,6 +16042,10 @@ void CvUnit::setColonistLocked(bool bNewValue)
 			CvCity* pCity = GET_PLAYER(getOwnerINLINE()).getPopulationUnitCity(getID());
 
 			FAssert(pCity != NULL);
+			if (pCity == NULL)
+			{
+				return; // WTP fix: not a citizen (no colony to read the worked plot from)
+			}
 
 			CvPlot* pPlot = pCity->getPlotWorkedByUnit(this);
 
@@ -17789,6 +17800,13 @@ void CvUnit::grantFreedom()
 	{
 		pNewUnit->convert(this, false);
 		pCity->replaceCitizen(pNewUnit->getID(), getID(), false);
+		// WTP fix: replaceCitizen does nothing when the new unit cannot join the colony (e.g. the colony is in disorder); the new unit
+		// was not a citizen then, setColonistLocked crashed (no colony), and the old unit was deleted all the same. Now nothing changes.
+		if (kPlayer.getPopulationUnitCity(pNewUnit->getID()) != pCity)
+		{
+			pNewUnit->kill(false);
+			return;
+		}
 		pNewUnit->setColonistLocked(bLocked);
 
 		if (kPlayer.getPopulationUnitCity(getID()) != NULL)
