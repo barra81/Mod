@@ -501,6 +501,8 @@ class CvDiplomacy:
 
 			# We can accept their demands
 			self.addUserComment("USER_DIPLOCOMMENT_JOIN_WAR", -1, -1)
+			# WTP: "show me their settlements" (also the ones of the enemy that we are to fight, see handleUserResponse), above the rejection
+			self.wtpAddShowPlaceOption()
 			# Or reject them...
 			self.addUserComment("USER_DIPLOCOMMENT_NO_JOIN_WAR", -1, -1)
 
@@ -509,6 +511,8 @@ class CvDiplomacy:
 
 			# We can accept their demands
 			self.addUserComment("USER_DIPLOCOMMENT_STOP_TRADING", -1, -1)
+			# WTP: "show me their settlements" (also the ones of their enemy), above the rejection
+			self.wtpAddShowPlaceOption()
 			# Or reject them...
 			self.addUserComment("USER_DIPLOCOMMENT_NO_STOP_TRADING", -1, -1)
 
@@ -745,6 +749,14 @@ class CvDiplomacy:
 				self.addUserComment("USER_DIPLOCOMMENT_WTP_SHOW_ENEMY", -1, -1)
 		except:
 			pass
+
+	def wtpAddShowPlaceOption(self):
+		# WTP: the option "show me their settlements" in the middle of the answers (the requests to join a war or to stop trading have no line with EXIT that it could stand above; the
+		# last answer stays the rejection, as Escape takes the last one)
+		if (not self.wtpShowPlaceAdded) and self.wtpWantShowPlace():
+			self.wtpShowPlaceAdded = True
+			iShowComment = self.getCommentID("USER_DIPLOCOMMENT_WTP_SHOW_PLACE")
+			self.diploScreen.addUserComment(iShowComment, -1, -1, self.getDiplomacyComment(iShowComment), ())
 
 	def wtpWantShowPlace(self):
 		# WTP: is the option "show me their settlements" (was: where is their nearest settlement?) to be offered (not in the trade, a settlement of the partner is known)
