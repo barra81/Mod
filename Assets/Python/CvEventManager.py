@@ -643,6 +643,7 @@ class CvEventManager:
 	def onLoadGame(self, argsList):
 		# WTP: storage / upkeep multiplier of the game options
 		WtpGameOptions.applyToGame("LoadGame")
+		CvMarketBoom.resetCache() # (the market boom of the quest list is read from the savegame again)
 		return 0
 
 	def onGameStart(self, argsList):
