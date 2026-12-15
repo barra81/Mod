@@ -226,6 +226,13 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
+			<Type>GAMEOPTION_AI_IDLE_BRAKE</Type>
+			<Description>TXT_KEY_GAMEOPTION_AI_IDLE_BRAKE</Description>
+			<Help>TXT_KEY_GAMEOPTION_AI_IDLE_BRAKE_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
 			<Type>GAMEOPTION_MAX_EUROPEAN_AI_3</Type>
 			<Description>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_3</Description>
 			<Help>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Help>

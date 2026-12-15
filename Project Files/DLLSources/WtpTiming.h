@@ -239,6 +239,17 @@
 //     profession comes from the unit class), so: experts are in the classes too, they use the noted jobs of their unit type, and WF_EXPERT_FOR reads
 //     a table of (unit type, profession) made once per plan. Same pairs, same order. To check: 'pairs looked at', 'colonist visits skipped' and the
 //     time of step 3 at the same game turns.
+// 41. AI idle colonist brake (2026-12-14, agreed with the tester: all four measures, 10 per colony, a game option of its own, GAMEOPTION_AI_IDLE_BRAKE, off by default):
+//     in the long game of note 40 the five colonial AIs had 5,150 colonists without a job on the map (70 percent of their units; about 5,500 left without a job by
+//     every plan). The settlement brake holds the AIs at 16-18 colonies while growth, immigration (400-1,200 crosses per turn) and purchases go on, and the plan
+//     even bought experts to replace regular colonists, who then had no job. They cost the pairs of step 3 (note 40), the colonist AI and, as units on the map,
+//     probably the memory (the growth per turn rose with the number of units). The workforce plan counts the colonists left without a job by step 3 (learners
+//     excepted, Europe and Africa included); above AiIdleColonistsPerCity (10) per colony the brake is on (CvPlayerAI::m_iWfIdleBrake, saved): (a) no colonists
+//     are bought (AI_doCivilianPurchases after settlers and pioneers, the general purchase of AI_doEurope; AI_buyExpertForOpportunity only for a free job,
+//     WfOpenOpportunity::bReplaces), (b) idle colonists (task WF_WAIT or none) stay on the docks (CvUnitAI::AI_europe) and no immigrant is hurried on a ship
+//     visit, (c) the next plan counts the crosses at AiIdleCrossesPct (25) percent (expert preachers keep their trade), (d) step 3b gives the idle colonists in
+//     America a weak job (value 0 or less allowed) in the nearest colony within 12 turns that keeps its food surplus at WF_FOOD_MIN; without a job a citizen leaves
+//     its colony in step 5. Log: 'idle |' lines of WTP_AiBrake.txt (every 25 turns). To judge it: UNITAI_COLONIST in 'units by AI type', the memory per turn and the time of step 3.
 // 36. AI_desiredCityCount (2026-12-04, agreed with the tester): the loop over all units of the player (the colonists that can found a colony and stand on the
 //     map) ran at every call; the production of the cities, the settler gate and the AI of the units ask thousands of times per turn. Now CvPlayerAI.cpp
 //     wtpFoundersOnMap keeps the number until a unit of the player comes onto the map or leaves it (CvUnit::jumpTo with / without a plot, CvUnit::setUnitTravelState
@@ -289,6 +300,8 @@
 //                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
 //   AiMilitary*              the military limit of the colonial AI (same game option, note 37): AiMilitaryStartPct, AiMilitaryStopPct and per difficulty level AiMilitaryRefPct /
 //                            AiMilitaryHumanPct (target against the own expeditionary force / against the strongest human army)
+//   AiIdle*                  the idle colonist brake of the colonial AI (game option GAMEOPTION_AI_IDLE_BRAKE, note 41): AiIdleColonistsPerCity (colonists without a job per
+//                            colony above which it is on), AiIdleCrossesPct (the value of the crosses in the workforce plan while it is on)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -688,6 +701,9 @@ namespace WtpTiming
 		int iMilitaryStartPct;     // the part of the target wanted at the start of the game (up to 100 at the estimated end turn, 100 once the revolution is prepared)
 		int iMilitaryStopPct;      // above the target the wish for military units falls to 0 at this percentage of it
 		int iMilitaryWarPct;       // in a war with a European nation both targets are raised to this percentage
+		// AI idle colonist brake (game option GAMEOPTION_AI_IDLE_BRAKE, note 41)
+		int iIdlePerCity;          // the brake is on while the last workforce plan left more colonists without a job than this number per colony
+		int iIdleCrossPct;         // while it is on, the workforce plan counts the crosses at this percentage of their value
 		// Shift + load (CvUnit::loadAllYieldsByValue): the goods that are never loaded, as a comma separated list of YIELD_ names (ShiftLoadExclude in WTP_Settings.txt)
 		char szShiftLoadExclude[512];
 		// the goods that Shift + load takes although the automatic exclusion (livestock, raw materials) or the list above would leave them (ShiftLoadInclude; empty = none)
@@ -900,6 +916,16 @@ namespace WtpTiming
 		fprintf(f, "AiWarshipVictimEvery=%d\n", kData.iWarshipVictimEvery);
 	}
 
+	// the idle colonist brake (game option, note 41), with its explanation
+	inline void writeIdleLines(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- Game option 'AI Idle Colonist Brake': a colonial AI with more colonists without a job than AiIdleColonistsPerCity per colony (after its workforce plan) buys no colonists in Europe\n");
+		fprintf(f, "# (settlers for a wanted new colony, pioneers and experts for a free job excepted), leaves its idle immigrants on the docks in Europe, counts the crosses at AiIdleCrossesPct percent\n");
+		fprintf(f, "# of their value (fewer preachers, so fewer new immigrants) and lets the idle colonists take weak jobs in colonies with food to spare. 1 to 100 colonists per colony, 0 to 100 percent.\n");
+		fprintf(f, "AiIdleColonistsPerCity=%d\n", kData.iIdlePerCity);
+		fprintf(f, "AiIdleCrossesPct=%d\n", kData.iIdleCrossPct);
+	}
+
 	// the start of the soft ramp of the settlement brake (one value for all levels)
 	inline void writeBrakeStartLine(FILE* f, const Data& kData)
 	{
@@ -951,6 +977,8 @@ namespace WtpTiming
 			kData.iWarshipViewPct = 120;
 			kData.iWarshipPeaceEvery = 2;
 			kData.iWarshipVictimEvery = 4;
+			kData.iIdlePerCity = 10;
+			kData.iIdleCrossPct = 25;
 			setBrakeLevelDefaults(kData);
 			setShipLevelDefaults(kData);
 			setBonusLevelDefaults(kData);
@@ -980,6 +1008,8 @@ namespace WtpTiming
 		kData.iWarshipViewPct = 120;
 		kData.iWarshipPeaceEvery = 2;
 		kData.iWarshipVictimEvery = 4;
+		kData.iIdlePerCity = 10;
+		kData.iIdleCrossPct = 25;
 		setBrakeLevelDefaults(kData);
 		setShipLevelDefaults(kData);
 		setBonusLevelDefaults(kData);
@@ -1771,6 +1801,8 @@ namespace WtpTiming
 				fprintf(f, "\n");
 				writeMilitaryLines(f, kData);
 				fprintf(f, "\n");
+				writeIdleLines(f, kData);
+				fprintf(f, "\n");
 				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
 				fclose(f);
 			}
@@ -1788,6 +1820,7 @@ namespace WtpTiming
 		bool bFoundWarshipVictim = false; // ... and how often it searches target cities in peace
 		bool bFoundMilitary = false; // the file has the military limit (note 37)
 		bool bFoundMilitaryWar = false; // ... and the raise of its targets in a war
+		bool bFoundIdle = false; // ... the idle colonist brake (note 41)
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1842,6 +1875,15 @@ namespace WtpTiming
 			{
 				bFoundWarshipPeace = true;
 				kData.iWarshipPeaceEvery = std::min(4, std::max(1, iValue));
+			}
+			else if (sscanf(szLine, "AiIdleColonistsPerCity=%d", &iValue) == 1)
+			{
+				bFoundIdle = true;
+				kData.iIdlePerCity = std::min(100, std::max(1, iValue));
+			}
+			else if (sscanf(szLine, "AiIdleCrossesPct=%d", &iValue) == 1)
+			{
+				kData.iIdleCrossPct = std::min(100, std::max(0, iValue));
 			}
 			else if (sscanf(szLine, "AiWarshipViewPct=%d", &iValue) == 1)
 			{
@@ -2044,6 +2086,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeStartLine(f, kData);
+				fclose(f);
+			}
+		}
+		if (!bFoundIdle)
+		{
+			// an older settings file without the idle colonist brake: the lines are appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeIdleLines(f, kData);
 				fclose(f);
 			}
 		}
