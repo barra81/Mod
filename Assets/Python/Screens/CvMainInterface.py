@@ -298,6 +298,7 @@ g_FollowY = -1
 # WTP: the transport the cycle arrows above the R / C button were last built for and their automate type
 g_CycleUnit = -1
 g_CycleType = -1
+WTP_WAY_TYPE = -2 # (the "automate type" of the GoTo button: units on their way, see isOnItsWay; -1 stays "no automation button")
 
 class CvMainInterface:
 	"Main Interface Screen"
@@ -1855,6 +1856,15 @@ class CvMainInterface:
 				return iAutomate
 			if iAutomate == int(AutomateTypes.AUTOMATE_TREASURE) or iAutomate == int(AutomateTypes.AUTOMATE_TREASURE_SHIP):
 				return iAutomate
+			# the job automation ("Auto Assign Job"): the colonists on their way to a job get the ring and the arrows of this button (not of the GoTo button, see isOnItsWay)
+			if iAutomate == int(AutomateTypes.AUTOMATE_ASSIGN_JOB):
+				return iAutomate
+			# the button "Transport to Destination" (GoTo) stands for all units on their way that no other button marks: see isOnItsWay
+			if iAutomate == int(AutomateTypes.AUTOMATE_TRAVEL):
+				return WTP_WAY_TYPE
+			# (that automate button is not visible: the GoTo button of the HUD is the command "Go to mode (Waypoint selection)")
+			if int(gc.getActionInfo(iAction).getCommandType()) == int(CommandTypes.COMMAND_GOTO_MENU):
+				return WTP_WAY_TYPE
 			szButton = gc.getActionInfo(iAction).getButton().lower()
 			if "automate_city_high_res" in szButton:
 				return int(AutomateTypes.AUTOMATE_TRANSPORT_ROUTES)
@@ -1864,6 +1874,21 @@ class CvMainInterface:
 			pass
 		return -1
 
+	# WTP: is the group on its way without a button of its own marking it (the ring of the GoTo button, "Transport to Destination")? Every automation that has no ring of its
+	# own (travel, pioneers, workers, explorers, ...) and every group with queued orders (GoTo); not the units that the rings of the R and C buttons,
+	# of the job automation, of the native trade and supply, of the patrol and of the treasure automations mark (the same units are listed by the LLM in its group "other automations / on their way")
+	def isOnItsWay(self, pGroup):
+		try:
+			iAutomate = int(pGroup.getAutomateType())
+			if iAutomate == int(AutomateTypes.NO_AUTOMATE):
+				return pGroup.getLengthMissionQueue() > 0
+			for szOwn in ("AUTOMATE_TRANSPORT_ROUTES", "AUTOMATE_TRANSPORT_FULL", "AUTOMATE_NATIVE_TRADE", "AUTOMATE_NATIVE_SUPPLY", "AUTOMATE_PATROL", "AUTOMATE_TREASURE", "AUTOMATE_TREASURE_SHIP", "AUTOMATE_ASSIGN_JOB"):
+				if iAutomate == int(getattr(AutomateTypes, szOwn)):
+					return False
+			return True
+		except:
+			return False
+
 	# WTP: the own units (not in a ship) automated with this type, sorted by id
 	def getAutomatedUnits(self, iType):
 		aUnits = []
@@ -1872,7 +1897,10 @@ class CvMainInterface:
 			(pUnit, iter) = pPlayer.firstUnit()
 			while (pUnit):
 				if not pUnit.isCargo() and not pUnit.isDelayedDeath():
-					if int(pUnit.getGroup().getAutomateType()) == iType:
+					if iType == WTP_WAY_TYPE:
+						if self.isOnItsWay(pUnit.getGroup()):
+							aUnits.append(pUnit.getID())
+					elif int(pUnit.getGroup().getAutomateType()) == iType:
 						aUnits.append(pUnit.getID())
 				(pUnit, iter) = pPlayer.nextUnit(iter)
 		except:
@@ -1919,6 +1947,8 @@ class CvMainInterface:
 			iType = self.getAutomateTypeOfButton(iAction)
 			if iType == -1:
 				return False
+			if iType == WTP_WAY_TYPE:
+				return self.isOnItsWay(pUnit.getGroup())
 			return int(pUnit.getGroup().getAutomateType()) == iType
 		except:
 			return False
