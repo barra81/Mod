@@ -180,6 +180,8 @@
 // changed while the game is running:
 //   PathfinderParallel=1     1 = child nodes of the path search are expanded with TBB, 0 = always serial (default, faster in the measurements)
 //   PathfinderMinChildren=0  parallel only when at least this many child nodes have to be expanded in one step
+//   BalanceLog=5             every N turns (0 = off): WTP_Balance.txt, one line per colony and per player (also the AI): citizens, work, food, production by group, happiness,
+//                            law, health, goods made and in stock, gold, units, tax rate; tab separated, opens in Excel (CvGame.cpp wtpBalanceLog)
 //   TradeRouteLog=1          1 = WTP_TradeRoutes.txt: what the automated transports of the human player considered and decided in every turn, and the goods that
 //                            pile up in the colonies (CvSelectionGroupAI.cpp WtpTrLog), 0 = off
 //
@@ -509,7 +511,16 @@ namespace WtpTiming
 		int iPathfinderMinChildren;
 		// the diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt, CvSelectionGroupAI.cpp WtpTrLog): 1 = on, 0 = off
 		int iTradeRouteLog;
+		// the balance log (WTP_Balance.txt, CvGame.cpp wtpBalanceLog): written every N turns, 0 = off
+		int iBalanceLog;
 	};
+
+	// the switch of the balance log (WTP_Balance.txt), with its explanation
+	inline void writeBalanceLogLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- Balance log WTP_Balance.txt: every N turns one line per colony and per player (also the AI players) with the citizens, the work, the food, the production, happiness, law, health, goods and gold, tab separated (opens in Excel). N turns, 0 = off ---\n");
+		fprintf(f, "BalanceLog=%d\n", kData.iBalanceLog);
+	}
 
 	// the switch of the trade route log (WTP_TradeRoutes.txt), with its explanation
 	inline void writeTradeRouteLogLine(FILE* f, const Data& kData)
@@ -530,6 +541,7 @@ namespace WtpTiming
 			kData.iPathfinderParallel = 0; // measured: serial is about 25-30% faster in the late game
 			kData.iPathfinderMinChildren = 0;
 			kData.iTradeRouteLog = 1;
+			kData.iBalanceLog = 5;
 			LARGE_INTEGER kFreq;
 			kFreq.QuadPart = 0;
 			QueryPerformanceFrequency(&kFreq);
@@ -1270,6 +1282,7 @@ namespace WtpTiming
 		}
 		char szLine[256];
 		bool bFoundTradeRouteLog = false; // the file has the switch of the trade route log
+		bool bFoundBalanceLog = false; // the file has the interval of the balance log
 		while (fgets(szLine, sizeof(szLine), f) != NULL)
 		{
 			int iValue = 0;
@@ -1277,6 +1290,11 @@ namespace WtpTiming
 			{
 				bFoundTradeRouteLog = true;
 				kData.iTradeRouteLog = (iValue != 0) ? 1 : 0;
+			}
+			else if (sscanf(szLine, "BalanceLog=%d", &iValue) == 1)
+			{
+				bFoundBalanceLog = true;
+				kData.iBalanceLog = std::max(0, std::min(1000, iValue));
 			}
 			else if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
 			{
@@ -1288,6 +1306,17 @@ namespace WtpTiming
 			}
 		}
 		fclose(f);
+		if (!bFoundBalanceLog)
+		{
+			// an older settings file without the interval of the balance log: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeBalanceLogLine(f, kData);
+				fclose(f);
+			}
+		}
 		if (!bFoundTradeRouteLog)
 		{
 			// an older settings file without the switch of the trade route log: the line is appended
@@ -1296,6 +1325,8 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeTradeRouteLogLine(f, kData);
+				fprintf(f, "\n");
+				writeBalanceLogLine(f, kData);
 				fclose(f);
 			}
 		}
