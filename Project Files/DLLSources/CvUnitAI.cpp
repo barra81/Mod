@@ -200,6 +200,13 @@ bool CvUnitAI::AI_update()
 				}
 				AI_nativeTradeShipMove();
 				break;
+			// WTP: treasure automation of a human player: the treasure moves like the AI's, the ship fetches treasures
+			case AUTOMATE_TREASURE:
+				AI_treasureMove();
+				break;
+			case AUTOMATE_TREASURE_SHIP:
+				AI_treasureShipMove();
+				break;
 			case AUTOMATE_FULL:
 				FAssert(false);
 				break;
@@ -2632,9 +2639,10 @@ void CvUnitAI::AI_treasureMove()
 		}
 		// R&R, ray , Native Treasures - END
 
-		// WTP: from 8 waiting treasures the king transports them too, even with a galleon (it could not keep up)
-		if (!GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this) || bAtWar || GET_PLAYER(getOwnerINLINE()).AI_totalUnitAIs(UNITAI_TREASURE) >= 8)
-		if (!GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this) || bAtWar)
+		// WTP: from 8 waiting treasures the king transports them too, even with a galleon (it could not keep up); a human
+		// player's treasure (treasure automation) only when he has no ship with the treasure automation that can carry it
+		if (isHuman() ? !GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this)
+			: (!GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this) || bAtWar || GET_PLAYER(getOwnerINLINE()).AI_totalUnitAIs(UNITAI_TREASURE) >= 8))
 		{
 			if (canKingTransport())
 			{
@@ -5983,10 +5991,8 @@ void CvUnitAI::AI_transportSeaMove()
 			}
 		}
 
-		// WTP (user 2026-10-24): treasures right before the sail state. A ship carrying treasures collects those waiting
-		// nearby (within 6 turns), then sails to Europe; a ship without passengers fetches waiting treasures (an empty one
-		// wherever they wait, one with goods aboard within 10 turns). Only ships that can carry treasures respond.
-		if (getUnitAICargo(UNITAI_TREASURE) > 0)
+		// WTP (user 2026-10-24): treasures right before the sail state
+		if (AI_treasureTransportMove())
 		{
 			return;
 		}
@@ -8105,6 +8111,191 @@ CvPlot* CvUnitAI::AI_europeTreasureTarget(CvPlot*& pArrival, bool& bFar)
 		}
 	}
 	return pBest;
+}
+
+// WTP (user 2026-12-05): a ship in an own colony merges the treasures there together with those aboard and loads them again
+// itself, the biggest first. The merge used to be done by a treasure on land: it took the treasures off the ship (the merge
+// counts all treasures on the plot) and the new treasures had not asked for a ship yet, so the ship loaded goods and sailed
+// without them (Swedish galleon, turns 77-80).
+void CvUnitAI::AI_mergeAndLoadTreasures()
+{
+	CvPlot* const pPlot = plot();
+	const CvCity* const pCity = pPlot->getPlotCity();
+	if (pCity == NULL || pCity->getOwnerINLINE() != getOwnerINLINE() || getDomainType() != DOMAIN_SEA)
+	{
+		return;
+	}
+	std::vector<CvUnit*> apTreasures;
+	CLLNode<IDInfo>* pUnitNode = pPlot->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		CvUnit* const pLoopUnit = pPlot->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getUnitInfo().isTreasure() && !pLoopUnit->isDelayedDeath()
+			&& (pLoopUnit->getTransportUnit() == this || !pLoopUnit->isCargo()))
+		{
+			apTreasures.push_back(pLoopUnit);
+		}
+	}
+	// nothing to do while all treasures here are aboard already
+	bool bAshore = false;
+	for (uint i = 0; i < apTreasures.size() && !bAshore; ++i)
+	{
+		bAshore = !apTreasures[i]->isCargo();
+	}
+	if (!bAshore)
+	{
+		return;
+	}
+	// only a ship that carries treasures or can take one of those waiting here
+	bool bUseful = getUnitAICargo(UNITAI_TREASURE) > 0;
+	for (uint i = 0; i < apTreasures.size() && !bUseful; ++i)
+	{
+		bUseful = apTreasures[i]->canLoadUnit(this, pPlot, true);
+	}
+	if (!bUseful)
+	{
+		return;
+	}
+	const int iAboardBefore = getUnitAICargo(UNITAI_TREASURE);
+	// the treasures aboard get off first: a merged treasure only dies at the end of the move (delayed death) and would keep its room aboard
+	for (uint i = 0; i < apTreasures.size(); ++i)
+	{
+		if (apTreasures[i]->getTransportUnit() == this)
+		{
+			apTreasures[i]->unload();
+		}
+	}
+	// (only with none left aboard: the merge would take it off the ship and keep its room taken until it dies)
+	const bool bMerge = getUnitAICargo(UNITAI_TREASURE) == 0 && apTreasures[0]->canMergeTreasures();
+	if (bMerge)
+	{
+		apTreasures[0]->mergeTreasures();
+	}
+	// load the treasures standing here, the biggest first, as long as they fit
+	std::vector<std::pair<int, CvUnit*> > aLoad;
+	pUnitNode = pPlot->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		CvUnit* const pLoopUnit = pPlot->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getUnitInfo().isTreasure() && !pLoopUnit->isDelayedDeath() && !pLoopUnit->isCargo())
+		{
+			aLoad.push_back(std::make_pair(-pLoopUnit->getYieldStored(), pLoopUnit));
+		}
+	}
+	std::sort(aLoad.begin(), aLoad.end());
+	int iLoaded = 0;
+	int iGoldLoaded = 0;
+	for (uint i = 0; i < aLoad.size(); ++i)
+	{
+		CvUnit* const pTreasure = aLoad[i].second;
+		if (pTreasure->canLoadUnit(this, pPlot, true))
+		{
+			pTreasure->loadUnit(this);
+			pTreasure->getGroup()->pushMission(MISSION_SKIP);
+			++iLoaded;
+			iGoldLoaded += pTreasure->getYieldStored();
+		}
+	}
+	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d ship %S in %S: %d treasures aboard before, %S, loads %d treasures (%d gold), %d stay ashore",
+		getOwnerINLINE(), GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(),
+		pCity->getName().GetCString(), iAboardBefore, bMerge ? L"merged" : L"not merged", iLoaded, iGoldLoaded, (int)aLoad.size() - iLoaded);
+}
+
+// WTP (user 2026-10-24): treasures right before the sail state of the AI's transports, and the treasure automation of a human
+// player's ship. A ship carrying treasures collects those waiting nearby (within 6 turns), then sails to Europe; a ship without
+// passengers fetches waiting treasures (an empty one wherever they wait, one with goods aboard within 10 turns). Only ships that
+// can carry treasures respond.
+bool CvUnitAI::AI_treasureTransportMove()
+{
+	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+	AI_mergeAndLoadTreasures();
+	const bool bEmpty = !getGroup()->hasCargo();
+	if (getUnitAICargo(UNITAI_TREASURE) > 0)
+	{
+		if (!isFull() && AI_respondToPickup(6, UNITAI_TREASURE))
+		{
+			s_szWtpShipReason = "more treasures nearby";
+			AI_setUnitAIState(UNITAI_STATE_PICKUP);
+			return true;
+		}
+		if (AI_sailToEurope())
+		{
+			s_szWtpShipReason = "treasures to Europe";
+			return true;
+		}
+	}
+	else if (!hasAnyUnitInCargo() && !isFull() && kOwner.AI_totalUnitAIs(UNITAI_TREASURE) > 0
+		&& AI_respondToPickup(bEmpty ? MAX_INT : 10, UNITAI_TREASURE))
+	{
+		s_szWtpShipReason = bEmpty ? "treasure pickup" : "treasure pickup with goods aboard";
+		AI_setUnitAIState(UNITAI_STATE_PICKUP);
+		return true;
+	}
+	return false;
+}
+
+// WTP: treasure automation of a human player's ship on the map: it fetches the treasures waiting for a ship and takes them to
+// Europe like the AI's transports; with nothing to fetch it waits in the nearest own colony it can reach. Passengers the
+// player put aboard (it takes none itself) get off in an own colony, as a ship with passengers fetches no treasures.
+void CvUnitAI::AI_treasureShipMove()
+{
+	const CvCity* const pHere = plot()->getPlotCity();
+	if (pHere != NULL && pHere->getOwnerINLINE() == getOwnerINLINE() && hasAnyUnitInCargo())
+	{
+		AI_unloadPassengers(true);
+	}
+	if (AI_treasureTransportMove())
+	{
+		return;
+	}
+	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+	if (pHere != NULL && pHere->getOwnerINLINE() == getOwnerINLINE())
+	{
+		getGroup()->pushMission(MISSION_SKIP);
+		return;
+	}
+	const CvCity* pNearest = NULL;
+	int iBestTurns = MAX_INT;
+	int iLoop;
+	for (CvCity* pLoopCity = kOwner.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kOwner.nextCity(&iLoop))
+	{
+		int iPathTurns;
+		if (pLoopCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && CvPlayerAI::AI_shipCanReachCity(getUnitType(), *pLoopCity)
+			&& generatePath(pLoopCity->plot(), 0, true, &iPathTurns) && iPathTurns < iBestTurns)
+		{
+			iBestTurns = iPathTurns;
+			pNearest = pLoopCity;
+		}
+	}
+	if (pNearest != NULL)
+	{
+		getGroup()->pushMission(MISSION_MOVE_TO, pNearest->getX_INLINE(), pNearest->getY_INLINE());
+		return;
+	}
+	getGroup()->pushMission(MISSION_SKIP);
+}
+
+// WTP: a human player's ship with the treasure automation in Europe (called at the start of the player's turn): it sells the
+// treasures aboard and sails to the most valuable treasure waiting for a ship that no other ship fetches (the AI's choice);
+// with none it waits in Europe
+bool CvUnitAI::AI_treasureShipEurope()
+{
+	if (!isHuman() || !AI_isTreasureShip() || getUnitTravelState() != UNIT_TRAVEL_STATE_IN_EUROPE || getUnitTravelTimer() > 0)
+	{
+		return false;
+	}
+	AI_sellYieldUnits(TRADE_LOCATION_EUROPE, true);
+	CvPlot* pArrival = NULL;
+	bool bFar = false;
+	const CvPlot* const pTreasure = AI_europeTreasureTarget(pArrival, bFar);
+	if (pTreasure == NULL || pArrival == NULL)
+	{
+		return false;
+	}
+	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d treasure ship %S sails from Europe for the treasure at %d,%d (arrives at %d,%d)",
+		getOwnerINLINE(), GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(),
+		pTreasure->getX_INLINE(), pTreasure->getY_INLINE(), pArrival->getX_INLINE(), pArrival->getY_INLINE());
+	return AI_crossFromEurope(pArrival);
 }
 
 bool CvUnitAI::AI_europe()
@@ -11380,6 +11571,11 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 	MissionAITypes paMissionAIs[] = {MISSIONAI_PICKUP, MISSIONAI_AWAIT_PICKUP};
 	int iMissionAICount = 2;
 
+	// WTP: a treasure does not look at the ships at all (it moved only if a transport of ours was at sea there, else it stood still where it was; the ships
+	// are fast and fetch the treasures one after the other): every ocean coast on its landmass is a place to wait; a friendly colony or native village
+	// counts half as far (below), so it is preferred only as long as it is not much farther away than the nearest suitable coast. The other units
+	// (settlers, ...) wait at a coast with an own transport as before
+	const bool bTreasureSeeker = (AI_getUnitAIType() == UNITAI_TREASURE);
 	for (int iI = 0; iI < GC.getMap().numPlotsINLINE(); iI++)
 	{
 		CvPlot* pLoopPlot = GC.getMap().plotByIndexINLINE(iI);
@@ -11387,24 +11583,44 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 		if (pLoopPlot->getArea() == getArea())
 		{
 			CvArea* pWaterArea = pLoopPlot->waterArea();
-			if (pWaterArea != NULL && pWaterArea->getNumAIUnits(getOwnerINLINE(), UNITAI_TRANSPORT_SEA) > 0)
+			const bool bPlaceFits = bTreasureSeeker
+				? pLoopPlot->isCoastalLand(GC.getMIN_WATER_SIZE_FOR_OCEAN())
+				: (pWaterArea != NULL && pWaterArea->getNumAIUnits(getOwnerINLINE(), UNITAI_TRANSPORT_SEA) > 0);
+			if (bPlaceFits)
 			{
 				int iOceanDist = pLoopPlot->getDistanceToOcean();
 				if (iOceanDist < 20)
 				{
 					if (atPlot(pLoopPlot) || generatePath(pLoopPlot, 0, true))
 					{
-						int iValue = 300 + (atPlot(pLoopPlot) ? 0 : getPathCost());
+						// WTP: a treasure: the way decides. The constant 300 and the division by the units already waiting there (any unit
+						// with a pickup order, also those waiting for another reason) hid the distance (getPathCost counts in single digits): a
+						// coast twice as far away won, or the first plot of the map on a tie. Now the cost of the way (times 10) with a small
+						// constant, a waiting unit makes a plot a little more attractive only (treasures merge in a colony or a native village),
+						// a friendly colony or native village (see isFriendlyCity) counts half as far, and nothing is multiplied by the ocean
+						// distance (every plot here is on a coast)
+						const bool bTreasureWait = (AI_getUnitAIType() == UNITAI_TREASURE);
+						int iValue = bTreasureWait ? 100 + (atPlot(pLoopPlot) ? 0 : getPathCost() * 10) : 300 + (atPlot(pLoopPlot) ? 0 : getPathCost());
 						int iClosestTargetRange;
 						int iCount = kOwner.AI_plotTargetMissionAIs(pLoopPlot, paMissionAIs, iMissionAICount, iClosestTargetRange, getGroup(), 1);
-						iValue /= 1 + iCount;
+						if (bTreasureWait)
+						{
+							iValue = iValue * 4 / (4 + std::min(iCount, 2));
+						}
+						else
+						{
+							iValue /= 1 + iCount;
+						}
 
 						if (pLoopPlot->isFriendlyCity(*this, true))
 						{
 							iValue /= 2;
 						}
 
-						iValue *= iOceanDist;
+						if (!bTreasureWait)
+						{
+							iValue *= iOceanDist;
+						}
 						if (iValue < iBestValue)
 						{
 							iBestValue = iValue;
@@ -24236,7 +24452,8 @@ bool CvUnitAI::AI_moveToCity(bool bUnload, CvCity* pLoopCity)
 }
 //End TAC Whaling, ray
 
-void CvUnitAI::AI_sellYieldUnits(TradeLocationTypes eLocation)
+// WTP: bTreasuresOnly: only the treasures aboard (the goods of a human player's ship stay aboard)
+void CvUnitAI::AI_sellYieldUnits(TradeLocationTypes eLocation, bool bTreasuresOnly)
 {
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
 	CvPlot* pPlot = plot();
@@ -24249,7 +24466,7 @@ void CvUnitAI::AI_sellYieldUnits(TradeLocationTypes eLocation)
 
 		if (pLoopUnit != NULL && pLoopUnit->getTransportUnit() == this)
 		{
-			if (pLoopUnit->isGoods() || pLoopUnit->getUnitInfo().isTreasure())
+			if ((pLoopUnit->isGoods() && !bTreasuresOnly) || pLoopUnit->getUnitInfo().isTreasure())
 			{
 				const YieldTypes eYield = pLoopUnit->getYield();
 

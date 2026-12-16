@@ -4782,6 +4782,27 @@ bool CvUnit::canAutomate(AutomateTypes eAutomate) const
 		}
 		break;
 
+	// WTP: treasure automation: a human player's treasure on the map (not aboard a ship)
+	case AUTOMATE_TREASURE:
+		if (!isHuman() || !m_pUnitInfo->isTreasure() || !isOnMap_() || isCargo())
+		{
+			return false;
+		}
+		break;
+
+	// WTP: treasure automation: a human player's merchant ship on the map that can carry treasures (galleon, West Indiaman)
+	case AUTOMATE_TREASURE_SHIP:
+		{
+			const UnitTypes eTreasure = kOwner.getUnitType(UNITCLASS_TREASURE);
+			if (!isHuman() || isNative() || getDomainType() != DOMAIN_SEA || !isOnMap_() || getUnitInfo().isGatherBoat()
+				|| getUnitInfo().getDefaultUnitAIType() != UNITAI_TRANSPORT_SEA || eTreasure == NO_UNIT
+				|| cargoSpace() < GC.getUnitInfo(eTreasure).getRequiredTransportSize() || kOwner.getNumCities() == 0 || !kOwner.canTradeWithEurope())
+			{
+				return false;
+			}
+		}
+		break;
+
 	// WTP: native supply automation: a human player's coastal ship (cargo, no fishing or whaling boat) on the map
 	case AUTOMATE_NATIVE_SUPPLY:
 		if (!isHuman() || isNative() || getDomainType() != DOMAIN_SEA || !isOnMap_() || cargoSpace() == 0 || getUnitInfo().isGatherBoat()
@@ -18191,7 +18212,7 @@ bool CvUnit::canMergeTreasures() const
 		pLoopUnit = plot()->getUnitNodeLoop(pUnitNode);
 
 		// we only count our own treasuers and only the ones that are smaller than max gold amount
-		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold)
+		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold && !pLoopUnit->isDelayedDeath())
 		{
 			validTreasuresCounter++;
 		}
@@ -18225,7 +18246,7 @@ void CvUnit::mergeTreasures()
 		// WTP, ray, small improvements
 		// we only count gold of our own treasuers and those that are not yet at max
 		// after that we can directly kill them, so no extra loop is needed
-		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold)
+		if (pLoopUnit != NULL && pLoopUnit->getUnitInfo().isTreasure() && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getYieldStored() < maxTreasureGold && !pLoopUnit->isDelayedDeath())
 		{
 			overallAmount += pLoopUnit->getYieldStored();
 			pLoopUnit->kill(true);

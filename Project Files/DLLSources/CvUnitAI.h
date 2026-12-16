@@ -126,6 +126,14 @@ public:
 	bool AI_isWfJob(const CvCity& kCity, ProfessionTypes eProfession, const CvPlot* pPlot) const;
 	bool AI_doWfTask();
 
+	// WTP: treasure automation of a human player: a treasure (AUTOMATE_TREASURE) moves like the AI's treasures, a galleon or
+	// West Indiaman (AUTOMATE_TREASURE_SHIP) fetches the treasures waiting for a ship like the AI's transports and takes them
+	// to Europe; the ship keeps the role while the automation of its group is lost on the way to or from Europe
+	bool AI_isTreasureShip() const { return m_bTreasureShip; }
+	void AI_setTreasureShip(bool bNewValue) { m_bTreasureShip = bNewValue; }
+	void AI_treasureShipMove();
+	bool AI_treasureShipEurope();
+
 	// WTP: native trade automation of a human player's ship: it trades with the villages around its home colony (the nearest
 	// colony when the automation was switched on) and comes back there from Europe
 	void AI_startNativeTrade();
@@ -167,6 +175,7 @@ protected:
 	int m_iWfPlotY;
 	int m_iWfVillageX;
 	int m_iWfVillageY;
+	bool m_bTreasureShip; // WTP: treasure automation (human): the ship fetches treasures
 	enum { NUM_FOUND_BLOCKED_SITES = 4 };
 	int m_aiFoundBlockedPlot[NUM_FOUND_BLOCKED_SITES]; // WTP (not saved): sites this settler could not reach lately
 	int m_aiFoundBlockedTurn[NUM_FOUND_BLOCKED_SITES];
@@ -262,6 +271,8 @@ protected:
 	bool AI_sailToPreferredPort(bool bMove = true);
 	bool AI_sailToEurope(bool bMove = true);
 	CvPlot* AI_europeTreasureTarget(CvPlot*& pArrival, bool& bFar);
+	bool AI_treasureTransportMove(); // WTP: fetching treasures and taking them to Europe (AI transports, human treasure ships)
+	void AI_mergeAndLoadTreasures(); // WTP: in an own colony: merge the treasures there with those aboard and load them
 	bool AI_sailToAfrica(bool bMove = true); /*** TRIANGLETRADE 10/28/08 by DPII ***/
 	bool AI_sailToPortRoyal(bool bMove = true); // R&R, ray, Port Royal
 
@@ -546,7 +557,7 @@ protected:
 
 	bool AI_sailTo(const SailToHelper& sth, bool bMove, bool bIgnoreDanger = true);
 
-	void AI_sellYieldUnits(TradeLocationTypes eLocation);
+	void AI_sellYieldUnits(TradeLocationTypes eLocation, bool bTreasuresOnly = false);
 	void AI_unloadUnits(TradeLocationTypes eLocation);
 	void AI_automateSailTo(const SailToHelper& sth);
 	void AI_transportSettler();
