@@ -15,6 +15,16 @@ import CvScreensInterface
 from CvPythonExtensions import *
 
 gc = CyGlobalContext()
+
+# WTP: the player is a human or the human slot while the AI plays it (autoplay: the game then sees the player as no human, the quests of the
+# trade races go on for it: the amounts, the standings and the messages of the leadership changes are those of a human player)
+def isHumanSide(player):
+	try:
+		if player.isHuman():
+			return True
+		return player.getID() == CyGame().getActivePlayer() and CyGame().getAIAutoPlay() != 0
+	except:
+		return False
 localText = CyTranslator()
 
 # ============================================================
@@ -13065,7 +13075,7 @@ def CanDoEuropeTrade(argsList, iYieldID, iQuantity):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts when Difficulty changes
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# now we check if enough of the Yield has been traded with Europe using function argument iYieldID
@@ -13230,7 +13240,7 @@ def checkTradeQuestLeadershipChanges(iPlayer):
 	player = gc.getPlayer(iPlayer)
 	if player is None or player.isNone():
 		return
-	if not player.isHuman():
+	if not isHumanSide(player):
 		return
 	if not player.isAlive():
 		return
@@ -13337,7 +13347,7 @@ def getHelpQuestStartEuropeTradeYieldAndAmount(argsList):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# Now we construct the Help Text
@@ -16065,7 +16075,7 @@ def CanDoAfricaTrade(argsList, iYieldID, iQuantity):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts when Difficulty changes
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# now we check if enough of the Yield has been traded with Africa using function argument iYieldID
@@ -16096,7 +16106,7 @@ def getHelpQuestStartAfricaTradeYieldAndAmount(argsList):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# Now we construct the Help Text
@@ -16221,7 +16231,7 @@ def CanDoPortRoyalTrade(argsList, iYieldID, iQuantity):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts when Difficulty changes
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# now we check if enough of the Yield has been traded with Port Royal using function argument iYieldID
@@ -16252,7 +16262,7 @@ def getHelpQuestStartPortRoyalTradeYieldAndAmount(argsList):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# Now we construct the Help Text

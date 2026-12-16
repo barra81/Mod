@@ -20248,7 +20248,8 @@ void CvPlayer::refreshHumanQuestMessages()
 	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
 	{
 		CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iPlayer);
-		if (kPlayer.isAlive() && kPlayer.isHuman())
+		// WTP: also the human slot while the AI plays it (autoplay): the texts and the standings of its quests stay up to date
+		if (kPlayer.isAlive() && kPlayer.isHumanOrAutoplay())
 		{
 			kPlayer.refreshQuestMessages();
 		}
