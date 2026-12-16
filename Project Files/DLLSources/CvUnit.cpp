@@ -16071,6 +16071,13 @@ void CvUnit::startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTy
 		return;
 	}
 
+	// WTP (user 2026-12-16): the large logistics manager lists the unit on its way as "Expert queue" and not as a plain go-to: the target is in its script data
+	// (only if it has none: the random events keep data of their own there; the manager checks that the unit still heads for this target)
+	if (getScriptData().empty())
+	{
+		setScriptData(CvString::format("WTP_EQ:%d:%d", pTarget->getX_INLINE(), pTarget->getY_INLINE()));
+	}
+
 	// First choice: the travel automation of "Transport to City" (the expert walks or takes an automated transport, so other islands work too).
 	// It needs an automated transport of the player (canTransportTo); otherwise the regular go-to order below is the fallback.
 	bool bTravel = false;
