@@ -1,7 +1,9 @@
 ## WTP: Growth and production: how the colonies of the player grow and what they produce. A dashboard like the one of the markets (it uses its helpers): tiles with the
 ## key figures (a click steps their time window), a curve that a click on its title switches (colonies, citizens, working and idle colonists, value of the production),
 ## rankings of the goods and the colonies (a click on the title switches between gold and amount, pages for what does not fit), a table of the goods (production, consumption,
-## surplus, stock) and the citizens of the colonies. A second dropdown chooses one good for the curves (amounts of that good instead of the value in gold). Opened from the Large Logistics Manager (button on its left side) over it: closing it (exit or Esc) shows the
+## surplus, stock) and the citizens of the colonies. A click on a good of the table chooses it for the curves (amounts of that good instead of the value in gold). The button of the
+## view (or a click on the curve) sets the period of the whole window: the curve, the tiles, the rankings and the tables follow it (the period is named at the bottom left of
+## the cards). Opened from the Large Logistics Manager (button on its left side) over it: closing it (exit or Esc) shows the
 ## manager again, which stayed open below.
 ## The figures come from the DLL (CyPlayer.getGrowthHistoryData, CyCity.getGrowthHistoryData: one row per turn, the last 300 turns, only for the human player,
 ## also during the autoplay); they are counted since the version that brought them. The value in gold is the amount at the price that Europe pays now.
@@ -19,6 +21,7 @@ localText = CyTranslator()
 
 BTN_EXIT = 40001
 BTN_KPI = 40050 # + the number of the tile
+BTN_VIEW = 40002 # the button of the view (right of the dropdown of the colonies): steps the period like a click on the curve
 BTN_CHART = 40003 # the curve itself (BTN_CHART of CvMarketStatsScreen): the click steps the period of the curve
 CHART_WINDOWS = CvTroLook.PERIODS # the periods of the curve: the whole game, or the last turns
 BTN_CURVE = 40300 # the title of the curve: the next diagram
@@ -37,7 +40,9 @@ BTN_PCITY_ROW = 40500 # + the row of the card of the production by colony: a cli
 BTN_PAGE = 40310 # + 2 * (the number of the card) + 0 (the page before) or 1 (the next page)
 
 KPI_WINDOWS = CvMarketStatsScreen.KPI_WINDOWS
-NUM_KPI = 6
+NUM_KPI = 8
+KPI_ORDER = [0, 1, 2, 7, 6, 3, 4, 5] # the order of the tiles on the screen (7, the food surplus, and 6, the hammers, stand left of the goods made; the numbers of the tiles stay
+# those of their text keys)
 CURVE_COLONIES = 0
 CURVE_CITIZENS = 1
 CURVE_WORK = 2
@@ -45,7 +50,8 @@ CURVE_PRODUCTION = 3 # produced and consumed per turn
 CURVE_SURPLUS = 4 # produced minus consumed
 CURVE_STOCK = 5
 CURVE_CHAIN = 6 # produced and consumed raw material and made product of the chain chosen in the table (only after a click on a row of the chains table)
-NUM_CURVES = 7
+CURVE_FOOD = 7 # the food: made, consumed (citizens and buildings) and the surplus, amounts per turn
+NUM_CURVES = 8
 
 # the numbers of a row of the player (CvPlayer::GSP_...) and of a city (CvCity::GS_...) in front of the numbers per good
 GSP_COLONIES = 0
@@ -116,6 +122,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.bColoniesAmount = False # the same for the ranking of the colonies
 		self.aPage = [0] * NUM_PAGES
 		self.aPages = [1] * NUM_PAGES
+		self.iPageButton = BTN_PAGE # (the buttons of the pages, see drawPagedBars)
 		self.tChainCity = None # the table of the chains: the chain (raw material, product) that is shown by colony (right click on its row), None: all chains
 		self.iStockGood = -1 # the card of the stock: the good that is shown by colony (a click on its row), -1: the list of the goods
 		self.aStockRows = [] # the goods of the rows of the card of the stock (the page that is shown)
@@ -129,7 +136,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			g_PresetCity = None
 		self.iYield = -1 # the good of the curves: -1: all goods (value in gold)
 		self.bChains = True # the table shows the goods (False) or the production chains (True, standard)
-		self.iChartWin = 0 # the period of the curve: the number in CHART_WINDOWS (a click on a row of the table starts with the last 20 turns)
+		self.iChartWin = 0 # the period of the window (the curve, the tiles, the cards and the tables): the number in CHART_WINDOWS (a click on a row of a table turns the whole game into the last 20 turns)
 		self.tChain = None # the chain of the curve CURVE_CHAIN: (raw material, product)
 		self.tLastChainClick = (None, 0.0) # the last click on a row of the table of the chains: (chain, time), for the double click
 		self.iChainCurveCity = -1 # the colony of the curve CURVE_CHAIN (click on a colony of the table "chain by colony"), -1: the chosen scope
@@ -161,7 +168,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		screen.setDimensions(0, 0, self.XResolution, self.YResolution)
 		screen.showWindowBackground(False)
 		screen.addPanel("MSBackground", u"", u"", True, False, 0, 0, self.XResolution, self.YResolution, PanelStyles.PANEL_STYLE_MAIN, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.setLabelAt("MSTitle", "MSBackground", u"<font=4b>" + localText.getText("TXT_KEY_WTP_GS_TITLE", ()).upper() + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, self.XResolution / 2, 26, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setLabelAt("MSTitle", "MSBackground", u"<font=4b>" + CvTroLook.titleWithTurn(localText, "TXT_KEY_WTP_GS_TITLE", gc.getGame().getGameTurn()) + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, self.XResolution / 2, 26, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		szExit = u"<font=3b>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>"
 		screen.setButtonGFC("MSExit", szExit, "", self.MARGIN, self.EXIT_Y, self.XResolution - 2 * self.MARGIN, 30, WidgetTypes.WIDGET_GENERAL, BTN_EXIT, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 
@@ -169,7 +176,6 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.readRecipes()
 		self.readCities()
 		self.readHistories()
-		self.readYields()
 		self.drawFilters()
 		self.drawDashboard()
 		return 0
@@ -177,15 +183,22 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	# --- the data ---
 
 	# the price that Europe pays for a good now (the value of the production in gold)
+	# (the yields that are no goods, see isGood, have no price: the game gives them at least 1 gold, that would count bells, culture etc. as gold)
 	def readPrices(self):
 		self.dPrice = {}
 		for iYield in range(YieldTypes.NUM_YIELD_TYPES):
 			iPrice = 0
-			try:
-				iPrice = self.player.getYieldSellPrice(iYield)
-			except:
-				iPrice = 0
+			if self.isGood(iYield):
+				try:
+					iPrice = self.player.getYieldSellPrice(iYield)
+				except:
+					iPrice = 0
 			self.dPrice[iYield] = iPrice
+
+	# a good that can be loaded and stored (food too); False for bells, culture, education, health, law, happiness, crosses, hammers and the like: they have no price and
+	# do not lie in the warehouses, so the sums of the goods (amount made, value in gold, stock) leave them out. The lists by good still show them (in amounts)
+	def isGood(self, iYield):
+		return gc.getYieldInfo(iYield).isCargo()
 
 	# the production chains: (raw material, product) of every profession that consumes one good and makes another (the game's own list of the professions, so a mod
 	# that changes them is followed), sorted by the names
@@ -211,7 +224,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.aRecipes = dEdges.keys()
 		self.aRecipes.sort()
 
-	# the colonies: the biggest first (citizens), then by name; the text of the dropdown is the name and the citizens
+	# the colonies by name (the dropdowns of all windows of the manager); the text of the dropdown is the name and the citizens
 	def readCities(self):
 		self.aCities = []
 		self.dCityLabel = {}
@@ -219,10 +232,10 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		(pCity, iter) = self.player.firstCity(False)
 		while pCity:
 			self.dCityLabel[pCity.getID()] = pCity.getName() + u" (" + unicode(pCity.getPopulation()) + u")"
-			aSorted.append((-pCity.getPopulation(), pCity.getName(), pCity.getID()))
+			aSorted.append((pCity.getName(), pCity.getID()))
 			(pCity, iter) = self.player.nextCity(iter, False)
 		aSorted.sort()
-		for (iNegPop, szName, iCity) in aSorted:
+		for (szName, iCity) in aSorted:
 			self.aCities.append((szName, iCity))
 
 	# the text of the DLL: first line "Y<tab>ids", then "turn<tab>fixed numbers<tab>numbers per good (iGroups each)". The result: list of (turn, fixed numbers, [dict good ->
@@ -257,33 +270,43 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	def readHistories(self):
 		self.aPlayerRows = []
 		self.dCityRows = {}
+		self.dFoodRaw = {}
 		try:
 			self.aPlayerRows = self.parseHistory(self.player.getGrowthHistoryData(), GSP_SIZE, 3)
 		except:
 			self.aPlayerRows = []
+		self.foodAsSurplus(self.aPlayerRows, -1)
 		(pCity, iter) = self.player.firstCity(False)
 		while pCity:
 			try:
 				self.dCityRows[pCity.getID()] = self.parseHistory(pCity.getGrowthHistoryData(), GS_SIZE, 3)
 			except:
 				self.dCityRows[pCity.getID()] = []
+			self.foodAsSurplus(self.dCityRows[pCity.getID()], pCity.getID())
 			(pCity, iter) = self.player.nextCity(iter, False)
 
-	# the goods of the dropdown: the ones that appear in the history of the player or are in stock, by name
-	def readYields(self):
-		dFound = {}
-		for tRow in self.aPlayerRows:
-			for dGroup in tRow[2]:
-				for iYield in dGroup.keys():
-					dFound[iYield] = True
-		for iYield in self.getStock().keys():
-			dFound[iYield] = True
-		self.aYields = []
-		for iYield in dFound.keys():
-			self.aYields.append((gc.getYieldInfo(iYield).getDescription(), iYield))
-		self.aYields.sort()
+	# the food is hardly sold or traded, it feeds the colonists: this window counts it everywhere as its surplus. The food made becomes the surplus (made minus what the
+	# citizens and the buildings consume), the food consumed becomes the deficit (0 with a surplus), so made minus consumed stays the same. The real amounts are kept for
+	# the diagram of the food (CURVE_FOOD): self.dFoodRaw[(colony or -1 for all, turn)] = (made, consumed)
+	def foodAsSurplus(self, aRows, iScope):
+		iFood = int(YieldTypes.YIELD_FOOD)
+		for (iTurn, aFixed, aGroups) in aRows:
+			iMade = aGroups[0].get(iFood, 0)
+			iUsed = aGroups[1].get(iFood, 0)
+			self.dFoodRaw[(iScope, iTurn)] = (iMade, iUsed)
+			for (dGroup, iValue) in ((aGroups[0], max(0, iMade - iUsed)), (aGroups[1], max(0, iUsed - iMade))):
+				if iValue != 0:
+					dGroup[iFood] = iValue
+				elif dGroup.has_key(iFood):
+					del dGroup[iFood]
 
-	# the rows of the chosen scope as (turn, colonies, citizens, on plots, in buildings, without work, {good: produced}, {good: consumed}, {good: stored}, units outside the
+	# the name of a yield; the food is its surplus in this window (see foodAsSurplus)
+	def yieldLabel(self, iYield):
+		if iYield == int(YieldTypes.YIELD_FOOD):
+			return u"%c " % gc.getYieldInfo(iYield).getChar() + localText.getText("TXT_KEY_WTP_GS_FOOD_SURPLUS", ())
+		return CvMarketStatsScreen.CvMarketStatsScreen.yieldLabel(self, iYield)
+
+	# the gows of the chosen scope as (turn, colonies, citizens, on plots, in buildings, without work, {good: produced}, {good: consumed}, {good: stored}, units outside the
 	# colonies without goods in cargo slots); of all colonies from the history of the player (it keeps the colonies that were lost), of one colony from its own history (units: 0,
 	# the units do not belong to a colony)
 	def getRows(self):
@@ -306,7 +329,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		if bStock:
 			iSum = 0
 			for iYield in dGoods.keys():
-				iSum += dGoods[iYield]
+				if self.isGood(iYield):
+					iSum += dGoods[iYield]
 			return iSum
 		return self.getProductionValue(dGoods)
 
@@ -317,11 +341,12 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			iValue += dProduced[iYield] * self.dPrice.get(iYield, 0)
 		return iValue
 
-	# the amount of all goods of the production of a turn (the pieces, not their value in gold)
+	# the amount of all goods of the production of a turn (the pieces, not their value in gold; without the yields that are no goods, see isGood)
 	def getProductionAmount(self, dProduced):
 		iAmount = 0
 		for iYield in dProduced.keys():
-			iAmount += dProduced[iYield]
+			if self.isGood(iYield):
+				iAmount += dProduced[iYield]
 		return iAmount
 
 	# the stock of the chosen colonies now (live: the game knows it, the history keeps only the production)
@@ -345,21 +370,43 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		screen.addPullDownString("MSCity", localText.getText("TXT_KEY_WTP_MS_ALL_COLONIES", ()), -1, -1, self.iCity == -1)
 		for (szName, iCity) in self.aCities:
 			screen.addPullDownString("MSCity", self.dCityLabel.get(iCity, szName), iCity, iCity, self.iCity == iCity)
-		self.drawYieldFilter()
+		self.drawViewButton()
+		self.drawExportButton()
 
-	# the dropdown of the good of the curves (drawn again when a click on a row of the table chooses the good)
-	def drawYieldFilter(self):
+	# the button of the view (as in the windows of the markets and of the balance): the period of the window; a click steps it, a right click: the whole game
+	def drawViewButton(self):
 		screen = self.getScreen()
-		screen.addDropDownBoxGFC("MSYield", self.MARGIN + self.iUnitW + self.GAP, self.FILTER_Y, self.iUnitW, WidgetTypes.WIDGET_GENERAL, -1, -1, FontTypes.GAME_FONT)
-		screen.addPullDownString("MSYield", localText.getText("TXT_KEY_WTP_GS_ALL_GOODS", ()), -1, -1, self.iYield == -1)
-		for (szName, iYield) in self.aYields:
-			# (a dropdown shows colour marks as text: no colour here)
-			screen.addPullDownString("MSYield", self.yieldLabel(iYield), iYield, iYield, self.iYield == iYield)
+		if self.tRange is not None:
+			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_RANGE", (self.tRange[0], self.tRange[1]))
+		elif CHART_WINDOWS[self.iChartWin] > 0:
+			szText = localText.getText("TXT_KEY_WTP_GS_VIEW_LAST", (CHART_WINDOWS[self.iChartWin],))
+		else:
+			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_TOTAL", ())
+		try:
+			screen.deleteWidget("MSView")
+		except:
+			pass
+		screen.setButtonGFC("MSView", u"<font=2>" + szText + u"</font>", "", self.MARGIN + self.iUnitW + self.GAP, self.FILTER_Y - 2, self.iUnitW, 34, WidgetTypes.WIDGET_GENERAL, BTN_VIEW, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+
+	# a click on a row of a table: the chosen period (or range) stays, the whole game becomes the last 20 turns (the curve of one good or chain is easier to read)
+	def keepPeriod(self):
+		if self.tRange is None and self.iChartWin == 0:
+			self.iChartWin = 1
+			self.aKpiWindow = [0] * NUM_KPI
+
+	def exportXlsx(self):
+		import CvLlmExport
+		CvLlmExport.exportGrowth(self)
+
+	# the data are read once when the window opens (the range of turns needs nothing new); the base class would read the figures of the markets here
+	def readData(self):
+		pass
 
 	# --- the dashboard ---
 
 	def drawDashboard(self):
 		self.clearWidgets()
+		self.drawViewButton() # (its text names the period)
 		aRows = self.getRows()
 		dStock = self.getStock()
 		self.drawKpis(aRows, dStock)
@@ -373,19 +420,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.drawColoniesCard(iX3, iY1, self.iUnitW, self.iCardH)
 		self.drawGoodsCard(aRows, iX4, iY1, self.iUnitW, self.iCardH)
 		self.drawTableCard(aRows, dStock, iX1, iY2, iWide, self.iCardH)
-		self.drawStockCard(dStock, iX3, iY2, self.iUnitW, self.iCardH)
+		self.drawStockCard(self.getPeriodStock(aRows, dStock), iX3, iY2, self.iUnitW, self.iCardH)
 		self.drawCitizensCard(iX4, iY2, self.iUnitW, self.iCardH)
-
-	# the figure of the turn that lies iTurns before the last row (the oldest row if the history is shorter); None without rows
-	def getRowBefore(self, aRows, iTurns):
-		if len(aRows) == 0:
-			return None
-		iLastTurn = aRows[-1][0]
-		tFound = aRows[0]
-		for tRow in aRows:
-			if tRow[0] <= iLastTurn - iTurns:
-				tFound = tRow
-		return tFound
 
 	def signed(self, iNumber):
 		if iNumber > 0:
@@ -393,106 +429,127 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		return self.groupDigits(iNumber)
 
 	# the tiles with the key figures: 0 colonies, 1 colonists at work, 2 citizens and the units outside the colonies, 3 amount of the goods made per turn, 4 their value in gold,
-	# 5 goods in stock; a click steps the time window of the tile (the change against that many turns ago; the production: the average of these turns)
+	# 5 goods in stock, 6 hammers per turn, 7 food surplus per turn. A tile counts the turns of the period of the curve (a chosen range, the last turns, the whole game) like
+	# the tiles of the markets and of the balance; a click steps a time window of its own (KPI_WINDOWS), a right click (or a new period of the curve) gives it back to the
+	# period. The tiles 0 to 2 show the figure of the last turn and its change in the turns counted, 3, 4, 6 and 7 the average per turn, 5 the stock
 	def drawKpis(self, aRows, dStock):
 		cWhite = self.getColor("COLOR_WHITE", "COLOR_WHITE")
 		cGreen = self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
 		cRed = self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_CITY_BLUE")
-		cBlue = self.getColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE")
 		szNone = localText.getText("TXT_KEY_WTP_GS_NO_DATA_SHORT", ())
+		szBox = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
+		szHammer = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_HAMMERS).getChar()
+		szFood = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_FOOD).getChar()
 		tLast = None
 		if len(aRows) > 0:
 			tLast = aRows[-1]
 		aTiles = []
 		for iTile in range(NUM_KPI):
 			szLabel = localText.getText("TXT_KEY_WTP_GS_TILE_%d" % iTile, ())
-			iWindow = KPI_WINDOWS[self.aKpiWindow[iTile]]
-			if iWindow <= 0 and self.tRange is not None and self.aKpiWindow[iTile] == 0:
-				iWindow = max(1, self.tRange[1] - self.tRange[0]) # (a tile that was not stepped: the turns of the chosen range)
 			szValue = u"-"
 			szSub = szNone
 			cColor = cWhite
-			if tLast is not None:
-				(iTurn, iColonies, iPop, iField, iBuilding, iIdle, dProduced, dConsumed, dStored, iUnits) = tLast
-				iWorking = iField + iBuilding
-				szBox = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
-				iNow = 0
-				if iTile == 0:
-					iNow = iColonies
-				elif iTile == 1:
-					iNow = iWorking
-				elif iTile == 2:
-					iNow = iPop + iUnits # the citizens of the colonies and the units outside of them (the goods in cargo slots are left out, the DLL does not count them)
-				elif iTile == 3:
-					iNow = self.getProductionAmount(dProduced)
-				elif iTile == 4:
-					iNow = self.getProductionValue(dProduced)
-				else:
-					iNow = 0
-					for iYield in dStock.keys():
-						iNow += dStock[iYield]
+			if tLast is None:
+				aTiles.append((szLabel, szValue, szSub, cColor))
+				continue
+			# the turns that the tile counts: its own window, or the period of the curve
+			bRange = False
+			if self.aKpiWindow[iTile] > 0:
+				aWin = aRows[-KPI_WINDOWS[self.aKpiWindow[iTile]]:]
+			else:
+				aWin = self.cutChart(aRows)
+				bRange = (self.tRange is not None)
+			if len(aWin) == 0:
+				aWin = [tLast]
+			(iTurn, iColonies, iPop, iField, iBuilding, iIdle, dProduced, dConsumed, dStored, iUnits) = tLast
+			if iTile < 3:
+				# the figure of the last turn and its change against the first turn counted
+				aNow = [iColonies, iField + iBuilding, iPop + iUnits] # (tile 2: the citizens and the units outside the colonies; the goods in cargo slots are no units here)
+				tFirst = aWin[0]
+				iBefore = [tFirst[1], tFirst[3] + tFirst[4], tFirst[2] + tFirst[9]][iTile]
+				iNow = aNow[iTile]
 				szValue = self.groupDigits(iNow)
-				if iTile == 4:
-					szValue += self.gold()
-				if iTile == 3 or iTile == 5:
-					szValue += szBox
-				# the sub line
-				if iTile == 1 and iPop > 0:
-					# the share of the colonists at work: of the citizens and the units (all colonies), of the citizens (one colony: no units there)
+				if tFirst[0] < iTurn:
+					iChange = iNow - iBefore
+					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_CHANGE", (iTurn - tFirst[0], self.signed(iChange)))
+					if iChange > 0:
+						cColor = cGreen
+					elif iChange < 0:
+						cColor = cRed
+				elif iTile == 1 and iPop > 0:
+					# (no turn before: what the figure is)
 					if self.iCity < 0:
-						szSub = localText.getText("TXT_KEY_WTP_GS_SUB_SHARE_UNITS", (100 * iWorking / (iPop + iUnits), iPop + iUnits))
+						szSub = localText.getText("TXT_KEY_WTP_GS_SUB_SHARE_UNITS", (100 * (iField + iBuilding) / (iPop + iUnits), iPop + iUnits))
 					else:
-						szSub = localText.getText("TXT_KEY_WTP_GS_SUB_SHARE", (100 * iWorking / iPop, iPop))
+						szSub = localText.getText("TXT_KEY_WTP_GS_SUB_SHARE", (100 * (iField + iBuilding) / iPop, iPop))
 				elif iTile == 2 and self.iCity < 0:
 					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_CITIZENS_UNITS", (iPop, iUnits))
-				elif iTile == 3:
-					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_AMOUNT", ())
-				elif iTile == 4:
-					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_PRODUCTION", ())
-				elif iTile == 5:
-					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_STOCK", ())
 				else:
 					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_NOW", (iTurn,))
-				if iWindow > 0:
-					if iTile == 3 or iTile == 4:
-						# the average of the turns of the window
-						aLast = aRows[-iWindow:]
-						iSum = 0
-						for tRow in aLast:
-							if iTile == 3:
-								iSum += self.getProductionAmount(tRow[6])
-							else:
-								iSum += self.getProductionValue(tRow[6])
-						iAverage = iSum / max(1, len(aLast))
-						szValue = self.groupDigits(iAverage)
-						if iTile == 3:
-							szValue += szBox
-						else:
-							szValue += self.gold()
-						szSub = localText.getText("TXT_KEY_WTP_GS_SUB_AVERAGE", (len(aLast),))
-					elif iTile < 3:
-						tBefore = self.getRowBefore(aRows, iWindow)
-						iBefore = [tBefore[1], tBefore[3] + tBefore[4], tBefore[2] + tBefore[9]][iTile]
-						iChange = iNow - iBefore
-						szSub = localText.getText("TXT_KEY_WTP_GS_SUB_CHANGE", (max(1, tLast[0] - tBefore[0]), self.signed(iChange)))
-						if iChange > 0:
-							cColor = cGreen
-						elif iChange < 0:
-							cColor = cRed
+			elif iTile == 5:
+				# the goods in stock (only the goods, see isGood): now, or at the end of a chosen range (the history keeps the stock of every turn)
+				iNow = 0
+				if bRange:
+					for iYield in dStored.keys():
+						if self.isGood(iYield):
+							iNow += dStored[iYield]
+					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_NOW", (iTurn,))
+				else:
+					for iYield in dStock.keys():
+						if self.isGood(iYield):
+							iNow += dStock[iYield]
+					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_STOCK", ())
+				szValue = self.groupDigits(iNow) + szBox
+			else:
+				# the average per turn of the turns counted
+				iSum = 0
+				for tRow in aWin:
+					if iTile == 3:
+						iSum += self.getProductionAmount(tRow[6])
+					elif iTile == 4:
+						iSum += self.getProductionValue(tRow[6])
+					elif iTile == 6:
+						iSum += tRow[6].get(int(YieldTypes.YIELD_HAMMERS), 0)
+					else:
+						iSum += self.getFoodSurplus(tRow)
+				iAverage = self.averageRounded(iSum, len(aWin))
+				if iTile == 3:
+					szValue = self.groupDigits(iAverage) + szBox
+				elif iTile == 4:
+					szValue = self.groupDigits(iAverage) + self.gold()
+				elif iTile == 6:
+					szValue = self.groupDigits(iAverage) + szHammer
+				else:
+					szValue = self.signed(iAverage) + szFood
+					if iAverage < 0:
+						cColor = cRed
+				if len(aWin) <= 1:
+					# (no turn before: what the figure is)
+					szSub = localText.getText(["TXT_KEY_WTP_GS_SUB_AMOUNT", "TXT_KEY_WTP_GS_SUB_PRODUCTION", "", "TXT_KEY_WTP_GS_SUB_HAMMERS", "TXT_KEY_WTP_GS_SUB_FOOD"][iTile - 3], ())
+				elif bRange:
+					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_AVERAGE_RANGE", (aWin[0][0], iTurn))
+				else:
+					szSub = localText.getText("TXT_KEY_WTP_GS_SUB_AVERAGE", (len(aWin),))
 			aTiles.append((szLabel, szValue, szSub, cColor))
 		iTileW = (self.iInnerW - (NUM_KPI - 1) * self.GAP) / NUM_KPI
 		iX = self.MARGIN
-		iTile = 0
-		for (szLabel, szValue, szSub, cColor) in aTiles:
+		for iTile in KPI_ORDER:
+			(szLabel, szValue, szSub, cColor) = aTiles[iTile]
 			self.addCard(None, iX, self.KPI_Y, iTileW, self.KPI_H)
 			self.addLabel(u"<font=2>" + szLabel + u"</font>", iX + 14, self.KPI_Y + 4, None, iTileW - 28, 28)
 			self.addLabel(u"<font=4b>" + self.colorTag(cColor) + szValue + u"</color></font>", iX + 14, self.KPI_Y + 26, None, iTileW - 28, 44)
 			self.addLabel(u"<font=1>" + szSub + u"</font>", iX + 14, self.KPI_Y + 68, None, iTileW - 28, 26)
-			# a transparent button over the tile: the click steps the time window of the tile (right click: back)
+			# a transparent button over the tile: the click steps the time window of the tile (right click: back to the period of the curve)
 			szButton = self.newName("MSKpi")
 			self.getScreen().setButtonGFC(szButton, u"", "", iX, self.KPI_Y, iTileW, self.KPI_H, WidgetTypes.WIDGET_GENERAL, BTN_KPI + iTile, -1, ButtonStyles.BUTTON_STYLE_LABEL)
-			iTile += 1
 			iX += iTileW + self.GAP
+
+	# an average per turn, rounded (a negative sum towards 0 like a positive one: Python rounds a division down)
+	def averageRounded(self, iSum, iTurns):
+		iTurns = max(1, iTurns)
+		if iSum < 0:
+			return -((-iSum + iTurns / 2) / iTurns)
+		return (iSum + iTurns / 2) / iTurns
 
 	# the curve: a click on the title switches the diagram
 	def drawCurveCard(self, aRows, iX, iY, iW, iH):
@@ -507,7 +564,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			for (iTurn, aFixed, aGroups) in self.dCityRows.get(iOneCity, []):
 				if self.tRange is None or iTurn <= self.tRange[1]:
 					aRows.append((iTurn, 1, aFixed[GS_POP], aFixed[GS_FIELD], aFixed[GS_BUILDING], aFixed[GS_IDLE], aGroups[0], aGroups[1], aGroups[2], 0))
-		aKeys = ["TXT_KEY_WTP_GS_CH_COLONIES", "TXT_KEY_WTP_GS_CH_CITIZENS", "TXT_KEY_WTP_GS_CH_WORK", "TXT_KEY_WTP_GS_CH_PRODUCTION", "TXT_KEY_WTP_GS_CH_SURPLUS", "TXT_KEY_WTP_GS_CH_STOCK_CURVE", "TXT_KEY_WTP_GS_CH_CHAIN_CURVE"]
+		aKeys = ["TXT_KEY_WTP_GS_CH_COLONIES", "TXT_KEY_WTP_GS_CH_CITIZENS", "TXT_KEY_WTP_GS_CH_WORK", "TXT_KEY_WTP_GS_CH_PRODUCTION", "TXT_KEY_WTP_GS_CH_SURPLUS", "TXT_KEY_WTP_GS_CH_STOCK_CURVE", "TXT_KEY_WTP_GS_CH_CHAIN_CURVE", "TXT_KEY_WTP_GS_CH_FOOD_CURVE"]
 		szTitle = localText.getText(aKeys[iCurve], ())
 		if self.iYield >= 0 and (iCurve == CURVE_PRODUCTION or iCurve == CURVE_SURPLUS or iCurve == CURVE_STOCK):
 			# one good chosen (the diagrams of the goods): its name in yellow behind the title (the dropdown cannot show colours)
@@ -542,13 +599,26 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			aNames = [localText.getText("TXT_KEY_WTP_GS_LEG_FIELD", ()), localText.getText("TXT_KEY_WTP_GS_LEG_BUILDING", ())]
 			for tRow in aRows:
 				aBlocks.append((tRow[0], [tRow[3], tRow[4]]))
+		elif iCurve == CURVE_FOOD:
+			# the food of the chosen colonies, in pieces per turn: made, consumed (the real amounts, see foodAsSurplus) and the surplus (a deficit: 0, the red line is then
+			# above the green one)
+			iFood = int(YieldTypes.YIELD_FOOD)
+			iScope = -1
+			if self.iCity >= 0:
+				iScope = self.iCity
+			szUnit = u" %c" % gc.getYieldInfo(iFood).getChar()
+			aColors = [cGreen, cRed, cYellow]
+			aNames = [localText.getText("TXT_KEY_WTP_GS_LEG_PRODUCED", ()) + szUnit, localText.getText("TXT_KEY_WTP_GS_LEG_CONSUMED", ()) + szUnit, localText.getText("TXT_KEY_WTP_GS_LEG_SURPLUS", ()) + szUnit]
+			for tRow in aRows:
+				(iMade, iUsed) = self.dFoodRaw.get((iScope, tRow[0]), (0, 0))
+				aBlocks.append((tRow[0], [iMade, iUsed, max(0, iMade - iUsed)]))
 		elif iCurve == CURVE_CHAIN and self.tChain != None:
 			# the chain: the raw material made and consumed (all uses) and the product made, in pieces per turn
 			(iRaw, iProduct) = self.tChain
 			szUnit = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
 			szRaw = gc.getYieldInfo(iRaw).getDescription()
 			szProduct = gc.getYieldInfo(iProduct).getDescription()
-			aColors = [cGreen, cRed, cBlue]
+			aColors = [cBlue, cRed, cGreen] # (the raw material made: blue, consumed: red, the product made: green)
 			aNames = [szRaw + u": " + localText.getText("TXT_KEY_WTP_GS_LEG_PRODUCED", ()) + szUnit, szRaw + u": " + localText.getText("TXT_KEY_WTP_GS_LEG_CONSUMED", ()) + szUnit, szProduct + u": " + localText.getText("TXT_KEY_WTP_GS_LEG_PRODUCED", ()) + szUnit]
 			for tRow in aRows:
 				aBlocks.append((tRow[0], [tRow[6].get(iRaw, 0), tRow[7].get(iRaw, 0), tRow[6].get(iProduct, 0)]))
@@ -563,14 +633,22 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				for tRow in aRows:
 					aBlocks.append((tRow[0], [self.getCurveValue(tRow[6]), self.getCurveValue(tRow[7])]))
 				if self.iYield >= 0 and len(aBlocks) > 0:
-					# one good: its stock and the storage limit of the colonies as well, on a scale of their own at the right edge (they are far bigger than the amounts per turn)
-					iLimit = self.getCapacity(iOneCity)
-					aColors = aColors + [cYellow, cWhite]
-					aNames = aNames + [localText.getText("TXT_KEY_WTP_GS_LEG_STOCK", ()) + szUnit, localText.getText("TXT_KEY_WTP_GS_LEG_LIMIT", ()) + szUnit]
+					# one good: its stock and the storage limit of the colonies as well, on a scale of their own at the right edge (they are far bigger than the amounts per turn);
+					# a yield that is no good (getSpecialYields): the stock only, it does not fill the warehouses
+					bStorable = not (int(self.iYield) in self.getSpecialYields())
+					aColors = aColors + [cYellow]
+					aNames = aNames + [localText.getText("TXT_KEY_WTP_GS_LEG_STOCK", ()) + szUnit]
+					if bStorable:
+						iLimit = self.getCapacity(iOneCity)
+						aColors = aColors + [cWhite]
+						aNames = aNames + [localText.getText("TXT_KEY_WTP_GS_LEG_LIMIT", ()) + szUnit]
 					for i in range(len(aBlocks)):
-						aBlocks[i] = (aBlocks[i][0], aBlocks[i][1] + [self.getCurveValue(aRows[i][8], True), iLimit])
-					iSide = 2
-					bLimit = True
+						aExtra = [self.getCurveValue(aRows[i][8], True)]
+						if bStorable:
+							aExtra.append(iLimit)
+						aBlocks[i] = (aBlocks[i][0], aBlocks[i][1] + aExtra)
+					iSide = len(aColors) - 2
+					bLimit = bStorable
 			elif iCurve == CURVE_SURPLUS:
 				aColors = [cGreen, cRed]
 				aNames = [localText.getText("TXT_KEY_WTP_GS_LEG_SURPLUS", ()) + szUnit, localText.getText("TXT_KEY_WTP_GS_LEG_DEFICIT", ()) + szUnit]
@@ -582,8 +660,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				aNames = [localText.getText("TXT_KEY_WTP_GS_LEG_STOCK", ()) + szUnit]
 				for tRow in aRows:
 					aBlocks.append((tRow[0], [self.getCurveValue(tRow[8], True)]))
-				if self.iYield >= 0:
-					# one good: the storage limit of the colonies as a second line (the same scale)
+				if self.iYield >= 0 and not (int(self.iYield) in self.getSpecialYields()):
+					# one good: the storage limit of the colonies as a second line (the same scale; not for a yield that is no good, see getSpecialYields)
 					iLimit = self.getCapacity(iOneCity)
 					aColors = aColors + [cWhite]
 					aNames = aNames + [localText.getText("TXT_KEY_WTP_GS_LEG_LIMIT", ()) + szUnit]
@@ -628,102 +706,105 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 
 	# --- the rankings ---
 
-	# rows of bars with pages (iPage: the number of the card in PAGE_...): buttons -1 / +1 under the rows when more rows than fit, the longest bar of all rows is the scale
-	def drawPagedBars(self, aBars, iX, iY, iW, iMaxRows, iPage):
-		iPer = max(1, iMaxRows)
-		iPages = 1
-		if len(aBars) > iPer:
-			iPer = max(1, iMaxRows - 1) # (one row of space for the buttons)
-			iPages = (len(aBars) + iPer - 1) / iPer
-		self.aPages[iPage] = iPages
-		self.aPage[iPage] = max(0, min(self.aPage[iPage], iPages - 1))
-		iFrom = self.aPage[iPage] * iPer
-		iMax = 1
-		for tRow in aBars:
-			iMax = max(iMax, tRow[1])
-		iY = self.drawBarList(aBars[iFrom:iFrom + iPer], iX, iY, iW, iPer, iMax)
-		if iPages > 1:
-			screen = self.getScreen()
-			for (iStep, szSign, iButtonX) in ((0, u"-1", iX), (1, u"+1", iX + 90)): # (not "<": the text of the game takes it for the start of a tag)
-				screen.setButtonGFC(self.newName("MSPage"), u"<font=3b>" + szSign + u"</font>", "", iButtonX, iY, 40, 26, WidgetTypes.WIDGET_GENERAL, BTN_PAGE + 2 * iPage + iStep, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
-			self.addText(u"<font=2>%d / %d</font>" % (self.aPage[iPage] + 1, iPages), iX + 46, iY + 2, 44, 24)
+	# the lists of the production and of the stock by good: first the yields that are no goods (bells, food, culture, education, health, law, happiness, crosses, production), then the goods,
+	# each part the biggest first (aSorted: (figure, yield), biggest first); returns that list and the group of each yield (0 those yields, 1 the goods) for the scales of the bars
+	def sortSpecialsFirst(self, aSorted):
+		aSpecial = self.getSpecialYields()
+		aFirst = []
+		aRest = []
+		for tRow in aSorted:
+			if int(tRow[1]) in aSpecial:
+				aFirst.append(tRow)
+			else:
+				aRest.append(tRow)
+		dGroup = {}
+		for tRow in aFirst:
+			dGroup[tRow[1]] = 0
+		for tRow in aRest:
+			dGroup[tRow[1]] = 1
+		return (aFirst + aRest, dGroup)
 
-	# like the one of the base class, the scale of the bars is given (all rows of the pages)
-	def drawBarList(self, aRows, iX, iY, iW, iMaxRows, iMax = None):
-		if iMax is None:
-			iMax = 1
-			for tRow in aRows:
-				iMax = max(iMax, tRow[1])
-		iLabelW = iW * 2 / 5
-		iNumberW = 110
-		iBarH = 22
-		for tRow in aRows[:iMaxRows]:
-			self.addText(u"<font=2>" + tRow[0] + u"</font>", iX, iY, iLabelW, iBarH + 4)
-			aFractions = []
-			aColors = []
-			for (iAmount, cColor) in tRow[2][:4]:
-				aFractions.append(float(max(0, iAmount)) / iMax)
-				aColors.append(cColor)
-			self.addBar(iX + iLabelW, iY, iW - iLabelW - iNumberW, iBarH, aFractions, aColors)
-			szSuffix = u""
-			if len(tRow) > 3:
-				szSuffix = tRow[3]
-			self.addText(u"<font=2>" + self.groupDigits(tRow[1]) + szSuffix + u"</font>", iX + iW - iNumberW + 8, iY, iNumberW - 8, iBarH + 4)
-			iY += iBarH + 6
-		return iY
+	# the surplus of the food of a row (made minus consumed; negative: a deficit, see foodAsSurplus)
+	def getFoodSurplus(self, tRow):
+		iFood = int(YieldTypes.YIELD_FOOD)
+		return tRow[6].get(iFood, 0) - tRow[7].get(iFood, 0)
 
-	# the latest production of a good in the chosen scope: from the last row
-	def getLastProduced(self, aRows):
-		if len(aRows) == 0:
-			return {}
-		return aRows[-1][6]
+	# the yields that are no goods: bells, food, culture, education, health, law, happiness, crosses, production (hammers). None of them fills the warehouses (the food does
+	# not count for the storage limit either), so the diagrams of one of them have no line of the storage limit
+	def getSpecialYields(self):
+		aSpecial = []
+		for szName in ("YIELD_BELLS", "YIELD_FOOD", "YIELD_CULTURE", "YIELD_EDUCATION", "YIELD_HEALTH", "YIELD_LAW", "YIELD_HAPPINESS", "YIELD_CROSSES", "YIELD_HAMMERS"):
+			if hasattr(YieldTypes, szName):
+				aSpecial.append(int(getattr(YieldTypes, szName)))
+		return aSpecial
 
-	# the latest production of the colony (the amounts per good of its last row), {} without data
+	# the production per turn of the colony in the period of the curve (the average of its turns per good), {} without data
 	def getCityProduced(self, iCity):
-		aCityRows = self.dCityRows.get(iCity, [])
-		if len(aCityRows) == 0:
+		return self.averageGroup([tRow[2][0] for tRow in self.cutChart(self.dCityRows.get(iCity, []))])
+
+	# the average per good of the turns of a period: aDicts is one {good: amount} of each turn (rounded; {} without turns)
+	def averageGroup(self, aDicts):
+		if len(aDicts) == 0:
 			return {}
-		return aCityRows[-1][2][0]
+		dSum = {}
+		for dTurn in aDicts:
+			for iYield in dTurn.keys():
+				dSum[iYield] = dSum.get(iYield, 0) + dTurn[iYield]
+		iTurns = len(aDicts)
+		dResult = {}
+		for iYield in dSum.keys():
+			dResult[iYield] = (dSum[iYield] + iTurns / 2) / iTurns
+		return dResult
+
+	# the average of the stock per good in the period of the curve (the history of the chosen colonies: aRows as getRows); the stock of now without history
+	def getPeriodStock(self, aRows, dNow):
+		aCut = self.cutChart(aRows)
+		if len(aCut) == 0:
+			return dNow
+		return self.averageGroup([tRow[8] for tRow in aCut])
+
+	# the average of the stock of one good in one colony in the period of the curve (the stock of now without history)
+	def getCityPeriodStock(self, iCity, iYield, iNow):
+		aCut = self.cutChart(self.dCityRows.get(iCity, []))
+		if len(aCut) == 0:
+			return iNow
+		return self.averageGroup([tRow[2][2] for tRow in aCut]).get(iYield, 0)
+
+	# the average of the fixed figures (citizens, on plots, in buildings) of one colony in the period of the curve: (citizens, on plots, in buildings), None without history
+	def getCityPeriodCitizens(self, iCity):
+		aCut = self.cutChart(self.dCityRows.get(iCity, []))
+		if len(aCut) == 0:
+			return None
+		iTurns = len(aCut)
+		iPop = 0
+		iField = 0
+		iBuilding = 0
+		for tRow in aCut:
+			iPop += tRow[1][GS_POP]
+			iField += tRow[1][GS_FIELD]
+			iBuilding += tRow[1][GS_BUILDING]
+		return ((iPop + iTurns / 2) / iTurns, (iField + iTurns / 2) / iTurns, (iBuilding + iTurns / 2) / iTurns)
+
+	# the period of the right cards (yellow, small, at the bottom left of the card, below the buttons of the pages): they show the average of the turns of the curve
+	# (a chosen range, the last turns or the whole game)
+	def addCardPeriod(self, iX, iY, iW, iH):
+		self.addLabel(u"<font=1>" + self.cardPeriod() + u"</font>", iX + 12, iY + iH - 26, None, iW - 24, 22)
+
+	# the text of the period (yellow)
+	def cardPeriod(self):
+		if self.tRange is not None:
+			szPeriod = localText.getText("TXT_KEY_WTP_GS_CARD_RANGE", (self.tRange[0], self.tRange[1]))
+		elif CHART_WINDOWS[self.iChartWin] > 0:
+			szPeriod = localText.getText("TXT_KEY_WTP_GS_CARD_LAST", (CHART_WINDOWS[self.iChartWin],))
+		else:
+			szPeriod = localText.getText("TXT_KEY_WTP_GS_CARD_ALL", ())
+		return self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE")) + szPeriod + u"</color>"
 
 	# the figure of a ranking: the amount per turn or its value in gold (the price of Europe)
 	def productionFigure(self, iYield, iAmount, bAmount):
 		if bAmount:
 			return iAmount
 		return iAmount * self.dPrice.get(iYield, 0)
-
-	# the text behind the figure of a ranking: the coin (gold) or the small box (amount)
-	def productionSuffix(self, bAmount):
-		if bAmount:
-			return u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
-		return self.gold()
-
-	# a transparent button over each row of the page that drawPagedBars has drawn (call it after drawPagedBars, which sets the page); the click shows what the row stands for
-	# in the other view (BTN_...ROW + the row of the page); returns the ids of the rows of the page in the order of the buttons
-	def addPagedRowButtons(self, aIds, iPage, iX, iY, iW, iH, szName, iButton):
-		iMaxRows = (iH - 56) / 28
-		iPer = max(1, iMaxRows)
-		if len(aIds) > iPer:
-			iPer = max(1, iMaxRows - 1)
-		iFrom = self.aPage[iPage] * iPer
-		aShown = []
-		for iRow in range(min(iPer, len(aIds) - iFrom)):
-			aShown.append(aIds[iFrom + iRow])
-			self.getScreen().setButtonGFC(self.newName(szName), u"", "", iX + 12, iY + 44 + 28 * iRow, iW - 24, 26, WidgetTypes.WIDGET_GENERAL, iButton + iRow, -1, ButtonStyles.BUTTON_STYLE_LABEL)
-		return aShown
-
-	# the transparent button of a detail view (one good by colony, one colony by good): a click below the title goes back. It is made AFTER the bars (drawPagedBars): the texts
-	# of the rows lie over a button that was made before them and take its clicks. It covers the rows that are shown, not the buttons of the pages under them
-	# (iBars = 0: the whole card, there is only a text; iTop: where the button starts under the top of the card, 0 = the title too)
-	def addPagedBackButton(self, iBars, iPage, iX, iY, iW, iH, szName, iButton, iTop = 34):
-		iHeight = iH - iTop
-		if iBars > 0:
-			iMaxRows = (iH - 56) / 28
-			iPer = max(1, iMaxRows)
-			if iBars > iPer:
-				iPer = max(1, iMaxRows - 1)
-			iFrom = self.aPage[iPage] * iPer
-			iHeight = (44 - iTop) + 28 * max(1, min(iPer, iBars - iFrom))
-		self.getScreen().setButtonGFC(self.newName(szName), u"", "", iX, iY + iTop, iW, iHeight, WidgetTypes.WIDGET_GENERAL, iButton, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	# the production by good: gold (standard) or amount per turn, a click on the title switches, a click on a good shows it by colony (drawProductionGoodByColony)
 	def drawGoodsCard(self, aRows, iX, iY, iW, iH):
@@ -732,9 +813,10 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.drawProductionGoodByColony(iX, iY, iW, iH)
 			return
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_GOODS_PER_TURN", (self.rankingIcon(self.bGoodsAmount),)), iX, iY, iW, iH) # in the brackets: the coin or the box (rankingIcon)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_GOODS_HINT_ROWS", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
 		self.getScreen().setButtonGFC(self.newName("MSGoods"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOODS, -1, ButtonStyles.BUTTON_STYLE_LABEL)
-		dProduced = self.getLastProduced(aRows)
+		dProduced = self.averageGroup([tRow[6] for tRow in self.cutChart(aRows)]) # (the average per turn in the period of the curve)
 		cGreen = self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
 		aSorted = []
 		for iYield in dProduced.keys():
@@ -752,16 +834,18 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szSuffix = self.gold()
 		if self.bGoodsAmount:
 			szSuffix = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
+		(aSorted, dGroup) = self.sortSpecialsFirst(aSorted)
 		aBars = []
 		for (iFigure, iYield) in aSorted:
-			aBars.append((self.cut(self.yieldLabel(iYield), 22), iFigure, [(iFigure, cGreen)], szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_GOODS)
+			aBars.append((self.cut(self.yieldLabel(iYield), 22), iFigure, [(iFigure, cGreen)], szSuffix, dGroup[iYield]))
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_GOODS)
 		self.aProdRows = self.addPagedRowButtons([tRow[1] for tRow in aSorted], PAGE_GOODS, iX, iY, iW, iH, "MSProdGood", BTN_PGOOD_ROW)
 
 	# the good of one row, by colony (all colonies, not only the one of the dropdown; that one is highlighted), gold or amount per turn as the list of the goods; the title
 	# still switches gold / amount, a click below it goes back to the goods
 	def drawProductionGoodByColony(self, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_GOOD_BY_COLONY", (gc.getYieldInfo(self.iProdGood).getDescription(), self.rankingIcon(self.bGoodsAmount))), iX, iY, iW, iH)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_GOODS_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
 		self.getScreen().setButtonGFC(self.newName("MSGoods"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOODS, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		cGreen = self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
@@ -784,7 +868,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			aBars.append((szLabel, iFigure, [(iFigure, cGreen)], szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_GOODS)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_GOODS)
 		self.addPagedBackButton(len(aBars), PAGE_GOODS, iX, iY, iW, iH, "MSProdGoodBack", BTN_PGOOD_BACK)
 
 	# the production by colony: gold or amount per turn, a click on the title switches, a click on a colony shows it by good (drawProductionColonyByGood)
@@ -794,22 +878,19 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.drawProductionColonyByGood(iX, iY, iW, iH)
 			return
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_COLONIES_PER_TURN", (self.rankingIcon(self.bColoniesAmount),)), iX, iY, iW, iH) # in the brackets: the coin or the box (rankingIcon)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_CH_COLONIES_HINT_ROWS", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
 		self.getScreen().setButtonGFC(self.newName("MSColonies"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		cGreen = self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		aSorted = []
 		for (szName, iCity) in self.aCities:
-			aCityRows = self.dCityRows.get(iCity, [])
-			if len(aCityRows) == 0:
-				continue
-			dProduced = aCityRows[-1][2][0]
+			dProduced = self.getCityProduced(iCity) # (the average per turn in the period of the curve)
 			iFigure = 0
-			for iYield in dProduced.keys():
-				if self.bColoniesAmount:
-					iFigure += dProduced[iYield]
-				else:
-					iFigure += dProduced[iYield] * self.dPrice.get(iYield, 0)
+			if self.bColoniesAmount:
+				iFigure = self.getProductionAmount(dProduced) # (the goods only, see isGood)
+			else:
+				iFigure = self.getProductionValue(dProduced)
 			if iFigure > 0:
 				aSorted.append((iFigure, szName, iCity))
 		aSorted.sort()
@@ -826,7 +907,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			aBars.append((szLabel, iFigure, [(iFigure, cGreen)], szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_COLONIES)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_COLONIES)
 		self.aProdCityRows = self.addPagedRowButtons([tRow[2] for tRow in aSorted], PAGE_COLONIES, iX, iY, iW, iH, "MSProdCity", BTN_PCITY_ROW)
 
 	# the colony of one row, by good (the production of its last turn), gold or amount per turn as the list of the colonies; the title still switches gold / amount, a click
@@ -837,6 +918,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iProdCity:
 				szCity = szName
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_COLONY_BY_GOOD", (szCity, self.rankingIcon(self.bColoniesAmount))), iX, iY, iW, iH)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_MS_COLONIES_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 340, 24)
 		self.getScreen().setButtonGFC(self.newName("MSColonies"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		cGreen = self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
@@ -853,10 +935,11 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.addPagedBackButton(0, PAGE_COLONIES, iX, iY, iW, iH, "MSProdCityBack", BTN_PCITY_BACK)
 			return
 		szSuffix = self.productionSuffix(self.bColoniesAmount)
+		(aSorted, dGroup) = self.sortSpecialsFirst(aSorted)
 		aBars = []
 		for (iFigure, iYield) in aSorted:
-			aBars.append((self.cut(self.yieldLabel(iYield), 22), iFigure, [(iFigure, cGreen)], szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_COLONIES)
+			aBars.append((self.cut(self.yieldLabel(iYield), 22), iFigure, [(iFigure, cGreen)], szSuffix, dGroup[iYield]))
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_COLONIES)
 		self.addPagedBackButton(len(aBars), PAGE_COLONIES, iX, iY, iW, iH, "MSProdCityBack", BTN_PCITY_BACK)
 
 	# the stock by good now (the chosen colonies)
@@ -867,25 +950,25 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.drawStockByColony(iX, iY, iW, iH, cBlue)
 			return
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_STOCK", ()), iX, iY, iW, iH)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_GS_STOCK_HINT", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
 		aSorted = []
 		for iYield in dStock.keys():
-			aSorted.append((dStock[iYield], iYield))
+			if dStock[iYield] > 0:
+				aSorted.append((dStock[iYield], iYield))
 		aSorted.sort()
 		aSorted.reverse()
 		if len(aSorted) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_GS_NO_DATA", ()) + u"</font>", iX + 12, iY + 50, iW - 24, 60)
 			return
 		szBox = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
+		(aSorted, dGroup) = self.sortSpecialsFirst(aSorted) # (as the production by good: those yields first, then the goods, each with its own scale)
 		aBars = []
 		for (iAmount, iYield) in aSorted:
-			aBars.append((self.cut(self.yieldLabel(iYield), 22), iAmount, [(iAmount, cBlue)], szBox))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_STOCK)
+			aBars.append((self.cut(CvMarketStatsScreen.CvMarketStatsScreen.yieldLabel(self, iYield), 22), iAmount, [(iAmount, cBlue)], szBox, dGroup[iYield])) # (the stock: the food itself, not its surplus)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_STOCK)
 		# a transparent button over each row of the page: the click shows the good by colony (the rows of the page as drawPagedBars has them)
-		iMaxRows = (iH - 56) / 28
-		iPer = max(1, iMaxRows)
-		if len(aBars) > iPer:
-			iPer = max(1, iMaxRows - 1)
+		iPer = self.rowsPerPage(len(aBars), self.cardRows(iH, 44))
 		iFrom = self.aPage[PAGE_STOCK] * iPer
 		for iRow in range(min(iPer, len(aSorted) - iFrom)):
 			self.aStockRows.append(aSorted[iFrom + iRow][1])
@@ -894,6 +977,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	# the stock of one good by colony (all colonies; the one of the dropdown is highlighted); a click on the card (not on the buttons of the pages) goes back to the goods
 	def drawStockByColony(self, iX, iY, iW, iH, cBlue):
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_STOCK_BY_COLONY", (gc.getYieldInfo(self.iStockGood).getDescription(),)), iX, iY, iW, iH)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_GS_STOCK_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		szBox = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()
@@ -902,7 +986,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			pCity = self.player.getCity(iCity)
 			if pCity == None or pCity.isNone():
 				continue
-			iAmount = pCity.getYieldStored(self.iStockGood)
+			iAmount = self.getCityPeriodStock(iCity, self.iStockGood, pCity.getYieldStored(self.iStockGood)) # (the average in the period of the curve)
 			if iAmount > 0:
 				aSorted.append((iAmount, szName, iCity))
 		aSorted.sort()
@@ -917,12 +1001,13 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			aBars.append((szLabel, iAmount, [(iAmount, cBlue)], szBox))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, (iH - 56) / 28, PAGE_STOCK)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_STOCK)
 		self.addPagedBackButton(len(aBars), PAGE_STOCK, iX, iY, iW, iH, "MSStockBack", BTN_STOCK_BACK, 0)
 
 	# the citizens of the colonies: working on plots, in buildings, without work (the latest row of each colony)
 	def drawCitizensCard(self, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_CITIZENS_BY", ()), iX, iY, iW, iH)
+		self.addCardPeriod(iX, iY, iW, iH)
 		cGreen = self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
 		cBlue = self.getColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE")
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
@@ -932,26 +1017,23 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.addLabel(u"<font=1>" + self.getLegend(aColors, aNames) + u"</font>", iX + 12, iY + 36)
 		aSorted = []
 		for (szName, iCity) in self.aCities:
-			aCityRows = self.dCityRows.get(iCity, [])
-			if len(aCityRows) == 0:
-				continue
-			aFixed = aCityRows[-1][1]
-			if aFixed[GS_POP] > 0:
-				aSorted.append((aFixed[GS_POP], szName, iCity, aFixed))
+			tCitizens = self.getCityPeriodCitizens(iCity) # (the average in the period of the curve)
+			if tCitizens is not None and tCitizens[0] > 0:
+				aSorted.append((tCitizens[0], szName, iCity, tCitizens))
 		aSorted.sort()
 		aSorted.reverse()
 		if len(aSorted) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_GS_NO_DATA", ()) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
 			return
 		aBars = []
-		for (iPop, szName, iCity, aFixed) in aSorted:
+		for (iPop, szName, iCity, tCitizens) in aSorted:
 			szLabel = self.cut(szName, 24)
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
-			aBars.append((szLabel, iPop, [(aFixed[GS_FIELD], cGreen), (aFixed[GS_BUILDING], cBlue)]))
-		self.drawPagedBars(aBars, iX + 12, iY + 62, iW - 24, (iH - 74) / 28, PAGE_CITIZENS)
+			aBars.append((szLabel, iPop, [(tCitizens[1], cGreen), (tCitizens[2], cBlue)]))
+		self.drawPagedBars(aBars, iX + 12, iY + 62, iW - 24, self.cardRows(iH, 62), PAGE_CITIZENS)
 
-	# the table of the goods: production now, the average of the last 20 and 100 turns, the stock and the value of the production per turn
+	# the table of the goods or of the production chains (the title switches): the averages per turn of the period of the window, the stock; the period below the table
 	def drawTableCard(self, aRows, dStock, iX, iY, iW, iH):
 		if self.bChains and self.tChainCity is not None:
 			# (one chain by colony: the card has its own title and hint, nothing of the table of the chains is drawn under it)
@@ -972,23 +1054,45 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_GS_HINT_TABLE", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 460, 24)
 		self.aTableRows = []
 		self.getScreen().setButtonGFC(self.newName("MSTableSwitch"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_TABLE, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+		self.addCardPeriod(iX, iY, iW, iH)
+		if self.tRange is not None and len(aRows) > 0:
+			dStock = aRows[-1][8] # (a range: the stock at its end; the history keeps it)
 		if self.bChains:
 			self.drawChainTable(aRows, dStock, iX, iY, iW, iH)
 		else:
 			self.drawGoodsTable(aRows, dStock, iX, iY, iW, iH)
 
+	# the rows of the history of one colony in the period of the window (up to the end of a chosen range, see getRows)
+	def getCityPeriodRows(self, iCity):
+		aCityRows = []
+		for tCityRow in self.dCityRows.get(iCity, []):
+			if self.tRange is None or tCityRow[0] <= self.tRange[1]:
+				aCityRows.append(tCityRow)
+		return self.cutChart(aCityRows)
+
+	# the sums per good of one group (0 made, 1 consumed) of rows of the history in the shape of the DLL ((turn, fixed numbers, [dicts])), as a dict good -> sum
+	def sumGroup(self, aRows, iGroup):
+		dSum = {}
+		for tRow in aRows:
+			dGroup = tRow[2][iGroup]
+			for iYield in dGroup.keys():
+				dSum[iYield] = dSum.get(iYield, 0) + dGroup[iYield]
+		return dSum
+
 	# the good of one row of the table of the goods, by colony (all colonies, not only the one of the dropdown; that one is highlighted): the same figures as the table of the
-	# goods, the most gold per turn first; a click on a colony shows the diagrams of the good for that colony, a click on the title (or Shift + click on a row) goes back to the goods
+	# goods (the average per turn of the period, the stock now), the most gold per turn first; a click on a colony shows the diagrams of the good for that colony, a click on
+	# the title (or Shift + click on a row) goes back to the goods
 	def drawGoodByColonyTable(self, aRows, iX, iY, iW, iH):
 		screen = self.getScreen()
 		iYield = self.iTableGood
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_TABLE_BY_COLONY", (self.yieldLabel(iYield),)), iX, iY, iW, iH)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_GS_HINT_TABLE_GOOD_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 560, 24)
 		screen.setButtonGFC(self.newName("MSTableGoodBack"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_TABLE_GOOD_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		szTable = self.newName("MSTable")
-		aColumns = ["TXT_KEY_WTP_GS_CHAIN_COL_COLONY", "TXT_KEY_WTP_GS_COL_NOW", "TXT_KEY_WTP_GS_COL_AVG20", "TXT_KEY_WTP_GS_COL_AVG100", "TXT_KEY_WTP_GS_COL_CONSUMED", "TXT_KEY_WTP_GS_COL_SURPLUS", "TXT_KEY_WTP_GS_COL_STOCK", "TXT_KEY_WTP_GS_COL_VALUE"]
+		aColumns = ["TXT_KEY_WTP_GS_CHAIN_COL_COLONY", "TXT_KEY_WTP_GS_COL_MADE", "TXT_KEY_WTP_GS_COL_CONSUMED", "TXT_KEY_WTP_GS_COL_SURPLUS", "TXT_KEY_WTP_GS_COL_STOCK", "TXT_KEY_WTP_GS_COL_VALUE"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
 		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iFirstW = 230
 		iOtherW = (iTableW - iFirstW - 20) / (len(aColumns) - 1)
@@ -1001,55 +1105,46 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		aSorted = []
 		for (szName, iCity) in self.aCities:
-			# (the rows of the colony up to the end of the chosen range of turns, like the rows of the goods table)
-			aCityRows = []
-			for tCityRow in self.dCityRows.get(iCity, []):
-				if self.tRange is None or tCityRow[0] <= self.tRange[1]:
-					aCityRows.append(tCityRow)
-			iNow = 0
-			iConsumed = 0
-			if len(aCityRows) > 0:
-				iNow = aCityRows[-1][2][0].get(iYield, 0)
-				iConsumed = aCityRows[-1][2][1].get(iYield, 0)
-			aLast20 = aCityRows[-20:]
-			aLast100 = aCityRows[-100:]
-			iSum20 = 0
-			for tCityRow in aLast20:
-				iSum20 += tCityRow[2][0].get(iYield, 0)
-			iSum100 = 0
-			for tCityRow in aLast100:
-				iSum100 += tCityRow[2][0].get(iYield, 0)
+			aCityRows = self.getCityPeriodRows(iCity)
+			iTurns = len(aCityRows)
+			iMadeSum = 0
+			iUsedSum = 0
+			for tCityRow in aCityRows:
+				iMadeSum += tCityRow[2][0].get(iYield, 0)
+				iUsedSum += tCityRow[2][1].get(iYield, 0)
 			iStock = 0
 			pCity = self.player.getCity(iCity)
-			if pCity is not None and not pCity.isNone():
+			if self.tRange is not None and len(aCityRows) > 0:
+				iStock = aCityRows[-1][2][2].get(iYield, 0) # (a range: the stock at its end)
+			elif pCity is not None and not pCity.isNone():
 				iStock = pCity.getYieldStored(iYield)
-			if iNow == 0 and iConsumed == 0 and iSum100 == 0 and iStock == 0:
+			if iMadeSum == 0 and iUsedSum == 0 and iStock == 0:
 				continue
-			iValue = iNow * self.dPrice.get(iYield, 0)
-			aSorted.append((iValue, iNow, szName, iCity, iConsumed, iSum20, len(aLast20), iSum100, len(aLast100), iStock))
+			iValue = self.averageRounded(iMadeSum * self.dPrice.get(iYield, 0), iTurns)
+			aFigures = [self.averageRounded(iMadeSum, iTurns), self.averageRounded(iUsedSum, iTurns), self.averageRounded(iMadeSum - iUsedSum, iTurns), iStock, iValue]
+			aSorted.append((iValue, aFigures[0], szName, iCity, aFigures))
 		aSorted.sort()
 		aSorted.reverse()
 		self.aTableRows = []
-		for (iValue, iNow, szName, iCity, iConsumed, iSum20, iTurns20, iSum100, iTurns100, iStock) in aSorted:
+		for (iValue, iMade, szName, iCity, aFigures) in aSorted:
 			self.aTableRows.append(iCity) # (a click on the row: the diagrams of the good for this colony)
 			iRow = screen.appendTableRow(szTable)
 			szLabel = szName
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szName + u"</color>"
 			screen.setTableText(szTable, 0, iRow, u"<font=2>" + szLabel + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
-			szSurplus = self.cellSigned(iNow - iConsumed)
-			if iNow - iConsumed < 0:
+			szSurplus = self.cellSigned(aFigures[2])
+			if aFigures[2] < 0:
 				szSurplus = self.colorTag(cRed) + szSurplus + u"</color>"
-			aCells = [self.cellNumber(iNow), self.cellAverage(iSum20, iTurns20), self.cellAverage(iSum100, iTurns100), self.cellNumber(iConsumed), szSurplus, self.cellNumber(iStock), self.cellNumber(iValue)]
+			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), szSurplus, self.cellNumber(aFigures[3]), self.cellNumber(aFigures[4])]
 			for i in range(len(aCells)):
 				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		if len(aSorted) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_GS_NO_DATA", ()) + u"</font>", iX + 24, iY + 80, iW - 48, 60)
 
-	# the chains of the latest recorded turn of the chosen scope: {(raw material, product): (consumed by the chain, made by the chain)} (the DLL counts what the
-	# citizens with a profession that consumes the raw material and makes the product take and make)
-	def getChainNow(self, iCity = -2):
-		# (iCity: the colony; standard -2: the chosen scope)
+	# the chains in the period of the window, of the chosen scope (iCity -2) or of one colony: {(raw material, product): (consumed by the chain, made by the chain)}, the
+	# average per turn (the DLL counts per turn what the citizens with a profession that consumes the raw material and makes the product take and make)
+	def getChainPeriod(self, iCity = -2):
 		dChains = {}
 		if iCity == -2:
 			iCity = self.iCity
@@ -1060,94 +1155,121 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				szText = self.player.getCity(iCity).getChainHistoryData()
 		except:
 			return dChains
-		aLines = szText.split(u"\n")
 		aIds = []
-		aLast = None
-		for szLine in aLines:
+		aTurnRows = []
+		for szLine in szText.split(u"\n"):
 			aParts = szLine.split(u"\t")
 			if len(aParts) < 2:
 				continue
 			if aParts[0] == u"Y":
 				aIds = [int(x) for x in aParts[1:]]
-			else:
-				aLast = aParts
-		if aLast is None:
+				continue
+			try:
+				aNumbers = [int(x) for x in aParts]
+			except:
+				continue
+			if self.tRange is None or aNumbers[0] <= self.tRange[1]:
+				aTurnRows.append((aNumbers[0], aNumbers[1:]))
+		aTurnRows = self.cutChart(aTurnRows)
+		iTurns = len(aTurnRows)
+		if iTurns == 0:
 			return dChains
 		iGoods = YieldTypes.NUM_YIELD_TYPES
 		for k in range(len(aIds)):
-			if 2 + 2 * k >= len(aLast):
-				break
-			dChains[(aIds[k] / iGoods, aIds[k] % iGoods)] = (int(aLast[1 + 2 * k]), int(aLast[2 + 2 * k]))
+			iUsed = 0
+			iMade = 0
+			for (iTurn, aNumbers) in aTurnRows:
+				if 2 * k + 1 < len(aNumbers):
+					iUsed += aNumbers[2 * k]
+					iMade += aNumbers[2 * k + 1]
+			if iUsed != 0 or iMade != 0:
+				dChains[(aIds[k] / iGoods, aIds[k] % iGoods)] = (self.averageRounded(iUsed, iTurns), self.averageRounded(iMade, iTurns))
 		return dChains
 
-	# the production chains side by side: the raw material (made, consumed in all uses, consumed by this chain, surplus, stock) and the product (made, made by this
-	# chain, stock); a surplus below zero (red) is a shortage of the raw material. The consumption of a raw material counts all its uses (food and construction
-	# too), the columns "this chain" only what the citizens of this chain take and make
+	# the figures of a chain from the sums of the period (made and consumed per good, iTurns turns), its own figures (dChains) and the stock: raw material made, consumed (all
+	# uses), used by this chain, surplus, stock; product made, made by this chain, stock (the averages per turn, the stocks as they are)
+	def chainFigures(self, iRaw, iProduct, dMade, dUsed, iTurns, dChains, dStock):
+		(iChainUsed, iChainMade) = dChains.get((iRaw, iProduct), (0, 0))
+		return [self.averageRounded(dMade.get(iRaw, 0), iTurns), self.averageRounded(dUsed.get(iRaw, 0), iTurns), iChainUsed, self.averageRounded(dMade.get(iRaw, 0) - dUsed.get(iRaw, 0), iTurns), dStock.get(iRaw, 0), self.averageRounded(dMade.get(iProduct, 0), iTurns), iChainMade, dStock.get(iProduct, 0)]
+
+	# the cells of a row of the tables of the chains (the surplus with its sign, red below zero)
+	def chainCells(self, aFigures):
+		cRed = self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_CITY_BLUE")
+		szSurplus = self.cellSigned(aFigures[3])
+		if aFigures[3] < 0:
+			szSurplus = self.colorTag(cRed) + szSurplus + u"</color>"
+		return [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), self.cellNumber(aFigures[2]), szSurplus, self.cellNumber(aFigures[4]), self.cellNumber(aFigures[5]), self.cellNumber(aFigures[6]), self.cellNumber(aFigures[7])]
+
+	# the production chains side by side: the raw material (made, consumed in all uses, consumed by this chain, surplus, stock) and the product (made, made by this chain
+	# too), the columns "this chain" only what the citizens of this chain take and make. The average per turn of the period of the window, the stocks now (a range: at its end)
 	def drawChainTable(self, aRows, dStock, iX, iY, iW, iH):
 		screen = self.getScreen()
 		szTable = self.newName("MSTable")
 		aColumns = ["TXT_KEY_WTP_GS_CHAIN_COL_CHAIN", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_USED", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_USED", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_SURPLUS", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_STOCK", "TXT_KEY_WTP_GS_CHAIN_COL_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_STOCK"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
 		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iChainW = 300
-		dChains = self.getChainNow()
 		iOtherW = (iTableW - iChainW - 20) / (len(aColumns) - 1)
 		aWidths = [iOtherW] * len(aColumns)
 		aWidths[0] = iChainW
 		self.drawSortHeader(szTable, aColumns, aWidths, 1, iX + 12, iY + 40)
-		dMade = self.getLastProduced(aRows)
-		dUsed = {}
-		if len(aRows) > 0:
-			dUsed = aRows[-1][7]
-		cRed = self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_CITY_BLUE")
+		aPeriod = self.cutChart(aRows)
+		iTurns = len(aPeriod)
+		dMade = self.sumGroupRows(aPeriod, 6)
+		dUsed = self.sumGroupRows(aPeriod, 7)
+		dChains = self.getChainPeriod()
 		aSorted = []
 		for (iRaw, iProduct) in self.aRecipes:
-			if dMade.get(iRaw, 0) == 0 and dUsed.get(iRaw, 0) == 0 and dStock.get(iRaw, 0) == 0 and dMade.get(iProduct, 0) == 0 and dStock.get(iProduct, 0) == 0:
+			aFigures = self.chainFigures(iRaw, iProduct, dMade, dUsed, iTurns, dChains, dStock)
+			if aFigures[0] == 0 and aFigures[1] == 0 and aFigures[2] == 0 and aFigures[4] == 0 and aFigures[5] == 0 and aFigures[7] == 0:
 				continue
-			iSurplus = dMade.get(iRaw, 0) - dUsed.get(iRaw, 0)
-			(iChainUsed, iChainMade) = dChains.get((iRaw, iProduct), (0, 0))
-			# the figures of the columns after the name, the key of a column is its figure (the name: the names of the raw material and the product); the standard: what the citizens of the chain take now (used by chain; the chains that really run first), the most first
-			aFigures = [dMade.get(iRaw, 0), dUsed.get(iRaw, 0), iChainUsed, iSurplus, dStock.get(iRaw, 0), dMade.get(iProduct, 0), iChainMade, dStock.get(iProduct, 0)]
+			# the key of a column is its figure (the name: the names of the raw material and the product); the standard: what the citizens of the chain take (the chains that
+			# really run first), the most first
 			if self.aSortCol[1] < 0:
-				aKey = iChainUsed
+				aKey = aFigures[2]
 			elif self.aSortCol[1] == 0:
 				aKey = gc.getYieldInfo(iRaw).getDescription() + u" " + gc.getYieldInfo(iProduct).getDescription()
 			else:
 				aKey = aFigures[self.aSortCol[1] - 1]
-			# (ties: by the product made, then by the names, so the order stays the same from click to click)
-			aSorted.append((aKey, iChainMade, gc.getYieldInfo(iProduct).getDescription(), iRaw, iProduct, aFigures))
+			# (ties: by the product made by the chain, then by the names, so the order stays the same from click to click)
+			aSorted.append((aKey, aFigures[6], gc.getYieldInfo(iProduct).getDescription(), iRaw, iProduct, aFigures))
 		aSorted.sort()
 		if self.aSortDesc[1]:
 			aSorted.reverse()
 		for (aKey, iMadeSort, szName, iRaw, iProduct, aFigures) in aSorted:
 			iRow = screen.appendTableRow(szTable)
 			self.aTableRows.append((iRaw, iProduct))
-			iSurplus = aFigures[3]
-			szSurplus = self.cellSigned(iSurplus)
-			if iSurplus < 0:
-				szSurplus = self.colorTag(cRed) + szSurplus + u"</color>"
 			screen.setTableText(szTable, 0, iRow, u"<font=2>" + self.yieldLabel(iRaw) + u"  ->  " + self.yieldLabel(iProduct) + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
-			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), self.cellNumber(aFigures[2]), szSurplus, self.cellNumber(aFigures[4]), self.cellNumber(aFigures[5]), self.cellNumber(aFigures[6]), self.cellNumber(aFigures[7])]
+			aCells = self.chainCells(aFigures)
 			for i in range(len(aCells)):
 				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		if len(aSorted) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_GS_NO_DATA", ()) + u"</font>", iX + 24, iY + 80, iW - 48, 60)
 
-	# one chain by colony (right click on its row in the table of the chains): the colonies that run it, with the columns of the table of the chains (raw material: made,
-	# consumed, used by this chain, surplus, stock; product: made, made by this chain, stock), the colony with the most raw material used by the chain first. The title (or a
-	# right click on a row) goes back to all chains
+	# the sums per good of the rows of the scope (getRows: the dicts of the goods are the parts 6 made, 7 consumed, 8 stored)
+	def sumGroupRows(self, aRows, iPart):
+		dSum = {}
+		for tRow in aRows:
+			dGroup = tRow[iPart]
+			for iYield in dGroup.keys():
+				dSum[iYield] = dSum.get(iYield, 0) + dGroup[iYield]
+		return dSum
+
+	# one chain by colony (right click on its row in the table of the chains): the colonies that run it, with the columns of the table of the chains, the colony with the most
+	# raw material used by the chain first. The title (or a right click on a row) goes back to all chains
 	def drawChainByColony(self, iX, iY, iW, iH):
 		screen = self.getScreen()
 		(iRaw, iProduct) = self.tChainCity
 		# (the card was drawn with the title of the chains: cover it with the title of this chain)
 		self.addCard(localText.getText("TXT_KEY_WTP_GS_CH_CHAIN_BY_COLONY", (self.yieldLabel(iRaw) + u"  ->  " + self.yieldLabel(iProduct),)), iX, iY, iW, iH)
+		self.addCardPeriod(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_GS_HINT_CHAIN_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 260, 24)
 		screen.setButtonGFC(self.newName("MSChainBack"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_CHAIN_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		szTable = self.newName("MSTable")
 		aColumns = ["TXT_KEY_WTP_GS_CHAIN_COL_COLONY", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_USED", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_USED", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_SURPLUS", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_STOCK", "TXT_KEY_WTP_GS_CHAIN_COL_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_STOCK"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
 		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iNameW = 300
 		iOtherW = (iTableW - iNameW - 20) / (len(aColumns) - 1)
@@ -1157,96 +1279,87 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				iColW = iNameW
 			screen.setTableColumnHeader(szTable, i, u"<font=2>" + localText.getText(aColumns[i], ()) + u"</font>", iColW)
 		self.aTableRows = [] # (the rows of this table are colonies: a click on a row shows the chain of the colony in the diagram)
-		cRed = self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_CITY_BLUE")
+		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		aSorted = []
 		for (szName, iCity) in self.aCities:
 			pCity = self.player.getCity(iCity)
-			aCityRows = self.dCityRows.get(iCity, [])
+			aCityRows = self.getCityPeriodRows(iCity)
 			if pCity is None or pCity.isNone() or len(aCityRows) == 0:
 				continue
-			dMade = aCityRows[-1][2][0]
-			dUsed = aCityRows[-1][2][1]
-			(iChainUsed, iChainMade) = self.getChainNow(iCity).get((iRaw, iProduct), (0, 0))
-			iRawMade = dMade.get(iRaw, 0)
-			iProductMade = dMade.get(iProduct, 0)
-			iRawStock = pCity.getYieldStored(iRaw)
-			iProductStock = pCity.getYieldStored(iProduct)
-			if iChainUsed == 0 and iChainMade == 0 and iRawMade == 0 and iProductMade == 0 and iRawStock == 0 and iProductStock == 0:
+			dStock = {}
+			if self.tRange is not None:
+				dStock = aCityRows[-1][2][2] # (a range: the stock at its end)
+			else:
+				for iYield in (iRaw, iProduct):
+					dStock[iYield] = pCity.getYieldStored(iYield)
+			aFigures = self.chainFigures(iRaw, iProduct, self.sumGroup(aCityRows, 0), self.sumGroup(aCityRows, 1), len(aCityRows), self.getChainPeriod(iCity), dStock)
+			if aFigures[0] == 0 and aFigures[2] == 0 and aFigures[4] == 0 and aFigures[5] == 0 and aFigures[6] == 0 and aFigures[7] == 0:
 				continue
-			aSorted.append((iChainUsed, iChainMade, szName, iCity, [iRawMade, dUsed.get(iRaw, 0), iChainUsed, iRawMade - dUsed.get(iRaw, 0), iRawStock, iProductMade, iChainMade, iProductStock]))
+			aSorted.append((aFigures[2], aFigures[6], szName, iCity, aFigures))
 		aSorted.sort()
 		aSorted.reverse()
 		for (iChainUsed, iChainMade, szName, iCity, aFigures) in aSorted:
 			self.aTableRows.append(iCity) # (a click on the row shows the chain of this colony in the diagram)
 			iRow = screen.appendTableRow(szTable)
-			szSurplus = self.cellSigned(aFigures[3])
-			if aFigures[3] < 0:
-				szSurplus = self.colorTag(cRed) + szSurplus + u"</color>"
-			screen.setTableText(szTable, 0, iRow, u"<font=2>" + szName + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
-			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), self.cellNumber(aFigures[2]), szSurplus, self.cellNumber(aFigures[4]), self.cellNumber(aFigures[5]), self.cellNumber(aFigures[6]), self.cellNumber(aFigures[7])]
+			szLabel = szName
+			if iCity == self.iCity:
+				szLabel = self.colorTag(cHighlight) + szName + u"</color>"
+			screen.setTableText(szTable, 0, iRow, u"<font=2>" + szLabel + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+			aCells = self.chainCells(aFigures)
 			for i in range(len(aCells)):
 				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		if len(aSorted) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_GS_NO_DATA", ()) + u"</font>", iX + 24, iY + 80, iW - 48, 60)
 
+	# the table of the goods: made, consumed and the surplus (the average per turn of the period of the window), the stock (now; a range: at its end) and the value in gold of
+	# what was made per turn (price of Europe; the yields that are no goods have none)
 	def drawGoodsTable(self, aRows, dStock, iX, iY, iW, iH):
 		screen = self.getScreen()
 		szTable = self.newName("MSTable")
-		aColumns = ["TXT_KEY_WTP_MS_COL_GOOD", "TXT_KEY_WTP_GS_COL_NOW", "TXT_KEY_WTP_GS_COL_AVG20", "TXT_KEY_WTP_GS_COL_AVG100", "TXT_KEY_WTP_GS_COL_CONSUMED", "TXT_KEY_WTP_GS_COL_SURPLUS", "TXT_KEY_WTP_GS_COL_STOCK", "TXT_KEY_WTP_GS_COL_VALUE"]
+		aColumns = ["TXT_KEY_WTP_MS_COL_GOOD", "TXT_KEY_WTP_GS_COL_MADE", "TXT_KEY_WTP_GS_COL_CONSUMED", "TXT_KEY_WTP_GS_COL_SURPLUS", "TXT_KEY_WTP_GS_COL_STOCK", "TXT_KEY_WTP_GS_COL_VALUE"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
 		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iGoodW = 230
 		iOtherW = (iTableW - iGoodW - 20) / (len(aColumns) - 1)
 		aWidths = [iOtherW] * len(aColumns)
 		aWidths[0] = iGoodW
 		self.drawSortHeader(szTable, aColumns, aWidths, 0, iX + 12, iY + 40)
-		# the sums of the goods over the last 20 and 100 turns
-		dSum20 = {}
-		dSum100 = {}
-		aLast100 = aRows[-100:]
-		aLast20 = aRows[-20:]
-		for tRow in aLast100:
-			for iYield in tRow[6].keys():
-				dSum100[iYield] = dSum100.get(iYield, 0) + tRow[6][iYield]
-		for tRow in aLast20:
-			for iYield in tRow[6].keys():
-				dSum20[iYield] = dSum20.get(iYield, 0) + tRow[6][iYield]
-		dNow = self.getLastProduced(aRows)
-		dConsumed = {}
-		if len(aRows) > 0:
-			dConsumed = aRows[-1][7]
+		aPeriod = self.cutChart(aRows)
+		iTurns = len(aPeriod)
+		dMade = self.sumGroupRows(aPeriod, 6)
+		dUsed = self.sumGroupRows(aPeriod, 7)
 		dGoods = {}
-		for dSource in (dNow, dSum100, dStock, dConsumed):
+		for dSource in (dMade, dUsed, dStock):
 			for iYield in dSource.keys():
 				dGoods[iYield] = True
 		aSorted = []
 		for iYield in dGoods.keys():
-			iNow = dNow.get(iYield, 0)
-			iValue = iNow * self.dPrice.get(iYield, 0)
-			# the figures of the columns after the name in the units of the cells (the averages: tenths); the key of a column is its figure (the name: the name of the good), the standard: the value
-			aFigures = [iNow, self.averageTenths(dSum20.get(iYield, 0), len(aLast20)), self.averageTenths(dSum100.get(iYield, 0), len(aLast100)), dConsumed.get(iYield, 0), iNow - dConsumed.get(iYield, 0), dStock.get(iYield, 0), iValue]
+			iMade = dMade.get(iYield, 0)
+			iUsed = dUsed.get(iYield, 0)
+			iValue = self.averageRounded(iMade * self.dPrice.get(iYield, 0), iTurns)
+			# the figures of the columns after the name; the key of a column is its figure (the name: the name of the good), the standard: the value
+			aFigures = [self.averageRounded(iMade, iTurns), self.averageRounded(iUsed, iTurns), self.averageRounded(iMade - iUsed, iTurns), dStock.get(iYield, 0), iValue]
 			if self.aSortCol[0] < 0:
 				aKey = iValue
 			elif self.aSortCol[0] == 0:
 				aKey = gc.getYieldInfo(iYield).getDescription()
 			else:
 				aKey = aFigures[self.aSortCol[0] - 1]
-			# (ties: by the value, then by the amount now, so the order stays the same from click to click)
-			aSorted.append((aKey, iValue, iNow, dStock.get(iYield, 0), iYield))
+			# (ties: by the value, then by the amount made, so the order stays the same from click to click)
+			aSorted.append((aKey, iValue, aFigures[0], iYield, aFigures))
 		aSorted.sort()
 		if self.aSortDesc[0]:
 			aSorted.reverse()
 		cRed = self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_CITY_BLUE")
-		for (aKey, iValue, iNow, iStock, iYield) in aSorted:
+		for (aKey, iValue, iMade, iYield, aFigures) in aSorted:
 			iRow = screen.appendTableRow(szTable)
 			self.aTableRows.append(iYield)
 			screen.setTableText(szTable, 0, iRow, u"<font=2>" + self.yieldLabel(iYield) + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
-			iConsumed = dConsumed.get(iYield, 0)
-			szSurplus = self.cellSigned(iNow - iConsumed)
-			if iNow - iConsumed < 0:
+			szSurplus = self.cellSigned(aFigures[2])
+			if aFigures[2] < 0:
 				szSurplus = self.colorTag(cRed) + szSurplus + u"</color>"
-			aCells = [self.cellNumber(iNow), self.cellAverage(dSum20.get(iYield, 0), len(aLast20)), self.cellAverage(dSum100.get(iYield, 0), len(aLast100)), self.cellNumber(iConsumed), szSurplus, self.cellNumber(iStock), self.cellNumber(iValue)]
+			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), szSurplus, self.cellNumber(aFigures[3]), self.cellNumber(aFigures[4])]
 			for i in range(len(aCells)):
 				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		if len(aSorted) == 0:
@@ -1262,19 +1375,6 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		if iNumber == 0:
 			return u""
 		return self.groupDigits(iNumber)
-
-	# the average per turn in tenths of a sum over iTurns turns
-	def averageTenths(self, iSum, iTurns):
-		if iTurns <= 0:
-			return 0
-		return (10 * iSum + iTurns / 2) / iTurns
-
-	# the average per turn (with one decimal) of a sum over iTurns turns
-	def cellAverage(self, iSum, iTurns):
-		if iSum == 0 or iTurns <= 0:
-			return u""
-		i10 = self.averageTenths(iSum, iTurns)
-		return u"%d,%d" % (i10 / 10, i10 % 10)
 
 	# the headers of a table (iTable: 0 goods, 1 chains) with the column that it is sorted by highlighted (v: biggest first, ^: smallest first) and a transparent button over each header: the click
 	# sorts the table (the header of the game reports no clicks), see handleInput; the buttons come after the table so they get the click
@@ -1302,12 +1402,6 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				return 1
 			return 0
 		if inputClass.getNotifyCode() == NotifyCode.NOTIFY_LISTBOX_ITEM_SELECTED:
-			if inputClass.getFunctionName() == "MSYield":
-				screen = self.getScreen()
-				self.iYield = screen.getPullDownData("MSYield", screen.getSelectedPullDownID("MSYield"))
-				self.iGoodCurveCity = -1 # (the curves of the chosen good follow the filter of the colonies again)
-				self.drawDashboard()
-				return 1
 			szName = inputClass.getFunctionName()
 			if szName[:7] == "MSTable":
 				# a click on a row of the table (the game cuts the digits off the end of the name of a widget in its events, so the name is only "MSTable"; the game reports the row in the mouse Y): the diagram of that good (its production and consumption) or chain
@@ -1325,16 +1419,10 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 						self.drawDashboard()
 					elif iRow >= 0 and iRow < len(self.aTableRows):
 						self.tLastGoodClick = (self.aTableRows[iRow], fNowBack)
-						self.clearRange()
 						self.iYield = self.iTableGood
 						self.iGoodCurveCity = self.aTableRows[iRow]
 						self.iCurve = CURVE_PRODUCTION
-						self.iChartWin = 1
-						try:
-							self.getScreen().deleteWidget("MSYield")
-						except:
-							pass
-						self.drawYieldFilter()
+						self.keepPeriod()
 						self.drawDashboard()
 					return 1
 				if not self.bChains and iRow >= 0 and iRow < len(self.aTableRows):
@@ -1359,8 +1447,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 						self.drawDashboard()
 					elif iRow >= 0 and iRow < len(self.aTableRows):
 						self.tLastChainClick = (self.aTableRows[iRow], fNowBack)
-						# a click on a colony: the diagram shows the lines of this chain for this colony
-						self.clearRange()
+						# a click on a colony: the diagram shows the lines of this chain for this colony (the period stays)
 						self.tChain = self.tChainCity
 						self.iCurve = CURVE_CHAIN
 						self.iChainCurveCity = self.aTableRows[iRow]
@@ -1381,22 +1468,15 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 						return 1
 					self.tLastChainClick = (self.aTableRows[iRow], fNow)
 				if iRow >= 0 and iRow < len(self.aTableRows):
-					self.clearRange() # (a click on a row starts with the last 20 turns)
+					self.keepPeriod() # (the chosen period stays; the whole game becomes the last 20 turns)
 					if self.bChains:
 						self.tChain = self.aTableRows[iRow]
 						self.iChainCurveCity = -1
 						self.iCurve = CURVE_CHAIN
-						self.iChartWin = 1
 					else:
 						self.iYield = self.aTableRows[iRow]
 						self.iGoodCurveCity = -1
 						self.iCurve = CURVE_PRODUCTION
-						self.iChartWin = 1 # (the view of the latest turns, a click on the curve steps through the periods)
-						try:
-							self.getScreen().deleteWidget("MSYield")
-						except:
-							pass
-						self.drawYieldFilter()
 					self.drawDashboard()
 				return 1
 			if inputClass.getFunctionName() == "MSCity":
@@ -1416,7 +1496,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				elif iData >= BTN_KPI and iData < BTN_KPI + NUM_KPI:
 					iTile = iData - BTN_KPI
 					if inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP:
-						self.aKpiWindow[iTile] = 0 # right click: back to the figure of now
+						self.aKpiWindow[iTile] = 0 # right click: back to the period of the curve
 					else:
 						self.aKpiWindow[iTile] = (self.aKpiWindow[iTile] + 1) % len(KPI_WINDOWS)
 					self.drawDashboard()
@@ -1458,13 +1538,14 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 						self.drawDashboard()
 					return 1
 				elif iData == BTN_CURVE:
+					if inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP:
+						self.iYield = -1 # right click on the title of the curve: the curves show the value of all goods again
+						self.iGoodCurveCity = -1
 					self.iCurve = (self.getCurve() + 1) % NUM_CURVES
 					if self.iCity >= 0 and self.iCurve == CURVE_COLONIES:
 						self.iCurve = CURVE_CITIZENS
 					if self.tChain == None and self.iCurve == CURVE_CHAIN:
-						self.iCurve = CURVE_COLONIES
-						if self.iCity >= 0:
-							self.iCurve = CURVE_CITIZENS
+						self.iCurve = CURVE_FOOD # (the chain is skipped until a chain is chosen)
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_CHART and CyInterface().shiftKey():
@@ -1472,16 +1553,21 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 					self.rangeShiftClick()
 					self.drawDashboard()
 					return 1
-				elif iData == BTN_CHART:
+				elif iData == CvMarketStatsScreen.BTN_EXPORT:
+					self.exportXlsx()
+					return 1
+				elif iData == BTN_CHART or iData == BTN_VIEW:
 					self.clearRange()
-					# a click on the curve steps its period (right click: the whole game)
+					# a click on the curve or on the button of the view steps the period (right click: the whole game)
 					self.iChartWin = CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
-					# the period of the curve is the higher one: all tiles take it (KPI_WINDOWS are the periods of the curve; the tiles can be stepped one by one afterwards)
-					self.aKpiWindow = [self.iChartWin] * NUM_KPI
+					# the period is the higher one: all tiles follow it again (they can be stepped one by one afterwards)
+					self.aKpiWindow = [0] * NUM_KPI
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_TABLE_GOOD_BACK:
 					self.iTableGood = -1
+					self.iYield = -1 # (the curves show the value of all goods again)
+					self.iGoodCurveCity = -1
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_CHAIN_BACK:
@@ -1493,6 +1579,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 					self.bChains = not self.bChains
 					self.tChainCity = None
 					self.iTableGood = -1
+					self.iYield = -1 # (the curves show the value of all goods again)
+					self.iGoodCurveCity = -1
 					self.drawDashboard()
 					return 1
 				elif iData == BTN_GOODS:
@@ -1520,9 +1608,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 					self.drawDashboard()
 					return 1
 				elif iData >= BTN_PAGE and iData < BTN_PAGE + 2 * NUM_PAGES:
-					iPage = (iData - BTN_PAGE) / 2
-					iStep = (iData - BTN_PAGE) % 2
-					self.aPage[iPage] = (self.aPage[iPage] + 2 * iStep - 1) % max(1, self.aPages[iPage])
+					self.stepPage(iData)
 					self.drawDashboard()
 					return 1
 		return 0

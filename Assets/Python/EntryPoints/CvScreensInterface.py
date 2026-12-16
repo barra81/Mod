@@ -132,6 +132,13 @@ def askTransportName(argsList):
 def showTransportRoutesOverview(argsList):
 	DesyncDetectorInstance = gc.startDesyncMonitor()
 	if (-1 != CyGame().getActivePlayer()):
+		# WTP: Shift + click on the automation button of a transport in the HUD (the DLL: data2 = 1, data1 = the transport): the window opens on its details
+		try:
+			if len(argsList) > 1 and argsList[1] == 1 and argsList[0] >= 0:
+				CvTransportRoutesOverview.g_FocusUnit = argsList[0]
+				CvTransportRoutesOverview.g_FromHotkey = True # (closing it shows the game again)
+		except:
+			pass
 		transportRoutesOverview.interfaceScreen()
 
 # WTP: markets and custom houses of the colonies (button of the Large Logistics Manager)

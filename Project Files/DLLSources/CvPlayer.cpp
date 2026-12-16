@@ -27333,8 +27333,11 @@ void CvPlayer::recordGrowthStats()
 		}
 		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 		{
-			aiYields[eYield] += pCity->yields().getBaseRawYieldProduced(eYield) * pCity->getBaseYieldRateModifier(eYield) / 100;
-			aiYields[NUM_YIELD_TYPES + eYield] += pCity->getRawYieldConsumed(eYield);
+			int iProduced = 0;
+			int iConsumed = 0;
+			pCity->getGrowthYieldFigures(eYield, iProduced, iConsumed); // (happiness, law and health: the sums of the colony, see there)
+			aiYields[eYield] += iProduced;
+			aiYields[NUM_YIELD_TYPES + eYield] += iConsumed;
 			aiYields[2 * NUM_YIELD_TYPES + eYield] += pCity->getYieldStored(eYield);
 		}
 	}

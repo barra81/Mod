@@ -16941,7 +16941,7 @@ bool CvUnit::raidTreasury(CvCity* pCity)
 	if (NO_PLAYER != eTargetPlayer)
 	{
 		OOS_LOG("Raid gold B", iNumTotalGold);
-		{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, -1, -1, getOwnerINLINE()); GET_PLAYER(eTargetPlayer).changeGold(-iNumTotalGold); } // WTP: the ledger of the treasury
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, pCity->getID(), -1, getOwnerINLINE()); GET_PLAYER(eTargetPlayer).changeGold(-iNumTotalGold); } // WTP: the ledger of the treasury (the raid hits a colony: the loss is booked on it, the raider is the partner)
 	}
 
 	GET_TEAM(getTeam()).AI_changeDamages(pCity->getTeam(), -iNumTotalGold);

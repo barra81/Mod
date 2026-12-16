@@ -70,6 +70,7 @@ public:
 	int /*ActivityTypes*/ getActivityType();
 	void setActivityType(int /*ActivityTypes*/ eNewValue);
 	int /*AutomateTypes*/ getAutomateType();
+	int getAutomateTurn(); // WTP: the turn the automation was switched on (-1: none or unknown)
 	bool isAutomated();
 	void setAutomateType(int /*AutomateTypes*/ eNewValue);
 	CyPlot* getPathFirstPlot();

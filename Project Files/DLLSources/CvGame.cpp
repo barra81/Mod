@@ -2709,6 +2709,31 @@ void CvGame::handleAction(int iAction)
 	bAlt = gDLL->altKey();
 	bShift = gDLL->shiftKey();
 
+	// WTP: Shift + click on the button of the full automation or of the trade routes (HUD): the automation is not set, the Large Logistics Manager opens instead on the details
+	// of the selected transport (marked, in its group, see CvTransportRoutesOverview.focusTransport); the Python function gets the head unit of the group in data1 and 1 in data2
+	// (also the buttons of the native trade and supply, patrol, treasure, treasure ship, travel and the job automation: the group "other automations" of the dropdown lists the units without transport)
+	AutomateTypes eShiftAutomate = (AutomateTypes)GC.getActionInfo(iAction).getAutomateType();
+	const bool bShiftGoToButton = (GC.getActionInfo(iAction).getCommandType() == COMMAND_GOTO_MENU); // (the GoTo button of the HUD: the units on their way)
+	if (bClicked && bShift && (eShiftAutomate != NO_AUTOMATE || bShiftGoToButton)
+		&& (bShiftGoToButton || eShiftAutomate == AUTOMATE_TRANSPORT_FULL || eShiftAutomate == AUTOMATE_TRANSPORT_ROUTES || eShiftAutomate == AUTOMATE_NATIVE_TRADE || eShiftAutomate == AUTOMATE_NATIVE_SUPPLY
+			|| eShiftAutomate == AUTOMATE_PATROL || eShiftAutomate == AUTOMATE_TREASURE || eShiftAutomate == AUTOMATE_TREASURE_SHIP || eShiftAutomate == AUTOMATE_TRAVEL || eShiftAutomate == AUTOMATE_ASSIGN_JOB))
+	{
+		CvUnit* pSelected = gDLL->getInterfaceIFace()->getHeadSelectedUnit();
+		if (pSelected != NULL && pSelected->getOwnerINLINE() == getActivePlayer())
+		{
+			CvUnit* pGroupHead = pSelected->getGroup()->getHeadUnit();
+			if (pGroupHead != NULL)
+			{
+				CvPopupInfo* pInfo = new CvPopupInfo(BUTTONPOPUP_PYTHON_SCREEN);
+				pInfo->setText(L"showTransportRoutesOverview");
+				pInfo->setData1(pGroupHead->getID());
+				pInfo->setData2(1);
+				gDLL->getInterfaceIFace()->addPopup(pInfo, getActivePlayer(), true);
+				return;
+			}
+		}
+	}
+
 	if (!(gDLL->getInterfaceIFace()->canHandleAction(iAction)))
 	{
 		return;
@@ -5469,6 +5494,170 @@ void CvGame::addShipName(const CvWString& szName)
 
 // Protected Functions...
 
+// WTP: the balance log (WTP_Balance.txt in the mod folder, setting BalanceLog = every N turns, 0 = off): for the economy balance of the game. Every N turns one line per colony
+// (kind C) and one per player (kind P, the sums of its colonies and the gold, units and tax rate; also the AI players, not natives and kings), tab separated so that Excel opens
+// it. "run" tells the games in the file apart (a new number when a new game starts or an earlier turn is loaded). The production columns are per turn: food is the surplus
+// (made minus consumed), hammers, bells, crosses, culture and education what the colony makes, happiness / law / health the figures that the colony counts with (the whole against
+// the negative part: unhappiness, crime, health cost, see CvCity::getGrowthYieldFigures), goods made the amount of all goods (cargo yields that are no food, bells, crosses,
+// hammers, culture, education, health, law or happiness) that it makes per turn, goods stock the amount in its warehouse
+static bool wtpBalanceIsGood(YieldTypes eYield)
+{
+	if (!GC.getYieldInfo(eYield).isCargo())
+	{
+		return false;
+	}
+	return eYield != YIELD_FOOD && eYield != YIELD_BELLS && eYield != YIELD_CROSSES && eYield != YIELD_HAMMERS && eYield != YIELD_CULTURE && eYield != YIELD_EDUCATION
+		&& eYield != YIELD_HEALTH && eYield != YIELD_LAW && eYield != YIELD_HAPPINESS;
+}
+
+static void wtpBalanceLog(int iGameTurn)
+{
+	const int iInterval = WtpTiming::data().iBalanceLog;
+	if (iInterval <= 0 || (iGameTurn % iInterval) != 0)
+	{
+		return;
+	}
+	static int s_iRun = 0;
+	static int s_iLastTurn = -1;
+	if (s_iRun == 0 || iGameTurn <= s_iLastTurn)
+	{
+		s_iRun = (int)time(NULL);
+	}
+	s_iLastTurn = iGameTurn;
+	const std::string szFile = std::string(gDLL->getModName()) + "WTP_Balance.txt";
+	bool bNew = true;
+	FILE* f = fopen(szFile.c_str(), "r");
+	if (f != NULL)
+	{
+		bNew = false;
+		fclose(f);
+	}
+	f = fopen(szFile.c_str(), "a");
+	if (f == NULL)
+	{
+		return;
+	}
+	if (bNew)
+	{
+		fprintf(f, "run\tturn\tkind\tplayer\ttype\tlevel\tciv\tcity\tcitizens\ton_plots\tin_buildings\twithout_work\tfood_surplus\thammers\tbells\tcrosses\tculture\teducation\thappiness\tunhappiness\tlaw\tcrime\thealth\thealth_cost\tgoods_made\tgoods_stock\tgold\tunits\tcities\ttax_rate\n");
+	}
+	const int NUM_VALUES = 18;
+	for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
+	{
+		const CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iPlayer);
+		if (!kPlayer.isAlive() || kPlayer.isNative() || kPlayer.isEurope() || kPlayer.getNumCities() <= 0)
+		{
+			continue;
+		}
+		const char cType = kPlayer.isHuman() ? 'H' : (kPlayer.isHumanOrAutoplay() ? 'U' : 'A');
+		const char* szLevel = ((int)kPlayer.getHandicapType() >= 0) ? GC.getHandicapInfo(kPlayer.getHandicapType()).getType() : "-";
+		const char* szCiv = (kPlayer.getCivilizationType() != NO_CIVILIZATION) ? GC.getCivilizationInfo(kPlayer.getCivilizationType()).getType() : "-";
+		std::vector<std::vector<int> > aaiCities;
+		std::vector<const CvCity*> apCities;
+		std::vector<int> aiSum(NUM_VALUES, 0);
+		int iLoop;
+		for (CvCity* pCity = kPlayer.firstCity(&iLoop); pCity != NULL; pCity = kPlayer.nextCity(&iLoop))
+		{
+			std::vector<int> aiValues(NUM_VALUES, 0);
+			for (int i = 0; i < pCity->getPopulation(); ++i)
+			{
+				const CvUnit* pUnit = pCity->getPopulationUnitByIndex(i);
+				if (pUnit == NULL)
+				{
+					continue;
+				}
+				++aiValues[0];
+				const ProfessionTypes eProfession = pUnit->getProfession();
+				if (eProfession == NO_PROFESSION || !GC.getProfessionInfo(eProfession).isCitizen())
+				{
+					++aiValues[3];
+				}
+				else if (GC.getProfessionInfo(eProfession).isWorkPlot())
+				{
+					++aiValues[1];
+				}
+				else
+				{
+					++aiValues[2];
+				}
+			}
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				int iProduced = 0;
+				int iConsumed = 0;
+				pCity->getGrowthYieldFigures(eYield, iProduced, iConsumed);
+				if (eYield == YIELD_FOOD)
+				{
+					aiValues[4] = iProduced - iConsumed;
+				}
+				else if (eYield == YIELD_HAMMERS)
+				{
+					aiValues[5] = iProduced;
+				}
+				else if (eYield == YIELD_BELLS)
+				{
+					aiValues[6] = iProduced;
+				}
+				else if (eYield == YIELD_CROSSES)
+				{
+					aiValues[7] = iProduced;
+				}
+				else if (eYield == YIELD_CULTURE)
+				{
+					aiValues[8] = iProduced;
+				}
+				else if (eYield == YIELD_EDUCATION)
+				{
+					aiValues[9] = iProduced;
+				}
+				else if (eYield == YIELD_HAPPINESS)
+				{
+					aiValues[10] = iProduced;
+					aiValues[11] = iConsumed;
+				}
+				else if (eYield == YIELD_LAW)
+				{
+					aiValues[12] = iProduced;
+					aiValues[13] = iConsumed;
+				}
+				else if (eYield == YIELD_HEALTH)
+				{
+					aiValues[14] = iProduced;
+					aiValues[15] = iConsumed;
+				}
+				else if (wtpBalanceIsGood(eYield))
+				{
+					aiValues[16] += iProduced;
+					aiValues[17] += pCity->getYieldStored(eYield);
+				}
+			}
+			for (int i = 0; i < NUM_VALUES; ++i)
+			{
+				aiSum[i] += aiValues[i];
+			}
+			aaiCities.push_back(aiValues);
+			apCities.push_back(pCity);
+		}
+		// (the line of the player first: the sums of its colonies, then the colonies)
+		fprintf(f, "%d\t%d\tP\t%d\t%c\t%s\t%s\t-", s_iRun, iGameTurn, iPlayer, cType, szLevel, szCiv);
+		for (int i = 0; i < NUM_VALUES; ++i)
+		{
+			fprintf(f, "\t%d", aiSum[i]);
+		}
+		fprintf(f, "\t%d\t%d\t%d\t%d\n", kPlayer.getGold(), kPlayer.getNumUnits(), kPlayer.getNumCities(), kPlayer.getTaxRate());
+		for (size_t iCity = 0; iCity < apCities.size(); ++iCity)
+		{
+			fprintf(f, "%d\t%d\tC\t%d\t%c\t%s\t%s\t%S", s_iRun, iGameTurn, iPlayer, cType, szLevel, szCiv, apCities[iCity]->getName().GetCString());
+			for (int i = 0; i < NUM_VALUES; ++i)
+			{
+				fprintf(f, "\t%d", aaiCities[iCity][i]);
+			}
+			fprintf(f, "\t\t\t\t\n");
+		}
+	}
+	fclose(f);
+}
+
 void CvGame::doTurn()
 {
 	// WTP: the data of the timing report (map, players: type, civilization, cities, units)
@@ -5491,6 +5680,7 @@ void CvGame::doTurn()
 		}
 	}
 	WtpTiming::flush(getGameTurn());
+	wtpBalanceLog(getGameTurn()); // WTP: the balance log (WTP_Balance.txt), every N turns
 	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_GAME_DOTURN);
 	MOD_PROFILE("CvGame::doTurn");
 	PROFILE_FUNC();

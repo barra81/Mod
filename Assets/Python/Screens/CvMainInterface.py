@@ -298,6 +298,7 @@ g_FollowY = -1
 # WTP: the transport the cycle arrows above the R / C button were last built for and their automate type
 g_CycleUnit = -1
 g_CycleType = -1
+WTP_WAY_TYPE = -2 # (the "automate type" of the GoTo button: units on their way, see isOnItsWay; -1 stays "no automation button")
 
 class CvMainInterface:
 	"Main Interface Screen"
@@ -1855,6 +1856,15 @@ class CvMainInterface:
 				return iAutomate
 			if iAutomate == int(AutomateTypes.AUTOMATE_TREASURE) or iAutomate == int(AutomateTypes.AUTOMATE_TREASURE_SHIP):
 				return iAutomate
+			# the job automation ("Auto Assign Job"): the colonists on their way to a job get the ring and the arrows of this button (not of the GoTo button, see isOnItsWay)
+			if iAutomate == int(AutomateTypes.AUTOMATE_ASSIGN_JOB):
+				return iAutomate
+			# the button "Transport to Destination" (GoTo) stands for all units on their way that no other button marks: see isOnItsWay
+			if iAutomate == int(AutomateTypes.AUTOMATE_TRAVEL):
+				return WTP_WAY_TYPE
+			# (that automate button is not visible: the GoTo button of the HUD is the command "Go to mode (Waypoint selection)")
+			if int(gc.getActionInfo(iAction).getCommandType()) == int(CommandTypes.COMMAND_GOTO_MENU):
+				return WTP_WAY_TYPE
 			szButton = gc.getActionInfo(iAction).getButton().lower()
 			if "automate_city_high_res" in szButton:
 				return int(AutomateTypes.AUTOMATE_TRANSPORT_ROUTES)
@@ -1864,6 +1874,21 @@ class CvMainInterface:
 			pass
 		return -1
 
+	# WTP: is the group on its way without a button of its own marking it (the ring of the GoTo button, "Transport to Destination")? Every automation that has no ring of its
+	# own (travel, pioneers, workers, explorers, ...) and every group with queued orders (GoTo); not the units that the rings of the R and C buttons,
+	# of the job automation, of the native trade and supply, of the patrol and of the treasure automations mark (the same units are listed by the LLM in its group "other automations / on their way")
+	def isOnItsWay(self, pGroup):
+		try:
+			iAutomate = int(pGroup.getAutomateType())
+			if iAutomate == int(AutomateTypes.NO_AUTOMATE):
+				return pGroup.getLengthMissionQueue() > 0
+			for szOwn in ("AUTOMATE_TRANSPORT_ROUTES", "AUTOMATE_TRANSPORT_FULL", "AUTOMATE_NATIVE_TRADE", "AUTOMATE_NATIVE_SUPPLY", "AUTOMATE_PATROL", "AUTOMATE_TREASURE", "AUTOMATE_TREASURE_SHIP", "AUTOMATE_ASSIGN_JOB"):
+				if iAutomate == int(getattr(AutomateTypes, szOwn)):
+					return False
+			return True
+		except:
+			return False
+
 	# WTP: the own units (not in a ship) automated with this type, sorted by id
 	def getAutomatedUnits(self, iType):
 		aUnits = []
@@ -1872,7 +1897,10 @@ class CvMainInterface:
 			(pUnit, iter) = pPlayer.firstUnit()
 			while (pUnit):
 				if not pUnit.isCargo() and not pUnit.isDelayedDeath():
-					if int(pUnit.getGroup().getAutomateType()) == iType:
+					if iType == WTP_WAY_TYPE:
+						if self.isOnItsWay(pUnit.getGroup()):
+							aUnits.append(pUnit.getID())
+					elif int(pUnit.getGroup().getAutomateType()) == iType:
 						aUnits.append(pUnit.getID())
 				(pUnit, iter) = pPlayer.nextUnit(iter)
 		except:
@@ -1919,6 +1947,8 @@ class CvMainInterface:
 			iType = self.getAutomateTypeOfButton(iAction)
 			if iType == -1:
 				return False
+			if iType == WTP_WAY_TYPE:
+				return self.isOnItsWay(pUnit.getGroup())
 			return int(pUnit.getGroup().getAutomateType()) == iType
 		except:
 			return False
@@ -3792,228 +3822,6 @@ class CvMainInterface:
 			if bHasOptions:
 				kLayer = kGLM.getLayer(iCurrentLayerID)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 				iCurY = iY
 				iNumOptions = kLayer.getNumOptions()
 				iCurOption = kLayer.getCurrentOption()
@@ -4024,68 +3832,6 @@ class CvMainInterface:
 					szCaption = kLayer.getOptionName(iOption)
 					if(iOption == iCurOption):
 						szBuffer = "  <color=0,255,0>%s</color>  " % (szCaption)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-		global WTP_SHOW_TURN
-
-
-			# WTP: click on the date at the top right: it shows the turn number instead (and back)
-			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == DATETEXT_ID or inputClass.getFunctionName() == "TimeText")):
-				WTP_SHOW_TURN = not WTP_SHOW_TURN
-					self.updateGameDataStrings()
-
-				try:
-				except:
-					pass
-				return 1
-
-			# WTP: the button of the city screen: the growth and production screen of the Large Logistics Manager for this colony
-			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == self.BUTTON_LLM_CITY or inputClass.getFunctionName() == "WtpLlmCityButton")):
-				try:
-					import CvGrowthStatsScreen
-					CvGrowthStatsScreen.openForCity(CyInterface().getHeadSelectedCity())
-				except:
-					pass
-				return 1
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 					else:
 						szBuffer = "  %s  " % (szCaption)
 					iTextWidth = CyInterface().determineWidth( szBuffer )
@@ -4120,31 +3866,8 @@ class CvMainInterface:
 				else:
 					screen.overlayButtonGFC("UnitIcons", None)
 			else:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	# WTP: the HUD button of the Large Logistics Manager (the same as the hotkey Shift+Alt+L, see CvEventManager)
-
-
-
+				screen.overlayButtonGFC("ResourceIcons", None)
+				screen.overlayButtonGFC("UnitIcons", None)
 
 			if CyUserProfile().getGrid():
 				screen.overlayButtonGFC("Grid", ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath())
@@ -4233,9 +3956,28 @@ class CvMainInterface:
 		global AUTOMATION_MANAGMENT_PANEL_UP
 		global MAP_MANAGMENT_PANEL_UP
 		global SHOW_ALL_YIELDS
+		global WTP_SHOW_TURN
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED):
+
+			# WTP: click on the date at the top right: it shows the turn number instead (and back)
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == DATETEXT_ID or inputClass.getFunctionName() == "TimeText")):
+				WTP_SHOW_TURN = not WTP_SHOW_TURN
+				try:
+					self.updateGameDataStrings()
+				except:
+					pass
+				return 1
+
+			# WTP: the button of the city screen: the growth and production screen of the Large Logistics Manager for this colony
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == self.BUTTON_LLM_CITY or inputClass.getFunctionName() == "WtpLlmCityButton")):
+				try:
+					import CvGrowthStatsScreen
+					CvGrowthStatsScreen.openForCity(CyInterface().getHeadSelectedCity())
+				except:
+					pass
+				return 1
 
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == BUILDING_MANAGMENT_TOGGLE):
 				BUILDING_MANAGMENT_PANEL_UP = True
@@ -4385,25 +4127,17 @@ class CvMainInterface:
 						)
 
 
-			# the growth and production screen that was opened with the button of a colony lies over the city screen: it closes for a moment with its
-			# colony, so that the city screen below it is drawn again, and is opened again by checkReopenLlm
-			if CvScreensInterface.growthStatsScreen.isOpenFromCity() and CyInterface().isCityScreenUp():
-				CvScreensInterface.growthStatsScreen.closeForReopen()
-				self.bReopenLlm = True
-				self.iReopenLlmWait = 4
-				self.iReopenLlmTries = 0
-				CyInterface().setDirty(InterfaceDirtyBits.CityScreen_DIRTY_BIT, True)
-			pass
-
-	bReopenLlm = False # the growth and production screen of a colony is closed for a moment after Alt+Tab (see windowActivatedTradeWindow)
+	bReopenLlm = False # the growth and production screen of a colony is closed for a moment after Alt+Tab (see windowActivated)
 	iReopenLlmWait = 0
 	iReopenLlmTries = 0
 
 	# the growth and production screen comes back over the city screen (from update, with its colony, see CvGrowthStatsScreen.closeForReopen)
 	def checkReopenLlm( self ):
 		if not self.bReopenLlm:
+			return
 		if self.iReopenLlmWait > 0:
 			self.iReopenLlmWait -= 1
+			return
 		if not CyInterface().isCityScreenUp():
 			# (the city screen is not there yet; not waited for ever: then the overview stays closed)
 			self.iReopenLlmTries += 1
@@ -4412,23 +4146,17 @@ class CvMainInterface:
 				import CvGrowthStatsScreen
 				CvGrowthStatsScreen.g_FromCity = -1
 				CvGrowthStatsScreen.g_PresetCity = None
+			return
 		self.bReopenLlm = False
+		try:
 			# (shown at once: a popup waits while the city screen is up)
 			CvScreensInterface.growthStatsScreen.interfaceScreen()
+		except:
 			pass
-
-		self.checkReopenLlm()
-			return
-			return
-		try:
-		except:
-
-			return
-		try:
-		except:
 
 	# Updates the Screen
 	def update( self, fDelta ):
+		self.checkReopenLlm()
 		self.updateTerritorialInfluenceEditor()
 		self.updateAutomatedFollow()
 		self.updateTopPortRings(False)
