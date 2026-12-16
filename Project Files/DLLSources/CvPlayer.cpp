@@ -20067,6 +20067,11 @@ CvWString CvPlayer::sendUnitToNativeWaypoint(CvUnit* pUnit, const CvCity* pSourc
 	}
 	int iPathTurns = 0;
 	const bool bPath = pGroup->generatePath(pUnit->plot(), pTargetPlot, 0, false, &iPathTurns);
+	// WTP (user 2026-12-16): the large logistics manager lists the unit as "Waypoint" and not as a plain go-to (see CvUnit::startExpertQueueTrip)
+	if (pUnit->getScriptData().empty())
+	{
+		pUnit->setScriptData(CvString::format("WTP_WP:%d:%d", pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE()));
+	}
 	pGroup->pushMission(MISSION_MOVE_TO, pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE());
 	if (bPath)
 	{
