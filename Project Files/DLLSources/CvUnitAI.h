@@ -149,6 +149,13 @@ public:
 	bool AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& pDrop, int& iShipID, int& iTurns);
 	int AI_getTravelShipID() const { return m_iTravelShipID; }
 
+	// WTP: pioneer plan: a human player's pioneer builds the improvements the player marked (AUTOMATE_PIONEER_PLAN)
+	bool AI_doPioneerPlan();
+	// WTP: private pioneer: a hardy pioneer the player paid for builds one improvement and leaves (AUTOMATE_PRIVATE_BUILD);
+	// the player cannot command it
+	BuildTypes AI_getPrivateBuild() const { return (BuildTypes)m_iPrivateBuild; }
+	void AI_setPrivateBuild(BuildTypes eBuild) { m_iPrivateBuild = (int)eBuild; }
+	void AI_doPrivateBuild();
 	// WTP: patrol of a human player's military unit or warship (AUTOMATE_PATROL) around the plot where it was switched on
 	void AI_setPatrolCenter(const CvPlot* pPlot);
 	int AI_getPatrolCenter() const { return m_iPatrolCenter; } // (plot number, -1: none; for the Large Logistics Manager)
@@ -210,6 +217,7 @@ protected:
 	int m_iTravelShipID; // WTP: transport to a city or plot: the ship that takes the unit (-1: it walks)
 	int m_iTravelPickup; // WTP: transport to a city or plot: plot number of the port where the ship picks it up (-1: none)
 	int m_iPatrolCenter; // WTP: patrol: plot number of the plot it patrols around (-1: none)
+	int m_iPrivateBuild; // WTP: private pioneer: the build it was paid for (NO_BUILD: none)
 	bool m_bTreasureShip; // WTP: treasure automation (human): the ship fetches treasures
 	enum { NUM_FOUND_BLOCKED_SITES = 4 };
 	int m_aiFoundBlockedPlot[NUM_FOUND_BLOCKED_SITES]; // WTP (not saved): sites this settler could not reach lately

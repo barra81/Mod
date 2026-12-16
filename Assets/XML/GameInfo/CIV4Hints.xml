@@ -220,6 +220,9 @@
 			<Description>TXT_KEY_HINT_INTERFACE_82</Description>
 		</HintInfo>
 		<HintInfo>
+			<Description>TXT_KEY_HINT_INTERFACE_84</Description>
+		</HintInfo>
+		<HintInfo>
 			<Description>TXT_KEY_HINT_1</Description>
 		</HintInfo>
 		<HintInfo>
@@ -281,6 +284,9 @@
 		</HintInfo>
 		<HintInfo>
 			<Description>TXT_KEY_HINT_21</Description>
+		</HintInfo>
+		<HintInfo>
+			<Description>TXT_KEY_HINT_INTERFACE_91</Description>
 		</HintInfo>
 		<HintInfo>
 			<Description>TXT_KEY_HINT_22</Description>
