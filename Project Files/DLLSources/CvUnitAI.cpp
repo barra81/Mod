@@ -11342,6 +11342,11 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 	MissionAITypes paMissionAIs[] = {MISSIONAI_PICKUP, MISSIONAI_AWAIT_PICKUP};
 	int iMissionAICount = 2;
 
+	// WTP: a treasure does not look at the ships at all (it moved only if a transport of ours was at sea there, else it stood still where it was; the ships
+	// are fast and fetch the treasures one after the other): every ocean coast on its landmass is a place to wait; a friendly colony or native village
+	// counts half as far (below), so it is preferred only as long as it is not much farther away than the nearest suitable coast. The other units
+	// (settlers, ...) wait at a coast with an own transport as before
+	const bool bTreasureSeeker = (AI_getUnitAIType() == UNITAI_TREASURE);
 	for (int iI = 0; iI < GC.getMap().numPlotsINLINE(); iI++)
 	{
 		CvPlot* pLoopPlot = GC.getMap().plotByIndexINLINE(iI);
@@ -11349,24 +11354,44 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 		if (pLoopPlot->getArea() == getArea())
 		{
 			CvArea* pWaterArea = pLoopPlot->waterArea();
-			if (pWaterArea != NULL && pWaterArea->getNumAIUnits(getOwnerINLINE(), UNITAI_TRANSPORT_SEA) > 0)
+			const bool bPlaceFits = bTreasureSeeker
+				? pLoopPlot->isCoastalLand(GC.getMIN_WATER_SIZE_FOR_OCEAN())
+				: (pWaterArea != NULL && pWaterArea->getNumAIUnits(getOwnerINLINE(), UNITAI_TRANSPORT_SEA) > 0);
+			if (bPlaceFits)
 			{
 				int iOceanDist = pLoopPlot->getDistanceToOcean();
 				if (iOceanDist < 20)
 				{
 					if (atPlot(pLoopPlot) || generatePath(pLoopPlot, 0, true))
 					{
-						int iValue = 300 + (atPlot(pLoopPlot) ? 0 : getPathCost());
+						// WTP: a treasure: the way decides. The constant 300 and the division by the units already waiting there (any unit
+						// with a pickup order, also those waiting for another reason) hid the distance (getPathCost counts in single digits): a
+						// coast twice as far away won, or the first plot of the map on a tie. Now the cost of the way (times 10) with a small
+						// constant, a waiting unit makes a plot a little more attractive only (treasures merge in a colony or a native village),
+						// a friendly colony or native village (see isFriendlyCity) counts half as far, and nothing is multiplied by the ocean
+						// distance (every plot here is on a coast)
+						const bool bTreasureWait = (AI_getUnitAIType() == UNITAI_TREASURE);
+						int iValue = bTreasureWait ? 100 + (atPlot(pLoopPlot) ? 0 : getPathCost() * 10) : 300 + (atPlot(pLoopPlot) ? 0 : getPathCost());
 						int iClosestTargetRange;
 						int iCount = kOwner.AI_plotTargetMissionAIs(pLoopPlot, paMissionAIs, iMissionAICount, iClosestTargetRange, getGroup(), 1);
-						iValue /= 1 + iCount;
+						if (bTreasureWait)
+						{
+							iValue = iValue * 4 / (4 + std::min(iCount, 2));
+						}
+						else
+						{
+							iValue /= 1 + iCount;
+						}
 
 						if (pLoopPlot->isFriendlyCity(*this, true))
 						{
 							iValue /= 2;
 						}
 
-						iValue *= iOceanDist;
+						if (!bTreasureWait)
+						{
+							iValue *= iOceanDist;
+						}
 						if (iValue < iBestValue)
 						{
 							iBestValue = iValue;
