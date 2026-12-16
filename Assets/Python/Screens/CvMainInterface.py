@@ -3808,8 +3808,9 @@ class CvMainInterface:
 					self.bMsgWpView = False
 					self.bMsgWpSea = False
 				self.iMsgWpPage = 0
-				# (the list starts collapsed; it goes back to the standard view when something else is selected, see updateMessageScroll)
-				self.bMessagePanelExpanded = False
+				# (the list opens expanded (user 2026-12-16), like the list of the quests; it goes back to the collapsed standard view when something else
+				# is selected, see updateMessageScroll)
+				self.bMessagePanelExpanded = self.bMsgWpView
 				self.bMessagePanelPrevious = False
 				self.iMessagePage = 0
 				self.tMsgWpSel = self.getMsgSelectionKey()
@@ -3821,7 +3822,7 @@ class CvMainInterface:
 				self.bMsgWpView = False
 				self.bMsgWpSea = False
 				self.iMsgQuestPage = 0
-				self.bMessagePanelExpanded = False
+				self.bMessagePanelExpanded = self.bMsgQuestView # (the list opens expanded, the messages come back collapsed)
 				self.bMessagePanelPrevious = False
 				self.iMessagePage = 0
 				self.tMessagePanelKey = None
@@ -4265,7 +4266,8 @@ class CvMainInterface:
 				and not (self.bPioneerPlanMode or self.bPrivateBuildMode))
 			if iNumCurrent == 0:
 				self.bMessageTurnPending = True
-				self.bMessagePanelExpanded = False
+				if not (self.bMsgWpView or self.bMsgQuestView):
+					self.bMessagePanelExpanded = False # (a list of the waypoints or of the quests stays expanded without messages)
 				self.bMessagePanelPrevious = False
 				self.iMessagePage = 0
 
