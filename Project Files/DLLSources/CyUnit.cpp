@@ -74,6 +74,7 @@ bool CyUnit::generatePath(CyPlot* pToPlot, int iFlags, bool bReuse, int* piPathT
 	return m_pUnit ? m_pUnit->generatePath(pToPlot->getPlot(), iFlags, bReuse, piPathTurns, -1, /*bUseTempFinder*/true, /*bCalledFromPython*/true) : false;
 }
 
+
 bool CyUnit::canEnterTerritory(int /*PlayerTypes*/ ePlayer, bool bIgnoreRightOfPassage)
 {
 	return m_pUnit ? (int) m_pUnit->canEnterTerritory((PlayerTypes) ePlayer, bIgnoreRightOfPassage) : false;
@@ -628,6 +629,12 @@ bool CyUnit::atPlot(CyPlot* pPlot)
 {
 	return m_pUnit ? m_pUnit->atPlot(pPlot->getPlot()) : false;
 }
+// WTP: the Europe plot nearest to pTarget by sea (NULL plot if none)
+CyPlot* CyUnit::findEuropeArrivalPlot(CyPlot* pTarget)
+{
+	return new CyPlot((m_pUnit && pTarget && pTarget->getPlot()) ? m_pUnit->findEuropeArrivalPlot(*pTarget->getPlot()) : NULL);
+}
+
 CyPlot* CyUnit::plot()
 {
 	return m_pUnit ? new CyPlot(m_pUnit->plot()) : NULL;

@@ -86,6 +86,7 @@ void CvTeamAI::AI_doTurnPre()
 
 void CvTeamAI::AI_doTurnPost()
 {
+	MOD_PROFILE("CvTeamAI::AI_doTurnPost");
 	AI_updateWorstEnemy();
 
 	AI_updateAreaStragies(false);
@@ -590,7 +591,8 @@ bool CvTeamAI::AI_isLandTarget(TeamTypes eTeam) const
 		return false;
 	}
 
-	if (AI_calculateAdjacentLandPlots(eTeam) < 8)
+	// WTP: minimum number of eTeam's land plots bordering our territory, was 8
+	if (AI_calculateAdjacentLandPlots(eTeam) < GLOBAL_DEFINE_LAND_TARGET_MIN_ADJACENT_PLOTS)
 	{
 		return false;
 	}
@@ -849,6 +851,69 @@ int CvTeamAI::AI_startWarVal(TeamTypes eTeam) const
 
 
 // XXX this should consider area power...
+// WTP: a war of or against natives is fought on land, so the ships (a galleon counts as much as 50 braves) do not count
+bool CvTeamAI::AI_isLandWar(TeamTypes eOther) const
+{
+	return hasNativePlayer() || GET_TEAM(eOther).hasNativePlayer();
+}
+
+int CvTeamAI::AI_warPowerVersus(TeamTypes eOther) const
+{
+	return AI_isLandWar(eOther) ? getLandPower() : getPower();
+}
+
+// WTP (user 2026-12-05): the teams with a defensive pact with eTarget count with 40% of their power only (they are far away, at war
+// elsewhere, or do not come at all)
+static const int WTP_DEFENSIVE_PACT_POWER_PERCENT = 40;
+// WTP (user 2026-12-05): a war (total or limited) is planned as before (the plan makes the AI build and buy military), but declared
+// only with at least 130% of the power of the target (pacts at 40%)
+static const int WTP_WAR_MIN_POWER_PERCENT = 130;
+
+int CvTeamAI::AI_defensiveWarPowerOf(TeamTypes eTarget) const
+{
+	const bool bLand = AI_isLandWar(eTarget);
+	const CvTeam& kTarget = GET_TEAM(eTarget);
+	int iPower = bLand ? kTarget.getLandPower() : kTarget.getPower();
+	for (int iTeam = 0; iTeam < MAX_TEAMS; ++iTeam)
+	{
+		const CvTeam& kLoopTeam = GET_TEAM((TeamTypes)iTeam);
+		if (iTeam != eTarget && kLoopTeam.isAlive() && kTarget.isDefensivePact((TeamTypes)iTeam))
+		{
+			iPower += (bLand ? kLoopTeam.getLandPower() : kLoopTeam.getPower()) * WTP_DEFENSIVE_PACT_POWER_PERCENT / 100;
+		}
+	}
+	return iPower;
+}
+
+bool CvTeamAI::AI_isStrongEnoughForWar(TeamTypes eTarget) const
+{
+	// (natives keep their own rules)
+	if (!hasColonialPlayer())
+	{
+		return true;
+	}
+	return AI_warPowerVersus(eTarget) * 100 >= AI_defensiveWarPowerOf(eTarget) * WTP_WAR_MIN_POWER_PERCENT;
+}
+
+// WTP: a prepared limited war (or a refused extortion) becomes a war only with 130% of the power of the target; if the AI is still
+// too weak after 30 turns (game speed scaled), it gives the plan up
+void CvTeamAI::AI_doPreparedLimitedWar(TeamTypes eTarget, int iTimeModifier)
+{
+	if (AI_isStrongEnoughForWar(eTarget))
+	{
+		AI_setWarPlan(eTarget, WARPLAN_LIMITED);
+	}
+	else if (AI_getWarPlanStateCounter(eTarget) > ((30 * iTimeModifier) / 100))
+	{
+		if (gTeamLogLevel >= 1)
+		{
+			logBBAI("Team %d (%S) gives up its limited war plan against team %d: power %d, needed %d%% of %d", getID(), GET_PLAYER(getLeaderID()).getCivilizationDescription(0),
+				eTarget, AI_warPowerVersus(eTarget), WTP_WAR_MIN_POWER_PERCENT, AI_defensiveWarPowerOf(eTarget));
+		}
+		AI_setWarPlan(eTarget, NO_WARPLAN);
+	}
+}
+
 int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 {
 	int iValue;
@@ -870,8 +935,8 @@ int CvTeamAI::AI_endWarVal(TeamTypes eTeam) const
 	
 	iValue += GET_TEAM(eTeam).AI_getDamages(getID());
 
-	int iOurPower = std::max(1, getPower());
-	int iTheirPower = std::max(1, GET_TEAM(eTeam).getDefensivePower());
+	int iOurPower = std::max(1, AI_warPowerVersus(eTeam));
+	int iTheirPower = std::max(1, AI_defensiveWarPowerOf(eTeam));
 
 	int iModifier = 50;
 	
@@ -2491,6 +2556,12 @@ void CvTeamAI::AI_doWar()
 		if (GET_TEAM((TeamTypes)iI).isAlive())
 		{
 			WarPlanTypes eWarPlan = AI_getWarPlan((TeamTypes)iI);
+			// WTP: a plan from an older savegame
+			if (eWarPlan != NO_WARPLAN && !isAtWar((TeamTypes)iI) && isNativeWarTooEarly((TeamTypes)iI))
+			{
+				AI_setWarPlan((TeamTypes)iI, NO_WARPLAN);
+				continue;
+			}
 			if (eWarPlan != NO_WARPLAN)
 			{
 				int iTimeModifier = 100;
@@ -2526,16 +2597,17 @@ void CvTeamAI::AI_doWar()
 				{
 					FAssert(canDeclareWar((TeamTypes)iI));
 
+					// WTP: 130% of the power of the target as for a total war, else the AI goes on arming for up to 30 turns
 					if (AI_getWarPlanStateCounter((TeamTypes)iI) > ((5 * iTimeModifier) / 100))
 					{
-						AI_setWarPlan(((TeamTypes)iI), WARPLAN_LIMITED);
+						AI_doPreparedLimitedWar((TeamTypes)iI, iTimeModifier);
 					}
 				}
 				else if (eWarPlan == WARPLAN_EXTORTION)
 				{
 					if (AI_getWarPlanStateCounter((TeamTypes)iI) > ((6 * iTimeModifier) / 100))
 					{
-						AI_setWarPlan(((TeamTypes)iI), WARPLAN_LIMITED);
+						AI_doPreparedLimitedWar((TeamTypes)iI, iTimeModifier);
 					}
 				}
 				else if (eWarPlan == WARPLAN_PREPARING_TOTAL)
@@ -2570,12 +2642,20 @@ void CvTeamAI::AI_doWar()
 							}
 						}
 
-						if (bAreaValid || !bShareValid)
+						// WTP: the declaration needs 130% of the power of the target; the AI goes on arming for up to 30 turns
+						// (game speed scaled), then it gives the plan up
+						const bool bStrongEnough = AI_isStrongEnoughForWar((TeamTypes)iI);
+						if ((bAreaValid || !bShareValid) && bStrongEnough)
 						{
 							AI_setWarPlan(((TeamTypes)iI), WARPLAN_TOTAL);
 						}
-						else if (AI_getWarPlanStateCounter((TeamTypes)iI) > ((20 * iTimeModifier) / 100))
+						else if (AI_getWarPlanStateCounter((TeamTypes)iI) > (((bStrongEnough ? 20 : 30) * iTimeModifier) / 100))
 						{
+							if (gTeamLogLevel >= 1 && !bStrongEnough)
+							{
+								logBBAI("Team %d (%S) gives up its total war plan against team %d: power %d, needed %d%% of %d", getID(), GET_PLAYER(getLeaderID()).getCivilizationDescription(0),
+									iI, AI_warPowerVersus((TeamTypes)iI), WTP_WAR_MIN_POWER_PERCENT, AI_defensiveWarPowerOf((TeamTypes)iI));
+							}
 							AI_setWarPlan(((TeamTypes)iI), NO_WARPLAN);
 						}
 					}
@@ -2696,6 +2776,7 @@ void CvTeamAI::AI_doWar()
 				bMakeWarChecks = true;
 			}
 		}
+
 		
 		int iGameTurn = GC.getGameINLINE().getGameTurn();
 		int iEndTurn = GC.getGameINLINE().getEstimateEndTurn();
@@ -2710,13 +2791,9 @@ void CvTeamAI::AI_doWar()
 		
 		if (bMakeWarChecks)
 		{
-			iOurPower = getPower();
+			// WTP: the power is taken per target (ships do not count against natives)
+			const int iAggressivePercent = bAggressive ? 133 : 100;
 
-			if (bAggressive)
-			{
-				iOurPower *= 4;
-				iOurPower /= 3;
-			}
 
 			if (iGameTurn > iTotalWarTurn && GC.getGameINLINE().getSorenRandNum(iMaxWarRand, "AI Maximum War") <= iWarRandThreshold)
 			{
@@ -2740,7 +2817,8 @@ void CvTeamAI::AI_doWar()
 									{
 										if (iNoWarRoll >= AI_noWarAttitudeProb(AI_getAttitude((TeamTypes)iI)))
 										{
-											int iDefensivePower = (GET_TEAM((TeamTypes)iI).getDefensivePower() * 2) / 3;
+											int iDefensivePower = (AI_defensiveWarPowerOf((TeamTypes)iI) * 2) / 3;
+											iOurPower = AI_warPowerVersus((TeamTypes)iI) * iAggressivePercent / 100;
 											
 											if (iDefensivePower < ((iOurPower * ((iPass > 1) ? AI_maxWarDistantPowerRatio() : AI_maxWarNearbyPowerRatio())) / 100))
 											{
@@ -2798,7 +2876,8 @@ void CvTeamAI::AI_doWar()
 									{
 										if (AI_isLandTarget((TeamTypes)iI) || (AI_isAnyCapitalAreaAlone() && GET_TEAM((TeamTypes)iI).AI_isAnyCapitalAreaAlone()))
 										{
-											if (GET_TEAM((TeamTypes)iI).getDefensivePower() < ((iOurPower * AI_limitedWarPowerRatio()) / 100))
+											iOurPower = AI_warPowerVersus((TeamTypes)iI) * iAggressivePercent / 100;
+											if (AI_defensiveWarPowerOf((TeamTypes)iI) < ((iOurPower * AI_limitedWarPowerRatio()) / 100))
 											{
 												iValue = AI_startWarVal((TeamTypes)iI);
 
@@ -2846,7 +2925,7 @@ void CvTeamAI::AI_doWar()
 										{
 											if (AI_isLandTarget((TeamTypes)iI))
 											{
-												iDogpilePower = iOurPower;
+												iDogpilePower = AI_warPowerVersus((TeamTypes)iI) * iAggressivePercent / 100;
 
 												for (iJ = 0; iJ < MAX_TEAMS; iJ++)
 												{
@@ -2856,7 +2935,7 @@ void CvTeamAI::AI_doWar()
 														{
 															if (atWar(((TeamTypes)iJ), ((TeamTypes)iI)))
 															{
-																iDogpilePower += GET_TEAM((TeamTypes)iJ).getPower();
+																iDogpilePower += GET_TEAM((TeamTypes)iJ).AI_warPowerVersus((TeamTypes)iI);
 															}
 														}
 													}
@@ -2864,7 +2943,7 @@ void CvTeamAI::AI_doWar()
 
 												FAssert(GET_TEAM((TeamTypes)iI).getPower() == GET_TEAM((TeamTypes)iI).getDefensivePower());
 
-												if (((GET_TEAM((TeamTypes)iI).getDefensivePower() * 3) / 2) < iDogpilePower)
+												if (((AI_defensiveWarPowerOf((TeamTypes)iI) * 3) / 2) < iDogpilePower)
 												{
 													iValue = AI_startWarVal((TeamTypes)iI);
 
@@ -3318,3 +3397,13 @@ bool CvTeamAI::AI_isKing() const
 }
 
 // Private Functions...
+
+// WTP: natives only declare war on their own when they are furious with the other team (wild animals excepted)
+bool CvTeamAI::AI_mayDeclareWarAsNative(TeamTypes eTeam) const
+{
+	if (!hasNativePlayer() || eTeam == NO_TEAM || GET_TEAM(eTeam).isBarbarian())
+	{
+		return true;
+	}
+	return AI_getAttitude(eTeam) == ATTITUDE_FURIOUS;
+}

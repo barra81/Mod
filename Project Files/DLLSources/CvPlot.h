@@ -148,6 +148,9 @@ public:
 	bool canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam = NO_TEAM, bool bPotential = false, bool bIgnoreFeature = false) const; // build feature removal detection - Nightinggale
 
 	bool canBuild(BuildTypes eBuild, PlayerTypes ePlayer = NO_PLAYER, bool bTestVisible = false) const;
+	// WTP: true only while CvUnit::canBuild asks for a road builder of the colonial AI (CvUnitAI::AI_isRoadUpgrader): it may
+	// build the higher road levels, which canBuild refuses to the colonial AI otherwise
+	static bool s_bAiRoadUpgrade;
 	int getBuildTime(BuildTypes eBuild) const;
 	int getBuildTurnsLeft(BuildTypes eBuild, int iNowExtra, int iThenExtra) const;
 	int getFeatureYield(BuildTypes eBuild, YieldTypes eYield, TeamTypes eTeam, CvCity** ppCity) const;
@@ -561,6 +564,8 @@ public:
 	void writeDesyncLog(FILE *f);
 
 	int getTurnDamage() const;
+	// WTP: a water plot next to a colony of ePlayer (its harbour entrance)
+	bool isHarbourEntranceOf(PlayerTypes ePlayer) const;
 
 	EXE_Plot EXE();
 
