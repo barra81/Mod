@@ -748,13 +748,19 @@ class CvTransportRoutesOverview:
 		else:
 			szTrips = localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_EMPTY_NONE", ())
 		szLeft = szTrips + u"   |   " + localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_FULL", (aKpi[5],))
-		screen.setLabelAt("TROKpiLeft", self.BACKGROUND_ID, u"<font=2>" + szLeft + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, self.MARGIN, 18, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		iKpiY = 18
+		if self.bTitleButtons:
+			iKpiY = 8 # (1440p: the right text moves under the left one, the Export button covers the right edge)
+		screen.setLabelAt("TROKpiLeft", self.BACKGROUND_ID, u"<font=2>" + szLeft + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, self.MARGIN, iKpiY, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		szRight = localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_WAITING_NONE", ())
 		pCity = None
 		if aKpi[3] >= 0:
 			pCity = self.player.getCity(aKpi[3])
 		if pCity != None and not pCity.isNone() and aKpi[4] >= 0:
 			szRight = localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_WAITING", (gc.getYieldInfo(aKpi[4]).getDescription(), pCity.getName(), aKpi[2]))
+		if self.bTitleButtons:
+			screen.setLabelAt("TROKpiRight", self.BACKGROUND_ID, u"<font=2>" + szRight + u"</font>", CvUtil.FONT_LEFT_JUSTIFY, self.MARGIN, 32, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			return
 		screen.setLabelAt("TROKpiRight", self.BACKGROUND_ID, u"<font=2>" + szRight + u"</font>", CvUtil.FONT_RIGHT_JUSTIFY, self.XResolution - self.MARGIN, 18, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 
 	# right of the search: enemies stop / evade for the ships and for the land transports at once: for the marked ones, if some are marked, otherwise for the whole group of the
