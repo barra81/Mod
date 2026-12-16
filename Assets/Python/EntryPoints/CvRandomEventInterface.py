@@ -15,6 +15,16 @@ import CvScreensInterface
 from CvPythonExtensions import *
 
 gc = CyGlobalContext()
+
+# WTP: the player is a human or the human slot while the AI plays it (autoplay: the game then sees the player as no human, the quests of the
+# trade races go on for it: the amounts, the standings and the messages of the leadership changes are those of a human player)
+def isHumanSide(player):
+	try:
+		if player.isHuman():
+			return True
+		return player.getID() == CyGame().getActivePlayer() and CyGame().getAIAutoPlay() != 0
+	except:
+		return False
 localText = CyTranslator()
 
 # ============================================================
@@ -1224,6 +1234,12 @@ def getHelpKingDispatch4(argsList):
 	if iYield != -1:
 		szHelp += u"\n" + localText.getText("TXT_KEY_EVENT_DISPATCH_BOYCOTT", (gc.getYieldInfo(iYield).getChar(), gc.getYieldInfo(iYield).getDescription()))
 	return szHelp
+
+# Counterblaste 1 and 2 (the tobacco counter-events) both name this function as callback (EVENT_COUNTERBLASTE_1/_2 in CIV4EventInfos.xml, like
+# their help texts and CanDoFestivity2). The effect is the one of the Festivity 2 option, only with the values of the event: cigar stock of the
+# colony (generic parameter 1), buy price of the King (2), favor of the King (3), maximum tax rate (4). So it is done by applyFestivity2.
+def applyCounterblaste1(argsList):
+	applyFestivity2(argsList)
 
 def getHelpCounterblaste1(argsList):
 	eEvent = argsList[1]
@@ -2530,6 +2546,9 @@ def applyDiscoveryAttacked(argsList):
 	# Start soft cooldown
 	_startDiscoveryAttackedSoftCooldown(player)
   
+def getHelpDiscoveryAttacked(argsList):
+	return localText.getText("TXT_KEY_EVENT_DISCOVERY_EVENTS_ATTACKED_HELP", ())
+
 ######## Discovery Events ###########
 
 def canTriggerDiscoveryStart(argsList):
@@ -2568,6 +2587,21 @@ def canTriggerDiscoveryStart(argsList):
 		return False
 
 	return True
+
+# the unit test of the trigger (PythonCanDoUnit in CIV4EventTriggerInfos.xml), called by the DLL for every unit of every colonial player at every check
+# of the trigger (CvUnit::getTriggerValue). It was missing: every call failed, the game lost its arguments (a memory leak of about 3,000 Python
+# tuples per turn) and the DLL used an undefined result. The same conditions as canTriggerDiscoveryStart for the unit: a settler before the second city.
+def canTriggerDiscoveryStartUnit(argsList):
+	eTrigger, ePlayer, iUnitId = argsList
+	player = gc.getPlayer(ePlayer)
+	if player.isNone() or player.getNumCities() > 1:
+		return False
+	if not player.isPlayable() or player.isNative():
+		return False
+	unit = player.getUnit(iUnitId)
+	if unit is None or unit.isNone():
+		return False
+	return unit.getProfession() == gc.getInfoTypeForString("PROFESSION_SETTLER")
 
 def getHelpDiscoveryStart1(argsList):
 	kTriggeredData = argsList[0]
@@ -9269,6 +9303,40 @@ def canTriggerDiscoveryFailedTraderChange(argsList):
 	_setDiscoveryFailedTraderSelectedUnitData(player, unit.getID(), plot.getX(), plot.getY())
 	return True
 
+# Can the option be taken (EVENT_DISCOVERY_EVENTS_CHANGE_FAILED_TRADER_1)? The same checks as changeFailedTraderToExpertTrader makes before it
+# changes the unit, so that the gold (iGold of the event) is only paid when the stored failed trader is still there and still valid.
+def canDoDiscoveryFailedTraderChange(argsList):
+	kTriggeredData = argsList[0]
+	event = gc.getEventInfo(argsList[1])
+
+	player = gc.getPlayer(kTriggeredData.ePlayer)
+	if player.isNone():
+		return False
+	if not player.isPlayable():
+		return False
+	if player.isNative():
+		return False
+
+	if player.getGold() < -event.getGold():
+		return False
+
+	unit = _getStoredDiscoveryFailedTraderUnit(player)
+	if unit is None or unit.isNone():
+		return False
+
+	if not _isValidFailedTraderChangeUnit(player, unit, kTriggeredData.ePlayer):
+		return False
+
+	plot = unit.plot()
+	if plot is None or plot.isNone():
+		return False
+
+	iStoredPlotX, iStoredPlotY = _getDiscoveryFailedTraderSelectedPlot(player)
+	if plot.getX() != iStoredPlotX or plot.getY() != iStoredPlotY:
+		return False
+
+	return True
+
 def _getStoredDiscoveryFailedTraderUnit(player):
 	if player.isNone():
 		return None
@@ -12185,6 +12253,11 @@ def applyStirredUpNativesLandgrabbingGold(argsList):
 	player.changeGold(-iGold)
 	nativePlayer.changeGold(iGold)
 
+# help of the option "take up arms" (EVENT_STIRRED_UP_NATIVES_LANDGRABBING_1): the number of the attackers is generic parameter 2 of the event
+def getHelpNativeAttackCity(argsList):
+	event = gc.getEventInfo(argsList[1])
+	return localText.getText("TXT_KEY_EVENT_NATIVE_ATTACK_CITY_HELP", (max(1, event.getGenericParameter(2)),))
+
 ######## Native Sacred Grounds Event ###########
 
 NATIVE_SACRED_GROUNDS_MIN_OWNED_PLOTS = 5
@@ -13002,7 +13075,7 @@ def CanDoEuropeTrade(argsList, iYieldID, iQuantity):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts when Difficulty changes
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# now we check if enough of the Yield has been traded with Europe using function argument iYieldID
@@ -13236,7 +13309,7 @@ def checkTradeQuestLeadershipChanges(iPlayer):
 	player = gc.getPlayer(iPlayer)
 	if player is None or player.isNone():
 		return
-	if not player.isHuman():
+	if not isHumanSide(player):
 		return
 	if not player.isAlive():
 		return
@@ -13343,7 +13416,7 @@ def getHelpQuestStartEuropeTradeYieldAndAmount(argsList):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# Now we construct the Help Text
@@ -16071,7 +16144,7 @@ def CanDoAfricaTrade(argsList, iYieldID, iQuantity):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts when Difficulty changes
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# now we check if enough of the Yield has been traded with Africa using function argument iYieldID
@@ -16102,7 +16175,7 @@ def getHelpQuestStartAfricaTradeYieldAndAmount(argsList):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# Now we construct the Help Text
@@ -16227,7 +16300,7 @@ def CanDoPortRoyalTrade(argsList, iYieldID, iQuantity):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts when Difficulty changes
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# now we check if enough of the Yield has been traded with Port Royal using function argument iYieldID
@@ -16258,7 +16331,7 @@ def getHelpQuestStartPortRoyalTradeYieldAndAmount(argsList):
 	# here we check Handicap Setting for AI only to avoid confusing number in texts
 	Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
 	#for AI
-	if not player.isHuman():
+	if not isHumanSide(player):
 		quantity = quantity * Handicap.getAITrainPercent()/100
 
 	# Now we construct the Help Text
@@ -20501,6 +20574,11 @@ def applyHighwaymanAttackBribe(argsList):
 
 def getHelpHighwaymanAttack(argsList):
 	return localText.getText("TXT_KEY_EVENT_HIGHWAYMAN_ATTACK_HELP", ())
+
+# the bribe is the gold of the event (iGold of EVENT_HIGHWAYMAN_ATTACK_2, negative there)
+def getHelpHighwaymanAttackBribe(argsList):
+	event = gc.getEventInfo(argsList[1])
+	return localText.getText("TXT_KEY_EVENT_HIGHWAYMAN_ATTACK_BRIBE_HELP", (-event.getGold(),))
 
 ######## Land Transport Attack ###########
 

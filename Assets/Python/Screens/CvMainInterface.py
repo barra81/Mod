@@ -320,7 +320,8 @@ class CvMainInterface:
 	"Main Interface Screen"
 
 	BUTTON_TERRITORIAL_INFLUENCE = 750
-	# WTP: the map click modes of the pioneer plan. Defaults of the class: update() can run (and ask isMapClickMode) before interfaceScreen() has set them on the instance
+	# WTP: the map click modes. Defaults of the class: update() can run (and ask isMapClickMode) before interfaceScreen() has set them on the instance
+	bTerritorialInfluenceMode = False
 	# WTP: message panel: the camera hold of the arrow keys; the keys and update() can run before interfaceScreen() has set them on the instance
 	iMsgCamKeep = 0
 	fMsgCamTurn = 0.0

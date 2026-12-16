@@ -9199,6 +9199,17 @@
 		<Hungarian>A baráti gesztusokat tevő [COLOR_HIGHLIGHT_TEXT]%s1_civ_adjective[COLOR_REVERT] birodalom és néhány Indián közötti légkör javult.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_EVENT_NATIVE_ATTACK_CITY_HELP</Tag>
+		<English>Hostile Natives attack the colony (%D1 warriors).</English>
+		<Portuguese>Nativos hostis atacam a colônia (%D1 guerreiros).</Portuguese>
+		<French>Des indigènes hostiles attaquent la colonie (%D1 guerriers).</French>
+		<German>Feindliche Ureinwohner greifen die Kolonie an (%D1 Krieger).</German>
+		<Italian>Nativi ostili attaccano la colonia (%D1 guerrieri).</Italian>
+		<Spanish>Nativos hostiles atacan la colonia (%D1 guerreros).</Spanish>
+		<Russian>Враждебные индейцы нападают на колонию (воинов: %D1).</Russian>
+		<Hungarian>Ellenséges Indiánok támadják meg a kolóniát (%D1 harcos).</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EVENT_TRIGGER_NATIVE_SACRED_GROUNDS_1</Tag>
 		<English>The elders of a nearby tribe declare that one of your newly claimed territories lies upon sacred ground. They demand that the place be respected and given back to the tribe.</English>
 		<Portuguese>Os anciões de uma tribo próxima declaram que um dos seus territórios recém-reivindicados está em solo sagrado. Exigem que o local seja respeitado e devolvido à tribo.</Portuguese>
