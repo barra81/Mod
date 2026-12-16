@@ -50,6 +50,7 @@ BTN_STOP_ALL = 30011 # stops all transports that are shown (back to manual); whi
 BTN_MANUAL_UNDO = 38000 # + the slot of the column: the red text "set to manual" puts the transport back (as long as this screen is open)
 BTN_POPUP_CLOSE = 30010 # closes the window of the statistics
 BTN_EXIT = 30012 # the exit button at the bottom (and Esc, see handleInput): closes the statistics window if one is open, otherwise the manager
+BTN_DEFAULT_PAGE = 30015 # the checkbox next to the X of the statistics window: this page is the one the manager opens with when it is opened by hand
 BTN_STATS_PAGE = 30014 # the statistics window: page of the overview (the diagrams as before) or of the details (curve, goods, places, danger)
 BTN_RANK_GOLD = 39200 # the title of the ranking of the transports (statistics window): the click switches between the gold and the goods per turn in service
 BTN_RANK_GOLD_PAGE = 39210 # + 0: the page before, + 1: the next page of the ranking of the transports (more than RANK_ROWS transports)
@@ -249,6 +250,7 @@ class CvTransportRoutesOverview:
 		self.bSearchSelected = False # the field was clicked: the next key replaces the text
 		self.iDomainFilter = 0 # 0 land and sea, 1 land, 2 sea
 		self.iPopupCloseX = 0
+		self.iDefaultBoxX = 0 # (the checkbox of the default page next to the X, for its help text)
 		self.szTipPending = None # the text that the cursor points at now and that is not shown yet (see updateTip)
 		self.fTipPending = 0.0
 		self.iTotalX = 0 # the button of the total statistics (for the box with its help text)
@@ -494,6 +496,12 @@ class CvTransportRoutesOverview:
 				pass
 		if bOpenTotal:
 			try:
+				# the page that was chosen as the default with the checkbox next to the X (2 details, 3 table; the table is no page of the group "other automations")
+				iDefaultPage = CvTroLook.loadDefaultPage()
+				if iDefaultPage == 2 and self.iTypeFilter != 4:
+					self.bStatsDetails = True
+				elif iDefaultPage == 3 and self.iTypeFilter != 4:
+					self.bStatsTable = True
 				self.showTotal(1)
 			except:
 				pass
@@ -2103,6 +2111,8 @@ class CvTransportRoutesOverview:
 		# the window of the statistics: its X (the exit button at the bottom also closes it)
 		if self.szPopup is not None:
 			aRects.append((self.iPopupCloseX, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, "TXT_KEY_WTP_TRO_TIP_POPUP_CLOSE", None))
+			if self.szPopup == "total" and self.iTypeFilter != 4:
+				aRects.append((self.iDefaultBoxX, self.TABLE_Y + self.TABLE_HEIGHT - 34, 230, 30, "TXT_KEY_WTP_TRO_TIP_DEFAULT_PAGE", None))
 			# (the switches of the page and of the view, when the window has diagrams)
 			if self.tSwitches is not None:
 				aRects.append((self.tSwitches[0], self.tSwitches[1], 360, 30, "TXT_KEY_WTP_TRO_TIP_STATS_PAGE", None))
@@ -2670,6 +2680,7 @@ class CvTransportRoutesOverview:
 			# (the table of the other automations cannot be closed: no X)
 			screen.setButtonGFC("TROPopupClose", u"<font=3b>X</font>", "", iX + iW - 60, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, WidgetTypes.WIDGET_GENERAL, BTN_POPUP_CLOSE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			screen.show("TROPopupClose")
+			self.drawDefaultPageBox(iX + iW - 60 - 8)
 		if aChartData is not None:
 			# the area of the diagrams (a dashboard): the tiles with the key figures at the top, below them the page of the overview or of the details; the switches
 			# of the page and of the view at the bottom, left of the X
@@ -2691,6 +2702,28 @@ class CvTransportRoutesOverview:
 				self.drawCharts2(aChartData, aUnits, iChartX + iBlockW + 24, iChartY, iBlockW, iChartH)
 			else:
 				self.drawCharts(aChartData, iChartX, iChartY, iChartW, iChartH)
+
+	# the number of the page of the statistics window of all transports: 1 overview, 2 details, 3 table
+	def getStatsPageNumber(self):
+		if self.bStatsTable:
+			return 3
+		if self.bStatsDetails:
+			return 2
+		return 1
+
+	# the checkbox left of the X: the page that is shown is the one the manager opens with when it is opened by hand (checked: it is the one saved)
+	def drawDefaultPageBox(self, iRight):
+		if self.szPopup != "total":
+			return
+		bOn = (CvTroLook.loadDefaultPage() == self.getStatsPageNumber())
+		if bOn:
+			szBox = u"[X]"
+		else:
+			szBox = u"[  ]"
+		szText = u"<font=2>" + szBox + u" " + localText.getText("TXT_KEY_WTP_TRO_DEFAULT_PAGE", ()) + u"</font>"
+		self.iDefaultBoxX = iRight - 230
+		self.getScreen().setButtonGFC("TROPopupDefault", szText, "", self.iDefaultBoxX, self.TABLE_Y + self.TABLE_HEIGHT - 34, 230, 30, WidgetTypes.WIDGET_GENERAL, BTN_DEFAULT_PAGE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		self.getScreen().show("TROPopupDefault")
 
 	# takes the window away and shows the tables again
 	def closePopup(self):
@@ -2739,7 +2772,7 @@ class CvTransportRoutesOverview:
 			self.bSelFromRow = False
 			self.tSelDest = None # (the dots of a row of the table of the group "other automations" go with its window)
 			self.refreshMinimap()
-		for szName in self.aChartWidgets + ["TROUnitFrame", "TROPopupClose", "TROPopupTable", "TROPopupBG", "TROStatsPage", "TROStatsView"]:
+		for szName in self.aChartWidgets + ["TROUnitFrame", "TROPopupClose", "TROPopupDefault", "TROPopupTable", "TROPopupBG", "TROStatsPage", "TROStatsView"]:
 			self.removeWidget(screen, szName)
 		self.aChartWidgets = []
 
@@ -4292,6 +4325,15 @@ class CvTransportRoutesOverview:
 							self.bStatsDetails = True
 					else:
 						self.bStatsDetails = not self.bStatsDetails
+					self.reopenStats()
+					return 0
+				elif iData == BTN_DEFAULT_PAGE:
+					# the shown page is the default page of the manager (when opened by hand); a second click takes it back (normal opening)
+					iNumber = self.getStatsPageNumber()
+					if CvTroLook.loadDefaultPage() == iNumber:
+						CvTroLook.saveDefaultPage(0)
+					else:
+						CvTroLook.saveDefaultPage(iNumber)
 					self.reopenStats()
 					return 0
 				elif iData == BTN_STATS_VIEW:

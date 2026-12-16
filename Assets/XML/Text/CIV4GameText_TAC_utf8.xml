@@ -4291,6 +4291,18 @@
 		<Russian>Страница: подробности (щелчок: таблица)</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DEFAULT_PAGE</Tag>
+		<English>Default page</English>
+		<German>Standard-Seite</German>
+		<Russian>Страница по умолчанию</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_DEFAULT_PAGE</Tag>
+		<English>Checked: the page shown now (overview, details or table) is the one the Large Logistics Manager opens with when you open it by hand (hotkey or the button in the HUD). Click again to take it back: then it opens as before.</English>
+		<German>Angehakt: Die Seite, die gerade zu sehen ist (Übersicht, Details oder Tabelle), ist die, mit der sich der Große Logistik-Manager öffnet, wenn du ihn von Hand öffnest (Hotkey oder Knopf im HUD). Noch ein Klick nimmt sie zurück: dann öffnet er sich wie bisher.</German>
+		<Russian>Отмечено: показанная сейчас страница (обзор, подробности или таблица) открывается первой, когда вы вручную открываете Большой менеджер логистики (горячая клавиша или кнопка в HUD). Щелчок ещё раз отменяет: тогда он открывается как раньше.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_PAGE_TABLE</Tag>
 		<English>Page: table (click: overview)</English>
 		<German>Seite: Tabelle (Klick: Übersicht)</German>

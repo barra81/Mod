@@ -90,3 +90,29 @@ def spreadLines(aaY, iStep = 3):
 					aaResult[aGroup[iRank]][iIndex] = aaResult[aGroup[iRank]][iIndex] + (2 * iRank - (iCount - 1)) * iStep / 2
 			iStart = iEnd
 	return aaResult
+
+# the page of the statistics window that the Large Logistics Manager opens with when it is opened by hand (hotkey or HUD button): 0 the
+# normal opening, 1 overview, 2 details, 3 table (the checkbox next to the X of the window); kept in a small file next to the game
+DEFAULT_PAGE_FILE = "WTP_LlmSettings.ini"
+
+def loadDefaultPage():
+	iPage = 0
+	try:
+		f = open(DEFAULT_PAGE_FILE, "r")
+		for szLine in f.readlines():
+			if "=" in szLine:
+				aszPart = szLine.strip().split("=")
+				if aszPart[0] == "defaultpage":
+					iPage = max(0, min(3, int(aszPart[1])))
+		f.close()
+	except:
+		pass
+	return iPage
+
+def saveDefaultPage(iPage):
+	try:
+		f = open(DEFAULT_PAGE_FILE, "w")
+		f.write("defaultpage=" + str(iPage) + "\n")
+		f.close()
+	except:
+		pass
