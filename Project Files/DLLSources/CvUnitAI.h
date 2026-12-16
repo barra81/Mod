@@ -101,6 +101,7 @@ public:
 
 	// WTP: patrol of a human player's military unit or warship (AUTOMATE_PATROL) around the plot where it was switched on
 	void AI_setPatrolCenter(const CvPlot* pPlot);
+	int AI_getPatrolCenter() const { return m_iPatrolCenter; } // (plot number, -1: none; for the Large Logistics Manager)
 	bool AI_doPatrol();
 	bool AI_isPatrolTarget(const CvUnit& kTarget, const CvPlot& kPlot) const;
 
