@@ -788,6 +788,12 @@ def getHelpFestivity4(argsList):
 		szHelp += "\n" + localText.getText("TXT_KEY_EVENT_RELATION_KING_DECREASE", (event.getGenericParameter(3), king.getCivilizationAdjectiveKey()))
 	return szHelp
 
+# Counterblaste 1 and 2 (the tobacco counter-events) both name this function as callback (EVENT_COUNTERBLASTE_1/_2 in CIV4EventInfos.xml, like
+# their help texts and CanDoFestivity2). The effect is the one of the Festivity 2 option, only with the values of the event: cigar stock of the
+# colony (generic parameter 1), buy price of the King (2), favor of the King (3), maximum tax rate (4). So it is done by applyFestivity2.
+def applyCounterblaste1(argsList):
+	applyFestivity2(argsList)
+
 def getHelpCounterblaste1(argsList):
 	eEvent = argsList[1]
 	event = gc.getEventInfo(eEvent)
@@ -2093,6 +2099,9 @@ def applyDiscoveryAttacked(argsList):
 	# Start soft cooldown
 	_startDiscoveryAttackedSoftCooldown(player)
   
+def getHelpDiscoveryAttacked(argsList):
+	return localText.getText("TXT_KEY_EVENT_DISCOVERY_EVENTS_ATTACKED_HELP", ())
+
 ######## Discovery Events ###########
 
 def canTriggerDiscoveryStart(argsList):
@@ -8844,6 +8853,40 @@ def canTriggerDiscoveryFailedTraderChange(argsList):
 	_setDiscoveryFailedTraderSelectedUnitData(player, unit.getID(), plot.getX(), plot.getY())
 	return True
 
+# Can the option be taken (EVENT_DISCOVERY_EVENTS_CHANGE_FAILED_TRADER_1)? The same checks as changeFailedTraderToExpertTrader makes before it
+# changes the unit, so that the gold (iGold of the event) is only paid when the stored failed trader is still there and still valid.
+def canDoDiscoveryFailedTraderChange(argsList):
+	kTriggeredData = argsList[0]
+	event = gc.getEventInfo(argsList[1])
+
+	player = gc.getPlayer(kTriggeredData.ePlayer)
+	if player.isNone():
+		return False
+	if not player.isPlayable():
+		return False
+	if player.isNative():
+		return False
+
+	if player.getGold() < -event.getGold():
+		return False
+
+	unit = _getStoredDiscoveryFailedTraderUnit(player)
+	if unit is None or unit.isNone():
+		return False
+
+	if not _isValidFailedTraderChangeUnit(player, unit, kTriggeredData.ePlayer):
+		return False
+
+	plot = unit.plot()
+	if plot is None or plot.isNone():
+		return False
+
+	iStoredPlotX, iStoredPlotY = _getDiscoveryFailedTraderSelectedPlot(player)
+	if plot.getX() != iStoredPlotX or plot.getY() != iStoredPlotY:
+		return False
+
+	return True
+
 def _getStoredDiscoveryFailedTraderUnit(player):
 	if player.isNone():
 		return None
@@ -11759,6 +11802,11 @@ def applyStirredUpNativesLandgrabbingGold(argsList):
 
 	player.changeGold(-iGold)
 	nativePlayer.changeGold(iGold)
+
+# help of the option "take up arms" (EVENT_STIRRED_UP_NATIVES_LANDGRABBING_1): the number of the attackers is generic parameter 2 of the event
+def getHelpNativeAttackCity(argsList):
+	event = gc.getEventInfo(argsList[1])
+	return localText.getText("TXT_KEY_EVENT_NATIVE_ATTACK_CITY_HELP", (max(1, event.getGenericParameter(2)),))
 
 ######## Native Sacred Grounds Event ###########
 
@@ -20005,6 +20053,11 @@ def applyHighwaymanAttackBribe(argsList):
 
 def getHelpHighwaymanAttack(argsList):
 	return localText.getText("TXT_KEY_EVENT_HIGHWAYMAN_ATTACK_HELP", ())
+
+# the bribe is the gold of the event (iGold of EVENT_HIGHWAYMAN_ATTACK_2, negative there)
+def getHelpHighwaymanAttackBribe(argsList):
+	event = gc.getEventInfo(argsList[1])
+	return localText.getText("TXT_KEY_EVENT_HIGHWAYMAN_ATTACK_BRIBE_HELP", (-event.getGold(),))
 
 ######## Land Transport Attack ###########
 

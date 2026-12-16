@@ -8917,6 +8917,12 @@
 		<Hungarian>A baráti gesztusokat tevő [COLOR_HIGHLIGHT_TEXT]%s1_civ_adjective[COLOR_REVERT] birodalom és néhány Indián közötti légkör javult.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_EVENT_NATIVE_ATTACK_CITY_HELP</Tag>
+		<English>Hostile Natives attack the colony (%D1 warriors).</English>
+		<German>Feindliche Ureinwohner greifen die Kolonie an (%D1 Krieger).</German>
+		<Russian>Враждебные индейцы нападают на колонию (воинов: %D1).</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EVENT_TRIGGER_NATIVE_SACRED_GROUNDS_1</Tag>
 		<English>The elders of a nearby tribe declare that one of your newly claimed territories lies upon sacred ground. They demand that the place be respected and given back to the tribe.</English>
 		<Portuguese>Os anciões de uma tribo próxima declaram que um dos seus territórios recém-reivindicados está em solo sagrado. Exigem que o local seja respeitado e devolvido à tribo.</Portuguese>

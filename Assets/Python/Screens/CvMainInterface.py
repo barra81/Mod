@@ -284,6 +284,8 @@ class CvMainInterface:
 	"Main Interface Screen"
 
 	BUTTON_TERRITORIAL_INFLUENCE = 750
+	# WTP: the map click mode. Default of the class: update() can run (and ask isMapClickMode) before interfaceScreen() has set it on the instance
+	bTerritorialInfluenceMode = False
 
 	def numPlotListButtons( self ):
 		return NUM_PLOT_LIST_BUTTONS
