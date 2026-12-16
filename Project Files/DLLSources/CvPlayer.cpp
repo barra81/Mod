@@ -21449,6 +21449,11 @@ CvWString CvPlayer::sendUnitToNativeWaypoint(CvUnit* pUnit, const CvCity* pSourc
 	}
 	int iPathTurns = 0;
 	const bool bPath = pGroup->generatePath(pUnit->plot(), pTargetPlot, 0, false, &iPathTurns);
+	// WTP (user 2026-12-16): the large logistics manager lists the unit as "Waypoint" and not as a plain go-to (see CvUnit::startExpertQueueTrip)
+	if (pUnit->getScriptData().empty())
+	{
+		pUnit->setScriptData(CvString::format("WTP_WP:%d:%d", pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE()));
+	}
 	pGroup->pushMission(MISSION_MOVE_TO, pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE());
 	if (bPath)
 	{
@@ -29222,8 +29227,11 @@ void CvPlayer::recordGrowthStats()
 		}
 		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 		{
-			aiYields[eYield] += pCity->yields().getBaseRawYieldProduced(eYield) * pCity->getBaseYieldRateModifier(eYield) / 100;
-			aiYields[NUM_YIELD_TYPES + eYield] += pCity->getRawYieldConsumed(eYield);
+			int iProduced = 0;
+			int iConsumed = 0;
+			pCity->getGrowthYieldFigures(eYield, iProduced, iConsumed); // (happiness, law and health: the sums of the colony, see there)
+			aiYields[eYield] += iProduced;
+			aiYields[NUM_YIELD_TYPES + eYield] += iConsumed;
 			aiYields[2 * NUM_YIELD_TYPES + eYield] += pCity->getYieldStored(eYield);
 		}
 	}

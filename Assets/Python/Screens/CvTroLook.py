@@ -9,6 +9,10 @@ PERIODS = (0, 20, 40, 60, 100)
 # the height of a row of the fine shading behind the curves (the rows of the tables are 24 high)
 BAND_ROW_H = 16
 
+# the main heading of a page of the logistics manager: the title in capitals and the turn of the game (the same on every page)
+def titleWithTurn(localText, szTitleKey, iTurn):
+	return (localText.getText(szTitleKey, ()) + u"  -  " + localText.getText("TXT_KEY_WTP_TRO_TITLE_TURN", (iTurn,))).upper()
+
 # the next period after a click (iIndex: the number in PERIODS); a right click goes back to the whole game
 def nextPeriod(iIndex, bRightClick):
 	if bRightClick:

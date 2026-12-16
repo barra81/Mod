@@ -1759,6 +1759,18 @@
 		<Hungarian>[COLOR_RED]%s1_city : Egy nem szabad telepes fellázadt. Úgy vélik, hogy a vadonba menekült.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_ORDER_WF_JOB</Tag>
+		<English>[COLOR_CYAN]On its way to %s1_city[NEWLINE]as %s2_job[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Unterwegs nach %s1_city[NEWLINE]als %s2_job[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]В пути в %s1_city[NEWLINE]как %s2_job[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_ORDER_WF_GOTO</Tag>
+		<English>[COLOR_CYAN]On its way to %s1_place[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Unterwegs nach %s1_place[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]В пути в %s1_place[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRADE_ORDER_STOP</Tag>
 		<English>[COLOR_CYAN]Stop on the way: %s1_city[NEWLINE]loads%s2_yields[COLOR_REVERT]</English>
 		<German>[COLOR_CYAN]Zwischenstopp: %s1_city[NEWLINE]lädt%s2_yields[COLOR_REVERT]</German>
@@ -1915,6 +1927,12 @@
 		<Russian>Large Logistics Manager</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TITLE_TURN</Tag>
+		<English>T%d1</English>
+		<German>R%d1</German>
+		<Russian>Х%d1</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_BUTTON</Tag>
 		<English>Large Logistics Manager (LLM): overview of all transports ([COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT])</English>
 		<German>Large Logistics Manager (LLM): Uebersicht aller Transporter ([COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT])</German>
@@ -1979,6 +1997,12 @@
 		<English>%d1 passengers</English>
 		<German>%d1 Passagiere</German>
 		<Russian>%d1 пасс.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_PASSENGERS_LIST</Tag>
+		<English>Passengers:</English>
+		<German>Passagiere:</German>
+		<Russian>Пассажиры:</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_SLOTS</Tag>
@@ -2257,6 +2281,1458 @@
 		<Russian>Щелчок по строке назначает транспорту этот маршрут или снимает его. Изменения отправляются при закрытии менеджера.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_TYPE_OTHER</Tag>
+		<English>Other automations / on their way</English>
+		<German>Weitere Automatiken / unterwegs</German>
+		<Russian>Другая автоматика / в пути</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_TIP_TYPE_OTHER</Tag>
+		<English>List: all units that move or work on their own and are in no other group: the expert queue and workforce plan, GoTo and queued orders, patrol, treasure, treasure ship, explorers, workers, pioneers, ... Ships are listed here too. They have no routes and no statistics, the list only shows what they are and where, with the treasure they carry. Open it directly: select the unit and Shift + click on its automation button. The button 'Set to manual' of a column ends the automation of that unit.</English>
+		<German>Liste: alle Einheiten, die sich von allein bewegen oder arbeiten und in keiner anderen Gruppe stehen: Expertenwarteschlange und Arbeitsplan, GoTo und Befehlswarteschlange, Patrouille, Schatz, Schatzschiff, Entdecker, Arbeiter, Pioniere, ... Schiffe stehen auch hier. Sie haben keine Routen und keine Statistik, die Liste zeigt nur, was sie sind und wo sie sind, mit dem Schatz, den sie tragen. Direkt öffnen: Einheit auswählen und Shift + Klick auf ihren Automatik-Knopf. Der Knopf 'Auf manuell' einer Spalte beendet die Automatik dieser Einheit.</German>
+		<Russian>Список: все юниты, которые сами движутся или работают и не входят в другие группы: очередь экспертов и план рабочей силы, GoTo и очередь приказов, патруль, сокровище, корабль с сокровищами, разведчики, рабочие, пионеры, ... Корабли тоже здесь. У них нет маршрутов и статистики, список лишь показывает, что это за юниты и где они, с сокровищами на борту. Открыть сразу: выберите юнит и щёлкните по кнопке его автоматики с Shift. Кнопка «Вручную» в столбце отключает автоматику юнита.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_GOTO</Tag>
+		<English>On its way (GoTo / orders)</English>
+		<German>Unterwegs (GoTo / Befehle)</German>
+		<Russian>В пути (GoTo / приказы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_CARRIES</Tag>
+		<English>Carries units</English>
+		<German>Hat Einheiten an Bord</German>
+		<Russian>Перевозит юнитов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_ORD_HEADS</Tag>
+		<English>Heads for %s1</English>
+		<German>Unterwegs nach %s1</German>
+		<Russian>Идёт к %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_ORD_BUILD</Tag>
+		<English>Works on: %s1</English>
+		<German>Arbeitet an: %s1</German>
+		<Russian>Работает: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_HEAD</Tag>
+		<English>Facts</English>
+		<German>Angaben</German>
+		<Russian>Сведения</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_AUTOMATION</Tag>
+		<English>Automation: %s1</English>
+		<German>Automatik: %s1</German>
+		<Russian>Автоматика: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_UNIT</Tag>
+		<English>Unit: %s1</English>
+		<German>Einheit: %s1</German>
+		<Russian>Юнит: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_STRENGTH</Tag>
+		<English>Strength: %d1</English>
+		<German>Stärke: %d1</German>
+		<Russian>Сила: %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_MOVES</Tag>
+		<English>Moves: %d1</English>
+		<German>Bewegung: %d1</German>
+		<Russian>Ходы: %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_TREASURE</Tag>
+		<English>Treasure: %s1</English>
+		<German>Schatz: %s1</German>
+		<Russian>Сокровище: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_TOTAL_UNITS</Tag>
+		<English>Units: %d1 (%d2 land, %d3 sea)</English>
+		<German>Einheiten: %d1 (%d2 an Land, %d3 zur See)</German>
+		<Russian>Юниты: %d1 (%d2 на суше, %d3 на море)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_TOTAL_TREASURE</Tag>
+		<English>All treasures together: %s1</English>
+		<German>Alle Schätze zusammen: %s1</German>
+		<Russian>Все сокровища вместе: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_BY_AUTOMATION</Tag>
+		<English>By automation:</English>
+		<German>Nach Automatik:</German>
+		<Russian>По автоматике:</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_BUTTON</Tag>
+		<English>Export to Excel</English>
+		<German>Export nach Excel</German>
+		<Russian>Экспорт в Excel</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_DONE</Tag>
+		<English>Saved: %s1</English>
+		<German>Gespeichert: %s1</German>
+		<Russian>Сохранено: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_FAIL</Tag>
+		<English>Export failed: %s1</English>
+		<German>Export fehlgeschlagen: %s1</German>
+		<Russian>Ошибка экспорта: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_FILE_MARKET</Tag>
+		<English>Markets</English>
+		<German>Maerkte</German>
+		<Russian>Rynki</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_FILE_GROWTH</Tag>
+		<English>Growth</English>
+		<German>Wachstum</German>
+		<Russian>Rost</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_FILE_BALANCE</Tag>
+		<English>Balance</English>
+		<German>Bilanz</German>
+		<Russian>Balans</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_OVERVIEW</Tag>
+		<English>Overview</English>
+		<German>Übersicht</German>
+		<Russian>Обзор</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_BY_COLONY</Tag>
+		<English>By colony</English>
+		<German>Nach Kolonie</German>
+		<Russian>По колониям</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_BY_GOOD</Tag>
+		<English>By good</English>
+		<German>Nach Ware</German>
+		<Russian>По товарам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_BY_PARTNER</Tag>
+		<English>By partner</English>
+		<German>Nach Partner</German>
+		<Russian>По партнёрам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_HISTORY</Tag>
+		<English>History</English>
+		<German>Verlauf</German>
+		<Russian>История</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_TURNS</Tag>
+		<English>Per turn</English>
+		<German>Pro Runde</German>
+		<Russian>По ходам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_GOODS_TURN</Tag>
+		<English>Goods per turn</English>
+		<German>Waren pro Runde</German>
+		<Russian>Товары по ходам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_META_PLAYER</Tag>
+		<English>Player</English>
+		<German>Spieler</German>
+		<Russian>Игрок</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_META_TURN</Tag>
+		<English>Turn</English>
+		<German>Runde</German>
+		<Russian>Ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_META_EXPORTED</Tag>
+		<English>Exported</English>
+		<German>Exportiert</German>
+		<Russian>Экспортировано</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_META_PERIOD</Tag>
+		<English>Period</English>
+		<German>Zeitraum</German>
+		<Russian>Период</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_META_COLONIES</Tag>
+		<English>Colonies</English>
+		<German>Kolonien</German>
+		<Russian>Колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_PERIOD_ALL</Tag>
+		<English>Whole game</English>
+		<German>Ganzes Spiel</German>
+		<Russian>Вся игра</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_PERIOD_LAST</Tag>
+		<English>Last %d1 turns</English>
+		<German>Letzte %d1 Runden</German>
+		<Russian>Последние %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_PERIOD_FROM</Tag>
+		<English>From turn %d1</English>
+		<German>Ab Runde %d1</German>
+		<Russian>С хода %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_PERIOD_RANGE</Tag>
+		<English>Turns %d1 to %d2</English>
+		<German>Runden %d1 bis %d2</German>
+		<Russian>Ходы с %d1 по %d2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TOTAL</Tag>
+		<English>Total</English>
+		<German>Summe</German>
+		<Russian>Итого</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_GOODS_TITLE</Tag>
+		<English>Goods</English>
+		<German>Waren</German>
+		<Russian>Товары</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SOURCES_TITLE</Tag>
+		<English>Income and expenses by source</English>
+		<German>Einnahmen und Ausgaben nach Quelle</German>
+		<Russian>Доходы и расходы по источникам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_TURN</Tag>
+		<English>Turn</English>
+		<German>Runde</German>
+		<Russian>Ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_GOLD</Tag>
+		<English>Gold</English>
+		<German>Gold</German>
+		<Russian>Золото</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_TREASURY</Tag>
+		<English>Treasury</English>
+		<German>Schatzkammer</German>
+		<Russian>Казна</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_SALES_GOLD</Tag>
+		<English>Gold of all sales</English>
+		<German>Gold aller Verkäufe</German>
+		<Russian>Золото от всех продаж</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_AFRICA</Tag>
+		<English>Custom h.: gold via Africa (part of the gold)</English>
+		<German>Zollhaus: Gold über Afrika (Teil des Golds)</German>
+		<Russian>Таможня: золото через Африку (часть золота)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_PRICE</Tag>
+		<English>Price (Europe, now)</English>
+		<German>Preis (Europa, jetzt)</German>
+		<Russian>Цена (Европа, сейчас)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_COLONIES</Tag>
+		<English>Colonies</English>
+		<German>Kolonien</German>
+		<Russian>Колонии</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_CITIZENS</Tag>
+		<English>Citizens</English>
+		<German>Bürger</German>
+		<Russian>Жители</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_CITIZENS_NOW</Tag>
+		<English>Citizens now</English>
+		<German>Bürger jetzt</German>
+		<Russian>Жителей сейчас</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_ON_PLOTS</Tag>
+		<English>Working on plots</English>
+		<German>Arbeiten auf Feldern</German>
+		<Russian>Работают на клетках</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_IN_BUILDINGS</Tag>
+		<English>Working in buildings</English>
+		<German>Arbeiten in Gebäuden</German>
+		<Russian>Работают в зданиях</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_IDLE</Tag>
+		<English>Without work</English>
+		<German>Ohne Arbeit</German>
+		<Russian>Без работы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_UNITS</Tag>
+		<English>Units outside colonies</English>
+		<German>Einheiten außerhalb der Kolonien</German>
+		<Russian>Юниты вне колоний</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_PRODUCTION_VALUE</Tag>
+		<English>Value of the production (gold per turn)</English>
+		<German>Wert der Produktion (Gold pro Runde)</German>
+		<Russian>Стоимость производства (золото за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_CONSUMPTION_VALUE</Tag>
+		<English>Value of the consumption (gold per turn)</English>
+		<German>Wert des Verbrauchs (Gold pro Runde)</German>
+		<Russian>Стоимость потребления (золото за ход)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_SALES</Tag>
+		<English>Gold of the sales per turn</English>
+		<German>Gold der Verkäufe pro Runde</German>
+		<Russian>Золото от продаж по ходам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_CITIZENS</Tag>
+		<English>Citizens and their work</English>
+		<German>Bürger und ihre Arbeit</German>
+		<Russian>Жители и их работа</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_VALUE</Tag>
+		<English>Value of production and consumption</English>
+		<German>Wert von Produktion und Verbrauch</German>
+		<Russian>Стоимость производства и потребления</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_BALANCE</Tag>
+		<English>Income and expenses per turn</English>
+		<German>Einnahmen und Ausgaben pro Runde</German>
+		<Russian>Доходы и расходы по ходам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_NOTE_MARKET</Tag>
+		<English>The figures follow the period and the colonies of the window; the sheet History holds every recorded turn of the colonies shown. Gold counts the sales on the markets, by the custom houses and of the overflow of the warehouses.</English>
+		<German>Die Zahlen folgen dem Zeitraum und den Kolonien des Fensters; das Blatt Verlauf enthält jede aufgezeichnete Runde der gezeigten Kolonien. Gold zählt die Verkäufe auf den Märkten, über die Zollhäuser und vom Überlauf der Lager.</German>
+		<Russian>Данные соответствуют периоду и колониям окна; лист «История» содержит все записанные ходы показанных колоний. Золото включает продажи на рынках, через таможни и излишки складов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_NOTE_GROWTH</Tag>
+		<English>Made, consumed and gold: per turn on average in the period of the window; the stock is the stock now. The sheets per turn hold every recorded turn. The gold uses the price that Europe pays now.</English>
+		<German>Hergestellt, verbraucht und Gold: pro Runde im Durchschnitt im Zeitraum des Fensters; der Bestand ist der Bestand jetzt. Die Blätter pro Runde enthalten jede aufgezeichnete Runde. Das Gold nutzt den Preis, den Europa jetzt zahlt.</German>
+		<Russian>Произведено, потреблено и золото: в среднем за ход в периоде окна; запас — текущий. Листы по ходам содержат все записанные ходы. Золото считается по цене, которую сейчас платит Европа.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_NOTE_FOOD</Tag>
+		<English>Food is counted as its surplus (made minus consumed), as in the window.</English>
+		<German>Nahrung zählt als ihr Überschuss (hergestellt minus verbraucht), wie im Fenster.</German>
+		<Russian>Еда считается как её излишек (произведено минус потреблено), как в окне.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_NOTE_BALANCE</Tag>
+		<English>Sales count with their taxes as income, the taxes as an expense of their own. The overview and the sheets by colony, good and partner follow the period of the window; the sheet per turn holds every recorded turn.</English>
+		<German>Verkäufe zählen mit ihren Steuern als Einnahme, die Steuern als eigene Ausgabe. Übersicht und die Blätter nach Kolonie, Ware und Partner folgen dem Zeitraum des Fensters; das Blatt pro Runde enthält jede aufgezeichnete Runde.</German>
+		<Russian>Продажи учитываются вместе с налогами как доход, налоги — как отдельный расход. Обзор и листы по колониям, товарам и партнёрам соответствуют периоду окна; лист по ходам содержит все записанные ходы.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_SHEET</Tag>
+		<English>Explanation</English>
+		<German>Erklärung</German>
+		<Russian>Пояснения</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_HEAD_NAME</Tag>
+		<English>Figure</English>
+		<German>Zahl</German>
+		<Russian>Показатель</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_HEAD_TEXT</Tag>
+		<English>What it is and how it comes about</English>
+		<German>Was es ist und wie sie zustande kommt</German>
+		<Russian>Что это и как получается</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_SEC_READ</Tag>
+		<English>How to read this file</English>
+		<German>So liest man diese Datei</German>
+		<Russian>Как читать этот файл</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_READ_SHEETS</Tag>
+		<English>The first sheet (Overview) follows the period and the colony that the window showed when you exported. The sheets per turn and the history hold every turn that the game recorded, whatever the window showed; use the filter arrows in the header row to pick turns, colonies or goods. The columns are sorted by the value that matters most; click the arrow of a column to sort differently.</English>
+		<German>Das erste Blatt (Übersicht) folgt dem Zeitraum und der Kolonie, die das Fenster beim Export zeigte. Die Blätter pro Runde und der Verlauf enthalten jede Runde, die das Spiel aufgezeichnet hat, egal was das Fenster zeigte; mit den Filterpfeilen in der Kopfzeile wählt man Runden, Kolonien oder Waren. Die Spalten sind nach dem wichtigsten Wert sortiert; mit dem Pfeil einer Spalte sortiert man anders.</German>
+		<Russian>Первый лист (Обзор) соответствует периоду и колонии, которые показывало окно при экспорте. Листы по ходам и история содержат все ходы, записанные игрой, независимо от окна; стрелки фильтра в строке заголовка позволяют выбрать ходы, колонии или товары. Столбцы отсортированы по главному показателю; стрелка столбца меняет порядок.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_READ_SINCE</Tag>
+		<English>All figures are recorded only for the human player (also during the autoplay) and only since the version of the mod that brought the statistics: older turns of an old savegame are missing or empty. Nothing is estimated: what the game recorded is what you see.</English>
+		<German>Alle Zahlen werden nur für den menschlichen Spieler aufgezeichnet (auch im Autoplay) und nur seit der Version des Mods, die die Statistik brachte: ältere Runden eines alten Spielstands fehlen oder sind leer. Nichts wird geschätzt: Du siehst, was das Spiel aufgezeichnet hat.</German>
+		<Russian>Все данные записываются только для игрока-человека (в том числе при автоигре) и только с версии мода, в которой появилась статистика: старые ходы старого сохранения отсутствуют или пусты. Ничего не оценивается: вы видите то, что записала игра.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_READ_PERIOD</Tag>
+		<English>Periods that count "the last N turns" start at a block of 10 turns (the game counts the market and ledger figures in blocks), so the period can be a few turns longer than N. A range chosen with Shift + click on the curve is rounded the same way.</English>
+		<German>Zeiträume "die letzten N Runden" beginnen an einem Block von 10 Runden (das Spiel zählt Markt- und Bilanzzahlen in Blöcken), der Zeitraum kann also einige Runden länger als N sein. Ein mit Shift + Klick auf der Kurve gewählter Bereich wird genauso gerundet.</German>
+		<Russian>Периоды «последние N ходов» начинаются с блока из 10 ходов (игра считает данные рынков и баланса блоками), поэтому период может быть на несколько ходов длиннее N. Диапазон, выбранный Shift + щелчком по кривой, округляется так же.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_SEC_SALES</Tag>
+		<English>Where the gold of the sales comes from</English>
+		<German>Woher das Gold der Verkäufe kommt</German>
+		<Russian>Откуда берётся золото от продаж</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_MARKET</Tag>
+		<English>Goods that a colony with a market sold to its own colonists (domestic market) from the surplus of its production; "gold" is what the market paid into the treasury for them. Every turn the game works out per good how much of the production the colonists buy.</English>
+		<German>Waren, die eine Kolonie mit Markt aus dem Überschuss ihrer Produktion an die eigenen Kolonisten verkauft hat (Binnenmarkt); "Gold" ist das, was der Markt dafür in die Schatzkammer zahlte. Jede Runde berechnet das Spiel pro Ware, wie viel der Produktion die Kolonisten kaufen.</German>
+		<Russian>Товары, которые колония с рынком продала собственным колонистам (внутренний рынок) из излишков производства; «золото» — то, что рынок заплатил в казну. Каждый ход игра считает по каждому товару, сколько продукции покупают колонисты.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_CUSTOM</Tag>
+		<English>Goods that the custom house of a colony sold from the overflow of its warehouse to the best port (Europe or Africa, by the trade settings of the custom house) and the gold that this brought, after the taxes.</English>
+		<German>Waren, die das Zollhaus einer Kolonie aus dem Überlauf des Lagers an den besten Hafen (Europa oder Afrika, nach den Handelseinstellungen des Zollhauses) verkauft hat, und das Gold, das das nach Abzug der Steuern brachte.</German>
+		<Russian>Товары, которые таможня колонии продала из излишков склада в лучший порт (Европа или Африка, по настройкам торговли таможни), и вырученное золото после налогов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_AFRICA</Tag>
+		<English>The part of the custom house gold that came from sales in Africa (the rest was sold in Europe). It is already included in the custom house gold, do not add it again.</English>
+		<German>Der Teil des Zollhaus-Golds, der aus Verkäufen in Afrika stammt (der Rest wurde in Europa verkauft). Er ist im Zollhaus-Gold schon enthalten, nicht noch einmal addieren.</German>
+		<Russian>Часть золота таможни, полученная от продаж в Африке (остальное — Европа). Она уже входит в золото таможни, повторно не складывать.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_SURPLUS</Tag>
+		<English>Colonies without a custom house: goods beyond the capacity of the warehouse are sold automatically at a reduced price; amount is the number of goods, gold what it paid.</English>
+		<German>Kolonien ohne Zollhaus: Waren über der Lagerkapazität werden automatisch zu einem verminderten Preis verkauft; Menge ist die Anzahl der Waren, Gold das, was es einbrachte.</German>
+		<Russian>Колонии без таможни: товары сверх вместимости склада продаются автоматически по сниженной цене; количество — число товаров, золото — выручка.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_LOST</Tag>
+		<English>Overflow of the warehouse that could not be sold and was lost. "Value" is what Europe would have paid for these goods at today's price, so it shows what the loss cost. It is not gold that you had.</English>
+		<German>Überlauf des Lagers, der nicht verkauft werden konnte und verloren ging. "Wert" ist, was Europa für diese Waren zum heutigen Preis gezahlt hätte, zeigt also, was der Verlust kostete. Es ist kein Gold, das du hattest.</German>
+		<Russian>Излишки склада, которые не удалось продать и которые пропали. «Стоимость» — сколько заплатила бы Европа за эти товары по сегодняшней цене, то есть во что обошлась потеря. Это не золото, которое у вас было.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_STOCK</Tag>
+		<English>What lies in the warehouses of the colonies shown right now (not a figure of the period).</English>
+		<German>Was gerade in den Lagern der gezeigten Kolonien liegt (kein Wert des Zeitraums).</German>
+		<Russian>Что сейчас лежит на складах показанных колоний (не показатель за период).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_SEC_HIST</Tag>
+		<English>Sheet History</English>
+		<German>Blatt Verlauf</German>
+		<Russian>Лист «История»</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_HIST_TOTAL</Tag>
+		<English>Gold of all sales = market + custom house + overflow sold of that turn (the lost value is not gold and not in it). The columns of the amounts are the same goods in pieces; they stay empty where the game has no amounts for a turn (older savegames).</English>
+		<German>Gold aller Verkäufe = Markt + Zollhaus + verkaufter Überlauf der Runde (der verlorene Wert ist kein Gold und nicht enthalten). Die Spalten der Mengen sind dieselben Waren in Stück; sie bleiben leer, wo das Spiel für eine Runde keine Mengen hat (ältere Spielstände).</German>
+		<Russian>Золото от всех продаж = рынок + таможня + проданные излишки за ход (потерянная стоимость — не золото и сюда не входит). Столбцы количества — те же товары в штуках; они пусты там, где у игры нет количеств за ход (старые сохранения).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_TREASURY</Tag>
+		<English>The gold in the treasury of the player at the end of that turn, as the game recorded it. It is the whole treasury, not only the gold of the sales, and it is independent of the colony that you chose.</English>
+		<German>Das Gold in der Schatzkammer des Spielers am Ende der Runde, wie das Spiel es aufgezeichnet hat. Es ist die ganze Schatzkammer, nicht nur das Gold der Verkäufe, und unabhängig von der gewählten Kolonie.</German>
+		<Russian>Золото в казне игрока в конце хода по записи игры. Это вся казна, а не только золото от продаж, и она не зависит от выбранной колонии.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_BYCOL</Tag>
+		<English>The sheet By colony lists the same figures for every colony and good (only rows with a figure). The sums of the Overview are these rows added up.</English>
+		<German>Das Blatt Nach Kolonie listet dieselben Zahlen für jede Kolonie und Ware (nur Zeilen mit einer Zahl). Die Summen der Übersicht sind diese Zeilen zusammengezählt.</German>
+		<Russian>Лист «По колониям» содержит те же данные по каждой колонии и товару (только строки с данными). Суммы в обзоре — это эти строки, сложенные вместе.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_SEC_GOODS</Tag>
+		<English>Goods (Overview and sheets Goods per turn, By colony)</English>
+		<German>Waren (Übersicht und Blätter Waren pro Runde, Nach Kolonie)</German>
+		<Russian>Товары (обзор и листы «Товары по ходам», «По колониям»)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_MADE</Tag>
+		<English>What the colonies produce per turn: the raw production of the colonists working on plots or in buildings, with the production modifier of the colony (buildings, fathers, ...). In the Overview it is the average per turn over the period; in the sheets per turn it is the figure of that turn.</English>
+		<German>Was die Kolonien pro Runde herstellen: die Rohproduktion der Kolonisten auf Feldern oder in Gebäuden, mit dem Produktionsmodifikator der Kolonie (Gebäude, Väter, ...). In der Übersicht der Durchschnitt pro Runde im Zeitraum, in den Blättern pro Runde der Wert der jeweiligen Runde.</German>
+		<Russian>Что колонии производят за ход: сырая продукция колонистов на клетках или в зданиях с модификатором производства колонии (здания, отцы-основатели и т. д.). В обзоре — среднее за ход за период, на листах по ходам — значение за конкретный ход.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_USED</Tag>
+		<English>What the colonists, the professions and the buildings consume per turn (for example the food of the citizens, the raw material of a workshop). Same averages as above.</English>
+		<German>Was Kolonisten, Berufe und Gebäude pro Runde verbrauchen (z. B. die Nahrung der Bürger, der Rohstoff einer Werkstatt). Dieselben Durchschnitte wie oben.</German>
+		<Russian>Что за ход потребляют колонисты, профессии и здания (например, еда жителей, сырьё мастерской). Те же средние, что выше.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_SURPLUS</Tag>
+		<English>Made minus consumed. Positive: the stock grows (or goes to the market); negative: it shrinks. The surplus of food decides about the growth of the colonies.</English>
+		<German>Hergestellt minus verbraucht. Positiv: der Bestand wächst (oder geht auf den Markt); negativ: er schrumpft. Der Nahrungsüberschuss entscheidet über das Wachstum der Kolonien.</German>
+		<Russian>Произведено минус потреблено. Плюс: запас растёт (или уходит на рынок); минус: сокращается. Излишек еды определяет рост колоний.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_FOOD</Tag>
+		<English>Food is shown as its surplus everywhere (like in the window): "made" is what is left after the consumption, "consumed" is the deficit, so that made minus consumed stays the same.</English>
+		<German>Nahrung wird überall als ihr Überschuss gezeigt (wie im Fenster): "hergestellt" ist, was nach dem Verbrauch bleibt, "verbraucht" ist das Defizit, so dass hergestellt minus verbraucht gleich bleibt.</German>
+		<Russian>Еда везде показана как её излишек (как в окне): «произведено» — то, что остаётся после потребления, «потреблено» — дефицит, так что разность не меняется.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_STOCK</Tag>
+		<English>The amount in the warehouses: in the Overview and the sheet By colony the stock now, in the sheet Goods per turn the stock at the end of that turn.</English>
+		<German>Die Menge in den Lagern: in der Übersicht und im Blatt Nach Kolonie der Bestand jetzt, im Blatt Waren pro Runde der Bestand am Ende der Runde.</German>
+		<Russian>Количество на складах: в обзоре и на листе «По колониям» — запас сейчас, на листе «Товары по ходам» — запас в конце хода.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_VALUE</Tag>
+		<English>Value in gold per turn = amount made per turn times the price that Europe pays for the good now. The price is today's price for all turns, so the value of old turns is not what it was then; the value of food and of the yields that are no goods (bells, crosses, hammers, ...) is not counted in the sums.</English>
+		<German>Wert in Gold pro Runde = hergestellte Menge pro Runde mal dem Preis, den Europa jetzt für die Ware zahlt. Der Preis ist der heutige für alle Runden, der Wert alter Runden ist also nicht der damalige; Nahrung und die Erträge, die keine Waren sind (Glocken, Kreuze, Hämmer, ...), zählen in den Summen nicht mit.</German>
+		<Russian>Стоимость в золоте за ход = произведённое за ход количество × цена, которую Европа платит за товар сейчас. Цена сегодняшняя для всех ходов, поэтому стоимость старых ходов не равна тогдашней; еда и виды продукции, не являющиеся товарами (колокола, кресты, молотки и т. д.), в суммах не учитываются.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_SEC_TURNS</Tag>
+		<English>Sheet Per turn</English>
+		<German>Blatt Pro Runde</German>
+		<Russian>Лист «По ходам»</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_COLONIES</Tag>
+		<English>The number of colonies of the player in that turn (colonies that were lost are not counted any more).</English>
+		<German>Die Anzahl der Kolonien des Spielers in der Runde (verlorene Kolonien zählen nicht mehr).</German>
+		<Russian>Число колоний игрока в этот ход (потерянные колонии больше не считаются).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_CITIZENS</Tag>
+		<English>All colonists that live in the colonies (the citizens of the colony list).</English>
+		<German>Alle Kolonisten, die in den Kolonien leben (die Bürger der Kolonieliste).</German>
+		<Russian>Все колонисты, живущие в колониях (жители из списка колонии).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_PLOTS</Tag>
+		<English>Citizens whose profession works a plot (farmer, fisher, lumberjack, miner, ...).</English>
+		<German>Bürger, deren Beruf ein Feld bearbeitet (Bauer, Fischer, Holzfäller, Bergarbeiter, ...).</German>
+		<Russian>Жители, чья профессия работает на клетке (фермер, рыбак, лесоруб, шахтёр и т. д.).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_BUILDINGS</Tag>
+		<English>Citizens that work in a building of the colony (carpenter, weaver, blacksmith, ...).</English>
+		<German>Bürger, die in einem Gebäude der Kolonie arbeiten (Zimmermann, Weber, Schmied, ...).</German>
+		<Russian>Жители, работающие в здании колонии (плотник, ткач, кузнец и т. д.).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_IDLE</Tag>
+		<English>Colonists in a colony that have no profession of a citizen (no work). They eat but make nothing.</English>
+		<German>Kolonisten in einer Kolonie ohne Bürgerberuf (ohne Arbeit). Sie essen, stellen aber nichts her.</German>
+		<Russian>Колонисты в колонии без профессии жителя (без работы). Они едят, но ничего не производят.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_UNITS</Tag>
+		<English>Units of the player outside the colonies, without the goods that lie in cargo slots (they count as units too). Only in the figures of all colonies, not of a single colony.</English>
+		<German>Einheiten des Spielers außerhalb der Kolonien, ohne die Waren in Laderäumen (die zählen auch als Einheiten). Nur in den Zahlen aller Kolonien, nicht einer einzelnen Kolonie.</German>
+		<Russian>Юниты игрока вне колоний, без товаров в грузовых слотах (они тоже считаются юнитами). Только в данных по всем колониям, не по одной.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_PRODVAL</Tag>
+		<English>Sum over all goods of (made times the price of today): the gold per turn that the production would bring. The consumption column is the same for what is consumed.</English>
+		<German>Summe über alle Waren von (hergestellt mal heutiger Preis): das Gold pro Runde, das die Produktion einbringen würde. Die Spalte Verbrauch ist dasselbe für das Verbrauchte.</German>
+		<Russian>Сумма по всем товарам (произведено × сегодняшняя цена): золото за ход, которое принесло бы производство. Столбец потребления — то же для потреблённого.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_SEC_LEDGER</Tag>
+		<English>The ledger (all sheets)</English>
+		<German>Das Hauptbuch (alle Blätter)</German>
+		<Russian>Книга учёта (все листы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_LEDGER</Tag>
+		<English>Every change of the treasury of the player is entered in a ledger with its kind (the sources below), the colony, the good and the partner, when the game knows them. Income is every gold that came in, expenses every gold that went out; the figures are whole gold pieces.</English>
+		<German>Jede Änderung der Schatzkammer des Spielers wird mit ihrer Art (den Quellen unten), der Kolonie, der Ware und dem Partner in ein Hauptbuch eingetragen, soweit das Spiel sie kennt. Einnahmen ist jedes Gold, das hereinkam, Ausgaben jedes Gold, das hinausging; die Zahlen sind ganze Goldstücke.</German>
+		<Russian>Каждое изменение казны игрока записывается в книгу учёта с видом (источники ниже), колонией, товаром и партнёром, если игра их знает. Доход — всё золото, которое поступило, расход — всё, что ушло; числа — целые золотые.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_NET</Tag>
+		<English>Balance = income minus expenses. Per turn = the balance divided by the number of turns of the period (the turns since the ledger started for the whole game). Share of income / expenses = the part of this source in all income / all expenses.</English>
+		<German>Saldo = Einnahmen minus Ausgaben. Pro Runde = der Saldo geteilt durch die Zahl der Runden des Zeitraums (beim ganzen Spiel die Runden seit Beginn des Hauptbuchs). Anteil an Einnahmen / Ausgaben = der Anteil dieser Quelle an allen Einnahmen / Ausgaben.</German>
+		<Russian>Сальдо = доход минус расход. За ход = сальдо, делённое на число ходов периода (для всей игры — ходы с начала книги учёта). Доля дохода / расхода — доля этого источника во всех доходах / расходах.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_TAX</Tag>
+		<English>Sales count with their taxes: the gold that arrives is what is left after the tax, so the tax is added to the income of the sale and shown as an expense in the kind Taxes (tax = gold received x rate / (100 - rate)). Income of the sales is therefore the price before taxes.</English>
+		<German>Verkäufe zählen mit ihren Steuern: das Gold, das ankommt, ist, was nach der Steuer bleibt; die Steuer wird daher zur Einnahme des Verkaufs addiert und als Ausgabe in der Art Steuern gezeigt (Steuer = erhaltenes Gold x Satz / (100 - Satz)). Die Einnahme der Verkäufe ist also der Preis vor Steuern.</German>
+		<Russian>Продажи учитываются вместе с налогами: поступающее золото — то, что осталось после налога, поэтому налог прибавляется к доходу от продажи и показывается как расход в виде «Налоги» (налог = полученное золото × ставка / (100 − ставка)). Доход от продаж — это цена до налогов.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_TREASURY</Tag>
+		<English>Sheet Per turn: the treasury at the end of the turn (as recorded; empty before the game began to record it). It does not have to equal the sum of the balances because gold also changes in ways that the ledger puts into Other.</English>
+		<German>Blatt Pro Runde: die Schatzkammer am Ende der Runde (wie aufgezeichnet; leer vor Beginn der Aufzeichnung). Sie muss nicht der Summe der Salden entsprechen, weil sich Gold auch auf Wegen ändert, die das Hauptbuch unter Sonstiges verbucht.</German>
+		<Russian>Лист «По ходам»: казна в конце хода (по записи; пусто до начала записи). Она не обязана равняться сумме сальдо, так как золото меняется и способами, которые книга учёта относит к «Прочее».</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_SPLIT</Tag>
+		<English>The sheets By colony, By good and By partner split the same income and expenses of the period of the window by the colony that earned it, the good that was traded and the partner (Europe, Africa, Port Royal, a native village, another country). Rows named after a rest hold the gold that the game could not assign to one of them.</English>
+		<German>Die Blätter Nach Kolonie, Nach Ware und Nach Partner teilen dieselben Einnahmen und Ausgaben des Zeitraums des Fensters nach der Kolonie, die sie erzielte, der gehandelten Ware und dem Partner (Europa, Afrika, Port Royal, ein Dorf der Eingeborenen, ein anderes Land). Zeilen, die nach einem Rest benannt sind, enthalten das Gold, das das Spiel keinem davon zuordnen konnte.</German>
+		<Russian>Листы «По колониям», «По товарам» и «По партнёрам» разбивают те же доходы и расходы периода окна по колонии, которая их получила, товару и партнёру (Европа, Африка, Порт-Рояль, деревня туземцев, другая страна). Строки с названием «остаток» содержат золото, которое игра не смогла отнести ни к одному из них.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_SEC_KINDS</Tag>
+		<English>The sources (kinds of the ledger)</English>
+		<German>Die Quellen (Arten des Hauptbuchs)</German>
+		<Russian>Источники (виды книги учёта)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_0</Tag>
+		<English>Gold changes that fit no other kind.</English>
+		<German>Goldänderungen, die zu keiner anderen Art passen.</German>
+		<Russian>Изменения золота, не подходящие под другие виды.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_1</Tag>
+		<English>Goods sold to Europe and bought from it (the king's harbor): sold goods are income, bought goods are expenses.</English>
+		<German>Waren, die nach Europa verkauft und von dort gekauft wurden (Hafen des Königs): verkaufte Waren sind Einnahmen, gekaufte Ausgaben.</German>
+		<Russian>Товары, проданные в Европу и купленные там (порт короля): проданные — доход, купленные — расход.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_2</Tag>
+		<English>The same for the harbor of Africa.</English>
+		<German>Dasselbe für den Hafen von Afrika.</German>
+		<Russian>То же для порта Африки.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_3</Tag>
+		<English>The same for Port Royal (with its port tax).</English>
+		<German>Dasselbe für Port Royal (mit seiner Hafensteuer).</German>
+		<Russian>То же для Порт-Рояля (с портовым налогом).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_4</Tag>
+		<English>Gold that the markets of the colonies paid for goods sold to the colonists (see Markets).</English>
+		<German>Gold, das die Märkte der Kolonien für an die Kolonisten verkaufte Waren zahlten (siehe Märkte).</German>
+		<Russian>Золото, которое рынки колоний заплатили за товары, проданные колонистам (см. «Рынки»).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_5</Tag>
+		<English>Gold of the custom houses from goods sold to Europe or Africa (see Markets).</English>
+		<German>Gold der Zollhäuser aus Waren, die nach Europa oder Afrika verkauft wurden (siehe Märkte).</German>
+		<Russian>Золото таможен от товаров, проданных в Европу или Африку (см. «Рынки»).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_6</Tag>
+		<English>Gold of the overflow of warehouses of colonies without a custom house that was sold automatically (see Markets).</English>
+		<German>Gold aus dem Lagerüberlauf von Kolonien ohne Zollhaus, der automatisch verkauft wurde (siehe Märkte).</German>
+		<Russian>Золото от излишков складов колоний без таможни, проданных автоматически (см. «Рынки»).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_7</Tag>
+		<English>Trading with the natives: goods sold to them are income, goods bought from them are expenses.</English>
+		<German>Handel mit den Eingeborenen: an sie verkaufte Waren sind Einnahmen, von ihnen gekaufte Ausgaben.</German>
+		<Russian>Торговля с туземцами: проданные им товары — доход, купленные у них — расход.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_8</Tag>
+		<English>The taxes that were taken from the sales (see the explanation of the taxes above). Only expenses.</English>
+		<German>Die Steuern, die von den Verkäufen abgezogen wurden (siehe die Erklärung der Steuern oben). Nur Ausgaben.</German>
+		<Russian>Налоги, удержанные с продаж (см. пояснение о налогах выше). Только расход.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_9</Tag>
+		<English>Buying and selling units and colonists (immigrants, ships, slaves, stolen immigrants).</English>
+		<German>Kauf und Verkauf von Einheiten und Kolonisten (Einwanderer, Schiffe, Sklaven, gestohlene Einwanderer).</German>
+		<Russian>Покупка и продажа юнитов и колонистов (иммигранты, корабли, рабы, украденные иммигранты).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_10</Tag>
+		<English>Training of units and the equipment that is bought for them (muskets, horses, tools, ...).</English>
+		<German>Ausbildung von Einheiten und die dafür gekaufte Ausrüstung (Musketen, Pferde, Werkzeuge, ...).</German>
+		<Russian>Обучение юнитов и покупаемое для них снаряжение (мушкеты, лошади, инструменты и т. д.).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_11</Tag>
+		<English>Gold paid to hurry the building of buildings, units and improvements.</English>
+		<German>Gold, das für das Beschleunigen von Gebäuden, Einheiten und Verbesserungen gezahlt wurde.</German>
+		<Russian>Золото, уплаченное за ускорение строительства зданий, юнитов и улучшений.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_12</Tag>
+		<English>Buying plots of land from the natives or others, and the gold that sellers got.</English>
+		<German>Kauf von Land von den Eingeborenen oder anderen, und das Gold, das Verkäufer erhielten.</German>
+		<Russian>Покупка земли у туземцев или других и золото, полученное продавцами.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_13</Tag>
+		<English>The upkeep that the military units cost per turn.</English>
+		<German>Der Unterhalt, den die Militäreinheiten pro Runde kosten.</German>
+		<Russian>Содержание, которое стоят военные юниты за ход.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_14</Tag>
+		<English>Treasures that were sold (with their taxes) and the gold from plundered or conquered colonies.</English>
+		<German>Verkaufte Schätze (mit ihren Steuern) und das Gold aus geplünderten oder eroberten Kolonien.</German>
+		<Russian>Проданные сокровища (с налогами) и золото из разграбленных или завоёванных колоний.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_15</Tag>
+		<English>Gold from or for random events and rewards.</English>
+		<German>Gold aus oder für Zufallsereignisse und Belohnungen.</German>
+		<Russian>Золото от случайных событий и наград или за них.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_16</Tag>
+		<English>Payments to and from the king and the church.</English>
+		<German>Zahlungen an den König und die Kirche und von ihnen.</German>
+		<Russian>Платежи королю и церкви и от них.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_17</Tag>
+		<English>Payments of diplomacy: demands, tribute and gifts to and from other countries.</English>
+		<German>Zahlungen der Diplomatie: Forderungen, Tribut und Geschenke an und von anderen Ländern.</German>
+		<Russian>Дипломатические платежи: требования, дань и подарки другим странам и от них.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_18</Tag>
+		<English>Gold that was stolen or lost.</English>
+		<German>Gold, das gestohlen wurde oder verloren ging.</German>
+		<Russian>Золото, которое украли или потеряли.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_19</Tag>
+		<English>Other gold of the colonies that fits none of the colony sources above.</English>
+		<German>Anderes Gold der Kolonien, das zu keiner der Kolonie-Quellen oben passt.</German>
+		<Russian>Прочее золото колоний, не подходящее ни под один из источников колоний выше.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_FOOD</Tag>
+		<English>Food surplus</English>
+		<German>Nahrungsüberschuss</German>
+		<Russian>Излишек еды</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_GOODS_MADE</Tag>
+		<English>Goods made (pieces)</English>
+		<German>Waren hergestellt (Stück)</German>
+		<Russian>Товаров произведено (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_GOODS_STOCK</Tag>
+		<English>Goods in stock (pieces)</English>
+		<German>Waren im Lager (Stück)</German>
+		<Russian>Товаров на складе (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_SALES_CUM</Tag>
+		<English>Sales, running total (gold)</English>
+		<German>Verkäufe, laufende Summe (Gold)</German>
+		<Russian>Продажи нарастающим итогом (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_COL_RUNNING</Tag>
+		<English>Balance, running total (gold)</English>
+		<German>Saldo, laufende Summe (Gold)</German>
+		<Russian>Сальдо нарастающим итогом (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_FOOD</Tag>
+		<English>Food surplus per turn</English>
+		<German>Nahrungsüberschuss pro Runde</German>
+		<Russian>Излишек еды за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_HAMMERS</Tag>
+		<English>Hammers per turn</English>
+		<German>Hämmer pro Runde</German>
+		<Russian>Молотки за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_GOODS_MADE</Tag>
+		<English>Goods made per turn (pieces)</English>
+		<German>Hergestellte Waren pro Runde (Stück)</German>
+		<Russian>Произведено товаров за ход (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_GOODS_STOCK</Tag>
+		<English>Goods in the warehouses (pieces)</English>
+		<German>Waren in den Lagern (Stück)</German>
+		<Russian>Товары на складах (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TOTAL_SALES</Tag>
+		<English>Gold of all sales per turn</English>
+		<German>Gold aller Verkäufe pro Runde</German>
+		<Russian>Золото от всех продаж за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_AMOUNTS</Tag>
+		<English>Goods sold per turn (pieces)</English>
+		<German>Verkaufte Waren pro Runde (Stück)</German>
+		<Russian>Продано товаров за ход (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_LOST</Tag>
+		<English>Lost overflow per turn (pieces)</English>
+		<German>Verlorener Überlauf pro Runde (Stück)</German>
+		<Russian>Потерянные излишки за ход (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_SALES_CUM</Tag>
+		<English>Sales, running total</English>
+		<German>Verkäufe, laufende Summe</German>
+		<Russian>Продажи нарастающим итогом</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_NET</Tag>
+		<English>Balance per turn</English>
+		<German>Saldo pro Runde</German>
+		<Russian>Сальдо за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_INCOME_BY</Tag>
+		<English>Income by source per turn</English>
+		<German>Einnahmen nach Quelle pro Runde</German>
+		<Russian>Доход по источникам за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_EXPENSES_BY</Tag>
+		<English>Expenses by source per turn</English>
+		<German>Ausgaben nach Quelle pro Runde</German>
+		<Russian>Расход по источникам за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_RUNNING</Tag>
+		<English>Balance, running total</English>
+		<German>Saldo, laufende Summe</German>
+		<Russian>Сальдо нарастающим итогом</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_FOODCOL</Tag>
+		<English>Sheet Per turn: the surplus of the food of the colonies in that turn (food made minus what the citizens and buildings eat; negative: a deficit). The same figure as the curve of the food in the window.</English>
+		<German>Blatt Pro Runde: der Nahrungsüberschuss der Kolonien in der Runde (hergestellte Nahrung minus das, was Bürger und Gebäude essen; negativ: ein Defizit). Dieselbe Zahl wie die Kurve der Nahrung im Fenster.</German>
+		<Russian>Лист «По ходам»: излишек еды колоний в этот ход (произведённая еда минус то, что съедают жители и здания; минус — дефицит). То же число, что на кривой еды в окне.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_HAMMERSCOL</Tag>
+		<English>Sheet Per turn: the hammers (production) that the colonies made in that turn.</English>
+		<German>Blatt Pro Runde: die Hämmer (Produktion), die die Kolonien in der Runde herstellten.</German>
+		<Russian>Лист «По ходам»: молотки (производство), произведённые колониями в этот ход.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_GS_PIECES</Tag>
+		<English>Sheet Per turn: all goods made in that turn, and all goods that lay in the warehouses at its end, in pieces (not in gold; without food, bells, crosses, hammers and the other yields that are no goods).</English>
+		<German>Blatt Pro Runde: alle in der Runde hergestellten Waren und alle Waren, die am Ende in den Lagern lagen, in Stück (nicht in Gold; ohne Nahrung, Glocken, Kreuze, Hämmer und die anderen Erträge, die keine Waren sind).</German>
+		<Russian>Лист «По ходам»: все товары, произведённые за ход, и все товары на складах в конце хода, в штуках (не в золоте; без еды, колоколов, крестов, молотков и других видов продукции, не являющихся товарами).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_MS_CUM</Tag>
+		<English>Sheet History: the gold of all sales added up from the first turn of the sheet to that turn (running total).</English>
+		<German>Blatt Verlauf: das Gold aller Verkäufe von der ersten Runde des Blatts bis zu dieser Runde zusammengezählt (laufende Summe).</German>
+		<Russian>Лист «История»: золото от всех продаж, сложенное с первого хода листа до этого хода (нарастающий итог).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_BS_RUNNING</Tag>
+		<English>Sheet Per turn, last column: the balance (income minus expenses) added up from the first turn of the sheet to that turn. It shows whether the colonies earned or lost gold over time, independent of purchases that the treasury also reflects.</English>
+		<German>Blatt Pro Runde, letzte Spalte: der Saldo (Einnahmen minus Ausgaben) von der ersten Runde des Blatts bis zu dieser Runde zusammengezählt. Er zeigt, ob über die Zeit Gold verdient oder verloren wurde.</German>
+		<Russian>Лист «По ходам», последний столбец: сальдо (доход минус расход), сложенное с первого хода листа до этого хода. Показывает, зарабатывалось или терялось золото со временем.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_BUTTON_TR</Tag>
+		<English>Export to Excel</English>
+		<German>Export nach Excel</German>
+		<Russian>Экспорт в Excel</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_FILE_TRANSPORTS</Tag>
+		<English>Transports</English>
+		<German>Transporter</German>
+		<Russian>Транспорт</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_TITLE</Tag>
+		<English>Transport statistics: %s1</English>
+		<German>Transportstatistik: %s1</German>
+		<Russian>Статистика транспорта: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_META_GROUP</Tag>
+		<English>Group</English>
+		<German>Gruppe</German>
+		<Russian>Группа</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_META_COUNT</Tag>
+		<English>Transports</English>
+		<German>Transporter</German>
+		<Russian>Транспортов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_PERIOD</Tag>
+		<English>Everything since the transports are in service</English>
+		<German>Alles seit die Transporter im Dienst sind</German>
+		<Russian>Всё время с начала службы транспортов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_NONE</Tag>
+		<English>No transports with statistics in this group</English>
+		<German>Keine Transporter mit Statistik in dieser Gruppe</German>
+		<Russian>В этой группе нет транспортов со статистикой</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_HEAD</Tag>
+		<English>Figure</English>
+		<German>Zahl</German>
+		<Russian>Показатель</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_TURNS</Tag>
+		<English>Turns in service (all transports added up)</English>
+		<German>Runden im Dienst (alle Transporter zusammen)</German>
+		<Russian>Ходов в службе (все транспорты вместе)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_EARN</Tag>
+		<English>Earnings (gold)</English>
+		<German>Gewinn (Gold)</German>
+		<Russian>Прибыль (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_EARN_TURN</Tag>
+		<English>Earnings per turn in service (gold)</English>
+		<German>Gewinn pro Runde im Dienst (Gold)</German>
+		<Russian>Прибыль за ход службы (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_VALUE</Tag>
+		<English>Unloaded value before taxes and fees (gold)</English>
+		<German>Entladener Wert vor Steuern und Gebühren (Gold)</German>
+		<Russian>Стоимость выгруженного до налогов и сборов (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_PAID</Tag>
+		<English>Paid for goods (gold)</English>
+		<German>Für Waren bezahlt (Gold)</German>
+		<Russian>Заплачено за товары (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_TAX</Tag>
+		<English>Taxes and fees (gold)</English>
+		<German>Steuern und Gebühren (Gold)</German>
+		<Russian>Налоги и сборы (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_EUROPE</Tag>
+		<English>Revenue Europe (gold)</English>
+		<German>Einnahmen Europa (Gold)</German>
+		<Russian>Доход от Европы (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_AFRICA</Tag>
+		<English>Revenue Africa (gold)</English>
+		<German>Einnahmen Afrika (Gold)</German>
+		<Russian>Доход от Африки (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_ROYAL</Tag>
+		<English>Revenue Port Royal (gold)</English>
+		<German>Einnahmen Port Royal (Gold)</German>
+		<Russian>Доход от Порт-Рояля (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_DEALS</Tag>
+		<English>Revenue deals (gold)</English>
+		<German>Einnahmen Handel (Gold)</German>
+		<Russian>Доход от сделок (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_COLONY</Tag>
+		<English>Unloaded in colonies, at the price of Europe (gold)</English>
+		<German>In Kolonien entladen, zum Preis von Europa (Gold)</German>
+		<Russian>Выгружено в колониях по цене Европы (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_UTIL</Tag>
+		<English>Utilization of the slots (%)</English>
+		<German>Auslastung der Ladeplätze (%)</German>
+		<Russian>Загрузка грузовых слотов (%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_EMPTY</Tag>
+		<English>Turns empty (%)</English>
+		<German>Runden leer (%)</German>
+		<Russian>Ходов пустыми (%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_HALF</Tag>
+		<English>Turns up to half full (%)</English>
+		<German>Runden bis halb voll (%)</German>
+		<Russian>Ходов до половины загрузки (%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_FULL</Tag>
+		<English>Turns fully loaded (%)</English>
+		<German>Runden voll beladen (%)</German>
+		<Russian>Ходов с полной загрузкой (%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_IDLE</Tag>
+		<English>Turns standing still (%)</English>
+		<German>Runden Stillstand (%)</German>
+		<Russian>Ходов простоя (%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_GOODS</Tag>
+		<English>Goods on board per turn in service (pieces)</English>
+		<German>Waren an Bord pro Runde im Dienst (Stück)</German>
+		<Russian>Товаров на борту за ход службы (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_MARGIN</Tag>
+		<English>Margin on the paid goods (%)</English>
+		<German>Marge auf die bezahlten Waren (%)</German>
+		<Russian>Маржа на купленные товары (%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_NEAR</Tag>
+		<English>Turns near an enemy</English>
+		<German>Runden nahe einem Feind</German>
+		<Russian>Ходов рядом с врагом</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_STOPS</Tag>
+		<English>Stops because of enemies</English>
+		<German>Halte wegen Feinden</German>
+		<Russian>Остановок из-за врагов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_F_ATTACKED</Tag>
+		<English>Times attacked</English>
+		<German>Angriffe auf den Transporter</German>
+		<Russian>Нападений на транспорт</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_NAME</Tag>
+		<English>Transport</English>
+		<German>Transporter</German>
+		<Russian>Транспорт</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_KIND</Tag>
+		<English>Kind</English>
+		<German>Art</German>
+		<Russian>Вид</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_ROUTES</Tag>
+		<English>Routes</English>
+		<German>Routen</German>
+		<Russian>Маршруты</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_TURNS</Tag>
+		<English>Turns in service</English>
+		<German>Runden im Dienst</German>
+		<Russian>Ходов в службе</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_EMPTY</Tag>
+		<English>Turns empty</English>
+		<German>Runden leer</German>
+		<Russian>Ходов пустым</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_UTIL</Tag>
+		<English>Utilization (%)</English>
+		<German>Auslastung (%)</German>
+		<Russian>Загрузка (%)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_VALUE</Tag>
+		<English>Value unloaded (gold)</English>
+		<German>Entladener Wert (Gold)</German>
+		<Russian>Стоимость выгруженного (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_PAID</Tag>
+		<English>Paid (gold)</English>
+		<German>Bezahlt (Gold)</German>
+		<Russian>Заплачено (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_TAX</Tag>
+		<English>Taxes and fees (gold)</English>
+		<German>Steuern und Gebühren (Gold)</German>
+		<Russian>Налоги и сборы (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_EARN</Tag>
+		<English>Earnings (gold)</English>
+		<German>Gewinn (Gold)</German>
+		<Russian>Прибыль (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_EARN_TURN</Tag>
+		<English>Earnings per turn (gold)</English>
+		<German>Gewinn pro Runde (Gold)</German>
+		<Russian>Прибыль за ход (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_IDLE</Tag>
+		<English>Turns standing still</English>
+		<German>Runden Stillstand</German>
+		<Russian>Ходов простоя</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_GOODS_TURN</Tag>
+		<English>Goods per turn (pieces)</English>
+		<German>Waren pro Runde (Stück)</German>
+		<Russian>Товаров за ход (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_SOLD</Tag>
+		<English>Sold (pieces)</English>
+		<German>Verkauft (Stück)</German>
+		<Russian>Продано (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_SOLD_GOLD</Tag>
+		<English>Sold (gold)</English>
+		<German>Verkauft (Gold)</German>
+		<Russian>Продано (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_BOUGHT</Tag>
+		<English>Bought (pieces)</English>
+		<German>Gekauft (Stück)</German>
+		<Russian>Куплено (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_BOUGHT_GOLD</Tag>
+		<English>Bought (gold)</English>
+		<German>Gekauft (Gold)</German>
+		<Russian>Куплено (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_COLONY_AMOUNT</Tag>
+		<English>Unloaded in colonies (pieces)</English>
+		<German>In Kolonien entladen (Stück)</German>
+		<Russian>Выгружено в колониях (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_COLONY_VALUE</Tag>
+		<English>Unloaded in colonies (gold value)</English>
+		<German>In Kolonien entladen (Goldwert)</German>
+		<Russian>Выгружено в колониях (в золоте)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_DEAL_AMOUNT</Tag>
+		<English>Deals (pieces)</English>
+		<German>Handel (Stück)</German>
+		<Russian>Сделки (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_SELL_PRICE</Tag>
+		<English>Average sale price</English>
+		<German>Durchschnittlicher Verkaufspreis</German>
+		<Russian>Средняя цена продажи</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_BUY_PRICE</Tag>
+		<English>Average purchase price</English>
+		<German>Durchschnittlicher Einkaufspreis</German>
+		<Russian>Средняя цена покупки</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_PLACE</Tag>
+		<English>Destination</English>
+		<German>Ziel</German>
+		<Russian>Пункт назначения</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_PLACE_AMOUNT</Tag>
+		<English>Goods (pieces)</English>
+		<German>Waren (Stück)</German>
+		<Russian>Товары (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_PLACE_VALUE</Tag>
+		<English>Value (gold)</English>
+		<German>Wert (Gold)</German>
+		<Russian>Стоимость (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_PLACE_IDLE</Tag>
+		<English>Turns standing still</English>
+		<German>Runden Stillstand</German>
+		<Russian>Ходов простоя</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_RECEIVED</Tag>
+		<English>Gold received</English>
+		<German>Gold erhalten</German>
+		<Russian>Получено золота</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_PAID_TURN</Tag>
+		<English>Gold paid</English>
+		<German>Gold bezahlt</German>
+		<Russian>Заплачено золота</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_EARN_NET</Tag>
+		<English>Earnings (gold)</English>
+		<German>Gewinn (Gold)</German>
+		<Russian>Прибыль (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_COLONY_TURN</Tag>
+		<English>Value unloaded in colonies (gold)</English>
+		<German>In Kolonien entladener Wert (Gold)</German>
+		<Russian>Стоимость выгруженного в колониях (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_ONBOARD</Tag>
+		<English>Goods on board (pieces)</English>
+		<German>Waren an Bord (Stück)</German>
+		<Russian>Товаров на борту (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_UNLOADED</Tag>
+		<English>Goods unloaded (pieces)</English>
+		<German>Waren entladen (Stück)</German>
+		<Russian>Выгружено товаров (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_TR_COL_RUNNING</Tag>
+		<English>Earnings, running total (gold)</English>
+		<German>Gewinn, laufende Summe (Gold)</German>
+		<Russian>Прибыль нарастающим итогом (золото)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_TRANSPORTS</Tag>
+		<English>Transports</English>
+		<German>Transporter</German>
+		<Russian>Транспорты</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_DESTINATIONS</Tag>
+		<English>Destinations</English>
+		<German>Ziele</German>
+		<Russian>Пункты назначения</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_EARN</Tag>
+		<English>Earnings by transport</English>
+		<German>Gewinn nach Transporter</German>
+		<Russian>Прибыль по транспортам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_GOODS</Tag>
+		<English>Gold by good</English>
+		<German>Gold nach Ware</German>
+		<Russian>Золото по товарам</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_RECEIVED</Tag>
+		<English>Gold received and paid per turn</English>
+		<German>Erhaltenes und bezahltes Gold pro Runde</German>
+		<Russian>Полученное и уплаченное золото за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_NET</Tag>
+		<English>Earnings per turn</English>
+		<German>Gewinn pro Runde</German>
+		<Russian>Прибыль за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_RUNNING</Tag>
+		<English>Earnings, running total</English>
+		<German>Gewinn, laufende Summe</German>
+		<Russian>Прибыль нарастающим итогом</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_COLONY</Tag>
+		<English>Value unloaded in colonies per turn</English>
+		<German>In Kolonien entladener Wert pro Runde</German>
+		<Russian>Стоимость выгруженного в колониях за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_ONBOARD</Tag>
+		<English>Goods on board per turn (pieces)</English>
+		<German>Waren an Bord pro Runde (Stück)</German>
+		<Russian>Товаров на борту за ход (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_CHART_TR_UNLOADED</Tag>
+		<English>Goods unloaded per turn (pieces)</English>
+		<German>Entladene Waren pro Runde (Stück)</German>
+		<Russian>Выгружено товаров за ход (шт.)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_SEC</Tag>
+		<English>Transport statistics (all sheets)</English>
+		<German>Transportstatistik (alle Blätter)</German>
+		<Russian>Статистика транспорта (все листы)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_GROUP</Tag>
+		<English>The file holds the transports of the group that the window showed when you exported (routes, manual, full automatic or native traders), with the land / sea choice of the window but without the search. The figures are everything since the transports are in service; the game records them for every own transport.</English>
+		<German>Die Datei enthält die Transporter der Gruppe, die das Fenster beim Export zeigte (Routen, manuell, Vollautomatik oder Eingeborenen-Händler), mit der Land-/See-Auswahl des Fensters, aber ohne die Suche. Die Zahlen gelten für die ganze Zeit seit die Transporter im Dienst sind; das Spiel zeichnet sie für jeden eigenen Transporter auf.</German>
+		<Russian>Файл содержит транспорты группы, которую показывало окно при экспорте (маршруты, вручную, полный автомат или торговцы туземцев), с выбором суша / море, но без поиска. Данные — за всё время службы; игра записывает их для каждого собственного транспорта.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_EARN</Tag>
+		<English>Earnings = what the sales brought in (after taxes and fees) minus what was paid for the goods. Goods that were only unloaded in a colony bring no gold; they are listed as their value at the price of Europe, outside of the earnings.</English>
+		<German>Gewinn = was die Verkäufe einbrachten (nach Steuern und Gebühren) minus das, was für die Waren bezahlt wurde. Waren, die nur in einer Kolonie entladen wurden, bringen kein Gold; sie stehen als ihr Wert zum Preis von Europa extra, außerhalb des Gewinns.</German>
+		<Russian>Прибыль = то, что принесли продажи (после налогов и сборов), минус уплаченное за товары. Товары, просто выгруженные в колонии, золота не приносят; они указаны отдельно как их стоимость по цене Европы и в прибыль не входят.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_UTIL</Tag>
+		<English>Utilization = the cargo slots that were in use, added up over all turns in service, divided by the cargo space of those turns. Empty / up to half / fully loaded are shares of the turns in service (up to half includes the empty turns in the game, here it is shown without them so that the three shares and the rest add up to 100 %). Standing still = turns without any movement.</English>
+		<German>Auslastung = die belegten Ladeplätze, über alle Runden im Dienst addiert, geteilt durch den Laderaum dieser Runden. Leer / bis halb voll / voll beladen sind Anteile der Runden im Dienst ("bis halb" schließt im Spiel die leeren Runden ein, hier steht es ohne sie, damit die drei Anteile und der Rest 100 % ergeben). Stillstand = Runden ohne jede Bewegung.</German>
+		<Russian>Загрузка = занятые грузовые слоты, сложенные за все ходы службы, делённые на грузовое пространство этих ходов. Пустым / до половины / полная — доли ходов службы (в игре «до половины» включает пустые ходы, здесь они исключены, чтобы три доли и остаток давали 100 %). Простой = ходы без движения.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_MARGIN</Tag>
+		<English>Margin = for the goods that were bought and also sold: the average sale price minus the average purchase price, times the pieces, divided by what they cost. Goods of the own production were not bought and are not in it.</English>
+		<German>Marge = für die Waren, die gekauft und auch verkauft wurden: der durchschnittliche Verkaufspreis minus der durchschnittliche Einkaufspreis, mal Stück, geteilt durch die Kosten. Waren der eigenen Produktion wurden nicht gekauft und zählen nicht mit.</German>
+		<Russian>Маржа = для товаров, которые куплены и проданы: средняя цена продажи минус средняя цена покупки, умноженная на количество, делённая на затраты. Товары собственного производства не покупались и сюда не входят.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_SOURCES</Tag>
+		<English>Revenue by partner: Europe, Africa, Port Royal, deals (natives or other countries) and colonies. "Colonies" is the value of the goods unloaded in the colonies (see Earnings), the other four are gold that came in.</English>
+		<German>Einnahmen nach Partner: Europa, Afrika, Port Royal, Handel (Eingeborene oder andere Länder) und Kolonien. "Kolonien" ist der Wert der in den Kolonien entladenen Waren (siehe Gewinn), die anderen vier sind Gold, das hereinkam.</German>
+		<Russian>Доход по партнёрам: Европа, Африка, Порт-Рояль, сделки (туземцы или другие страны) и колонии. «Колонии» — стоимость товаров, выгруженных в колониях (см. «Прибыль»), остальные четыре — поступившее золото.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_DANGER</Tag>
+		<English>Danger: turns in which an enemy was near, how often the transport stopped because of it, and how often it was attacked.</English>
+		<German>Gefahr: Runden, in denen ein Feind in der Nähe war, wie oft der Transporter deswegen anhielt und wie oft er angegriffen wurde.</German>
+		<Russian>Опасность: ходы, когда рядом был враг, сколько раз транспорт из-за этого останавливался и сколько раз на него напали.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_TRANSPORTS</Tag>
+		<English>Sheet Transports: the same figures for each transport (earnings per turn = earnings divided by the turns in service; goods per turn = the units of goods on board summed over the turns, divided by the turns in service).</English>
+		<German>Blatt Transporter: dieselben Zahlen für jeden Transporter (Gewinn pro Runde = Gewinn geteilt durch die Runden im Dienst; Waren pro Runde = die Einheiten an Bord über die Runden addiert, geteilt durch die Runden im Dienst).</German>
+		<Russian>Лист «Транспорты»: те же данные по каждому транспорту (прибыль за ход = прибыль, делённая на ходы службы; товаров за ход = единицы товара на борту, сложенные за ходы, делённые на ходы службы).</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_GOODS</Tag>
+		<English>Sheet Goods: per good what was sold (pieces, gold, taxes), bought, unloaded in colonies and traded in deals. The average prices are gold divided by pieces. The unloaded value is counted with the price of Europe.</English>
+		<German>Blatt Waren: pro Ware, was verkauft (Stück, Gold, Steuern), gekauft, in Kolonien entladen und im Handel getauscht wurde. Die Durchschnittspreise sind Gold geteilt durch Stück. Der entladene Wert wird mit dem Preis von Europa gerechnet.</German>
+		<Russian>Лист «Товары»: по каждому товару — что продано (штуки, золото, налоги), куплено, выгружено в колониях и обменено в сделках. Средние цены = золото / штуки. Выгруженное считается по цене Европы.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_PLACES</Tag>
+		<English>Sheet Destinations: where the goods were unloaded or sold (colony, harbor, village): the pieces, their value and the turns that the transports stood still there.</English>
+		<German>Blatt Ziele: wo die Waren entladen oder verkauft wurden (Kolonie, Hafen, Dorf): die Stück, ihr Wert und die Runden, die die Transporter dort stillstanden.</German>
+		<Russian>Лист «Пункты назначения»: где товары выгружены или проданы (колония, порт, деревня): штуки, их стоимость и ходы простоя транспортов там.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_TR_TURNS</Tag>
+		<English>Sheet Per turn: the gold received and paid and the value unloaded in the colonies in each turn (all transports of the file added up), earnings = received minus paid, and the running total of the earnings. Goods on board / unloaded come from the log of the transports, which keeps only the last turns, so these two columns can start later than the others.</English>
+		<German>Blatt Pro Runde: das erhaltene und bezahlte Gold und der in den Kolonien entladene Wert in jeder Runde (alle Transporter der Datei zusammen), Gewinn = erhalten minus bezahlt, und die laufende Summe des Gewinns. Waren an Bord / entladen stammen aus dem Protokoll der Transporter, das nur die letzten Runden behält; diese beiden Spalten können daher später beginnen als die anderen.</German>
+		<Russian>Лист «По ходам»: полученное и уплаченное золото и стоимость выгруженного в колониях в каждый ход (все транспорты файла вместе), прибыль = получено минус уплачено и нарастающий итог прибыли. Товары на борту / выгружено берутся из журнала транспортов, который хранит только последние ходы, поэтому эти два столбца могут начинаться позже остальных.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_SHEET_GOODS</Tag>
+		<English>Goods</English>
+		<German>Waren</German>
+		<Russian>Товары</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_UNIT</Tag>
+		<English>Unit</English>
+		<German>Einheit</German>
+		<Russian>Юнит</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_TURNS</Tag>
+		<English>Turns</English>
+		<German>Runden</German>
+		<Russian>Ходы</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_ORIGIN_EQ</Tag>
+		<English>Expert queue</English>
+		<German>Expertenschlange</German>
+		<Russian>Очередь экспертов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_ORIGIN_WP</Tag>
+		<English>Waypoint</English>
+		<German>Wegpunkt</German>
+		<Russian>Путевая точка</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_HEALTH</Tag>
+		<English>Health</English>
+		<German>Gesundheit</German>
+		<Russian>Здоровье</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_CARGO</Tag>
+		<English>Cargo</English>
+		<German>Ladung</German>
+		<Russian>Груз</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_VALUE</Tag>
+		<English>Value</English>
+		<German>Wert</German>
+		<Russian>Стоимость</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_SINCE</Tag>
+		<English>Since turn</English>
+		<German>Seit Runde</German>
+		<Russian>С хода</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_HINT</Tag>
+		<English>[COLOR_YELLOW]click a row: unit and destination on the minimap[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick auf eine Zeile: Einheit und Ziel auf der Minimap[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]щелчок по строке: юнит и цель на миникарте[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_AUTOMATION</Tag>
+		<English>Automation</English>
+		<German>Automatik</German>
+		<Russian>Автоматизация</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_POSITION</Tag>
+		<English>Position</English>
+		<German>Position</German>
+		<Russian>Позиция</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_DEST</Tag>
+		<English>Destination</English>
+		<German>Ziel</German>
+		<Russian>Цель</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_COL_DISTANCE</Tag>
+		<English>Distance (tiles)</English>
+		<German>Entfernung (Felder)</German>
+		<Russian>Расстояние (клеток)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_NONE</Tag>
 		<English>No statistics yet</English>
 		<German>Noch keine Statistik</German>
@@ -2401,6 +3877,48 @@
 		<Russian>Вид: вся игра (щелчок: последние 20 ходов, правый щелчок: назад)</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CARD_LAST</Tag>
+		<English>period: last %d1 turns</English>
+		<German>Zeitraum: letzte %d1 Runden</German>
+		<Russian>период: последние %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_CARD_ALL</Tag>
+		<English>period: whole service</English>
+		<German>Zeitraum: gesamter Einsatz</German>
+		<Russian>период: вся служба</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CARD_SINCE</Tag>
+		<English>period: since turn %d1</English>
+		<German>Zeitraum: seit Runde %d1</German>
+		<Russian>период: с хода %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CARD_ALL</Tag>
+		<English>period: whole game</English>
+		<German>Zeitraum: ganzes Spiel</German>
+		<Russian>период: вся игра</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CARD_RANGE</Tag>
+		<English>period: turns %d1-%d2</English>
+		<German>Zeitraum: Runden %d1-%d2</German>
+		<Russian>период: ходы %d1-%d2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_VIEW_RANGE</Tag>
+		<English>View: turns %d1-%d2 (click: next period)</English>
+		<German>Ansicht: Runden %d1-%d2 (Klick: nächster Zeitraum)</German>
+		<Russian>Вид: ходы %d1-%d2 (щелчок: следующий период)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_VIEW_LAST</Tag>
+		<English>View: last %d1 turns (click: next period)</English>
+		<German>Ansicht: letzte %d1 Runden (Klick: nächster Zeitraum)</German>
+		<Russian>Вид: последние %d1 ходов (щелчок: следующий период)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_VIEW_RECENT</Tag>
 		<English>View: since turn %d1 (click: next period)</English>
 		<German>Ansicht: seit Runde %d1 (Klick: nächster Zeitraum)</German>
@@ -2540,9 +4058,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_GOODS_HINT</Tag>
-		<English>[COLOR_YELLOW]click: gold / amount[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Klick: Gold / Menge[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]клик: золото / количество[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]click: gold / amount[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Klick: Gold / Menge[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]клик: золото / количество[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_GOODS</Tag>
@@ -2708,9 +4226,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_HINT_TABLE_BACK</Tag>
-		<English>[COLOR_YELLOW]title or double click: all goods, click: curve of the colony[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel oder Doppelklick: alle Waren, Klick: Kurve der Kolonie[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок или двойной щелчок: все товары, щелчок: график колонии[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title or double click: all goods, click: curve of the colony[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel oder Doppelklick: alle Waren, Klick: Kurve der Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок или двойной щелчок: все товары, щелчок: график колонии[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_COL_COLONY</Tag>
@@ -2768,9 +4286,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_PAGE_DETAILS</Tag>
-		<English>Page: details (click: overview)</English>
-		<German>Seite: Details (Klick: Übersicht)</German>
-		<Russian>Страница: подробности (щелчок: обзор)</Russian>
+		<English>Page: details (click: table)</English>
+		<German>Seite: Details (Klick: Tabelle)</German>
+		<Russian>Страница: подробности (щелчок: таблица)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STATS_PAGE_TABLE</Tag>
+		<English>Page: table (click: overview)</English>
+		<German>Seite: Tabelle (Klick: Übersicht)</German>
+		<Russian>Страница: таблица (щелчок: обзор)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_TOTAL</Tag>
@@ -2786,9 +4310,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_TIP_STATS_PAGE</Tag>
-		<English>Switches between the overview (the diagrams of the utilization, the gold and the comparison of the transports) and the details (the curve of the earnings, the goods, the destinations, where the transports stood still, the danger).</English>
-		<German>Wechselt zwischen der Übersicht (die Diagramme der Auslastung, des Goldes und der Vergleich der Transporter) und den Details (die Kurve des Ertrags, die Waren, die Ziele, wo die Transporter standen, die Gefahr).</German>
-		<Russian>Переключает между обзором (диаграммы загрузки, золота и сравнение транспортов) и подробностями (кривая дохода, товары, пункты назначения, места простоя, опасность).</Russian>
+		<English>Switches between the overview (the diagrams of the utilization, the gold and the comparison of the transports) and the details (the curve of the earnings, the goods, the destinations, where the transports stood still, the danger), then a table of all transports of the group (click a row: unit, destination and tooltip).</English>
+		<German>Wechselt zwischen der Übersicht (die Diagramme der Auslastung, des Goldes und der Vergleich der Transporter) und den Details (die Kurve des Ertrags, die Waren, die Ziele, wo die Transporter standen, die Gefahr), dann eine Tabelle aller Transporter der Gruppe (Klick auf eine Zeile: Einheit, Ziel und Tooltip).</German>
+		<Russian>Переключает между обзором (диаграммы загрузки, золота и сравнение транспортов) и подробностями (кривая дохода, товары, пункты назначения, места простоя, опасность), затем таблица всех транспортов группы (щелчок по строке: юнит, цель и подсказка).</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_TIP_STATS_VIEW</Tag>
@@ -3176,15 +4700,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_HINT_CARD_ROWS</Tag>
-		<English>[COLOR_YELLOW]title: gold / goods, click a row: by transport[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel: Gold / Waren, Klick auf eine Zeile: nach Transporter[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок: золото / товары, щелчок по строке: по транспортам[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title: gold / goods, click a row: by transport[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel: Gold / Waren, Klick auf eine Zeile: nach Transporter[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок: золото / товары, щелчок по строке: по транспортам[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_HINT_CARD_BACK</Tag>
-		<English>[COLOR_YELLOW]title: gold / goods, click a row: back[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel: Gold / Waren, Klick auf eine Zeile: zurück[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок: золото / товары, щелчок по строке: назад[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title: gold / goods, click a row: back[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel: Gold / Waren, Klick auf eine Zeile: zurück[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок: золото / товары, щелчок по строке: назад[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_CH_HINT_GOLD_ROWS</Tag>
@@ -3206,15 +4730,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_CH_HINT_RANK</Tag>
-		<English>[COLOR_YELLOW]click: gold / goods[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Klick: Gold / Waren[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]клик: золото / товары[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]click: gold / goods[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Klick: Gold / Waren[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]клик: золото / товары[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_CH_HINT_RUNS</Tag>
-		<English>[COLOR_YELLOW]click: empty / half / more / full[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Klick: leer / halb / mehr / voll[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]клик: пусто / половина / больше / полностью[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]click: empty / half / more / full[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Klick: leer / halb / mehr / voll[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]клик: пусто / половина / больше / полностью[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_CH_LOG</Tag>
@@ -6719,6 +8243,102 @@
 		<Russian>Порт-Ройал (портовый сбор)</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_TREASURE</Tag>
+		<English>Treasure sold</English>
+		<German>Verkaufte Schätze</German>
+		<Russian>Проданные сокровища</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_DEALS</Tag>
+		<English>Gold in the trade screen</English>
+		<German>Gold im Handelsbildschirm</German>
+		<Russian>Золото в окне торговли</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_EUROPE</Tag>
+		<English>Europe (equipment and professions)</English>
+		<German>Europa (Ausrüstung und Berufe)</German>
+		<Russian>Европа (снаряжение и профессии)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_LAND</Tag>
+		<English>Improvements and private builds</English>
+		<German>Geländeverbesserungen und Privataufträge</German>
+		<Russian>Улучшения и частные постройки</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_UNITS</Tag>
+		<English>Sales, hires and upgrades</English>
+		<German>Verkäufe, Anwerbungen und Aufrüstungen</German>
+		<Russian>Продажи, наём и улучшения</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_UNITS_SOLD</Tag>
+		<English>Units sold and scrapped</English>
+		<German>Verkaufte und ausgemusterte Einheiten</German>
+		<Russian>Проданные и списанные отряды</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_UNITS_HIRED</Tag>
+		<English>Hires, upgrades and freed slaves</English>
+		<German>Anwerbungen, Aufrüstungen und Freilassungen</German>
+		<Russian>Наём, улучшения и освобождение рабов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_PILLAGE</Tag>
+		<English>Pillage</English>
+		<German>Plünderung</German>
+		<Russian>Разграбление</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_EVENTS</Tag>
+		<English>Goody huts, hunting and events</English>
+		<German>Dörfer, Jagd und Ereignisse</German>
+		<Russian>Деревни, охота и события</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_RAIDS</Tag>
+		<English>Raids on the treasury</English>
+		<German>Raubzüge auf die Staatskasse</German>
+		<Russian>Набеги на казну</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_CRIME</Tag>
+		<English>Crime and famine</English>
+		<German>Kriminalität und Hungersnot</German>
+		<Russian>Преступность и голод</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_MONASTERY</Tag>
+		<English>Gifts of the monasteries</English>
+		<German>Geschenke der Klöster</German>
+		<Russian>Дары монастырей</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_FOOD_SURPLUS</Tag>
+		<English>Food (surplus)</English>
+		<German>Nahrung (Überschuss)</German>
+		<Russian>Еда (излишек)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_EDUCATION</Tag>
+		<English>Education</English>
+		<German>Ausbildung</German>
+		<Russian>Образование</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_REST_SHIPS</Tag>
+		<English>Trade by ship (no colony)</English>
+		<German>Handel per Schiff (keine Kolonie)</German>
+		<Russian>Торговля кораблями (без колонии)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_CH_TAX_BY_COLONY</Tag>
+		<English>%s1 by colony (custom houses and overflow)</English>
+		<German>%s1 nach Kolonie (Zollhäuser und Überlauf)</German>
+		<Russian>%s1 по колониям (таможни и излишки)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_BS_REST</Tag>
 		<English>not assigned</English>
 		<German>nicht zugeordnet</German>
@@ -6900,9 +8520,33 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_BS_KPI_TREASURY_SUB</Tag>
-		<English>change in the period: %s1</English>
-		<German>Änderung im Zeitraum: %s1</German>
-		<Russian>изменение за период: %s1</Russian>
+		<English>change: %s1</English>
+		<German>Änderung: %s1</German>
+		<Russian>изменение: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_CARD_PERIOD</Tag>
+		<English>period: %s1</English>
+		<German>Zeitraum: %s1</German>
+		<Russian>период: %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_KPI_PERIOD_SINCE</Tag>
+		<English>since turn %d1</English>
+		<German>seit Runde %d1</German>
+		<Russian>с хода %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_KPI_PERIOD_LAST</Tag>
+		<English>last %d1 turns</English>
+		<German>letzte %d1 Runden</German>
+		<Russian>последние %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_KPI_PERIOD_RANGE</Tag>
+		<English>turns %d1-%d2</English>
+		<German>Runden %d1-%d2</German>
+		<Russian>ходы %d1-%d2</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_BS_KPI_PER_TURN</Tag>
@@ -7020,9 +8664,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_BS_HINT_TABLE_BACK</Tag>
-		<English>[COLOR_YELLOW]title or double click: all sources, colony: its curve[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel oder Doppelklick: alle Quellen, Kolonie: ihre Kurve[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок или двойной щелчок: все источники, колония: её кривая[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title or double click: all sources, colony: its curve[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel oder Doppelklick: alle Quellen, Kolonie: ihre Kurve[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок или двойной щелчок: все источники, колония: её кривая[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_BS_COL_KIND</Tag>
@@ -7127,6 +8771,30 @@
 		<Russian>Производство за ход</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_7</Tag>
+		<English>Food surplus per turn</English>
+		<German>Nahrungsüberschuss pro Runde</German>
+		<Russian>Излишек еды за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_FOOD</Tag>
+		<English>made minus consumed</English>
+		<German>erzeugt minus verbraucht</German>
+		<Russian>произведено минус потреблено</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_TILE_6</Tag>
+		<English>Hammers per turn</English>
+		<German>Hämmer pro Runde</German>
+		<Russian>Молотки за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_HAMMERS</Tag>
+		<English>production for buildings and units</English>
+		<German>Produktion für Gebäude und Einheiten</German>
+		<Russian>производство зданий и отрядов</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_TILE_5</Tag>
 		<English>Goods in stock</English>
 		<German>Waren im Lager</German>
@@ -7181,6 +8849,30 @@
 		<Russian>в среднем за последние %d1 ходов</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CARD_LAST</Tag>
+		<English>average, last %d1 turns</English>
+		<German>Schnitt, letzte %d1 Runden</German>
+		<Russian>в среднем, последние %d1 ходов</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CARD_ALL</Tag>
+		<English>average, whole game</English>
+		<German>Schnitt, ganzes Spiel</German>
+		<Russian>в среднем, вся игра</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CARD_RANGE</Tag>
+		<English>average, turns %d1-%d2</English>
+		<German>Schnitt, Runden %d1-%d2</German>
+		<Russian>в среднем, ходы %d1-%d2</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_SUB_AVERAGE_RANGE</Tag>
+		<English>average of the turns %d1-%d2</English>
+		<German>Durchschnitt der Runden %d1-%d2</German>
+		<Russian>в среднем за ходы %d1-%d2</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_SUB_CHANGE</Tag>
 		<English>change in %d1 turns: %s2</English>
 		<German>Veränderung in %d1 Runden: %s2</German>
@@ -7206,9 +8898,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_HINT_CURVE</Tag>
-		<English>[COLOR_YELLOW]click: next diagram[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Klick: nächstes Diagramm[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]клик: следующая диаграмма[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]click: next diagram[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Klick: nächstes Diagramm[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]клик: следующая диаграмма[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_CH_COLONIES</Tag>
@@ -7289,22 +8981,10 @@
 		<Russian>Товары: производство и склад</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_GS_COL_NOW</Tag>
-		<English>Per turn</English>
-		<German>Pro Runde</German>
-		<Russian>За ход</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_GS_COL_AVG20</Tag>
-		<English>Avg. 20 turns</English>
-		<German>Ø 20 Runden</German>
-		<Russian>Ср. за 20 ходов</Russian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_GS_COL_AVG100</Tag>
-		<English>Avg. 100 turns</English>
-		<German>Ø 100 Runden</German>
-		<Russian>Ср. за 100 ходов</Russian>
+		<Tag>TXT_KEY_WTP_GS_COL_MADE</Tag>
+		<English>Made</English>
+		<German>Erzeugt</German>
+		<Russian>Произведено</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_COL_STOCK</Tag>
@@ -7317,6 +8997,12 @@
 		<English>Gold per turn</English>
 		<German>Gold pro Runde</German>
 		<Russian>Золото за ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CH_FOOD_CURVE</Tag>
+		<English>Food per turn (made, consumed, surplus)</English>
+		<German>Nahrung pro Runde (erzeugt, verbraucht, Überschuss)</German>
+		<Russian>Еда за ход (произведено, потреблено, излишек)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_CH_SURPLUS</Tag>
@@ -7361,12 +9047,6 @@
 		<Russian>Склад</Russian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_GS_ALL_GOODS</Tag>
-		<English>All goods (value in gold)</English>
-		<German>Alle Waren (Wert in Gold)</German>
-		<Russian>Все товары (стоимость в золоте)</Russian>
-	</TEXT>
-	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_COL_CONSUMED</Tag>
 		<English>Consumed</English>
 		<German>Verbrauch</German>
@@ -7386,9 +9066,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_HINT_TABLE</Tag>
-		<English>[COLOR_YELLOW]click: goods / chains, double click on a good: by colony[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Klick: Waren / Ketten, Doppelklick auf eine Ware: nach Kolonie[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]щелчок: товары / цепочки, двойной щелчок по товару: по колониям[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]click: goods / chains, double click on a good: by colony[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Klick: Waren / Ketten, Doppelklick auf eine Ware: nach Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]щелчок: товары / цепочки, двойной щелчок по товару: по колониям[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_CHAIN</Tag>
@@ -7524,15 +9204,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_LOST_HINT</Tag>
-		<English>click a good: by colony</English>
-		<German>Klick auf eine Ware: nach Kolonie</German>
-		<Russian>щелчок по товару: по колониям</Russian>
+		<English>[COLOR_YELLOW]click a good: by colony[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick auf eine Ware: nach Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]щелчок по товару: по колониям[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_GOODS_HINT_ROWS</Tag>
-		<English>[COLOR_YELLOW]title: gold / amount, good: by colony[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel: Gold / Menge, Ware: nach Kolonie[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок: золото / количество, товар: по колониям[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title: gold / amount, good: by colony[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel: Gold / Menge, Ware: nach Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок: золото / количество, товар: по колониям[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_GOOD_BY_COLONY</Tag>
@@ -7542,15 +9222,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_GOODS_HINT_BACK</Tag>
-		<English>[COLOR_YELLOW]title: gold / amount, click: back to the goods[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel: Gold / Menge, Klick: zurück zu den Waren[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок: золото / количество, щелчок: назад к товарам[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title: gold / amount, click: back to the goods[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel: Gold / Menge, Klick: zurück zu den Waren[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок: золото / количество, щелчок: назад к товарам[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_COLONIES_HINT_ROWS</Tag>
-		<English>[COLOR_YELLOW]title: gold / amount, colony: by good[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel: Gold / Menge, Kolonie: nach Ware[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок: золото / количество, колония: по товарам[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title: gold / amount, colony: by good[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel: Gold / Menge, Kolonie: nach Ware[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок: золото / количество, колония: по товарам[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CH_COLONY_BY_GOOD</Tag>
@@ -7560,15 +9240,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_COLONIES_HINT_BACK</Tag>
-		<English>[COLOR_YELLOW]title: gold / amount, click: back to the colonies[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel: Gold / Menge, Klick: zurück zu den Kolonien[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок: золото / количество, щелчок: назад к колониям[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title: gold / amount, click: back to the colonies[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel: Gold / Menge, Klick: zurück zu den Kolonien[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок: золото / количество, щелчок: назад к колониям[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_LOST_HINT_BACK</Tag>
-		<English>click: back to the goods</English>
-		<German>Klick: zurück zu den Waren</German>
-		<Russian>щелчок: назад к товарам</Russian>
+		<English>[COLOR_YELLOW]click: back to the goods[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: zurück zu den Waren[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]щелчок: назад к товарам[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_CH_GOOD_BY_COLONY</Tag>
@@ -7590,15 +9270,15 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_STOCK_HINT</Tag>
-		<English>click a good: by colony</English>
-		<German>Klick auf eine Ware: nach Kolonie</German>
-		<Russian>щелчок по товару: по колониям</Russian>
+		<English>[COLOR_YELLOW]click a good: by colony[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick auf eine Ware: nach Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]щелчок по товару: по колониям[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_STOCK_HINT_BACK</Tag>
-		<English>click: back to the goods</English>
-		<German>Klick: zurück zu den Waren</German>
-		<Russian>щелчок: назад к товарам</Russian>
+		<English>[COLOR_YELLOW]click: back to the goods[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Klick: zurück zu den Waren[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]щелчок: назад к товарам[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_CHAIN_COL_COLONY</Tag>
@@ -7620,21 +9300,21 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_HINT_TABLE_GOOD_BACK</Tag>
-		<English>[COLOR_YELLOW]title or double click: all goods, click: diagrams of the colony[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel oder Doppelklick: alle Waren, Klick: Diagramme der Kolonie[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок или двойной щелчок: все товары, щелчок: диаграммы колонии[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title or double click: all goods, click: diagrams of the colony[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel oder Doppelklick: alle Waren, Klick: Diagramme der Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок или двойной щелчок: все товары, щелчок: диаграммы колонии[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_HINT_CHAIN_BACK</Tag>
-		<English>[COLOR_YELLOW]title or double click: all chains[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Titel oder Doppelklick: alle Ketten[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]заголовок или двойной клик: все цепочки[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]title or double click: all chains[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Titel oder Doppelklick: alle Ketten[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]заголовок или двойной клик: все цепочки[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_GS_HINT_TABLE_CHAINS</Tag>
-		<English>[COLOR_YELLOW]click: goods / chains, double click on a chain: by colony[COLOR_REVERT]</English>
-		<German>[COLOR_YELLOW]Klick: Waren / Ketten, Doppelklick auf eine Kette: pro Kolonie[COLOR_REVERT]</German>
-		<Russian>[COLOR_YELLOW]клик: товары / цепочки, двойной клик на цепочке: по колониям[COLOR_REVERT]</Russian>
+		<English>[COLOR_PLAYER_ORANGE]click: goods / chains, double click on a chain: by colony[COLOR_REVERT]</English>
+		<German>[COLOR_PLAYER_ORANGE]Klick: Waren / Ketten, Doppelklick auf eine Kette: pro Kolonie[COLOR_REVERT]</German>
+		<Russian>[COLOR_PLAYER_ORANGE]клик: товары / цепочки, двойной клик на цепочке: по колониям[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CURVE_RANGE</Tag>

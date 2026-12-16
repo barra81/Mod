@@ -234,6 +234,11 @@ void CySelectionGroup::setActivityType(int /*ActivityTypes*/ eNewValue)
 		pointer(CREATE_ASSERT_DATA)->setActivityType((ActivityTypes) eNewValue);
 }
 
+int CySelectionGroup::getAutomateTurn()
+{
+	return m_pSelectionGroup ? m_pSelectionGroup->getAutomateTurn() : -1;
+}
+
 int /*AutomateTypes*/ CySelectionGroup::getAutomateType()
 {
 	return m_pSelectionGroup ? m_pSelectionGroup->getAutomateType() : NO_AUTOMATE;

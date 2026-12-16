@@ -312,6 +312,8 @@
 //                            colony above which it is on), AiIdleCrossesPct (the value of the crosses in the workforce plan while it is on)
 //   ShiftLoadExclude=...     the goods that Shift + load (fill all free cargo slots) leaves on the quay, YIELD_ names separated by commas (CvUnit::loadAllYieldsByValue)
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
+//   BalanceLog=5             every N turns (0 = off): WTP_Balance.txt, one line per colony and per player (also the AI): citizens, work, food, production by group, happiness,
+//                            law, health, goods made and in stock, gold, units, tax rate; tab separated, opens in Excel (CvGame.cpp wtpBalanceLog)
 //   TradeRouteLog=1          1 = WTP_TradeRoutes.txt: what the automated transports of the human player considered and decided in every turn, and the goods that
 //                            pile up in the colonies (CvSelectionGroupAI.cpp WtpTrLog), 0 = off
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -720,6 +722,8 @@ namespace WtpTiming
 		char szShiftLoadInclude[512];
 		// the diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt, CvSelectionGroupAI.cpp WtpTrLog): 1 = on, 0 = off
 		int iTradeRouteLog;
+		// the balance log (WTP_Balance.txt, CvGame.cpp wtpBalanceLog): written every N turns, 0 = off
+		int iBalanceLog;
 	};
 
 	// the built-in list of the goods that Shift + load leaves on the quay: food, trade goods, building material and military goods (livestock and the raw
@@ -945,6 +949,13 @@ namespace WtpTiming
 		fprintf(f, "TradeRouteLog=%d\n", kData.iTradeRouteLog);
 	}
 
+	// the switch of the balance log (WTP_Balance.txt), with its explanation
+	inline void writeBalanceLogLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- Balance log WTP_Balance.txt: every N turns one line per colony and per player (also the AI players) with the citizens, the work, the food, the production, happiness, law, health, goods and gold, tab separated (opens in Excel). N turns, 0 = off ---\n");
+		fprintf(f, "BalanceLog=%d\n", kData.iBalanceLog);
+	}
+
 	// the start of the soft ramp of the settlement brake (one value for all levels)
 	inline void writeBrakeStartLine(FILE* f, const Data& kData)
 	{
@@ -1005,6 +1016,7 @@ namespace WtpTiming
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
 			kData.iTradeRouteLog = 1;
+			kData.iBalanceLog = 5;
 			LARGE_INTEGER kFreq;
 			kFreq.QuadPart = 0;
 			QueryPerformanceFrequency(&kFreq);
@@ -1826,6 +1838,8 @@ namespace WtpTiming
 				writeShiftLoadLines(f, kData.szShiftLoadExclude, kData.szShiftLoadInclude, true);
 				fprintf(f, "\n");
 				writeTradeRouteLogLine(f, kData);
+				fprintf(f, "\n");
+				writeBalanceLogLine(f, kData);
 				fclose(f);
 			}
 			return;
@@ -1841,6 +1855,7 @@ namespace WtpTiming
 		bool bFoundWarshipPeace = false; // ... and how often a warship acts in peace
 		bool bFoundWarshipVictim = false; // ... and how often it searches target cities in peace
 		bool bFoundTradeRouteLog = false; // the file has the switch of the trade route log
+		bool bFoundBalanceLog = false; // the file has the interval of the balance log
 		bool bFoundMilitary = false; // the file has the military limit (note 37)
 		bool bFoundMilitaryWar = false; // ... and the raise of its targets in a war
 		bool bFoundIdle = false; // ... the idle colonist brake (note 41)
@@ -1861,6 +1876,11 @@ namespace WtpTiming
 			{
 				bFoundTradeRouteLog = true;
 				kData.iTradeRouteLog = (iValue != 0) ? 1 : 0;
+			}
+			else if (sscanf(szLine, "BalanceLog=%d", &iValue) == 1)
+			{
+				bFoundBalanceLog = true;
+				kData.iBalanceLog = std::max(0, std::min(1000, iValue));
 			}
 			else if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
 			{
@@ -2068,6 +2088,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBrakeLevelLines(f, kData, false);
+				fclose(f);
+			}
+		}
+		if (!bFoundBalanceLog)
+		{
+			// an older settings file without the interval of the balance log: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeBalanceLogLine(f, kData);
 				fclose(f);
 			}
 		}

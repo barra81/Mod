@@ -145,6 +145,7 @@ public:
 	int AI_travelShipApproach(const CvUnit& kShip, const CvPlot& kPickup) const;
 	void AI_travelChooseShip();
 	void AI_travelBoardMessage(const CvUnit& kShip);
+	bool AI_travelBoard(CvUnit& kShip);
 	bool AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& pDrop, int& iShipID, int& iTurns);
 	int AI_getTravelShipID() const { return m_iTravelShipID; }
 
@@ -157,6 +158,7 @@ public:
 	void AI_doPrivateBuild();
 	// WTP: patrol of a human player's military unit or warship (AUTOMATE_PATROL) around the plot where it was switched on
 	void AI_setPatrolCenter(const CvPlot* pPlot);
+	int AI_getPatrolCenter() const { return m_iPatrolCenter; } // (plot number, -1: none; for the Large Logistics Manager)
 	bool AI_doPatrol();
 	bool AI_isPatrolTarget(const CvUnit& kTarget, const CvPlot& kPlot) const;
 	// WTP: treasure automation of a human player: a treasure (AUTOMATE_TREASURE) moves like the AI's treasures, a galleon or

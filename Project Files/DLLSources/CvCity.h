@@ -446,6 +446,7 @@ public:
 	// buildings, without work) and per good the amount produced, consumed and stored. Only human players (also during the autoplay).
 	enum { GS_POP, GS_FIELD, GS_BUILDING, GS_IDLE, GS_SIZE };
 	void recordGrowthStats();
+	void getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed) const; // WTP: the figures of a yield in the growth history (see the .cpp)
 	std::wstring getGrowthHistoryText() const;
 	// the production chains of this turn: per pair (raw material * NUM_YIELD_TYPES + product) the amount that the professions of the city consume and make (2 * NUM_YIELD_TYPES^2 numbers: consumed, made)
 	void getChainNow(std::vector<int>& aiChains) const;

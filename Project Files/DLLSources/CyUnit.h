@@ -31,6 +31,8 @@ public:
 	void doCommand(CommandTypes eCommand, int iData1, int iData2);
 	CyPlot* getPathEndTurnPlot();
 	bool generatePath(CyPlot* pToPlot, int iFlags = 0, bool bReuse = false, int* piPathTurns = NULL);
+	int getPatrolCenter(); // WTP: the plot number of the plot that the unit with the patrol automation patrols around (the colony where it was switched on), -1: none
+	int getPathTurnsTo(CyPlot* pToPlot); // WTP: the turns of the path to the plot (as the path shown on the map), -1: no path
 	bool canEnterTerritory(int /*PlayerTypes*/ ePlayer, bool bIgnoreRightOfPassage);
 	bool canEnterArea(int /*PlayerTypes*/ ePlayer, CyArea* pArea, bool bIgnoreRightOfPassage);
 	bool canMoveInto(CyPlot* pPlot, bool bAttack, bool bDeclareWar, bool bIgnoreLoad);

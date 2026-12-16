@@ -146,6 +146,9 @@ public:
 	void setActivityType(ActivityTypes eNewValue);
 
 	AutomateTypes getAutomateType() const;
+	// WTP: the turn the automation was switched on (-1: none or unknown). NOT a member: the civ4 exe crashes at start when this class gets bigger (see the warning below), so the turn is kept in a table in CvSelectionGroup.cpp (key: owner and ID of the group)
+	int getAutomateTurn() const;
+	void setAutomateTurn(int iTurn);
 	bool isAutomated() const;
 	// bImplicit: the automation ends because a unit leaves the group (boarding, Europe): the units keep their tasks (WTP)
 	void setAutomateType(AutomateTypes eNewValue, bool bImplicit = false);

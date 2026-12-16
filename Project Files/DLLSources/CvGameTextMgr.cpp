@@ -397,6 +397,35 @@ static CvWString wtpPlotPlaceName(const CvPlot* pPlot)
 	return CvWString::format(L"(%d/%d)", pPlot->getX_INLINE(), pPlot->getY_INLINE());
 }
 
+// WTP: the detailed state of a unit on its way with Transport to City / Plot or the job automation (cyan): aboard which ship, waits
+// in a port for its ship, on the way to that port, or walks (pTravelTarget: its destination; the landing plot if it has none)
+static CvWString wtpTravelStatusText(const CvUnit* pUnit, const CvPlot* pTravelTarget)
+{
+	const CvUnitAI* const pUnitAI = static_cast<const CvUnitAI*>(pUnit);
+	const CvUnit* const pTransport = pUnit->getTransportUnit();
+	const int iShipID = pUnitAI->AI_getTravelShipID();
+	const CvUnit* const pShip = (iShipID >= 0) ? GET_PLAYER(pUnit->getOwnerINLINE()).getUnit(iShipID) : NULL;
+	const CvPlot* const pPickup = pUnitAI->AI_travelPickup();
+	const CvPlot* pDrop = pUnitAI->AI_travelDrop();
+	if (pDrop == NULL)
+	{
+		pDrop = pTravelTarget;
+	}
+	if (pTransport != NULL)
+	{
+		return gDLL->getText("TXT_KEY_WTP_TRAVEL_ABOARD", pTransport->getName().GetCString(), wtpPlotPlaceName(pDrop).GetCString());
+	}
+	if (pShip != NULL && pPickup != NULL && pUnit->atPlot(pPickup))
+	{
+		return gDLL->getText("TXT_KEY_WTP_TRAVEL_WAITS", wtpPlotPlaceName(pPickup).GetCString(), pShip->getName().GetCString());
+	}
+	if (pShip != NULL && pPickup != NULL)
+	{
+		return gDLL->getText("TXT_KEY_WTP_TRAVEL_TO_PORT", wtpPlotPlaceName(pPickup).GetCString(), pShip->getName().GetCString());
+	}
+	return gDLL->getText("TXT_KEY_WTP_TRAVEL_WALKS");
+}
+
 // WTP: the name of a place of the statistics of a transport (see CvUnit::m_aiTransportLog): a city, Europe / Africa / Port Royal, on the way, or the coordinates
 static CvWString wtpTransportPlaceName(int iPlace)
 {
@@ -503,6 +532,38 @@ static CvWString wtpTradeOrdersText(const CvUnit* pUnit)
 			}
 			szOut.append(NEWLINE);
 			szOut.append(gDLL->getText(pGroupAI->isTooltipWaiting() ? "TXT_KEY_WTP_TRADE_ORDER_WAIT" : "TXT_KEY_WTP_TRADE_ORDER_STOP", pStopCity->getName().GetCString(), szStopYields.GetCString()));
+		}
+
+		// WTP: a colonist of the workforce plan / of the expert queue on its way (job automation, transport to a city or plot): where it is headed and for which job
+		{
+			const CvUnitAI* const pWfUnit = static_cast<const CvUnitAI*>(pUnit);
+			const int iWfTask = pWfUnit->AI_getWfTask();
+			if (iWfTask == CvUnitAI::WF_ASSIGN || iWfTask == CvUnitAI::WF_TRAVEL)
+			{
+				const CvCity* const pWfCity = GET_PLAYER(pUnit->getOwnerINLINE()).getCity(pWfUnit->AI_getWfCityID());
+				CvWString szWfPlace;
+				if (pWfCity != NULL)
+				{
+					szWfPlace = pWfCity->getName();
+				}
+				else
+				{
+					szWfPlace = CvWString::format(L"(%d, %d)", pWfUnit->AI_getWfPlotX(), pWfUnit->AI_getWfPlotY());
+				}
+				szOut.append(NEWLINE);
+				if (iWfTask == CvUnitAI::WF_ASSIGN && pWfUnit->AI_getWfProfession() != NO_PROFESSION)
+				{
+					szOut.append(gDLL->getText("TXT_KEY_WTP_ORDER_WF_JOB", szWfPlace.GetCString(), GC.getProfessionInfo(pWfUnit->AI_getWfProfession()).getDescription()));
+				}
+				else
+				{
+					szOut.append(gDLL->getText("TXT_KEY_WTP_ORDER_WF_GOTO", szWfPlace.GetCString()));
+				}
+				// (user 2026-12-16) the detailed state of the tooltip as well: ship, port, waiting, aboard, on foot
+				const CvPlot* const pWfTarget = (pWfCity != NULL) ? pWfCity->plot() : GC.getMap().plotINLINE(pWfUnit->AI_getWfPlotX(), pWfUnit->AI_getWfPlotY());
+				szOut.append(NEWLINE);
+				szOut.append(wtpTravelStatusText(pUnit, pWfTarget));
+			}
 		}
 
 		// a native trade or native supply ship (human): what it does now (its UnitAI state), the village it heads for and its home colony
@@ -1592,32 +1653,8 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 			{
 				szString.append(NEWLINE);
 				szString.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_TO", wtpPlotPlaceName(pTravelTarget).GetCString()));
-				const CvUnit* const pTransport = pUnit->getTransportUnit();
-				const int iShipID = pUnitAI->AI_getTravelShipID();
-				const CvUnit* const pShip = (iShipID >= 0) ? GET_PLAYER(pUnit->getOwnerINLINE()).getUnit(iShipID) : NULL;
-				const CvPlot* const pPickup = pUnitAI->AI_travelPickup();
-				const CvPlot* pDrop = pUnitAI->AI_travelDrop();
-				if (pDrop == NULL)
-				{
-					pDrop = pTravelTarget;
-				}
 				szString.append(NEWLINE);
-				if (pTransport != NULL)
-				{
-					szString.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_ABOARD", pTransport->getName().GetCString(), wtpPlotPlaceName(pDrop).GetCString()));
-				}
-				else if (pShip != NULL && pPickup != NULL && pUnit->atPlot(pPickup))
-				{
-					szString.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_WAITS", wtpPlotPlaceName(pPickup).GetCString(), pShip->getName().GetCString()));
-				}
-				else if (pShip != NULL && pPickup != NULL)
-				{
-					szString.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_TO_PORT", wtpPlotPlaceName(pPickup).GetCString(), pShip->getName().GetCString()));
-				}
-				else
-				{
-					szString.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_WALKS"));
-				}
+				szString.append(wtpTravelStatusText(pUnit, pTravelTarget));
 			}
 		}
 

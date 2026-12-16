@@ -58,7 +58,27 @@ DIM_GOOD = 1
 DIM_PARTNER = 2
 NUM_DIMS = 3
 PARTNER_PORT_ROYAL = -2 # (the port tax of Port Royal)
+SORT_COL_BALANCE = 3 # the column of the balance in the table of the sources (0 the source, 1 income, 2 expenses)
 KEY_REST = -100 # the row of a split for the gold that has no colony, good or partner
+# the name of that row per (kind, way of the split): what the DLL books without a colony, good or partner there (see the WtpLedgerScope calls of the DLL);
+# a pair that is not here keeps "not assigned". A tuple: the name by the side of the gold (only income, only expenses, both). Kinds: 7 natives, 8 taxes, 10 training, 11 buildings, 9 units, 14 treasure, 15 events, 18 losses, 19 other colony income
+REST_NAMES = {
+	(8, 0): "TXT_KEY_WTP_BS_REST_SHIPS", # taxes: the sales of ships in Europe, Africa and Port Royal and the treasure (only custom houses and overflow have a colony)
+	(8, 1): "TXT_KEY_WTP_BS_REST_TREASURE", # taxes: the treasure sold (no good)
+	(7, 0): "TXT_KEY_WTP_BS_REST_DEALS", # natives: gold in the trade screen (CvDeal: no colony, no good)
+	(7, 1): "TXT_KEY_WTP_BS_REST_DEALS",
+	(10, 0): "TXT_KEY_WTP_BS_REST_EUROPE", # training: equipment and professions bought in Europe (the schools have their colony)
+	(10, 2): "TXT_KEY_WTP_BS_REST_EDUCATION", # training: the schools of the colonies (the equipment in Europe goes to the King)
+	(11, 0): "TXT_KEY_WTP_BS_REST_LAND", # buildings: improvements built for gold and private builds of the pioneers (hurry and missing goods have their colony)
+	# units: income: slaves sold, obsolete units scrapped by the AI of the autoplay; expenses: hires without a partner (militia, used ships, immigrants, offers taken
+	# by the autoplay), upgrades, slaves freed
+	(9, 2): ("TXT_KEY_WTP_BS_REST_UNITS_SOLD", "TXT_KEY_WTP_BS_REST_UNITS_HIRED", "TXT_KEY_WTP_BS_REST_UNITS"),
+	(14, 2): "TXT_KEY_WTP_BS_REST_PILLAGE", # treasure: pillage (the sales of the treasure and the raids have their partner)
+	(15, 2): "TXT_KEY_WTP_BS_REST_EVENTS", # events: goody huts, animals killed (by units and forts), random events of Python
+	(18, 0): "TXT_KEY_WTP_BS_REST_RAIDS", # losses: raids on the treasury of saves before the raid was booked on its colony
+	(18, 2): "TXT_KEY_WTP_BS_REST_CRIME", # losses: crime and the gold for food in a famine
+	(19, 0): "TXT_KEY_WTP_BS_REST_MONASTERY", # other colony income: the gifts of the monasteries (the entertainment has its colony)
+}
 
 # the cards with pages and rows to click
 CARD_INCOME = 0
@@ -104,8 +124,8 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.iTableDim = DIM_COLONY
 		self.aTableRows = [] # what the rows of the table stand for: a kind, or the key of the split (the click on a row)
 		self.tLastTableClick = (None, 0.0) # the last click on a row of the table: (what the row stands for, time), for the double click
-		self.iSortCol = -1 # sorting of the table of the sources: column (-1: by the gold, income and expenses together) and direction
-		self.bSortDesc = True
+		self.iSortCol = SORT_COL_BALANCE # sorting of the table of the sources: column (-1: by the gold, income and expenses together) and direction; the standard: by the
+		self.bSortDesc = True # balance, the positive ones first (the biggest first), then the negative ones (the biggest loss first)
 		self.aWidgets = []
 		self.iWidget = 0
 		self.tLineChart = None
@@ -128,7 +148,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		screen.setDimensions(0, 0, self.XResolution, self.YResolution)
 		screen.showWindowBackground(False)
 		screen.addPanel("MSBackground", u"", u"", True, False, 0, 0, self.XResolution, self.YResolution, PanelStyles.PANEL_STYLE_MAIN, WidgetTypes.WIDGET_GENERAL, -1, -1)
-		screen.setLabelAt("MSTitle", "MSBackground", u"<font=4b>" + localText.getText("TXT_KEY_WTP_BS_TITLE", ()).upper() + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, self.XResolution / 2, 26, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setLabelAt("MSTitle", "MSBackground", u"<font=4b>" + CvTroLook.titleWithTurn(localText, "TXT_KEY_WTP_BS_TITLE", gc.getGame().getGameTurn()) + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, self.XResolution / 2, 26, 0, FontTypes.TITLE_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		szExit = u"<font=3b>" + localText.getText("TXT_KEY_PEDIA_SCREEN_EXIT", ()).upper() + u"</font>"
 		screen.setButtonGFC("MSExit", szExit, "", self.MARGIN, self.EXIT_Y, self.XResolution - 2 * self.MARGIN, 30, WidgetTypes.WIDGET_GENERAL, BTN_EXIT, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 
@@ -141,6 +161,10 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	# --- the data ---
 
 	# the colonies of the player, by name (the text of the dropdown is the name)
+	def exportXlsx(self):
+		import CvLlmExport
+		CvLlmExport.exportBalance(self)
+
 	def readCities(self):
 		self.aCities = []
 		self.dCityLabel = {}
@@ -307,10 +331,19 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		except:
 			return u"?"
 
-	# the name of a key of a split (a colony, a good, a partner, or the rest without one)
-	def keyName(self, iDim, iKey):
+	# the name of a key of a split (a colony, a good, a partner, or the rest without one: its name by kind and way of the split, REST_NAMES; iIn, iOut: the gold of
+	# the row, for a rest whose name depends on the side)
+	def keyName(self, iDim, iKey, iKind = -1, iIn = 1, iOut = 1):
 		if iKey == KEY_REST:
-			return localText.getText("TXT_KEY_WTP_BS_REST", ())
+			szKey = REST_NAMES.get((iKind, iDim), "TXT_KEY_WTP_BS_REST")
+			if type(szKey) == type(()):
+				if iOut <= 0:
+					szKey = szKey[0]
+				elif iIn <= 0:
+					szKey = szKey[1]
+				else:
+					szKey = szKey[2]
+			return localText.getText(szKey, ())
 		if iDim == DIM_COLONY:
 			return self.cityName(iKey)
 		if iDim == DIM_GOOD:
@@ -320,7 +353,9 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	def dimColumn(self, iDim):
 		return ["TXT_KEY_WTP_BS_COL_COLONY", "TXT_KEY_WTP_BS_COL_GOOD", "TXT_KEY_WTP_BS_COL_PARTNER"][iDim]
 
-	def dimTitle(self, iDim, szName):
+	def dimTitle(self, iDim, szName, iKind = -1):
+		if iDim == DIM_COLONY and iKind == KIND_TAX:
+			return localText.getText("TXT_KEY_WTP_BS_CH_TAX_BY_COLONY", (szName,))
 		return localText.getText(["TXT_KEY_WTP_BS_CH_BY_COLONY", "TXT_KEY_WTP_BS_CH_BY_GOOD", "TXT_KEY_WTP_BS_CH_BY_PARTNER"][iDim], (szName,))
 
 	def signed(self, iNumber):
@@ -351,12 +386,13 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		for (szName, iCity) in self.aCities:
 			screen.addPullDownString("MSCity", self.dCityLabel.get(iCity, szName), iCity, iCity, self.iCity == iCity)
 		self.drawViewButton()
-		# right of the view: since when the ledger counts
+		self.drawExportButton()
+		# right of the export button: since when the ledger counts
 		if self.iLedgerStart >= 0:
 			szSince = localText.getText("TXT_KEY_WTP_BS_SINCE", (self.iLedgerStart,))
 		else:
 			szSince = localText.getText("TXT_KEY_WTP_BS_NO_DATA", ())
-		screen.addMultilineText("MSSince", u"<font=2>" + szSince + u"</font>", self.MARGIN + 2 * (self.iUnitW + self.GAP), self.FILTER_Y + 4, 2 * self.iUnitW, 30, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+		screen.addMultilineText("MSSince", u"<font=2>" + szSince + u"</font>", self.MARGIN + 3 * (self.iUnitW + self.GAP), self.FILTER_Y + 4, self.iUnitW - self.EXPORT_W - self.GAP, 30, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 
 	# --- the dashboard ---
 
@@ -394,6 +430,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			else:
 				dKinds = self.dKinds
 			iTurns = self.countTurns(tTurns)
+			szPeriod = self.periodText(tTurns, bWindow) # (every tile says which turns it counts: the stepped window or the period of the view, like the tiles of the markets and of the growth)
 			(iIn, iOut) = self.sumInOut(dKinds)
 			if iTile == 0:
 				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_INCOME", ()), self.groupDigits(iIn) + self.gold(), self.perTurnText(iIn, iTurns, tTurns, bWindow), cGreen))
@@ -403,7 +440,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_BALANCE", ()), self.signed(iIn - iOut) + self.gold(), self.perTurnText(iIn - iOut, iTurns, tTurns, bWindow), self.netColor(iIn - iOut)))
 			elif iTile == 3:
 				(iSold, iBought) = self.sumInOut(dKinds, TRADE_KINDS)
-				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_TRADE", ()), self.signed(iSold - iBought) + self.gold(), localText.getText("TXT_KEY_WTP_BS_KPI_TRADE_SUB", (self.groupDigits(iSold) + self.gold(), self.groupDigits(iBought) + self.gold())), cWhite))
+				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_TRADE", ()), self.signed(iSold - iBought) + self.gold(), self.withPeriod(szPeriod, localText.getText("TXT_KEY_WTP_BS_KPI_TRADE_SUB", (self.groupDigits(iSold) + self.gold(), self.groupDigits(iBought) + self.gold()))), cWhite))
 			elif iTile == 4:
 				(iColonyIn, iColonyOut) = self.sumInOut(dKinds, COLONY_KINDS)
 				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_COLONIES", ()), self.groupDigits(iColonyIn) + self.gold(), self.perTurnText(iColonyIn, iTurns, tTurns, bWindow), cGreen))
@@ -413,7 +450,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				iPercent = 0
 				if iSales > 0:
 					iPercent = 100 * iTax / iSales
-				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_TAXES", ()), self.groupDigits(iTax) + self.gold(), localText.getText("TXT_KEY_WTP_BS_KPI_TAX_SUB", (iPercent,)), cYellow))
+				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_TAXES", ()), self.groupDigits(iTax) + self.gold(), self.withPeriod(szPeriod, localText.getText("TXT_KEY_WTP_BS_KPI_TAX_SUB", (iPercent,))), cYellow))
 			else:
 				# the treasury now and its change in the turns of the tile (the treasury turn by turn; the whole game: since the ledger counts)
 				iNow = self.player.getGold()
@@ -429,7 +466,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 						break
 				szSub = u""
 				if iBefore >= 0:
-					szSub = localText.getText("TXT_KEY_WTP_BS_KPI_TREASURY_SUB", (self.signed(iNow - iBefore) + self.gold(),))
+					szSub = self.withPeriod(szPeriod, localText.getText("TXT_KEY_WTP_BS_KPI_TREASURY_SUB", (self.signed(iNow - iBefore) + self.gold(),)))
 				aTiles.append((localText.getText("TXT_KEY_WTP_BS_KPI_TREASURY", ()), self.groupDigits(iNow) + self.gold(), szSub, cWhite))
 		iTileW = (self.iInnerW - (NUM_KPI - 1) * self.GAP) / NUM_KPI
 		iX = self.MARGIN
@@ -444,12 +481,38 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			iTile += 1
 			iX += iTileW + self.GAP
 
-	# the line under the figure of a tile: the gold per turn (with the window of a stepped tile in front)
+	# the turns that a tile counts, as a short text: the window of a stepped tile (last N turns), else the period of the view (a chosen range of turns, since the
+	# turn that the button of the view names, the whole game: since the turn the ledger counts from)
+	def periodText(self, tTurns, bWindow):
+		if bWindow:
+			return localText.getText("TXT_KEY_WTP_BS_KPI_PERIOD_LAST", (tTurns[1] - tTurns[0],))
+		if self.tRange is not None:
+			return localText.getText("TXT_KEY_WTP_BS_KPI_PERIOD_RANGE", (self.tRange[0], self.tRange[1]))
+		if tTurns is not None:
+			return localText.getText("TXT_KEY_WTP_BS_KPI_PERIOD_SINCE", (tTurns[0],))
+		if self.iLedgerStart >= 0:
+			return localText.getText("TXT_KEY_WTP_BS_KPI_PERIOD_SINCE", (self.iLedgerStart,))
+		return u""
+
+	# the period in front of the line under the figure of a tile
+	def withPeriod(self, szPeriod, szSub):
+		if szPeriod == u"":
+			return szSub
+		return szPeriod + u": " + szSub
+
+	# the period of the cards with the lists (yellow, small, at the bottom left of the card, below the buttons of the pages): the turns that the figures of the card count,
+	# the same as the view of the tiles (since a turn, a chosen range)
+	def addPeriodNote(self, iX, iY, iW, iH):
+		szPeriod = self.periodText(self.getViewTurns(), False)
+		if szPeriod == u"":
+			return
+		szPeriod = localText.getText("TXT_KEY_WTP_BS_CARD_PERIOD", (szPeriod,))
+		self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE")) + szPeriod + u"</color></font>", iX + 12, iY + iH - 26, None, iW - 24, 22)
+
+	# the line under the figure of a tile: the gold per turn with the turns that the tile counts in front
 	def perTurnText(self, iSum, iTurns, tTurns, bWindow):
 		szPerTurn = self.groupDigits(self.perTurn(iSum, iTurns)) + self.gold()
-		if bWindow:
-			return localText.getText("TXT_KEY_WTP_MS_KPI_WINDOW", (tTurns[1] - tTurns[0], szPerTurn))
-		return localText.getText("TXT_KEY_WTP_BS_KPI_PER_TURN", (szPerTurn,))
+		return self.withPeriod(self.periodText(tTurns, bWindow), localText.getText("TXT_KEY_WTP_BS_KPI_PER_TURN", (szPerTurn,)))
 
 	# the gold per turn (Python rounds a negative division down: the average of a loss is rounded towards 0 like the one of a gain)
 	def perTurn(self, iSum, iTurns):
@@ -499,9 +562,9 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		self.iHoverRight = -1
 		if bBack:
 			szHint = localText.getText("TXT_KEY_WTP_BS_HINT_CURVE_BACK", ())
-			self.addLabel(u"<font=1>" + szHint + u"</font>", iX + iW - 22, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
+			self.addLabel(u"<font=1>" + szHint + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 360, 24)
 			# the text under the cursor lies in the same line: it ends left of the hint
-			self.iHoverRight = iX + iW - 22 - 7 * len(re.sub(u"<[^>]*>", u"", szHint)) - 20
+			self.iHoverRight = iX + iW - 12 - 7 * len(re.sub(u"<[^>]*>", u"", szHint)) - 20
 			self.getScreen().setButtonGFC(self.newName("MSCurveBack"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_CURVE_BACK, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 		aDone = self.cutChart(aRows[:-1])
 		self.aChartColors = aColors
@@ -534,7 +597,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_HIDE", ())
 			else:
 				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_SHOW", ())
-			self.addLabel(u"<font=1>" + self.yellow(szCaption) + u"</font>", iX + 90 + 8, iY + 70 + 4, CvUtil.FONT_LEFT_JUSTIFY, 260, 24)
+			self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_PLAYER_ORANGE", "COLOR_YELLOW")) + szCaption + u"</color></font>", iX + 90 + 8, iY + 70 + 4, CvUtil.FONT_LEFT_JUSTIFY, 260, 24)
 			self.getScreen().setButtonGFC(self.newName("MSTreasury"), u"", "", iX + 90, iY + 70, 270, 28, WidgetTypes.WIDGET_GENERAL, BTN_TREASURY, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	# --- the rankings (pages, rows with a click) ---
@@ -553,20 +616,14 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				aFractions.append(float(max(0, iAmount)) / iMax)
 				aColors.append(cColor)
 			self.addBar(iX + iLabelW, iY, iW - iLabelW - iNumberW, iBarH, aFractions, aColors)
-			self.addText(u"<font=2>" + tRow[3] + u"</font>", iX + iW - iNumberW + 8, iY, iNumberW - 8, iBarH + 4)
+			self.addText(u"<font=2>" + tRow[3] + u"</font>", iX + iW - iNumberW + 8, iY, iNumberW - 8, iBarH + 4, CvUtil.FONT_RIGHT_JUSTIFY) # (right-aligned: the digits and the coin stand below each other)
 			iY += iBarH + 6
 		return iY
-
-	# the rows that fit on a page of a card (one row less when there are pages: the buttons of the pages)
-	def rowsPerPage(self, iRows, iMaxRows):
-		if iRows > iMaxRows:
-			return max(1, iMaxRows - 1)
-		return max(1, iMaxRows)
 
 	# the bars of a card on pages (the page of the card is kept); iTop: where the first row starts under the top of the card. Returns the rows of the page that is shown
 	# (their place in aBars)
 	def drawPagedRows(self, iCard, aBars, iX, iY, iW, iH, iTop):
-		iMaxRows = (iH - iTop - 12) / 28
+		iMaxRows = self.cardRows(iH, iTop) # (the lowest 24 pixels are for the note of the period, see addPeriodNote)
 		iPer = self.rowsPerPage(len(aBars), iMaxRows)
 		iPages = max(1, (len(aBars) + iPer - 1) / iPer)
 		self.aPages[iCard] = iPages
@@ -665,6 +722,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.drawKindSplitCard(iCard, self.aCardSel[iCard], iSide, cColor, iX, iY, iW, iH)
 			return
 		self.addCard(szTitle, iX, iY, iW, iH)
+		self.addPeriodNote(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_BS_HINT_ROWS", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 300, 24)
 		aSorted = []
 		iSum = 0
@@ -693,14 +751,15 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		if len(aDims) > 0 and not iDim in aDims:
 			iDim = aDims[0]
 			self.aCardDim[iCard] = iDim
-		self.addCard(self.dimTitle(iDim, self.kindName(iKind)), iX, iY, iW, iH)
+		self.addCard(self.dimTitle(iDim, self.kindName(iKind), iKind), iX, iY, iW, iH)
+		self.addPeriodNote(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_BS_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 240, 24)
 		aBars = []
 		if len(aDims) > 0:
 			for (iKey, iIn, iOut) in self.getKindSplit(iKind, iDim):
 				iValue = [iIn, iOut][iSide]
 				if iValue > 0:
-					aBars.append((self.cut(self.keyName(iDim, iKey), 28), iValue, [(iValue, cColor)], self.groupDigits(iValue) + self.gold()))
+					aBars.append((self.cut(self.keyName(iDim, iKey, iKind, iValue * (1 - iSide), iValue * iSide), 28), iValue, [(iValue, cColor)], self.groupDigits(iValue) + self.gold()))
 		iShown = 0
 		if len(aBars) == 0:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_BS_NO_SPLIT", ()) + u"</font>", iX + 12, iY + 72, iW - 24, 60)
@@ -724,6 +783,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.drawPlaceBySourceCard(iCard, iDim, self.aCardSel[iCard], iX, iY, iW, iH)
 			return
 		self.addCard(szTitle, iX, iY, iW, iH)
+		self.addPeriodNote(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_BS_HINT_ROWS_SOURCES", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 300, 24)
 		cGreen = self.greenColor()
 		cRed = self.redColor()
@@ -756,6 +816,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	# one colony or partner by source: the income and the expenses of each source in one bar, the figure is the balance; a click goes back
 	def drawPlaceBySourceCard(self, iCard, iDim, iKey, iX, iY, iW, iH):
 		self.addCard(localText.getText("TXT_KEY_WTP_BS_CH_BY_SOURCE", (self.cut(self.keyName(iDim, iKey), 24),)), iX, iY, iW, iH)
+		self.addPeriodNote(iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_BS_HINT_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 240, 24)
 		cGreen = self.greenColor()
 		cRed = self.redColor()
@@ -815,7 +876,8 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = self.getTableColumns("TXT_KEY_WTP_BS_COL_KIND")
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addPeriodNote)
+		self.addPeriodNote(iX, iY, iW, iH)
 		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, True)
 		(iAllIn, iAllOut) = self.sumInOut(self.dKinds)
@@ -826,6 +888,8 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iIn == 0 and iOut == 0:
 				continue
 			aKeys = [iIn + iOut, self.kindName(iKind), iIn, iOut, iIn - iOut, iIn, iOut, iIn - iOut]
+			# (the balance: the plus first and then the minus, each the biggest amount first; the other direction turns that round)
+			aKeys[1 + SORT_COL_BALANCE] = (iIn - iOut >= 0, abs(iIn - iOut))
 			if self.iSortCol < 0:
 				aKey = aKeys[0]
 			else:
@@ -852,7 +916,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		if len(aDims) > 0 and not self.iTableDim in aDims:
 			self.iTableDim = aDims[0]
 		iDim = self.iTableDim
-		szTitle = self.dimTitle(iDim, self.kindName(self.iTableKind))
+		szTitle = self.dimTitle(iDim, self.kindName(self.iTableKind), self.iTableKind)
 		self.addCard(szTitle, iX, iY, iW, iH)
 		self.addLabel(u"<font=1>" + localText.getText("TXT_KEY_WTP_BS_HINT_TABLE_BACK", ()) + u"</font>", iX + iW - 12, iY + 12, CvUtil.FONT_RIGHT_JUSTIFY, 460, 24)
 		screen = self.getScreen()
@@ -863,7 +927,8 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = self.getTableColumns(self.dimColumn(iDim))
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 52, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addPeriodNote)
+		self.addPeriodNote(iX, iY, iW, iH)
 		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, False)
 		aTotal = self.dKindsAll.get(self.iTableKind, [0, 0])
@@ -875,7 +940,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			aSplit = self.getKindSplit(self.iTableKind, iDim)
 		for (iKey, iIn, iOut) in aSplit:
 			self.aTableRows.append(iKey)
-			szName = self.keyName(iDim, iKey)
+			szName = self.keyName(iDim, iKey, self.iTableKind, iIn, iOut)
 			if (iDim == DIM_COLONY and iKey >= 0 and (iKey == self.iCity or iKey == self.iCurveCity)):
 				szName = self.colorTag(cHighlight) + szName + u"</color>"
 			self.addLedgerRow(szTable, szName, iIn, iOut, aTotal[0], aTotal[1], iTurns)
@@ -931,7 +996,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				self.tLastTableClick = (iId, fNow)
 				self.iKind = iId
 				self.iCurveCity = -1
-				self.setView(1) # (the curve starts with the last 20 turns: the view and the tiles follow, as in the window of the markets)
+				self.keepPeriod() # (the chosen period stays; the whole game becomes the last 20 turns: the view and the tiles follow, as in the window of the markets)
 				self.drawDashboard()
 				return 1
 		elif inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED:
@@ -984,7 +1049,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				# names with A first)
 				iCol = iData - BTN_SORT
 				if inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP:
-					self.iSortCol = -1
+					self.iSortCol = SORT_COL_BALANCE
 					self.bSortDesc = True
 				elif iCol == self.iSortCol:
 					self.bSortDesc = not self.bSortDesc
@@ -1015,6 +1080,9 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				# a click on the curve steps the period like the button of the view (right click: the whole game): the view, its text and all tiles follow
 				self.setView(CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))
 				self.drawDashboard()
+				return 1
+			elif iData == CvMarketStatsScreen.BTN_EXPORT:
+				self.exportXlsx()
 				return 1
 			elif iData == BTN_VIEW:
 				self.setView(CvTroLook.nextPeriod(self.iView, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP))

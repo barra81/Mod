@@ -35,6 +35,37 @@ KmodPathFinder CvSelectionGroup::path_finder; // K-Mod
 
 // Public Functions...
 
+// WTP: the turn the automation of a group was switched on (shown in the logistics manager). Not a member of the group, the exe does not tolerate a bigger CvSelectionGroup.
+// Key: owner and ID of the group. Only groups with an automation have an entry.
+static std::map<std::pair<int, int>, int>& getAutomateTurnTable()
+{
+	static std::map<std::pair<int, int>, int> aTable;
+	return aTable;
+}
+
+int CvSelectionGroup::getAutomateTurn() const
+{
+	const std::map<std::pair<int, int>, int>& aTable = getAutomateTurnTable();
+	std::map<std::pair<int, int>, int>::const_iterator it = aTable.find(std::make_pair((int)m_eOwner, m_iID));
+	if (it == aTable.end())
+	{
+		return -1;
+	}
+	return it->second;
+}
+
+void CvSelectionGroup::setAutomateTurn(int iTurn)
+{
+	if (iTurn < 0)
+	{
+		getAutomateTurnTable().erase(std::make_pair((int)m_eOwner, m_iID));
+	}
+	else
+	{
+		getAutomateTurnTable()[std::make_pair((int)m_eOwner, m_iID)] = iTurn;
+	}
+}
+
 CvSelectionGroup::CvSelectionGroup()
 {
 	reset(0, NO_PLAYER, true);
@@ -64,6 +95,7 @@ void CvSelectionGroup::init(int iID, PlayerTypes eOwner)
 
 void CvSelectionGroup::uninit()
 {
+	setAutomateTurn(-1); // WTP: the entry of the table (no entry without a group)
 	m_units.clear();
 	m_aTradeRoutes.clear();
 	m_missionQueue.clear();
@@ -3617,6 +3649,7 @@ void CvSelectionGroup::setAutomateType(AutomateTypes eNewValue, bool bImplicit)
 	{
 		const AutomateTypes eOldValue = getAutomateType();
 		m_eAutomateType = eNewValue;
+		setAutomateTurn((eNewValue == NO_AUTOMATE) ? -1 : GC.getGameINLINE().getGameTurn()); // WTP: since when (the window of the logistics manager shows it)
 
 		clearMissionQueue();
 		setActivityType(ACTIVITY_AWAKE);

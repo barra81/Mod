@@ -17568,6 +17568,34 @@ int CvCity::getMarketHistoryCurrent(int iValue) const
 // WTP: the citizens and the production of this turn for the window "Growth and production": the citizens working on plots (field), in buildings, the others
 // (no work), and per good the amount that the city produces per turn (raw production with the modifier of the city), the amount that it consumes per turn
 // and the amount in its warehouse
+// WTP: produced and consumed of a yield per turn for the growth history (window of the growth, CvGrowthStatsScreen). The goods: the production with its modifier and what
+// the professions (and the citizens: food) consume. Happiness, law and health are what the colony counts with: the whole happiness against the whole unhappiness, the
+// law against the crime, the health (healers, central plot, resources) against the negative health from the population; the surplus is then the net of the colony
+void CvCity::getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed) const
+{
+	if (eYield == YIELD_HAPPINESS)
+	{
+		iProduced = getCityHappiness();
+		iConsumed = getCityUnHappiness();
+		return;
+	}
+	if (eYield == YIELD_LAW)
+	{
+		iProduced = getCityLaw();
+		iConsumed = getCityCrime();
+		return;
+	}
+	if (eYield == YIELD_HEALTH)
+	{
+		const int iPlus = calculateNetYield(YIELD_HEALTH) + getCityHealthChangeFromCentralPlot() + getCityHealthChangeFromRessourcesInCityRadius();
+		iProduced = std::max(0, iPlus);
+		iConsumed = getCityHealthChangeFromPopulation() + std::max(0, -iPlus);
+		return;
+	}
+	iProduced = yields().getBaseRawYieldProduced(eYield) * getBaseYieldRateModifier(eYield) / 100;
+	iConsumed = getRawYieldConsumed(eYield);
+}
+
 void CvCity::recordGrowthStats()
 {
 	if (isNative() || !GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay())
@@ -17600,8 +17628,7 @@ void CvCity::recordGrowthStats()
 	std::vector<int> aiYields(3 * NUM_YIELD_TYPES, 0); // produced, consumed, stored
 	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 	{
-		aiYields[eYield] = yields().getBaseRawYieldProduced(eYield) * getBaseYieldRateModifier(eYield) / 100;
-		aiYields[NUM_YIELD_TYPES + eYield] = getRawYieldConsumed(eYield);
+		getGrowthYieldFigures(eYield, aiYields[eYield], aiYields[NUM_YIELD_TYPES + eYield]);
 		aiYields[2 * NUM_YIELD_TYPES + eYield] = getYieldStored(eYield);
 	}
 	wtpGrowthRecord(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GC.getGameINLINE().getGameTurn(), aiFixed, 3, aiYields);
