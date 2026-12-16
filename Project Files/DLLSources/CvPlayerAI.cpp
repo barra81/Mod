@@ -18273,13 +18273,15 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 // WTP: turns a colonist on kFrom needs to the colony kTo: over land, or walking to a port, waiting for a transport there
 // and sailing (the faster way; the ship only if it saves 2 turns). piPortCityID gets the port (-1: over land). MAX_INT if
 // there is no way (or no travel times yet)
-// WTP: the land cost of the way from kFrom (see AI_wfUpdateTravel); a colonist on a peak without a road (it may climb peaks) is
-// not in the land costs: the way from the best land plot next to it, one plot's moves more (it stood there without a job)
+// WTP: the land cost of the way from kFrom (see AI_wfUpdateTravel); a colonist on a peak without a road (it may climb peaks) or in
+// a foreign city or a native village (a village is a city: the Dijkstra never steps from such a plot) is not in the land costs:
+// the way from the best land plot next to it, one plot's moves more (it stood there without a job; before, the job automation
+// found no job for a colonist standing in a village)
 static int wfLandCostFrom(const std::vector<int>& aiCost, const CvPlot& kFrom, int iStepCost)
 {
 	const CvMap& kMap = GC.getMap();
 	const int iCost = aiCost[kMap.plotNumINLINE(kFrom.getX_INLINE(), kFrom.getY_INLINE())];
-	if (iCost != MAX_INT || !kFrom.isPeak() || kFrom.getRouteType() != NO_ROUTE)
+	if (iCost != MAX_INT || !((kFrom.isPeak() && kFrom.getRouteType() == NO_ROUTE) || kFrom.isCity()))
 	{
 		return iCost;
 	}
