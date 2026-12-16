@@ -112,6 +112,8 @@ public:
 		WF_JOIN_CITY = 4,  // move to the city and join it (it has food to spare; the plan keeps this task)
 		WF_FOOD_LEARN = 5, // learn a food expert in the village at VillageX/Y, then work the food job in the city (kept)
 		WF_WAIT = 6,       // no job: go to the city and wait on its plot (the workforce plan seats it when a job is free)
+		WF_ASSIGN = 7,     // human player's colonist (AUTOMATE_ASSIGN_JOB): go to the city and join it in the job (VillageX: the unit it replaces, VillageY: plot number where the ship puts it ashore)
+		WF_TRAVEL = 8,     // human player's land unit (AUTOMATE_TRAVEL): go to plot X/Y (city: CityID), by ship to VillageX/Y if set
 	};
 	int AI_getWfTask() const { return m_iWfTask; }
 	int AI_getWfCityID() const { return m_iWfCityID; }
@@ -125,6 +127,27 @@ public:
 	void AI_copyWfTask(const CvUnitAI& kOther);
 	bool AI_isWfJob(const CvCity& kCity, ProfessionTypes eProfession, const CvPlot* pPlot) const;
 	bool AI_doWfTask();
+
+	// WTP: transport to a city or plot (human player's land unit): it walks or takes an automated transport
+	void AI_startTravel(int iX, int iY);
+	bool AI_doTravel();
+	enum TravelStep
+	{
+		TRAVEL_ON_WAY,
+		TRAVEL_ARRIVED,
+		TRAVEL_NO_WAY,
+	};
+	TravelStep AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk);
+	CvPlot* AI_travelDrop() const;
+	void AI_setTravelDrop(const CvPlot* pDrop);
+	CvPlot* AI_travelPickup() const;
+	void AI_setTravelPickup(const CvPlot* pPickup);
+	int AI_travelShipApproach(const CvUnit& kShip, const CvPlot& kPickup) const;
+	void AI_travelChooseShip();
+	void AI_travelBoardMessage(const CvUnit& kShip);
+	bool AI_travelBoard(CvUnit& kShip);
+	bool AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& pDrop, int& iShipID, int& iTurns);
+	int AI_getTravelShipID() const { return m_iTravelShipID; }
 
 	// WTP: treasure automation of a human player: a treasure (AUTOMATE_TREASURE) moves like the AI's treasures, a galleon or
 	// West Indiaman (AUTOMATE_TREASURE_SHIP) fetches the treasures waiting for a ship like the AI's transports and takes them
@@ -152,6 +175,10 @@ public:
 	void AI_startNativeSupply();
 	bool AI_isNativeSupplyShip() const;
 	void AI_nativeSupplyMove();
+	// WTP: automatic job assignment of a human player's colonist
+	bool AI_startAutoAssign(int iCityID = -1, ProfessionTypes eProfession = NO_PROFESSION);
+	bool AI_doAutoAssign();
+	bool AI_transportAutoAssignColonists();
 
 protected:
 
@@ -175,6 +202,8 @@ protected:
 	int m_iWfPlotY;
 	int m_iWfVillageX;
 	int m_iWfVillageY;
+	int m_iTravelShipID; // WTP: transport to a city or plot: the ship that takes the unit (-1: it walks)
+	int m_iTravelPickup; // WTP: transport to a city or plot: plot number of the port where the ship picks it up (-1: none)
 	bool m_bTreasureShip; // WTP: treasure automation (human): the ship fetches treasures
 	enum { NUM_FOUND_BLOCKED_SITES = 4 };
 	int m_aiFoundBlockedPlot[NUM_FOUND_BLOCKED_SITES]; // WTP (not saved): sites this settler could not reach lately
