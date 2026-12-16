@@ -284,6 +284,9 @@ class CvMainInterface:
 	"Main Interface Screen"
 
 	BUTTON_TERRITORIAL_INFLUENCE = 750
+	# WTP: the map click modes of the pioneer plan. Defaults of the class: update() can run (and ask isMapClickMode) before interfaceScreen() has set them on the instance
+	bPioneerPlanMode = False
+	bPrivateBuildMode = False
 	BUTTON_PIONEER_PLAN = 751 # WTP
 	BUTTON_PIONEER_PLAN_BUILD = 752 # WTP: iData2 = the build
 	BUTTON_PIONEER_PLAN_PRIORITY = 753 # WTP: iData2 = the priority
