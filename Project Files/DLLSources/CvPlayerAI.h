@@ -740,7 +740,7 @@ public:
 		int iOutput; // WTP: what the job produces per turn of the profession's first yield, with the colony's yield modifier (menu)
 		int iOutputFood; // WTP: the same for food as its second yield (hunters, ...); 0 if the first yield is food (menu)
 		bool bFoodShortage; // a food job (net 3 food or more) in a colony short of food, for a worker who may be offered it
-		bool bLowFood; // WTP: a new citizen without food of its own where food is not to spare (offered with HUMAN_JOB_FOOD_STOCK stored)
+		bool bLowFood; // WTP: the menu warns: with the new citizen the colony loses more than 3 food per turn and at most 30% of its food storage is filled
 	};
 	void AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJobs, int iMaxJobs, std::vector<HumanJob>* paFoodJobs = NULL);
 	bool AI_humanFindJob(const CvUnit& kUnit, int& iCityID, ProfessionTypes& eBestProfession, int& iX, int& iY, int& iDisplaceID, int& iTurns, int& iGold);
