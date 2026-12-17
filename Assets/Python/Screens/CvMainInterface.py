@@ -5871,7 +5871,7 @@ class CvMainInterface:
 		self.drawTipWindow(screen, "HudTip", self.tTipLayout, bClickable, 0, self.aiTipIndent)
 
 	def getTipWindowNames( self, szPrefix, iLines ):
-		aszNames = [szPrefix + "Back1", szPrefix + "Back2", szPrefix + "Back3"]
+		aszNames = [szPrefix + "Back1", szPrefix + "Back2", szPrefix + "Back3", szPrefix + "Back4"]
 		for i in range(iLines):
 			aszNames.append(szPrefix + "Line%d" % i)
 		return aszNames
@@ -7642,6 +7642,7 @@ class CvMainInterface:
 		screen.addPanel(szPrefix + "Back2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		# over an element of the HUD (the panel style is semi-transparent) one more layer, as the expanded message panel has
 		bOverHud = self.isTipOverHud(screen, iX, iY, iWidth, iHeight)
+		bExtra = bDark # (the list of the top bar of the city screen: one more layer, it is hardly see-through)
 		if self.isTradeWindowOpen():
 			# (with the import / export window open all tooltips are the darker variant)
 			bDark = True
@@ -7650,6 +7651,8 @@ class CvMainInterface:
 			bOverHud = True
 		if bOverHud:
 			screen.addPanel(szPrefix + "Back3", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		if bExtra:
+			screen.addPanel(szPrefix + "Back4", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		for i in range(len(aszLines)):
 			eWidget = WidgetTypes.WIDGET_GENERAL
 			iData1 = -1
@@ -7663,6 +7666,8 @@ class CvMainInterface:
 			screen.setText(szPrefix + "Line%d" % i, "Background", self.setFontSize(aszLines[i], -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad + iIndent, iY + iPad + i * iLine, -0.3, FontTypes.SMALL_FONT, eWidget, iData1, iData2)
 		for szName in self.getTipWindowNames(szPrefix, len(aszLines)):
 			if szName == szPrefix + "Back3" and not bOverHud:
+				continue
+			if szName == szPrefix + "Back4" and not bExtra:
 				continue
 			screen.show(szName)
 			screen.moveToFront(szName)
