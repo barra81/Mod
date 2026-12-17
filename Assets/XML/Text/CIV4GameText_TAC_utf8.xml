@@ -1795,6 +1795,30 @@
 		<Russian>[COLOR_CYAN]Ждёт в %s1_place: %s2_ship[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_ETA</Tag>
+		<English>[COLOR_CYAN](the ship arrives in %d1 turns)[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN](das Schiff kommt in %d1 Runden)[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN](корабль придёт через %d1 ход.)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_ETA_NOW</Tag>
+		<English>[COLOR_CYAN](the ship is here)[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN](das Schiff ist da)[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN](корабль уже здесь)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_FETCH</Tag>
+		<English>[COLOR_CYAN]Picks up %s1_unit in %s2_place, arrives in %d3 turns[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Holt %s1_unit in %s2_place ab, kommt in %d3 Runden an[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Заберёт: %s1_unit, место: %s2_place, прибытие через %d3 ход.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_FETCH_NOW</Tag>
+		<English>[COLOR_CYAN]Picks up %s1_unit in %s2_place (there)[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Holt %s1_unit in %s2_place ab (ist da)[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Заберёт: %s1_unit, место: %s2_place (уже там)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRAVEL_TO_PORT</Tag>
 		<English>[COLOR_CYAN]On the way to %s1_place, %s2_ship picks it up there[COLOR_REVERT]</English>
 		<German>[COLOR_CYAN]Unterwegs nach %s1_place, dort holt %s2_ship sie ab[COLOR_REVERT]</German>

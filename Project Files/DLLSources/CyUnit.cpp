@@ -92,7 +92,7 @@ int CyUnit::getPathTurnsTo(CyPlot* pToPlot)
 		return -1;
 	}
 	int iPathTurns = MAX_INT;
-	if (!m_pUnit->generatePath(pToPlot->getPlot(), MOVE_MAX_MOVES, false, &iPathTurns, -1, /*bUseTempFinder*/true, /*bCalledFromPython*/true) || iPathTurns == MAX_INT)
+	if (!m_pUnit->generatePath(pToPlot->getPlot(), 0, false, &iPathTurns, -1, /*bUseTempFinder*/true, /*bCalledFromPython*/true) || iPathTurns == MAX_INT)
 	{
 		return -1;
 	}

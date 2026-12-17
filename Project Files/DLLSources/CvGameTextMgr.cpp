@@ -417,7 +417,15 @@ static CvWString wtpTravelStatusText(const CvUnit* pUnit, const CvPlot* pTravelT
 	}
 	if (pShip != NULL && pPickup != NULL && pUnit->atPlot(pPickup))
 	{
-		return gDLL->getText("TXT_KEY_WTP_TRAVEL_WAITS", wtpPlotPlaceName(pPickup).GetCString(), pShip->getName().GetCString());
+		// (user 2026-12-17) with the turns until the ship is there
+		const int iEta = pUnitAI->AI_travelShipEta();
+		CvWString szWaits = gDLL->getText("TXT_KEY_WTP_TRAVEL_WAITS", wtpPlotPlaceName(pPickup).GetCString(), pShip->getName().GetCString());
+		if (iEta >= 0)
+		{
+			szWaits += L" ";
+			szWaits += (iEta == 0) ? gDLL->getText("TXT_KEY_WTP_TRAVEL_ETA_NOW") : gDLL->getText("TXT_KEY_WTP_TRAVEL_ETA", iEta);
+		}
+		return szWaits;
 	}
 	if (pShip != NULL && pPickup != NULL)
 	{
@@ -570,6 +578,34 @@ static CvWString wtpTradeOrdersText(const CvUnit* pUnit)
 				const CvPlot* const pWfTarget = (pWfCity != NULL) ? pWfCity->plot() : GC.getMap().plotINLINE(pWfUnit->AI_getWfPlotX(), pWfUnit->AI_getWfPlotY());
 				szOut.append(NEWLINE);
 				szOut.append(wtpTravelStatusText(pUnit, pWfTarget));
+			}
+		}
+
+		// (user 2026-12-17) a ship on its way to pick up travellers (transport to a city or plot, job automation): who, where and in how many turns
+		if (pUnit->getDomainType() == DOMAIN_SEA && pUnit->isOnMap_())
+		{
+			int iPickupLines = 0;
+			int iLoopTraveller;
+			CvPlayer& kShipOwner = GET_PLAYER(pUnit->getOwnerINLINE());
+			for (CvUnit* pTraveller = kShipOwner.firstUnit(&iLoopTraveller); pTraveller != NULL && iPickupLines < 3; pTraveller = kShipOwner.nextUnit(&iLoopTraveller))
+			{
+				const CvUnitAI* const pTravellerAI = static_cast<const CvUnitAI*>(pTraveller);
+				if (pTraveller->getDomainType() != DOMAIN_LAND || pTraveller->isCargo() || pTravellerAI->AI_getTravelShipID() != pUnit->getID() || pTravellerAI->AI_travelPickup() == NULL
+					|| (pTravellerAI->AI_getWfTask() != CvUnitAI::WF_TRAVEL && pTravellerAI->AI_getWfTask() != CvUnitAI::WF_ASSIGN))
+				{
+					continue;
+				}
+				const int iEta = pTravellerAI->AI_travelShipEta();
+				szOut.append(NEWLINE);
+				if (iEta <= 0)
+				{
+					szOut.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_FETCH_NOW", pTraveller->getName().GetCString(), wtpPlotPlaceName(pTravellerAI->AI_travelPickup()).GetCString()));
+				}
+				else
+				{
+					szOut.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_FETCH", pTraveller->getName().GetCString(), wtpPlotPlaceName(pTravellerAI->AI_travelPickup()).GetCString(), iEta));
+				}
+				++iPickupLines;
 			}
 		}
 

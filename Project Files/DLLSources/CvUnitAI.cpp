@@ -25427,6 +25427,28 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 	return true;
 }
 
+// WTP (user 2026-12-17): the turns that the ship of the plan needs to the pickup place of this unit, as the path preview of the game counts them (from the moves the
+// ship has left now); 0: it is there, -1: no ship in the plan or no sea way
+int CvUnitAI::AI_travelShipEta() const
+{
+	CvPlot* const pPickup = AI_travelPickup();
+	const CvUnit* const pShip = (m_iTravelShipID >= 0) ? GET_PLAYER(getOwnerINLINE()).getUnit(m_iTravelShipID) : NULL;
+	if (pPickup == NULL || pShip == NULL || !pShip->isOnMap_())
+	{
+		return -1;
+	}
+	if (travelAtPickup(*pShip->plot(), *pPickup))
+	{
+		return 0;
+	}
+	int iTurns = MAX_INT;
+	if (travelToPickup(*pShip, *pShip->plot(), *pPickup, iTurns) == NULL || iTurns == MAX_INT)
+	{
+		return -1;
+	}
+	return iTurns;
+}
+
 int CvUnitAI::AI_getTravelNoWay(int& iDetail) const
 {
 	const std::map<int, std::pair<int, int> >::const_iterator it = g_mapTravelNoWay.find(getID());
