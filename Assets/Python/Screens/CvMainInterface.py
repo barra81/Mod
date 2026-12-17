@@ -4483,7 +4483,7 @@ class CvMainInterface:
 				self.szSuppressHelp = u""
 				self.hideCursorTooltip(screen)
 				return
-			if (CyInterface().isCityScreenUp() and not (bWidget and (self.isTradeIconHover() or self.bForceTradeTip or self.bProductionChooserTip or self.isCursorOnProductionChooser()))) or len(szHelp) == 0:
+			if (CyInterface().isCityScreenUp() and not (bWidget and (self.isTradeIconHover() or self.bForceTradeTip or self.bProductionChooserTip or self.isCursorOnProductionChooser() or self.getTopBarValueAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) is not None))) or len(szHelp) == 0:
 				self.szSuppressHelp = u""
 				self.hideCursorTooltip(screen)
 				return
@@ -4573,6 +4573,9 @@ class CvMainInterface:
 					aiIndent.append(int(fIndent * iChar))
 			# the hint at the end: the tooltip can be frozen with X (the frozen window does not have it)
 			aszHint = self.wrapMessage(localText.getText("TXT_KEY_WTP_TIP_FREEZE_HINT", ()), iCharsPerLine)
+			if tForce is None and bWidget and self.getTopBarValueAt(iCursorX, iCursorY) is not None:
+				# (a value of the top bar of the city screen: a click shows it for all colonies)
+				aszHint = self.wrapMessage(localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE", ()), iCharsPerLine) + aszHint
 			if self.isPopupWidgetTip():
 				aszHint = [] # (no freezing in the popup of the game)
 			aszLines += aszHint
@@ -10412,6 +10415,27 @@ class CvMainInterface:
 	CMP_NAMES = ("HammerText", "LibertyText", "CrossesText", "EducationText", "CultureText", "HealthText", "TotalHappinessText", "HappinessText", "UnhappinessText", "TotalLawText", "LawText", "CrimeText")
 	dCmpWin = {} # the windows: prefix -> {"name": widget of the value, "cities": {paragraph: id of the colony}}
 
+	def getTopBarValueAt( self, iX, iY ):
+		# the value of the top bar of the city screen under the point (the places are those of updateCityScreen), or None
+		try:
+			if iY < 0 or iY > CITY_TITLE_BAR_HEIGHT or not CyInterface().isCityScreenUp():
+				return None
+			xRes = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE).getXResolution()
+			iMod = max(xRes * 5 / 100 - (xRes - 1000) / 200, 0)
+			aPlaces = [("HammerText", xRes * 11 / 100 + iMod), ("LibertyText", xRes * 14 / 100 + iMod), ("CrossesText", xRes * 17 / 100 + iMod),
+				("EducationText", xRes * 20 / 100 + iMod), ("CultureText", xRes * 23 / 100 + iMod), ("HealthText", xRes * 68 / 100 + iMod),
+				("TotalHappinessText", xRes * 69 / 100 - iMod), ("HappinessText", xRes * 72 / 100 - iMod), ("UnhappinessText", xRes * 74 / 100 - iMod),
+				("TotalLawText", xRes * 37 / 100 - iMod), ("LawText", xRes * 40 / 100 - iMod), ("CrimeText", xRes * 42 / 100 - iMod)]
+			szBest = None
+			iBest = 36 # (a value is about 70 pixels wide at 1440p)
+			for (szName, iPlace) in aPlaces:
+				if abs(iX - iPlace) < iBest:
+					iBest = abs(iX - iPlace)
+					szBest = szName
+			return szBest
+		except:
+			return None
+
 	def getCompareYield( self, szName ):
 		# the good whose symbol and name stand in the title and before the values
 		dYield = {"HammerText": YieldTypes.YIELD_HAMMERS, "LibertyText": YieldTypes.YIELD_BELLS, "CrossesText": YieldTypes.YIELD_CROSSES,
@@ -10514,6 +10538,11 @@ class CvMainInterface:
 			return True
 		except:
 			self.tipError("openCityCompare")
+			try:
+				import sys
+				self.showModMessage(u"City screen, all colonies: error in line %d: %s" % (sys.exc_info()[2].tb_lineno, str(sys.exc_info()[1])))
+			except:
+				pass
 			return False
 
 	def jumpFromCompare( self, iLevel, iPara ):
@@ -11403,12 +11432,20 @@ class CvMainInterface:
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED):
 
 			# WTP: click on a value of the top bar of the city screen (production, bells, ...): the same value of all own colonies as a window
-			if (inputClass.getFunctionName() in self.CMP_NAMES and CyInterface().isCityScreenUp()):
-				try:
-					iMouseX = inputClass.getMouseX()
-				except:
-					iMouseX = -1
-				if self.openCityCompare(inputClass.getFunctionName(), iMouseX):
+			try:
+				iMouseX = inputClass.getMouseX()
+				iMouseY = inputClass.getMouseY()
+			except:
+				iMouseX = -1
+				iMouseY = -1
+			szCmp = None
+			if CyInterface().isCityScreenUp():
+				if inputClass.getFunctionName() in self.CMP_NAMES:
+					szCmp = inputClass.getFunctionName()
+				else:
+					szCmp = self.getTopBarValueAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
+			if szCmp is not None:
+				if self.openCityCompare(szCmp, iMouseX):
 					return 1
 			# WTP: click on a line of such a window: the colony of the line is opened
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_TIP_LINE and (inputClass.getFlags() & (MouseFlags.MOUSE_LBUTTONUP | MouseFlags.MOUSE_RBUTTONUP))):

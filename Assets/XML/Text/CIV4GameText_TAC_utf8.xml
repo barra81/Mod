@@ -7907,6 +7907,12 @@
 		<Russian>[COLOR:140:255:40:255]Закреплено - щелчок левой кнопкой по её строке, Esc или удержание X: закрыть[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CLICK_COMPARE</Tag>
+		<English>[COLOR:140:255:40:255]Click: this value of all colonies[COLOR_REVERT]</English>
+		<German>[COLOR:140:255:40:255]Klick: dieser Wert aller Kolonien[COLOR_REVERT]</German>
+		<Russian>[COLOR:140:255:40:255]Щелчок: это значение всех колоний[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_FREEZE_HINT</Tag>
 		<English>[COLOR:140:255:40:255]X: freeze this tooltip[COLOR_REVERT]</English>
 		<German>[COLOR:140:255:40:255]X: Tooltip einfrieren[COLOR_REVERT]</German>
