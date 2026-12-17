@@ -25030,6 +25030,30 @@ namespace
 			&& kShip.cargoSpace() >= kUnit.getUnitInfo().getBerthSize();
 	}
 
+	// a ship that could take the traveller may lie next to the bare coast plot: some water plot around it is open to the sea and passable for the ship type
+	// (a coastal transport does not sail the deep ocean: a coast plot that only touches deep water is no pickup place for it)
+	bool travelCoastUsable(const CvPlot& kCoast, const CvUnit& kTraveller)
+	{
+		int iLoop;
+		CvPlayer& kOwner = GET_PLAYER(kTraveller.getOwnerINLINE());
+		for (CvUnit* pShip = kOwner.firstUnit(&iLoop); pShip != NULL; pShip = kOwner.nextUnit(&iLoop))
+		{
+			if (!travelShipCanTake(*pShip, kTraveller))
+			{
+				continue;
+			}
+			for (int iI = 0; iI < NUM_DIRECTION_TYPES; ++iI)
+			{
+				const CvPlot* const pAdjacent = plotDirection(kCoast.getX_INLINE(), kCoast.getY_INLINE(), (DirectionTypes)iI);
+				if (pAdjacent != NULL && pAdjacent->isWater() && pAdjacent->isEuropeAccessable() && !pShip->getUnitInfo().getTerrainImpassable(pAdjacent->getTerrainType()))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	// the ship may enter the plot to put a traveller ashore there (a colony, a native village)
 	bool travelShipEnters(const CvUnit& kShip, const CvPlot& kDrop)
 	{
@@ -25247,8 +25271,8 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 				}
 			}
 
-			// WTP (user 2026-12-16): a ship picks up anywhere on the coast: the nearest bare coast plot of this landmass is one more
-			// place (so a landmass without colony or friendly village has a port as well). A colony or village is preferred only
+			// WTP (user 2026-12-16): a ship picks up anywhere on the coast: the nearest bare coast plots of this landmass are more
+			// places (so a landmass without colony or friendly village has a port as well). A colony or village is preferred only
 			// while it is not much farther: the bare coast counts 2 turns extra in the score below
 			std::vector<std::pair<int, CvPlot*> > aCoast;
 			const CvMap& kMap = GC.getMap();
@@ -25261,22 +25285,20 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 				}
 			}
 			std::sort(aCoast.begin(), aCoast.end());
-			std::pair<int, CvPlot*> kBestCoast(MAX_INT, (CvPlot*)NULL);
-			for (uint i = 0; i < aCoast.size() && i < 4; ++i)
+			// (WTP 2026-12-17: the nearest coast plots that a ship of the player can lie next to, and that are reached on foot: up to TRAVEL_MAX_COAST,
+			// each one a pickup place; the nearest ones often touch only deep water, which a coastal transport does not sail)
+			static const int TRAVEL_MAX_COAST = 3;
+			int iCoastPorts = 0;
+			for (uint i = 0; i < aCoast.size() && i < 40 && iCoastPorts < TRAVEL_MAX_COAST; ++i)
 			{
 				int iFoot = 0;
-				if (!atPlot(aCoast[i].second) && !getGroup()->generatePath(plot(), aCoast[i].second, 0, false, &iFoot, -1, true))
+				if (!travelCoastUsable(*aCoast[i].second, *this)
+					|| (!atPlot(aCoast[i].second) && !getGroup()->generatePath(plot(), aCoast[i].second, 0, false, &iFoot, -1, true)))
 				{
 					continue;
 				}
-				if (iFoot < kBestCoast.first)
-				{
-					kBestCoast = std::make_pair(iFoot, aCoast[i].second);
-				}
-			}
-			if (kBestCoast.second != NULL)
-			{
-				aPorts.push_back(kBestCoast);
+				aPorts.push_back(std::make_pair(iFoot, aCoast[i].second));
+				++iCoastPorts;
 			}
 		}
 
