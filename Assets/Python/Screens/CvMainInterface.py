@@ -10501,26 +10501,33 @@ class CvMainInterface:
 			i = pCity.getCultureRate()
 		elif szName == "HealthText":
 			i = pCity.getCityHealth()
-			return (i, u"%d (%+d)%s" % (i, pCity.getCityHealthChange(), szIcon), None)
+			return (i, self.redIfNegative(i, u"%d (%+d)%s" % (i, pCity.getCityHealthChange(), szIcon)), None)
 		elif szName == "TotalHappinessText":
 			i = pCity.getCityHappiness() - pCity.getCityUnHappiness()
-			return (i, u"%+d%s (%d - %d)" % (i, szIcon, pCity.getCityHappiness(), pCity.getCityUnHappiness()), None)
+			return (i, self.redIfNegative(i, u"%+d%s (%d - %d)" % (i, szIcon, pCity.getCityHappiness(), pCity.getCityUnHappiness())), None)
 		elif szName == "HappinessText":
 			i = pCity.getCityHappiness()
 			return (i, u"%d%s" % (i, szIcon), i)
 		elif szName == "UnhappinessText":
 			i = pCity.getCityUnHappiness()
-			return (i, u"%d%s" % (i, szIcon), i)
+			# (a bad value: shown with a minus, in red, and counted negative in the total)
+			return (i, self.redIfNegative(-i, u"%d%s" % (-i, szIcon)), -i)
 		elif szName == "TotalLawText":
 			i = pCity.getCityLaw() - pCity.getCityCrime()
-			return (i, u"%+d%s (%d - %d)" % (i, szIcon, pCity.getCityLaw(), pCity.getCityCrime()), None)
+			return (i, self.redIfNegative(i, u"%+d%s (%d - %d)" % (i, szIcon, pCity.getCityLaw(), pCity.getCityCrime())), None)
 		elif szName == "LawText":
 			i = pCity.getCityLaw()
 			return (i, u"%d%s" % (i, szIcon), i)
 		else:
 			i = pCity.getCityCrime()
-			return (i, u"%d%s" % (i, szIcon), i)
-		return (i, u"%d%s" % (i, szIcon), i)
+			return (i, self.redIfNegative(-i, u"%d%s" % (-i, szIcon)), -i)
+		return (i, self.redIfNegative(i, u"%d%s" % (i, szIcon)), i)
+
+	# the text of a value of the list of all colonies, in red if the value is below zero (the minus sign is in the text)
+	def redIfNegative( self, iValue, szText ):
+		if iValue < 0:
+			return u"<color=255,60,60>" + szText + u"</color>"
+		return szText
 
 	def openCityCompare( self, szName, iMouseX ):
 		try:
@@ -10550,9 +10557,10 @@ class CvMainInterface:
 			iTotal = 0
 			bTotal = True
 			for (iNeg, szCity, iCity, szValue, iAdd) in aRows:
-				szLine = szCity + u": " + szValue
+				szLine = szCity + u": "
 				if iCity == pHead.getID():
 					szLine = u"<color=255,255,0>" + szLine + u"</color>"
+				szLine += szValue
 				dCities[len(aszParas)] = iCity
 				aszParas.append(szLine)
 				if iAdd is None:
@@ -10560,7 +10568,7 @@ class CvMainInterface:
 				else:
 					iTotal += iAdd
 			if bTotal and len(aRows) > 1:
-				aszParas.append(localText.getText("TXT_KEY_WTP_CMP_TOTAL", (iTotal,)) + szIcon)
+				aszParas.append(self.redIfNegative(iTotal, localText.getText("TXT_KEY_WTP_CMP_TOTAL", (iTotal,)) + szIcon))
 			xRes = screen.getXResolution()
 			yRes = screen.getYResolution()
 			iLine = self.getTipLineDistance(yRes)
