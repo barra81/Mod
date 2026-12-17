@@ -17666,13 +17666,13 @@ void CvCity::recordGrowthStats()
 	}
 	wtpGrowthRecord(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GC.getGameINLINE().getGameTurn(), aiFixed, 3, aiYields);
 	std::vector<int> aiChains;
-	getChainNow(aiChains);
+	getChainNow(aiChains, &aiActual);
 	wtpGrowthRecord(m_aiGcIds, m_aiGcRows, m_iGcLastTurn, GC.getGameINLINE().getGameTurn(), std::vector<int>(), 2, aiChains, NUM_YIELD_TYPES * NUM_YIELD_TYPES);
 }
 
 // the production chains of this turn: every citizen whose profession consumes a good and makes another one adds the input that it consumes and the output that it makes
 // (with the modifier of the city) to the pair raw material -> product
-void CvCity::getChainNow(std::vector<int>& aiChains) const
+void CvCity::getChainNow(std::vector<int>& aiChains, const std::vector<int>* paiActual) const
 {
 	const int iKeys = NUM_YIELD_TYPES * NUM_YIELD_TYPES;
 	aiChains.assign(2 * iKeys, 0);
@@ -17709,6 +17709,29 @@ void CvCity::getChainNow(std::vector<int>& aiChains) const
 				aiChains[iKey] += iInput;
 				aiChains[iKeys + iKey] += iOutput * getBaseYieldRateModifier((YieldTypes)iProduct) / 100;
 			}
+		}
+	}
+	// what really happens: a raw material that is short (the professions that use it are cut, see getGrowthActualYields) lets only the share of it that is really
+	// consumed through, the input and the output of the chains of that raw material are cut by the same share
+	std::vector<int> aiOwn;
+	if (paiActual == NULL)
+	{
+		getGrowthActualYields(aiOwn);
+		paiActual = &aiOwn;
+	}
+	for (int iRaw = 0; iRaw < NUM_YIELD_TYPES; ++iRaw)
+	{
+		const int iPlanned = getRawYieldConsumed((YieldTypes)iRaw);
+		const int iActual = (*paiActual)[NUM_YIELD_TYPES + iRaw];
+		if (iPlanned <= 0 || iActual >= iPlanned)
+		{
+			continue;
+		}
+		for (int iProduct = 0; iProduct < NUM_YIELD_TYPES; ++iProduct)
+		{
+			const int iKey = iRaw * NUM_YIELD_TYPES + iProduct;
+			aiChains[iKey] = aiChains[iKey] * iActual / iPlanned;
+			aiChains[iKeys + iKey] = aiChains[iKeys + iKey] * iActual / iPlanned;
 		}
 	}
 }

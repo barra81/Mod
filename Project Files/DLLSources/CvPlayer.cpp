@@ -29221,13 +29221,13 @@ void CvPlayer::recordGrowthStats()
 				++aiFixed[GSP_BUILDING];
 			}
 		}
-		pCity->getChainNow(aiCityChains);
+		std::vector<int> aiActual; // (what the colony really produces and consumes: once for the chains and the yields)
+		pCity->getGrowthActualYields(aiActual);
+		pCity->getChainNow(aiCityChains, &aiActual);
 		for (size_t i = 0; i < aiCityChains.size(); ++i)
 		{
 			aiChains[i] += aiCityChains[i];
 		}
-		std::vector<int> aiActual;
-		pCity->getGrowthActualYields(aiActual);
 		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 		{
 			int iProduced = 0;

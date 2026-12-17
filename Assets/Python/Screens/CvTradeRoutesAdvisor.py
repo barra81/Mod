@@ -686,7 +686,8 @@ class CvTradeRoutesAdvisor:
 		szLabel = u"-"
 	
 		if self.iYields >= 0:
-			iRate = city.getYieldRate(self.iYields)
+			# (the real surplus per turn as the city screen counts it, not the planned production minus the planned consumption)
+			iRate = list(city.calculateNetYieldList())[self.iYields] - city.getYieldStored(self.iYields)
 			if iRate > 0:
 				szLabel = u"<color=63,255,63>+" + str(iRate) + u"</color>"
 			elif iRate < 0:

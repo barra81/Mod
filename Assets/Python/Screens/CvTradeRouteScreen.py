@@ -693,7 +693,7 @@ class CvTradeRouteScreen:
 			pCity = self.getCity()
 			self.aYields = []
 			if pCity != None and not pCity.isNone():
-				self.aYields = [i for i in self.aAllYields if pCity.getYieldRate(i) > 0]
+				self.aYields = [i for i in self.aAllYields if pCity.calculateActualYieldProduced(i) > 0 and pCity.getYieldRate(i) > 0]
 		elif self.iView == VIEW_NEEDED:
 			pCity = self.getCity()
 			self.aYields = []

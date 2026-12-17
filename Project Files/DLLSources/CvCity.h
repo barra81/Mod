@@ -450,7 +450,7 @@ public:
 	void getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed, const std::vector<int>* paiActual = NULL) const; // WTP: the figures of a yield in the growth history (see the .cpp)
 	std::wstring getGrowthHistoryText() const;
 	// the production chains of this turn: per pair (raw material * NUM_YIELD_TYPES + product) the amount that the professions of the city consume and make (2 * NUM_YIELD_TYPES^2 numbers: consumed, made)
-	void getChainNow(std::vector<int>& aiChains) const;
+	void getChainNow(std::vector<int>& aiChains, const std::vector<int>* paiActual = NULL) const;
 	std::wstring getChainHistoryText() const;
 	// WTP: the sales per good and turn (market, custom house and sold surplus together): gold, amount, value lost (the window of the markets: a click on a good shows its curve)
 	enum { MG_GOLD, MG_AMOUNT, MG_LOST, MG_SIZE };
