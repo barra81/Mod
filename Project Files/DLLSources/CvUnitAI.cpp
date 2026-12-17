@@ -25063,6 +25063,11 @@ namespace
 	// the last plan of a unit that found no way: unit id -> automated transports * 10000 + ports * 100 + landing plots (shown in the help text of the unit; not saved)
 	std::map<int, int> g_mapTravelNoWay;
 
+	// WTP (user 2026-12-17): a unit whose way on foot does not work (it stands on the same plot for TRAVEL_STUCK_TURNS turns although the plan says "walk": the
+	// path finder knows a way the unit cannot go): unit id -> (plot number, turn since it stands there); the unit is then planned for the ship only (g_setTravelNoWalk)
+	std::map<int, std::pair<int, int> > g_mapTravelWalkSpot;
+	std::set<int> g_setTravelNoWalk;
+
 	// the sea ways found during one plan: (unit type, from plot, landing plot) -> (turns, plot the ship sails to; -1: none)
 	typedef std::map<std::pair<int, std::pair<int, int> >, std::pair<int, int> > TravelSailCache;
 	TravelSailCache* g_pTravelSailCache = NULL;
@@ -25187,6 +25192,10 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 	int iDiagDrops = 0;
 	g_mapTravelNoWay.erase(getID());
 	getGroup()->generatePath(plot(), pTarget, 0, false, &iWalk, -1, true);
+	if (g_setTravelNoWalk.count(getID()) > 0)
+	{
+		iWalk = MAX_INT;
+	}
 
 	// (a land transport with cargo may not board a ship)
 	if (getCargo() == 0)
@@ -25418,6 +25427,8 @@ int CvUnitAI::AI_getTravelNoWay() const
 // WTP: transport to a city or plot: the unit sets out alone (a colony of the player as target is remembered as such)
 void CvUnitAI::AI_startTravel(int iX, int iY)
 {
+	g_mapTravelWalkSpot.erase(getID());
+	g_setTravelNoWalk.erase(getID());
 	CvPlot* const pTarget = GC.getMap().plotINLINE(iX, iY);
 	if (pTarget == NULL || pTarget->isWater() || atPlot(pTarget) || !canTransportTo())
 	{
@@ -25758,6 +25769,8 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 	CvPlot* const pDrop = AI_travelDrop();
 	if (isCargo())
 	{
+		g_mapTravelWalkSpot.erase(getID());
+		g_setTravelNoWalk.erase(getID());
 		AI_setTravelPickup(NULL);
 		// ashore where the ship stops for us: in a colony or village, or onto the land plot next to the ship
 		if (canMove() && (atPlot(&kTarget) || (pDrop != NULL && atPlot(pDrop))))
@@ -25818,6 +25831,23 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 	CvUnit* const pNewShip = (iShipID >= 0) ? kOwner.getUnit(iShipID) : NULL;
 	if (pNewShip == NULL)
 	{
+		// the way on foot does not work: the plan says "walk" but the unit has not moved for some turns: plan again for the ship only
+		static const int TRAVEL_STUCK_TURNS = 2;
+		const int iSpot = GC.getMap().plotNumINLINE(getX_INLINE(), getY_INLINE());
+		const int iNowTurn = GC.getGameINLINE().getGameTurn();
+		const std::map<int, std::pair<int, int> >::iterator itSpot = g_mapTravelWalkSpot.find(getID());
+		if (itSpot == g_mapTravelWalkSpot.end() || itSpot->second.first != iSpot)
+		{
+			g_mapTravelWalkSpot[getID()] = std::make_pair(iSpot, iNowTurn);
+		}
+		else if (iNowTurn - itSpot->second.second >= TRAVEL_STUCK_TURNS && g_setTravelNoWalk.count(getID()) == 0)
+		{
+			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d %S does not get on on foot (since turn %d at %d,%d), plans for the ship only", getOwnerINLINE(), iNowTurn,
+				getName().GetCString(), itSpot->second.second, getX_INLINE(), getY_INLINE());
+			g_setTravelNoWalk.insert(getID());
+			g_mapTravelWalkSpot.erase(getID());
+			return AI_travelStep(kTarget, bAnnounceWalk);
+		}
 		if (bAnnounceWalk)
 		{
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRAVEL_WALK", getName().GetCString(), iTurns);
@@ -25879,6 +25909,8 @@ bool CvUnitAI::AI_doTravel()
 		}
 	}
 	s_mapNoWaySince.erase(getID());
+	g_mapTravelWalkSpot.erase(getID());
+	g_setTravelNoWalk.erase(getID());
 	CvWString szBuffer = gDLL->getText((eStep == TRAVEL_ARRIVED) ? "TXT_KEY_TRAVEL_ARRIVED" : "TXT_KEY_TRAVEL_NO_WAY", getName().GetCString());
 	gDLL->UI().addPlayerMessage(getOwnerINLINE(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, getButton(),
 		(eStep == TRAVEL_ARRIVED) ? COLOR_WHITE : COLOR_WARNING_TEXT, getX_INLINE(), getY_INLINE());
