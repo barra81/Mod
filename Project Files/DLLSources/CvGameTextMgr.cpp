@@ -609,6 +609,37 @@ static CvWString wtpTradeOrdersText(const CvUnit* pUnit)
 			}
 		}
 
+		// (user 2026-12-17) every automated unit: the turns until it arrives (its last move order, counted as the path preview of the game from the moves it has
+		// left now) or until the work it does is finished (the build of a pioneer or worker; the turns the game itself shows for the plot)
+		if (!pUnit->isCargo() && pUnit->isOnMap_())
+		{
+			const CvSelectionGroup* const pEtaGroup = pUnit->getGroup();
+			const BuildTypes eEtaBuild = pUnit->getBuildType();
+			if (eEtaBuild != NO_BUILD)
+			{
+				const int iBuildTurns = pUnit->plot()->getBuildTurnsLeft(eEtaBuild, 0, 0);
+				if (iBuildTurns != MAX_INT)
+				{
+					szOut.append(NEWLINE);
+					szOut.append(gDLL->getText("TXT_KEY_WTP_ORDER_BUILD_ETA", GC.getBuildInfo(eEtaBuild).getDescription(), std::max(1, iBuildTurns)));
+				}
+			}
+			else if (pEtaGroup->getLengthMissionQueue() > 0)
+			{
+				const int iLast = pEtaGroup->getLengthMissionQueue() - 1;
+				if (pEtaGroup->getMissionType(iLast) == MISSION_MOVE_TO || pEtaGroup->getMissionType(iLast) == MISSION_ROUTE_TO)
+				{
+					const CvPlot* const pEtaTarget = GC.getMap().plotINLINE(pEtaGroup->getMissionData1(iLast), pEtaGroup->getMissionData2(iLast));
+					int iMoveTurns = MAX_INT;
+					if (pEtaTarget != NULL && !pUnit->atPlot(pEtaTarget) && const_cast<CvUnit*>(pUnit)->generatePath(pEtaTarget, 0, false, &iMoveTurns, -1, true, true) && iMoveTurns != MAX_INT)
+					{
+						szOut.append(NEWLINE);
+						szOut.append(gDLL->getText("TXT_KEY_WTP_ORDER_MOVE_ETA", wtpPlotPlaceName(pEtaTarget).GetCString(), iMoveTurns));
+					}
+				}
+			}
+		}
+
 		// a native trade or native supply ship (human): what it does now (its UnitAI state), the village it heads for and its home colony
 		const CvUnitAI* const pUnitAI = static_cast<const CvUnitAI*>(pUnit);
 		const AutomateTypes eAutomate = pUnit->getGroup()->getAutomateType();

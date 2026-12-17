@@ -1795,6 +1795,18 @@
 		<Russian>[COLOR_CYAN]Ждёт в %s1_place: %s2_ship[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_ORDER_MOVE_ETA</Tag>
+		<English>[COLOR_CYAN]On the way to %s1_place, arrives in %d2 turns[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Unterwegs nach %s1_place, Ankunft in %d2 Runden[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]В пути: %s1_place, прибытие через %d2 ход.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_ORDER_BUILD_ETA</Tag>
+		<English>[COLOR_CYAN]Works on: %s1_build, done in %d2 turns[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Arbeitet an: %s1_build, fertig in %d2 Runden[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Работает: %s1_build, готово через %d2 ход.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRAVEL_ETA</Tag>
 		<English>[COLOR_CYAN](the ship arrives in %d1 turns)[COLOR_REVERT]</English>
 		<German>[COLOR_CYAN](das Schiff kommt in %d1 Runden)[COLOR_REVERT]</German>
@@ -2339,6 +2351,12 @@
 		<English>Heads for %s1</English>
 		<German>Unterwegs nach %s1</German>
 		<Russian>Идёт к %s1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_OTH_ORD_HEADS_ETA</Tag>
+		<English>Heads for %s1, arrives in %d2 turns</English>
+		<German>Unterwegs nach %s1, Ankunft in %d2 Runden</German>
+		<Russian>Направляется: %s1, прибытие через %d2 ход.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_OTH_ORD_BUILD</Tag>

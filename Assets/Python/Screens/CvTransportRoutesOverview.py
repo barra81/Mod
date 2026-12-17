@@ -1175,7 +1175,15 @@ class CvTransportRoutesOverview:
 					pPlot = gc.getMap().plot(iX, iY)
 					if pPlot != None and not pPlot.isNone() and pPlot.isCity():
 						szTarget = pPlot.getPlotCity().getName() + u" " + szTarget
-					aLines.append(localText.getText("TXT_KEY_WTP_TRO_OTH_ORD_HEADS", (szTarget,)))
+					iEta = -1
+					try:
+						iEta = pGroup.getHeadUnit().getPathTurnsTo(pPlot)
+					except:
+						iEta = -1
+					if iEta > 0:
+						aLines.append(localText.getText("TXT_KEY_WTP_TRO_OTH_ORD_HEADS_ETA", (szTarget, iEta)))
+					else:
+						aLines.append(localText.getText("TXT_KEY_WTP_TRO_OTH_ORD_HEADS", (szTarget,)))
 				elif iMission == int(MissionTypes.MISSION_BUILD):
 					aLines.append(localText.getText("TXT_KEY_WTP_TRO_OTH_ORD_BUILD", (gc.getBuildInfo(iX).getDescription(),)))
 				else:
