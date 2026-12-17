@@ -534,11 +534,6 @@ void wtpSetInternalHelp(bool b) { g_bWtpInternalHelp = b; }
 // only (python sets this while the window is open in the city screen), the game gets an empty text
 static bool g_bWtpHideYieldHelp = false;
 void wtpSetHideYieldHelp(bool b) { g_bWtpHideYieldHelp = b; }
-// WTP: the values of the top bar of the city screen (production, bells, crosses, books, culture, health, happiness, law, crime): the help is shown by the
-// own tooltip only (python sets this while the cursor is on one of them in the city screen: the help of the city screen cannot be cleared from python),
-// the game gets an empty text; the text for python is kept (parseHelp)
-static bool g_bWtpHideBarHelp = false;
-void wtpSetHideBarHelp(bool b) { g_bWtpHideBarHelp = b; }
 bool wtpIsDiplomacyUp() { return gDLL->isDiplomacy() || gDLL->isMPDiplomacyScreenUp(); }
 
 void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, const CvWidgetDataStruct &widgetDataStruct)
@@ -550,13 +545,6 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, const CvWidgetDataStr
 	// (with a diplomacy screen open the game help stays as it is, in front of the dialog: the portrait, the items of the trade window; python
 	// only moves the help area of the game into view then, see CvMainInterface.setGameHelpArea)
 	if (g_bWtpHideYieldHelp && !g_bWtpInternalHelp && widgetDataStruct.m_eWidgetType == WIDGET_HELP_YIELD)
-	{
-		szBuffer.clear();
-	}
-	// WTP: the values of the top bar of the city screen (see g_bWtpHideBarHelp): WIDGET_HELP_YIELD (bells, crosses, books, culture, health, happiness,
-	// unhappiness, law, crime), WIDGET_PRODUCTION_MOD_HELP (hammers) and the totals of happiness (4301 - 4303) and law (4401 - 4403) of WIDGET_GENERAL
-	else if (g_bWtpHideBarHelp && !g_bWtpInternalHelp && (widgetDataStruct.m_eWidgetType == WIDGET_HELP_YIELD || widgetDataStruct.m_eWidgetType == WIDGET_PRODUCTION_MOD_HELP
-		|| (widgetDataStruct.m_eWidgetType == WIDGET_GENERAL && ((widgetDataStruct.m_iData1 >= 4301 && widgetDataStruct.m_iData1 <= 4303) || (widgetDataStruct.m_iData1 >= 4401 && widgetDataStruct.m_iData1 <= 4403)))))
 	{
 		szBuffer.clear();
 	}

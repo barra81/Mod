@@ -11161,11 +11161,6 @@ class CvMainInterface:
 			gc.getGame().setHideYieldHelp(self.bHoverTip and CyInterface().isCityScreenUp() and self.isTradeWindowOpen())
 		except:
 			pass
-		# the values of the top bar of the city screen: the same while the cursor is on one of them (our tooltip with the hint of the click)
-		try:
-			gc.getGame().setHideBarHelp(self.bHoverTip and self.getTopBarValueAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) is not None)
-		except:
-			pass
 		self.updateEscHold()
 		self.updateAutoFreeze()
 		self.updateLoadTip()

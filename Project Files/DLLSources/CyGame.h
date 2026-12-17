@@ -185,7 +185,6 @@ public:
 	bool wtpIsOtherPopupPending() const; // WTP: a popup or a diplomacy screen is up or waits for the active player (the production choice window waits for it)
 	void wtpRefreshWeatherSymbols(); // WTP: the weather features shown / hidden again (city screen up or not, CvPlot::updateFeatureSymbolVisibility)
 	void setHideYieldHelp(bool bNewValue); // WTP: no game help for the goods pictures of the import / export window in the city screen (own tooltip)
-	void setHideBarHelp(bool bNewValue); // WTP: no game help for the values of the top bar of the city screen while the cursor is on one (own tooltip)
 	void setHideGameHelp(bool bNewValue); // WTP: no game help text for HUD elements while the diplomacy screen is open (own tooltip on)
 	uint getNumReplayMessages() const;
 	// WTP: the messages of the turn for the message panel of the main interface
