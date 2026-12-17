@@ -7211,6 +7211,18 @@
 		<Russian>Вложенные подсказки: выкл.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_CMP_TITLE</Tag>
+		<English>%s1 of all colonies (click: open the colony)</English>
+		<German>%s1 aller Kolonien (Klick: Kolonie öffnen)</German>
+		<Russian>%s1 всех колоний (щелчок: открыть колонию)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CMP_TOTAL</Tag>
+		<English>Total: %d1</English>
+		<German>Summe: %d1</German>
+		<Russian>Итого: %d1</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_FROZEN_HINT</Tag>
 		<English>[COLOR:140:255:40:255]Frozen - Esc or hold X: close[COLOR_REVERT]</English>
 		<German>[COLOR:140:255:40:255]Eingefroren - Esc oder X halten: schließen[COLOR_REVERT]</German>

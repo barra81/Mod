@@ -3614,28 +3614,28 @@ class CvMainInterface:
 			# CITY HAMMER PRODUCTION
 				iHammers = pHeadSelectedCity.getCurrentProductionDifference(True)
 				szBuffer = u"<font=3>" + u"%i%c" % (iHammers, gc.getYieldInfo(YieldTypes.YIELD_HAMMERS).getChar()) + u"</font>"
-				screen.setLabel("HammerText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 11 / 100 +iXmodifier , CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_PRODUCTION_MOD_HELP, -1, -1 )
+				screen.setText("HammerText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 11 / 100 +iXmodifier , CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_PRODUCTION_MOD_HELP, -1, -1 )
 
 				netYields = list(pHeadSelectedCity.calculateNetYieldList())
 			# CITY LIBERTYBELL PRODUCTION
 				iLiberty = netYields[YieldTypes.YIELD_BELLS]
 				szBuffer = u"<font=3>" + u"%i%c" % (iLiberty, gc.getYieldInfo(YieldTypes.YIELD_BELLS).getChar()) + u"</font>"
-				screen.setLabel("LibertyText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 14 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_BELLS, -1 )
+				screen.setText("LibertyText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 14 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_BELLS, -1 )
 
 			# CITY CROSS PRODUCTION
 				iCrosses = netYields[YieldTypes.YIELD_CROSSES]
 				szBuffer = u"<font=3>" + u"%i%c" % (iCrosses, gc.getYieldInfo(YieldTypes.YIELD_CROSSES).getChar()) + u"</font>"
-				screen.setLabel("CrossesText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 17 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_CROSSES, -1 )
+				screen.setText("CrossesText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 17 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_CROSSES, -1 )
 
 			# CITY EDUCATION PRODUCTION
 				iBooks = netYields[YieldTypes.YIELD_EDUCATION]
 				szBuffer = u"<font=3>" + u"%i%c" % (iBooks, gc.getYieldInfo(YieldTypes.YIELD_EDUCATION).getChar()) + u"</font>"
-				screen.setLabel("EducationText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 20 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_EDUCATION, -1 )
+				screen.setText("EducationText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 20 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_EDUCATION, -1 )
 
 			# CITY Culture PRODUCTION
 				iCulture = pHeadSelectedCity.getCultureRate() # RaR, ray, small correction
 				szBuffer = u"<font=3>" + u"%i%c" % (iCulture, gc.getYieldInfo(YieldTypes.YIELD_CULTURE).getChar()) + u"</font>"
-				screen.setLabel("CultureText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 23 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_CULTURE, -1 )
+				screen.setText("CultureText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 23 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_CULTURE, -1 )
 
 			# CITY HEALTH PRODUCTION
 				#get the coloured string for current City Health
@@ -3665,7 +3665,7 @@ class CvMainInterface:
 
 				#now add them all together and display on top of the Screen
 				szBuffer = szBufferCurrentHealth + szBufferHealthChange +szBufferHealthIcon
-				screen.setLabel("HealthText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 68 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_HEALTH, -1 )
+				screen.setText("HealthText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 68 / 100 +iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_HEALTH, -1 )
 
 			# CITY HAPPINESS vs UNHAPPINESS
 				# WTP: updateCityHappiness / updateCityUnHappiness (and Law / Crime below) write saved city values that the turn logic uses (festivities,
@@ -3683,26 +3683,26 @@ class CvMainInterface:
 					szBufferTotal = u"<font=3>" + u"<color="u"0,255,0" + u">"+str(iTotalHap) + u"</color>" + u"</font>"
 					szBufferTotal += u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_HAPPINESS).getChar()) + u"</font>"
 					szBufferTotal += u"<font=3>" + u"=" + u"</font>"
-					screen.setLabel("TotalHappinessText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 69 / 100 -iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_HAPPINESS_POSITIVE, -1 )
+					screen.setText("TotalHappinessText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 69 / 100 -iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_HAPPINESS_POSITIVE, -1 )
 				elif iUnhappiness > iHappiness: # Red and we use Icon Unhappiness
 					iTotalUnhap = iUnhappiness - iHappiness
 					szBufferTotal = u"<font=3>" + u"<color="u"255,0,0" + u">"+str(iTotalUnhap) + u"</color>" + u"</font>"
 					szBufferTotal += u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_UNHAPPINESS).getChar()) + u"</font>"
 					szBufferTotal += u"<font=3>" + u"=" + u"</font>"
-					screen.setLabel("TotalHappinessText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 69 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_HAPPINESS_NEGATIVE, -1 )
+					screen.setText("TotalHappinessText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 69 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_HAPPINESS_NEGATIVE, -1 )
 				else: # Yellow and we use Icon Happiness
 					iTotalZeroHap = 0
 					szBufferTotal = u"<font=3>" + u"<color="u"255,255,0" + u">" + str(iTotalZeroHap) + u"</color>" + u"</font>"
 					szBufferTotal += u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_HAPPINESS).getChar()) + u"</font>"
 					szBufferTotal += u"<font=3>" + u"=" + u"</font>"
-					screen.setLabel("TotalHappinessText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 69 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_HAPPINESS_ZERO, -1 )
+					screen.setText("TotalHappinessText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 69 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_HAPPINESS_ZERO, -1 )
 
 				szBufferHappiness = u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_HAPPINESS).getChar()) + u"</font>"
 				szBufferHappiness += u"<font=3>" + u"-" + u"</font>"
-				screen.setLabel("HappinessText", "Background", szBufferHappiness, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 72 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_HAPPINESS, -1 )
+				screen.setText("HappinessText", "Background", szBufferHappiness, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 72 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_HAPPINESS, -1 )
 
 				szBufferUnHappiness = u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_UNHAPPINESS).getChar()) + u" </font>"
-				screen.setLabel("UnhappinessText", "Background", szBufferUnHappiness, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 74 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_UNHAPPINESS, -1 )
+				screen.setText("UnhappinessText", "Background", szBufferUnHappiness, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 74 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_UNHAPPINESS, -1 )
 
 			# CITY LAW vs CRIME
 				if not gc.getGame().isNetworkMultiPlayer(): # (see CITY HAPPINESS vs UNHAPPINESS above)
@@ -3716,26 +3716,26 @@ class CvMainInterface:
 					szBufferTotal = u"<font=3>" + u"<color="u"0,255,0" + u">"+str(iTotalLaw) + u"</color>" + u"</font>"
 					szBufferTotal += u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_LAW).getChar()) + u"</font>"
 					szBufferTotal += u"<font=3>" + u"=" + u"</font>"
-					screen.setLabel("TotalLawText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 37 / 100 -iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_LAW_POSITIVE, -1 )
+					screen.setText("TotalLawText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 37 / 100 -iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_LAW_POSITIVE, -1 )
 				elif iCrime > iLaw: # Red and we use CRIME Icon
 					iTotalCrime = iCrime - iLaw
 					szBufferTotal = u"<font=3>" + u"<color="u"255,0,0" + u">"+str(iTotalCrime) + u"</color>" + u"</font>"
 					szBufferTotal += u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_CRIME).getChar()) + u"</font>"
 					szBufferTotal += u"<font=3>" + u"=" + u"</font>"
-					screen.setLabel("TotalLawText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 37 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_LAW_NEGATIVE, -1 )
+					screen.setText("TotalLawText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 37 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_LAW_NEGATIVE, -1 )
 				else: # Yellow and we use LAW Icon
 					iTotalZeroLaw = 0
 					szBufferTotal = u"<font=3>" + u"<color="u"255,255,0" + u">" + str(iTotalZeroLaw) + u"</color>" + u"</font>"
 					szBufferTotal += u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_LAW).getChar()) + u"</font>"
 					szBufferTotal += u"<font=3>" + u"=" + u"</font>"
-					screen.setLabel("TotalLawText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 37 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_LAW_ZERO, -1 )
+					screen.setText("TotalLawText", "Background", szBufferTotal, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 37 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, HELP_TOTAL_LAW_ZERO, -1 )
 
 				szBufferLaw = u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_LAW).getChar()) + u"</font>"
 				szBufferLaw += u"<font=3>" + u"-" + u"</font>"
-				screen.setLabel("LawText", "Background", szBufferLaw, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 40 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_LAW, -1 )
+				screen.setText("LawText", "Background", szBufferLaw, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 40 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_LAW, -1 )
 
 				szBufferCrime = u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_CRIME).getChar()) + u" </font>"
-				screen.setLabel("CrimeText", "Background", szBufferCrime, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 42 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_CRIME, -1 )
+				screen.setText("CrimeText", "Background", szBufferCrime, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 42 / 100-iXmodifier, CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_HELP_YIELD, YieldTypes.YIELD_CRIME, -1 )
 
 			# WTP, ray, new Harbour System - START
 				if (pHeadSelectedCity.bShouldShowCityHarbourSystem()):
@@ -10406,6 +10406,133 @@ class CvMainInterface:
 			return u""
 
 	# a left click on a line of a frozen window: is it the line of a colony of the traders? Then the jump is made (True)
+	# WTP: THE VALUES OF THE TOP BAR OF THE CITY SCREEN. A click on one of them (production, bells, crosses, books, culture, health, happiness,
+	# unhappiness, law, crime) freezes a window with the same value of all own colonies, the highest first, the colony of the screen in yellow,
+	# under the total where adding up makes sense. A click on a line opens that colony. A second click on the value closes the window (Esc as well).
+	CMP_NAMES = ("HammerText", "LibertyText", "CrossesText", "EducationText", "CultureText", "HealthText", "TotalHappinessText", "HappinessText", "UnhappinessText", "TotalLawText", "LawText", "CrimeText")
+	dCmpWin = {} # the windows: prefix -> {"name": widget of the value, "cities": {paragraph: id of the colony}}
+
+	def getCompareYield( self, szName ):
+		# the good whose symbol and name stand in the title and before the values
+		dYield = {"HammerText": YieldTypes.YIELD_HAMMERS, "LibertyText": YieldTypes.YIELD_BELLS, "CrossesText": YieldTypes.YIELD_CROSSES,
+			"EducationText": YieldTypes.YIELD_EDUCATION, "CultureText": YieldTypes.YIELD_CULTURE, "HealthText": YieldTypes.YIELD_HEALTH,
+			"TotalHappinessText": YieldTypes.YIELD_HAPPINESS, "HappinessText": YieldTypes.YIELD_HAPPINESS, "UnhappinessText": YieldTypes.YIELD_UNHAPPINESS,
+			"TotalLawText": YieldTypes.YIELD_LAW, "LawText": YieldTypes.YIELD_LAW, "CrimeText": YieldTypes.YIELD_CRIME}
+		return dYield[szName]
+
+	def getCompareValue( self, szName, pCity ):
+		# (number to sort by, text of the value, number to add up or None)
+		iYield = self.getCompareYield(szName)
+		szIcon = u"%c" % gc.getYieldInfo(iYield).getChar()
+		if szName == "HammerText":
+			i = pCity.getCurrentProductionDifference(True)
+		elif szName in ("LibertyText", "CrossesText", "EducationText"):
+			i = list(pCity.calculateNetYieldList())[iYield]
+		elif szName == "CultureText":
+			i = pCity.getCultureRate()
+		elif szName == "HealthText":
+			i = pCity.getCityHealth()
+			return (i, u"%d (%+d)%s" % (i, pCity.getCityHealthChange(), szIcon), None)
+		elif szName == "TotalHappinessText":
+			i = pCity.getCityHappiness() - pCity.getCityUnHappiness()
+			return (i, u"%+d%s (%d - %d)" % (i, szIcon, pCity.getCityHappiness(), pCity.getCityUnHappiness()), None)
+		elif szName == "HappinessText":
+			i = pCity.getCityHappiness()
+			return (i, u"%d%s" % (i, szIcon), i)
+		elif szName == "UnhappinessText":
+			i = pCity.getCityUnHappiness()
+			return (i, u"%d%s" % (i, szIcon), i)
+		elif szName == "TotalLawText":
+			i = pCity.getCityLaw() - pCity.getCityCrime()
+			return (i, u"%+d%s (%d - %d)" % (i, szIcon, pCity.getCityLaw(), pCity.getCityCrime()), None)
+		elif szName == "LawText":
+			i = pCity.getCityLaw()
+			return (i, u"%d%s" % (i, szIcon), i)
+		else:
+			i = pCity.getCityCrime()
+			return (i, u"%d%s" % (i, szIcon), i)
+		return (i, u"%d%s" % (i, szIcon), i)
+
+	def openCityCompare( self, szName, iMouseX ):
+		try:
+			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+			bSame = False
+			if len(self.aFrozen) > 0 and self.dCmpWin.has_key(self.aFrozen[-1][0]):
+				# (the window of a value is open: the click on the same value closes it, on another one it is replaced)
+				bSame = (self.dCmpWin[self.aFrozen[-1][0]]["name"] == szName)
+				self.unfreezeCursorTooltip()
+			if bSame:
+				return True
+			pHead = CyInterface().getHeadSelectedCity()
+			if pHead is None or pHead.isNone():
+				return False
+			pPlayer = gc.getPlayer(pHead.getOwner())
+			aRows = []
+			(loopCity, iter) = pPlayer.firstCity(False)
+			while loopCity:
+				(iSort, szValue, iAdd) = self.getCompareValue(szName, loopCity)
+				aRows.append((-iSort, loopCity.getName(), loopCity.getID(), szValue, iAdd))
+				(loopCity, iter) = pPlayer.nextCity(iter, False)
+			aRows.sort()
+			iYield = self.getCompareYield(szName)
+			szIcon = u"%c" % gc.getYieldInfo(iYield).getChar()
+			aszParas = [localText.getText("TXT_KEY_WTP_CMP_TITLE", (szIcon + u" " + gc.getYieldInfo(iYield).getDescription(),))]
+			dCities = {}
+			iTotal = 0
+			bTotal = True
+			for (iNeg, szCity, iCity, szValue, iAdd) in aRows:
+				szLine = szCity + u": " + szValue
+				if iCity == pHead.getID():
+					szLine = u"<color=255,255,0>" + szLine + u"</color>"
+				dCities[len(aszParas)] = iCity
+				aszParas.append(szLine)
+				if iAdd is None:
+					bTotal = False
+				else:
+					iTotal += iAdd
+			if bTotal and len(aRows) > 1:
+				aszParas.append(localText.getText("TXT_KEY_WTP_CMP_TOTAL", (iTotal,)) + szIcon)
+			xRes = screen.getXResolution()
+			yRes = screen.getYResolution()
+			iLine = self.getTipLineDistance(yRes)
+			iPad = max(6, iLine / 2)
+			iChar = iLine * 0.32
+			aszParas = self.carryColors(aszParas)
+			iMaxWidth = self.getTipMaxWidth(xRes, iChar, False)
+			iHeightMax = yRes - CITY_TITLE_BAR_HEIGHT - 80
+			aiPara = range(len(aszParas))
+			iWidth = self.getTipTextWidth(aszParas, iChar, iMaxWidth, iPad)
+			iHeight = len(aszParas) * iLine + 2 * iPad
+			iX = max(4, min(xRes - iWidth - 4, iMouseX - iWidth / 2))
+			if iMouseX < 0:
+				iX = xRes / 4
+			iY = CITY_TITLE_BAR_HEIGHT + 6
+			tLayout = (iX, iY, iWidth, iHeight, list(aszParas), list(aiPara), iPad, iLine)
+			(tLayout, aiIndent) = self.addFrozenHint(screen, tLayout, [])
+			self.addFrozenWindow(screen, tLayout, aszParas, aiIndent, {}, None, -1, True)
+			self.dCmpWin[self.aFrozen[-1][0]] = {"name": szName, "cities": dCities}
+			return True
+		except:
+			self.tipError("openCityCompare")
+			return False
+
+	def jumpFromCompare( self, iLevel, iPara ):
+		try:
+			if iLevel < 0 or iLevel >= len(self.aFrozen) or not self.dCmpWin.has_key(self.aFrozen[iLevel][0]):
+				return False
+			iCity = self.dCmpWin[self.aFrozen[iLevel][0]]["cities"].get(iPara)
+			if iCity is None:
+				return False
+			pCity = gc.getPlayer(gc.getGame().getActivePlayer()).getCity(iCity)
+			if pCity is None or pCity.isNone():
+				return False
+			if iLevel == len(self.aFrozen) - 1:
+				self.unfreezeCursorTooltip()
+			CyInterface().selectCity(pCity, False)
+			return True
+		except:
+			return False
+
 	def tryTraderJump( self, iLevel, iPara ):
 		try:
 			if iLevel < 0 or iLevel >= len(self.aFrozen) or not self.dTraderWin.has_key(self.aFrozen[iLevel][0]):
@@ -11274,6 +11401,19 @@ class CvMainInterface:
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED):
+
+			# WTP: click on a value of the top bar of the city screen (production, bells, ...): the same value of all own colonies as a window
+			if (inputClass.getFunctionName() in self.CMP_NAMES and CyInterface().isCityScreenUp()):
+				try:
+					iMouseX = inputClass.getMouseX()
+				except:
+					iMouseX = -1
+				if self.openCityCompare(inputClass.getFunctionName(), iMouseX):
+					return 1
+			# WTP: click on a line of such a window: the colony of the line is opened
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_TIP_LINE and (inputClass.getFlags() & (MouseFlags.MOUSE_LBUTTONUP | MouseFlags.MOUSE_RBUTTONUP))):
+				if self.jumpFromCompare(inputClass.getData2() / 1000, inputClass.getData2() % 1000):
+					return 1
 
 			# WTP: click on the date at the top right: it shows the turn number instead (and back)
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == DATETEXT_ID or inputClass.getFunctionName() == "TimeText")):
