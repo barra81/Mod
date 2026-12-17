@@ -17588,6 +17588,12 @@ void CvCity::getGrowthActualYields(std::vector<int>& aiActual) const
 		aiActual[NUM_YIELD_TYPES + eYield] = std::max(0, aiConsumed[eYield]);
 		aiActual[eYield] = std::max(0, aiNet[eYield] + aiConsumed[eYield]);
 	}
+	// the culture of the colony also has the part of the population (a third of the citizens, see getCultureRate): "Total Culture" of the tooltip
+	const YieldTypes eCulture = (YieldTypes)GC.getDefineINT("CULTURE_YIELD");
+	if (eCulture != NO_YIELD && !isNative())
+	{
+		aiActual[eCulture] += getPopulation() / 3;
+	}
 }
 
 void CvCity::getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed, const std::vector<int>* paiActual) const
