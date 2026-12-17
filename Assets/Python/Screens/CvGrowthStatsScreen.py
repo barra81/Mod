@@ -1154,7 +1154,11 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			szSurplus = self.cellSigned(aFigures[2])
 			if aFigures[2] < 0:
 				szSurplus = self.colorTag(cRed) + szSurplus + u"</color>"
-			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), szSurplus, self.cellNumber(aFigures[3]), self.cellNumber(aFigures[4])]
+			szStock = self.cellNumber(aFigures[3])
+			if iYield in (int(YieldTypes.YIELD_HAMMERS), int(YieldTypes.YIELD_EDUCATION), int(YieldTypes.YIELD_CROSSES)):
+				# (hammers, education and crosses are used up in the turn: the amount in the colony says nothing, only the surplus counts)
+				szStock = u"-"
+			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), szSurplus, szStock, self.cellNumber(aFigures[4])]
 			for i in range(len(aCells)):
 				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		if len(aSorted) == 0:
@@ -1377,7 +1381,11 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			szSurplus = self.cellSigned(aFigures[2])
 			if aFigures[2] < 0:
 				szSurplus = self.colorTag(cRed) + szSurplus + u"</color>"
-			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), szSurplus, self.cellNumber(aFigures[3]), self.cellNumber(aFigures[4])]
+			szStock = self.cellNumber(aFigures[3])
+			if iYield in (int(YieldTypes.YIELD_HAMMERS), int(YieldTypes.YIELD_EDUCATION), int(YieldTypes.YIELD_CROSSES)):
+				# (hammers, education and crosses are used up in the turn: the amount in the colony says nothing, only the surplus counts)
+				szStock = u"-"
+			aCells = [self.cellNumber(aFigures[0]), self.cellNumber(aFigures[1]), szSurplus, szStock, self.cellNumber(aFigures[4])]
 			for i in range(len(aCells)):
 				screen.setTableText(szTable, 1 + i, iRow, u"<font=2>" + aCells[i] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		if len(aSorted) == 0:
