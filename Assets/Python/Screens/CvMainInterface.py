@@ -14264,17 +14264,17 @@ class CvMainInterface:
 			elif iData1 == NEW_BARRACKS_SYSTEM:
 				return localText.getText("TXT_KEY_CONCEPT_NEW_BARRACKS_SYSTEM", ());
 			elif iData1 == HELP_TOTAL_HAPPINESS_POSITIVE:
-				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_POSITIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_POSITIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_HAPPINESS_NEGATIVE:
-				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_NEGATIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_NEGATIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_HAPPINESS_ZERO:
-				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_ZERO_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_ZERO_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_LAW_POSITIVE:
-				return localText.getText("TXT_KEY_TOTAL_LAW_POSITIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_LAW_POSITIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_LAW_NEGATIVE:
-				return localText.getText("TXT_KEY_TOTAL_LAW_NEGATIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_LAW_NEGATIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_LAW_ZERO:
-				return localText.getText("TXT_KEY_TOTAL_LAW_ZERO_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_LAW_ZERO_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == TIMETEXT_ID:
 				return self.timeTextHelp()
 			elif iData1 == DATETEXT_ID:
