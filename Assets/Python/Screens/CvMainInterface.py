@@ -10468,7 +10468,7 @@ class CvMainInterface:
 		dYield = {"HammerText": YieldTypes.YIELD_HAMMERS, "LibertyText": YieldTypes.YIELD_BELLS, "CrossesText": YieldTypes.YIELD_CROSSES,
 			"EducationText": YieldTypes.YIELD_EDUCATION, "CultureText": YieldTypes.YIELD_CULTURE, "HealthText": YieldTypes.YIELD_HEALTH,
 			"TotalHappinessText": YieldTypes.YIELD_HAPPINESS, "HappinessText": YieldTypes.YIELD_HAPPINESS, "UnhappinessText": YieldTypes.YIELD_UNHAPPINESS,
-			"TotalLawText": YieldTypes.YIELD_LAW, "LawText": YieldTypes.YIELD_LAW, "CrimeText": YieldTypes.YIELD_CRIME}
+			"TotalLawText": YieldTypes.YIELD_LAW, "LawText": YieldTypes.YIELD_LAW, "CrimeText": YieldTypes.YIELD_CRIME }
 		return dYield[szName]
 
 	def getCompareValue( self, szName, pCity ):
