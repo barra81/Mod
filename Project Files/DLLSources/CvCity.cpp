@@ -17568,10 +17568,28 @@ int CvCity::getMarketHistoryCurrent(int iValue) const
 // WTP: the citizens and the production of this turn for the window "Growth and production": the citizens working on plots (field), in buildings, the others
 // (no work), and per good the amount that the city produces per turn (raw production with the modifier of the city), the amount that it consumes per turn
 // and the amount in its warehouse
-// WTP: produced and consumed of a yield per turn for the growth history (window of the growth, CvGrowthStatsScreen). The goods: the production with its modifier and what
-// the professions (and the citizens: food) consume. Happiness, law and health are what the colony counts with: the whole happiness against the whole unhappiness, the
+// WTP: produced and consumed of a yield per turn for the growth history (window of the growth, CvGrowthStatsScreen). The goods: the real output with all modifiers and what
+// the professions (and the citizens: food) really consume (getGrowthActualYields). Happiness, law and health are what the colony counts with: the whole happiness against the whole unhappiness, the
 // law against the crime, the health (healers, central plot, resources) against the negative health from the population; the surplus is then the net of the colony
-void CvCity::getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed) const
+// what the colony really produces and consumes per turn, as the city screen counts it (calculateNetYields): the production with all modifiers of the city, cut where a
+// profession lacks its raw material or where a passthrough good has no animals; the consumption of the professions that really work. Per yield: the produced amounts
+// (index = yield) and then the consumed ones (index = NUM_YIELD_TYPES + yield). The net rate of calculateNetYields is the stored amount + produced - consumed, so the
+// produced amount is taken from it (it is the same whichever modifier the cut professions and the passthrough goods use)
+void CvCity::getGrowthActualYields(std::vector<int>& aiActual) const
+{
+	int aiNet[NUM_YIELD_TYPES];
+	int aiProduced[NUM_YIELD_TYPES];
+	int aiConsumed[NUM_YIELD_TYPES];
+	calculateNetYields(aiNet, aiProduced, aiConsumed, false);
+	aiActual.assign(2 * NUM_YIELD_TYPES, 0);
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		aiActual[NUM_YIELD_TYPES + eYield] = std::max(0, aiConsumed[eYield]);
+		aiActual[eYield] = std::max(0, aiNet[eYield] - getYieldStored(eYield) + aiConsumed[eYield]);
+	}
+}
+
+void CvCity::getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed, const std::vector<int>* paiActual) const
 {
 	if (eYield == YIELD_HAPPINESS)
 	{
@@ -17592,8 +17610,21 @@ void CvCity::getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iCons
 		iConsumed = getCityHealthChangeFromPopulation() + std::max(0, -iPlus);
 		return;
 	}
-	iProduced = yields().getBaseRawYieldProduced(eYield) * getBaseYieldRateModifier(eYield) / 100;
-	iConsumed = getRawYieldConsumed(eYield);
+	// (the real output of the colony, not the base production times the modifier: see getGrowthActualYields; callers that ask for all yields give the list)
+	if (isOccupation())
+	{
+		iProduced = 0;
+		iConsumed = 0;
+		return;
+	}
+	std::vector<int> aiOwn;
+	if (paiActual == NULL)
+	{
+		getGrowthActualYields(aiOwn);
+		paiActual = &aiOwn;
+	}
+	iProduced = (*paiActual)[eYield];
+	iConsumed = (*paiActual)[NUM_YIELD_TYPES + eYield];
 }
 
 void CvCity::recordGrowthStats()
@@ -17626,9 +17657,11 @@ void CvCity::recordGrowthStats()
 		}
 	}
 	std::vector<int> aiYields(3 * NUM_YIELD_TYPES, 0); // produced, consumed, stored
+	std::vector<int> aiActual;
+	getGrowthActualYields(aiActual);
 	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 	{
-		getGrowthYieldFigures(eYield, aiYields[eYield], aiYields[NUM_YIELD_TYPES + eYield]);
+		getGrowthYieldFigures(eYield, aiYields[eYield], aiYields[NUM_YIELD_TYPES + eYield], &aiActual);
 		aiYields[2 * NUM_YIELD_TYPES + eYield] = getYieldStored(eYield);
 	}
 	wtpGrowthRecord(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GC.getGameINLINE().getGameTurn(), aiFixed, 3, aiYields);

@@ -6152,11 +6152,13 @@ static void wtpBalanceLog(int iGameTurn)
 					++aiValues[2];
 				}
 			}
+			std::vector<int> aiActual;
+			pCity->getGrowthActualYields(aiActual);
 			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 			{
 				int iProduced = 0;
 				int iConsumed = 0;
-				pCity->getGrowthYieldFigures(eYield, iProduced, iConsumed);
+				pCity->getGrowthYieldFigures(eYield, iProduced, iConsumed, &aiActual);
 				if (eYield == YIELD_FOOD)
 				{
 					aiValues[4] = iProduced - iConsumed;

@@ -29226,11 +29226,13 @@ void CvPlayer::recordGrowthStats()
 		{
 			aiChains[i] += aiCityChains[i];
 		}
+		std::vector<int> aiActual;
+		pCity->getGrowthActualYields(aiActual);
 		for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 		{
 			int iProduced = 0;
 			int iConsumed = 0;
-			pCity->getGrowthYieldFigures(eYield, iProduced, iConsumed); // (happiness, law and health: the sums of the colony, see there)
+			pCity->getGrowthYieldFigures(eYield, iProduced, iConsumed, &aiActual); // (happiness, law and health: the sums of the colony, see there)
 			aiYields[eYield] += iProduced;
 			aiYields[NUM_YIELD_TYPES + eYield] += iConsumed;
 			aiYields[2 * NUM_YIELD_TYPES + eYield] += pCity->getYieldStored(eYield);
