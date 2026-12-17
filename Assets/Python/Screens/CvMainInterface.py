@@ -10418,6 +10418,21 @@ class CvMainInterface:
 	CMP_NAMES = ("HammerText", "LibertyText", "CrossesText", "EducationText", "CultureText", "HealthText", "TotalHappinessText", "HappinessText", "UnhappinessText", "TotalLawText", "LawText", "CrimeText")
 	dCmpWin = {} # the windows: prefix -> {"name": widget of the value, "cities": {paragraph: id of the colony}}
 
+	def isCursorNearCompare( self ):
+		# the cursor is on a value of the top bar, or in the window under it (the part of the screen between the two counts too: the way from the value to the window)
+		try:
+			iX = gc.getGame().getCursorClientX()
+			iY = gc.getGame().getCursorClientY()
+			if self.getTopBarValueAt(iX, iY) is not None:
+				return True
+			for tFz in self.aFrozen:
+				(iWX, iWY, iWW, iWH) = tFz[1][:4]
+				if iX >= iWX - 6 and iX <= iWX + iWW + 6 and iY >= 0 and iY <= iWY + iWH + 6:
+					return True
+			return False
+		except:
+			return True
+
 	def hasOnlyCompareWindows( self ):
 		# all frozen windows are those of the values of the top bar (at least one)
 		if len(self.aFrozen) == 0:
@@ -11166,7 +11181,10 @@ class CvMainInterface:
 			# a frozen window stays until Esc / X, but not into the city screen (except with the import / export window open there)
 			# (the windows of the values of the top bar stay in the city screen, they go with it: also when it is left)
 			bOnlyCmp = self.hasOnlyCompareWindows()
-			if (CyInterface().isCityScreenUp() and not self.isTradeWindowOpen() and not bOnlyCmp) or (bOnlyCmp and not CyInterface().isCityScreenUp()) or CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_HIDE_ALL:
+			if bOnlyCmp and CyInterface().isCityScreenUp() and not self.isCursorNearCompare():
+				# (the city screen is not redrawn while such a window is open: it goes as soon as the cursor has left it and the top bar)
+				self.unfreezeAllTips()
+			elif (CyInterface().isCityScreenUp() and not self.isTradeWindowOpen() and not bOnlyCmp) or (bOnlyCmp and not CyInterface().isCityScreenUp()) or CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_HIDE_ALL:
 				self.unfreezeAllTips()
 			else:
 				try:
