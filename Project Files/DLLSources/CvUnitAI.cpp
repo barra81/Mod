@@ -25395,7 +25395,7 @@ void CvUnitAI::AI_startTravel(int iX, int iY)
 	getGroup()->clearMissionQueue();
 	getGroup()->setAutomateType(AUTOMATE_TRAVEL);
 	// the first step at once (the automation would only move the unit when its turn is worked off): a unit that already stands at its pickup place (a colony on
-	// the coast) waits for the ship by itself (it is no longer active and does not block the end of the turn), one that has to walk on or has no way knows it now
+	// the coast) waits for the ship by itself (it is no longer active and does not block the end of the turn), one that has to walk on gets its march at once, one that finds no way yet waits as well (AI_doTravel)
 	if (!AI_doTravel() && getGroup() != NULL)
 	{
 		getGroup()->setAutomateType(NO_AUTOMATE);
@@ -25813,11 +25813,33 @@ bool CvUnitAI::AI_doTravel()
 		AI_clearWfTask();
 		return false;
 	}
+	// (the turn since when there is no way: unit id -> turn; not saved, after loading the waiting starts again)
+	static std::map<int, int> s_mapNoWaySince;
 	const TravelStep eStep = AI_travelStep(*pTarget, true);
 	if (eStep == TRAVEL_ON_WAY)
 	{
+		s_mapNoWaySince.erase(getID());
 		return true;
 	}
+	// WTP (user 2026-12-17): no way found right now (the automated transports are in Europe, at sea, full or busy): the unit waits where it is for
+	// TRAVEL_WAIT_TURNS turns (it is inactive, the end of the turn is not blocked) and plans again each turn; only then the message "no way"
+	if (eStep == TRAVEL_NO_WAY)
+	{
+		const int TRAVEL_WAIT_TURNS = 15;
+		const int iNow = GC.getGameINLINE().getGameTurn();
+		const std::map<int, int>::const_iterator itSince = s_mapNoWaySince.find(getID());
+		if (itSince == s_mapNoWaySince.end())
+		{
+			s_mapNoWaySince[getID()] = iNow;
+		}
+		if (itSince == s_mapNoWaySince.end() || iNow - itSince->second < TRAVEL_WAIT_TURNS)
+		{
+			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d %S finds no way to %d,%d yet, waits", getOwnerINLINE(), iNow, getName().GetCString(), pTarget->getX_INLINE(), pTarget->getY_INLINE());
+			getGroup()->pushMission(MISSION_SKIP, -1, -1, 0, false, false, MISSIONAI_AWAIT_PICKUP, plot());
+			return true;
+		}
+	}
+	s_mapNoWaySince.erase(getID());
 	CvWString szBuffer = gDLL->getText((eStep == TRAVEL_ARRIVED) ? "TXT_KEY_TRAVEL_ARRIVED" : "TXT_KEY_TRAVEL_NO_WAY", getName().GetCString());
 	gDLL->UI().addPlayerMessage(getOwnerINLINE(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, getButton(),
 		(eStep == TRAVEL_ARRIVED) ? COLOR_WHITE : COLOR_WARNING_TEXT, getX_INLINE(), getY_INLINE());
