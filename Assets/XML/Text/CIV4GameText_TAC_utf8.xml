@@ -7212,9 +7212,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_CMP_TITLE</Tag>
-		<English>%s1 of all colonies (click: open the colony)</English>
-		<German>%s1 aller Kolonien (Klick: Kolonie öffnen)</German>
-		<Russian>%s1 всех колоний (щелчок: открыть колонию)</Russian>
+		<English>%s1 of all colonies</English>
+		<German>%s1 aller Kolonien</German>
+		<Russian>%s1 всех колоний</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_CMP_TOTAL</Tag>

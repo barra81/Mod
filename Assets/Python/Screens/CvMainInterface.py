@@ -4575,7 +4575,8 @@ class CvMainInterface:
 			aszHint = self.wrapMessage(localText.getText("TXT_KEY_WTP_TIP_FREEZE_HINT", ()), iCharsPerLine)
 			if tForce is None and bWidget and self.getTopBarValueAt(iCursorX, iCursorY) is not None:
 				# (a value of the top bar of the city screen: a click shows it for all colonies)
-				aszHint = self.wrapMessage(localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE", ()), iCharsPerLine) + aszHint
+				# (only the click hint: the window of the click goes when the cursor leaves it, so there is nothing to freeze)
+				aszHint = self.wrapMessage(localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE", ()), iCharsPerLine)
 			if self.isPopupWidgetTip():
 				aszHint = [] # (no freezing in the popup of the game)
 			aszLines += aszHint
@@ -10573,7 +10574,10 @@ class CvMainInterface:
 			iX = max(4, min(xRes - iWidth - 4, iX))
 			iY = max(4, min(yRes - iHeight - 4, iY))
 			tLayout = (iX, iY, iWidth, iHeight, list(aszParas), list(aiPara), iPad, iLine)
-			(tLayout, aiIndent) = self.addFrozenHint(screen, tLayout, [])
+			# (no hint about freezing or about jumping to a colony: the window goes as soon as the cursor leaves it)
+			aiIndent = []
+			for iL in range(len(tLayout[5])):
+				aiIndent.append(0)
 			self.addFrozenWindow(screen, tLayout, aszParas, aiIndent, {}, None, -1, True)
 			self.dCmpWin[self.aFrozen[-1][0]] = {"name": szName, "cities": dCities, "at": (iCX, iCY)}
 			return True
