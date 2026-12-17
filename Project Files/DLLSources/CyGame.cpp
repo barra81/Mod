@@ -752,6 +752,7 @@ extern int wtpGetWidgetHelpType();
 extern void wtpSetHideGameHelp(bool b);
 extern void wtpSetInternalHelp(bool b);
 extern void wtpSetHideYieldHelp(bool b);
+extern void wtpSetHideBarHelp(bool b);
 extern bool wtpIsDiplomacyUp();
 std::wstring CyGame::getWidgetHelpText() const
 {
@@ -857,6 +858,11 @@ void CyGame::setHideGameHelp(bool bNewValue)
 void CyGame::setHideYieldHelp(bool bNewValue)
 {
 	wtpSetHideYieldHelp(bNewValue);
+}
+
+void CyGame::setHideBarHelp(bool bNewValue)
+{
+	wtpSetHideBarHelp(bNewValue);
 }
 
 

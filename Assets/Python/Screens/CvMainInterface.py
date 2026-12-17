@@ -7986,6 +7986,9 @@ class CvMainInterface:
 			(tFLayout, aiFIndent) = self.removeFreezeHint(self.tTipLayout, self.aiTipIndent, self.iTipHintLines)
 			(tLayout, aiIndent) = self.addFrozenHint(screen, tFLayout, aiFIndent)
 			self.addFrozenWindow(screen, tLayout, self.aszTipParas, aiIndent, dict(self.dTipDetails), self.makeAnchor(tLayout))
+			if self.getTopBarValueAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) is not None:
+				# (the tooltip of a value of the top bar of the city screen: the window stays in the city screen, as the one of the click)
+				self.dCmpWin[self.aFrozen[-1][0]] = {"name": u"", "cities": {}}
 			if self.iTradeTipYield >= 0 and self.szCursorTipText == self.szTradeTipText:
 				# (the tooltip of a good of the import / export window: its lines of colonies can be clicked)
 				self.dTraderWin[self.aFrozen[-1][0]] = self.iTradeTipYield
@@ -10415,6 +10418,15 @@ class CvMainInterface:
 	CMP_NAMES = ("HammerText", "LibertyText", "CrossesText", "EducationText", "CultureText", "HealthText", "TotalHappinessText", "HappinessText", "UnhappinessText", "TotalLawText", "LawText", "CrimeText")
 	dCmpWin = {} # the windows: prefix -> {"name": widget of the value, "cities": {paragraph: id of the colony}}
 
+	def hasOnlyCompareWindows( self ):
+		# all frozen windows are those of the values of the top bar (at least one)
+		if len(self.aFrozen) == 0:
+			return False
+		for tFz in self.aFrozen:
+			if not self.dCmpWin.has_key(tFz[0]):
+				return False
+		return True
+
 	def getTopBarValueAt( self, iX, iY ):
 		# the value of the top bar of the city screen under the point (the places are those of updateCityScreen), or None
 		try:
@@ -11134,6 +11146,11 @@ class CvMainInterface:
 			gc.getGame().setHideYieldHelp(self.bHoverTip and CyInterface().isCityScreenUp() and self.isTradeWindowOpen())
 		except:
 			pass
+		# the values of the top bar of the city screen: the same while the cursor is on one of them (our tooltip with the hint of the click)
+		try:
+			gc.getGame().setHideBarHelp(self.bHoverTip and self.getTopBarValueAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) is not None)
+		except:
+			pass
 		self.updateEscHold()
 		self.updateAutoFreeze()
 		self.updateLoadTip()
@@ -11147,7 +11164,9 @@ class CvMainInterface:
 				self.unfreezeAllTips()
 		if self.bTipFrozen:
 			# a frozen window stays until Esc / X, but not into the city screen (except with the import / export window open there)
-			if (CyInterface().isCityScreenUp() and not self.isTradeWindowOpen()) or CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_HIDE_ALL:
+			# (the windows of the values of the top bar stay in the city screen, they go with it: also when it is left)
+			bOnlyCmp = self.hasOnlyCompareWindows()
+			if (CyInterface().isCityScreenUp() and not self.isTradeWindowOpen() and not bOnlyCmp) or (bOnlyCmp and not CyInterface().isCityScreenUp()) or CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_HIDE_ALL:
 				self.unfreezeAllTips()
 			else:
 				try:
