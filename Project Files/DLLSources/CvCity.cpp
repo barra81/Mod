@@ -17573,8 +17573,9 @@ int CvCity::getMarketHistoryCurrent(int iValue) const
 // law against the crime, the health (healers, central plot, resources) against the negative health from the population; the surplus is then the net of the colony
 // what the colony really produces and consumes per turn, as the city screen counts it (calculateNetYields): the production with all modifiers of the city, cut where a
 // profession lacks its raw material or where a passthrough good has no animals; the consumption of the professions that really work. Per yield: the produced amounts
-// (index = yield) and then the consumed ones (index = NUM_YIELD_TYPES + yield). The net rate of calculateNetYields is the stored amount + produced - consumed, so the
-// produced amount is taken from it (it is the same whichever modifier the cut professions and the passthrough goods use)
+// (index = yield) and then the consumed ones (index = NUM_YIELD_TYPES + yield). calculateNetYields gives the net rate (produced with its modifier minus consumed; the stored
+// amount is taken off at its end), so the produced amount is the net rate plus the consumed one (it is the same whichever modifier the cut professions and the
+// passthrough goods use)
 void CvCity::getGrowthActualYields(std::vector<int>& aiActual) const
 {
 	int aiNet[NUM_YIELD_TYPES];
@@ -17585,7 +17586,7 @@ void CvCity::getGrowthActualYields(std::vector<int>& aiActual) const
 	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
 	{
 		aiActual[NUM_YIELD_TYPES + eYield] = std::max(0, aiConsumed[eYield]);
-		aiActual[eYield] = std::max(0, aiNet[eYield] - getYieldStored(eYield) + aiConsumed[eYield]);
+		aiActual[eYield] = std::max(0, aiNet[eYield] + aiConsumed[eYield]);
 	}
 }
 
