@@ -10414,7 +10414,8 @@ class CvMainInterface:
 	# a left click on a line of a frozen window: is it the line of a colony of the traders? Then the jump is made (True)
 	# WTP: THE VALUES OF THE TOP BAR OF THE CITY SCREEN. A click on one of them (production, bells, crosses, books, culture, health, happiness,
 	# unhappiness, law, crime) freezes a window with the same value of all own colonies, the highest first, the colony of the screen in yellow,
-	# under the total where adding up makes sense. A click on a line opens that colony. A second click on the value closes the window (Esc as well).
+	# under the total where adding up makes sense. The window is anchored to the cursor as the tooltips are. A click on a line opens that colony. A
+	# second click on the value closes the window (Esc as well); it goes by itself when the cursor has left it and the top bar (isCursorNearCompare).
 	CMP_NAMES = ("HammerText", "LibertyText", "CrossesText", "EducationText", "CultureText", "HealthText", "TotalHappinessText", "HappinessText", "UnhappinessText", "TotalLawText", "LawText", "CrimeText")
 	dCmpWin = {} # the windows: prefix -> {"name": widget of the value, "cities": {paragraph: id of the colony}}
 
@@ -10427,7 +10428,18 @@ class CvMainInterface:
 				return True
 			for tFz in self.aFrozen:
 				(iWX, iWY, iWW, iWH) = tFz[1][:4]
-				if iX >= iWX - 6 and iX <= iWX + iWW + 6 and iY >= 0 and iY <= iWY + iWH + 6:
+				iX0 = iWX - 6
+				iX1 = iWX + iWW + 6
+				iY0 = iWY - 6
+				iY1 = iWY + iWH + 6
+				tAt = self.dCmpWin.get(tFz[0], {}).get("at")
+				if tAt is not None:
+					# (the way from the place of the click to the window counts too)
+					iX0 = min(iX0, tAt[0] - 12)
+					iX1 = max(iX1, tAt[0] + 12)
+					iY0 = min(iY0, tAt[1] - 12)
+					iY1 = max(iY1, tAt[1] + 12)
+				if iX >= iX0 and iX <= iX1 and iY >= iY0 and iY <= iY1:
 					return True
 			return False
 		except:
@@ -10554,14 +10566,16 @@ class CvMainInterface:
 			aiPara = range(len(aszParas))
 			iWidth = self.getTipTextWidth(aszParas, iChar, iMaxWidth, iPad)
 			iHeight = len(aszParas) * iLine + 2 * iPad
-			iX = max(4, min(xRes - iWidth - 4, iMouseX - iWidth / 2))
-			if iMouseX < 0:
-				iX = xRes / 4
-			iY = CITY_TITLE_BAR_HEIGHT + 6
+			# (anchored to the cursor as the tooltips are)
+			iCX = gc.getGame().getCursorClientX()
+			iCY = gc.getGame().getCursorClientY()
+			(iX, iY) = self.getTipPlacement(iWidth, iHeight, iCX, iCY, xRes, yRes)
+			iX = max(4, min(xRes - iWidth - 4, iX))
+			iY = max(4, min(yRes - iHeight - 4, iY))
 			tLayout = (iX, iY, iWidth, iHeight, list(aszParas), list(aiPara), iPad, iLine)
 			(tLayout, aiIndent) = self.addFrozenHint(screen, tLayout, [])
 			self.addFrozenWindow(screen, tLayout, aszParas, aiIndent, {}, None, -1, True)
-			self.dCmpWin[self.aFrozen[-1][0]] = {"name": szName, "cities": dCities}
+			self.dCmpWin[self.aFrozen[-1][0]] = {"name": szName, "cities": dCities, "at": (iCX, iCY)}
 			return True
 		except:
 			self.tipError("openCityCompare")
