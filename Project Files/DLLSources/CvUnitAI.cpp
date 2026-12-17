@@ -25394,6 +25394,12 @@ void CvUnitAI::AI_startTravel(int iX, int iY)
 	}
 	getGroup()->clearMissionQueue();
 	getGroup()->setAutomateType(AUTOMATE_TRAVEL);
+	// the first step at once (the automation would only move the unit when its turn is worked off): a unit that already stands at its pickup place (a colony on
+	// the coast) waits for the ship by itself (it is no longer active and does not block the end of the turn), one that has to walk on or has no way knows it now
+	if (!AI_doTravel() && getGroup() != NULL)
+	{
+		getGroup()->setAutomateType(NO_AUTOMATE);
+	}
 }
 
 // WTP: the plot where the ship puts a travelling unit ashore (transport to a city or plot: VillageX/Y; job automation:
