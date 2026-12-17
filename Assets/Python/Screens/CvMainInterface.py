@@ -10523,11 +10523,13 @@ class CvMainInterface:
 			return (i, self.redIfNegative(-i, u"%d%s" % (-i, szIcon)), -i)
 		return (i, self.redIfNegative(i, u"%d%s" % (i, szIcon)), i)
 
-	# the text of a value of the list of all colonies, in red if the value is below zero (the minus sign is in the text)
+	# the text of a value of the list of all colonies: red below zero (the minus sign is in the text), yellow at zero, green above zero
 	def redIfNegative( self, iValue, szText ):
 		if iValue < 0:
 			return u"<color=255,60,60>" + szText + u"</color>"
-		return szText
+		if iValue == 0:
+			return u"<color=255,255,0>" + szText + u"</color>"
+		return u"<color=60,255,60>" + szText + u"</color>"
 
 	def openCityCompare( self, szName, iMouseX ):
 		try:
