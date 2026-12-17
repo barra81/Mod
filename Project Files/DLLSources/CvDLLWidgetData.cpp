@@ -555,11 +555,12 @@ void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, const CvWidgetDataStr
 	g_iWtpWidgetHelpType = (int)widgetDataStruct.m_eWidgetType;
 	g_iWtpWidgetHelpCount++;
 	// WTP: the values of the top bar of the city screen open a list of all colonies with a click (python, CvMainInterface.openCityCompare): the game
-	// help of WIDGET_HELP_YIELD (bells, crosses, books, culture, health, happiness, unhappiness, law, crime), WIDGET_PRODUCTION_MOD_HELP (hammers)
+	// help of WIDGET_HELP_YIELD (bells, crosses, books, culture, health, happiness, unhappiness, law, crime), WIDGET_PRODUCTION_MOD_HELP (hammers), WIDGET_HELP_POPULATION (growth)
 	// gets the hint at its end (after the text for python was kept). The totals of happiness (4301 - 4303) and law (4401 - 4403) of WIDGET_GENERAL get
 	// their text from python (CvMainInterface.getWidgetHelp) after this: the hint is added there (TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE)
 	if (!g_bWtpInternalHelp && gDLL->getInterfaceIFace()->isCityScreenUp()
-		&& (widgetDataStruct.m_eWidgetType == WIDGET_HELP_YIELD || widgetDataStruct.m_eWidgetType == WIDGET_PRODUCTION_MOD_HELP)
+		&& (widgetDataStruct.m_eWidgetType == WIDGET_HELP_YIELD || widgetDataStruct.m_eWidgetType == WIDGET_PRODUCTION_MOD_HELP
+			|| widgetDataStruct.m_eWidgetType == WIDGET_HELP_POPULATION)
 		&& wtpCursorInCityTopBar())
 	{
 		szBuffer.append(NEWLINE);

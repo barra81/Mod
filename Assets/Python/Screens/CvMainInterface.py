@@ -3844,7 +3844,7 @@ class CvMainInterface:
 
 				# WTP, ray, adding the Yield Icon for Trade Goods to Storage Capacity
 				szBuffer += u"<font=3>" + u"%c" % (gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar()) + u"</font>"
-				screen.setLabel("StorageCapacityText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 90 / 100 , CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, VET_NEW_CAPACITY, -1 )
+				screen.setText("StorageCapacityText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 90 / 100 , CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, VET_NEW_CAPACITY, -1 )
 
 			screen.hide("TimeText")
 			screen.hide("GoldText")
@@ -10422,7 +10422,7 @@ class CvMainInterface:
 	# unhappiness, law, crime) freezes a window with the same value of all own colonies, the highest first, the colony of the screen in yellow,
 	# under the total where adding up makes sense. The window is anchored to the cursor as the tooltips are. A click on a line opens that colony. A
 	# second click on the value closes the window (Esc as well); it goes by itself when the cursor has left it and the top bar (isCursorNearCompare).
-	CMP_NAMES = ("HammerText", "LibertyText", "CrossesText", "EducationText", "CultureText", "HealthText", "TotalHappinessText", "HappinessText", "UnhappinessText", "TotalLawText", "LawText", "CrimeText")
+	CMP_NAMES = ("PopulationText", "StorageCapacityText", "HammerText", "LibertyText", "CrossesText", "EducationText", "CultureText", "HealthText", "TotalHappinessText", "HappinessText", "UnhappinessText", "TotalLawText", "LawText", "CrimeText")
 	dCmpWin = {} # the windows: prefix -> {"name": widget of the value, "cities": {paragraph: id of the colony}}
 
 	def isCursorNearCompare( self ):
@@ -10467,6 +10467,11 @@ class CvMainInterface:
 				return None
 			xRes = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE).getXResolution()
 			iMod = max(xRes * 5 / 100 - (xRes - 1000) / 200, 0)
+			# (the growth at the left, a little right of the first button, and the storage at the right: wide texts, so by areas)
+			if iX >= xRes * 20 / 1000 and iX < xRes * 8 / 100:
+				return "PopulationText"
+			if iX >= xRes * 885 / 1000:
+				return "StorageCapacityText"
 			aPlaces = [("HammerText", xRes * 11 / 100 + iMod), ("LibertyText", xRes * 14 / 100 + iMod), ("CrossesText", xRes * 17 / 100 + iMod),
 				("EducationText", xRes * 20 / 100 + iMod), ("CultureText", xRes * 23 / 100 + iMod), ("HealthText", xRes * 68 / 100 + iMod),
 				("TotalHappinessText", xRes * 69 / 100 - iMod), ("HappinessText", xRes * 72 / 100 - iMod), ("UnhappinessText", xRes * 74 / 100 - iMod),
@@ -10486,14 +10491,35 @@ class CvMainInterface:
 		dYield = {"HammerText": YieldTypes.YIELD_HAMMERS, "LibertyText": YieldTypes.YIELD_BELLS, "CrossesText": YieldTypes.YIELD_CROSSES,
 			"EducationText": YieldTypes.YIELD_EDUCATION, "CultureText": YieldTypes.YIELD_CULTURE, "HealthText": YieldTypes.YIELD_HEALTH,
 			"TotalHappinessText": YieldTypes.YIELD_HAPPINESS, "HappinessText": YieldTypes.YIELD_HAPPINESS, "UnhappinessText": YieldTypes.YIELD_UNHAPPINESS,
-			"TotalLawText": YieldTypes.YIELD_LAW, "LawText": YieldTypes.YIELD_LAW, "CrimeText": YieldTypes.YIELD_CRIME }
+			"TotalLawText": YieldTypes.YIELD_LAW, "LawText": YieldTypes.YIELD_LAW, "CrimeText": YieldTypes.YIELD_CRIME,
+			"PopulationText": YieldTypes.YIELD_FOOD, "StorageCapacityText": YieldTypes.YIELD_TRADE_GOODS }
 		return dYield[szName]
 
 	def getCompareValue( self, szName, pCity ):
 		# (number to sort by, text of the value, number to add up or None)
 		iYield = self.getCompareYield(szName)
 		szIcon = u"%c" % gc.getYieldInfo(iYield).getChar()
-		if szName == "HammerText":
+		if szName == "PopulationText":
+			# (the growth: the text of the top bar of the city, colored by the sign of the food surplus; added up: the surplus)
+			i = pCity.foodDifference()
+			if i > 0:
+				szStatus = localText.getText("INTERFACE_CITY_GROWING", (pCity.getFoodTurnsLeft(), ))
+			elif i < 0:
+				szStatus = localText.getText("INTERFACE_CITY_STARVING", ())
+			else:
+				szStatus = localText.getText("INTERFACE_CITY_STAGNANT", ())
+			return (i, self.redIfNegative(i, szStatus + u" %+d%s" % (i, szIcon)), i)
+		elif szName == "StorageCapacityText":
+			# (the storage: stored goods / capacity; red when full, yellow from 90 percent; sorted by how full it is)
+			iStored = pCity.getTotalYieldStored()
+			iMax = max(1, pCity.getMaxYieldCapacity())
+			szColor = u"60,255,60"
+			if iStored >= iMax:
+				szColor = u"255,60,60"
+			elif iStored * 100 >= iMax * 90:
+				szColor = u"255,255,0"
+			return (iStored * 100 / iMax, u"<color=" + szColor + u">%d/%d%s</color>" % (iStored, iMax, szIcon), None)
+		elif szName == "HammerText":
 			i = pCity.getCurrentProductionDifference(True)
 		elif szName in ("LibertyText", "CrossesText", "EducationText"):
 			i = list(pCity.calculateNetYieldList())[iYield]
@@ -14268,7 +14294,7 @@ class CvMainInterface:
 				# (the help of the message panel is a window beside the panel, see updateMessageScroll)
 				return u""
 			elif iData1 == VET_NEW_CAPACITY:
-				return localText.getText("TXT_KEY_NEW_STORAGE_CITY_SCREEN", ());
+				return localText.getText("TXT_KEY_NEW_STORAGE_CITY_SCREEN", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == NEW_HARBOUR_SYSTEM:
 				return localText.getText("TXT_KEY_CONCEPT_NEW_HARBOUR_SYSTEM", ());
 			elif iData1 == NEW_BARRACKS_SYSTEM:
