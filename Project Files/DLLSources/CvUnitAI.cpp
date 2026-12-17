@@ -25061,7 +25061,7 @@ namespace
 	}
 
 	// the last plan of a unit that found no way: unit id -> automated transports * 10000 + ports * 100 + landing plots (shown in the help text of the unit; not saved)
-	std::map<int, int> g_mapTravelNoWay;
+	std::map<int, std::pair<int, int> > g_mapTravelNoWay;
 
 	// WTP (user 2026-12-17): a unit whose way on foot does not work (it stands on the same plot for TRAVEL_STUCK_TURNS turns although the plan says "walk": the
 	// path finder knows a way the unit cannot go): unit id -> (plot number, turn since it stands there); the unit is then planned for the ship only (g_setTravelNoWalk)
@@ -25190,6 +25190,10 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 	int iDiagShips = 0;
 	int iDiagPorts = 0;
 	int iDiagDrops = 0;
+	int iDiagReach = 0;
+	int iDiagSail = 0;
+	std::set<int> aiDiagReach; // the transports with room that reach a pickup place
+	std::set<int> aiDiagSail; // the transports with a sea way from a pickup place to a landing plot
 	g_mapTravelNoWay.erase(getID());
 	getGroup()->generatePath(plot(), pTarget, 0, false, &iWalk, -1, true);
 	if (g_setTravelNoWalk.count(getID()) > 0)
@@ -25345,6 +25349,7 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 				{
 					continue;
 				}
+				aiDiagReach.insert(pShip->getID());
 				for (uint d = 0; d < aDrops.size(); ++d)
 				{
 					CvPlot* const pLoopDrop = aDrops[d].second;
@@ -25357,6 +25362,7 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 							pLoopDrop->getX_INLINE(), pLoopDrop->getY_INLINE(), (bLong && bCoastal) ? "too far for a coastal transport" : "no sea way to the landing plot");
 						continue;
 					}
+					aiDiagSail.insert(pShip->getID());
 					const int iTotal = std::max(aPorts[p].first, iApproach) + iSail + aDrops[d].first;
 					// (half of the way on foot to the port counts extra: a unit waits in its port unless walking saves real time)
 					const int iScore = iTotal + aPorts[p].first / 2 + (bLong ? iSail : 0) + (pPort->isCity() ? 0 : 2);
@@ -25383,6 +25389,8 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 		iDiagShips = iShips;
 		iDiagPorts = (int)aPorts.size();
 		iDiagDrops = (int)aDrops.size();
+		iDiagReach = (int)aiDiagReach.size();
+		iDiagSail = (int)aiDiagSail.size();
 		if (iShipID >= 0 && (iWalk == MAX_INT || iBestTotal + 2 <= iWalk))
 		{
 			iTurns = iBestTotal;
@@ -25411,17 +25419,19 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 	}
 	if (iWalk == MAX_INT)
 	{
-		g_mapTravelNoWay[getID()] = std::min(iDiagShips, 99) * 10000 + std::min(iDiagPorts, 99) * 100 + std::min(iDiagDrops, 99);
+		g_mapTravelNoWay[getID()] = std::make_pair(std::min(iDiagShips, 99) * 10000 + std::min(iDiagPorts, 99) * 100 + std::min(iDiagDrops, 99),
+			std::min(iDiagReach, 99) * 100 + std::min(iDiagSail, 99));
 		return false;
 	}
 	iTurns = iWalk;
 	return true;
 }
 
-int CvUnitAI::AI_getTravelNoWay() const
+int CvUnitAI::AI_getTravelNoWay(int& iDetail) const
 {
-	const std::map<int, int>::const_iterator it = g_mapTravelNoWay.find(getID());
-	return (it != g_mapTravelNoWay.end()) ? it->second : -1;
+	const std::map<int, std::pair<int, int> >::const_iterator it = g_mapTravelNoWay.find(getID());
+	iDetail = (it != g_mapTravelNoWay.end()) ? it->second.second : 0;
+	return (it != g_mapTravelNoWay.end()) ? it->second.first : -1;
 }
 
 // WTP: transport to a city or plot: the unit sets out alone (a colony of the player as target is remembered as such)
