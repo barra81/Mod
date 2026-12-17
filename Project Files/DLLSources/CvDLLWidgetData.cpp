@@ -536,12 +536,35 @@ static bool g_bWtpHideYieldHelp = false;
 void wtpSetHideYieldHelp(bool b) { g_bWtpHideYieldHelp = b; }
 bool wtpIsDiplomacyUp() { return gDLL->isDiplomacy() || gDLL->isMPDiplomacyScreenUp(); }
 
+// WTP: is the cursor in the top bar of the city screen (the values of production, bells, crosses, books, culture, health, happiness, law, crime;
+// the bar is the upper 5 percent of the window, a little room below it for the labels)?
+static bool wtpCursorInCityTopBar()
+{
+	POINT pt;
+	RECT rc;
+	if (!GetCursorPos(&pt)) return false;
+	HWND hWnd = GetForegroundWindow();
+	if (hWnd == NULL || !ScreenToClient(hWnd, &pt) || !GetClientRect(hWnd, &rc)) return false;
+	return pt.y >= 0 && pt.y <= (rc.bottom - rc.top) * 7 / 100;
+}
+
 void CvDLLWidgetData::parseHelp(CvWStringBuffer &szBuffer, const CvWidgetDataStruct &widgetDataStruct)
 {
 	parseHelpInner(szBuffer, widgetDataStruct);
 	g_szWtpWidgetHelp = szBuffer.getCString();
 	g_iWtpWidgetHelpType = (int)widgetDataStruct.m_eWidgetType;
 	g_iWtpWidgetHelpCount++;
+	// WTP: the values of the top bar of the city screen open a list of all colonies with a click (python, CvMainInterface.openCityCompare): the game
+	// help of WIDGET_HELP_YIELD (bells, crosses, books, culture, health, happiness, unhappiness, law, crime), WIDGET_PRODUCTION_MOD_HELP (hammers)
+	// and the totals of happiness (4301 - 4303) and law (4401 - 4403) of WIDGET_GENERAL gets the hint at its end (after the text for python was kept)
+	if (!g_bWtpInternalHelp && gDLL->getInterfaceIFace()->isCityScreenUp()
+		&& (widgetDataStruct.m_eWidgetType == WIDGET_HELP_YIELD || widgetDataStruct.m_eWidgetType == WIDGET_PRODUCTION_MOD_HELP
+			|| (widgetDataStruct.m_eWidgetType == WIDGET_GENERAL && ((widgetDataStruct.m_iData1 >= 4301 && widgetDataStruct.m_iData1 <= 4303) || (widgetDataStruct.m_iData1 >= 4401 && widgetDataStruct.m_iData1 <= 4403))))
+		&& wtpCursorInCityTopBar())
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_WTP_TIP_CLICK_COMPARE"));
+	}
 	// (with a diplomacy screen open the game help stays as it is, in front of the dialog: the portrait, the items of the trade window; python
 	// only moves the help area of the game into view then, see CvMainInterface.setGameHelpArea)
 	if (g_bWtpHideYieldHelp && !g_bWtpInternalHelp && widgetDataStruct.m_eWidgetType == WIDGET_HELP_YIELD)
