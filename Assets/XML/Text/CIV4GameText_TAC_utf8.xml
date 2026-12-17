@@ -1801,6 +1801,12 @@
 		<Russian>[COLOR_CYAN]В пути: %s1_place, прибытие через %d2 ход.[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_ORDER_PICKUP_ETA</Tag>
+		<English>[COLOR_CYAN]Waits for pickup: %s1_ship arrives in %d2 turns[COLOR_REVERT]</English>
+		<German>[COLOR_CYAN]Wartet auf Abholung: %s1_ship kommt in %d2 Runden[COLOR_REVERT]</German>
+		<Russian>[COLOR_CYAN]Ждёт посадки: %s1_ship придёт через %d2 ход.[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_ORDER_BUILD_ETA</Tag>
 		<English>[COLOR_CYAN]Works on: %s1_build, done in %d2 turns[COLOR_REVERT]</English>
 		<German>[COLOR_CYAN]Arbeitet an: %s1_build, fertig in %d2 Runden[COLOR_REVERT]</German>

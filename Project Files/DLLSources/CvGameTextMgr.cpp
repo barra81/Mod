@@ -640,6 +640,43 @@ static CvWString wtpTradeOrdersText(const CvUnit* pUnit)
 			}
 		}
 
+		// (user 2026-12-17) a unit that waits for a pickup (treasure, a unit of the automations): the ship that is on its way to pick it up and the turns it needs
+		if (!pUnit->isCargo() && pUnit->isOnMap_() && pUnit->getDomainType() == DOMAIN_LAND && static_cast<const CvUnitAI*>(pUnit)->AI_getWfTask() == CvUnitAI::WF_NONE
+			&& const_cast<CvSelectionGroup*>(pUnit->getGroup())->AI_getMissionAIType() == MISSIONAI_AWAIT_PICKUP)
+		{
+			CvPlayer& kPickupOwner = GET_PLAYER(pUnit->getOwnerINLINE());
+			const CvUnit* pBestShip = NULL;
+			int iBestShipTurns = MAX_INT;
+			int iLoopGroup;
+			for (CvSelectionGroup* pShipGroup = kPickupOwner.firstSelectionGroup(&iLoopGroup); pShipGroup != NULL; pShipGroup = kPickupOwner.nextSelectionGroup(&iLoopGroup))
+			{
+				CvUnit* const pShipHead = pShipGroup->getHeadUnit();
+				if (pShipHead == NULL || pShipHead->getDomainType() != DOMAIN_SEA || pShipGroup->AI_getMissionAIType() != MISSIONAI_PICKUP || pShipGroup->AI_getMissionAIPlot() != pUnit->plot()
+					|| pShipGroup->getLengthMissionQueue() == 0)
+				{
+					continue;
+				}
+				const int iShipLast = pShipGroup->getLengthMissionQueue() - 1;
+				const CvPlot* const pShipTarget = GC.getMap().plotINLINE(pShipGroup->getMissionData1(iShipLast), pShipGroup->getMissionData2(iShipLast));
+				int iShipTurns = 0;
+				if (pShipGroup->getMissionType(iShipLast) != MISSION_MOVE_TO || pShipTarget == NULL
+					|| (!pShipHead->atPlot(pShipTarget) && (!pShipHead->generatePath(pShipTarget, 0, false, &iShipTurns, -1, true, true) || iShipTurns == MAX_INT)))
+				{
+					continue;
+				}
+				if (iShipTurns < iBestShipTurns)
+				{
+					iBestShipTurns = iShipTurns;
+					pBestShip = pShipHead;
+				}
+			}
+			if (pBestShip != NULL)
+			{
+				szOut.append(NEWLINE);
+				szOut.append(gDLL->getText("TXT_KEY_WTP_ORDER_PICKUP_ETA", pBestShip->getName().GetCString(), iBestShipTurns));
+			}
+		}
+
 		// a native trade or native supply ship (human): what it does now (its UnitAI state), the village it heads for and its home colony
 		const CvUnitAI* const pUnitAI = static_cast<const CvUnitAI*>(pUnit);
 		const AutomateTypes eAutomate = pUnit->getGroup()->getAutomateType();
