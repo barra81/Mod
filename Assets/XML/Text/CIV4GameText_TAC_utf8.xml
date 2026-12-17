@@ -1807,6 +1807,12 @@
 		<Russian>[COLOR_CYAN]Идёт пешком (транспорт не нужен)[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_NO_WAY_YET</Tag>
+		<English>[COLOR_YELLOW]No way yet, waiting (automated transports: %d1, pickup places: %d2, landing places: %d3)[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Noch kein Weg, wartet (automatisierte Transporter: %d1, Abholorte: %d2, Landeplätze: %d3)[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]Пути пока нет, ждёт (автоматических транспортов: %d1, мест посадки: %d2, мест высадки: %d3)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRANSPORT_OVERVIEW_KPI_EMPTY</Tag>
 		<English>Trips without cargo: %d1%% (%d2 of %d3, last 20 turns)</English>
 		<German>Fahrten ohne Ladung: %d1%% (%d2 von %d3, letzte 20 Runden)</German>

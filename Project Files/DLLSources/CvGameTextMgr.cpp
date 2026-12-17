@@ -423,6 +423,12 @@ static CvWString wtpTravelStatusText(const CvUnit* pUnit, const CvPlot* pTravelT
 	{
 		return gDLL->getText("TXT_KEY_WTP_TRAVEL_TO_PORT", wtpPlotPlaceName(pPickup).GetCString(), pShip->getName().GetCString());
 	}
+	// (the last plan found no way: the numbers show where it fails; the unit waits and plans again each turn)
+	const int iNoWay = pUnitAI->AI_getTravelNoWay();
+	if (iNoWay >= 0)
+	{
+		return gDLL->getText("TXT_KEY_WTP_TRAVEL_NO_WAY_YET", iNoWay / 10000, (iNoWay / 100) % 100, iNoWay % 100);
+	}
 	return gDLL->getText("TXT_KEY_WTP_TRAVEL_WALKS");
 }
 
