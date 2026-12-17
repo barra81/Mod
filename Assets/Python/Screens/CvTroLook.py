@@ -5,6 +5,8 @@ from CvPythonExtensions import *
 
 # the periods that a click on a curve (and on a tile) steps through: 0 is the whole game, the others the last turns
 PERIODS = (0, 20, 40, 60, 100)
+# the periods of the windows that have a figure for every turn (growth and production): the first step from the whole game is the current turn (1)
+TURN_PERIODS = (0, 1, 20, 40, 60, 100)
 
 # the height of a row of the fine shading behind the curves (the rows of the tables are 24 high)
 BAND_ROW_H = 16
@@ -14,21 +16,23 @@ def titleWithTurn(localText, szTitleKey, iTurn):
 	return (localText.getText(szTitleKey, ()) + u"  -  " + localText.getText("TXT_KEY_WTP_TRO_TITLE_TURN", (iTurn,))).upper()
 
 # the next period after a click (iIndex: the number in PERIODS); a right click goes back to the whole game
-def nextPeriod(iIndex, bRightClick):
+def nextPeriod(iIndex, bRightClick, aPeriods = PERIODS):
 	if bRightClick:
 		return 0
-	return (iIndex + 1) % len(PERIODS)
+	return (iIndex + 1) % len(aPeriods)
 
 # the line that tells the period of a curve (the legend line of the card, right edge)
-def periodText(localText, iIndex):
-	if PERIODS[iIndex] > 0:
-		return localText.getText("TXT_KEY_WTP_MS_CURVE_PERIOD", (PERIODS[iIndex],))
+def periodText(localText, iIndex, aPeriods = PERIODS):
+	if aPeriods[iIndex] == 1:
+		return localText.getText("TXT_KEY_WTP_MS_CURVE_PERIOD_NOW", ())
+	if aPeriods[iIndex] > 0:
+		return localText.getText("TXT_KEY_WTP_MS_CURVE_PERIOD", (aPeriods[iIndex],))
 	return localText.getText("TXT_KEY_WTP_MS_CURVE_PERIOD_ALL", ())
 
 # the last turns of the rows of a curve (one row per turn) for a period of PERIODS
-def cutRows(aRows, iIndex):
-	if PERIODS[iIndex] > 0:
-		return aRows[-PERIODS[iIndex]:]
+def cutRows(aRows, iIndex, aPeriods = PERIODS):
+	if aPeriods[iIndex] > 0:
+		return aRows[-aPeriods[iIndex]:]
 	return aRows
 
 # the rows (the turn is the first number of a row) of a chosen range of turns (tRange: first and last turn, both included; chosen with Shift + click on the curve)
@@ -40,12 +44,12 @@ def cutRange(aRows, tRange):
 	return aResult
 
 # the line of the curve for a chosen range (tRange) or for the first click of a range (iPick: the turn of it, -1: none); else the line of the period of the curve
-def rangeText(localText, tRange, iPick, iIndex):
+def rangeText(localText, tRange, iPick, iIndex, aPeriods = PERIODS):
 	if iPick >= 0:
 		return localText.getText("TXT_KEY_WTP_MS_CURVE_RANGE_PICK", (iPick,))
 	if tRange is not None:
 		return localText.getText("TXT_KEY_WTP_MS_CURVE_RANGE", (tRange[0], tRange[1]))
-	return periodText(localText, iIndex)
+	return periodText(localText, iIndex, aPeriods)
 
 # the fine shading rows behind a curve, like the rows of the tables: a table without header and selection with empty rows (its style shades every second row lightly).
 # The canvas of the curve is made after it and lies over it. The caller keeps the name of the table (szName) to delete it with the other widgets of the curve

@@ -47,6 +47,8 @@ def periodText(kScreen, bGrowth = False):
 			iTurns = CvMarketStatsScreen.VIEW_WINDOWS[kScreen.iView]
 			if kScreen.iView > 0:
 				return T("TXT_KEY_WTP_XL_PERIOD_FROM", (kScreen.getViewStart(),))
+		if iTurns == 1 and bGrowth:
+			return T("TXT_KEY_WTP_XL_PERIOD_NOW")
 		if iTurns > 0:
 			return T("TXT_KEY_WTP_XL_PERIOD_LAST", (iTurns,))
 	except:

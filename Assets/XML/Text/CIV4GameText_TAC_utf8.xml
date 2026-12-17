@@ -9173,6 +9173,30 @@
 		<Russian>[COLOR_YELLOW]Кривая: последние %d1 ходов (щелчок: следующий период, Shift+щелчок дважды: диапазон)[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_VIEW_NOW</Tag>
+		<English>View: current turn (click: next period)</English>
+		<German>Ansicht: aktuelle Runde (Klick: nächster Zeitraum)</German>
+		<Russian>Вид: текущий ход (щелчок: следующий период)</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_GS_CARD_NOW</Tag>
+		<English>current turn</English>
+		<German>aktuelle Runde</German>
+		<Russian>текущий ход</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CURVE_PERIOD_NOW</Tag>
+		<English>[COLOR_YELLOW]Curve: current turn (click the curve: next period, Shift+click twice: range)[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Kurve: aktuelle Runde (Klick: nächster Zeitraum, Shift+Klick zweimal: Bereich)[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]Кривая: текущий ход (щелчок: следующий период, Shift+щелчок дважды: диапазон)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_PERIOD_NOW</Tag>
+		<English>Current turn</English>
+		<German>Aktuelle Runde</German>
+		<Russian>Текущий ход</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CURVE_PERIOD_ALL</Tag>
 		<English>[COLOR_YELLOW]Curve: whole game (click the curve: next period, Shift+click twice: range)[COLOR_REVERT]</English>
 		<German>[COLOR_YELLOW]Kurve: gesamtes Spiel (Klick: nächster Zeitraum, Shift+Klick zweimal: Bereich)[COLOR_REVERT]</German>

@@ -23,7 +23,7 @@ BTN_EXIT = 40001
 BTN_KPI = 40050 # + the number of the tile
 BTN_VIEW = 40002 # the button of the view (right of the dropdown of the colonies): steps the period like a click on the curve
 BTN_CHART = 40003 # the curve itself (BTN_CHART of CvMarketStatsScreen): the click steps the period of the curve
-CHART_WINDOWS = CvTroLook.PERIODS # the periods of the curve: the whole game, or the last turns
+CHART_WINDOWS = CvTroLook.TURN_PERIODS # the periods of the curve: the whole game, the current turn, or the last turns (the first click of the view: the current turn)
 BTN_CURVE = 40300 # the title of the curve: the next diagram
 BTN_GOODS = 40301 # the title of the ranking of the goods: gold / amount
 BTN_COLONIES = 40302 # the title of the ranking of the colonies: gold / amount
@@ -378,6 +378,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		screen = self.getScreen()
 		if self.tRange is not None:
 			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_RANGE", (self.tRange[0], self.tRange[1]))
+		elif CHART_WINDOWS[self.iChartWin] == 1:
+			szText = localText.getText("TXT_KEY_WTP_GS_VIEW_NOW", ())
 		elif CHART_WINDOWS[self.iChartWin] > 0:
 			szText = localText.getText("TXT_KEY_WTP_GS_VIEW_LAST", (CHART_WINDOWS[self.iChartWin],))
 		else:
@@ -388,10 +390,19 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			pass
 		screen.setButtonGFC("MSView", u"<font=2>" + szText + u"</font>", "", self.MARGIN + self.iUnitW + self.GAP, self.FILTER_Y - 2, self.iUnitW, 34, WidgetTypes.WIDGET_GENERAL, BTN_VIEW, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 
+	# the rows of the chosen period (the periods of this window: CHART_WINDOWS) and the line that tells it
+	def cutChart(self, aRows):
+		if self.tRange is not None:
+			return CvTroLook.cutRange(aRows, self.tRange)
+		return CvTroLook.cutRows(aRows, self.iChartWin, CHART_WINDOWS)
+
+	def periodLabel(self):
+		return CvTroLook.rangeText(localText, self.tRange, self.iRangePick, self.iChartWin, CHART_WINDOWS)
+
 	# a click on a row of a table: the chosen period (or range) stays, the whole game becomes the last 20 turns (the curve of one good or chain is easier to read)
 	def keepPeriod(self):
 		if self.tRange is None and self.iChartWin == 0:
-			self.iChartWin = 1
+			self.iChartWin = list(CHART_WINDOWS).index(20)
 			self.aKpiWindow = [0] * NUM_KPI
 
 	def exportXlsx(self):
@@ -573,7 +584,10 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			szTitle += u" - " + self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE")) + self.dCityLabel.get(iOneCity, u"") + u"</color>"
 		self.addCard(szTitle, iX, iY, iW, iH)
 		# the period of the curve: the last turns (one row per turn), with a note at the right edge of the line of the legend
+		aAllRows = aRows
 		aRows = self.cutChart(aRows)
+		if self.tRange is None and CHART_WINDOWS[self.iChartWin] == 1:
+			aRows = aAllRows[-2:] # (the current turn: a curve needs two points, the figures of the tables and tiles are those of the last turn)
 		szPeriod = self.periodLabel()
 		self.addLabel(u"<font=1>" + szPeriod + u"</font>", iX + iW - 12, iY + 38, CvUtil.FONT_RIGHT_JUSTIFY, 620, 24)
 		cGreen = self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
@@ -794,6 +808,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	def cardPeriod(self):
 		if self.tRange is not None:
 			szPeriod = localText.getText("TXT_KEY_WTP_GS_CARD_RANGE", (self.tRange[0], self.tRange[1]))
+		elif CHART_WINDOWS[self.iChartWin] == 1:
+			szPeriod = localText.getText("TXT_KEY_WTP_GS_CARD_NOW", ())
 		elif CHART_WINDOWS[self.iChartWin] > 0:
 			szPeriod = localText.getText("TXT_KEY_WTP_GS_CARD_LAST", (CHART_WINDOWS[self.iChartWin],))
 		else:
@@ -1559,7 +1575,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				elif iData == BTN_CHART or iData == BTN_VIEW:
 					self.clearRange()
 					# a click on the curve or on the button of the view steps the period (right click: the whole game)
-					self.iChartWin = CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)
+					self.iChartWin = CvTroLook.nextPeriod(self.iChartWin, inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP, CHART_WINDOWS)
 					# the period is the higher one: all tiles follow it again (they can be stepped one by one afterwards)
 					self.aKpiWindow = [0] * NUM_KPI
 					self.drawDashboard()
