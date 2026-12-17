@@ -3430,7 +3430,9 @@ class CvTransportRoutesOverview:
 			szPage = localText.getText("TXT_KEY_WTP_TRO_STATS_PAGE_DETAILS", ())
 		else:
 			szPage = localText.getText("TXT_KEY_WTP_TRO_STATS_PAGE_OVERVIEW", ())
-		if self.iDetCurveWin > 0:
+		if CvTroLook.PERIODS[self.iDetCurveWin] == 1:
+			szView = localText.getText("TXT_KEY_WTP_TRO_STATS_VIEW_NOW", ())
+		elif self.iDetCurveWin > 0:
 			szView = localText.getText("TXT_KEY_WTP_TRO_STATS_VIEW_PERIOD", (CvTroLook.PERIODS[self.iDetCurveWin],))
 		else:
 			szView = localText.getText("TXT_KEY_WTP_TRO_STATS_VIEW_TOTAL", ())
@@ -3473,7 +3475,7 @@ class CvTransportRoutesOverview:
 		aBlocks = []
 		iAmountBlocks = 0
 		aCurveBlocks = self.cutDetRows(dDetail["blocks"][:-1])
-		szPeriod = CvTroLook.rangeText(localText, self.tDetRange, self.iDetPick, self.iDetCurveWin)
+		szPeriod = CvTroLook.rangeText(localText, self.tDetRange, self.iDetPick, self.iDetCurveWin, CvTroLook.PERIODS, "TXT_KEY_WTP_MS_CURVE_PERIOD_NOW")
 		for (iTurn, aValues) in aCurveBlocks:
 			# the goods delivered (sold, unloaded in colonies, given in deals) as a third curve with a scale of its own: None where the DLL has not recorded it
 			iAmount = None
@@ -3652,6 +3654,8 @@ class CvTransportRoutesOverview:
 	def addDetPeriodNote(self, iX, iY, iW, iH, bCurve):
 		if bCurve and self.tDetRange is not None:
 			szPeriod = localText.getText("TXT_KEY_WTP_MS_CARD_RANGE", (self.tDetRange[0], self.tDetRange[1]))
+		elif bCurve and CvTroLook.PERIODS[self.iDetCurveWin] == 1:
+			szPeriod = localText.getText("TXT_KEY_WTP_GS_CARD_NOW", ())
 		elif bCurve and CvTroLook.PERIODS[self.iDetCurveWin] > 0:
 			szPeriod = localText.getText("TXT_KEY_WTP_MS_CARD_LAST", (CvTroLook.PERIODS[self.iDetCurveWin],))
 		elif self.bStatsRecent:

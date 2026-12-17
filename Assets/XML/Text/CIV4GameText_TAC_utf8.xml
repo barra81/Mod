@@ -9197,6 +9197,18 @@
 		<Russian>Текущий ход</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_CURVE_PERIOD_BLOCK</Tag>
+		<English>[COLOR_YELLOW]Curve: current block of turns (click the curve: next period, Shift+click twice: range)[COLOR_REVERT]</English>
+		<German>[COLOR_YELLOW]Kurve: aktueller Rundenblock (Klick: nächster Zeitraum, Shift+Klick zweimal: Bereich)[COLOR_REVERT]</German>
+		<Russian>[COLOR_YELLOW]Кривая: текущий блок ходов (щелчок: следующий период, Shift+щелчок дважды: диапазон)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_NOW</Tag>
+		<English>View: current turn (click: next period)</English>
+		<German>Ansicht: aktuelle Runde (Klick: nächster Zeitraum)</German>
+		<Russian>Вид: текущий ход (щелчок: следующий период)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CURVE_PERIOD_ALL</Tag>
 		<English>[COLOR_YELLOW]Curve: whole game (click the curve: next period, Shift+click twice: range)[COLOR_REVERT]</English>
 		<German>[COLOR_YELLOW]Kurve: gesamtes Spiel (Klick: nächster Zeitraum, Shift+Klick zweimal: Bereich)[COLOR_REVERT]</German>

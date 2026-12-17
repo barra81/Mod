@@ -394,10 +394,12 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	def cutChart(self, aRows):
 		if self.tRange is not None:
 			return CvTroLook.cutRange(aRows, self.tRange)
-		return CvTroLook.cutRows(aRows, self.iChartWin, CHART_WINDOWS)
+		if CHART_WINDOWS[self.iChartWin] > 0:
+			return aRows[-CHART_WINDOWS[self.iChartWin]:] # (the current turn: one row, the tiles and tables count that one; the curve takes two, see drawCurveCard)
+		return aRows
 
 	def periodLabel(self):
-		return CvTroLook.rangeText(localText, self.tRange, self.iRangePick, self.iChartWin, CHART_WINDOWS)
+		return CvTroLook.rangeText(localText, self.tRange, self.iRangePick, self.iChartWin, CHART_WINDOWS, "TXT_KEY_WTP_MS_CURVE_PERIOD_NOW")
 
 	# a click on a row of a table: the chosen period (or range) stays, the whole game becomes the last 20 turns (the curve of one good or chain is easier to read)
 	def keepPeriod(self):

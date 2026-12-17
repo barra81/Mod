@@ -631,7 +631,7 @@ class CvMarketStatsScreen:
 	# a click on a row of a table shows a curve of that row: the chosen period (or range) stays, the whole game becomes the last 20 turns (the view and the tiles follow)
 	def keepPeriod(self):
 		if self.tRange is None and self.iView == 0:
-			self.setView(1)
+			self.setView(list(VIEW_WINDOWS).index(20))
 
 	def drawViewButton(self):
 		screen = self.getScreen()
