@@ -11711,7 +11711,7 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 
 	// WTP: a treasure does not look at the ships at all (it moved only if a transport of ours was at sea there, else it stood still where it was; the ships
 	// are fast and fetch the treasures one after the other): every ocean coast on its landmass is a place to wait; a friendly colony or native village
-	// counts half as far (below), so it is preferred only as long as it is not much farther away than the nearest suitable coast. The other units
+	// counts a quarter as far (below), so it is preferred unless it is much farther away than the nearest suitable coast; the coast must touch deep water for a galleon. The other units
 	// (settlers, ...) wait at a coast with an own transport as before
 	const bool bTreasureSeeker = (AI_getUnitAIType() == UNITAI_TREASURE);
 	for (int iI = 0; iI < GC.getMap().numPlotsINLINE(); iI++)
@@ -11721,8 +11721,19 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 		if (pLoopPlot->getArea() == getArea())
 		{
 			CvArea* pWaterArea = pLoopPlot->waterArea();
+			// WTP (user 2026-12-19): a pickup place for a treasure must touch deep water that a galleon may sail (TERRAIN_COAST, open to the sea): a shallow
+			// coast or a lake is no place for the treasure ship
+			bool bDeepWater = !bTreasureSeeker;
+			if (bTreasureSeeker && pLoopPlot->isCoastalLand(GC.getMIN_WATER_SIZE_FOR_OCEAN()))
+			{
+				for (int iDir = 0; iDir < NUM_DIRECTION_TYPES && !bDeepWater; ++iDir)
+				{
+					const CvPlot* const pWater = plotDirection(pLoopPlot->getX_INLINE(), pLoopPlot->getY_INLINE(), (DirectionTypes)iDir);
+					bDeepWater = (pWater != NULL && pWater->isWater() && pWater->getTerrainType() == TERRAIN_COAST && pWater->isEuropeAccessable());
+				}
+			}
 			const bool bPlaceFits = bTreasureSeeker
-				? pLoopPlot->isCoastalLand(GC.getMIN_WATER_SIZE_FOR_OCEAN())
+				? bDeepWater
 				: (pWaterArea != NULL && pWaterArea->getNumAIUnits(getOwnerINLINE(), UNITAI_TRANSPORT_SEA) > 0);
 			if (bPlaceFits)
 			{
@@ -11735,7 +11746,7 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 						// with a pickup order, also those waiting for another reason) hid the distance (getPathCost counts in single digits): a
 						// coast twice as far away won, or the first plot of the map on a tie. Now the cost of the way (times 10) with a small
 						// constant, a waiting unit makes a plot a little more attractive only (treasures merge in a colony or a native village),
-						// a friendly colony or native village (see isFriendlyCity) counts half as far, and nothing is multiplied by the ocean
+						// a friendly colony or native village (see isFriendlyCity) counts a quarter as far (for the other units half as far), and nothing is multiplied by the ocean
 						// distance (every plot here is on a coast)
 						const bool bTreasureWait = (AI_getUnitAIType() == UNITAI_TREASURE);
 						int iValue = bTreasureWait ? 100 + (atPlot(pLoopPlot) ? 0 : getPathCost() * 10) : 300 + (atPlot(pLoopPlot) ? 0 : getPathCost());
@@ -11752,7 +11763,8 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 
 						if (pLoopPlot->isFriendlyCity(*this, true))
 						{
-							iValue /= 2;
+							// (user 2026-12-19) a treasure prefers a colony or native village to a bare coast: it counts a quarter as far (otherwise half as far)
+							iValue /= bTreasureWait ? 4 : 2;
 						}
 
 						if (!bTreasureWait)
