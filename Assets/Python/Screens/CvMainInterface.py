@@ -13004,11 +13004,11 @@ class CvMainInterface:
 			pass
 		return szData
 
-	# the entries of the quest list: (id, start turn, turn of the last change, [lines of the text]); the newest quests first
+	# the entries of the quest list: (id, start turn, turn of the last change, [lines of the text], text of the popup of the quest); the newest quests first
 	def getQuestEntries( self, szData ):
 		aEntries = []
 		for szLine in szData.split(u"\n"):
-			aParts = szLine.split(u"\t", 3)
+			aParts = szLine.split(u"\t", 4)
 			if len(aParts) < 4:
 				continue
 			try:
@@ -13019,7 +13019,10 @@ class CvMainInterface:
 				continue
 			szText = re.sub(u"\\[\\[TQLEAD:.*?\\]\\]", u"", aParts[3])
 			aTexts = [szPart for szPart in szText.split(u"\x1f") if szPart.strip() != u""]
-			aEntries.append((iId, iStart, iUpdate, aTexts))
+			szPopup = u""
+			if len(aParts) > 4:
+				szPopup = u"\n".join([szPart for szPart in aParts[4].split(u"\x1f")]).strip()
+			aEntries.append((iId, iStart, iUpdate, aTexts, szPopup))
 		aEntries.sort(lambda a, b: cmp(b[1], a[1]) or cmp(b[0], a[0]))
 		return aEntries
 
@@ -13032,7 +13035,14 @@ class CvMainInterface:
 		self.aMsgWaypoints = []
 		aEntries = self.getQuestEntries(szData)
 		aLines = []
-		for (iId, iStart, iUpdate, aTexts) in aEntries:
+		aLineEntry = [] # per line of aLines: the index of its quest (for the help window of the entry)
+		self.dMessageTips = {}
+		for iEntry in range(len(aEntries)):
+			self.aszMessageTexts.append(u"QUEST%d" % aEntries[iEntry][0]) # (no text of the game: the help window of the entry is only its popup text)
+			if aEntries[iEntry][4] != u"":
+				self.dMessageTips[iEntry] = aEntries[iEntry][4]
+		for iEntry in range(len(aEntries)):
+			(iId, iStart, iUpdate, aTexts, szPopup) = aEntries[iEntry]
 			szTitleColor = u"<color=255,255,0,255>" # (the title of a quest is yellow; the market boom has the magenta of its message)
 			if len(aTexts) > 0 and aTexts[0].startswith(self.WTP_QUEST_MAGENTA):
 				aTexts[0] = aTexts[0][len(self.WTP_QUEST_MAGENTA):]
@@ -13050,8 +13060,10 @@ class CvMainInterface:
 				szTurns = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURN", (iStart,))
 			aLines.append((szTurns, iIndent))
 			aLines.append((u"", 0))
+			aLineEntry += [iEntry] * (len(aLines) - len(aLineEntry))
 		if len(aLines) > 0:
 			aLines.pop()
+			aLineEntry.pop()
 		iBottomLimit = int(yRes * 0.80)
 		if self.iMsgMoveY != 0:
 			iBottomLimit = yRes - 10
@@ -13090,6 +13102,17 @@ class CvMainInterface:
 		screen.moveToFront("HudMsgPanel")
 
 		iTextY = iY + iHeaderHeight + iGap
+		# the rows of each quest on this page: the area of its help window (the original text of the quest)
+		aPageEntry = aLineEntry[self.iMsgQuestPage * iMaxRows:(self.iMsgQuestPage + 1) * iMaxRows]
+		dFirstRow = {}
+		dRowCount = {}
+		for iRow in range(len(aPageEntry)):
+			iEntry = aPageEntry[iRow]
+			if iEntry not in dFirstRow:
+				dFirstRow[iEntry] = iRow
+			dRowCount[iEntry] = iRow - dFirstRow[iEntry] + 1
+		for iEntry in dFirstRow.keys():
+			self.dMessageRects[iEntry] = (iX, iTextY + int(dFirstRow[iEntry] * iLine), iWidth, max(1, int(dRowCount[iEntry] * iLine)))
 		if len(aEntries) == 0:
 			aShow = [(localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_EMPTY", ()), 0)]
 		for i in range(len(aShow)):
@@ -13331,6 +13354,9 @@ class CvMainInterface:
 				szHelp = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_HELP", (self.iMsgX, self.iMsgY))
 			elif iWp >= 0:
 				szHelp = self.getMsgWaypointHelp(iWp)
+			elif iMsg >= 0 and self.bMsgQuestView:
+				# (the list of the quests: the original text of the quest, the one of its popup)
+				szHelp = self.dMessageTips.get(iMsg, u"")
 			elif iMsg >= 0:
 				szHelp = self.getMessagePediaHelp(iMsg)
 		tKey = (iMsg, iSel, bShow, szHelp, iWpCol)

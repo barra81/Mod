@@ -14921,7 +14921,7 @@ void CvPlayer::refreshQuestMessages()
 
 // WTP: the running quests (events with isQuest) for the quest list of the message panel (CvMainInterface.py): per line quest id, turn of the start, turn of the last change
 // of its text (the start turn if it did not change), the text with the current standings (made as refreshQuestMessages makes it; the lines of the text are
-// separated by the character 0x1f, the lines of the result by a line break). The change of the text is noticed here too, so the list is up to date during the turn
+// separated by the character 0x1f, the lines of the result by a line break; fifth field: the text of the popup of the quest). The change of the text is noticed here too, so the list is up to date during the turn
 CvWString CvPlayer::getQuestListData() const
 {
 	CvWString szResult;
@@ -14975,6 +14975,21 @@ CvWString CvPlayer::getQuestListData() const
 		}
 		szResult += CvWString::format(L"%d\t%d\t%d\t", iId, kTriggeredData.m_iTurn, iUpdate);
 		szResult += szText;
+		// WTP (user 2026-12-19): fifth field: the original text of the quest, the one of its popup (kept in the triggered data and in the savegame);
+		// the quest list shows it as the help window of the entry (lines separated by the character 0x1f as above, no tabs)
+		CvWString szPopup = kTriggeredData.m_szText;
+		for (size_t i = 0; i < szPopup.length(); ++i)
+		{
+			if (szPopup[i] == L'\n' || szPopup[i] == L'\r')
+			{
+				szPopup[i] = L'\x1f';
+			}
+			else if (szPopup[i] == L'\t')
+			{
+				szPopup[i] = L' ';
+			}
+		}
+		szResult += L"\t" + szPopup;
 	}
 	return szResult;
 }
