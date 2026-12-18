@@ -2687,7 +2687,10 @@ void CvUnitAI::AI_treasureMove()
 		}
 	}
 
-	if (AI_treasureRetreat(MAX_INT))
+	// WTP (user 2026-12-18): an own colony that is reached on foot but is more than TREASURE_MAX_COLONY_TURNS turns away is no goal: the treasure looks for
+	// a nearer pickup place instead (AI_requestPickup: an ocean coast or friendly village of its landmass, where a treasure ship fetches it)
+	static const int TREASURE_MAX_COLONY_TURNS = 15;
+	if (AI_treasureRetreat(TREASURE_MAX_COLONY_TURNS))
 	{
 		return;
 	}
