@@ -21456,9 +21456,10 @@ CvWString CvPlayer::sendUnitToNativeWaypoint(CvUnit* pUnit, const CvCity* pSourc
 		pUnit->setScriptData(CvString::format("WTP_WP:%d:%d", pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE()));
 	}
 	// WTP (user 2026-12-19): a waypoint is treated like the go-to "Transport to city/plot": first the travel automation (the unit walks or
-	// takes an automated transport, so a waypoint on another landmass works); without an automated transport the regular go-to is the fallback
+	// takes an automated transport, so a waypoint on another landmass works); without an automated transport the regular go-to is the fallback.
+	// Treasures are excluded (user 2026-12-19): they keep the plain go-to as before
 	bool bTravel = false;
-	if (pUnit->canTransportTo())
+	if (!pUnit->getUnitInfo().isTreasure() && pUnit->canTransportTo())
 	{
 		static_cast<CvUnitAI*>(pUnit)->AI_startTravel(pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE());
 		bTravel = (pUnit->getGroup() != NULL && pUnit->getGroup()->getAutomateType() == AUTOMATE_TRAVEL);
