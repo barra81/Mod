@@ -738,6 +738,11 @@ void CyCity::setAllCitizensAutomated(bool bAutomated)
 		pointer(CREATE_ASSERT_DATA)->setAllCitizensAutomated(bAutomated);
 }
 
+bool CyCity::isCitizenAutomation()
+{
+	return m_pCity ? m_pCity->isCitizenAutomation() : false;
+}
+
 bool CyCity::isAutoAssignTarget()
 {
 	return m_pCity ? m_pCity->isAutoAssignTarget() : false;

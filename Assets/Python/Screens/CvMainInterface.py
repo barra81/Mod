@@ -3410,6 +3410,14 @@ class CvMainInterface:
 		# WTP: the switch for the job automation shows the colony's state
 		if pHeadSelectedCity:
 			self.drawAutoAssignTarget(pHeadSelectedCity.isAutoAssignTarget())
+			# the button of the lock (switches the citizen automation off) shows an open lock while the automation is on (user 2026-12-19)
+			try:
+				if pHeadSelectedCity.isCitizenAutomation():
+					screen.changeImageButton("LockCitizens", "Art/Interface/Game Hud/Actions/lock_open.dds")
+				else:
+					screen.changeImageButton("LockCitizens", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_CITIZEN_LOCK").getPath())
+			except:
+				pass
 
 		# Find out our resolution
 		xResolution = screen.getXResolution()

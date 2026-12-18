@@ -215,6 +215,38 @@ void CvCityAI::AI_assignWorkingPlots()
 		return;
 	}
 
+	// WTP (user 2026-12-19): the citizen automation of a colony of the human player is off by default: nobody is moved from his job. A citizen without
+	// a job (new in the colony, or his plot is gone) gets the best free job once; then the citizens are locked (the automation button of the city screen
+	// switches the full assignment on, see CvCity::setAllCitizensAutomated). A citizen that could not get a job stays unlocked and is tried again
+	if (isHuman() && !isNative() && !isCitizenAutomation() && !isCitizenFullAssign())
+	{
+		for (uint i = 0; i < m_aPopulationUnits.size(); ++i)
+		{
+			CvUnit* const pCitizen = m_aPopulationUnits[i];
+			if (pCitizen == NULL || pCitizen->isColonistLocked())
+			{
+				continue;
+			}
+			if (pCitizen->getProfession() == NO_PROFESSION
+				|| (GC.getProfessionInfo(pCitizen->getProfession()).isWorkPlot() && getPlotWorkedByUnit(pCitizen) == NULL))
+			{
+				AI_assignFreeJob(*pCitizen);
+			}
+			if (pCitizen->getProfession() != NO_PROFESSION
+				&& (!GC.getProfessionInfo(pCitizen->getProfession()).isWorkPlot() || getPlotWorkedByUnit(pCitizen) != NULL))
+			{
+				pCitizen->setColonistLocked(true);
+			}
+		}
+		AI_setAssignWorkDirty(false);
+		if ((getOwnerINLINE() == GC.getGameINLINE().getActivePlayer()) && isCitySelected())
+		{
+			gDLL->getInterfaceIFace()->setDirty(CitizenButtons_DIRTY_BIT, true);
+			gDLL->getInterfaceIFace()->setDirty(CityScreen_DIRTY_BIT, true);
+		}
+		return;
+	}
+
 	// WTP: a full job assignment of a native village is very expensive (it was most of the AI turn time) and
 	// called several times per turn. Natives reassign at most every 3 turns, unless the population changed
 	// or more villagers have no job (or have lost their plot) than at the last reassignment: villages with

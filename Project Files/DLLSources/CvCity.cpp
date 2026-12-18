@@ -518,6 +518,7 @@ void CvCity::kill()
 
 void CvCity::doTurn()
 {
+	m_aCitizenUndo.clear(); // WTP: the undo of the citizen automation lasts until the turn ends
 	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_CITY_DOTURN);
 #ifdef PROFILING_ENABLED
 	Profiler profileSession(isNative() ? "CvCity::doTurn (native)" : "CvCity::doTurn");
@@ -4760,6 +4761,37 @@ void CvCity::setBombarded(bool bNewValue)
 
 void CvCity::setAllCitizensAutomated(bool bAutomated)
 {
+	// WTP (user 2026-12-19): the citizen automation of a colony is off by default. The button of the automation switches it on: the jobs of the citizens are
+	// kept first, so that the same button (while the automation is on) puts them back (undo) and switches it off. The button of the lock switches it off and
+	// keeps the jobs as they are now
+	if (bAutomated && m_bCitizenAutomation && isHuman())
+	{
+		undoCitizenAutomation();
+		return;
+	}
+	if (bAutomated && isHuman())
+	{
+		m_aCitizenUndo.clear();
+		for (uint i = 0; i < m_aPopulationUnits.size(); ++i)
+		{
+			const CvUnit* const pUnit = m_aPopulationUnits[i];
+			if (pUnit != NULL)
+			{
+				CitizenUndo kUndo;
+				kUndo.iUnitId = pUnit->getID();
+				kUndo.eProfession = pUnit->getProfession();
+				const CvPlot* const pWorked = getPlotWorkedByUnit(pUnit);
+				kUndo.iPlotIndex = (pWorked != NULL) ? (int)getCityPlotIndex(pWorked) : -1;
+				m_aCitizenUndo.push_back(kUndo);
+			}
+		}
+	}
+	else if (!bAutomated)
+	{
+		m_aCitizenUndo.clear();
+	}
+	m_bCitizenAutomation = bAutomated;
+
 	for (uint i = 0; i < m_aPopulationUnits.size(); ++i)
 	{
 		CvUnit* pUnit = m_aPopulationUnits[i];
@@ -4780,6 +4812,64 @@ void CvCity::setAllCitizensAutomated(bool bAutomated)
 	}
 }
 
+// WTP: the second click on the button of the automation: the citizens go back to the jobs they had before it was switched on (those who joined
+// meanwhile stay where they are), the automation is off and all citizens are locked in their jobs
+void CvCity::undoCitizenAutomation()
+{
+	m_bCitizenAutomation = false;
+	// first all places are freed, then the jobs are given back (one citizen may stand where another one stood meanwhile)
+	for (uint i = 0; i < m_aCitizenUndo.size(); ++i)
+	{
+		CvUnit* const pUnit = getPopulationUnitById(m_aCitizenUndo[i].iUnitId);
+		if (pUnit != NULL)
+		{
+			pUnit->setColonistLocked(true);
+			CvPlot* const pWorked = getPlotWorkedByUnit(pUnit);
+			if (pWorked != NULL)
+			{
+				clearUnitWorkingPlot(pWorked);
+			}
+		}
+	}
+	for (uint i = 0; i < m_aCitizenUndo.size(); ++i)
+	{
+		CvUnit* const pUnit = getPopulationUnitById(m_aCitizenUndo[i].iUnitId);
+		const ProfessionTypes eProfession = m_aCitizenUndo[i].eProfession;
+		if (pUnit != NULL && pUnit->getProfession() != eProfession && (eProfession == NO_PROFESSION || pUnit->canHaveProfession(eProfession, false)))
+		{
+			pUnit->setProfession(eProfession);
+		}
+	}
+	for (uint i = 0; i < m_aCitizenUndo.size(); ++i)
+	{
+		CvUnit* const pUnit = getPopulationUnitById(m_aCitizenUndo[i].iUnitId);
+		const int iPlotIndex = m_aCitizenUndo[i].iPlotIndex;
+		if (pUnit != NULL && iPlotIndex >= 0 && iPlotIndex < NUM_CITY_PLOTS && iPlotIndex != CITY_HOME_PLOT && pUnit->getProfession() != NO_PROFESSION
+			&& GC.getProfessionInfo(pUnit->getProfession()).isWorkPlot() && !isUnitWorkingAnyPlot(pUnit))
+		{
+			const CvPlot* const pPlot = getCityIndexPlot((CityPlotTypes)iPlotIndex);
+			if (pPlot != NULL && canWork(pPlot) && !isPlotProducingYields((CityPlotTypes)iPlotIndex))
+			{
+				setUnitWorkingPlot(iPlotIndex, pUnit->getID());
+			}
+		}
+	}
+	m_aCitizenUndo.clear();
+	for (uint i = 0; i < m_aPopulationUnits.size(); ++i)
+	{
+		if (m_aPopulationUnits[i] != NULL)
+		{
+			m_aPopulationUnits[i]->setColonistLocked(true);
+		}
+	}
+	setYieldRateDirty();
+	if ((getOwnerINLINE() == GC.getGameINLINE().getActivePlayer()) && isCitySelected())
+	{
+		gDLL->getInterfaceIFace()->setDirty(CitizenButtons_DIRTY_BIT, true);
+		gDLL->getInterfaceIFace()->setDirty(CityScreen_DIRTY_BIT, true);
+	}
+}
+
 void CvCity::setCitizenAutomated(int iUnitId)
 {
 	CvUnit* pUnit = getPopulationUnitById(iUnitId);
@@ -4787,7 +4877,12 @@ void CvCity::setCitizenAutomated(int iUnitId)
 	{
 		pUnit->setColonistLocked(false);
 
+		// (one citizen set to automatic: a full job assignment although the automation of the colony is off; the citizen is locked again at the next
+		// assignment, see CvCityAI::AI_assignWorkingPlots)
+		m_bCitizenFullAssign = true;
+		m_aCitizenUndo.clear();
 		AI_assignWorkingPlots();
+		m_bCitizenFullAssign = false;
 		if ((getOwnerINLINE() == GC.getGameINLINE().getActivePlayer()) && isCitySelected())
 		{
 			gDLL->getInterfaceIFace()->setDirty(SelectionButtons_DIRTY_BIT, true);
@@ -6937,6 +7032,7 @@ void CvCity::setUnitWorkingPlot(const CvPlot* pPlot, int iUnitId)
 
 void CvCity::alterUnitWorkingPlot(int iPlotIndex, int iUnitId, bool bAskProfession)
 {
+	m_aCitizenUndo.clear(); // WTP: the player arranges the citizens: no undo of the automation any more
 	FAssertMsg(iPlotIndex >= 0, "iIndex expected to be >= 0");
 	FAssertMsg(iPlotIndex < NUM_CITY_PLOTS, "iIndex expected to be < NUM_CITY_PLOTS");
 
@@ -7008,6 +7104,7 @@ void CvCity::alterUnitWorkingPlot(int iPlotIndex, int iUnitId, bool bAskProfessi
 //Androrc Multiple Professions per Building
 void CvCity::alterUnitWorkingBuilding(BuildingTypes eBuilding, int iUnitId, bool bAskProfession)
 {
+	m_aCitizenUndo.clear(); // WTP: see alterUnitWorkingPlot
 	FAssertMsg(eBuilding >= 0, "eBuilding expected to be >= 0");
 	FAssertMsg(eBuilding < GC.getNumBuildingInfos(), "eBuilding expected to be < GC.getNumBuildingInfos()");
 
@@ -7113,6 +7210,7 @@ void CvCity::alterUnitWorkingBuilding(BuildingTypes eBuilding, int iUnitId, bool
 
 void CvCity::alterUnitProfession(int iUnitId, ProfessionTypes eProfession)
 {
+	m_aCitizenUndo.clear(); // WTP: see alterUnitWorkingPlot
 	CvUnit* pUnit = getPopulationUnitById(iUnitId);
 	if(pUnit != NULL)
 	{
@@ -7156,6 +7254,7 @@ void CvCity::ejectToTransport(int iUnitId, int iTransportId)
 
 void CvCity::replaceCitizen(int iUnitId, int iReplacedUnitId, bool bAskProfession)
 {
+	m_aCitizenUndo.clear(); // WTP: see alterUnitWorkingPlot
 	CvUnit* pUnit = getPopulationUnitById(iUnitId);
 	if (pUnit == NULL)
 	{

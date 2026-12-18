@@ -353,6 +353,12 @@ public:
 
 	void setAllCitizensAutomated(bool bAutomated);
 	void setCitizenAutomated(int iUnitID);
+	// WTP (user 2026-12-19): citizen automation of the colony is off by default (the citizens keep their jobs: a new citizen gets the best free job once and is
+	// locked); the button switches it on (the jobs before are kept for the undo), the same button switches it off again and puts the citizens back
+	bool isCitizenAutomation() const { return m_bCitizenAutomation; }
+	bool hasCitizenUndo() const { return !m_aCitizenUndo.empty(); }
+	void clearCitizenUndo() { m_aCitizenUndo.clear(); }
+	bool isCitizenFullAssign() const { return m_bCitizenFullAssign; }
 
 	bool isProductionAutomated() const;
 	void setProductionAutomated(bool bNewValue, bool bClear);
@@ -1068,6 +1074,16 @@ protected:
 	PlayerTypes m_eBesieger; // WTP: siege: the player who started it, NO_PLAYER: none
 	bool m_bAutoMarketImport; // WTP: trade route preset 1, the market goods imports are updated every few turns
 	bool m_bAutoAssignTarget; // WTP: the colony takes colonists of the job automation
+	bool m_bCitizenAutomation; // WTP: the citizens are reassigned by the automation (button of the city screen); saved
+	bool m_bCitizenFullAssign; // WTP: not saved: a full job assignment although the automation is off (one citizen was set to automatic)
+	struct CitizenUndo
+	{
+		int iUnitId;
+		ProfessionTypes eProfession;
+		int iPlotIndex; // -1: no plot
+	};
+	std::vector<CitizenUndo> m_aCitizenUndo; // WTP: not saved: the jobs before the automation was switched on (until the player arranges citizens or the turn ends)
+	void undoCitizenAutomation();
 	bool m_bStorageOverfillOk; // WTP: deliveries into the full warehouse allowed (trade route preset 2)
 	bool m_bHasHurried; // Needed to remember (cache) if a hurry was conducted and we should complete the current build
 	int m_iSlaveWorkerProductionBonus;

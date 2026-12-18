@@ -9496,4 +9496,10 @@
 		<German>[COLOR_FONT_CREAM]Seit Runde %d1_Start, aktualisiert in Runde %d2_Update[COLOR_REVERT]</German>
 		<Russian>[COLOR_FONT_CREAM]С хода %d1_Start, обновлено в ход %d2_Update[COLOR_REVERT]</Russian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CITIZEN_AUTO_UNDO</Tag>
+		<English>Turn off citizen automation and put the citizens back to the jobs they had before it was turned on</English>
+		<German>Bürgerautomatisierung ausschalten und die Bürger zurück auf ihre Arbeitsplätze von vor dem Einschalten setzen</German>
+		<Russian>Выключить автоматическое распределение горожан и вернуть их на прежние места работы</Russian>
+	</TEXT>
 </Civ4GameText>

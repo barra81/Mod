@@ -3638,9 +3638,15 @@ void CvDLLWidgetData::parseContactCivHelp(const CvWidgetDataStruct &widgetDataSt
 
 void CvDLLWidgetData::parseAutomateCitizensHelp(const CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
 {
+	// WTP (user 2026-12-19): the button of the automation is a switch with an undo (see CvCity::setAllCitizensAutomated)
+	const CvCity* const pHeadSelectedCity = gDLL->getInterfaceIFace()->getHeadSelectedCity();
 	if (widgetDataStruct.m_iData1 == 0)
 	{
 		szBuffer.assign(gDLL->getText("TXT_KEY_MISC_OFF_CITIZEN_AUTO"));
+	}
+	else if (pHeadSelectedCity != NULL && pHeadSelectedCity->isCitizenAutomation())
+	{
+		szBuffer.assign(gDLL->getText(pHeadSelectedCity->hasCitizenUndo() ? "TXT_KEY_WTP_CITIZEN_AUTO_UNDO" : "TXT_KEY_MISC_OFF_CITIZEN_AUTO"));
 	}
 	else
 	{

@@ -178,6 +178,7 @@ public:
 	void setAllCitizensAutomated(bool bAutomated);
 	bool isProductionAutomated();
 	bool isAutoAssignTarget(); // WTP
+	bool isCitizenAutomation(); // WTP: the citizen automation of the colony is on
 	void setAutoAssignTarget(bool bNewValue); // WTP
 	void setProductionAutomated(bool bNewValue);
 	bool isWallOverride() const;

@@ -31,6 +31,7 @@ void CyCityPythonInterface3(python::class_<CyCity>& x)
 		.def("setAllCitizensAutomated", &CyCity::setAllCitizensAutomated, "void (bool bAutomated)")
 		.def("isProductionAutomated", &CyCity::isProductionAutomated, "bool () - is production under automation?")
 		.def("isAutoAssignTarget", &CyCity::isAutoAssignTarget, "bool ()") // WTP
+		.def("isCitizenAutomation", &CyCity::isCitizenAutomation, "bool () - WTP: the citizen automation of the colony is on") // WTP
 		.def("setAutoAssignTarget", &CyCity::setAutoAssignTarget, "void (bool bNewValue)") // WTP
 		.def("setProductionAutomated", &CyCity::setProductionAutomated, "void (bool bNewValue) - set city production automation to bNewValue")
 		.def("isWallOverride", &CyCity::isWallOverride, "bool isWallOverride()")
