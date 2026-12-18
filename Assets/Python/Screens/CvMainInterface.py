@@ -533,7 +533,7 @@ class CvMainInterface:
 	iMsgWpPage = 0
 	aMsgWpEntries = [] # the waypoints of the list: (sea, number, x, y, name, text of the line)
 	aMsgWpRects = [] # (x, y, width, height, index, column) of the waypoints of the page that is shown
-	tMsgWpSel = None # what was selected when the list of the waypoints was switched on (see getMsgSelectionKey): the list closes when that changes
+	tMsgWpSel = None # what was selected when the list of the waypoints or of the quests was switched on (see getMsgSelectionKey): the list closes when that changes
 	szMsgSelText = u"" # the message with a target chosen by shift + mouse wheel and the index of the target
 	iMsgSelIdx = 0
 	bMsgWheel = False
@@ -11692,6 +11692,7 @@ class CvMainInterface:
 				self.bMsgQuestView = not self.bMsgQuestView
 				self.bMsgWpView = False
 				self.bMsgWpSea = False
+				self.tMsgWpSel = self.getMsgSelectionKey() # (the list closes when something else is selected, see updateMessageScroll)
 				self.iMsgQuestPage = 0
 				self.bMessagePanelExpanded = self.bMsgQuestView # (the list opens expanded, the messages come back collapsed)
 				self.bMessagePanelPrevious = False
@@ -13278,7 +13279,8 @@ class CvMainInterface:
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
 		# the list of the waypoints goes back to the collapsed standard view when something else is selected than when it was switched on (another
 		# unit or colony), or when what was selected is not selected any more (a selection made in a tooltip does not count)
-		if self.bMsgWpView:
+		# (the list of the quests does the same, user 2026-12-19)
+		if self.bMsgWpView or self.bMsgQuestView:
 			try:
 				if self.getMsgWpNow() - getattr(self, "fTipSelectAt", -100.0) < 1.5:
 					# (a unit that the player chose in a tooltip, and what follows from it, does not count as another selection)
@@ -13286,6 +13288,7 @@ class CvMainInterface:
 				elif self.getMsgSelectionKey() != self.tMsgWpSel:
 					self.bMsgWpView = False
 					self.bMsgWpSea = False
+					self.bMsgQuestView = False
 					self.bMessagePanelExpanded = False
 					self.bMessagePanelPrevious = False
 					self.iMessagePage = 0
