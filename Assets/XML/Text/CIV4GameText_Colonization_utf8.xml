@@ -5978,9 +5978,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MODVERSION</Tag>
-		<English>WTP Resettled 0.3-beta (WTP 4.3), revision %s1, built %s2</English>
-		<German>WTP Resettled 0.3-beta (WTP 4.3), Revision %s1, gebaut %s2</German>
-		<Russian>WTP Resettled 0.3-beta (WTP 4.3), ревизия %s1, собрано %s2</Russian>
+		<English>WTP Resettled 0.4-beta (WTP 4.3), revision %s1, built %s2</English>
+		<German>WTP Resettled 0.4-beta (WTP 4.3), Revision %s1, gebaut %s2</German>
+		<Russian>WTP Resettled 0.4-beta (WTP 4.3), ревизия %s1, собрано %s2</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PROF_UNAVAILABLE</Tag>
