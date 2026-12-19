@@ -1901,16 +1901,17 @@ class CvTransportRoutesOverview:
 		screen = self.getScreen()
 		aColumns = ["TXT_KEY_WTP_TRO_OTH_COL_UNIT", "TXT_KEY_WTP_TRO_OTH_COL_HEALTH", "TXT_KEY_WTP_TRO_OTH_COL_AUTOMATION", "TXT_KEY_WTP_TRO_OTH_COL_POSITION", "TXT_KEY_WTP_TRO_OTH_COL_DEST", "TXT_KEY_WTP_TRO_OTH_COL_CARGO", "TXT_KEY_WTP_TRO_OTH_COL_VALUE", "TXT_KEY_WTP_TRO_OTH_COL_DISTANCE", "TXT_KEY_WTP_TRO_OTH_COL_TURNS", "TXT_KEY_WTP_TRO_OTH_COL_SINCE"]
 		# the number columns are as wide as their headings, the rest goes to the automation, the position and the destination
-		iNameW = 300
-		iHealthW = 90
-		iCargoW = 240
-		iValueW = 120
-		iDistW = 120
-		iTurnsW = 70
-		iSinceW = 100
+		# (user 2026-12-19: the columns right of the destination and the unit column are narrower, so that the position and the destination are readable at 1080p)
+		iNameW = 240
+		iHealthW = 70
+		iCargoW = 170
+		iValueW = 100
+		iDistW = 95
+		iTurnsW = 55
+		iSinceW = 80
 		iRest = iTableW - iNameW - iHealthW - iCargoW - iValueW - iDistW - iTurnsW - iSinceW - 24
-		iAutoW = iRest * 35 / 100
-		iWhereW = iRest * 22 / 100
+		iAutoW = iRest * 28 / 100
+		iWhereW = iRest * 30 / 100
 		aWidths = [iNameW, iHealthW, iAutoW, iWhereW, iRest - iAutoW - iWhereW, iCargoW, iValueW, iDistW, iTurnsW, iSinceW]
 		iColX = iX
 		for i in range(len(aColumns)):
