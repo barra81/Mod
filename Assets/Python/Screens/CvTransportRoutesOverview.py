@@ -406,9 +406,10 @@ class CvTransportRoutesOverview:
 		self.EXIT_Y = self.YResolution - 45
 		self.NAV_Y = self.EXIT_Y - 42
 		self.updateColumnLayout()
-		# at 1440p (and wider) the buttons of the windows (balance, growth, markets) stand next to the title; the left side then has: the total statistics, a gap (where the
+		# at 1440p and 1080p (and wider) the buttons of the windows (balance, growth, markets) stand next to the title; the left side then has: the total statistics, a gap (where the
 		# note of the stop button appears), the two buttons of the enemies and the stop button, and the minimap right below (the box of the help texts gets the room won)
-		self.bTitleButtons = (self.XResolution >= 2400 and self.YResolution >= 1440)
+		# (1080p too, user 2026-12-19: the buttons are narrower there, see getTitleButtonRects; 720p keeps the older layout)
+		self.bTitleButtons = (self.XResolution >= 1900 and self.YResolution >= 1060)
 		self.EXPORT_W = 170 # (the narrow button "Export to Excel", 1440p)
 		self.iDangerY = self.TOOLBAR_Y + 3 * 42 - 2 # the first of the two buttons of the enemies
 		self.iStopNoteY = self.TOOLBAR_Y + 8 * 42 - 2
@@ -653,10 +654,12 @@ class CvTransportRoutesOverview:
 		self.iStopW = iW
 		self.drawStopButton()
 
-	# the buttons of the windows next to the title (1440p, see bTitleButtons): the balance left of it, the growth and the markets right of it
+	# the buttons of the windows next to the title (1440p and 1080p, see bTitleButtons): the balance left of it, the growth and the markets right of it
 	def getTitleButtonRects(self):
 		iHalf = 250 # (half the width of the title and a gap: the title "LARGE LOGISTICS MANAGER  -  T4301" with the turn (up to four digits, see CvTroLook.titleWithTurn) is about 470 wide at 1440p)
 		iW = 300
+		if self.XResolution < 2400:
+			iW = 235 # (1080p: so that the three buttons and the button of the export fit between the title and the right edge)
 		iY = 10
 		iMid = self.XResolution / 2
 		return [(iMid - iHalf - iW, iY, iW), (iMid + iHalf, iY, iW), (iMid + iHalf + iW + 12, iY, iW)]
@@ -681,6 +684,11 @@ class CvTransportRoutesOverview:
 			szColor = u"<color=255,90,90,255>"
 		iX = self.getTitleButtonRects()[2][0] + self.getTitleButtonRects()[2][2] + 12
 		iW = self.XResolution - 16 - self.EXPORT_W - 12 - iX
+		if iW < 120:
+			# (1080p: no room between the buttons and the export button: one line below them, from the growth button to the right edge)
+			iX = self.getTitleButtonRects()[1][0]
+			screen.addMultilineText("TROExportNote", u"<font=1>" + szColor + szText + u"</color></font>", iX, 44, self.XResolution - 16 - iX, 18, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+			return
 		screen.addMultilineText("TROExportNote", u"<font=1>" + szColor + szText + u"</color></font>", iX, 2, iW, 54, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 
 	def exportXlsx(self):
@@ -1232,13 +1240,13 @@ class CvTransportRoutesOverview:
 				iCount += 1
 		return iCount
 
-	# the heights of the columns: the area of the cargo and the orders (cyan) above the units, then the unit, its buttons and the table. At 1440p the area of
-	# the orders is higher in all views, so that more of its lines are seen (other resolutions: not yet adapted)
+	# the heights of the columns: the area of the cargo and the orders (cyan) above the units, then the unit, its buttons and the table. At 1440p and 1080p the
+	# area of the orders is higher in all views, so that more of its lines are seen (720p: not yet adapted)
 	def updateColumnLayout(self):
 		self.PASSENGER_SIZE = 24 # the icons of the passengers in the line below the cargo
 		self.PASSENGER_MAX = max(1, self.COL_WIDTH / (self.PASSENGER_SIZE + 2))
 		self.ORDERS_H = 84
-		if self.YResolution >= 1400:
+		if self.YResolution >= 1060: # (1440p and 1080p, user 2026-12-19; 720p: not adapted)
 			self.ORDERS_H += 110
 		self.HEAD_Y = self.ORDERS_Y + self.ORDERS_H + 4
 		self.TABLE_Y = self.HEAD_Y + self.HEADER_HEIGHT - 6
