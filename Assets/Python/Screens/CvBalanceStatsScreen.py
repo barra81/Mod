@@ -876,10 +876,8 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = self.getTableColumns("TXT_KEY_WTP_BS_COL_KIND")
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addPeriodNote)
-		self.addPeriodNote(iX, iY, iW, iH)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
-		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, True)
+		self.addPeriodNote(iX, iY, iW, iH) # (below the table: the period; the table itself is made by addTableColumns)
+		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, iH - 76, True)
 		(iAllIn, iAllOut) = self.sumInOut(self.dKinds)
 		iTurns = self.countTurns(self.getViewTurns())
 		aRows = []
@@ -927,10 +925,8 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = self.getTableColumns(self.dimColumn(iDim))
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addPeriodNote)
-		self.addPeriodNote(iX, iY, iW, iH)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
-		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, False)
+		self.addPeriodNote(iX, iY, iW, iH) # (below the table: the period; the table itself is made by addTableColumns)
+		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, iH - 76, False)
 		aTotal = self.dKindsAll.get(self.iTableKind, [0, 0])
 		iTurns = self.countTurns(self.getViewTurns())
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")

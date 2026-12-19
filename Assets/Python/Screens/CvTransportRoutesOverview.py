@@ -2316,6 +2316,9 @@ class CvTransportRoutesOverview:
 			iGridW = max(1, CyMap().getGridWidth())
 			iGridH = max(1, CyMap().getGridHeight())
 			iAvailH = self.NAV_Y - self.MINI_Y - 8
+			if 1000 <= self.YResolution < 1400:
+				# (user 2026-12-19, 1080p only: the minimap is smaller, so that the help text box below it has room for a few lines; 1440p and 720p keep their size)
+				iAvailH -= 140
 			iW = self.LEFT_W
 			iH = iW * iGridH / iGridW
 			if iH > iAvailH:
