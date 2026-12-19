@@ -1920,8 +1920,8 @@ class CvTransportRoutesOverview:
 			iDistW = 90
 			iTurnsW = 55
 			iSinceW = 80
-			iAutoPercent = 28
-			iWherePercent = 30
+			iAutoPercent = 40 # ("Automate Treasure", "On its way (...)" need the room; the destination is mostly empty or a short name)
+			iWherePercent = 28
 		iRest = iTableW - iNameW - iHealthW - iCargoW - iValueW - iDistW - iTurnsW - iSinceW - 24
 		iAutoW = iRest * iAutoPercent / 100
 		iWhereW = iRest * iWherePercent / 100
