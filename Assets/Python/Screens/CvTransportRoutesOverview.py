@@ -2165,7 +2165,7 @@ class CvTransportRoutesOverview:
 			# (the switches of the page and of the view, when the window has diagrams)
 			if self.tSwitches is not None:
 				aRects.append((self.tSwitches[0], self.tSwitches[1], 360, 30, "TXT_KEY_WTP_TRO_TIP_STATS_PAGE", None))
-				aRects.append((self.tSwitches[0] + 372, self.tSwitches[1], 420, 30, "TXT_KEY_WTP_TRO_TIP_STATS_VIEW", None))
+				aRects.append((self.getViewButtonX(self.tSwitches[0]), self.tSwitches[1], 420, 30, "TXT_KEY_WTP_TRO_TIP_STATS_VIEW", None))
 		# the left side
 		iLX = self.LEFT_X
 		iLW = self.LEFT_W
@@ -2682,8 +2682,11 @@ class CvTransportRoutesOverview:
 		if aOtherUnits is not None:
 			iW = self.iColsWidth # (the table of the units uses the whole width of the area of the columns)
 		iTableW = iW
+		iOvW = 780 # the width of the list of the figures left of the diagrams (the switches of the page stand at its right edge)
+		if 1000 <= self.YResolution < 1400:
+			iOvW = 560 # (user 2026-12-19, 1080p only: narrower, so that the diagrams of the details get more room; 1440p and 720p keep 780)
 		if aChartData is not None:
-			iTableW = 780 # the table left, the diagrams right of it
+			iTableW = iOvW # the table left, the diagrams right of it
 			if self.iColsWidth - iTableW - 36 >= 1000:
 				iW = self.iColsWidth # room for a second block of diagrams (the comparison of the transports)
 		iPopupColumns = 1
@@ -2716,7 +2719,7 @@ class CvTransportRoutesOverview:
 			self.fillOtherTable(aOtherUnits, iX, iTableW, self.TABLE_Y + 40)
 			if self.bStatsTable and self.iTypeFilter != 4:
 				# (the page button stays where it is on the other pages: left edge of the diagrams, 780 right of the window)
-				self.drawStatSwitches(iX - 10 + 780 + 24, self.TABLE_Y + self.TABLE_HEIGHT - 34)
+				self.drawStatSwitches(iX - 10 + iOvW + 24, self.TABLE_Y + self.TABLE_HEIGHT - 34)
 		else:
 			screen.enableSelect("TROPopupTable", False)
 			screen.setTableColumnHeader("TROPopupTable", 0, u"<font=3b>" + szTitle + u"</font>", iTableW - 24)
@@ -2736,7 +2739,11 @@ class CvTransportRoutesOverview:
 			# (the table of the other automations cannot be closed: no X)
 			screen.setButtonGFC("TROPopupClose", u"<font=3b>X</font>", "", iX + iW - 60, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, WidgetTypes.WIDGET_GENERAL, BTN_POPUP_CLOSE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			screen.show("TROPopupClose")
-			self.drawDefaultPageBox(iX + iW - 60 - 8)
+			if aChartData is not None:
+				iSwitchX = iX + iTableW + 24
+			else:
+				iSwitchX = iX - 10 + iOvW + 24
+			self.drawDefaultPageBox(iX + iW - 60 - 8, iSwitchX)
 		if aChartData is not None:
 			# the area of the diagrams (a dashboard): the tiles with the key figures at the top, below them the page of the overview or of the details; the switches
 			# of the page and of the view at the bottom, left of the X
@@ -2768,7 +2775,7 @@ class CvTransportRoutesOverview:
 		return 1
 
 	# the checkbox left of the X: the page that is shown is the one the manager opens with when it is opened by hand (checked: it is the one saved)
-	def drawDefaultPageBox(self, iRight):
+	def drawDefaultPageBox(self, iRight, iSwitchX):
 		if self.szPopup != "total":
 			return
 		bOn = (CvTroLook.loadDefaultPage() == self.getStatsPageNumber())
@@ -2779,10 +2786,10 @@ class CvTransportRoutesOverview:
 		szText = u"<font=2>" + szBox + u" " + localText.getText("TXT_KEY_WTP_TRO_DEFAULT_PAGE", ()) + u"</font>"
 		self.iDefaultBoxX = iRight - 230
 		self.iDefaultBoxY = self.TABLE_Y + self.TABLE_HEIGHT - 34
-		if 1000 <= self.YResolution < 1400 and self.tSwitches is not None:
+		if 1000 <= self.YResolution < 1400:
 			# (user 2026-12-19, 1080p only: it would cover the page button, so it stands below it, on the light brown strip under the frame of the window, at the
 			# left edge of the page button; 1440p and 720p keep it next to the X)
-			self.iDefaultBoxX = self.tSwitches[0]
+			self.iDefaultBoxX = iSwitchX
 			self.iDefaultBoxY = self.TABLE_Y + self.TABLE_HEIGHT + 8
 		self.getScreen().setButtonGFC("TROPopupDefault", szText, "", self.iDefaultBoxX, self.iDefaultBoxY, 230, 30, WidgetTypes.WIDGET_GENERAL, BTN_DEFAULT_PAGE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 		self.getScreen().show("TROPopupDefault")
@@ -3478,6 +3485,12 @@ class CvTransportRoutesOverview:
 		return iH
 
 	# the switches of the statistics window: page (overview / details) and view (whole time / last turns)
+	# the left edge of the view button next to the page button at iPageX: right of it, at 1080p (user 2026-12-19) left of it (the diagrams are narrower there)
+	def getViewButtonX(self, iPageX):
+		if 1000 <= self.YResolution < 1400:
+			return iPageX - 432
+		return iPageX + 372
+
 	def drawStatSwitches(self, iX, iY):
 		screen = self.getScreen()
 		if self.bStatsTable and self.szPopup == "total":
@@ -3494,7 +3507,7 @@ class CvTransportRoutesOverview:
 			szView = localText.getText("TXT_KEY_WTP_TRO_STATS_VIEW_TOTAL", ())
 		self.tSwitches = (iX, iY)
 		screen.setButtonGFC("TROStatsPage", u"<font=2>" + szPage + u"</font>", "", iX, iY, 360, 30, WidgetTypes.WIDGET_GENERAL, BTN_STATS_PAGE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
-		screen.setButtonGFC("TROStatsView", u"<font=2>" + szView + u"</font>", "", iX + 372, iY, 420, 30, WidgetTypes.WIDGET_GENERAL, BTN_STATS_VIEW, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		screen.setButtonGFC("TROStatsView", u"<font=2>" + szView + u"</font>", "", self.getViewButtonX(iX), iY, 420, 30, WidgetTypes.WIDGET_GENERAL, BTN_STATS_VIEW, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 		screen.show("TROStatsPage")
 		if self.bStatsTable and self.szPopup == "total":
 			screen.hide("TROStatsView") # (the table has no period)
