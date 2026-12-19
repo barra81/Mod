@@ -562,7 +562,13 @@ class CvMarketStatsScreen:
 			szPeriod = localText.getText("TXT_KEY_WTP_MS_CARD_SINCE", (self.getViewStart(),))
 		else:
 			szPeriod = localText.getText("TXT_KEY_WTP_MS_CARD_ALL", ())
-		self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE")) + szPeriod + u"</color></font>", iX + 12, iY + iH - 26, None, iW - 24, 22)
+		self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE")) + szPeriod + u"</color></font>", iX + 12, iY + iH - 26, None, self.noteWidth(iW), 22)
+
+	# the width of the period note of a card: at 1080p the buttons of the pages stand right of it, the box of a text lies over a button and would take its clicks
+	def noteWidth(self, iW):
+		if self.is1080():
+			return iW - 24 - 150
+		return iW - 24
 
 	# the turn from which the view of the last turns counts: the start of the block that lies the turns of the period before the block of now (as the DLL counts, see CvCity::getMarketSnapStat),
 	# so the period covers its turns plus the part of the block that has passed
@@ -859,7 +865,8 @@ class CvMarketStatsScreen:
 		if len(aRows) < 2:
 			self.addText(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_NO_HISTORY", (2 * HISTORY_BLOCK,)) + u"</font>", iX + 12, iY + 70, iW - 24, 60)
 			return
-		self.drawLineChart(aRows, aColors, iX + 90, iY + 70, iW - 90 - 20, iH - 70 - 36, False)
+		(iChartX, iChartW) = self.getChartBox(iX, iW, 0)
+		self.drawLineChart(aRows, aColors, iChartX, iY + 70, iChartW, iH - 70 - 36, False)
 
 	# the curve of the gold per turn (market, custom house, overflow sold, overflow lost); the block that runs now is left out
 	def drawHistoryCard(self, aHistory, iX, iY, iW, iH):
@@ -907,15 +914,16 @@ class CvMarketStatsScreen:
 		iRightSpace = 0
 		if bGold:
 			iRightSpace = 90 # (the figures of the scale of the treasury)
-		self.drawLineChart(aDone, aColors, iX + 90, iY + 70, iW - 90 - 20 - iRightSpace, iH - 70 - 36, bGold)
+		(iChartX, iChartW) = self.getChartBox(iX, iW, iRightSpace)
+		self.drawLineChart(aDone, aColors, iChartX, iY + 70, iChartW, iH - 70 - 36, bGold)
 		if bGoldData:
 			# the caption of the treasury (top left in the chart) with a transparent button over it, made after the button of the curve so that it lies over it
 			if bGold:
 				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_HIDE", ())
 			else:
 				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_SHOW", ())
-			self.addLabel(u"<font=1>" + self.colorTag(self.getUpkeepColor()) + szCaption + u"</color></font>", iX + 90 + 8, iY + 70 + 4, CvUtil.FONT_LEFT_JUSTIFY, 260, 24)
-			self.getScreen().setButtonGFC(self.newName("MSTreasury"), u"", "", iX + 90, iY + 70, 270, 28, WidgetTypes.WIDGET_GENERAL, BTN_TREASURY, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+			self.addLabel(u"<font=1>" + self.colorTag(self.getUpkeepColor()) + szCaption + u"</color></font>", iChartX + 8, iY + 70 + 4, CvUtil.FONT_LEFT_JUSTIFY, 260, 24)
+			self.getScreen().setButtonGFC(self.newName("MSTreasury"), u"", "", iChartX, iY + 70, 270, 28, WidgetTypes.WIDGET_GENERAL, BTN_TREASURY, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	# a curve per number of the blocks (aBlocks: (start turn, numbers)), with lines of the grid, the figures of the axes and a line under the cursor (update)
 	# bGold: the treasury of each block (self.dGold) as a white curve on a linear scale of its own (figures at the right edge) in a band at the top of the chart (30 % of
@@ -1137,18 +1145,34 @@ class CvMarketStatsScreen:
 	# --- the lists of bars on pages (the windows of the markets and of the growth; the balance has its own with the same look) ---
 
 	# the rows of a card that fit below iTop (the first row under the top of the card); the lowest 24 pixels stay free for the note of the period (addPeriodNote)
+	# 1080p (user 2026-12-19): the layout is tuned for this resolution only; 720p and 1440p stay as they were
+	def is1080(self):
+		return (1000 <= self.YResolution < 1400)
+
+	# the place of a curve inside its card: x and width (iX, iW: the card; iRightSpace: the room for the scale at the right edge, 0 = none). At 1080p the curve
+	# comes closer to the frame of the card on both sides (the figures of the scale need about 50 pixels)
+	def getChartBox(self, iX, iW, iRightSpace):
+		if self.is1080():
+			iRight = 8
+			if iRightSpace > 0:
+				iRight = 8 + 50
+			return (iX + 62, iW - 62 - iRight)
+		return (iX + 90, iW - 90 - 20 - iRightSpace)
+
 	def cardRows(self, iH, iTop):
 		return (iH - iTop - 24) / 28
 
 	# the rows of a page: all that fit, or one less when there are more (the row of the buttons of the pages)
 	def rowsPerPage(self, iCount, iMaxRows):
+		if self.is1080():
+			return max(1, iMaxRows) # (1080p: the buttons of the pages stand right in the line of the period note, no row is kept free for them)
 		if iCount > max(1, iMaxRows):
 			return max(1, iMaxRows - 1)
 		return max(1, iMaxRows)
 
 	# rows of bars with pages (iPage: the number of the list in self.aPage; the buttons are self.iPageButton + 2 * iPage + 0 / 1): buttons -1 / +1 under the rows when more
 	# rows than fit, the longest bar of all rows is the scale (a row with a fifth part: the group of its scale, the longest bar of the rows of the same group)
-	def drawPagedBars(self, aBars, iX, iY, iW, iMaxRows, iPage):
+	def drawPagedBars(self, aBars, iX, iY, iW, iMaxRows, iPage, iCardBottom = -1):
 		iPer = self.rowsPerPage(len(aBars), iMaxRows)
 		iPages = max(1, (len(aBars) + iPer - 1) / iPer)
 		self.aPages[iPage] = iPages
@@ -1165,6 +1189,13 @@ class CvMarketStatsScreen:
 		iY = self.drawBarList(aBars[iFrom:iFrom + iPer], iX, iY, iW, iPer, iMax)
 		if iPages > 1:
 			screen = self.getScreen()
+			if self.is1080() and iCardBottom >= 0:
+				# 1080p: right-aligned in the line of the period note at the bottom of the card (-1, the page, +1); the note is made narrower (addPeriodNote)
+				iRight = iX + iW + 12
+				for (iStep, szSign, iButtonX) in ((0, u"-1", iRight - 142), (1, u"+1", iRight - 52)):
+					screen.setButtonGFC(self.newName("MSPage"), u"<font=3b>" + szSign + u"</font>", "", iButtonX, iCardBottom - 28, 40, 26, WidgetTypes.WIDGET_GENERAL, self.iPageButton + 2 * iPage + iStep, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+				self.addText(u"<font=2>%d / %d</font>" % (self.aPage[iPage] + 1, iPages), iRight - 96, iCardBottom - 26, 44, 24)
+				return
 			for (iStep, szSign, iButtonX) in ((0, u"-1", iX), (1, u"+1", iX + 90)): # (not "<": the text of the game takes it for the start of a tag)
 				screen.setButtonGFC(self.newName("MSPage"), u"<font=3b>" + szSign + u"</font>", "", iButtonX, iY, 40, 26, WidgetTypes.WIDGET_GENERAL, self.iPageButton + 2 * iPage + iStep, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			self.addText(u"<font=2>%d / %d</font>" % (self.aPage[iPage] + 1, iPages), iX + 46, iY + 2, 44, 24)
@@ -1286,7 +1317,7 @@ class CvMarketStatsScreen:
 		szSuffix = self.productionSuffix(self.bColoniesAmount)
 		for (iSum, szLabel, aSums, iCity) in aRows:
 			aBars.append((szLabel, iSum, [(aSums[0], aColors[0]), (aSums[1], aColors[1]), (aSums[2], aColors[2])], szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_COLONIES)
+		self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_COLONIES, iY + iH)
 		# a transparent button over each row of the page: the click shows the colony by good
 		self.aBestCityRows = self.addPagedRowButtons([tRow[3] for tRow in aRows], PAGE_COLONIES, iX, iY, iW, iH, "MSBestCity", BTN_COLONIES_ROW, 68)
 
@@ -1323,7 +1354,7 @@ class CvMarketStatsScreen:
 			szSuffix = self.productionSuffix(self.bColoniesAmount)
 			for (iSum, iYield, aSums) in aRows:
 				aBars.append((self.cut(self.yieldLabel(iYield), 26), iSum, [(aSums[0], aColors[0]), (aSums[1], aColors[1]), (aSums[2], aColors[2])], szSuffix))
-			self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_COLONIES)
+			self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_COLONIES, iY + iH)
 		# below the title: back to the list of the colonies (the rows, not the buttons of the pages); the title: gold / amount (as in the list)
 		self.addPagedBackButton(len(aBars), PAGE_COLONIES, iX, iY, iW, iH, "MSBestCityBack", BTN_COLONIES_BACK, 34, 68)
 		self.getScreen().setButtonGFC(self.newName("MSColonies"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_COLONIES, -1, ButtonStyles.BUTTON_STYLE_LABEL)
@@ -1364,7 +1395,7 @@ class CvMarketStatsScreen:
 			else:
 				aPieces = [(aValues[MS_MARKET_GOLD], aColors[0]), (aValues[MS_CUSTOM_GOLD], aColors[1]), (aValues[MS_SURPLUS_GOLD], aColors[2])]
 			aBars.append((self.cut(self.yieldLabel(iYield), 26), iSum, aPieces, szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_GOODS)
+		self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_GOODS, iY + iH)
 		# a transparent button over each row of the page: the click shows the good by colony
 		self.aBestRows = self.addPagedRowButtons([tRow[1] for tRow in aRows], PAGE_GOODS, iX, iY, iW, iH, "MSBest", BTN_GOODS_ROW, 68)
 
@@ -1404,7 +1435,7 @@ class CvMarketStatsScreen:
 			szSuffix = self.productionSuffix(self.bGoodsAmount)
 			for (iSum, szLabel, aSums) in aRows:
 				aBars.append((szLabel, iSum, [(aSums[0], aColors[0]), (aSums[1], aColors[1]), (aSums[2], aColors[2])], szSuffix))
-			self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_GOODS)
+			self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_GOODS, iY + iH)
 		# below the title: back to the list of the goods (the rows, not the buttons of the pages); the title: gold / amount (as in the list)
 		self.addPagedBackButton(len(aBars), PAGE_GOODS, iX, iY, iW, iH, "MSBestBack", BTN_GOODS_BACK, 34, 68)
 		self.getScreen().setButtonGFC(self.newName("MSGoods"), u"", "", iX, iY, iW, 34, WidgetTypes.WIDGET_GENERAL, BTN_GOODS, -1, ButtonStyles.BUTTON_STYLE_LABEL)
@@ -1432,7 +1463,7 @@ class CvMarketStatsScreen:
 			szLabel = self.cut(self.yieldLabel(iYield), 18) + u" (" + self.groupDigits(dYields[iYield][MS_LOST_AMOUNT]) + u" %c)" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar() # behind the amount: the small box (as in the tiles)
 			aBars.append((szLabel, iValue, [(iValue, cRed)], self.gold()))
 		self.addLabel(u"<font=2>" + localText.getText("TXT_KEY_WTP_MS_LOST_NOTE", ()) + u"</font>", iX + 12, iY + 36)
-		self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_LOST)
+		self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_LOST, iY + iH)
 		# a transparent button over each row of the page: the click shows the good by colony
 		self.aLostRows = self.addPagedRowButtons([tRow[1] for tRow in aRows], PAGE_LOST, iX, iY, iW, iH, "MSLost", BTN_LOST, 68)
 
@@ -1461,7 +1492,7 @@ class CvMarketStatsScreen:
 			aBars = []
 			for (iValue, szLabel) in aRows:
 				aBars.append((szLabel, iValue, [(iValue, cRed)], self.gold()))
-			self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_LOST)
+			self.drawPagedBars(aBars, iX + 12, iY + 68, iW - 24, self.cardRows(iH, 68), PAGE_LOST, iY + iH)
 		# a click on the card (the title and the rows, not the buttons of the pages) goes back to the goods
 		self.addPagedBackButton(len(aRows), PAGE_LOST, iX, iY, iW, iH, "MSLostBack", BTN_LOST_BACK, 0, 68)
 

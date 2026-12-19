@@ -475,7 +475,11 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			self.addCard(None, iX, self.KPI_Y, iTileW, self.KPI_H)
 			self.addLabel(u"<font=2>" + szLabel + u"</font>", iX + 14, self.KPI_Y + 4, None, iTileW - 28, 28)
 			self.addLabel(u"<font=4b>" + self.colorTag(cColor) + szValue + u"</color></font>", iX + 14, self.KPI_Y + 26, None, iTileW - 28, 44)
-			self.addLabel(u"<font=1>" + szSub + u"</font>", iX + 14, self.KPI_Y + 68, None, iTileW - 28, 26)
+			if self.is1080() and 6.5 * len(re.sub(u"<[^>]*>", u"", szSub)) > iTileW - 28:
+				# 1080p: a long line under the figure (the tile of the trade) takes two lines, so it is read completely
+				self.addLabel(u"<font=1>" + szSub + u"</font>", iX + 14, self.KPI_Y + 62, None, iTileW - 28, 32)
+			else:
+				self.addLabel(u"<font=1>" + szSub + u"</font>", iX + 14, self.KPI_Y + 68, None, iTileW - 28, 26)
 			# a transparent button over the tile: the click steps the time window of the tile
 			self.getScreen().setButtonGFC(self.newName("MSKpi"), u"", "", iX, self.KPI_Y, iTileW, self.KPI_H, WidgetTypes.WIDGET_GENERAL, BTN_KPI + iTile, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 			iTile += 1
@@ -507,7 +511,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		if szPeriod == u"":
 			return
 		szPeriod = localText.getText("TXT_KEY_WTP_BS_CARD_PERIOD", (szPeriod,))
-		self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE")) + szPeriod + u"</color></font>", iX + 12, iY + iH - 26, None, iW - 24, 22)
+		self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE")) + szPeriod + u"</color></font>", iX + 12, iY + iH - 26, None, self.noteWidth(iW), 22)
 
 	# the line under the figure of a tile: the gold per turn with the turns that the tile counts in front
 	def perTurnText(self, iSum, iTurns, tTurns, bWindow):
@@ -590,15 +594,16 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		iRightSpace = 0
 		if bGold:
 			iRightSpace = 90 # (the figures of the scale of the treasury)
-		self.drawLineChart(aDone, aColors, iX + 90, iY + 70, iW - 90 - 20 - iRightSpace, iH - 70 - 36, bGold)
+		(iChartX, iChartW) = self.getChartBox(iX, iW, iRightSpace)
+		self.drawLineChart(aDone, aColors, iChartX, iY + 70, iChartW, iH - 70 - 36, bGold)
 		if bGoldData:
 			# the caption of the treasury (top left in the chart) with a transparent button over it, made after the button of the curve so that it lies over it
 			if bGold:
 				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_HIDE", ())
 			else:
 				szCaption = localText.getText("TXT_KEY_WTP_MS_TREASURY_SHOW", ())
-			self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_PLAYER_ORANGE", "COLOR_YELLOW")) + szCaption + u"</color></font>", iX + 90 + 8, iY + 70 + 4, CvUtil.FONT_LEFT_JUSTIFY, 260, 24)
-			self.getScreen().setButtonGFC(self.newName("MSTreasury"), u"", "", iX + 90, iY + 70, 270, 28, WidgetTypes.WIDGET_GENERAL, BTN_TREASURY, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+			self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_PLAYER_ORANGE", "COLOR_YELLOW")) + szCaption + u"</color></font>", iChartX + 8, iY + 70 + 4, CvUtil.FONT_LEFT_JUSTIFY, 260, 24)
+			self.getScreen().setButtonGFC(self.newName("MSTreasury"), u"", "", iChartX, iY + 70, 270, 28, WidgetTypes.WIDGET_GENERAL, BTN_TREASURY, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 
 	# --- the rankings (pages, rows with a click) ---
 
@@ -635,6 +640,13 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		iRowY = self.drawBarRows(aBars[iFrom:iFrom + iPer], iX + 12, iY + iTop, iW - 24, iMax)
 		if iPages > 1:
 			screen = self.getScreen()
+			if self.is1080():
+				# 1080p: right-aligned in the line of the period note at the bottom of the card (the note is made narrower, see addPeriodNote)
+				iRight = iX + iW
+				for (iStep, szSign, iButtonX) in ((0, u"-1", iRight - 142), (1, u"+1", iRight - 52)):
+					screen.setButtonGFC(self.newName("MSPage"), u"<font=3b>" + szSign + u"</font>", "", iButtonX, iY + iH - 28, 40, 26, WidgetTypes.WIDGET_GENERAL, BTN_PAGE + 2 * iCard + iStep, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+				self.addText(u"<font=2>%d / %d</font>" % (self.aPage[iCard] + 1, iPages), iRight - 96, iY + iH - 26, 44, 24)
+				return range(iFrom, min(len(aBars), iFrom + iPer))
 			for (iStep, szSign, iButtonX) in ((0, u"-1", iX + 12), (1, u"+1", iX + 102)): # (not "<": the text of the game takes it for the start of a tag)
 				screen.setButtonGFC(self.newName("MSPage"), u"<font=3b>" + szSign + u"</font>", "", iButtonX, iRowY, 40, 26, WidgetTypes.WIDGET_GENERAL, BTN_PAGE + 2 * iCard + iStep, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			self.addText(u"<font=2>%d / %d</font>" % (self.aPage[iCard] + 1, iPages), iX + 58, iRowY + 2, 44, 24)

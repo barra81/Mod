@@ -699,7 +699,8 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		iRightSpace = 0
 		if iSide > 0:
 			iRightSpace = 90 # (the figures of the scale of the side series)
-		self.drawLineChart(aBlocks, aColors, iX + 90, iY + 70, iW - 90 - 20 - iRightSpace, iH - 70 - 36, False, iSide, bLimit)
+		(iChartX, iChartW) = self.getChartBox(iX, iW, iRightSpace)
+		self.drawLineChart(aBlocks, aColors, iChartX, iY + 70, iChartW, iH - 70 - 36, False, iSide, bLimit)
 
 	# the storage limit of the chosen colonies (for one good): the capacity of their warehouses now, added up. The history does not keep it, so the line is straight
 	def getCapacity(self, iOneCity = -1):
@@ -856,7 +857,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		aBars = []
 		for (iFigure, iYield) in aSorted:
 			aBars.append((self.cut(self.yieldLabel(iYield), 22), iFigure, [(iFigure, cGreen)], szSuffix, dGroup[iYield]))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_GOODS)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_GOODS, iY + iH)
 		self.aProdRows = self.addPagedRowButtons([tRow[1] for tRow in aSorted], PAGE_GOODS, iX, iY, iW, iH, "MSProdGood", BTN_PGOOD_ROW)
 
 	# the good of one row, by colony (all colonies, not only the one of the dropdown; that one is highlighted), gold or amount per turn as the list of the goods; the title
@@ -886,7 +887,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			aBars.append((szLabel, iFigure, [(iFigure, cGreen)], szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_GOODS)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_GOODS, iY + iH)
 		self.addPagedBackButton(len(aBars), PAGE_GOODS, iX, iY, iW, iH, "MSProdGoodBack", BTN_PGOOD_BACK)
 
 	# the production by colony: gold or amount per turn, a click on the title switches, a click on a colony shows it by good (drawProductionColonyByGood)
@@ -925,7 +926,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			aBars.append((szLabel, iFigure, [(iFigure, cGreen)], szSuffix))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_COLONIES)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_COLONIES, iY + iH)
 		self.aProdCityRows = self.addPagedRowButtons([tRow[2] for tRow in aSorted], PAGE_COLONIES, iX, iY, iW, iH, "MSProdCity", BTN_PCITY_ROW)
 
 	# the colony of one row, by good (the production of its last turn), gold or amount per turn as the list of the colonies; the title still switches gold / amount, a click
@@ -957,7 +958,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		aBars = []
 		for (iFigure, iYield) in aSorted:
 			aBars.append((self.cut(self.yieldLabel(iYield), 22), iFigure, [(iFigure, cGreen)], szSuffix, dGroup[iYield]))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_COLONIES)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_COLONIES, iY + iH)
 		self.addPagedBackButton(len(aBars), PAGE_COLONIES, iX, iY, iW, iH, "MSProdCityBack", BTN_PCITY_BACK)
 
 	# the stock by good now (the chosen colonies)
@@ -984,7 +985,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		aBars = []
 		for (iAmount, iYield) in aSorted:
 			aBars.append((self.cut(CvMarketStatsScreen.CvMarketStatsScreen.yieldLabel(self, iYield), 22), iAmount, [(iAmount, cBlue)], szBox, dGroup[iYield])) # (the stock: the food itself, not its surplus)
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_STOCK)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_STOCK, iY + iH)
 		# a transparent button over each row of the page: the click shows the good by colony (the rows of the page as drawPagedBars has them)
 		iPer = self.rowsPerPage(len(aBars), self.cardRows(iH, 44))
 		iFrom = self.aPage[PAGE_STOCK] * iPer
@@ -1019,7 +1020,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			aBars.append((szLabel, iAmount, [(iAmount, cBlue)], szBox))
-		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_STOCK)
+		self.drawPagedBars(aBars, iX + 12, iY + 44, iW - 24, self.cardRows(iH, 44), PAGE_STOCK, iY + iH)
 		self.addPagedBackButton(len(aBars), PAGE_STOCK, iX, iY, iW, iH, "MSStockBack", BTN_STOCK_BACK, 0)
 
 	# the citizens of the colonies: working on plots, in buildings, without work (the latest row of each colony)
@@ -1049,7 +1050,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			if iCity == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			aBars.append((szLabel, iPop, [(tCitizens[1], cGreen), (tCitizens[2], cBlue)]))
-		self.drawPagedBars(aBars, iX + 12, iY + 62, iW - 24, self.cardRows(iH, 62), PAGE_CITIZENS)
+		self.drawPagedBars(aBars, iX + 12, iY + 62, iW - 24, self.cardRows(iH, 62), PAGE_CITIZENS, iY + iH)
 
 	# the table of the goods or of the production chains (the title switches): the averages per turn of the period of the window, the stock; the period below the table
 	def drawTableCard(self, aRows, dStock, iX, iY, iW, iH):
