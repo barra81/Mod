@@ -220,6 +220,11 @@ void CvCityAI::AI_assignWorkingPlots()
 	// switches the full assignment on, see CvCity::setAllCitizensAutomated). A citizen that could not get a job stays unlocked and is tried again
 	if (isHuman() && !isNative() && !isCitizenAutomation() && !isCitizenFullAssign())
 	{
+		// a citizen who got a profession outside of the colony (Colonist, a soldier, ...) leaves the colony here, as in the full assignment below (it
+		// stayed inside as a unit nobody could see, when this branch came first: 'removeNonCityPopulationUnits')
+		jobMutex.lock();
+		removeNonCityPopulationUnits();
+		jobMutex.unlock();
 		for (uint i = 0; i < m_aPopulationUnits.size(); ++i)
 		{
 			CvUnit* const pCitizen = m_aPopulationUnits[i];
