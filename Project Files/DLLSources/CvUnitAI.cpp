@@ -2674,10 +2674,9 @@ void CvUnitAI::AI_treasureMove()
 		}
 		// R&R, ray , Native Treasures - END
 
-		// WTP: from 8 waiting treasures the king transports them too, even with a galleon (it could not keep up); a human
-		// player's treasure (treasure automation) only when he has no ship with the treasure automation that can carry it
-		if (isHuman() ? !GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this)
-			: (!GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this) || bAtWar || GET_PLAYER(getOwnerINLINE()).AI_totalUnitAIs(UNITAI_TREASURE) >= 8))
+		// WTP: from 8 waiting treasures the king transports them too, even with a galleon (it could not keep up). A human player's treasure
+		// (treasure automation) is never sold by the king (user 2026-12-19): it waits for a ship, a pickup is always better
+		if (!isHuman() && (!GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this) || bAtWar || GET_PLAYER(getOwnerINLINE()).AI_totalUnitAIs(UNITAI_TREASURE) >= 8))
 		{
 			if (canKingTransport())
 			{
