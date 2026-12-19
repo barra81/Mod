@@ -305,6 +305,7 @@ class CvTransportRoutesOverview:
 		self.iDetPlaceKey = None # the card of the destinations lists the transports for this place (the key of the place), None: the places
 		self.iDetIdleKey = None # the same for the card of standing still
 		self.dRowIds = {} # per base of the buttons of the rows of a card (drawDetailBars): what its shown rows stand for (the good or the place)
+		self.bCompactTitles = False # the titles of the cards of the details of 1080p are closer to the upper frame (drawDetails)
 		self.iDetNavY = -1 # the line of the buttons of the pages of the bars of the details at 1080p (see drawDetails), -1: below the bars
 		self.tSwitches = None # where the switches of the statistics window are (for their help texts), None without them
 		self.tDetailChart = None # the curve of the page of the details (for the line under the cursor, see updateDetailHover)
@@ -3404,7 +3405,10 @@ class CvTransportRoutesOverview:
 		screen.show(szName)
 		self.aChartWidgets.append(szName)
 		if szTitle:
-			self.addChartText(u"<font=3b>" + szTitle + u"</font>", iX + 10, iY + 6, iW - 20, 30)
+			iTitleY = 6
+			if self.bCompactTitles:
+				iTitleY = 1 # (the details at 1080p: the titles of the cards are closer to the upper frame)
+			self.addChartText(u"<font=3b>" + szTitle + u"</font>", iX + 10, iY + iTitleY, iW - 20, 30)
 
 	# the color tag of a text in the color of a ColorTypes
 	def colorTag(self, iColor):
@@ -3621,6 +3625,7 @@ class CvTransportRoutesOverview:
 		iY2 = iY + iRow1H + iGap
 		iY3 = iY2 + iRow2H + iGap
 		self.iDetNavY = -1
+		self.bCompactTitles = (1000 <= self.YResolution < 1400)
 		if 1000 <= self.YResolution < 1400:
 			self.iDetNavY = iY2 + iRow2H - 30 # (user 2026-12-19, 1080p only: the buttons of the pages of the three cards stand at the right edge in the line of the yellow period text)
 		cGreen = self.getChartColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
@@ -3694,13 +3699,32 @@ class CvTransportRoutesOverview:
 		szCardTitle = localText.getText(szGoodsKey, ())
 		if bCardByTransport:
 			szCardTitle = localText.getText("TXT_KEY_WTP_TRO_CH_BY_TRANSPORT", (gc.getYieldInfo(self.iDetCardGood).getDescription(),))
-		self.addChartPanel(szCardTitle, iX, iY2, iThirdW, iRow2H)
+		# (user 2026-12-19, 1080p only: the card of the goods stands right, in the place of the standing still, and also has the place of the danger below it, which falls away;
+		# the standing still goes to the left)
+		b1080 = (1000 <= self.YResolution < 1400)
+		iGoodsX = iX
+		iGoodsH = iRow2H
+		iBarsTop = 62
+		iBarsBottom = 32
+		if b1080:
+			iGoodsX = iX + 2 * (iThirdW + iGap)
+			iGoodsH = iRow2H + iGap + iRow3H
+			iBarsTop = 34
+			iBarsBottom = 34
+			self.iDetNavY = iY2 + iGoodsH - 30
+		self.addChartPanel(szCardTitle, iGoodsX, iY2, iThirdW, iGoodsH)
 		if bCardByTransport:
-			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_DT_HINT_CARD_BACK", ()), iX, iY2, iThirdW, 330)
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_DT_HINT_CARD_BACK", ()), iGoodsX, iY2, iThirdW, 330)
 		else:
-			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_DT_HINT_CARD_ROWS", ()), iX, iY2, iThirdW, 330)
-		self.addChartButton(iX, iY2, iThirdW, 30, BTN_GOODS) # (after the title: a later widget gets the click)
-		self.addChartText(self.getLegendText([cGreen, cBlue], [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_SOLD", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]), iX + 10, iY2 + 32, iThirdW - 20, 26)
+			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_DT_HINT_CARD_ROWS", ()), iGoodsX, iY2, iThirdW, 330)
+		self.addChartButton(iGoodsX, iY2, iThirdW, 30, BTN_GOODS) # (after the title: a later widget gets the click)
+		if b1080:
+			# (user 2026-12-19, 1080p only: the legend is short and stands at the bottom, right-aligned, left of the buttons of the pages and right of the yellow period text)
+			szLegSold = re.sub(u"\\s*\\([^)]*\\)", u"", localText.getText("TXT_KEY_WTP_TRO_DT_LEG_SOLD", ()))
+			szLegColony = re.sub(u"\\s*\\([^)]*\\)", u"", localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ()))
+			self.addChartText(u"<font=1>" + self.getLegendText([cGreen, cBlue], [szLegSold, szLegColony]) + u"</font>", iGoodsX + 150, iY2 + iGoodsH - 26, iThirdW - 300, 22, CvUtil.FONT_RIGHT_JUSTIFY)
+		else:
+			self.addChartText(self.getLegendText([cGreen, cBlue], [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_SOLD", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]), iGoodsX + 10, iY2 + 32, iThirdW - 20, 26)
 		# the period of the curve (a click on the curve) also counts for the value in gold; the amounts of goods have no history per turn and stay as the view above has them
 		if (not self.bGoodsAmount) and (CvTroLook.PERIODS[self.iDetCurveWin] > 0 or self.tDetRange is not None) and dDetail.has_key("units"):
 			dWindow = self.readGoodWindowSums(dDetail["units"], CvTroLook.PERIODS[self.iDetCurveWin], self.tDetRange)
@@ -3734,13 +3758,19 @@ class CvTransportRoutesOverview:
 			szGoodsSuffix = szBox
 		if bCardByTransport:
 			aBars = self.getCardByTransportBars(dDetail, cGreen, cBlue)
-			(self.iGoodsPage, self.iGoodsPages) = self.drawDetailBars(aBars, iX + 10, iY2 + 62, iThirdW - 20, (iRow2H - 94) / 27, szGoodsSuffix, BTN_GOODS_PAGE, self.iGoodsPage, -1, None, BTN_DET_CARD_BACK, iY2 + 30)
+			(self.iGoodsPage, self.iGoodsPages) = self.drawDetailBars(aBars, iGoodsX + 10, iY2 + iBarsTop, iThirdW - 20, (iGoodsH - iBarsTop - iBarsBottom) / 27, szGoodsSuffix, BTN_GOODS_PAGE, self.iGoodsPage, -1, None, BTN_DET_CARD_BACK, iY2 + 30)
 		else:
 			aCardIds = [tRow[1] for tRow in aRows]
-			(self.iGoodsPage, self.iGoodsPages) = self.drawDetailBars(aBars, iX + 10, iY2 + 62, iThirdW - 20, (iRow2H - 94) / 27, szGoodsSuffix, BTN_GOODS_PAGE, self.iGoodsPage, BTN_DET_CARD_ROW, aCardIds)
-		self.addDetPeriodNote(iX, iY2, iThirdW, iRow2H, not self.bGoodsAmount) # (the value in gold follows the period of the curve, the amounts the view)
+			(self.iGoodsPage, self.iGoodsPages) = self.drawDetailBars(aBars, iGoodsX + 10, iY2 + iBarsTop, iThirdW - 20, (iGoodsH - iBarsTop - iBarsBottom) / 27, szGoodsSuffix, BTN_GOODS_PAGE, self.iGoodsPage, BTN_DET_CARD_ROW, aCardIds)
+		self.addDetPeriodNote(iGoodsX, iY2, iThirdW, iGoodsH, not self.bGoodsAmount) # (the value in gold follows the period of the curve, the amounts the view)
 		# 3. the destinations: the value unloaded there (the amount in brackets)
 		iPlacesX = iX + iThirdW + iGap
+		iCardTop = 40
+		iCardBottom = 32
+		if b1080:
+			iCardTop = 32
+			iCardBottom = 34
+			self.iDetNavY = iY2 + iRow2H - 30
 		bPlaceByTransport = (self.iDetPlaceKey is not None and dDetail.has_key("units"))
 		szPlacesTitle = localText.getText("TXT_KEY_WTP_TRO_DT_PLACES", ())
 		if bPlaceByTransport:
@@ -3758,7 +3788,7 @@ class CvTransportRoutesOverview:
 			aUnitRows.reverse()
 			for (iValue, szUnitName, iAmount) in aUnitRows:
 				aBars.append((self.cutText(szUnitName, 16) + u" (" + self.groupDigits(iAmount) + szBox + u")", iValue, [(iValue, cGreen)]))
-			(self.iPlacesPage, self.iPlacesPages) = self.drawDetailBars(aBars, iPlacesX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 72) / 27, szCoin, BTN_PLACES_PAGE, self.iPlacesPage, -1, None, BTN_DET_PLACES_BACK, iY2)
+			(self.iPlacesPage, self.iPlacesPages) = self.drawDetailBars(aBars, iPlacesX + 10, iY2 + iCardTop, iThirdW - 20, (iRow2H - iCardTop - iCardBottom) / 27, szCoin, BTN_PLACES_PAGE, self.iPlacesPage, -1, None, BTN_DET_PLACES_BACK, iY2)
 		else:
 			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_ROWS", ()), iPlacesX, iY2, iThirdW, 330)
 			aRows = []
@@ -3772,10 +3802,12 @@ class CvTransportRoutesOverview:
 			for (iValue, szName, iAmount, iKey) in aRows:
 				aBars.append((self.cutText(szName, 16) + u" (" + self.groupDigits(iAmount) + szBox + u")", iValue, [(iValue, cGreen)]))
 				aPlaceIds.append(iKey)
-			(self.iPlacesPage, self.iPlacesPages) = self.drawDetailBars(aBars, iPlacesX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 72) / 27, szCoin, BTN_PLACES_PAGE, self.iPlacesPage, BTN_DET_PLACES_ROW, aPlaceIds)
+			(self.iPlacesPage, self.iPlacesPages) = self.drawDetailBars(aBars, iPlacesX + 10, iY2 + iCardTop, iThirdW - 20, (iRow2H - iCardTop - iCardBottom) / 27, szCoin, BTN_PLACES_PAGE, self.iPlacesPage, BTN_DET_PLACES_ROW, aPlaceIds)
 		self.addDetPeriodNote(iPlacesX, iY2, iThirdW, iRow2H, False) # (the notes of the period come after the panel of their card: the panel is drawn over what was made before it)
 		# 4. where the transports stood still (turns)
 		iIdleX = iX + 2 * (iThirdW + iGap)
+		if b1080:
+			iIdleX = iX # (the standing still stands left, see the card of the goods)
 		bIdleByTransport = (self.iDetIdleKey is not None and dDetail.has_key("units"))
 		szIdleTitle = localText.getText("TXT_KEY_WTP_TRO_DT_IDLE", ())
 		if bIdleByTransport:
@@ -3793,7 +3825,7 @@ class CvTransportRoutesOverview:
 			aUnitRows.reverse()
 			for (iIdle, szUnitName) in aUnitRows:
 				aBars.append((self.cutText(szUnitName, 22), iIdle, [(iIdle, cRed)]))
-			(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iIdleX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 72) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage, -1, None, BTN_DET_IDLE_BACK, iY2)
+			(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iIdleX + 10, iY2 + iCardTop, iThirdW - 20, (iRow2H - iCardTop - iCardBottom) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage, -1, None, BTN_DET_IDLE_BACK, iY2)
 		else:
 			self.addChartHint(localText.getText("TXT_KEY_WTP_TRO_CH_HINT_GOLD_ROWS", ()), iIdleX, iY2, iThirdW, 330)
 			aRows = []
@@ -3807,13 +3839,15 @@ class CvTransportRoutesOverview:
 			for (iIdle, szName, iKey) in aRows:
 				aBars.append((self.cutText(szName, 22), iIdle, [(iIdle, cRed)]))
 				aIdleIds.append(iKey)
-			(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iIdleX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 72) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage, BTN_DET_IDLE_ROW, aIdleIds)
+			(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iIdleX + 10, iY2 + iCardTop, iThirdW - 20, (iRow2H - iCardTop - iCardBottom) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage, BTN_DET_IDLE_ROW, aIdleIds)
 		self.addDetPeriodNote(iIdleX, iY2, iThirdW, iRow2H, False)
 		# 5. the table of the goods
 		self.iDetNavY = -1
 		self.drawDetailTable(dDetail, iX, iY3, 2 * iThirdW + iGap, iRow3H)
-		# 6. the danger (and, in the total statistics, the transports of the player that were lost)
-		self.drawDetailDanger(dDetail, iX + 2 * (iThirdW + iGap), iY3, iThirdW, iRow3H, bTotal)
+		# 6. the danger (and, in the total statistics, the transports of the player that were lost); not at 1080p: the card of the goods has its place
+		if not b1080:
+			self.drawDetailDanger(dDetail, iX + 2 * (iThirdW + iGap), iY3, iThirdW, iRow3H, bTotal)
+		self.bCompactTitles = False
 
 	# the period of a card of the details (yellow, small, at its bottom left, as in the windows of the markets, the growth and the balance). bCurve: the card follows the
 	# period of the curve (the history by turn: a range, the last turns exactly); else it has the figures that the DLL counts for the view: the whole service, or the last
