@@ -396,10 +396,19 @@ class CvTransportRoutesOverview:
 		self.YResolution = screen.getYResolution()
 		# the columns of the transports are as far right as possible; the area left of them holds the buttons and, below them, the minimap
 		self.MINI_MIN = 420 # (so that five columns fit at 1440p)
+		self.COL_WIDTH = 410 # (the basic width: at 1080p it is stretched below, so every opening starts from the basic width)
 		self.iNumVisible = max(1, (self.XResolution - 2 * self.MARGIN - self.MINI_MIN + self.GAP) / (self.COL_WIDTH + self.GAP))
 		self.iColsWidth = self.iNumVisible * self.COL_WIDTH + (self.iNumVisible - 1) * self.GAP
 		self.LEFT_X = self.MARGIN
 		self.LEFT_W = self.XResolution - 2 * self.MARGIN - self.iColsWidth - 2 * self.GAP
+		if 1000 <= self.YResolution < 1400:
+			# (user 2026-12-19, 1080p only: the area at the left (buttons, minimap) is only as wide as its longest button text needs; the room that is won goes to the
+			# columns of the transports, which get wider; 1440p and 720p keep their widths)
+			self.LEFT_W = 400
+			self.iColsWidth = self.XResolution - 2 * self.MARGIN - self.LEFT_W - 2 * self.GAP
+			self.COL_WIDTH = (self.iColsWidth - (self.iNumVisible - 1) * self.GAP) / self.iNumVisible
+			self.iColsWidth = self.iNumVisible * self.COL_WIDTH + (self.iNumVisible - 1) * self.GAP
+			self.LEFT_W = self.XResolution - 2 * self.MARGIN - self.iColsWidth - 2 * self.GAP
 		self.iFirst = 0
 		self.iUsedSlots = 0
 		self.TOOLBAR_Y = 58
