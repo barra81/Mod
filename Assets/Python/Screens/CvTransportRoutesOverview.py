@@ -1915,9 +1915,9 @@ class CvTransportRoutesOverview:
 			# the destination are readable; 1440p and 720p keep their widths)
 			iNameW = 240
 			iHealthW = 70
-			iCargoW = 170
-			iValueW = 100
-			iDistW = 95
+			iCargoW = 120
+			iValueW = 85
+			iDistW = 90
 			iTurnsW = 55
 			iSinceW = 80
 			iAutoPercent = 28
