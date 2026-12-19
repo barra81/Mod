@@ -123,3 +123,59 @@ def saveDefaultPage(iPage):
 		f.close()
 	except:
 		pass
+
+
+# --- tables with headings of up to two lines (user 2026-12-19) ---
+# The header band of a table of the game has the height of one line and cannot be made higher. A heading that does not fit its column in one line is split in two
+# lines instead: the first lines stand in a table of its own that has nothing but its header band, right above the real table, the second lines (and the short headings)
+# in the header of the real table. Both bands are made by the game, so they look alike
+
+HEAD_H = 24 # the height of a header band (the transparent buttons over a header are as high)
+HEAD_CHAR_W = 6.4 # the average width of a letter of a heading (font 2) in pixels, a little generous: a heading is split rather too early than cut off
+
+# the two lines of a heading (line 1 may be empty): a heading that fits stays whole in line 2 (next to the rows), a longer one is split at the space nearest to its middle;
+# iExtra: more letters that go behind it (the mark of the sorting)
+def splitHead(szText, iWidth, iExtra = 0):
+	szText = szText.strip()
+	if (len(szText) + iExtra) * HEAD_CHAR_W <= iWidth - 14:
+		return (u"", szText)
+	iBest = -1
+	iMid = len(szText) / 2
+	for i in range(len(szText)):
+		if szText[i] == u" " and (iBest < 0 or abs(i - iMid) < abs(iBest - iMid)):
+			iBest = i
+	if iBest < 0:
+		return (u"", szText)
+	return (szText[:iBest], szText[iBest + 1:])
+
+# a table with the headings aTexts (plain texts) in the columns of the widths aWidths, at iX, iY in the width iW and the height iH (with its headings); aMarks: the text behind a
+# heading (the mark of the sorting, "" for none), aOpens: a color tag for a heading (u"" for none; the heading is closed with </color>). Where a heading needs two lines the
+# table of the first lines (szBand) is made above it and the real table gets lower. Returns the height of that extra band (0: none), so that the caller can put the
+# transparent buttons over both header lines (HEAD_H + the result high)
+def addHeadedTable(screen, szTable, szBand, aTexts, aWidths, aMarks, aOpens, iX, iY, iW, iH):
+	aLine1 = []
+	aLine2 = []
+	bTall = False
+	for i in range(len(aTexts)):
+		(szLine1, szLine2) = splitHead(aTexts[i], aWidths[i], len(aMarks[i]))
+		aLine1.append(szLine1)
+		aLine2.append(szLine2)
+		if szLine1 != u"":
+			bTall = True
+	iBand = 0
+	if bTall:
+		iBand = HEAD_H
+		screen.addTableControlGFC(szBand, len(aTexts), iX, iY, iW, HEAD_H + 2, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+		screen.setStyle(szBand, "Table_StandardCiv_Style")
+		screen.enableSelect(szBand, False)
+	screen.addTableControlGFC(szTable, len(aTexts), iX, iY + iBand, iW, iH - iBand, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD)
+	screen.setStyle(szTable, "Table_StandardCiv_Style")
+	for i in range(len(aTexts)):
+		szOpen = aOpens[i]
+		szClose = u""
+		if szOpen != u"":
+			szClose = u"</color>"
+		if bTall:
+			screen.setTableColumnHeader(szBand, i, u"<font=2>" + szOpen + aLine1[i] + szClose + u"</font>", aWidths[i])
+		screen.setTableColumnHeader(szTable, i, u"<font=2>" + szOpen + aLine2[i] + aMarks[i] + szClose + u"</font>", aWidths[i])
+	return iBand

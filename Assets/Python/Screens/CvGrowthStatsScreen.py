@@ -1110,15 +1110,11 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = ["TXT_KEY_WTP_GS_CHAIN_COL_COLONY", "TXT_KEY_WTP_GS_COL_MADE", "TXT_KEY_WTP_GS_COL_CONSUMED", "TXT_KEY_WTP_GS_COL_SURPLUS", "TXT_KEY_WTP_GS_COL_STOCK", "TXT_KEY_WTP_GS_COL_VALUE"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iFirstW = 230
 		iOtherW = (iTableW - iFirstW - 20) / (len(aColumns) - 1)
-		for i in range(len(aColumns)):
-			iColW = iOtherW
-			if i == 0:
-				iColW = iFirstW
-			screen.setTableColumnHeader(szTable, i, u"<font=2>" + localText.getText(aColumns[i], ()) + u"</font>", iColW)
+		aWidths = [iOtherW] * len(aColumns)
+		aWidths[0] = iFirstW
+		self.addHeadedTable(szTable, aColumns, aWidths, iX + 12, iY + 40, iTableW, iH - 76, -1, False, 0, False) # (below the table: the period, addCardPeriod)
 		cRed = self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_CITY_BLUE")
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		aSorted = []
@@ -1229,13 +1225,11 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = ["TXT_KEY_WTP_GS_CHAIN_COL_CHAIN", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_USED", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_USED", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_SURPLUS", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_STOCK", "TXT_KEY_WTP_GS_CHAIN_COL_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_STOCK"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iChainW = 300
 		iOtherW = (iTableW - iChainW - 20) / (len(aColumns) - 1)
 		aWidths = [iOtherW] * len(aColumns)
 		aWidths[0] = iChainW
-		self.drawSortHeader(szTable, aColumns, aWidths, 1, iX + 12, iY + 40)
+		self.drawSortHeader(szTable, aColumns, aWidths, 1, iX + 12, iY + 40, iTableW, iH - 76) # (below the table: the period, addCardPeriod)
 		aPeriod = self.cutChart(aRows)
 		iTurns = len(aPeriod)
 		dMade = self.sumGroupRows(aPeriod, 6)
@@ -1291,15 +1285,11 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = ["TXT_KEY_WTP_GS_CHAIN_COL_COLONY", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_USED", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_USED", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_SURPLUS", "TXT_KEY_WTP_GS_CHAIN_COL_RAW_STOCK", "TXT_KEY_WTP_GS_CHAIN_COL_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_CHAIN_MADE", "TXT_KEY_WTP_GS_CHAIN_COL_STOCK"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iNameW = 300
 		iOtherW = (iTableW - iNameW - 20) / (len(aColumns) - 1)
-		for i in range(len(aColumns)):
-			iColW = iOtherW
-			if i == 0:
-				iColW = iNameW
-			screen.setTableColumnHeader(szTable, i, u"<font=2>" + localText.getText(aColumns[i], ()) + u"</font>", iColW)
+		aWidths = [iOtherW] * len(aColumns)
+		aWidths[0] = iNameW
+		self.addHeadedTable(szTable, aColumns, aWidths, iX + 12, iY + 40, iTableW, iH - 76, -1, False, 0, False) # (below the table: the period, addCardPeriod)
 		self.aTableRows = [] # (the rows of this table are colonies: a click on a row shows the chain of the colony in the diagram)
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		aSorted = []
@@ -1340,13 +1330,11 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		szTable = self.newName("MSTable")
 		aColumns = ["TXT_KEY_WTP_MS_COL_GOOD", "TXT_KEY_WTP_GS_COL_MADE", "TXT_KEY_WTP_GS_COL_CONSUMED", "TXT_KEY_WTP_GS_COL_SURPLUS", "TXT_KEY_WTP_GS_COL_STOCK", "TXT_KEY_WTP_GS_COL_VALUE"]
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addCardPeriod)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
 		iGoodW = 230
 		iOtherW = (iTableW - iGoodW - 20) / (len(aColumns) - 1)
 		aWidths = [iOtherW] * len(aColumns)
 		aWidths[0] = iGoodW
-		self.drawSortHeader(szTable, aColumns, aWidths, 0, iX + 12, iY + 40)
+		self.drawSortHeader(szTable, aColumns, aWidths, 0, iX + 12, iY + 40, iTableW, iH - 76) # (below the table: the period, addCardPeriod)
 		aPeriod = self.cutChart(aRows)
 		iTurns = len(aPeriod)
 		dMade = self.sumGroupRows(aPeriod, 6)
@@ -1404,20 +1392,9 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 
 	# the headers of a table (iTable: 0 goods, 1 chains) with the column that it is sorted by highlighted (v: biggest first, ^: smallest first) and a transparent button over each header: the click
 	# sorts the table (the header of the game reports no clicks), see handleInput; the buttons come after the table so they get the click
-	def drawSortHeader(self, szTable, aColumns, aWidths, iTable, iX, iY):
-		screen = self.getScreen()
-		iColX = iX
-		for i in range(len(aColumns)):
-			szHead = localText.getText(aColumns[i], ())
-			if i == self.aSortCol[iTable]:
-				if self.aSortDesc[iTable]:
-					szMark = u" v"
-				else:
-					szMark = u" ^"
-				szHead = self.colorTag(self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")) + szHead + szMark + u"</color>"
-			screen.setTableColumnHeader(szTable, i, u"<font=2>" + szHead + u"</font>", aWidths[i])
-			screen.setButtonGFC(self.newName("MSSort"), u"", "", iColX, iY, aWidths[i], 24, WidgetTypes.WIDGET_GENERAL, BTN_SORT + 20 * iTable + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
-			iColX += aWidths[i]
+	# the table with the headings of a sortable table (iTable: 0 goods, 1 chains), its sort buttons and the mark of the column it is sorted by (see addHeadedTable)
+	def drawSortHeader(self, szTable, aColumns, aWidths, iTable, iX, iY, iW, iH):
+		return self.addHeadedTable(szTable, aColumns, aWidths, iX, iY, iW, iH, self.aSortCol[iTable], self.aSortDesc[iTable], BTN_SORT + 20 * iTable, True)
 
 	# --- input ---
 

@@ -1926,18 +1926,30 @@ class CvTransportRoutesOverview:
 		iAutoW = iRest * iAutoPercent / 100
 		iWhereW = iRest * iWherePercent / 100
 		aWidths = [iNameW, iHealthW, iAutoW, iWhereW, iRest - iAutoW - iWhereW, iCargoW, iValueW, iDistW, iTurnsW, iSinceW]
+		aTexts = []
+		aMarks = []
+		aOpens = []
+		for i in range(len(aColumns)):
+			aTexts.append(localText.getText(aColumns[i], ()))
+			if i == self.iOtherSortCol:
+				if self.bOtherSortDesc:
+					aMarks.append(u" v")
+				else:
+					aMarks.append(u" ^")
+				aOpens.append(self.colorTag(self.getChartColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")))
+			else:
+				aMarks.append(u"")
+				aOpens.append(u"")
+		# (a heading that does not fit its column gets two lines: the table that was made before is made again below a band with the first lines, see CvTroLook.addHeadedTable;
+		# the rows are filled below, so nothing is lost)
+		self.removeWidget(screen, "TROPopupTable")
+		self.removeWidget(screen, "TROPopupHead")
+		iBand = CvTroLook.addHeadedTable(screen, "TROPopupTable", "TROPopupHead", aTexts, aWidths, aMarks, aOpens, iX, iHeadY, iTableW, self.TABLE_HEIGHT - 80)
 		iColX = iX
 		for i in range(len(aColumns)):
-			szHead = localText.getText(aColumns[i], ())
-			if i == self.iOtherSortCol:
-				szMark = u" ^"
-				if self.bOtherSortDesc:
-					szMark = u" v"
-				szHead = self.colorTag(self.getChartColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")) + szHead + szMark + u"</color>"
-			screen.setTableColumnHeader("TROPopupTable", i, u"<font=2>" + szHead + u"</font>", aWidths[i])
 			# a transparent button over the header: the click sorts the table (the header of the game reports no clicks)
 			szSortButton = "TROChartS" + self.nextChartId()
-			screen.setButtonGFC(szSortButton, u"", "", iColX, iHeadY, aWidths[i], 24, WidgetTypes.WIDGET_GENERAL, BTN_OTHER_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+			screen.setButtonGFC(szSortButton, u"", "", iColX, iHeadY, aWidths[i], iBand + CvTroLook.HEAD_H, WidgetTypes.WIDGET_GENERAL, BTN_OTHER_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 			self.aChartWidgets.append(szSortButton)
 			iColX += aWidths[i]
 		self.aOtherRows = []
@@ -2712,6 +2724,10 @@ class CvTransportRoutesOverview:
 				screen.setTableRowHeight("TROPopupTable", iRow, self.POPUP_ROW_H)
 				screen.setTableText("TROPopupTable", 0, iRow, u"<font=3>" + aLines[iRow] + u"</font>", "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 		screen.show("TROPopupTable")
+		try:
+			screen.show("TROPopupHead")
+		except:
+			pass
 		if not (self.szPopup == "total" and self.iTypeFilter == 4):
 			# (the table of the other automations cannot be closed: no X)
 			screen.setButtonGFC("TROPopupClose", u"<font=3b>X</font>", "", iX + iW - 60, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, WidgetTypes.WIDGET_GENERAL, BTN_POPUP_CLOSE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
@@ -2808,7 +2824,7 @@ class CvTransportRoutesOverview:
 			self.bSelFromRow = False
 			self.tSelDest = None # (the dots of a row of the table of the group "other automations" go with its window)
 			self.refreshMinimap()
-		for szName in self.aChartWidgets + ["TROUnitFrame", "TROPopupClose", "TROPopupDefault", "TROPopupTable", "TROPopupBG", "TROStatsPage", "TROStatsView"]:
+		for szName in self.aChartWidgets + ["TROUnitFrame", "TROPopupClose", "TROPopupDefault", "TROPopupTable", "TROPopupHead", "TROPopupBG", "TROStatsPage", "TROStatsView"]:
 			self.removeWidget(screen, szName)
 		self.aChartWidgets = []
 
@@ -4012,31 +4028,39 @@ class CvTransportRoutesOverview:
 		szTable = "TROChartTbl" + self.nextChartId()
 		aColumns = ["GOOD", "SOLD", "SELL", "BOUGHT", "BUY", "PROFIT", "COLONY", "DEAL"]
 		iTableW = iW - 20
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 10, iY + 40, iTableW, iH - 74, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addDetPeriodNote)
-		self.addDetPeriodNote(iX, iY, iW, iH, False)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
-		self.aChartWidgets.append(szTable)
+		self.addDetPeriodNote(iX, iY, iW, iH, False) # (below the table: the period)
 		self.aDetTableRows = []
 		iGoodW = 200
 		iOtherW = (iTableW - iGoodW - 20) / (len(aColumns) - 1)
-		iColX = iX + 10
+		aWidths = [iOtherW] * len(aColumns)
+		aWidths[0] = iGoodW
+		aTexts = []
+		aMarks = []
+		aOpens = []
 		for i in range(len(aColumns)):
-			iColW = iOtherW
-			if i == 0:
-				iColW = iGoodW
-			szHead = localText.getText("TXT_KEY_WTP_TRO_DT_COL_" + aColumns[i], ())
+			aTexts.append(localText.getText("TXT_KEY_WTP_TRO_DT_COL_" + aColumns[i], ()))
 			if i == self.iDetSortCol:
 				# the column that the table is sorted by: highlighted, with the direction (v: biggest first, ^: smallest first)
-				szMark = u" ^"
 				if self.bDetSortDesc:
-					szMark = u" v"
-				szHead = self.colorTag(self.getChartColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")) + szHead + szMark + u"</color>"
-			screen.setTableColumnHeader(szTable, i, u"<font=2>" + szHead + u"</font>", iColW)
+					aMarks.append(u" v")
+				else:
+					aMarks.append(u" ^")
+				aOpens.append(self.colorTag(self.getChartColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")))
+			else:
+				aMarks.append(u"")
+				aOpens.append(u"")
+		# (a heading that does not fit its column gets two lines: the first lines in a band of their own above the table, see CvTroLook.addHeadedTable)
+		szBand = "TROChartHd" + self.nextChartId()
+		iBand = CvTroLook.addHeadedTable(screen, szTable, szBand, aTexts, aWidths, aMarks, aOpens, iX + 10, iY + 40, iTableW, iH - 74)
+		self.aChartWidgets.append(szBand)
+		self.aChartWidgets.append(szTable)
+		iColX = iX + 10
+		for i in range(len(aColumns)):
 			# a transparent button over the header: the click sorts the table (the header of the game reports no clicks)
 			szSortButton = "TROChartS" + self.nextChartId()
-			screen.setButtonGFC(szSortButton, u"", "", iColX, iY + 40, iColW, 24, WidgetTypes.WIDGET_GENERAL, BTN_DET_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+			screen.setButtonGFC(szSortButton, u"", "", iColX, iY + 40, aWidths[i], iBand + CvTroLook.HEAD_H, WidgetTypes.WIDGET_GENERAL, BTN_DET_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 			self.aChartWidgets.append(szSortButton)
-			iColX += iColW
+			iColX += aWidths[i]
 		dYields = dDetail["yields"]
 		aRows = []
 		for iYield in dYields.keys():
@@ -4122,18 +4146,19 @@ class CvTransportRoutesOverview:
 		szTable = "TROChartTbl" + self.nextChartId()
 		aColumns = ["PLACE", "AMOUNT", "VALUE", "AVG"]
 		iTableW = iW - 20
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 10, iY + 40, iTableW, iH - 74, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addDetPeriodNote)
-		self.addDetPeriodNote(iX, iY, iW, iH, False)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
-		self.aChartWidgets.append(szTable)
+		self.addDetPeriodNote(iX, iY, iW, iH, False) # (below the table: the period)
 		self.aDetTableRows = []
 		iFirstW = 300
 		iOtherW = (iTableW - iFirstW - 20) / (len(aColumns) - 1)
+		aWidths = [iOtherW] * len(aColumns)
+		aWidths[0] = iFirstW
+		aTexts = []
 		for i in range(len(aColumns)):
-			iColW = iOtherW
-			if i == 0:
-				iColW = iFirstW
-			screen.setTableColumnHeader(szTable, i, u"<font=2>" + localText.getText("TXT_KEY_WTP_TRO_DT_COL_" + aColumns[i], ()) + u"</font>", iColW)
+			aTexts.append(localText.getText("TXT_KEY_WTP_TRO_DT_COL_" + aColumns[i], ()))
+		szBand = "TROChartHd" + self.nextChartId()
+		CvTroLook.addHeadedTable(screen, szTable, szBand, aTexts, aWidths, [u""] * len(aColumns), [u""] * len(aColumns), iX + 10, iY + 40, iTableW, iH - 74)
+		self.aChartWidgets.append(szBand)
+		self.aChartWidgets.append(szTable)
 		aList = []
 		for (iGood, iPlace, iAmount, iValue) in dDetail["goodplaces"]:
 			if iGood == iYield:

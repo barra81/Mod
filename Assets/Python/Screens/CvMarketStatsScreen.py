@@ -1508,31 +1508,45 @@ class CvMarketStatsScreen:
 
 	# the headers of a table of the goods (the goods and the colonies): the names, the widths (the first column and the one of the average price are narrower than the others,
 	# the stock needed a column too) and, with bSort, the sorting mark and a transparent button over each header (the header of the game reports no clicks)
-	def addTableColumns(self, szTable, aColumns, iX, iY, iTableW, bSort):
-		screen = self.getScreen()
+	# (it makes the table too, so that a heading of two lines has its room: see addHeadedTable; iH: the height of the table with its headings)
+	def addTableColumns(self, szTable, aColumns, iX, iY, iTableW, iH, bSort):
 		iFirstW = 190
 		iPriceW = 90
 		iOtherW = (iTableW - iFirstW - iPriceW - 20) / (len(aColumns) - 2)
-		iColX = iX + 12
+		aWidths = [iOtherW] * len(aColumns)
+		aWidths[0] = iFirstW
+		aWidths[len(aColumns) - 1] = iPriceW
+		iSortCol = -1
+		if bSort:
+			iSortCol = self.iSortCol
+		self.addHeadedTable(szTable, aColumns, aWidths, iX + 12, iY + 40, iTableW, iH, iSortCol, self.bSortDesc, BTN_SORT, bSort)
+
+	# a table with the headings of the texts aColumns in the widths aWidths; the column iSortCol is the one it is sorted by: highlighted, with the direction (v: biggest first,
+	# ^: smallest first); with bSort a transparent button over each header (the header of the game reports no clicks; its data is iButtonBase + the column). A heading that does
+	# not fit its column gets two lines (CvTroLook.addHeadedTable); the result is the height of the extra band of the first lines
+	def addHeadedTable(self, szTable, aColumns, aWidths, iX, iY, iW, iH, iSortCol, bSortDesc, iButtonBase, bSort):
+		screen = self.getScreen()
+		aTexts = []
+		aMarks = []
+		aOpens = []
 		for i in range(len(aColumns)):
-			iColW = iOtherW
-			if i == 0:
-				iColW = iFirstW
-			elif i == len(aColumns) - 1:
-				iColW = iPriceW
-			szHead = localText.getText(aColumns[i], ())
-			if bSort and i == self.iSortCol:
-				# the column that the table is sorted by: highlighted, with the direction (v: biggest first, ^: smallest first)
-				if self.bSortDesc:
-					szMark = u" v"
+			aTexts.append(localText.getText(aColumns[i], ()))
+			if i == iSortCol:
+				if bSortDesc:
+					aMarks.append(u" v")
 				else:
-					szMark = u" ^"
-				szHead = self.colorTag(self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")) + szHead + szMark + u"</color>"
-			screen.setTableColumnHeader(szTable, i, u"<font=2>" + szHead + u"</font>", iColW)
-			if bSort:
-				szButton = self.newName("MSSort")
-				screen.setButtonGFC(szButton, u"", "", iColX, iY + 40, iColW, 24, WidgetTypes.WIDGET_GENERAL, BTN_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
-			iColX += iColW
+					aMarks.append(u" ^")
+				aOpens.append(self.colorTag(self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")))
+			else:
+				aMarks.append(u"")
+				aOpens.append(u"")
+		iBand = CvTroLook.addHeadedTable(screen, szTable, self.newName("MSHead"), aTexts, aWidths, aMarks, aOpens, iX, iY, iW, iH)
+		if bSort:
+			iColX = iX
+			for i in range(len(aColumns)):
+				screen.setButtonGFC(self.newName("MSSort"), u"", "", iColX, iY, aWidths[i], iBand + CvTroLook.HEAD_H, WidgetTypes.WIDGET_GENERAL, iButtonBase + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+				iColX += aWidths[i]
+		return iBand
 
 	# one row of a table of the goods: the name (a good or a colony), the sales and the losses, the stock and the average price of a piece that was sold (all ways together)
 	def addTableRow(self, szTable, szName, aValues, iStock, nColumns):
@@ -1578,10 +1592,8 @@ class CvMarketStatsScreen:
 		aColumns = self.getTableColumns("TXT_KEY_WTP_MS_COL_GOOD")
 		dStock = self.getStockOfChosen()
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addPeriodNote)
 		self.addPeriodNote(iX, iY, iW, iH)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
-		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, True)
+		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, iH - 76, True) # (below the table: the period, addPeriodNote)
 		aRows = []
 		iSortCol = self.iSortCol
 		for iYield in dYields.keys():
@@ -1624,10 +1636,8 @@ class CvMarketStatsScreen:
 		szTable = self.newName("MSTable")
 		aColumns = self.getTableColumns("TXT_KEY_WTP_MS_COL_COLONY")
 		iTableW = iW - 24
-		screen.addTableControlGFC(szTable, len(aColumns), iX + 12, iY + 40, iTableW, iH - 76, True, False, 24, 24, TableStyles.TABLE_STYLE_STANDARD) # (below it: the period, addPeriodNote)
 		self.addPeriodNote(iX, iY, iW, iH)
-		screen.setStyle(szTable, "Table_StandardCiv_Style")
-		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, False)
+		self.addTableColumns(szTable, aColumns, iX, iY, iTableW, iH - 76, False) # (below the table: the period, addPeriodNote)
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		aRows = []
 		for (szName, iCity) in self.aCities:
