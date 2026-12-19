@@ -2720,6 +2720,11 @@ class CvTransportRoutesOverview:
 			screen.setStyle("TROPopupTable", "Table_StandardCiv_Style")
 		self.iPopupX = iX
 		self.iPopupTableW = iTableW
+		# (user 2026-12-19, 1080p only: on the page of the details the list at the left falls away, so that the diagrams use the whole width of the window; the table
+		# is made as always but hidden, and it has no width for the cursor: no help text of its rows)
+		bHideList = (aChartData is not None and aOtherUnits is None and self.bStatsDetails and 1000 <= self.YResolution < 1400)
+		if bHideList:
+			self.iPopupTableW = 0
 		self.iPopupCloseX = iX + iW - 60 # (the X of the window, for its help text)
 		if aOtherUnits is not None:
 			self.aPopupLines = []
@@ -2742,6 +2747,8 @@ class CvTransportRoutesOverview:
 			screen.show("TROPopupHead")
 		except:
 			pass
+		if bHideList:
+			screen.hide("TROPopupTable")
 		if not (self.szPopup == "total" and self.iTypeFilter == 4):
 			# (the table of the other automations cannot be closed: no X)
 			screen.setButtonGFC("TROPopupClose", u"<font=3b>X</font>", "", iX + iW - 60, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, WidgetTypes.WIDGET_GENERAL, BTN_POPUP_CLOSE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
@@ -2756,13 +2763,17 @@ class CvTransportRoutesOverview:
 			# of the page and of the view at the bottom, left of the X
 			iChartX = iX + iTableW + 24
 			iChartW = iW - iTableW - 36
+			iSwitchX = iChartX # (the switches of the page stay where they are on the overview, also when the details use the whole width)
+			if bHideList:
+				iChartX = iX + 12
+				iChartW = iW - 24
 			iChartY = self.TABLE_Y + 4
 			iChartH = self.TABLE_HEIGHT - 50
 			dDetail = self.readDetailData(aDetailUnits)
 			iTilesH = self.drawStatTiles(aChartData, dDetail, iChartX, iChartY, iChartW)
 			iChartY += iTilesH + 12
 			iChartH -= iTilesH + 12
-			self.drawStatSwitches(iChartX, self.TABLE_Y + self.TABLE_HEIGHT - 34)
+			self.drawStatSwitches(iSwitchX, self.TABLE_Y + self.TABLE_HEIGHT - 34)
 			if self.bStatsDetails:
 				self.drawDetails(dDetail, iChartX, iChartY, iChartW, iChartH, tKey == "total")
 			elif iChartW >= 1000:
@@ -3384,6 +3395,10 @@ class CvTransportRoutesOverview:
 	# the tiles with the key figures; returns their height
 	def drawStatTiles(self, aData, dDetail, iX, iY, iW):
 		iH = 84
+		b1080 = (1000 <= self.YResolution < 1400)
+		bTall = (b1080 and not self.bStatsDetails)
+		if bTall:
+			iH = 136 # (user 2026-12-19, 1080p only, on the overview: five tiles (without the margin) that are higher, with room for two lines in each text)
 		iTurns = max(1, aData[0])
 		iEarnings = aData[6] - aData[13] - aData[7]
 		iIdleIndex = 16 + 3 * aData[15]
@@ -3466,13 +3481,14 @@ class CvTransportRoutesOverview:
 					aTiles[iTile] = (szKey, u"%d%%" % (100 * iWIdle / iWTurns), szWSub, cColor)
 				else:
 					aTiles[iTile] = (szKey, u"-", szNone, cColor)
+		if b1080:
+			aTiles = aTiles[:5] # (the tile of the margin falls away at 1080p; the margin stays in the details)
 		iGap = 10
 		iTileW = (iW - (len(aTiles) - 1) * iGap) / len(aTiles)
 		iTileX = iX
 		iTileNumber = 0
 		for (szKey, szValue, szSub, cColor) in aTiles:
 			self.addChartPanel(None, iTileX, iY, iTileW, iH)
-			self.addChartText(self.cutText(localText.getText(szKey, ()), 30), iTileX + 10, iY + 4, iTileW - 20, 26)
 			szFont = u"4b"
 			# (the two figures of the earnings: a smaller font when they are long, by the characters that are seen, without the color tags and the gold sign counting as one)
 			iSeen = len(re.sub(u"<[^>]*>", u"", szValue))
@@ -3480,8 +3496,19 @@ class CvTransportRoutesOverview:
 				szFont = u"2"
 			elif iSeen > 10:
 				szFont = u"3b"
-			self.addChartText(u"<font=" + szFont + u">" + self.colorTag(cColor) + szValue + u"</color></font>", iTileX + 10, iY + 24, iTileW - 20, 40)
-			self.addChartText(u"<font=1>" + self.cutText(szSub, 44) + u"</font>", iTileX + 10, iY + 60, iTileW - 20, 24)
+			if bTall:
+				# (higher tile: the title, the figure and the text below it have two lines each; the narrow tile takes smaller fonts for the long figures)
+				if iSeen > 7:
+					szFont = u"2"
+				elif iSeen > 5:
+					szFont = u"3b"
+				self.addChartText(localText.getText(szKey, ()), iTileX + 10, iY + 4, iTileW - 20, 40)
+				self.addChartText(u"<font=" + szFont + u">" + self.colorTag(cColor) + szValue + u"</color></font>", iTileX + 10, iY + 44, iTileW - 20, 44)
+				self.addChartText(u"<font=1>" + szSub + u"</font>", iTileX + 10, iY + 90, iTileW - 20, 44)
+			else:
+				self.addChartText(self.cutText(localText.getText(szKey, ()), 30), iTileX + 10, iY + 4, iTileW - 20, 26)
+				self.addChartText(u"<font=" + szFont + u">" + self.colorTag(cColor) + szValue + u"</color></font>", iTileX + 10, iY + 24, iTileW - 20, 40)
+				self.addChartText(u"<font=1>" + self.cutText(szSub, 44) + u"</font>", iTileX + 10, iY + 60, iTileW - 20, 24)
 			if iTileNumber < 5:
 				# a transparent button over the tile (the tile of the margin has no time window)
 				szTileButton = "TROChartB" + self.nextChartId()
