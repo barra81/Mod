@@ -2808,7 +2808,10 @@ class CvTransportRoutesOverview:
 				iSwitchX = iX + iTableW + 24
 			else:
 				iSwitchX = iX - 10 + iOvW + 24
-			self.drawDefaultPageBox(iX + iW - 60 - 8, iSwitchX)
+			if aOtherUnits is not None:
+				self.drawDefaultPageBox(iX + iW - 60 - 8 - 10, iSwitchX) # (the table page: iX was moved 10 right, the box stands where it is on the other pages)
+			else:
+				self.drawDefaultPageBox(iX + iW - 60 - 8, iSwitchX)
 		if aChartData is not None:
 			# the area of the diagrams (a dashboard): the tiles with the key figures at the top, below them the page of the overview or of the details; the switches
 			# of the page and of the view at the bottom, left of the X
@@ -3658,7 +3661,7 @@ class CvTransportRoutesOverview:
 		self.iDetHoverUp = 56
 		iCurveSide = 0 # (the width right of the curve that the yellow text takes)
 		if bCompactCurve:
-			iCurveSide = 280
+			iCurveSide = 200 # (the yellow text takes up to three lines in this width)
 			self.iDetHoverRight = iX + iW - iCurveSide
 			self.iDetHoverUp = 28
 		aNames = [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_EARNINGS", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]
