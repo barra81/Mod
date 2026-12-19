@@ -4471,6 +4471,12 @@
 		<Russian>Доход</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRO_DT_LEG_EARNINGS_PT</Tag>
+		<English>Earnings p.t.</English>
+		<German>Ertrag p.R.</German>
+		<Russian>Доход за ход</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_DT_LEG_AMOUNT</Tag>
 		<English>Goods delivered (amount, right scale)</English>
 		<German>Waren geliefert (Menge, rechte Skala)</German>

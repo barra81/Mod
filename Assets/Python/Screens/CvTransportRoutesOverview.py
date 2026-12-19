@@ -306,6 +306,7 @@ class CvTransportRoutesOverview:
 		self.iDetIdleKey = None # the same for the card of standing still
 		self.dRowIds = {} # per base of the buttons of the rows of a card (drawDetailBars): what its shown rows stand for (the good or the place)
 		self.bCompactTitles = False # the titles of the cards of the details of 1080p are closer to the upper frame (drawDetails)
+		self.iDetHoverUp = 56 # how far above the top of the curve the text under the cursor stands (28: no title over the curve, 1080p)
 		self.iDetNavY = -1 # the line of the buttons of the pages of the bars of the details at 1080p (see drawDetails), -1: below the bars
 		self.tSwitches = None # where the switches of the statistics window are (for their help texts), None without them
 		self.tDetailChart = None # the curve of the page of the details (for the line under the cursor, see updateDetailHover)
@@ -2773,8 +2774,8 @@ class CvTransportRoutesOverview:
 		if bHideList:
 			self.iPopupTableW = 0
 		iCloseX = iX + iW - 60
-		if aOtherUnits is not None and 1000 <= self.YResolution < 1400:
-			iCloseX -= 10 # (user 2026-12-19, 1080p only: iX was moved 10 right for the table, the X stays where it is on the other pages)
+		if aOtherUnits is not None:
+			iCloseX -= 10 # (user 2026-12-19, 1080p and 1440p: iX was moved 10 right for the table, the X stays where it is on the other pages)
 		self.iPopupCloseX = iCloseX # (the X of the window, for its help text)
 		if aOtherUnits is not None:
 			self.aPopupLines = []
@@ -3648,9 +3649,21 @@ class CvTransportRoutesOverview:
 			szGoodHint = localText.getText("TXT_KEY_WTP_MS_HINT_GOOD_BACK", ())
 			self.addChartHint(szGoodHint, iX, iY, iW, 360, 10) # (right-justified, ending where the line of the period of the curve under it ends)
 			self.iDetHoverRight = iX + iW - 10 - 7 * len(re.sub(u"<[^>]*>", u"", szGoodHint)) - 20
+		elif self.bCompactTitles:
+			# (user 2026-12-19, 1080p only: no title over the curve; the legend stands at the top, the yellow text right of the curve in several lines)
+			self.addChartPanel(None, iX, iY, iW, iRow1H)
 		else:
 			self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_HISTORY", ()), iX, iY, iW, iRow1H)
+		bCompactCurve = (self.bCompactTitles and not bGoodCurve)
+		self.iDetHoverUp = 56
+		iCurveSide = 0 # (the width right of the curve that the yellow text takes)
+		if bCompactCurve:
+			iCurveSide = 280
+			self.iDetHoverRight = iX + iW - iCurveSide
+			self.iDetHoverUp = 28
 		aNames = [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_EARNINGS", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]
+		if bCompactCurve:
+			aNames[0] = localText.getText("TXT_KEY_WTP_TRO_DT_LEG_EARNINGS_PT", ())
 		cWhite = self.getChartColor("COLOR_WHITE", "COLOR_WHITE")
 		aBlocks = []
 		iAmountBlocks = 0
@@ -3674,10 +3687,16 @@ class CvTransportRoutesOverview:
 			bAmount = False
 			aColors = [cGreen, cRed, cBlue]
 			aNames = [localText.getText("TXT_KEY_WTP_TRO_DT_LEG_SOLD", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_BOUGHT", ()), localText.getText("TXT_KEY_WTP_TRO_DT_LEG_COLONY", ())]
-		self.addChartText(self.getLegendText(aColors, aNames), iX + 10, iY + 32, iW - 20, 26)
-		# (the period of the curve, right in the line of the legend)
-		szPeriodName = "TROChartT" + self.nextChartId()
-		self.getScreen().addMultilineText(szPeriodName, u"<font=1>" + szPeriod + u"</font>", iX + iW - 640, iY + 34, 630, 24, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+		if bCompactCurve:
+			self.addChartText(self.getLegendText(aColors, aNames), iX + 10, iY + 4, iW - 20 - iCurveSide, 26)
+			# (the period of the curve: yellow, in several lines right of the curve)
+			szPeriodName = "TROChartT" + self.nextChartId()
+			self.getScreen().addMultilineText(szPeriodName, u"<font=1>" + szPeriod + u"</font>", iX + iW - iCurveSide + 10, iY + 34, iCurveSide - 20, iRow1H - 44, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+		else:
+			self.addChartText(self.getLegendText(aColors, aNames), iX + 10, iY + 32, iW - 20, 26)
+			# (the period of the curve, right in the line of the legend)
+			szPeriodName = "TROChartT" + self.nextChartId()
+			self.getScreen().addMultilineText(szPeriodName, u"<font=1>" + szPeriod + u"</font>", iX + iW - 640, iY + 34, 630, 24, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 		self.getScreen().show(szPeriodName)
 		self.aChartWidgets.append(szPeriodName)
 		if len(aBlocks) < 2:
@@ -3688,7 +3707,10 @@ class CvTransportRoutesOverview:
 			if bAmount:
 				iRightSpace = 90 # (the figures of the scale of the goods)
 				iOwn = 2
-			self.drawDetailCurve(aBlocks, aColors, aNames, iX + 90, iY + 62, iW - 90 - iRightSpace, iRow1H - 62 - 30, iOwn)
+			if bCompactCurve:
+				self.drawDetailCurve(aBlocks, aColors, aNames, iX + 90, iY + 34, iW - 90 - iRightSpace - iCurveSide, iRow1H - 34 - 30, iOwn)
+			else:
+				self.drawDetailCurve(aBlocks, aColors, aNames, iX + 90, iY + 62, iW - 90 - iRightSpace, iRow1H - 62 - 30, iOwn)
 		if bGoodCurve:
 			# a transparent button over the title of the curve of one good (after the rest of the card): the click goes back to the curve of the earnings
 			szBackButton = "TROChartG" + self.nextChartId()
@@ -4180,7 +4202,7 @@ class CvTransportRoutesOverview:
 			if self.iDetHoverRight >= 0:
 				iRight = self.iDetHoverRight
 			iBoxW = max(200, min(iW, iRight - iX + 60))
-			screen.addMultilineText(szText, u"<font=2>" + szHover + u"</font>", iRight - iBoxW, iY - 56, iBoxW, 30, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+			screen.addMultilineText(szText, u"<font=2>" + szHover + u"</font>", iRight - iBoxW, iY - self.iDetHoverUp, iBoxW, 30, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 			screen.show(szText)
 			self.aChartWidgets.append(szText)
 		self.tDetailChart = (szCanvas, iX, iY, iW, iH, aBlocks, aColors, aNames, iBlock, szText)
