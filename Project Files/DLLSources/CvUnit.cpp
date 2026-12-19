@@ -624,9 +624,36 @@ static void createWTPShipwreck(CvPlot* pPlot)
 }
 // WTP, Schmiddie, Maritime Wrecks and Salvage - END
 
+// WTP (user 2026-12-20, bug hunt): a doctor that works as a medic in a colony vanished when he was taken out of the city and set to colonist. The log lines go to
+// CrashLog.txt next to the DLL (with the call chain): every change of the profession of a doctor, every removal of him from the population of a colony (also the
+// refused one and the one that deletes the unit) and every death of a unit of a human player that no enemy caused
+bool CvUnit::wtpIsLoggedSpecialist() const
+{
+	const UnitClassTypes eDoctor = (UnitClassTypes)GC.getInfoTypeForString("UNITCLASS_DOCTOR");
+	return eDoctor != NO_UNITCLASS && getUnitClassType() == eDoctor;
+}
+
+void CvUnit::wtpLogUnitNote(const char* pcKind, const char* pcExtra, bool bCallChain) const
+{
+	const CvCity* const pPopCity = GET_PLAYER(getOwnerINLINE()).getPopulationUnitCity(getID());
+	const CvPlot* const pLogPlot = plot();
+	CvString szLog;
+	szLog.Format("turn %d, unit %s (id %d, player %d %s), profession %s, unit AI %d, plot %d,%d%s, population of colony %S, cargo of unit %d, on map %d, delayed death %d: %s",
+		GC.getGameINLINE().getGameTurn(), getUnitInfo().getType(), getID(), (int)getOwnerINLINE(), isHuman() ? "human" : "AI",
+		(getProfession() == NO_PROFESSION) ? "NONE" : GC.getProfessionInfo(getProfession()).getType(), (int)AI_getUnitAIType(),
+		getX_INLINE(), getY_INLINE(), (pLogPlot != NULL && pLogPlot->getPlotCity() != NULL) ? " (in a colony)" : "",
+		pPopCity != NULL ? pPopCity->getName().GetCString() : L"-", isCargo() ? getTransportUnit()->getID() : -1, isOnMap() ? 1 : 0, isDelayedDeath() ? 1 : 0, pcExtra);
+	wtpCrashLogNote(pcKind, szLog.c_str(), bCallChain);
+}
+
 void CvUnit::kill(bool bDelay, CvUnit* pAttacker)
 {
 	PROFILE_FUNC();
+
+	if (isHuman() && (wtpIsLoggedSpecialist() || (pAttacker == NULL && getCapturingPlayer() == NO_PLAYER && getDomainType() == DOMAIN_LAND && !isYield() && !isDelayedDeath())))
+	{
+		wtpLogUnitNote("unit dies", bDelay ? "kill (delayed)" : "kill", true);
+	}
 
 	CvPlot* const pPlot = plot();
 	FAssertMsg(pPlot != NULL, "Plot is not assigned a valid value");
@@ -14900,6 +14927,13 @@ ProfessionTypes CvUnit::getProfession() const
 
 bool CvUnit::setProfession(ProfessionTypes eProfession, bool bForce, bool bRemoveYieldsFromCity)
 {
+	if (wtpIsLoggedSpecialist() && eProfession != getProfession())
+	{
+		CvString szLogNew;
+		szLogNew.Format("setProfession to %s (force %d, remove yields %d, allowed %d)", (eProfession == NO_PROFESSION) ? "NONE" : GC.getProfessionInfo(eProfession).getType(),
+			bForce ? 1 : 0, bRemoveYieldsFromCity ? 1 : 0, canHaveProfession(eProfession, false) ? 1 : 0);
+		wtpLogUnitNote("doctor profession", szLogNew.c_str(), true);
+	}
 	if (!bForce && !canHaveProfession(eProfession, false))
 	{
 		CvString szAssert;
