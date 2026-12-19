@@ -2772,7 +2772,10 @@ class CvTransportRoutesOverview:
 		bHideList = (aChartData is not None and aOtherUnits is None and self.bStatsDetails and 1000 <= self.YResolution < 1400)
 		if bHideList:
 			self.iPopupTableW = 0
-		self.iPopupCloseX = iX + iW - 60 # (the X of the window, for its help text)
+		iCloseX = iX + iW - 60
+		if aOtherUnits is not None and 1000 <= self.YResolution < 1400:
+			iCloseX -= 10 # (user 2026-12-19, 1080p only: iX was moved 10 right for the table, the X stays where it is on the other pages)
+		self.iPopupCloseX = iCloseX # (the X of the window, for its help text)
 		if aOtherUnits is not None:
 			self.aPopupLines = []
 			self.fillOtherTable(aOtherUnits, iX, iTableW, self.TABLE_Y + 40)
@@ -2798,7 +2801,7 @@ class CvTransportRoutesOverview:
 			screen.hide("TROPopupTable")
 		if not (self.szPopup == "total" and self.iTypeFilter == 4):
 			# (the table of the other automations cannot be closed: no X)
-			screen.setButtonGFC("TROPopupClose", u"<font=3b>X</font>", "", iX + iW - 60, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, WidgetTypes.WIDGET_GENERAL, BTN_POPUP_CLOSE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+			screen.setButtonGFC("TROPopupClose", u"<font=3b>X</font>", "", iCloseX, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, WidgetTypes.WIDGET_GENERAL, BTN_POPUP_CLOSE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			screen.show("TROPopupClose")
 			if aChartData is not None:
 				iSwitchX = iX + iTableW + 24
