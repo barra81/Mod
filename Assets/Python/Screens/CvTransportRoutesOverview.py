@@ -1334,7 +1334,13 @@ class CvTransportRoutesOverview:
 
 		# the position label between the navigation buttons
 		szPosition = localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_POSITION", (self.iFirst + min(1, iShown), self.iFirst + iShown, iNum))
-		screen.setLabelAt("TROPosition", self.BACKGROUND_ID, u"<font=3>" + szPosition + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, self.XResolution / 2, self.NAV_Y + 6, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		iPositionX = self.XResolution / 2
+		iPositionJustify = CvUtil.FONT_CENTER_JUSTIFY
+		if 1000 <= self.YResolution < 1400:
+			# (user 2026-12-19, 1080p only: the box of the default page stands right of the middle, so the text ends left of it, right-aligned)
+			iPositionX = self.XResolution - self.MARGIN - self.iColsWidth + 560 + 24 - 20
+			iPositionJustify = CvUtil.FONT_RIGHT_JUSTIFY
+		screen.setLabelAt("TROPosition", self.BACKGROUND_ID, u"<font=3>" + szPosition + u"</font>", iPositionJustify, iPositionX, self.NAV_Y + 6, 0, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
 		screen.show("TROPosition")
 		if iNum <= self.iNumVisible:
 			screen.hide("TROPrev")
@@ -3868,7 +3874,10 @@ class CvTransportRoutesOverview:
 			szPeriod = localText.getText("TXT_KEY_WTP_MS_CARD_SINCE", (iStart,))
 		else:
 			szPeriod = localText.getText("TXT_KEY_WTP_TRO_CARD_ALL", ())
-		self.addChartText(u"<font=1>" + self.colorTag(self.getChartColor("COLOR_YELLOW", "COLOR_WHITE")) + szPeriod + u"</color></font>", iX + 10, iY + iH - 26, iW - 20, 22)
+		iNoteW = iW - 20
+		if self.iDetNavY >= 0:
+			iNoteW = min(iNoteW, 220) # (1080p: the buttons of the pages stand at the right edge in this line; a text box over them would take their clicks)
+		self.addChartText(u"<font=1>" + self.colorTag(self.getChartColor("COLOR_YELLOW", "COLOR_WHITE")) + szPeriod + u"</color></font>", iX + 10, iY + iH - 26, iNoteW, 22)
 
 	# the name of a place of the destinations (its key as in dDetail["places"])
 	def getPlaceName(self, dDetail, iKey):
