@@ -10834,16 +10834,6 @@ void CvCity::addPopulationUnit(CvUnit* pUnit, ProfessionTypes eProfession)
 
 bool CvCity::removePopulationUnit(AssertCallerData assertData, CvUnit* pUnit, bool bDelete, ProfessionTypes eProfession, bool bConquest)
 {
-	// WTP (user 2026-12-20, bug hunt: a doctor vanishes when he is taken out of the city): CrashLog.txt, for a doctor, a deletion of the unit and a refused profession
-	if (pUnit != NULL && (pUnit->wtpIsLoggedSpecialist() || bDelete || !pUnit->canHaveProfession(eProfession, false)))
-	{
-		CvString szLogRemove;
-		szLogRemove.Format("colony %S: removePopulationUnit to profession %s, delete %d, conquest %d, profession allowed %d, found in the colony %d",
-			getName().GetCString(), (eProfession == NO_PROFESSION) ? "NONE" : GC.getProfessionInfo(eProfession).getType(), bDelete ? 1 : 0, bConquest ? 1 : 0,
-			pUnit->canHaveProfession(eProfession, false) ? 1 : 0, getPopulationUnitIndex(*pUnit) >= 0 ? 1 : 0);
-		pUnit->wtpLogUnitNote("remove from colony", szLogRemove.c_str(), true);
-	}
-
 	int iUnitIndex = getPopulationUnitIndex(*pUnit);
 	if(iUnitIndex < 0)
 	{

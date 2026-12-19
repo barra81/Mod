@@ -98,8 +98,6 @@ public:
 	void setupGraphical();
 	void convert(CvUnit* pUnit, bool bKill);
 	void kill(bool bDelay, CvUnit* pAttacker = NULL);
-	void wtpLogUnitNote(const char* pcKind, const char* pcExtra, bool bCallChain) const; // WTP: a line about this unit in CrashLog.txt (bug hunt: a doctor that vanishes)
-	bool wtpIsLoggedSpecialist() const; // WTP: the unit class that the log of vanishing units watches (doctor)
 	void removeFromMap();
 	void addToMap(Coordinates targetCoord);
 	void addToMap(CvPlot *targetPlot);
