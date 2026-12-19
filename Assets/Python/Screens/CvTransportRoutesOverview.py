@@ -305,6 +305,7 @@ class CvTransportRoutesOverview:
 		self.iDetPlaceKey = None # the card of the destinations lists the transports for this place (the key of the place), None: the places
 		self.iDetIdleKey = None # the same for the card of standing still
 		self.dRowIds = {} # per base of the buttons of the rows of a card (drawDetailBars): what its shown rows stand for (the good or the place)
+		self.iDetNavY = -1 # the line of the buttons of the pages of the bars of the details at 1080p (see drawDetails), -1: below the bars
 		self.tSwitches = None # where the switches of the statistics window are (for their help texts), None without them
 		self.tDetailChart = None # the curve of the page of the details (for the line under the cursor, see updateDetailHover)
 		self.iDetHoverRight = -1 # the right edge of the text under the cursor of that curve (-1: the right edge of the curve; left of the hint of the card of one good)
@@ -3619,6 +3620,9 @@ class CvTransportRoutesOverview:
 		iThirdW = (iW - 2 * iGap) / 3
 		iY2 = iY + iRow1H + iGap
 		iY3 = iY2 + iRow2H + iGap
+		self.iDetNavY = -1
+		if 1000 <= self.YResolution < 1400:
+			self.iDetNavY = iY2 + iRow2H - 30 # (user 2026-12-19, 1080p only: the buttons of the pages of the three cards stand at the right edge in the line of the yellow period text)
 		cGreen = self.getChartColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE")
 		cBlue = self.getChartColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE")
 		cRed = self.getChartColor("COLOR_NEGATIVE_TEXT", "COLOR_EMPTY")
@@ -3806,6 +3810,7 @@ class CvTransportRoutesOverview:
 			(self.iIdlePage, self.iIdlePages) = self.drawDetailBars(aBars, iIdleX + 10, iY2 + 40, iThirdW - 20, (iRow2H - 72) / 27, u"", BTN_IDLE_PAGE, self.iIdlePage, BTN_DET_IDLE_ROW, aIdleIds)
 		self.addDetPeriodNote(iIdleX, iY2, iThirdW, iRow2H, False)
 		# 5. the table of the goods
+		self.iDetNavY = -1
 		self.drawDetailTable(dDetail, iX, iY3, 2 * iThirdW + iGap, iRow3H)
 		# 6. the danger (and, in the total statistics, the transports of the player that were lost)
 		self.drawDetailDanger(dDetail, iX + 2 * (iThirdW + iGap), iY3, iThirdW, iRow3H, bTotal)
@@ -3904,8 +3909,10 @@ class CvTransportRoutesOverview:
 			return (0, 1)
 		iPer = max(1, iMaxRows)
 		iPages = 1
+		iNavY = self.iDetNavY # (>= 0 on the details at 1080p: the buttons of the pages stand at the right edge in the line of the period, so they need no row of the bars)
 		if iPageButton >= 0 and len(aRows) > iPer:
-			iPer = max(1, iMaxRows - 1) # (one row of space for the buttons)
+			if iNavY < 0:
+				iPer = max(1, iMaxRows - 1) # (one row of space for the buttons)
 			iPages = (len(aRows) + iPer - 1) / iPer
 		iPage = max(0, min(iPage, iPages - 1))
 		iMax = 1
@@ -3938,12 +3945,20 @@ class CvTransportRoutesOverview:
 			self.addChartButton(iX, iBackTop, iW, iY - iBackTop, iBackButton)
 		if iPages > 1:
 			screen = self.getScreen()
-			for (iStep, szSign, iButtonX) in ((0, u"-1", iX), (1, u"+1", iX + 90)): # (not "<": the text of the game takes it for the start of a tag)
+			iButtonY = iY
+			iLabelX = iX + 46
+			aButtonX = (iX, iX + 90)
+			if iNavY >= 0:
+				# (1080p: right-aligned, -1  1 / 4  +1)
+				iButtonY = iNavY
+				aButtonX = (iX + iW - 130, iX + iW - 40)
+				iLabelX = iX + iW - 84
+			for (iStep, szSign, iButtonX) in ((0, u"-1", aButtonX[0]), (1, u"+1", aButtonX[1])): # (not "<": the text of the game takes it for the start of a tag)
 				szName = "TROChartP" + self.nextChartId()
-				screen.setButtonGFC(szName, u"<font=3b>" + szSign + u"</font>", "", iButtonX, iY, 40, 26, WidgetTypes.WIDGET_GENERAL, iPageButton + iStep, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+				screen.setButtonGFC(szName, u"<font=3b>" + szSign + u"</font>", "", iButtonX, iButtonY, 40, 26, WidgetTypes.WIDGET_GENERAL, iPageButton + iStep, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 				screen.show(szName)
 				self.aChartWidgets.append(szName)
-			self.addChartText(u"%d / %d" % (iPage + 1, iPages), iX + 46, iY + 2, 44, 24)
+			self.addChartText(u"%d / %d" % (iPage + 1, iPages), iLabelX, iButtonY + 2, 44, 24)
 		return (iPage, iPages)
 
 	# the curve of the details (aBlocks: (start turn, [numbers])); the earnings can be below zero (goods bought in one block and sold in a later one)
