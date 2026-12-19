@@ -3694,7 +3694,7 @@ class CvTransportRoutesOverview:
 			self.addChartText(self.getLegendText(aColors, aNames), iX + 10, iY + 4, iW - 20 - iCurveSide, 26)
 			# (the period of the curve: yellow, in several lines right of the curve)
 			szPeriodName = "TROChartT" + self.nextChartId()
-			self.getScreen().addMultilineText(szPeriodName, u"<font=1>" + szPeriod + u"</font>", iX + iW - iCurveSide + 10, iY + 34, iCurveSide - 20, iRow1H - 44, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
+			self.getScreen().addMultilineText(szPeriodName, u"<font=1>" + szPeriod + u"</font>", iX + iW - iCurveSide, iY + 34, iCurveSide - 4, iRow1H - 44, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 		else:
 			self.addChartText(self.getLegendText(aColors, aNames), iX + 10, iY + 32, iW - 20, 26)
 			# (the period of the curve, right in the line of the legend)
@@ -3709,6 +3709,8 @@ class CvTransportRoutesOverview:
 			iOwn = -1
 			if bAmount:
 				iRightSpace = 90 # (the figures of the scale of the goods)
+				if bCompactCurve:
+					iRightSpace = 56 # (1080p: five digits at most; the yellow text starts right behind the scale)
 				iOwn = 2
 			if bCompactCurve:
 				self.drawDetailCurve(aBlocks, aColors, aNames, iX + 90, iY + 34, iW - 90 - iRightSpace - iCurveSide, iRow1H - 34 - 30, iOwn)
