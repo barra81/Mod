@@ -156,8 +156,13 @@ def addHeadedTable(screen, szTable, szBand, aTexts, aWidths, aMarks, aOpens, iX,
 	aLine1 = []
 	aLine2 = []
 	bTall = False
+	# (user 2026-12-19: the two lines only at 1080p; 1440p and 720p keep their headings in one line as before)
+	bSplit = 1000 <= screen.getYResolution() < 1400
 	for i in range(len(aTexts)):
-		(szLine1, szLine2) = splitHead(aTexts[i], aWidths[i], len(aMarks[i]))
+		if bSplit:
+			(szLine1, szLine2) = splitHead(aTexts[i], aWidths[i], len(aMarks[i]))
+		else:
+			(szLine1, szLine2) = (u"", aTexts[i])
 		aLine1.append(szLine1)
 		aLine2.append(szLine2)
 		if szLine1 != u"":
