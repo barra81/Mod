@@ -2659,7 +2659,14 @@ class CvTransportRoutesOverview:
 				aChartData = self.readChartData(0, self.player.getTransportChartDataSum(u",".join([str(i) for i in aUnits])))
 			except:
 				aChartData = None
-		self.openPopup("total", localText.getText("TXT_KEY_WTP_TRO_TOTAL_TITLE_" + szMode, self.getTotalTextArgs(szMode, len(aUnits))), aLines, aChartData, aUnits, aUnits, aOtherUnits)
+		szTotalTitle = localText.getText("TXT_KEY_WTP_TRO_TOTAL_TITLE_" + szMode, self.getTotalTextArgs(szMode, len(aUnits)))
+		if aChartData is not None and 1000 <= self.YResolution < 1400:
+			# (user 2026-12-19, 1080p only: the list is narrower there, so the title loses its last part ", figures per transport and turn" (in every language the
+			# last part after the last comma))
+			iComma = szTotalTitle.rfind(u",")
+			if iComma > 0:
+				szTotalTitle = szTotalTitle[:iComma]
+		self.openPopup("total", szTotalTitle, aLines, aChartData, aUnits, aUnits, aOtherUnits)
 		iNext = (iMode + 1) % len(TOTAL_MODES)
 		while not self.isTotalModeUsed(TOTAL_MODES[iNext]):
 			iNext = (iNext + 1) % len(TOTAL_MODES) # (the first step always exists)
