@@ -152,12 +152,12 @@ def splitHead(szText, iWidth, iExtra = 0):
 # heading (the mark of the sorting, "" for none), aOpens: a color tag for a heading (u"" for none; the heading is closed with </color>). Where a heading needs two lines the
 # table of the first lines (szBand) is made above it and the real table gets lower. Returns the height of that extra band (0: none), so that the caller can put the
 # transparent buttons over both header lines (HEAD_H + the result high)
-def addHeadedTable(screen, szTable, szBand, aTexts, aWidths, aMarks, aOpens, iX, iY, iW, iH):
+def addHeadedTable(screen, szTable, szBand, aTexts, aWidths, aMarks, aOpens, iX, iY, iW, iH, bAllowSplit = True):
 	aLine1 = []
 	aLine2 = []
 	bTall = False
 	# (user 2026-12-19: the two lines only at 1080p; 1440p and 720p keep their headings in one line as before)
-	bSplit = 1000 <= screen.getYResolution() < 1400
+	bSplit = bAllowSplit and 1000 <= screen.getYResolution() < 1400
 	for i in range(len(aTexts)):
 		if bSplit:
 			(szLine1, szLine2) = splitHead(aTexts[i], aWidths[i], len(aMarks[i]))

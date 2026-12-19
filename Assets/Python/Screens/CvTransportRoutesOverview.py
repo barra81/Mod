@@ -672,6 +672,9 @@ class CvTransportRoutesOverview:
 			iW = 235 # (1080p: so that the three buttons and the button of the export fit between the title and the right edge)
 		iY = 10
 		iMid = self.XResolution / 2
+		if self.XResolution < 2400 and 1000 <= self.YResolution < 1400:
+			# (user 2026-12-19, 1080p only: the button of the balance starts 24 px further right, so that it does not cover the note at the upper left; its right edge stays)
+			return [(iMid - iHalf - iW + 24, iY, iW - 24), (iMid + iHalf, iY, iW), (iMid + iHalf + iW + 12, iY, iW)]
 		return [(iMid - iHalf - iW, iY, iW), (iMid + iHalf, iY, iW), (iMid + iHalf + iW + 12, iY, iW)]
 
 	def drawTitleButtons(self):
@@ -1257,11 +1260,14 @@ class CvTransportRoutesOverview:
 		self.PASSENGER_MAX = max(1, self.COL_WIDTH / (self.PASSENGER_SIZE + 2))
 		self.ORDERS_H = 84
 		if 1000 <= self.YResolution < 1400:
-			# (user 2026-12-19, 1080p only: the area of the cyan text (cargo and order) is low, the icons of the units and everything below move up; the columns are wider
+			# (user 2026-12-19, 1080p only: the area of the cyan text (cargo and an order of two lines) is low, the icons of the units and everything below move up; the columns are wider
 			# there, so the order wraps rarely)
-			self.ORDERS_H = 66
+			self.ORDERS_H = 88 # (the cargo line and an order of two lines)
 		elif self.YResolution >= 1060: # (1440p, user 2026-12-19; 720p: not adapted)
 			self.ORDERS_H += 110
+		self.HEADER_HEIGHT = 112
+		if 1000 <= self.YResolution < 1400:
+			self.HEADER_HEIGHT = 82 # (1080p: one row of buttons below the icon, see getHeaderButtonRect)
 		self.HEAD_Y = self.ORDERS_Y + self.ORDERS_H + 4
 		self.TABLE_Y = self.HEAD_Y + self.HEADER_HEIGHT - 6
 		self.TABLE_HEIGHT = self.NAV_Y - self.TABLE_Y - 8
@@ -1402,6 +1408,13 @@ class CvTransportRoutesOverview:
 		screen.show(szBar)
 
 	# above the unit: what it carries and its current order (the cyan lines of the tooltip)
+	# the place of a button in the header of a column, relative to the column and the icon row: (x, y, width, height). At 1080p (user 2026-12-19) all buttons stand in one row
+	# right of the icon (set to manual, select all, statistics, log, enemies), so that the header is lower and the tables get more height; elsewhere in two rows
+	def getHeaderButtonRect(self, szKind):
+		if 1000 <= self.YResolution < 1400:
+			return {"manual": (56, 46, 96, 26), "all": (157, 46, 82, 26), "stats": (244, 46, 70, 26), "log": (319, 46, 44, 26), "danger": (368, 46, 108, 26)}[szKind]
+		return {"manual": (56, 46, 170, 26), "all": (56, 76, 170, 26), "stats": (234, 76, 82, 26), "log": (322, 76, 82, 26), "danger": (234, 46, 170, 26)}[szKind]
+
 	def drawOrders(self, iSlot, dTransport, iX):
 		screen = self.getScreen()
 		szName = "TROOrders" + str(iSlot)
@@ -1456,7 +1469,8 @@ class CvTransportRoutesOverview:
 			screen.show(szDone)
 		elif dTransport["auto"] or self.getAssignedCount(dTransport) > 0 or self.iTypeFilter == 4:
 			screen.hide(szDone)
-			screen.setButtonGFC(szManual, u"<font=2>" + localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_MANUAL", ()) + u"</font>", "", iX + 56, self.HEAD_Y + 46, 170, 26, WidgetTypes.WIDGET_GENERAL, BTN_MANUAL + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+			(iBX, iBY, iBW, iBH) = self.getHeaderButtonRect("manual")
+			screen.setButtonGFC(szManual, u"<font=2>" + localText.getText("TXT_KEY_WTP_TRANSPORT_OVERVIEW_MANUAL", ()) + u"</font>", "", iX + iBX, self.HEAD_Y + iBY, iBW, iBH, WidgetTypes.WIDGET_GENERAL, BTN_MANUAL + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			screen.show(szManual)
 		else:
 			screen.hide(szManual)
@@ -1467,7 +1481,8 @@ class CvTransportRoutesOverview:
 			szKey = "TXT_KEY_WTP_TRANSPORT_OVERVIEW_SELECT_ALL"
 			if dTransport.get("selectUndo", None) is not None:
 				szKey = "TXT_KEY_WTP_TRANSPORT_OVERVIEW_SELECT_ALL_UNDO"
-			screen.setButtonGFC(szAll, u"<font=2>" + localText.getText(szKey, ()) + u"</font>", "", iX + 56, self.HEAD_Y + 76, 170, 26, WidgetTypes.WIDGET_GENERAL, BTN_SELECT_ALL + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+			(iBX, iBY, iBW, iBH) = self.getHeaderButtonRect("all")
+			screen.setButtonGFC(szAll, u"<font=2>" + localText.getText(szKey, ()) + u"</font>", "", iX + iBX, self.HEAD_Y + iBY, iBW, iBH, WidgetTypes.WIDGET_GENERAL, BTN_SELECT_ALL + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			screen.show(szAll)
 		else:
 			screen.hide(szAll)
@@ -1480,8 +1495,9 @@ class CvTransportRoutesOverview:
 					pass
 			return
 		# right of it: the statistics and the log of the transport (a window of their own over the tables)
-		for (szKind, szKey, iData, iOffset) in (("TROStats", "TXT_KEY_WTP_TRO_BTN_STATS", BTN_STATS, 56 + 178), ("TROLog", "TXT_KEY_WTP_TRO_BTN_LOG", BTN_LOG, 56 + 178 + 88)):
-			screen.setButtonGFC(szKind + str(iSlot), u"<font=2>" + localText.getText(szKey, ()) + u"</font>", "", iX + iOffset, self.HEAD_Y + 76, 82, 26, WidgetTypes.WIDGET_GENERAL, iData + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		for (szKind, szKey, iData, szRect) in (("TROStats", "TXT_KEY_WTP_TRO_BTN_STATS", BTN_STATS, "stats"), ("TROLog", "TXT_KEY_WTP_TRO_BTN_LOG", BTN_LOG, "log")):
+			(iBX, iBY, iBW, iBH) = self.getHeaderButtonRect(szRect)
+			screen.setButtonGFC(szKind + str(iSlot), u"<font=2>" + localText.getText(szKey, ()) + u"</font>", "", iX + iBX, self.HEAD_Y + iBY, iBW, iBH, WidgetTypes.WIDGET_GENERAL, iData + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 			screen.show(szKind + str(iSlot))
 		# right of it: what the transport does when enemies of its own kind come near (ships, or land units for wagons): stop and wait for
 		# orders, or go on with its routes and only keep out of their way
@@ -1489,7 +1505,8 @@ class CvTransportRoutesOverview:
 		szKey = "TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_STOP"
 		if dTransport.get("evade", False):
 			szKey = "TXT_KEY_WTP_TRANSPORT_OVERVIEW_DANGER_EVADE"
-		screen.setButtonGFC(szDanger, u"<font=2>" + localText.getText(szKey, ()) + u"</font>", "", iX + 56 + 178, self.HEAD_Y + 46, 170, 26, WidgetTypes.WIDGET_GENERAL, BTN_DANGER + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		(iBX, iBY, iBW, iBH) = self.getHeaderButtonRect("danger")
+		screen.setButtonGFC(szDanger, u"<font=2>" + localText.getText(szKey, ()) + u"</font>", "", iX + iBX, self.HEAD_Y + iBY, iBW, iBH, WidgetTypes.WIDGET_GENERAL, BTN_DANGER + iSlot, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 		screen.show(szDanger)
 
 	# the frame of a column behind its table: the panel of the tooltip box (rounded corners), down to the lower edge of the tooltip box (getTipRect). It starts below the upper edge of the table, behind the header band of the
@@ -1943,8 +1960,13 @@ class CvTransportRoutesOverview:
 		aTexts = []
 		aMarks = []
 		aOpens = []
+		b1080 = (1000 <= self.YResolution < 1400)
 		for i in range(len(aColumns)):
-			aTexts.append(localText.getText(aColumns[i], ()))
+			szHeadText = localText.getText(aColumns[i], ())
+			if b1080:
+				# (user 2026-12-19, 1080p only: no second header line in this table; the addition in brackets ("(tiles)") falls away instead)
+				szHeadText = re.sub(u"\\s*\\([^)]*\\)", u"", szHeadText)
+			aTexts.append(szHeadText)
 			if i == self.iOtherSortCol:
 				if self.bOtherSortDesc:
 					aMarks.append(u" v")
@@ -1958,7 +1980,7 @@ class CvTransportRoutesOverview:
 		# the rows are filled below, so nothing is lost)
 		self.removeWidget(screen, "TROPopupTable")
 		self.removeWidget(screen, "TROPopupHead")
-		iBand = CvTroLook.addHeadedTable(screen, "TROPopupTable", "TROPopupHead", aTexts, aWidths, aMarks, aOpens, iX, iHeadY, iTableW, self.TABLE_HEIGHT - 80)
+		iBand = CvTroLook.addHeadedTable(screen, "TROPopupTable", "TROPopupHead", aTexts, aWidths, aMarks, aOpens, iX, iHeadY, iTableW, self.TABLE_HEIGHT - 80, not b1080)
 		iColX = iX
 		for i in range(len(aColumns)):
 			# a transparent button over the header: the click sorts the table (the header of the game reports no clicks)
@@ -2222,21 +2244,25 @@ class CvTransportRoutesOverview:
 			if dTransport.get("otherAuto", False) and not dTransport.get("native", False):
 				aRects.append((iX, self.HEAD_Y, 48, 48, "TXT_KEY_WTP_TRO_TIP_OTHERAUTO", dTransport["autoName"]))
 			aRects.append((iX + 56, self.HEAD_Y + 2, self.COL_WIDTH - 56, 24, "TXT_KEY_WTP_TRO_TIP_NAME", None))
+			(iMX, iMY, iMW, iMH) = self.getHeaderButtonRect("manual")
 			if dTransport.get("manualSet", False):
-				aRects.append((iX + 56, self.HEAD_Y + 46, 170, 26, "TXT_KEY_WTP_TRO_TIP_MANUAL_UNDO", None))
+				aRects.append((iX + iMX, self.HEAD_Y + iMY, iMW, iMH, "TXT_KEY_WTP_TRO_TIP_MANUAL_UNDO", None))
 			elif dTransport["auto"] or self.getAssignedCount(dTransport) > 0:
-				aRects.append((iX + 56, self.HEAD_Y + 46, 170, 26, "TXT_KEY_WTP_TRO_TIP_MANUAL", None))
+				aRects.append((iX + iMX, self.HEAD_Y + iMY, iMW, iMH, "TXT_KEY_WTP_TRO_TIP_MANUAL", None))
 			szDanger = "TXT_KEY_WTP_TRO_TIP_DANGER_STOP"
 			if dTransport.get("evade", False):
 				szDanger = "TXT_KEY_WTP_TRO_TIP_DANGER_EVADE"
-			aRects.append((iX + 56 + 178, self.HEAD_Y + 46, 170, 26, szDanger, None))
+			(iDX, iDY, iDW, iDH) = self.getHeaderButtonRect("danger")
+			aRects.append((iX + iDX, self.HEAD_Y + iDY, iDW, iDH, szDanger, None))
 			if len(dTransport["routes"]) > 0 and not self.isStatsView(dTransport):
 				szAll = "TXT_KEY_WTP_TRO_TIP_SELECT_ALL"
 				if dTransport.get("selectUndo", None) is not None:
 					szAll = "TXT_KEY_WTP_TRO_TIP_SELECT_ALL_UNDO"
-				aRects.append((iX + 56, self.HEAD_Y + 76, 170, 26, szAll, None))
-			aRects.append((iX + 56 + 178, self.HEAD_Y + 76, 82, 26, "TXT_KEY_WTP_TRO_TIP_STATS", None))
-			aRects.append((iX + 56 + 178 + 88, self.HEAD_Y + 76, 82, 26, "TXT_KEY_WTP_TRO_TIP_LOG", None))
+				(iAX, iAY, iAW, iAH) = self.getHeaderButtonRect("all")
+				aRects.append((iX + iAX, self.HEAD_Y + iAY, iAW, iAH, szAll, None))
+			for (szRect, szTip) in (("stats", "TXT_KEY_WTP_TRO_TIP_STATS"), ("log", "TXT_KEY_WTP_TRO_TIP_LOG")):
+				(iSX, iSY, iSW, iSH) = self.getHeaderButtonRect(szRect)
+				aRects.append((iX + iSX, self.HEAD_Y + iSY, iSW, iSH, szTip, None))
 			if self.szPopup is None and not self.isStatsView(dTransport):
 				aRects.append((iX, self.TABLE_Y + self.STAT_HEAD_H, self.COL_WIDTH, self.TABLE_HEIGHT - self.STAT_HEAD_H, "TXT_KEY_WTP_TRO_TIP_ROUTES", None))
 		for (iX, iY, iW, iH, szKey, xArg) in aRects:
@@ -4106,14 +4132,26 @@ class CvTransportRoutesOverview:
 			# (one good by place: the card has its own title and hint, nothing of the table of the goods is drawn under it)
 			self.drawDetailTableByPlace(dDetail, iX, iY, iW, iH)
 			return
-		self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_TABLE", ()), iX, iY, iW, iH)
-		self.addChartText(u"<font=1>" + localText.getText("TXT_KEY_WTP_TRO_DT_HINT_TABLE", ()) + u"</font>", iX + 130, iY + 12, 400, 24)
+		iTop = 40 # (the table starts this far below the upper edge of the card, and ends 34 above its lower edge)
+		b1080 = (1000 <= self.YResolution < 1400)
+		if b1080:
+			# (user 2026-12-19, 1080p only: no title (the first column says that these are goods), the table starts at the top; the hint of the click is at the lower right,
+			# in the line of the period, and the margin stands between them)
+			iTop = 10
+			self.addChartPanel(None, iX, iY, iW, iH)
+			self.addChartText(u"<font=1>" + self.colorTag(self.getChartColor("COLOR_YELLOW", "COLOR_WHITE")) + localText.getText("TXT_KEY_WTP_TRO_DT_HINT_TABLE", ()) + u"</color></font>", iX + iW - 410, iY + iH - 26, 400, 22, CvUtil.FONT_RIGHT_JUSTIFY)
+		else:
+			self.addChartPanel(localText.getText("TXT_KEY_WTP_TRO_DT_TABLE", ()), iX, iY, iW, iH)
+			self.addChartText(u"<font=1>" + localText.getText("TXT_KEY_WTP_TRO_DT_HINT_TABLE", ()) + u"</font>", iX + 130, iY + 12, 400, 24)
 		tMargin = self.computeMargin(dDetail)
 		if tMargin is not None:
 			szGold = u"%c" % gc.getSymbolID(FontSymbols.GOLD_CHAR)
 			szMargin = localText.getText("TXT_KEY_WTP_TRO_DT_MARGIN", (self.groupDigits(tMargin[0]) + u"%", self.groupDigits(tMargin[1]) + szGold, self.groupDigits(tMargin[2]) + szGold))
 			szMarginName = "TROChartM" + self.nextChartId()
-			screen.addMultilineText(szMarginName, u"<font=2>" + szMargin + u"</font>", iX + 10, iY + 8, iW - 20, 28, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+			if b1080:
+				screen.addMultilineText(szMarginName, u"<font=1>" + szMargin + u"</font>", iX + 200, iY + iH - 26, iW - 200 - 430, 22, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
+			else:
+				screen.addMultilineText(szMarginName, u"<font=2>" + szMargin + u"</font>", iX + 10, iY + 8, iW - 20, 28, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_RIGHT_JUSTIFY)
 			self.aChartWidgets.append(szMarginName)
 		szTable = "TROChartTbl" + self.nextChartId()
 		aColumns = ["GOOD", "SOLD", "SELL", "BOUGHT", "BUY", "PROFIT", "COLONY", "DEAL"]
@@ -4141,14 +4179,14 @@ class CvTransportRoutesOverview:
 				aOpens.append(u"")
 		# (a heading that does not fit its column gets two lines: the first lines in a band of their own above the table, see CvTroLook.addHeadedTable)
 		szBand = "TROChartHd" + self.nextChartId()
-		iBand = CvTroLook.addHeadedTable(screen, szTable, szBand, aTexts, aWidths, aMarks, aOpens, iX + 10, iY + 40, iTableW, iH - 74)
+		iBand = CvTroLook.addHeadedTable(screen, szTable, szBand, aTexts, aWidths, aMarks, aOpens, iX + 10, iY + iTop, iTableW, iH - iTop - 34)
 		self.aChartWidgets.append(szBand)
 		self.aChartWidgets.append(szTable)
 		iColX = iX + 10
 		for i in range(len(aColumns)):
 			# a transparent button over the header: the click sorts the table (the header of the game reports no clicks)
 			szSortButton = "TROChartS" + self.nextChartId()
-			screen.setButtonGFC(szSortButton, u"", "", iColX, iY + 40, aWidths[i], iBand + CvTroLook.HEAD_H, WidgetTypes.WIDGET_GENERAL, BTN_DET_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
+			screen.setButtonGFC(szSortButton, u"", "", iColX, iY + iTop, aWidths[i], iBand + CvTroLook.HEAD_H, WidgetTypes.WIDGET_GENERAL, BTN_DET_SORT + i, -1, ButtonStyles.BUTTON_STYLE_LABEL)
 			self.aChartWidgets.append(szSortButton)
 			iColX += aWidths[i]
 		dYields = dDetail["yields"]
