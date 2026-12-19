@@ -250,6 +250,7 @@ class CvTransportRoutesOverview:
 		self.bSearchSelected = False # the field was clicked: the next key replaces the text
 		self.iDomainFilter = 0 # 0 land and sea, 1 land, 2 sea
 		self.iPopupCloseX = 0
+		self.iDefaultBoxY = 0
 		self.iDefaultBoxX = 0 # (the checkbox of the default page next to the X, for its help text)
 		self.szTipPending = None # the text that the cursor points at now and that is not shown yet (see updateTip)
 		self.fTipPending = 0.0
@@ -2160,7 +2161,7 @@ class CvTransportRoutesOverview:
 		if self.szPopup is not None:
 			aRects.append((self.iPopupCloseX, self.TABLE_Y + self.TABLE_HEIGHT - 34, 60, 30, "TXT_KEY_WTP_TRO_TIP_POPUP_CLOSE", None))
 			if self.szPopup == "total" and self.iTypeFilter != 4:
-				aRects.append((self.iDefaultBoxX, self.TABLE_Y + self.TABLE_HEIGHT - 34, 230, 30, "TXT_KEY_WTP_TRO_TIP_DEFAULT_PAGE", None))
+				aRects.append((self.iDefaultBoxX, self.iDefaultBoxY, 230, 30, "TXT_KEY_WTP_TRO_TIP_DEFAULT_PAGE", None))
 			# (the switches of the page and of the view, when the window has diagrams)
 			if self.tSwitches is not None:
 				aRects.append((self.tSwitches[0], self.tSwitches[1], 360, 30, "TXT_KEY_WTP_TRO_TIP_STATS_PAGE", None))
@@ -2777,7 +2778,13 @@ class CvTransportRoutesOverview:
 			szBox = u"[  ]"
 		szText = u"<font=2>" + szBox + u" " + localText.getText("TXT_KEY_WTP_TRO_DEFAULT_PAGE", ()) + u"</font>"
 		self.iDefaultBoxX = iRight - 230
-		self.getScreen().setButtonGFC("TROPopupDefault", szText, "", self.iDefaultBoxX, self.TABLE_Y + self.TABLE_HEIGHT - 34, 230, 30, WidgetTypes.WIDGET_GENERAL, BTN_DEFAULT_PAGE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+		self.iDefaultBoxY = self.TABLE_Y + self.TABLE_HEIGHT - 34
+		if 1000 <= self.YResolution < 1400 and self.tSwitches is not None:
+			# (user 2026-12-19, 1080p only: it would cover the page button, so it stands below it, on the light brown strip under the frame of the window, at the
+			# left edge of the page button; 1440p and 720p keep it next to the X)
+			self.iDefaultBoxX = self.tSwitches[0]
+			self.iDefaultBoxY = self.TABLE_Y + self.TABLE_HEIGHT + 8
+		self.getScreen().setButtonGFC("TROPopupDefault", szText, "", self.iDefaultBoxX, self.iDefaultBoxY, 230, 30, WidgetTypes.WIDGET_GENERAL, BTN_DEFAULT_PAGE, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 		self.getScreen().show("TROPopupDefault")
 
 	# takes the window away and shows the tables again
