@@ -1256,7 +1256,11 @@ class CvTransportRoutesOverview:
 		self.PASSENGER_SIZE = 24 # the icons of the passengers in the line below the cargo
 		self.PASSENGER_MAX = max(1, self.COL_WIDTH / (self.PASSENGER_SIZE + 2))
 		self.ORDERS_H = 84
-		if self.YResolution >= 1060: # (1440p and 1080p, user 2026-12-19; 720p: not adapted)
+		if 1000 <= self.YResolution < 1400:
+			# (user 2026-12-19, 1080p only: the area of the cyan text (cargo and order) is low, the icons of the units and everything below move up; the columns are wider
+			# there, so the order wraps rarely)
+			self.ORDERS_H = 66
+		elif self.YResolution >= 1060: # (1440p, user 2026-12-19; 720p: not adapted)
 			self.ORDERS_H += 110
 		self.HEAD_Y = self.ORDERS_Y + self.ORDERS_H + 4
 		self.TABLE_Y = self.HEAD_Y + self.HEADER_HEIGHT - 6
@@ -3406,6 +3410,9 @@ class CvTransportRoutesOverview:
 		iH = 84
 		b1080 = (1000 <= self.YResolution < 1400)
 		bTall = (b1080 and not self.bStatsDetails)
+		bSmall = (b1080 and self.bStatsDetails)
+		if bSmall:
+			iH = 66 # (user 2026-12-19, 1080p only, on the details: low tiles with smaller fonts, so that the diagrams and the table below get more height)
 		if bTall:
 			iH = 136 # (user 2026-12-19, 1080p only, on the overview: five tiles (without the margin) that are higher, with room for two lines in each text)
 		iTurns = max(1, aData[0])
@@ -3505,7 +3512,17 @@ class CvTransportRoutesOverview:
 				szFont = u"2"
 			elif iSeen > 10:
 				szFont = u"3b"
-			if bTall:
+			if bSmall:
+				if iSeen > 18:
+					szFont = u"1"
+				else:
+					szFont = u"3b"
+					if iSeen > 14:
+						szFont = u"2"
+				self.addChartText(u"<font=1>" + self.cutText(localText.getText(szKey, ()), 40) + u"</font>", iTileX + 10, iY + 3, iTileW - 20, 18)
+				self.addChartText(u"<font=" + szFont + u">" + self.colorTag(cColor) + szValue + u"</color></font>", iTileX + 10, iY + 19, iTileW - 20, 28)
+				self.addChartText(u"<font=1>" + self.cutText(szSub, 60) + u"</font>", iTileX + 10, iY + 46, iTileW - 20, 18)
+			elif bTall:
 				# (higher tile: the title, the figure and the text below it have two lines each; the narrow tile takes smaller fonts for the long figures)
 				if iSeen > 7:
 					szFont = u"2"
@@ -3563,8 +3580,15 @@ class CvTransportRoutesOverview:
 			self.addChartText(localText.getText("TXT_KEY_WTP_TRO_DT_NO_DATA", ()), iX, iY, iW, 60)
 			return
 		iGap = 12
-		iRow1H = (iH - 2 * iGap) * 30 / 100
-		iRow2H = (iH - 2 * iGap) * 34 / 100
+		iPercent1 = 30
+		iPercent2 = 34
+		if 1000 <= self.YResolution < 1400:
+			# (user 2026-12-19, 1080p only: smaller gaps and a smaller middle row, so that the curve and the table of the goods get more height)
+			iGap = 8
+			iPercent1 = 30
+			iPercent2 = 29
+		iRow1H = (iH - 2 * iGap) * iPercent1 / 100
+		iRow2H = (iH - 2 * iGap) * iPercent2 / 100
 		iRow3H = iH - 2 * iGap - iRow1H - iRow2H
 		iThirdW = (iW - 2 * iGap) / 3
 		iY2 = iY + iRow1H + iGap
