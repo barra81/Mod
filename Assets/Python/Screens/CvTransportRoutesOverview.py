@@ -236,7 +236,8 @@ class CvTransportRoutesOverview:
 		self.bRenameWatch = False
 		self.aShownRoutes = {} # slot -> the routes in the order of the rows
 		self.aVisible = [] # indices of the transports that pass the filters
-		self.iTypeFilter = 1 # 0 trade routes (R: transports with assigned routes), 1 fully automatic (Shift+Alt+C, the standard when the window opens), 2 native trade / native supply automation,
+		self.iTypeFilter = 1 # 0 trade routes (R: transports with assigned routes), 1 fully automatic (Shift+Alt+C), 2 native trade / native supply automation,
+		# 4 other automations / on their way (the group a new opening starts with, see pickOtherGroup),
 		# 3 manual transports (not fully automatic and without an assigned route: moved by hand, or with another automation such as treasures; the place to give a transport its first routes)
 		self.iMiniBottom = 0
 		self.szTip = None # the text in the box below the minimap
@@ -440,10 +441,14 @@ class CvTransportRoutesOverview:
 			iFocusUnit = self.focusTransport(iFocusUnit)
 		else:
 			iFocusUnit = -1
-		# a new opening (not the return from the window of the markets) starts with the statistics of all transports of the first group that has statistics (see pickStatsGroup)
+		# a new opening (not the return from the window of the markets) starts (user 2026-12-20) with the group "other automations / on their way" and the table of all its units
+		# (the page of all transports of the group), as far as the group has units; without units: the statistics of all transports of the first group that has statistics
+		# (see pickStatsGroup)
 		bOpenTotal = False
 		if tRestore is None and iFocusUnit < 0:
-			iPicked = self.pickStatsGroup()
+			iPicked = self.pickOtherGroup()
+			if iPicked < 0:
+				iPicked = self.pickStatsGroup()
 			if iPicked >= 0:
 				self.iTypeFilter = iPicked
 				bOpenTotal = True
@@ -882,6 +887,18 @@ class CvTransportRoutesOverview:
 	# the group that the window opens with: the first one that has statistics, in the order fully automatic, trade routes, manual (with another automation), native trade (land and
 	# sea together); -1: none has statistics yet. Early in the game only the manual transports may have some, as soon as the fully automatic ones or those with routes have them they
 	# come first
+	# the group "other automations / on their way" (4), when it has units in the choice of land and sea (the default of a new opening), else -1
+	def pickOtherGroup(self):
+		iOld = self.iTypeFilter
+		self.iTypeFilter = 4
+		iFound = -1
+		for dTransport in self.Transports:
+			if self.inGroup(dTransport):
+				iFound = 4
+				break
+		self.iTypeFilter = iOld
+		return iFound
+
 	def pickStatsGroup(self):
 		iOld = self.iTypeFilter
 		iFound = -1
