@@ -2490,8 +2490,8 @@
 			<iHurryCostModifier>0</iHurryCostModifier>
 			<iAdvancedStartCost>-1</iAdvancedStartCost>
 			<iAdvancedStartCostIncrease>0</iAdvancedStartCostIncrease>
-			<iProfessionOutput>5</iProfessionOutput>
-			<iMaxWorkers>5</iMaxWorkers>
+			<iProfessionOutput>2</iProfessionOutput>
+			<iMaxWorkers>2</iMaxWorkers>
 			<iMinAreaSize>-1</iMinAreaSize>
 			<iConquestProb>100</iConquestProb>
 			<iCitiesPrereq>0</iCitiesPrereq>
@@ -2516,7 +2516,7 @@
 			<YieldChanges>
 				<YieldChange>
 					<YieldType>YIELD_CULTURE</YieldType>
-					<iYieldChange>5</iYieldChange>
+					<iYieldChange>2</iYieldChange>
 				</YieldChange>
 			</YieldChanges>
 			<YieldModifiers/>

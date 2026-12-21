@@ -549,6 +549,16 @@
 		<iDefineIntVal>300</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- bargaining when selling to natives: up to this percent of the first offer the price rises by PRICE_INCREASE_BARGAIN_SELL per bargain -->
+		<DefineName>BARGAIN_SELL_SOFT_CAP_PERCENT</DefineName>
+		<iDefineIntVal>200</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- above the soft cap each bargain only closes a small part of the gap to this percent of the first offer, which is never exceeded -->
+		<DefineName>BARGAIN_SELL_MAX_PERCENT</DefineName>
+		<iDefineIntVal>350</iDefineIntVal>
+	</Define>
+	<Define>
 		<DefineName>MAX_NATIVE_BARGAIN_MODIFIER</DefineName>
 		<iDefineIntVal>75</iDefineIntVal>
 	</Define>
@@ -660,8 +670,13 @@
 		<iDefineIntVal>10</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- percentage of the normal starting gold (incl. unspent advanced start points) natives receive -->
+		<DefineName>NATIVE_STARTING_GOLD_PERCENT</DefineName>
+		<iDefineIntVal>70</iDefineIntVal>
+	</Define>
+	<Define>
 		<DefineName>PER_ROUND_PER_VILLAGE_INCOME_MAX</DefineName>
-		<iDefineIntVal>10</iDefineIntVal>
+		<iDefineIntVal>7</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>PER_VILLAGE_FEATURE_GENERATION_LIMIT</DefineName>
@@ -813,7 +828,7 @@
 	</Define>
 	<Define>
 		<DefineName>MISSIONARY_THRESHOLD</DefineName>
-		<iDefineIntVal>2000</iDefineIntVal>
+		<iDefineIntVal>833</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>TRADE_POST_MESTIZO_THRESHOLD</DefineName>
@@ -1254,7 +1269,12 @@
 	</Define>
 	<Define>
 		<DefineName>TRADE_POST_GOLD_PER_NATIVE</DefineName>
-		<iDefineIntVal>8</iDefineIntVal>
+		<iDefineIntVal>7</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- percent of the trade post gold (TRADE_POST_GOLD_PER_NATIVE) that is actually earned -->
+		<DefineName>TRADE_POST_GOLD_PERCENT</DefineName>
+		<iDefineIntVal>80</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>CHANCE_PENALTY_OTHER_TRADE_POST_ALREADY_EXISTS</DefineName>
@@ -1814,5 +1834,10 @@
 		<!-- WTP: the pirate ships of the barbarian player (Wild Animals) have at most this many moves -->
 		<DefineName>PIRATE_BARBARIAN_MOVES</DefineName>
 		<iDefineIntVal>7</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- WTP: land units of the natives: this much less terrain movement cost (forests, jungles, hills, peaks; a plot costs at least 1) -->
+		<DefineName>NATIVE_EXTRA_MOVE_DISCOUNT</DefineName>
+		<iDefineIntVal>1</iDefineIntVal>
 	</Define>
 </Civ4Defines>

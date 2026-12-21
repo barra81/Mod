@@ -6933,7 +6933,9 @@ int CvUnit::getNativeTradePostSuccessPercent() const
 	if (pCity == NULL || !pCity->isNative())
 	{
 		//Old Code
-		return GET_PLAYER(getOwnerINLINE()).getNativeTradePostSuccessPercent() * (100 + (getUnitInfo().getNativeTradeRateModifier() * GLOBAL_DEFINE_TRADER_RATE_EFFECT_ON_SUCCESS / 100)) / 100;
+		// WTP: less with every trade post of the player (CvPlayer::getTradePostCountPenalty)
+		return std::max(0, GET_PLAYER(getOwnerINLINE()).getNativeTradePostSuccessPercent() * (100 + (getUnitInfo().getNativeTradeRateModifier() * GLOBAL_DEFINE_TRADER_RATE_EFFECT_ON_SUCCESS / 100)) / 100
+			- GET_PLAYER(getOwnerINLINE()).getTradePostCountPenalty());
 	}
 
 	// 1. Find out how many missions already exist at this Native-Nation -> Missioning Rate
@@ -6985,6 +6987,8 @@ int CvUnit::getNativeTradePostSuccessPercent() const
 	totalChance = totalChance + attitudeChanceImprovement * (attitudeNativeToTradePostPlayer - attitudeNativeToOldTradePostPlayer);
 	//now substract the penalty for exising trade post
 	totalChance = totalChance - penaltyExisingTradePost;
+	// WTP (user 2026-10-24): less with every trade post the player has already (1% each, 2% each from the 8th on)
+	totalChance = totalChance - GET_PLAYER(getOwnerINLINE()).getTradePostCountPenalty();
 
 	if (totalChance > maxChance)
 	{
@@ -12503,6 +12507,17 @@ void CvUnit::changeExtraMoves(int iChange)
 
 int CvUnit::getExtraMoveDiscount() const
 {
+	// WTP (user 2026-12-13): the land units of the natives know the land: NATIVE_EXTRA_MOVE_DISCOUNT less terrain cost
+	// (forests, jungles, hills, peaks; a plot never costs less than 1)
+	static int iNativeDiscount = -1;
+	if (iNativeDiscount < 0)
+	{
+		iNativeDiscount = std::max(0, GC.getDefineINT("NATIVE_EXTRA_MOVE_DISCOUNT"));
+	}
+	if (iNativeDiscount > 0 && getDomainType() == DOMAIN_LAND && getOwnerINLINE() != NO_PLAYER && GET_PLAYER(getOwnerINLINE()).isNative())
+	{
+		return m_movementAbility.m_iExtraMoveDiscount + iNativeDiscount;
+	}
 	return m_movementAbility.m_iExtraMoveDiscount;
 }
 
