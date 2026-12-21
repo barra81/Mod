@@ -14919,6 +14919,42 @@ void CvPlayer::refreshQuestMessages()
 	gDLL->getInterfaceIFace()->dirtyTurnLog(getID());
 }
 
+// WTP (user 2026-12-21): a quest of the kind "build N buildings" (its trigger of the end has the start quest as prerequisite event and a number of buildings of some
+// building classes): the trigger of its end, or NO_EVENTTRIGGER; the number of the buildings that the player has counts as the game itself counts it for the trigger
+// (the sum of getBuildingClassCount over the classes, see isEventTriggerPossible)
+static EventTriggerTypes getQuestBuildingTrigger(EventTypes eQuestEvent)
+{
+	static std::map<int, int> s_mapQuestBuildingTrigger;
+	std::map<int, int>::const_iterator it = s_mapQuestBuildingTrigger.find((int)eQuestEvent);
+	if (it != s_mapQuestBuildingTrigger.end())
+	{
+		return (EventTriggerTypes)it->second;
+	}
+	int iFound = (int)NO_EVENTTRIGGER;
+	for (int iTrigger = 0; iTrigger < GC.getNumEventTriggerInfos() && iFound == (int)NO_EVENTTRIGGER; ++iTrigger)
+	{
+		const CvEventTriggerInfo& kLoop = GC.getEventTriggerInfo((EventTriggerTypes)iTrigger);
+		if (kLoop.getNumBuildings() <= 0 || kLoop.getBuildingsRequired().getLength() <= 0)
+		{
+			continue;
+		}
+		const InfoArray<EventTypes>& aPrereq = kLoop.getPrereqEvents();
+		for (int i = 0; i < aPrereq.getLength(); ++i)
+		{
+			if (aPrereq.getEvent(i) == eQuestEvent)
+			{
+				iFound = iTrigger;
+				break;
+			}
+		}
+	}
+	s_mapQuestBuildingTrigger[(int)eQuestEvent] = iFound;
+	return (EventTriggerTypes)iFound;
+}
+
+// the last number of buildings that was shown per (player, quest): a change of it counts as a change of the quest (the turn of the last change in the list); not saved
+static std::map<std::pair<int, int>, int> s_mapQuestBuiltSeen;
+
 // WTP: the running quests (events with isQuest) for the quest list of the message panel (CvMainInterface.py): per line quest id, turn of the start, turn of the last change
 // of its text (the start turn if it did not change), the text with the current standings (made as refreshQuestMessages makes it; the lines of the text are
 // separated by the character 0x1f, the lines of the result by a line break; fifth field: the text of the popup of the quest). The change of the text is noticed here too, so the list is up to date during the turn
@@ -14962,12 +14998,41 @@ CvWString CvPlayer::getQuestListData() const
 		{
 			iUpdate = itUpdate->second;
 		}
+		// (user 2026-12-21) a quest "build N buildings": the line "built so far: x of N" in yellow; a change of x is a change of the quest. The kind of the
+		// quest for the order of the list: 1 a trade race, 2 a building quest, 0 the rest
+		const CvString szEventType = kEvent.getType();
+		int iKind = (szEventType.find("_TRADE_QUEST_") != CvString::npos && szEventType.find("_START") != CvString::npos) ? 1 : 0;
+		CvWString szBuiltLine;
+		const EventTriggerTypes eBuildTrigger = getQuestBuildingTrigger(eEvent);
+		if (eBuildTrigger != NO_EVENTTRIGGER)
+		{
+			const CvEventTriggerInfo& kBuild = GC.getEventTriggerInfo(eBuildTrigger);
+			int iBuilt = 0;
+			for (int i = 0; i < kBuild.getBuildingsRequired().getLength(); ++i)
+			{
+				iBuilt += getBuildingClassCount(kBuild.getBuildingsRequired().getBuildingClass(i));
+			}
+			iKind = 2;
+			szBuiltLine = CvWString(L"<color=255,255,0,255>") + gDLL->getText("TXT_KEY_WTP_QUEST_BUILT_PROGRESS", iBuilt, kBuild.getNumBuildings()) + CvWString(L"</color>");
+			const std::pair<int, int> keyBuilt((int)getID(), iId);
+			std::map<std::pair<int, int>, int>::const_iterator itSeen = s_mapQuestBuiltSeen.find(keyBuilt);
+			if (itSeen != s_mapQuestBuiltSeen.end() && itSeen->second != iBuilt)
+			{
+				pThis->m_mapQuestUpdateTurn[iId] = iTurn;
+				iUpdate = iTurn;
+			}
+			s_mapQuestBuiltSeen[keyBuilt] = iBuilt;
+		}
 		for (size_t i = 0; i < szText.length(); ++i)
 		{
 			if (szText[i] == L'\n' || szText[i] == L'\r')
 			{
 				szText[i] = L'\x1f';
 			}
+		}
+		if (!szBuiltLine.empty())
+		{
+			szText += L"\x1f" + szBuiltLine;
 		}
 		if (!szResult.empty())
 		{
@@ -14989,7 +15054,11 @@ CvWString CvPlayer::getQuestListData() const
 				szPopup[i] = L' ';
 			}
 		}
-		szResult += L"\t" + szPopup;
+		if (!szBuiltLine.empty())
+		{
+			szPopup += L"\x1f" + szBuiltLine;
+		}
+		szResult += L"\t" + szPopup + CvWString::format(L"\t%d", iKind);
 	}
 	return szResult;
 }

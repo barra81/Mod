@@ -9491,6 +9491,12 @@
 		<Russian>[COLOR_FONT_CREAM]Активных заданий нет.[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_QUEST_BUILT_PROGRESS</Tag>
+		<English>Built so far: %d1_Built of %d2_Needed</English>
+		<German>Bisher gebaut: %d1_Built von %d2_Needed</German>
+		<Russian>Построено: %d1_Built из %d2_Needed</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURN</Tag>
 		<English>[COLOR_FONT_CREAM]Since turn %d1_Start[COLOR_REVERT]</English>
 		<German>[COLOR_FONT_CREAM]Seit Runde %d1_Start[COLOR_REVERT]</German>

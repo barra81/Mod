@@ -13235,6 +13235,59 @@ def _writeTradeQuestLeaderStore(player, leaders):
 	iEnd = iEnd + len(TRADE_QUEST_LEADER_SUFFIX)
 	player.setScriptData(szData[:iStart] + szNew + szData[iEnd:])
 
+def getRaceQuestLines(iPlayer):
+	# (user 2026-12-21) the lines of the quest list (message panel) for the trade races that someone else began: the game makes the quest of a race only for the
+	# player who first sold enough ("race is on" is a message for all), so the others did not see the race in the quest list. A race is shown as long as
+	# another player has its start quest and nobody has finished it (its DONE event). Line: id, start turn, turn of the last change, text (lines separated by
+	# the character 0x1f), popup (empty), kind 1 (trade race); the lines are joined by a new line
+	szResult = u""
+	try:
+		player = gc.getPlayer(iPlayer)
+		if player is None or player.isNone() or not player.isPlayable() or player.isNative() or player.isEurope():
+			return szResult
+		Speed = gc.getGameSpeedInfo(CyGame().getGameSpeedType())
+		iTurn = CyGame().getGameTurn()
+		for iEvent, szType, eLocation, iYield, szLocationKey in _getTradeQuestStartInfos():
+			if player.getEventOccured(iEvent) is not None:
+				continue # (his own quest is in the list already)
+			event = gc.getEventInfo(iEvent)
+			iStart = -1
+			iDone = gc.getInfoTypeForString(szType[:-6] + "_DONE_1")
+			bOver = False
+			for iOther in range(gc.getMAX_PLAYERS()):
+				other = gc.getPlayer(iOther)
+				if other is None or other.isNone() or not other.isAlive() or iOther == iPlayer:
+					continue
+				if iDone >= 0 and other.getEventOccured(iDone) is not None:
+					bOver = True
+				kData = other.getEventOccured(iEvent)
+				if kData is not None and (iStart < 0 or kData.iTurn < iStart):
+					iStart = kData.iTurn
+			if bOver or iStart < 0:
+				continue
+			szYield = gc.getYieldInfo(iYield).getChar()
+			szLines = localText.getText(event.getDescription(), ())
+			iQuantity = event.getGenericParameter(3) * Speed.getStoragePercent() / 100
+			szHelp = ""
+			if iQuantity > 0:
+				if szType.find("EVENT_EUROPE_") == 0:
+					szKey = "TXT_KEY_EVENT_EUROPE_TRADE_YIELD_AND_TARGET_AMOUNT_HELP"
+				elif szType.find("EVENT_AFRICA_") == 0:
+					szKey = "TXT_KEY_EVENT_AFRICA_TRADE_YIELD_AND_TARGET_AMOUNT_HELP"
+				else:
+					szKey = "TXT_KEY_EVENT_PORTROYAL_TRADE_YIELD_AND_TARGET_AMOUNT_HELP"
+				if iYield == gc.getInfoTypeForString("YIELD_TRADE_GOODS") or iYield == gc.getInfoTypeForString("YIELD_LUXURY_GOODS"):
+					szKey = szKey + "_BUY"
+				szHelp += "\n" + localText.getText(szKey, (iQuantity, szYield))
+			szHelp = _appendTradeQuestStandings(szHelp, iYield, eLocation, iPlayer)
+			szLines = (szLines + szHelp).replace("\r", "").replace("\t", " ").replace("\n", u"\x1f")
+			if szResult != u"":
+				szResult += u"\n"
+			szResult += u"%d\t%d\t%d\t%s\t\t1" % (100000 + iEvent, iStart, iStart, szLines)
+	except:
+		pass
+	return szResult
+
 def checkTradeQuestLeadershipChanges(iPlayer):
 	# Event-log ping when someone takes the lead on a first-to-ship quest the human already has.
 	player = gc.getPlayer(iPlayer)

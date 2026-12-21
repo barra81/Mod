@@ -12995,6 +12995,15 @@ class CvMainInterface:
 		except:
 			pass
 		try:
+			import CvRandomEventInterface
+			szRaces = CvRandomEventInterface.getRaceQuestLines(gc.getGame().getActivePlayer())
+			if szRaces != u"":
+				if szData != u"":
+					szData += u"\n"
+				szData += szRaces
+		except:
+			pass
+		try:
 			import CvMarketBoom
 			szBoom = CvMarketBoom.getQuestLine(gc.getGame().getActivePlayer())
 			if szBoom != u"":
@@ -13009,7 +13018,7 @@ class CvMainInterface:
 	def getQuestEntries( self, szData ):
 		aEntries = []
 		for szLine in szData.split(u"\n"):
-			aParts = szLine.split(u"\t", 4)
+			aParts = szLine.split(u"\t", 5)
 			if len(aParts) < 4:
 				continue
 			try:
@@ -13023,8 +13032,16 @@ class CvMainInterface:
 			szPopup = u""
 			if len(aParts) > 4:
 				szPopup = u"\n".join([szPart for szPart in aParts[4].split(u"\x1f")]).strip()
-			aEntries.append((iId, iStart, iUpdate, aTexts, szPopup))
-		aEntries.sort(lambda a, b: cmp(b[1], a[1]) or cmp(b[0], a[0]))
+			iKind = 0 # 1 a trade race, 2 a building quest (from the DLL; the market boom and the rest 0)
+			if len(aParts) > 5:
+				try:
+					iKind = int(aParts[5])
+				except:
+					iKind = 0
+			aEntries.append((iId, iStart, iUpdate, aTexts, szPopup, iKind))
+		# (user 2026-12-21) the order: the newest change first (the turn of the last update, the ones of that turn too: races, then building quests, then the rest),
+		# below them the older ones the same way
+		aEntries.sort(lambda a, b: cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
 		return aEntries
 
 	# the message panel with the list of the running quests (trade races with the standings, orders of the king, of the church and of the founding fathers, event
@@ -13043,7 +13060,7 @@ class CvMainInterface:
 			if aEntries[iEntry][4] != u"":
 				self.dMessageTips[iEntry] = aEntries[iEntry][4]
 		for iEntry in range(len(aEntries)):
-			(iId, iStart, iUpdate, aTexts, szPopup) = aEntries[iEntry]
+			(iId, iStart, iUpdate, aTexts, szPopup, iKind) = aEntries[iEntry]
 			szTitleColor = u"<color=255,255,0,255>" # (the title of a quest is yellow; the market boom has the magenta of its message)
 			if len(aTexts) > 0 and aTexts[0].startswith(self.WTP_QUEST_MAGENTA):
 				aTexts[0] = aTexts[0][len(self.WTP_QUEST_MAGENTA):]
