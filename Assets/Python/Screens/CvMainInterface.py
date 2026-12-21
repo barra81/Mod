@@ -3335,7 +3335,7 @@ class CvMainInterface:
 					screen.setLabel(szName + "Sign", "Background", (u"<font=%s>%s</font>" % (iHudFont, szSign)), CvUtil.FONT_RIGHT_JUSTIFY, iSignX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 					screen.setLabel(szName + "Amount", "Background", (u"<font=%s>%s</font>" % (iHudFont, szAmount)), CvUtil.FONT_RIGHT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 					screen.setLabel(szName + "Rest", "Background", (u"<font=%s>%s</font>" % (iHudFont, szRest)), CvUtil.FONT_LEFT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-				self.drawExpertAutoBuy(screen, ePlayer)
+				self.drawExpertAutoBuy(screen, ePlayer, iLineY2 + (iLineY2 - iLineY1))
 
 		return 0
 
@@ -14302,7 +14302,7 @@ class CvMainInterface:
 	# WTP: city screen: the colony takes colonists of the job automation (the screen shows the new state at once, the game state
 	# follows with the network message)
 	# expert queue: "[X] Buy experts: 500 reserve  -  +" under the gold (top left); only for the active player
-	def drawExpertAutoBuy( self, screen, ePlayer ):
+	def drawExpertAutoBuy( self, screen, ePlayer, iY ):
 		if ePlayer != gc.getGame().getActivePlayer():
 			self.hideExpertAutoBuy(screen)
 			return
@@ -14318,10 +14318,10 @@ class CvMainInterface:
 			else:
 				iReserve = self.iExpertReservePending
 		szText = szBox + u" " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (iReserve,))
-		screen.setText("ExpertAutoBuyText", "Background", self.setFontSize(szText, 0), CvUtil.FONT_LEFT_JUSTIFY, 17, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
-		iArrowX = 17 + CyInterface().determineWidth(u"[X] " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (999999,))) + 16
-		screen.setText("ExpertReserveDown", "Background", self.setFontSize(u"-", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
-		screen.setText("ExpertReserveUp", "Background", self.setFontSize(u"+", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 28, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
+		screen.setText("ExpertAutoBuyText", "Background", self.setFontSize(szText, 0), CvUtil.FONT_LEFT_JUSTIFY, self.getHudLeft(), iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
+		iArrowX = self.getHudLeft() + CyInterface().determineWidth(u"[X] " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (999999,))) + 16
+		screen.setText("ExpertReserveDown", "Background", self.setFontSize(u"-", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
+		screen.setText("ExpertReserveUp", "Background", self.setFontSize(u"+", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 28, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
 
 	def hideExpertAutoBuy( self, screen ):
 		screen.hide("ExpertAutoBuyText")
