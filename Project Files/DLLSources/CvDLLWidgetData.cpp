@@ -2432,6 +2432,7 @@ static void wtpAppendHarbourShips(CvWStringBuffer& szBuffer, int iHarbour)
 	std::map<int, int> mapBack; // turns left -> ships
 	std::map<int, int> mapShipTurns; // id of a ship on the way there -> its turns left (to find its cargo)
 	std::map<int, std::vector<int> > mapOnBoard; // id of a ship on the way there -> the goods on board
+	std::map<int, int> mapTreasure; // id of a ship on the way to Europe -> the gold of the treasures on board (user 2026-12-21: counts as goods do, minus the tax)
 	int iLoop;
 	for (CvUnit* pShip = kPlayer.firstUnit(&iLoop); pShip != NULL; pShip = kPlayer.nextUnit(&iLoop))
 	{
@@ -2457,13 +2458,22 @@ static void wtpAppendHarbourShips(CvWStringBuffer& szBuffer, int iHarbour)
 	{
 		for (CvUnit* pCargo = kPlayer.firstUnit(&iLoop); pCargo != NULL; pCargo = kPlayer.nextUnit(&iLoop))
 		{
-			if (pCargo->getYield() == NO_YIELD || pCargo->getYieldStored() <= 0 || pCargo->getTransportUnit() == NULL)
+			if (pCargo->getYieldStored() <= 0 || pCargo->getTransportUnit() == NULL)
 			{
 				continue;
 			}
 			const int iShipId = pCargo->getTransportUnit()->getID();
 			if (mapShipTurns.find(iShipId) == mapShipTurns.end())
 			{
+				continue;
+			}
+			if (pCargo->getYield() == NO_YIELD)
+			{
+				// a treasure (only Europe buys them): what the treasury gets is its gold less the tax (as in CvPlayer::sellYieldUnitToEurope)
+				if (iHarbour == 0 && pCargo->getUnitInfo().isTreasure())
+				{
+					mapTreasure[iShipId] += pCargo->getYieldStored() - (pCargo->getYieldStored() * kPlayer.getTaxRate()) / 100;
+				}
 				continue;
 			}
 			std::vector<int>& aiOnBoard = mapOnBoard[iShipId];
@@ -2481,6 +2491,10 @@ static void wtpAppendHarbourShips(CvWStringBuffer& szBuffer, int iHarbour)
 				}
 			}
 			mapTo[mapShipTurns[it->first]].second += iValue;
+		}
+		for (std::map<int, int>::const_iterator itT = mapTreasure.begin(); itT != mapTreasure.end(); ++itT)
+		{
+			mapTo[mapShipTurns[itT->first]].second += itT->second;
 		}
 	}
 	if (!mapTo.empty())
