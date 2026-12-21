@@ -9457,7 +9457,8 @@ void CvCity::doSpecialists()
 		{
 			const CvUnit* const pGarrison = ::getUnit(pUnitNode->m_data);
 			pUnitNode = plot()->nextUnitNode(pUnitNode);
-			if (pGarrison != NULL && pGarrison->getOwnerINLINE() == getOwnerINLINE() && pGarrison->getGarrisonTurns() >= CvUnit::GARRISON_TEACH_TURNS)
+			if (pGarrison != NULL && pGarrison->getOwnerINLINE() == getOwnerINLINE() && pGarrison->getGarrisonTurns() >= CvUnit::GARRISON_TEACH_TURNS
+				&& pGarrison->isGarrisonTeachable())
 			{
 				const UnitTypes eUnit = pGarrison->getUnitType();
 				if (setExisting.find(eUnit) == setExisting.end())

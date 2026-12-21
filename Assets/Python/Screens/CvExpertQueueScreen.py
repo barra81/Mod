@@ -348,6 +348,33 @@ class CvExpertQueueScreen:
 		screen.setTableText(self.ADD_TABLE, 1, iRow, szInfo, "", WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 		self.lAddRows.append((iKind, iData))
 
+	def europeSortKey(self, iUnit):
+		# (user 2026-12-21) the order of the purchase list of the European harbour (CvDLLButtonPopup::launchPurchaseEuropeUnitPopup): indentured servant, free colonist,
+		# pioneer, then the groups specialists, settlers and special people (cost 2000 and more), soldiers, ships, warships, supplies, each one alphabetically
+		kUnit = gc.getUnitInfo(iUnit)
+		iClass = kUnit.getUnitClassType()
+		if iClass == gc.getInfoTypeForString("UNITCLASS_INDENTURED_SERVANT"):
+			return (0, 0, u"")
+		if iClass == gc.getInfoTypeForString("UNITCLASS_COLONIST"):
+			return (0, 1, u"")
+		if iClass == gc.getInfoTypeForString("UNITCLASS_PIONEER"):
+			return (0, 2, u"")
+		iAI = kUnit.getDefaultUnitAIType()
+		if kUnit.getDomainType() == DomainTypes.DOMAIN_SEA:
+			if iAI == UnitAITypes.UNITAI_COMBAT_SEA or iAI == UnitAITypes.UNITAI_PIRATE_SEA:
+				iGroup = 5
+			else:
+				iGroup = 4
+		elif kUnit.getDomainType() != DomainTypes.DOMAIN_LAND:
+			iGroup = 6
+		elif iAI == UnitAITypes.UNITAI_DEFENSIVE or iAI == UnitAITypes.UNITAI_OFFENSIVE:
+			iGroup = 3
+		elif iAI == UnitAITypes.UNITAI_SETTLER or abs(kUnit.getEuropeCost()) >= 2000:
+			iGroup = 2
+		else:
+			iGroup = 1
+		return (iGroup, 0, kUnit.getDescription().lower())
+
 	def fillCityJobs(self, pCity):
 		# Jobs of this colony: every building job of its buildings, plus the field jobs worked right now.
 		# Field jobs added here use "any field"; a specific field is requested in the colony screen.
@@ -367,6 +394,7 @@ class CvExpertQueueScreen:
 			if pUnit.getUnitType() == player.getExpertUnitForProfession(iProfession):
 				dExperts[iProfession] = dExperts.get(iProfession, 0) + 1
 
+		lJobRows = []
 		for iProfession in range(gc.getNumProfessionInfos()):
 			kProfession = gc.getProfessionInfo(iProfession)
 			if not kProfession.isCitizen() or not kCiv.isValidProfession(iProfession):
@@ -384,7 +412,10 @@ class CvExpertQueueScreen:
 
 			szText = gc.getUnitInfo(iExpert).getDescription() + u" - " + kProfession.getDescription()
 			szInfo = localText.getText("TXT_KEY_EXPERT_QUEUE_WORKED_BY", (dWorked.get(iProfession, 0), dExperts.get(iProfession, 0), player.countExpertQueueEntries(pCity.getID(), iProfession, -1)))
-			self.addRow(iExpert, szText, szInfo, ROW_ADD_JOB, iProfession)
+			lJobRows.append((self.europeSortKey(iExpert), szText.lower(), iExpert, szText, szInfo, iProfession))
+		lJobRows.sort()
+		for aRow in lJobRows:
+			self.addRow(aRow[2], aRow[3], aRow[4], ROW_ADD_JOB, aRow[5])
 
 	def fillFreeExperts(self, pCity):
 		# every teachable expert without a job (soldiers, pioneers, ...): it only walks to the colony,
@@ -400,9 +431,9 @@ class CvExpertQueueScreen:
 		for iUnit in range(gc.getNumUnitInfos()):
 			if player.isExpertQueueTeachable(iUnit):
 				kUnit = gc.getUnitInfo(iUnit)
-				lUnits.append((kUnit.NBMOD_GetTeachLevel(), kUnit.getDescription(), iUnit))
+				lUnits.append((self.europeSortKey(iUnit), kUnit.NBMOD_GetTeachLevel(), kUnit.getDescription(), iUnit))
 		lUnits.sort()
-		for (iLevel, szName, iUnit) in lUnits:
+		for (aKey, iLevel, szName, iUnit) in lUnits:
 			if pCity != None:
 				szInfo = localText.getText("TXT_KEY_EXPERT_QUEUE_MOVE_ONLY", (dQueued.get(iUnit, 0),))
 			else:

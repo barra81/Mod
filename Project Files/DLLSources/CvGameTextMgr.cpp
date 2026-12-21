@@ -1863,7 +1863,10 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 		// WTP, ray, Ethnically correct Population Growth - END
 
 		// WTP (user 2026-12-21): the turns in the garrison of a city (a city with a school teaches the unit's type after CvUnit::GARRISON_TEACH_TURNS of them), yellow
-		if (pUnit->getGarrisonTurns() > 0 && pUnit->getOwnerINLINE() == GC.getGameINLINE().getActivePlayer())
+		// (only for a unit that a school could teach, and not where the city already teaches its profession)
+		const CvCity* const pGarrisonCity = (pUnit->plot() != NULL) ? pUnit->plot()->getPlotCity() : NULL;
+		if (pUnit->getGarrisonTurns() > 0 && pUnit->getOwnerINLINE() == GC.getGameINLINE().getActivePlayer() && pUnit->isGarrisonTeachable()
+			&& pGarrisonCity != NULL && !pGarrisonCity->canTeach(pUnit->getUnitType()))
 		{
 			szString.append(NEWLINE);
 			szString.append(CvWString(L"<color=255,255,0,255>") + gDLL->getText("TXT_KEY_WTP_UNIT_GARRISON_TURNS", pUnit->getGarrisonTurns(), CvUnit::GARRISON_TEACH_TURNS) + CvWString(L"</color>"));

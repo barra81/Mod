@@ -643,6 +643,9 @@ public:
 	// 0 elsewhere); after GARRISON_TEACH_TURNS the city counts the unit's type as taught (CvCity::doSpecialists) as if it had worked there
 	static const int GARRISON_TEACH_TURNS = 20;
 	int getGarrisonTurns() const { return m_iGarrisonTurns; }
+	// a profession that a school can teach at all (as the teacher list of the city offers them: a teach level and a teacher weight); not the free colonist, the
+	// indentured servant, the converted native, the mestizo and so on
+	bool isGarrisonTeachable() const { return getUnitInfo().NBMOD_GetTeachLevel() >= 1 && getUnitInfo().getTeacherWeight() > 0; }
 	void setFortifyTurns(int iNewValue);
 	void changeFortifyTurns(int iChange);
 	int getBlitzCount() const;
