@@ -26171,6 +26171,8 @@ bool CvUnitAI::AI_transportAutoAssignColonists()
 	{
 		if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d %S sails to %d,%d with passengers (%d turns)",
 			getOwnerINLINE(), kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pDeliver->getX_INLINE(), pDeliver->getY_INLINE(), iDeliverTurns);
+		// (the goods that are here come along: they go on to their colony when the passengers are ashore)
+		getGroup()->AI_tradeRoutes(pDeliver, false);
 		getGroup()->pushMission(MISSION_MOVE_TO, pDeliver->getX_INLINE(), pDeliver->getY_INLINE(), MOVE_IGNORE_DANGER, false, false, MISSIONAI_TRANSPORT_SEA, pDeliver);
 		return true;
 	}
@@ -26243,6 +26245,7 @@ bool CvUnitAI::AI_transportAutoAssignColonists()
 	}
 	if (pTravelPickup != NULL)
 	{
+		getGroup()->AI_tradeRoutes(pTravelPickup, true);
 		getGroup()->pushMission(MISSION_MOVE_TO, pTravelPickup->getX_INLINE(), pTravelPickup->getY_INLINE(), 0, false, false, MISSIONAI_PICKUP, pTravelPickup);
 		return true;
 	}
