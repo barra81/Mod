@@ -645,7 +645,7 @@ public:
 	int getGarrisonTurns() const { return m_iGarrisonTurns; }
 	// a profession that a school can teach at all (as the teacher list of the city offers them: a teach level and a teacher weight); not the free colonist, the
 	// indentured servant, the converted native, the mestizo and so on
-	bool isGarrisonTeachable() const { return getUnitInfo().NBMOD_GetTeachLevel() >= 1 && getUnitInfo().getTeacherWeight() > 0; }
+	bool isGarrisonTeachable() const; // (in CvUnit.cpp: CvUnitInfo is not complete in this header)
 	void setFortifyTurns(int iNewValue);
 	void changeFortifyTurns(int iChange);
 	int getBlitzCount() const;

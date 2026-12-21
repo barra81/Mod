@@ -14335,6 +14335,11 @@ void CvUnit::setCombatDamage(int iNewValue)
 }
 
 
+bool CvUnit::isGarrisonTeachable() const
+{
+	return getUnitInfo().NBMOD_GetTeachLevel() >= 1 && getUnitInfo().getTeacherWeight() > 0;
+}
+
 int CvUnit::getFortifyTurns() const
 {
 	return m_iFortifyTurns;
