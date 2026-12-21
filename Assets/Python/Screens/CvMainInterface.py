@@ -10604,7 +10604,11 @@ class CvMainInterface:
 			aRows.sort()
 			iYield = self.getCompareYield(szName)
 			szIcon = u"%c" % gc.getYieldInfo(iYield).getChar()
-			aszParas = [localText.getText("TXT_KEY_WTP_CMP_TITLE", (szIcon + u" " + gc.getYieldInfo(iYield).getDescription(),))]
+			szCmpName = gc.getYieldInfo(iYield).getDescription()
+			if szName == "StorageCapacityText":
+				# (the stored goods against the capacity, not the trade goods that the icon belongs to)
+				szCmpName = localText.getText("TXT_KEY_WTP_CMP_STORAGE_NAME", ())
+			aszParas = [localText.getText("TXT_KEY_WTP_CMP_TITLE", (szIcon + u" " + szCmpName,))]
 			dCities = {}
 			iTotal = 0
 			bTotal = True

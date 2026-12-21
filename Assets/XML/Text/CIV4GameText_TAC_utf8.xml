@@ -7277,6 +7277,12 @@
 		<Russian>%s1 всех колоний</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_CMP_STORAGE_NAME</Tag>
+		<English>Storage</English>
+		<German>Lager</German>
+		<Russian>Хранилище</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_CMP_TOTAL</Tag>
 		<English>Total: %d1</English>
 		<German>Summe: %d1</German>
