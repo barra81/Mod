@@ -13271,7 +13271,7 @@ def getRaceQuestLines(iPlayer):
 					bOver = True
 			if bOver or not bRunning:
 				continue
-			szLines = localText.getText(event.getDescription(), ())
+			szLines = localText.getText(str(event.getDescription()), ()) # (the translator takes a byte string, not unicode)
 			szHelp = ""
 			if iStartAmount > 0:
 				if szType.find("EVENT_EUROPE_") == 0:
