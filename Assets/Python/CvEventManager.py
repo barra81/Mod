@@ -217,6 +217,18 @@ class CvEventManager:
 		return 0
 
 #################### ON EVENTS ######################
+	def isCityOrHarbourScreenUp(self):
+		# the city screen or one of the harbour screens (Europe, Africa, Port Royal) is open
+		try:
+			if CyInterface().isCityScreenUp():
+				return True
+			for screenObj in (CvScreensInterface.europeScreen, CvScreensInterface.africaScreen, CvScreensInterface.portroyalScreen):
+				if screenObj.getScreen().isActive():
+					return True
+		except:
+			pass
+		return False
+
 	def onKbdEvent(self, argsList):
 		'keypress handler - return 1 if the event was consumed'
 
@@ -355,7 +367,8 @@ class CvEventManager:
 				return 1
 
 			# WTP: Shift+Alt+L opens the Large Logistics Manager (the overview of all transports)
-			if (theKey == int(InputTypes.KB_L) and self.bShift and self.bAlt and not self.bCtrl):
+			# (not in the city screen and not in the harbour screens of Europe, Africa and Port Royal: the key combination does nothing there)
+			if (theKey == int(InputTypes.KB_L) and self.bShift and self.bAlt and not self.bCtrl and not self.isCityOrHarbourScreenUp()):
 				try:
 					import CvTransportRoutesOverview
 					CvTransportRoutesOverview.g_FromHotkey = True
