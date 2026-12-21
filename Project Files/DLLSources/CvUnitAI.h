@@ -532,6 +532,15 @@ protected:
 	bool AI_retreatToCity(bool bPrimary = false, int iMaxPath = MAX_INT, bool bAvoidDanger = false);
 	
 	bool AI_retreatFromDanger();	// TAC - AI Improved Naval AI - koma13
+	// WTP: the enemy ships in sight around this ship
+	enum WaterThreat
+	{
+		WATER_THREAT_NONE,     // no enemy ship
+		WATER_THREAT_HARMLESS, // only ships that are weaker or cannot reach us next turn
+		WATER_THREAT_REAL,     // a ship at least as strong can attack us next turn
+	};
+	WaterThreat AI_waterThreat(int iRange) const;
+	int AI_harmlessWaterFlags() const; // WTP
 
 	bool AI_treasureRetreat(int iMaxPathTurns = MAX_INT);
 	
@@ -600,6 +609,7 @@ protected:
 	void AI_unloadPassengers(bool bAll);
 	bool AI_wfTravelByShip(const CvCity& kTarget, CvCity* pPreferredPort);
 	bool AI_canCarryTo(const CvUnit& kPassenger) const; // WTP
+	bool AI_goodsComeFirst(const CvPlot& kDestination, int iWaited) const; // WTP
 	bool AI_isAfricaWorthy(YieldTypes eYield) const; // WTP
 	bool AI_collectGoodsForAfrica(); // WTP
 	bool AI_isSoldier() const;
