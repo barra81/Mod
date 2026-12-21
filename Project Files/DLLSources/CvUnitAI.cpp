@@ -8374,7 +8374,35 @@ bool CvUnitAI::AI_treasureShipEurope()
 	const CvPlot* const pTreasure = AI_europeTreasureTarget(pArrival, bFar);
 	if (pTreasure == NULL || pArrival == NULL)
 	{
-		return false;
+		// (user 2026-12-21) nothing to fetch: the ship does not wait in the port of Europe but takes the units that wait on the dock for the way back and sails to
+		// the OLDEST own colony it can reach; there the passengers get off (AI_treasureShipMove) and the ship goes on fetching treasures
+		CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+		for (int i = kOwner.getNumEuropeUnits() - 1; i >= 0 && !isFull(); --i)
+		{
+			CvUnit* const pDockUnit = kOwner.getEuropeUnit(i);
+			if (pDockUnit != NULL && pDockUnit->canLoadUnit(this, plot(), false))
+			{
+				kOwner.loadUnitFromEurope(pDockUnit, this);
+			}
+		}
+		const CvCity* pOldest = NULL;
+		int iLoop;
+		for (CvCity* pLoopCity = kOwner.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kOwner.nextCity(&iLoop))
+		{
+			if (pLoopCity->plot()->isEuropeAccessable() && CvPlayerAI::AI_shipCanReachCity(getUnitType(), *pLoopCity)
+				&& (pOldest == NULL || pLoopCity->getGameTurnFounded() < pOldest->getGameTurnFounded()))
+			{
+				pOldest = pLoopCity;
+			}
+		}
+		CvPlot* const pHomeArrival = (pOldest != NULL) ? findNearbyOceanPlot(*pOldest->plot()) : NULL;
+		if (pHomeArrival == NULL)
+		{
+			return false;
+		}
+		if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d treasure ship %S sails from Europe to the oldest colony %S (%d passengers)",
+			getOwnerINLINE(), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pOldest->getName().GetCString(), getCargo());
+		return AI_crossFromEurope(pHomeArrival);
 	}
 	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d treasure ship %S sails from Europe for the treasure at %d,%d (arrives at %d,%d)",
 		getOwnerINLINE(), GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(),
