@@ -451,6 +451,10 @@ public:
 	int getExpertQueueEntrySchool(int iIndex) const; // the school the entry is bound to (mode "This city" of the request popup), -1 = any school
 	int countExpertQueueEntries(int iCityID, int iProfession, int iCityPlot) const;
 	int getExpertQueueRevision() const;
+	bool isExpertQueueEuropeEntry(int iIndex) const;
+	int countExpertQueueEuropeEntries() const;
+	bool isExpertAutoBuy() const;
+	int getExpertBuyReserve() const;
 	bool isExpertQueueTeachable(int iUnit) const;
 	python::list getExpertQueueStudentPlan() const;
 	std::wstring getTransportChartDataSum(const std::wstring& szUnitIds) const; // WTP: the figures for the diagrams of several transports added up
@@ -470,6 +474,7 @@ public:
 	std::wstring getGoldHistoryData() const; // WTP: lines "start turn\ttreasury" per block (0 = no value), the last line is the block that runs now
 	python::list getTransportLossData(bool bRecent) const; // WTP: lost transports [ships, their cargo amount, its value, land transports, amount, value]
 	python::list getTransportKpi() const; // WTP: [trips without cargo, trips with cargo (last 20 turns), turns the longest waiting export was not fetched, its colony ID, its good, colonies whose store is full within 4 turns]
+	python::list getIncomingAssignJobs(int iCityID) const; // WTP: colonists on their way to a job in the city: (unit type, profession, city plot index or -1 for a building, unit ID)
 	int getExpertUnitForProfession(int iProfession) const;
 	// expert queue - end
 

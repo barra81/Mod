@@ -14513,6 +14513,17 @@ void CvUnit::changeExtraMoves(int iChange)
 
 int CvUnit::getExtraMoveDiscount() const
 {
+	// WTP (user 2026-12-13): the land units of the natives know the land: NATIVE_EXTRA_MOVE_DISCOUNT less terrain cost
+	// (forests, jungles, hills, peaks; a plot never costs less than 1)
+	static int iNativeDiscount = -1;
+	if (iNativeDiscount < 0)
+	{
+		iNativeDiscount = std::max(0, GC.getDefineINT("NATIVE_EXTRA_MOVE_DISCOUNT"));
+	}
+	if (iNativeDiscount > 0 && getDomainType() == DOMAIN_LAND && getOwnerINLINE() != NO_PLAYER && GET_PLAYER(getOwnerINLINE()).isNative())
+	{
+		return m_movementAbility.m_iExtraMoveDiscount + iNativeDiscount;
+	}
 	return m_movementAbility.m_iExtraMoveDiscount;
 }
 
@@ -18025,6 +18036,14 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 		else
 		{
 			GET_PLAYER(getOwnerINLINE()).updateGroupCycle(this);
+		}
+
+		// expert queue: a ship of a human player arriving in Europe takes the experts of the queue waiting there (not the automated
+		// transport sent for them: it takes them in its Europe routine, CvUnitAI::AI_europeUpdate, and sails back)
+		if (eState == UNIT_TRAVEL_STATE_IN_EUROPE && getDomainType() == DOMAIN_SEA && isHuman() && getTransportUnit() == NULL
+			&& GET_PLAYER(getOwnerINLINE()).getExpertFetchShip() != getID())
+		{
+			GET_PLAYER(getOwnerINLINE()).loadExpertQueueUnits(*this);
 		}
 
 		//popup europe screen

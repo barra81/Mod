@@ -172,6 +172,17 @@ static void parseExpertQueueHelp(const CvWidgetDataStruct& widgetDataStruct, CvW
 	}
 	const CvPlayer& kPlayer = GET_PLAYER(ePlayer);
 
+	// data1 = unit ID, data2 = 2: marker in the city screen of a colonist on its way to the job (Auto-Assign)
+	if (widgetDataStruct.m_iData2 == 2)
+	{
+		const CvUnit* const pUnit = kPlayer.getUnit(widgetDataStruct.m_iData1);
+		if (pUnit != NULL)
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_ASSIGN_JOB_INCOMING", pUnit->getName().GetCString()));
+		}
+		return;
+	}
+
 	if (widgetDataStruct.m_iData2 >= 10 && widgetDataStruct.m_iData1 >= 0 && widgetDataStruct.m_iData1 < GC.getNumUnitInfos())
 	{
 		// name of the expert and the goods of the equipment of its profession (the amounts of the player, as in the help of a profession)
@@ -273,6 +284,10 @@ static void parseExpertQueueHelp(const CvWidgetDataStruct& widgetDataStruct, CvW
 	if (iIndex < 0)
 	{
 		return;
+	}
+	if (kPlayer.isExpertQueueEuropeEntry(iIndex))
+	{
+		return; // bought in Europe: no school trains it
 	}
 	const CvPlayer::ExpertQueueEntry& kEntry = kPlayer.getExpertQueueEntry(iIndex);
 	szBuffer.append(gDLL->getText("TXT_KEY_EXPERT_QUEUE_SCHOOLS_HELP", GC.getUnitInfo(kEntry.eUnit).getTextKeyWide()));

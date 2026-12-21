@@ -543,6 +543,11 @@ class CvMainInterface:
 	# WTP: the elements of the production bar of a building (icon, text) and the building slot they belong to (the bar itself is named ProductionBox + slot)
 	dBarSpecial = {}
 	BUTTON_BUILDING_UPGRADE_CLOSE = 760 # WTP: building upgrade panel of the city screen: close
+	# expert queue: buy the Europe entries at turn start (switch) and the gold kept after a purchase (arrows)
+	BUTTON_EXPERT_AUTO_BUY = 790
+	BUTTON_EXPERT_RESERVE_DOWN = 791
+	BUTTON_EXPERT_RESERVE_UP = 792
+	iExpertReservePending = None # the reserve last clicked until the game has it
 
 	def numPlotListButtons( self ):
 		return NUM_PLOT_LIST_BUTTONS
@@ -2827,9 +2832,16 @@ class CvMainInterface:
 					if iQueueProfession >= 0:
 						iQueueUnit = pQueuePlayer.getExpertQueueUnit(iQueueIndex)
 						if gc.getProfessionInfo(iQueueProfession).isWorkPlot():
-							ExpertQueuePlots.setdefault(pQueuePlayer.getExpertQueuePlot(iQueueIndex), []).append(iQueueUnit)
+							ExpertQueuePlots.setdefault(pQueuePlayer.getExpertQueuePlot(iQueueIndex), []).append((iQueueUnit, -1, -1))
 						else:
-							ExpertQueueBuildings.setdefault(gc.getProfessionInfo(iQueueProfession).getSpecialBuilding(), []).append(iQueueUnit)
+							ExpertQueueBuildings.setdefault(gc.getProfessionInfo(iQueueProfession).getSpecialBuilding(), []).append((iQueueUnit, -1, -1))
+			# colonists already on their way to a job of this city (Auto-Assign, experts after school or purchase): marked like the queue,
+			# in front of the queued experts (widget data: unit ID, 2 = help "on the way")
+			for tIncoming in pQueuePlayer.getIncomingAssignJobs(pHeadSelectedCity.getID()):
+				if gc.getProfessionInfo(tIncoming[1]).isWorkPlot():
+					ExpertQueuePlots.setdefault(tIncoming[2], []).insert(0, (tIncoming[0], tIncoming[3], 2))
+				else:
+					ExpertQueueBuildings.setdefault(gc.getProfessionInfo(tIncoming[1]).getSpecialBuilding(), []).insert(0, (tIncoming[0], tIncoming[3], 2))
 			# expert queue - end
 
 			if (pHeadSelectedCity and CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_SHOW):
@@ -2888,7 +2900,7 @@ class CvMainInterface:
 							if ExpertQueuePlots.has_key(iPlotIndex):
 								iQueueIconSize = STACK_BAR_HEIGHT
 								szName = "ExpertQueuePlotIcon" + str(iPlotIndex)
-								screen.addDDSGFC(szName, gc.getUnitInfo(ExpertQueuePlots[iPlotIndex][0]).getButton(), int(screenPosition.x) - iQueueIconSize / 3, int(screenPosition.y) + ButtonSize / 2 - iQueueIconSize, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, -1, -1)
+								screen.addDDSGFC(szName, gc.getUnitInfo(ExpertQueuePlots[iPlotIndex][0][0]).getButton(), int(screenPosition.x) - iQueueIconSize / 3, int(screenPosition.y) + ButtonSize / 2 - iQueueIconSize, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, ExpertQueuePlots[iPlotIndex][0][1], ExpertQueuePlots[iPlotIndex][0][2])
 								CitizenHideList.append(szName)
 							# expert queue - end
 
@@ -2983,7 +2995,7 @@ class CvMainInterface:
 								iQueueIconSize = STACK_BAR_HEIGHT * 3 / 2
 								for iQueueIcon in range(min(len(lQueuedExperts), 4)):
 									szName = "ExpertQueueIcon" + str(iSpecialBuildingType) + "-" + str(iQueueIcon)
-									screen.addDDSGFC(szName, gc.getUnitInfo(lQueuedExperts[iQueueIcon]).getButton(), BUILDING_GRID[iSpecialBuildingType][0] + STACK_BAR_HEIGHT + iQueueIcon * iQueueIconSize, BUILDING_GRID[iSpecialBuildingType][1] + CITY_TITLE_BAR_HEIGHT, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, -1, -1)
+									screen.addDDSGFC(szName, gc.getUnitInfo(lQueuedExperts[iQueueIcon][0]).getButton(), BUILDING_GRID[iSpecialBuildingType][0] + STACK_BAR_HEIGHT + iQueueIcon * iQueueIconSize, BUILDING_GRID[iSpecialBuildingType][1] + CITY_TITLE_BAR_HEIGHT, iQueueIconSize, iQueueIconSize, WidgetTypes.WIDGET_EXPERT_QUEUE, lQueuedExperts[iQueueIcon][1], lQueuedExperts[iQueueIcon][2])
 									CitizenHideList.append(szName)
 								# expert queue - end
 
@@ -3316,6 +3328,11 @@ class CvMainInterface:
 					iPrefixW = max(iPrefixW, self.getHudTextWidth(szPrefix, iHudFont))
 					iSignW = max(iSignW, self.getHudTextWidth(szSign, iHudFont))
 					iAmountW = max(iAmountW, self.getHudTextWidth(aParts[1], iHudFont))
+				# expert queue: the auto-buy line below in the same font, its reserve amount ends where the amounts above end
+				tAutoBuy = self.getExpertAutoBuyParts(ePlayer)
+				if tAutoBuy is not None:
+					iPrefixW = max(iPrefixW, self.getHudTextWidth(u"[X] " + tAutoBuy[1], iHudFont))
+					iAmountW = max(iAmountW, self.getHudTextWidth(tAutoBuy[2], iHudFont))
 				iSignX = self.getHudLeft() + iPrefixW + iGap + iSignW
 				iRightX = iSignX + iGap + iAmountW
 				for (szName, iY, szPrefix, szSign, szAmount, szRest) in aSplit:
@@ -3323,6 +3340,7 @@ class CvMainInterface:
 					screen.setLabel(szName + "Sign", "Background", (u"<font=%s>%s</font>" % (iHudFont, szSign)), CvUtil.FONT_RIGHT_JUSTIFY, iSignX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 					screen.setLabel(szName + "Amount", "Background", (u"<font=%s>%s</font>" % (iHudFont, szAmount)), CvUtil.FONT_RIGHT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 					screen.setLabel(szName + "Rest", "Background", (u"<font=%s>%s</font>" % (iHudFont, szRest)), CvUtil.FONT_LEFT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+				self.drawExpertAutoBuy(screen, ePlayer, iLineY2 + (iLineY2 - iLineY1), iHudFont, iRightX, tAutoBuy)
 
 		return 0
 
@@ -3847,7 +3865,7 @@ class CvMainInterface:
 				screen.setText("StorageCapacityText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 90 / 100 , CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, VET_NEW_CAPACITY, -1 )
 
 			screen.hide("TimeText")
-			screen.hide("GoldText")
+			screen.hide("GoldText"); self.hideExpertAutoBuy(screen)
 			screen.hide("WTPVictoryText")
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
@@ -4014,7 +4032,7 @@ class CvMainInterface:
 
 			# GOLD
 			screen.hide("TimeText")
-			screen.hide("GoldText")
+			screen.hide("GoldText"); self.hideExpertAutoBuy(screen)
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
 			screen.registerHideList(ResourceHideList, len(ResourceHideList), RESOURCE_TABLE_HIDE)
@@ -4107,7 +4125,7 @@ class CvMainInterface:
 
 		if (CyEngine().isGlobeviewUp() or CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_HIDE_ALL):
 			screen.hide("TimeText")
-			screen.hide("GoldText")
+			screen.hide("GoldText"); self.hideExpertAutoBuy(screen)
 			screen.hide("WTPVictoryText")
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
@@ -4126,7 +4144,7 @@ class CvMainInterface:
 			return
 		else:
 			screen.show("TimeText")
-			screen.show("GoldText")
+			screen.show("GoldText"); screen.show("ExpertAutoBuyText"); screen.show("ExpertAutoBuyAmount"); screen.show("ExpertAutoBuyRest"); screen.show("ExpertReserveDown"); screen.show("ExpertReserveUp")
 			if self.bVictoryTextShown:
 				screen.show("WTPVictoryText")
 			for szPart in ("Text", "Sign", "Amount", "Rest"):
@@ -11739,6 +11757,8 @@ class CvMainInterface:
 				self.hideBuildingUpgradePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_BUILDING_UPGRADE_CLOSE):
 				self.hideBuildingUpgradePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() in (self.BUTTON_EXPERT_AUTO_BUY, self.BUTTON_EXPERT_RESERVE_DOWN, self.BUTTON_EXPERT_RESERVE_UP)):
+				self.changeExpertAutoBuy(inputClass.getData1())
 		return 0
 
 	# WTP: pioneer plan mode: choose an improvement and a priority, left click marks a plot, right click removes the mark
@@ -14286,6 +14306,67 @@ class CvMainInterface:
 	# Adds Mouse Over Help to General Widgets
 	# WTP: city screen: the colony takes colonists of the job automation (the screen shows the new state at once, the game state
 	# follows with the network message)
+	# expert queue: "[X] Buy experts: 500 reserve  -  +" under the gold (top left); only for the active player
+	# expert queue: (box, text before the reserve, reserve, text after it) of the auto-buy line, None when it is not shown
+	def getExpertAutoBuyParts( self, ePlayer ):
+		if ePlayer != gc.getGame().getActivePlayer():
+			return None
+		pPlayer = gc.getPlayer(ePlayer)
+		if pPlayer.isExpertAutoBuy():
+			szBox = localText.changeTextColor(u"[X]", ColorTypes.COLOR_GREEN)
+		else:
+			szBox = u"[  ]"
+		iReserve = pPlayer.getExpertBuyReserve()
+		if self.iExpertReservePending is not None:
+			if self.iExpertReservePending == iReserve:
+				self.iExpertReservePending = None
+			else:
+				iReserve = self.iExpertReservePending
+		(szPrefix, szAmount, szRest) = self.splitAtNumber(localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (iReserve,)), iReserve)
+		return (szBox, szPrefix.rstrip(), szAmount, szRest)
+
+	# expert queue: the auto-buy line below the military upkeep and the domestic income, in their font: box and text (a click switches
+	# auto-buy), the reserve right-aligned at iRightX like the amounts above, then - and +
+	def drawExpertAutoBuy( self, screen, ePlayer, iY, iHudFont, iRightX, tParts ):
+		if tParts is None:
+			self.hideExpertAutoBuy(screen)
+			return
+		(szBox, szPrefix, szAmount, szRest) = tParts
+		screen.setText("ExpertAutoBuyText", "Background", (u"<font=%s>%s %s</font>" % (iHudFont, szBox, szPrefix)), CvUtil.FONT_LEFT_JUSTIFY, self.getHudLeft(), iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
+		screen.setLabel("ExpertAutoBuyAmount", "Background", (u"<font=%s>%s</font>" % (iHudFont, szAmount)), CvUtil.FONT_RIGHT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setLabel("ExpertAutoBuyRest", "Background", (u"<font=%s>%s</font>" % (iHudFont, szRest)), CvUtil.FONT_LEFT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		# - and + at a fixed place behind the longest text (they are clicked again and again)
+		iArrowX = iRightX + self.getHudTextWidth(szRest, iHudFont) + 12
+		screen.setText("ExpertReserveDown", "Background", (u"<font=%s>-</font>" % iHudFont), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
+		screen.setText("ExpertReserveUp", "Background", (u"<font=%s>+</font>" % iHudFont), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 24, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
+
+	def hideExpertAutoBuy( self, screen ):
+		screen.hide("ExpertAutoBuyText")
+		screen.hide("ExpertAutoBuyAmount")
+		screen.hide("ExpertAutoBuyRest")
+		screen.hide("ExpertReserveDown")
+		screen.hide("ExpertReserveUp")
+
+	def changeExpertAutoBuy( self, iButton ):
+		iPlayer = gc.getGame().getActivePlayer()
+		pPlayer = gc.getPlayer(iPlayer)
+		bOn = pPlayer.isExpertAutoBuy()
+		iReserve = pPlayer.getExpertBuyReserve()
+		if self.iExpertReservePending is not None:
+			iReserve = self.iExpertReservePending
+		iStep = 200
+		if CyInterface().shiftKey():
+			iStep = 1000
+		if iButton == self.BUTTON_EXPERT_AUTO_BUY:
+			bOn = not bOn
+		elif iButton == self.BUTTON_EXPERT_RESERVE_DOWN:
+			iReserve = max(0, iReserve - iStep)
+		else:
+			iReserve += iStep
+		if iButton != self.BUTTON_EXPERT_AUTO_BUY:
+			self.iExpertReservePending = iReserve
+		CyMessageControl().sendPlayerAction(iPlayer, PlayerActionTypes.PLAYER_ACTION_EXPERT_AUTO_BUY, int(bOn), iReserve, -1)
+
 	def drawAutoAssignTarget( self, bOn ):
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 		if bOn:
@@ -14326,6 +14407,8 @@ class CvMainInterface:
 				return localText.getText("TXT_KEY_INTERFACE_TRADE_ROUTE_MANAGER", ("Shift+Alt+L", ""));
 			elif iData1 == self.BUTTON_LLM_CITY:
 				return localText.getText("TXT_KEY_WTP_LLM_CITY_BUTTON", ())
+			elif iData1 in (self.BUTTON_EXPERT_AUTO_BUY, self.BUTTON_EXPERT_RESERVE_DOWN, self.BUTTON_EXPERT_RESERVE_UP):
+				return localText.getText("TXT_KEY_EXPERT_AUTO_BUY_HELP", (gc.getPlayer(gc.getGame().getActivePlayer()).countExpertQueueEuropeEntries(),))
 			elif iData1 == self.BUTTON_AUTO_ASSIGN_TARGET:
 				pCity = CyInterface().getHeadSelectedCity()
 				if pCity and pCity.isAutoAssignTarget():

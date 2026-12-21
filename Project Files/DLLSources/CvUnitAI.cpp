@@ -493,6 +493,19 @@ bool CvUnitAI::AI_europeUpdate()
 	}
 	else
 	{
+		// expert queue: the automated transport sent for the experts waiting in Europe takes them and sails back (to deliver them, see
+		// AI_transportAutoAssignColonists); other ships of ours in Europe take them too (CvPlayer::loadExpertQueueUnits)
+		if (isHuman() && getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE)
+		{
+			CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+			kOwner.loadExpertQueueUnits(*this);
+			if (kOwner.getExpertFetchShip() == getID())
+			{
+				kOwner.setExpertFetchShip(-1);
+				crossOcean(UNIT_TRAVEL_STATE_FROM_EUROPE);
+				return false;
+			}
+		}
 		// WTP: the native trade ship has its own routine in Europe
 		if (AI_isNativeTradeShip() && getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE)
 		{
@@ -4677,6 +4690,18 @@ void CvUnitAI::AI_transportMoveFull()
 		return;
 	}
 
+	// expert queue: sent to Europe for the experts waiting there (CvPlayer::doExpertQueueEuropeTurn); there they board and it comes back
+	// (AI_europeUpdate). A ship that got cargo meanwhile or finds no way does its usual work and another ship is sent
+	CvPlayerAI& kFetchOwner = GET_PLAYER(getOwnerINLINE());
+	if (kFetchOwner.getExpertFetchShip() == getID())
+	{
+		if (!hasCargo() && AI_sailToEurope(true))
+		{
+			return;
+		}
+		kFetchOwner.setExpertFetchShip(-1);
+	}
+
 	// WTP: colonists with the job automation come first (brought to their colony, fetched from their port)
 	if (AI_transportAutoAssignColonists())
 	{
@@ -5545,6 +5570,8 @@ bool CvUnitAI::AI_wfTravelByShip(const CvCity& kTarget, CvCity* pPreferredPort)
 		if (pLoopUnit != NULL && pLoopUnit != this && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getDomainType() == DOMAIN_SEA
 			&& CvPlayerAI::AI_isWfShip(*pLoopUnit) && CvPlayerAI::AI_shipCanReachCity(pLoopUnit->getUnitType(), kTarget)
 			&& canLoadUnit(pLoopUnit, plot(), true)
+			// (a ship with goods takes him far only after he has waited long enough)
+			&& (kOwner.AI_wfLearnWaitTurns(getID(), false) >= WF_MAX_SHIP_WAIT || !static_cast<CvUnitAI*>(pLoopUnit)->AI_goodsComeFirst(*kTarget.plot(), 0))
 			// only a ship that finds a way from here to the colony (else it puts the colonist ashore again)
 			&& pLoopUnit->getGroup()->generatePath(plot(), kTarget.plot(), MOVE_IGNORE_DANGER, true, NULL))
 		{
@@ -5576,6 +5603,47 @@ bool CvUnitAI::AI_canCarryTo(const CvUnit& kPassenger) const
 	}
 	const CvCity* const pDestination = static_cast<const CvUnitAI&>(kPassenger).AI_transportDestinationCity();
 	return pDestination == NULL || CvPlayerAI::AI_shipCanReachCity(getUnitType(), *pDestination);
+}
+
+// WTP: an AI ship with goods aboard takes no passenger on a voyage of more than 6 turns, or 3 turns if the warehouse of the port is at
+// least 85% full (the goods have to go first then). A passenger who has waited 6 turns (iWaited) is taken anywhere unless the warehouse is
+// that full; colonists on their way to a colony are then taken in any case (AI_wfTravelByShip). Otherwise the goods would be carried around with him (an
+// English carrack brought a native trader to a far village for 12 turns with its goods for Europe aboard). He waits for another ship.
+// The path search ends at that limit and runs only if the distance allows the voyage at all.
+bool CvUnitAI::AI_goodsComeFirst(const CvPlot& kDestination, int iWaited) const
+{
+	static const int MAX_TURNS_WITH_GOODS = 6;
+	static const int MAX_TURNS_PORT_FULL = 3;
+	static const int PORT_FULL_PERCENT = 85;
+	static const int LONG_WAIT_TURNS = 6;
+	if (isHuman() || getDomainType() != DOMAIN_SEA || !hasCargo())
+	{
+		return false;
+	}
+	bool bGoods = false;
+	CLLNode<IDInfo>* pUnitNode = plot()->headUnitNode();
+	while (pUnitNode != NULL && !bGoods)
+	{
+		const CvUnit* const pLoopUnit = plot()->getUnitNodeLoop(pUnitNode);
+		bGoods = pLoopUnit != NULL && pLoopUnit->getTransportUnit() == this && pLoopUnit->isGoods();
+	}
+	if (!bGoods)
+	{
+		return false;
+	}
+	const CvCity* const pPort = plot()->getPlotCity();
+	const bool bPortFull = pPort != NULL && pPort->getTotalYieldStored() * 100 >= pPort->getMaxYieldCapacity() * PORT_FULL_PERCENT;
+	if (!bPortFull && iWaited >= LONG_WAIT_TURNS)
+	{
+		return false;
+	}
+	const int iMaxTurns = bPortFull ? MAX_TURNS_PORT_FULL : MAX_TURNS_WITH_GOODS;
+	if (stepDistance(getX_INLINE(), getY_INLINE(), kDestination.getX_INLINE(), kDestination.getY_INLINE()) > iMaxTurns * baseMoves())
+	{
+		return true;
+	}
+	int iPathTurns;
+	return !generatePath(&kDestination, MOVE_IGNORE_DANGER, true, &iPathTurns, iMaxTurns) || iPathTurns > iMaxTurns;
 }
 
 // WTP: put passengers ashore whose destination is this plot or who have none; settlers and treasures stay aboard
@@ -5996,12 +6064,13 @@ void CvUnitAI::AI_transportSeaMove()
 			else
 			{
 				CvCity* pNearest = NULL;
+				const int iDangerFlags = AI_harmlessWaterFlags();
 				int iBestTurns = MAX_INT;
 				int iLoop;
 				for (CvCity* pLoopCity = kOwner.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kOwner.nextCity(&iLoop))
 				{
 					int iPathTurns;
-					if (pLoopCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && generatePath(pLoopCity->plot(), 0, true, &iPathTurns) && iPathTurns < iBestTurns)
+					if (pLoopCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && generatePath(pLoopCity->plot(), iDangerFlags, true, &iPathTurns) && iPathTurns < iBestTurns)
 					{
 						iBestTurns = iPathTurns;
 						pNearest = pLoopCity;
@@ -6010,7 +6079,7 @@ void CvUnitAI::AI_transportSeaMove()
 				if (pNearest != NULL)
 				{
 					s_szWtpShipReason = "passengers without destination to a colony";
-					getGroup()->pushMission(MISSION_MOVE_TO, pNearest->getX_INLINE(), pNearest->getY_INLINE(), MOVE_BUST_FOG);
+					getGroup()->pushMission(MISSION_MOVE_TO, pNearest->getX_INLINE(), pNearest->getY_INLINE(), MOVE_BUST_FOG | iDangerFlags);
 					return;
 				}
 			}
@@ -9220,6 +9289,7 @@ bool CvUnitAI::AI_deliverUnits(UnitAITypes eUnitAI)
 
 	CvPlot* pBestPlot = NULL;	// TAC - AI Improved Naval AI - koma13
 	MissionAITypes eMissionAI = NO_MISSIONAI;
+	const int iDangerFlags = hasCargo() ? AI_harmlessWaterFlags() : 0; // WTP
 
 
 	CLLNode<IDInfo>* pUnitNode;
@@ -9253,7 +9323,7 @@ bool CvUnitAI::AI_deliverUnits(UnitAITypes eUnitAI)
 					{
 						int iPathTurns;
 
-						if (generatePath(pDestination, 0, true, &iPathTurns))
+						if (generatePath(pDestination, iDangerFlags, true, &iPathTurns))
 						{
 							int iValue = 100000;
 							iValue /= 100 + getPathCost();
@@ -9308,7 +9378,7 @@ bool CvUnitAI::AI_deliverUnits(UnitAITypes eUnitAI)
 		}
 		else
 		{
-			getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(), 0, false, false, eMissionAI, pBestDestination);
+			getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(), iDangerFlags, false, false, eMissionAI, pBestDestination);
 			return true;
 		}
 	}
@@ -11555,6 +11625,7 @@ bool CvUnitAI::AI_spreadTradePosts()
 		if (pLoopUnit != NULL && pLoopUnit != this && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getDomainType() == DOMAIN_SEA
 			&& CvPlayerAI::AI_isWfShip(*pLoopUnit) && !static_cast<CvUnitAI*>(pLoopUnit)->AI_isNativeTradeShip()
 			&& pLoopUnit->AI_getUnitAIState() != UNITAI_STATE_EXPLORER_SHIP && canLoadUnit(pLoopUnit, plot(), true)
+			&& !static_cast<CvUnitAI*>(pLoopUnit)->AI_goodsComeFirst(*pBestWaterPlot, kOwner.AI_wfLearnWaitTurns(getID(), false))
 			&& pLoopUnit->getGroup()->generatePath(plot(), pBestWaterPlot, MOVE_IGNORE_DANGER, true, NULL))
 		{
 			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_TRADE, getOwnerINLINE(), "WTP trader: Player %d (%S) turn %d %S boards %S in %S for a trade post in %S (waited %d turns)", getOwnerINLINE(), kOwner.getCivilizationDescription(0),
@@ -22707,6 +22778,62 @@ bool CvUnitAI::AI_retreatToCity(bool bPrimary, int iMaxPath, bool bAvoidDanger)
 }
 
 // TAC - AI Improved Naval AI - koma13 - START
+// WTP: how dangerous the enemy ships in sight within iRange plots are for this ship. One pass over the plots, no path search: a ship
+// covers at most its moves in plots, so one that is further away cannot attack next turn.
+CvUnitAI::WaterThreat CvUnitAI::AI_waterThreat(int iRange) const
+{
+	WaterThreat eThreat = WATER_THREAT_NONE;
+	const TeamTypes eTeam = getTeam();
+	int iOurStrength = -1; // (calculated for the first enemy only)
+	for (int iDX = -iRange; iDX <= iRange; ++iDX)
+	{
+		for (int iDY = -iRange; iDY <= iRange; ++iDY)
+		{
+			const CvPlot* const pLoopPlot = plotXY(getX_INLINE(), getY_INLINE(), iDX, iDY);
+			if (pLoopPlot == NULL || !pLoopPlot->isWater() || pLoopPlot->headUnitNode() == NULL || !pLoopPlot->isVisible(eTeam, false)
+				|| !plot()->isAdjacentToArea(pLoopPlot->getArea()))
+			{
+				continue;
+			}
+			CLLNode<IDInfo>* pUnitNode = pLoopPlot->headUnitNode();
+			while (pUnitNode != NULL)
+			{
+				const CvUnit* const pLoopUnit = pLoopPlot->getUnitNodeLoop(pUnitNode);
+				if (pLoopUnit == NULL || pLoopUnit->getDomainType() != DOMAIN_SEA || !pLoopUnit->isEnemy(eTeam) || !pLoopUnit->canAttack()
+					|| pLoopUnit->getUnitInfo().isAnimal() || pLoopUnit->isInvisible(eTeam, false))
+				{
+					continue;
+				}
+				eThreat = WATER_THREAT_HARMLESS;
+				if (std::max(abs(iDX), abs(iDY)) > pLoopUnit->baseMoves())
+				{
+					continue;
+				}
+				if (iOurStrength < 0)
+				{
+					iOurStrength = currCombatStr(NULL, NULL);
+				}
+				if (pLoopUnit->currCombatStr(NULL, NULL) >= iOurStrength)
+				{
+					return WATER_THREAT_REAL;
+				}
+			}
+		}
+	}
+	return eThreat;
+}
+
+// WTP: the path finder keeps civilian ships 4 plots away from every enemy ship, however weak, and finds no way at all next to one. With
+// only harmless enemies around an AI ship sails on regardless (MOVE_IGNORE_DANGER, which saves the search its danger checks too).
+int CvUnitAI::AI_harmlessWaterFlags() const
+{
+	if (isHuman() || getDomainType() != DOMAIN_SEA)
+	{
+		return 0;
+	}
+	return AI_waterThreat(4) == WATER_THREAT_HARMLESS ? MOVE_IGNORE_DANGER : 0;
+}
+
 bool CvUnitAI::AI_retreatFromDanger()
 {
 	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_RETREAT); // WTP: timing log
@@ -22724,13 +22851,14 @@ bool CvUnitAI::AI_retreatFromDanger()
 
 	if (!isHurt())
 	{
-		int iWaterDanger = kOwner.AI_getWaterDanger(plot(), GC.getAI_TRANSPORT_DANGER_RANGE(), true, true, true);
-		if (iWaterDanger == 0)
+		// WTP: only from an enemy in sight that is at least as strong and can attack next turn. Any enemy ship, even a canoe, and the mere
+		// memory of a ship lost there sent transports that had just arrived with colonists straight back to Europe
+		if (AI_waterThreat(GC.getAI_TRANSPORT_DANGER_RANGE()) != WATER_THREAT_REAL)
 		{
 			return false;
 		}
-		if (gUnitLogLevel >= 1 && hasAnyUnitInCargo()) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d ship %S with passengers retreats from danger %d at %d,%d",
-			getOwnerINLINE(), kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), iWaterDanger, getX_INLINE(), getY_INLINE());
+		if (gUnitLogLevel >= 1 && hasAnyUnitInCargo()) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d ship %S with passengers retreats from danger at %d,%d",
+			getOwnerINLINE(), kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), getX_INLINE(), getY_INLINE());
 	}
 
 	if (AI_sailToEurope(false))
@@ -26068,6 +26196,8 @@ bool CvUnitAI::AI_transportAutoAssignColonists()
 	{
 		if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d %S sails to %d,%d with passengers (%d turns)",
 			getOwnerINLINE(), kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pDeliver->getX_INLINE(), pDeliver->getY_INLINE(), iDeliverTurns);
+		// (the goods that are here come along: they go on to their colony when the passengers are ashore)
+		getGroup()->AI_tradeRoutes(pDeliver, false);
 		getGroup()->pushMission(MISSION_MOVE_TO, pDeliver->getX_INLINE(), pDeliver->getY_INLINE(), MOVE_IGNORE_DANGER, false, false, MISSIONAI_TRANSPORT_SEA, pDeliver);
 		return true;
 	}
@@ -26140,6 +26270,7 @@ bool CvUnitAI::AI_transportAutoAssignColonists()
 	}
 	if (pTravelPickup != NULL)
 	{
+		getGroup()->AI_tradeRoutes(pTravelPickup, true);
 		getGroup()->pushMission(MISSION_MOVE_TO, pTravelPickup->getX_INLINE(), pTravelPickup->getY_INLINE(), 0, false, false, MISSIONAI_PICKUP, pTravelPickup);
 		return true;
 	}
@@ -26388,8 +26519,15 @@ bool CvUnitAI::AI_startAutoAssign(int iChosenCityID, ProfessionTypes eChosenProf
 bool CvUnitAI::AI_doAutoAssign()
 {
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+	// expert queue: a graduate or an expert bought in Europe for a queued job takes no other job
+	const bool bQueued = kOwner.isExpertQueueUnit(getID());
 	for (int iTry = 0; iTry < 3; ++iTry)
 	{
+		if (bQueued && m_iWfTask != WF_ASSIGN)
+		{
+			kOwner.removeExpertQueueUnit(getID());
+			return false;
+		}
 		if (m_iWfTask != WF_ASSIGN && !AI_startAutoAssign())
 		{
 			return false;
@@ -26399,6 +26537,12 @@ bool CvUnitAI::AI_doAutoAssign()
 		{
 			AI_clearWfTask();
 			continue;
+		}
+		// expert queue: aboard a ship the player sails (from Europe): ashore in the first colony of ours, on from there
+		if (bQueued && isCargo() && canMove() && plot()->isCity() && plot()->getOwnerINLINE() == getOwnerINLINE()
+			&& getTransportUnit() != NULL && !CvPlayerAI::AI_isWfShip(*getTransportUnit()))
+		{
+			unload();
 		}
 		if (atPlot(pCity->plot()) && !isCargo())
 		{
@@ -26415,6 +26559,13 @@ bool CvUnitAI::AI_doAutoAssign()
 			// the automation ends before the colonist leaves the map
 			CvSelectionGroup* const pGroup = getGroup();
 			pGroup->setAutomateType(NO_AUTOMATE);
+			if (bQueued)
+			{
+				kOwner.removeExpertQueueUnit(getID());
+				// (a colony that takes nobody: the expert waits there for the player)
+				kOwner.AI_expertQueueSeat(*this, *pCity, eProfession, iX, iY);
+				return true;
+			}
 			if (kOwner.AI_humanSeat(*this, *pCity, eProfession, iX, iY, iDisplaceID))
 			{
 				return true;

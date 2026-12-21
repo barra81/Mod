@@ -9036,6 +9036,7 @@ void CvCity::doYields()
 	int aiProjectReserve[NUM_YIELD_TYPES];
 	const bool bProtectProject = calculateProjectReserve(aiYields, aiProjectReserve);
 
+	int iDomesticMarketGold = 0; // WTP: gold of the domestic market this turn (buy log of the AI)
 	if (getMarketModifier() > 0)
 	{
 		int aiSold[NUM_YIELD_TYPES];
@@ -9045,6 +9046,7 @@ void CvCity::doYields()
 		{
 			if (aiSold[eSold] > 0)
 			{
+				iDomesticMarketGold += aiSaleProfit[eSold]; // WTP: buy log of the AI
 				aiYields[eSold] -= aiSold[eSold];
 				{ WtpLedgerScope kLedger(WTP_LEDGER_MARKET, getID(), eSold); GET_PLAYER(getOwnerINLINE()).changeGold(aiSaleProfit[eSold]); } // WTP: the ledger of the treasury
 				addMarketStat(eSold, MS_MARKET_AMOUNT, aiSold[eSold]); // WTP: statistics of the market
@@ -9313,6 +9315,14 @@ void CvCity::doYields()
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_GOODS_SOLD_CUSTOM_HOUSE_SINGLE_MESSAGE", getNameKey(), iCustomHouseProfit);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), NULL, MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);
+	}
+
+	// WTP: the gold of the colony this turn in the buy log of the AI (the purchases there are explained by it)
+	if (gCityLogLevel >= 1 && !isHuman() && (iDomesticMarketGold > 0 || iCustomHouseProfit > 0 || iSurplusSoldGold > 0))
+	{
+		logWTP(WTP_LOG_BUY, getOwnerINLINE(), " WTP income: Player %S City %S domestic market %d gold, custom house %d gold, surplus sold %d gold (gold now %d)",
+			GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(), getName().GetCString(), iDomesticMarketGold, iCustomHouseProfit, iSurplusSoldGold,
+			GET_PLAYER(getOwnerINLINE()).getGold());
 	}
 
 }
@@ -14980,7 +14990,19 @@ bool CvCity::trainExpertQueueEntry(int iStudentId, int iEntryID)
 	if (pExpert != NULL)
 	{
 		CvCity* pTarget = (kEntry.iCityID != -1) ? kOwner.getCity(kEntry.iCityID) : NULL;
-		pExpert->startExpertQueueTrip(*this, pTarget, kEntry.eProfession);
+		if (pTarget != NULL && kEntry.eProfession != NO_PROFESSION && pExpert->isOnMap_())
+		{
+			// a job: the job automation brings the expert there and seats him (in this colony: at once)
+			const CvWString szJob = GC.getProfessionInfo(kEntry.eProfession).getDescription();
+			CvWString szBuffer = gDLL->getText((pTarget == this) ? "TXT_KEY_EXPERT_QUEUE_GRADUATED_SEATED" : "TXT_KEY_EXPERT_QUEUE_GRADUATED_TO_JOB",
+				pExpert->getUnitInfo().getTextKeyWide(), getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+			gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, pExpert->coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, pExpert->getButton(), COLOR_WHITE, true, true);
+			kOwner.startExpertQueueJob(*pExpert, *pTarget, kEntry.eProfession, kEntry.iCityPlot);
+		}
+		else
+		{
+			pExpert->startExpertQueueTrip(*this, pTarget, kEntry.eProfession);
+		}
 	}
 	return true;
 }
