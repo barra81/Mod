@@ -9491,6 +9491,12 @@
 		<Russian>[COLOR_FONT_CREAM]Активных заданий нет.[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_UNIT_GARRISON_TURNS</Tag>
+		<English>In the garrison for %d1_Turns of %d2_Needed turns (then the city can teach this profession)</English>
+		<German>In der Garnison seit %d1_Turns von %d2_Needed Runden (danach kann die Stadt diesen Beruf lehren)</German>
+		<Russian>В гарнизоне %d1_Turns из %d2_Needed ходов (затем город сможет обучать этой профессии)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_QUEST_BUILT_PROGRESS</Tag>
 		<English>Built so far: %d1_Built of %d2_Needed</English>
 		<German>Bisher gebaut: %d1_Built von %d2_Needed</German>

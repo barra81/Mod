@@ -9450,6 +9450,23 @@ void CvCity::doSpecialists()
 				setExisting.insert(eUnit);
 			}
 		}
+		// (user 2026-12-21) the units of the garrison count as having worked in the city once they have stood there GARRISON_TEACH_TURNS turns in a row
+		// (checked every turn from then on, as long as the city makes education points)
+		CLLNode<IDInfo>* pUnitNode = plot()->headUnitNode();
+		while (pUnitNode != NULL)
+		{
+			const CvUnit* const pGarrison = ::getUnit(pUnitNode->m_data);
+			pUnitNode = plot()->nextUnitNode(pUnitNode);
+			if (pGarrison != NULL && pGarrison->getOwnerINLINE() == getOwnerINLINE() && pGarrison->getGarrisonTurns() >= CvUnit::GARRISON_TEACH_TURNS)
+			{
+				const UnitTypes eUnit = pGarrison->getUnitType();
+				if (setExisting.find(eUnit) == setExisting.end())
+				{
+					m_em_iSpecialistWeights.add(eUnit, GC.getUnitInfo(eUnit).getTeacherWeight());
+					setExisting.insert(eUnit);
+				}
+			}
+		}
 	}
 }
 

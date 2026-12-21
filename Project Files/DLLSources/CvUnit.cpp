@@ -1024,6 +1024,16 @@ void CvUnit::doTurn()
 	// WTP: statistics of the transports of a human player
 	doTransportStats();
 
+	// WTP (user 2026-12-21): the turns in the garrison (a land unit on the plot of an own city, not on a ship, not a citizen at work)
+	if (isOnMap_() && !isCargo() && getDomainType() == DOMAIN_LAND && plot()->isCity() && plot()->getOwnerINLINE() == getOwnerINLINE())
+	{
+		++m_iGarrisonTurns;
+	}
+	else
+	{
+		m_iGarrisonTurns = 0;
+	}
+
 	// WTP: the AI reloads the black powder of its artillery by itself (the human player with the button)
 	if (m_iPowderUsed > 0 && !isHuman() && canReloadPowder())
 	{

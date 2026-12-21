@@ -232,6 +232,7 @@ enum SavegameVariableTypes
 	UnitSave_TsGoodPlaces, // WTP: the goods per place of the transport statistics (see CvUnit::TSGP_...) and the snapshots for the last turns
 	UnitSave_TsGoodPlacesSnapCur,
 	UnitSave_TsGoodPlacesSnapPrev,
+	UnitSave_GarrisonTurns, // WTP: new tags only at the END
 
 	NUM_SAVE_ENUM_VALUES,
 };
@@ -370,6 +371,7 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_TsGoodPlaces: return "UnitSave_TsGoodPlaces";
 	case UnitSave_TsGoodPlacesSnapCur: return "UnitSave_TsGoodPlacesSnapCur";
 	case UnitSave_TsGoodPlacesSnapPrev: return "UnitSave_TsGoodPlacesSnapPrev";
+	case UnitSave_GarrisonTurns: return "UnitSave_GarrisonTurns";
 	case UnitSave_TsHistBase: return "UnitSave_TsHistBase";
 	case UnitSave_TsHistory: return "UnitSave_TsHistory";
 	case UnitSave_TsRecentBlock: return "UnitSave_TsRecentBlock";
@@ -465,6 +467,7 @@ void CvUnit::resetSavedData(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool b
 	m_aiTsGoodPlaces.clear();
 	m_aiTsGoodPlacesSnapCur.clear();
 	m_aiTsGoodPlacesSnapPrev.clear();
+	m_iGarrisonTurns = 0;
 	m_aiTsHistBase.clear();
 	m_aiTsHistory.clear();
 	m_aiTgIds.clear();
@@ -662,6 +665,7 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_TsGoodPlaces: reader.Read(m_aiTsGoodPlaces); break;
 		case UnitSave_TsGoodPlacesSnapCur: reader.Read(m_aiTsGoodPlacesSnapCur); break;
 		case UnitSave_TsGoodPlacesSnapPrev: reader.Read(m_aiTsGoodPlacesSnapPrev); break;
+		case UnitSave_GarrisonTurns: reader.Read(m_iGarrisonTurns); break;
 		case UnitSave_TsHistBase: reader.Read(m_aiTsHistBase); break;
 		case UnitSave_TsHistory: reader.Read(m_aiTsHistory); bOldTsHistory = true; break;
 		case UnitSave_TsHistory1: reader.Read(m_aiTsHistory); break;
@@ -789,6 +793,7 @@ void CvUnit::write(CvSavegameWriter writer)
 	writer.Write(UnitSave_CombatTimer, m_iCombatTimer, defaultCombatTimer);
 	writer.Write(UnitSave_CombatDamage, m_iCombatDamage, defaultCombatDamage);
 	writer.Write(UnitSave_FortifyTurns, m_iFortifyTurns, defaultFortifyTurns);
+	writer.Write(UnitSave_GarrisonTurns, m_iGarrisonTurns, 0);
 
 	//writer.Write(UnitSave_ExtraVisibilityRange, m_iExtraVisibilityRange, defaultExtraVisibilityRange);
 

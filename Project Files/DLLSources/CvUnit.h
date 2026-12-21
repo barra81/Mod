@@ -639,6 +639,10 @@ public:
 	void setCombatDamage(int iNewValue);
 
 	int getFortifyTurns() const;
+	// WTP (user 2026-12-21): the turns in a row that a land unit stands on the plot of an own city without working in it (the garrison; counted in doTurn,
+	// 0 elsewhere); after GARRISON_TEACH_TURNS the city counts the unit's type as taught (CvCity::doSpecialists) as if it had worked there
+	static const int GARRISON_TEACH_TURNS = 20;
+	int getGarrisonTurns() const { return m_iGarrisonTurns; }
 	void setFortifyTurns(int iNewValue);
 	void changeFortifyTurns(int iChange);
 	int getBlitzCount() const;
@@ -1193,6 +1197,7 @@ protected:
 	std::vector<int> m_aiTsGoodPlaces; // the goods per place (TSGP_...), the snapshots for the last turns like the ones of the places
 	std::vector<int> m_aiTsGoodPlacesSnapCur;
 	std::vector<int> m_aiTsGoodPlacesSnapPrev;
+	int m_iGarrisonTurns; // see getGarrisonTurns
 	int m_iTsRecentBlock;
 	std::vector<int> m_aiTsHistBase;
 	std::vector<int> m_aiTsHistory;
