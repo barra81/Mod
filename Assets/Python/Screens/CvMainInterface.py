@@ -3328,6 +3328,11 @@ class CvMainInterface:
 					iPrefixW = max(iPrefixW, self.getHudTextWidth(szPrefix, iHudFont))
 					iSignW = max(iSignW, self.getHudTextWidth(szSign, iHudFont))
 					iAmountW = max(iAmountW, self.getHudTextWidth(aParts[1], iHudFont))
+				# expert queue: the auto-buy line below in the same font, its reserve amount ends where the amounts above end
+				tAutoBuy = self.getExpertAutoBuyParts(ePlayer)
+				if tAutoBuy is not None:
+					iPrefixW = max(iPrefixW, self.getHudTextWidth(u"[X] " + tAutoBuy[1], iHudFont))
+					iAmountW = max(iAmountW, self.getHudTextWidth(tAutoBuy[2], iHudFont))
 				iSignX = self.getHudLeft() + iPrefixW + iGap + iSignW
 				iRightX = iSignX + iGap + iAmountW
 				for (szName, iY, szPrefix, szSign, szAmount, szRest) in aSplit:
@@ -3335,7 +3340,7 @@ class CvMainInterface:
 					screen.setLabel(szName + "Sign", "Background", (u"<font=%s>%s</font>" % (iHudFont, szSign)), CvUtil.FONT_RIGHT_JUSTIFY, iSignX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 					screen.setLabel(szName + "Amount", "Background", (u"<font=%s>%s</font>" % (iHudFont, szAmount)), CvUtil.FONT_RIGHT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 					screen.setLabel(szName + "Rest", "Background", (u"<font=%s>%s</font>" % (iHudFont, szRest)), CvUtil.FONT_LEFT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
-				self.drawExpertAutoBuy(screen, ePlayer, iLineY2 + (iLineY2 - iLineY1))
+				self.drawExpertAutoBuy(screen, ePlayer, iLineY2 + (iLineY2 - iLineY1), iHudFont, iRightX, tAutoBuy)
 
 		return 0
 
@@ -4139,7 +4144,7 @@ class CvMainInterface:
 			return
 		else:
 			screen.show("TimeText")
-			screen.show("GoldText"); screen.show("ExpertAutoBuyText"); screen.show("ExpertReserveDown"); screen.show("ExpertReserveUp")
+			screen.show("GoldText"); screen.show("ExpertAutoBuyText"); screen.show("ExpertAutoBuyAmount"); screen.show("ExpertAutoBuyRest"); screen.show("ExpertReserveDown"); screen.show("ExpertReserveUp")
 			if self.bVictoryTextShown:
 				screen.show("WTPVictoryText")
 			for szPart in ("Text", "Sign", "Amount", "Rest"):
@@ -14302,10 +14307,10 @@ class CvMainInterface:
 	# WTP: city screen: the colony takes colonists of the job automation (the screen shows the new state at once, the game state
 	# follows with the network message)
 	# expert queue: "[X] Buy experts: 500 reserve  -  +" under the gold (top left); only for the active player
-	def drawExpertAutoBuy( self, screen, ePlayer, iY ):
+	# expert queue: (box, text before the reserve, reserve, text after it) of the auto-buy line, None when it is not shown
+	def getExpertAutoBuyParts( self, ePlayer ):
 		if ePlayer != gc.getGame().getActivePlayer():
-			self.hideExpertAutoBuy(screen)
-			return
+			return None
 		pPlayer = gc.getPlayer(ePlayer)
 		if pPlayer.isExpertAutoBuy():
 			szBox = localText.changeTextColor(u"[X]", ColorTypes.COLOR_GREEN)
@@ -14317,14 +14322,28 @@ class CvMainInterface:
 				self.iExpertReservePending = None
 			else:
 				iReserve = self.iExpertReservePending
-		szText = szBox + u" " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (iReserve,))
-		screen.setText("ExpertAutoBuyText", "Background", self.setFontSize(szText, 0), CvUtil.FONT_LEFT_JUSTIFY, self.getHudLeft(), iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
-		iArrowX = self.getHudLeft() + CyInterface().determineWidth(u"[X] " + localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (999999,))) + 16
-		screen.setText("ExpertReserveDown", "Background", self.setFontSize(u"-", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
-		screen.setText("ExpertReserveUp", "Background", self.setFontSize(u"+", 0), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 28, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
+		(szPrefix, szAmount, szRest) = self.splitAtNumber(localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (iReserve,)), iReserve)
+		return (szBox, szPrefix.rstrip(), szAmount, szRest)
+
+	# expert queue: the auto-buy line below the military upkeep and the domestic income, in their font: box and text (a click switches
+	# auto-buy), the reserve right-aligned at iRightX like the amounts above, then - and +
+	def drawExpertAutoBuy( self, screen, ePlayer, iY, iHudFont, iRightX, tParts ):
+		if tParts is None:
+			self.hideExpertAutoBuy(screen)
+			return
+		(szBox, szPrefix, szAmount, szRest) = tParts
+		screen.setText("ExpertAutoBuyText", "Background", (u"<font=%s>%s %s</font>" % (iHudFont, szBox, szPrefix)), CvUtil.FONT_LEFT_JUSTIFY, self.getHudLeft(), iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
+		screen.setLabel("ExpertAutoBuyAmount", "Background", (u"<font=%s>%s</font>" % (iHudFont, szAmount)), CvUtil.FONT_RIGHT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setLabel("ExpertAutoBuyRest", "Background", (u"<font=%s>%s</font>" % (iHudFont, szRest)), CvUtil.FONT_LEFT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		# - and + at a fixed place behind the longest text (they are clicked again and again)
+		iArrowX = iRightX + self.getHudTextWidth(szRest, iHudFont) + 12
+		screen.setText("ExpertReserveDown", "Background", (u"<font=%s>-</font>" % iHudFont), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
+		screen.setText("ExpertReserveUp", "Background", (u"<font=%s>+</font>" % iHudFont), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 24, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
 
 	def hideExpertAutoBuy( self, screen ):
 		screen.hide("ExpertAutoBuyText")
+		screen.hide("ExpertAutoBuyAmount")
+		screen.hide("ExpertAutoBuyRest")
 		screen.hide("ExpertReserveDown")
 		screen.hide("ExpertReserveUp")
 

@@ -1323,9 +1323,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_AUTO_BUY_BUTTON</Tag>
-		<English>Buy experts: %d1[ICON_GOLD] reserve</English>
-		<German>Experten kaufen: %d1[ICON_GOLD] Reserve</German>
-		<Russian>Покупать специалистов: резерв %d1[ICON_GOLD]</Russian>
+		<English>Buy experts: %d1 reserve</English>
+		<German>Experten kaufen: %d1 Reserve</German>
+		<Russian>Покупать специалистов: резерв %d1</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_AUTO_BUY_HELP</Tag>
