@@ -14217,9 +14217,11 @@ class CvMainInterface:
 		self.checkTradeReturnPending()
 		self.updateCityJump()
 		self.updateCityMusic()
-		self.updateMessageMove()
-		self.updateMessageHover()
-		self.updatePendingGameMessages()
+		# (the message panel state is set in interfaceScreen(); update() can run before that, at the first turn of a game or after loading)
+		if hasattr(self, "bMessagePosRead"):
+			self.updateMessageMove()
+			self.updateMessageHover()
+			self.updatePendingGameMessages()
 		try:
 			self.updateMessageScroll()
 		except:
