@@ -2516,7 +2516,7 @@
 			<YieldChanges>
 				<YieldChange>
 					<YieldType>YIELD_CULTURE</YieldType>
-					<iYieldChange>5</iYieldChange>
+					<iYieldChange>2</iYieldChange>
 				</YieldChange>
 			</YieldChanges>
 			<YieldModifiers/>
