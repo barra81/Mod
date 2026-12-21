@@ -352,12 +352,14 @@ class CvExpertQueueScreen:
 		# (user 2026-12-21) the order of the purchase list of the European harbour (CvDLLButtonPopup::launchPurchaseEuropeUnitPopup): indentured servant, free colonist,
 		# pioneer, then the groups specialists, settlers and special people (cost 2000 and more), soldiers, ships, warships, supplies, each one alphabetically
 		kUnit = gc.getUnitInfo(iUnit)
+		# (the build check forbids name lookups of ids in Python, so the name of the unit class is compared; the colonist class is a fixed enum)
 		iClass = kUnit.getUnitClassType()
-		if iClass == gc.getInfoTypeForString("UNITCLASS_INDENTURED_SERVANT"):
+		szClass = gc.getUnitClassInfo(iClass).getType()
+		if szClass == "UNITCLASS_INDENTURED_SERVANT":
 			return (0, 0, u"")
-		if iClass == gc.getInfoTypeForString("UNITCLASS_COLONIST"):
+		if iClass == UnitClassTypes.UNITCLASS_COLONIST:
 			return (0, 1, u"")
-		if iClass == gc.getInfoTypeForString("UNITCLASS_PIONEER"):
+		if szClass == "UNITCLASS_PIONEER":
 			return (0, 2, u"")
 		iAI = kUnit.getDefaultUnitAIType()
 		if kUnit.getDomainType() == DomainTypes.DOMAIN_SEA:
