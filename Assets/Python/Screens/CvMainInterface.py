@@ -11557,7 +11557,8 @@ class CvMainInterface:
 			if CyInterface().isCityScreenUp():
 				if inputClass.getFunctionName() in self.CMP_NAMES:
 					szCmp = inputClass.getFunctionName()
-				else:
+				elif inputClass.getButtonType() != WidgetTypes.WIDGET_CLOSE_SCREEN:
+					# (not the Exit button: the area of the storage value reaches to the right edge of the top bar, over the button, and took its click)
 					szCmp = self.getTopBarValueAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
 			if szCmp is not None:
 				if self.openCityCompare(szCmp, iMouseX):
