@@ -3069,6 +3069,11 @@ class CvTransportRoutesOverview:
 		aRev = []
 		aRevIds = []
 		for (szKey, iIndex) in (("TXT_KEY_WTP_TRO_CH_EUROPE", 9), ("TXT_KEY_WTP_TRO_CH_AFRICA", 10), ("TXT_KEY_WTP_TRO_CH_ROYAL", 11), ("TXT_KEY_WTP_TRO_CH_DEAL", 12), ("TXT_KEY_WTP_TRO_CH_COLONY", 13)):
+			if iIndex == 13 and aData[8] != 0 and len(aRev) > 0:
+				# (user 2026-12-22) the sources of the gold are the figures after the taxes: with this row they add up to the unloaded value before the taxes of the gold
+				# above; the goods that only moved between the colonies (no gold) come after it
+				aRev.append((localText.getText("TXT_KEY_WTP_TRO_CH_TAX", ()), aData[8], cYellow))
+				aRevIds.append(BTN_GOLD_ROW + 2) # (the row of the taxes in the gold above)
 			if aData[iIndex] != 0:
 				aRev.append((localText.getText(szKey, ()), aData[iIndex], cGreen))
 				aRevIds.append(BTN_GOLD_ROW + iIndex - 5) # (GOLD_FIGURES: 4 to 8)
