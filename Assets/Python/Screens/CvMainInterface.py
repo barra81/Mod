@@ -10790,6 +10790,12 @@ class CvMainInterface:
 			self.bLlmFromTrade = True
 			tWin.finish(False, -1, True)
 			self.unfreezeAllTips()
+			if CyInterface().isCityScreenUp():
+				# (a popup waits while the city screen is up: it is left first, the way back goes into the colony again)
+				try:
+					CyInterface().clearSelectedCities()
+				except:
+					CvUtil.pyPrint("WTP cargo transports: clearSelectedCities failed")
 			import CvTransportRoutesOverview
 			CvTransportRoutesOverview.g_FocusYield = iYield
 			CvTransportRoutesOverview.g_ReturnToTrade = True
@@ -10814,6 +10820,12 @@ class CvMainInterface:
 			if len(self.aTradeReturn) == 0:
 				return
 			self.doTradeReturn()
+			# (the window of the overview is still on the screen for a moment: the colony and the window with the good wait longer than after a jump, so that the window
+			# is built on a finished city screen)
+			if self.tReopenTrade is not None:
+				self.iReopenWait = 12
+			CyInterface().setDirty(InterfaceDirtyBits.CityScreen_DIRTY_BIT, True)
+			CyInterface().setDirty(InterfaceDirtyBits.Domestic_Advisor_DIRTY_BIT, True)
 		except:
 			pass
 
