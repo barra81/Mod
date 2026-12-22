@@ -1453,6 +1453,11 @@
 		<DefineName>CITY_STARVATION_NO_DONATION_OCCUPATION_TIMER</DefineName>
 		<iDefineIntVal>2</iDefineIntVal>
 	</Define>
+	<!-- unrest after a conquest: 3 turns + this percentage of the population (twice as much with the game option below), less the own culture; 50 in the base game -->
+	<Define>
+		<DefineName>OCCUPATION_TURNS_POPULATION_PERCENT</DefineName>
+		<iDefineIntVal>9</iDefineIntVal>
+	</Define>
 	<Define>
 		<DefineName>PERCENT_MODIFIER_GAMEOPTION_UNREST_TURNS_DEPEND_ON_CITY_SIZE</DefineName>
 		<iDefineIntVal>200</iDefineIntVal>

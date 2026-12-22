@@ -214,6 +214,43 @@ void CvCityAI::AI_assignWorkingPlots()
 		return;
 	}
 
+	// WTP (user 2026-12-19): the citizen automation of a colony of the human player is off by default: nobody is moved from his job. A citizen without
+	// a job (new in the colony, or his plot is gone) gets the best free job once; then the citizens are locked (the automation button of the city screen
+	// switches the full assignment on, see CvCity::setAllCitizensAutomated). A citizen that could not get a job stays unlocked and is tried again
+	if (isHuman() && !isNative() && !isCitizenAutomation() && !isCitizenFullAssign())
+	{
+		// a citizen who got a profession outside of the colony (Colonist, a soldier, ...) leaves the colony here, as in the full assignment below (it
+		// stayed inside as a unit nobody could see, when this branch came first: 'removeNonCityPopulationUnits')
+		jobMutex.lock();
+		removeNonCityPopulationUnits();
+		jobMutex.unlock();
+		for (uint i = 0; i < m_aPopulationUnits.size(); ++i)
+		{
+			CvUnit* const pCitizen = m_aPopulationUnits[i];
+			if (pCitizen == NULL || pCitizen->isColonistLocked())
+			{
+				continue;
+			}
+			if (pCitizen->getProfession() == NO_PROFESSION
+				|| (GC.getProfessionInfo(pCitizen->getProfession()).isWorkPlot() && getPlotWorkedByUnit(pCitizen) == NULL))
+			{
+				AI_assignFreeJob(*pCitizen);
+			}
+			if (pCitizen->getProfession() != NO_PROFESSION
+				&& (!GC.getProfessionInfo(pCitizen->getProfession()).isWorkPlot() || getPlotWorkedByUnit(pCitizen) != NULL))
+			{
+				pCitizen->setColonistLocked(true);
+			}
+		}
+		AI_setAssignWorkDirty(false);
+		if ((getOwnerINLINE() == GC.getGameINLINE().getActivePlayer()) && isCitySelected())
+		{
+			gDLL->getInterfaceIFace()->setDirty(CitizenButtons_DIRTY_BIT, true);
+			gDLL->getInterfaceIFace()->setDirty(CityScreen_DIRTY_BIT, true);
+		}
+		return;
+	}
+
 	// WTP: a full job assignment of a native village is very expensive (it was most of the AI turn time) and
 	// called several times per turn. Natives reassign at most every 3 turns, unless the population changed
 	// or more villagers have no job (or have lost their plot) than at the last reassignment: villages with
@@ -772,10 +809,8 @@ UnitTypes CvCityAI::AI_bestUnit(bool bAsync, UnitAITypes* peBestUnitAI, bool bPi
 
 					int iValue = 0;
 
-					// OOS: bAsync = the production popup on the owner's machine only. AI_hasCoastalRoute
-					// creates the player's temporary pathing unit (and a selection group) on first use,
-					// which must only ever happen in synced code.
-					if (pWaterArea != NULL && !bAsync && AI_hasCoastalRoute())
+					// OOS: bAsync = the production popup on the owner's machine only (the coastal route check, which created a pathing
+					// unit, is gone).
 					// WTP (user 2026-12-05): the same need as in AI_chooseProduction (one per two coastal colonies, rounded up)
 					if (pWaterArea != NULL)
 					{

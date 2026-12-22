@@ -265,12 +265,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_RESOURCETABLE_SHOW_OR_HIDE_YIELDS</Tag>
-		<English>Toggle displayed yields</English>
+		<English>Toggle displayed yields[NEWLINE][ICON_BULLET]While the Shift key is held the other setting is shown</English>
 		<Portuguese>Alternar recursos exibidos</Portuguese>
 		<French>Basculer l'affichage des ressources</French>
-		<German>Waren ein-/ausblenden</German>
-		<Russian>Переключить отображаемые товары</Russian>
-		<Hungarian>Árumegjelenítés váltása</Hungarian>
+		<German>Waren ein-/ausblenden[NEWLINE][ICON_BULLET]Solange Shift gehalten wird, gilt die jeweils andere Einstellung</German>
+		<Italian>Cambia le rese mostrate[NEWLINE][ICON_BULLET]Finché tieni premuto Maiusc viene mostrata l'altra impostazione</Italian>
+		<Spanish>Cambiar los rendimientos mostrados[NEWLINE][ICON_BULLET]Mientras se mantiene pulsada la tecla Mayús se muestra el otro ajuste</Spanish>
+		<Russian>Переключить отображаемые товары[NEWLINE][ICON_BULLET]Пока удерживается Shift, действует противоположная настройка</Russian>
+		<Hungarian>Árumegjelenítés váltása[NEWLINE][ICON_BULLET]Amíg a Shift billentyűt nyomva tartod, a másik beállítás látható</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TEST_MESSAGE</Tag>

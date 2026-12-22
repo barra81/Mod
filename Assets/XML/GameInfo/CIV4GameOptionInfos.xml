@@ -23,20 +23,6 @@
 			<bScenarioOnly>1</bScenarioOnly>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_NEW_MOVEMENT_COST</Type>
-			<Description>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST</Description>
-			<Help>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST_HELP</Help>
-			<bDefault>1</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
-			<Type>GAMEOPTION_NO_CITY_RAZING</Type>
-			<Description>TXT_KEY_GAMEOPTION_NO_CITY_RAZING</Description>
-			<Help>TXT_KEY_GAMEOPTION_NO_CITY_RAZING_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
 			<Type>GAMEOPTION_AGGRESSIVE_AI</Type>
 			<Description>TXT_KEY_GAMEOPTION_AGGRESSIVE_AI</Description>
 			<Help>TXT_KEY_GAMEOPTION_AGGRESSIVE_AI_HELP</Help>
@@ -49,13 +35,6 @@
 			<Help>TXT_KEY_GAMEOPTION_LEAD_ANY_CIV_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>0</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
-			<Type>GAMEOPTION_PERMANENT_ALLIANCES</Type>
-			<Description>TXT_KEY_GAMEOPTION_PERMANENT_ALLIANCES</Description>
-			<Help>TXT_KEY_GAMEOPTION_PERMANENT_ALLIANCES_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
 			<Type>GAMEOPTION_ALWAYS_WAR</Type>
@@ -86,18 +65,19 @@
 			<bVisible>0</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_NEW_RANDOM_SEED</Type>
-			<Description>TXT_KEY_GAMEOPTION_NEW_RANDOM_SEED</Description>
-			<Help>TXT_KEY_GAMEOPTION_NEW_RANDOM_SEED_HELP</Help>
-			<bDefault>1</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
 			<Type>GAMEOPTION_LOCK_MODS</Type>
 			<Description>TXT_KEY_GAMEOPTION_LOCK_MODS</Description>
 			<Help>TXT_KEY_GAMEOPTION_LOCK_MODS_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>0</bVisible>
+		</GameOptionInfo>
+		<!-- WTP: the GAMEOPTION_HEADER_* entries are headings of the option list in the custom game screen: no effect, always off (CvInitCore::setOption) -->
+		<GameOptionInfo>
+			<Type>GAMEOPTION_HEADER_WORLD</Type>
+			<Description>TXT_KEY_GAMEOPTION_HEADER_WORLD</Description>
+			<Help>TXT_KEY_GAMEOPTION_HEADER_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
 			<Type>GAMEOPTION_NO_GOODY_HUTS</Type>
@@ -107,37 +87,9 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_NO_EVENTS</Type>
-			<Description>TXT_KEY_GAMEOPTION_NO_EVENTS</Description>
-			<Help>TXT_KEY_GAMEOPTION_NO_EVENTS_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
-			<Type>GAMEOPTION_REDUCED_REF</Type>
-			<Description>TXT_KEY_GAMEOPTION_REDUCED_REF</Description>
-			<Help>TXT_KEY_GAMEOPTION_REDUCED_REF_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
 			<Type>GAMEOPTION_RANDOM_SETTLEMENT_AREAS</Type>
 			<Description>TXT_KEY_GAMEOPTION_RANDOM_SETTLEMENT_AREAS</Description>
 			<Help>TXT_KEY_GAMEOPTION_RANDOM_SETTLEMENT_AREAS_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
-			<Type>GAMEOPTION_USE_OLD_FOUNDING_FATHER_SYSTEM</Type>
-			<Description>TXT_KEY_GAMEOPTION_USE_OLD_FOUNDING_FATHER_SYSTEM</Description>
-			<Help>TXT_KEY_GAMEOPTION_USE_OLD_FOUNDING_FATHER_SYSTEM_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
-			<Type>GAMEOPTION_NO_MORE_VARIABLES_HIDDEN</Type>
-			<Description>TXT_KEY_GAMEOPTION_NO_MORE_VARIABLES_HIDDEN</Description>
-			<Help>TXT_KEY_GAMEOPTION_NO_MORE_VARIABLES_HIDDEN_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
@@ -156,6 +108,48 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
+			<Type>GAMEOPTION_DEACTIVATE_HEMISPHERE_RESTRICTIONS</Type>
+			<Description>TXT_KEY_GAMEOPTION_DEACTIVATE_HEMISPHERE_RESTRICTIONS</Description>
+			<Help>TXT_KEY_GAMEOPTION_DEACTIVATE_HEMISPHERE_RESTRICTIONS_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_HEADER_RULES</Type>
+			<Description>TXT_KEY_GAMEOPTION_HEADER_RULES</Description>
+			<Help>TXT_KEY_GAMEOPTION_HEADER_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_NO_CITY_RAZING</Type>
+			<Description>TXT_KEY_GAMEOPTION_NO_CITY_RAZING</Description>
+			<Help>TXT_KEY_GAMEOPTION_NO_CITY_RAZING_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_PERMANENT_ALLIANCES</Type>
+			<Description>TXT_KEY_GAMEOPTION_PERMANENT_ALLIANCES</Description>
+			<Help>TXT_KEY_GAMEOPTION_PERMANENT_ALLIANCES_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_NO_EVENTS</Type>
+			<Description>TXT_KEY_GAMEOPTION_NO_EVENTS</Description>
+			<Help>TXT_KEY_GAMEOPTION_NO_EVENTS_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_REDUCED_REF</Type>
+			<Description>TXT_KEY_GAMEOPTION_REDUCED_REF</Description>
+			<Help>TXT_KEY_GAMEOPTION_REDUCED_REF_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
 			<Type>GAMEOPTION_REDUCED_CITY_DISTANCE</Type>
 			<Description>TXT_KEY_GAMEOPTION_REDUCED_CITY_DISTANCE</Description>
 			<Help>TXT_KEY_GAMEOPTION_REDUCED_CITY_DISTANCE_HELP</Help>
@@ -170,9 +164,44 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_DEACTIVATE_HEMISPHERE_RESTRICTIONS</Type>
-			<Description>TXT_KEY_GAMEOPTION_DEACTIVATE_HEMISPHERE_RESTRICTIONS</Description>
-			<Help>TXT_KEY_GAMEOPTION_DEACTIVATE_HEMISPHERE_RESTRICTIONS_HELP</Help>
+			<Type>GAMEOPTION_UNREST_TURNS_DEPEND_ON_CITY_SIZE</Type>
+			<Description>TXT_KEY_GAMEOPTION_UNREST_TURNS_DEPEND_ON_CITY_SIZE</Description>
+			<Help>TXT_KEY_GAMEOPTION_UNREST_TURNS_DEPEND_ON_CITY_SIZE_HELP</Help>
+			<bDefault>1</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_FASTER_SHIPS</Type>
+			<Description>TXT_KEY_GAMEOPTION_FASTER_SHIPS</Description>
+			<Help>TXT_KEY_GAMEOPTION_FASTER_SHIPS_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_NEW_MOVEMENT_COST</Type>
+			<Description>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST</Description>
+			<Help>TXT_KEY_GAMEOPTION_NEW_MOVEMENT_COST_HELP</Help>
+			<bDefault>1</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_RANDOM_FOUNDING_FATHERS</Type>
+			<Description>TXT_KEY_GAMEOPTION_RANDOM_FOUNDING_FATHERS</Description>
+			<Help>TXT_KEY_GAMEOPTION_RANDOM_FOUNDING_FATHERS_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_HEADER_INTERFACE</Type>
+			<Description>TXT_KEY_GAMEOPTION_HEADER_INTERFACE</Description>
+			<Help>TXT_KEY_GAMEOPTION_HEADER_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_NO_MORE_VARIABLES_HIDDEN</Type>
+			<Description>TXT_KEY_GAMEOPTION_NO_MORE_VARIABLES_HIDDEN</Description>
+			<Help>TXT_KEY_GAMEOPTION_NO_MORE_VARIABLES_HIDDEN_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
@@ -184,16 +213,9 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_UNREST_TURNS_DEPEND_ON_CITY_SIZE</Type>
-			<Description>TXT_KEY_GAMEOPTION_UNREST_TURNS_DEPEND_ON_CITY_SIZE</Description>
-			<Help>TXT_KEY_GAMEOPTION_UNREST_TURNS_DEPEND_ON_CITY_SIZE_HELP</Help>
-			<bDefault>0</bDefault>
-			<bVisible>1</bVisible>
-		</GameOptionInfo>
-		<GameOptionInfo>
-			<Type>GAMEOPTION_FASTER_SHIPS</Type>
-			<Description>TXT_KEY_GAMEOPTION_FASTER_SHIPS</Description>
-			<Help>TXT_KEY_GAMEOPTION_FASTER_SHIPS_HELP</Help>
+			<Type>GAMEOPTION_NEW_RANDOM_SEED</Type>
+			<Description>TXT_KEY_GAMEOPTION_NEW_RANDOM_SEED</Description>
+			<Help>TXT_KEY_GAMEOPTION_NEW_RANDOM_SEED_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
@@ -205,9 +227,23 @@
 			<bVisible>1</bVisible>
 		</GameOptionInfo>
 		<GameOptionInfo>
-			<Type>GAMEOPTION_RANDOM_FOUNDING_FATHERS</Type>
-			<Description>TXT_KEY_GAMEOPTION_RANDOM_FOUNDING_FATHERS</Description>
-			<Help>TXT_KEY_GAMEOPTION_RANDOM_FOUNDING_FATHERS_HELP</Help>
+			<Type>GAMEOPTION_HEADER_LEGACY</Type>
+			<Description>TXT_KEY_GAMEOPTION_HEADER_LEGACY</Description>
+			<Help>TXT_KEY_GAMEOPTION_HEADER_LEGACY_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_USE_OLD_FOUNDING_FATHER_SYSTEM</Type>
+			<Description>TXT_KEY_GAMEOPTION_USE_OLD_FOUNDING_FATHER_SYSTEM</Description>
+			<Help>TXT_KEY_GAMEOPTION_USE_OLD_FOUNDING_FATHER_SYSTEM_HELP</Help>
+			<bDefault>0</bDefault>
+			<bVisible>1</bVisible>
+		</GameOptionInfo>
+		<GameOptionInfo>
+			<Type>GAMEOPTION_HEADER_AI</Type>
+			<Description>TXT_KEY_GAMEOPTION_HEADER_AI</Description>
+			<Help>TXT_KEY_GAMEOPTION_HEADER_HELP</Help>
 			<bDefault>0</bDefault>
 			<bVisible>1</bVisible>
 		</GameOptionInfo>

@@ -1837,6 +1837,17 @@
 		<Hungarian>[COLOR_YELLOW]Még nincs út, várakozik (automatizált szállítóeszközök: %d1, felvételi helyek: %d2, partraszállási helyek: %d3; van helyük, és elérnek egy felvételi helyet: %d4, tengeri út egy partraszállási helyhez: %d5)[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_AUTOPLAY_INTERRUPTED</Tag>
+		<English>Autoplay interrupted (Escape held): you take over again after this turn.</English>
+		<Portuguese>Jogo automático interrompido (Escape pressionado): você reassume o controle após este turno.</Portuguese>
+		<French>Jeu automatique interrompu (Échap maintenu) : vous reprenez la main après ce tour.</French>
+		<German>Autoplay unterbrochen (Esc gehalten): Du übernimmst nach dieser Runde wieder.</German>
+		<Italian>Gioco automatico interrotto (Esc tenuto premuto): riprendi il controllo dopo questo turno.</Italian>
+		<Spanish>Juego automático interrumpido (Escape mantenida): retomas el control después de este turno.</Spanish>
+		<Russian>Автоигра прервана (удержание Esc): после этого хода управление вернётся к вам.</Russian>
+		<Hungarian>Automatikus játék megszakítva (Escape nyomva tartva): e kör után újra te veszed át az irányítást.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_LBD_VETERAN_BY_MILITARY_SERVICE</Tag>
 		<English>[COLOR_POSITIVE_TEXT]A free colonist has survived enough combat to now be a %s1_expert[COLOR_REVERT]</English>
 		<Portuguese>[COLOR_POSITIVE_TEXT]Um colono livre sobreviveu a combates suficientes para agora ser um %s1_expert[COLOR_REVERT]</Portuguese>
@@ -2447,6 +2458,17 @@
 		<German>Zielsiedlung wählen</German>
 		<Russian>Выберите пункт назначения</Russian>
 		<Hungarian>Úticél kiválasztása</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_RAW_MISSING_FOR_FULL_PRODUCTION</Tag>
+		<English>[ICON_BULLET][COLOR_WARNING_TEXT]%D1%F2[COLOR_REVERT] [COLOR_YELLOW]missing for the full production[COLOR_REVERT]</English>
+		<Portuguese>[ICON_BULLET][COLOR_WARNING_TEXT]Faltam %D1%F2[COLOR_REVERT] [COLOR_YELLOW]para a produção completa[COLOR_REVERT]</Portuguese>
+		<French>[ICON_BULLET][COLOR_WARNING_TEXT]%D1%F2[COLOR_REVERT] [COLOR_YELLOW]manquent pour la pleine production[COLOR_REVERT]</French>
+		<German>[ICON_BULLET][COLOR_WARNING_TEXT]%D1%F2[COLOR_REVERT] [COLOR_YELLOW]fehlen für die volle Produktion[COLOR_REVERT]</German>
+		<Italian>[ICON_BULLET][COLOR_WARNING_TEXT]Mancano %D1%F2[COLOR_REVERT] [COLOR_YELLOW]per la piena produzione[COLOR_REVERT]</Italian>
+		<Spanish>[ICON_BULLET][COLOR_WARNING_TEXT]Faltan %D1%F2[COLOR_REVERT] [COLOR_YELLOW]para la producción completa[COLOR_REVERT]</Spanish>
+		<Russian>[ICON_BULLET][COLOR_WARNING_TEXT]%D1%F2[COLOR_REVERT] [COLOR_YELLOW]не хватает для полного производства[COLOR_REVERT]</Russian>
+		<Hungarian>[ICON_BULLET][COLOR_WARNING_TEXT]%D1%F2[COLOR_REVERT] [COLOR_YELLOW]hiányzik a teljes termeléshez[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMMAND_GOTO_MENU_SELECTION</Tag>
@@ -3430,7 +3452,28 @@
 		<Russian>Испанским</Russian>
 		<Hungarian>Spanyol Királyi:Spanyol Királyi</Hungarian>
 	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_EDUCATION_ASK_LATER</Tag>
+		<English>Ask me again at the end of the turn</English>
+		<Portuguese>Perguntar de novo no fim do turno</Portuguese>
+		<French>Me redemander à la fin du tour</French>
+		<German>Zum Ende der Runde noch einmal fragen</German>
+		<Italian>Chiedimelo di nuovo alla fine del turno</Italian>
+		<Spanish>Preguntarme otra vez al final del turno</Spanish>
+		<Russian>Спросить снова в конце хода</Russian>
+		<Hungarian>Kérdezz meg újra a kör végén</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PORT_ROYAL_TAX_RATE</Tag>
+		<English>Port tax: %d1%% (on every sale)</English>
+		<Portuguese>Taxa portuária: %d1%% (em cada venda)</Portuguese>
+		<French>Taxe portuaire : %d1%% (sur chaque vente)</French>
+		<German>Hafensteuer: %d1%% (auf jeden Verkauf)</German>
+		<Italian>Tassa portuale: %d1%% (su ogni vendita)</Italian>
+		<Spanish>Impuesto portuario: %d1%% (en cada venta)</Spanish>
+		<Russian>Портовый налог: %d1%% (с каждой продажи)</Russian>
+		<Hungarian>Kikötői adó: %d1%% (minden eladásra)</Hungarian>
+	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_YIELD_AMOUNT_MAX</Tag>
 		<English>Max</English>
@@ -5030,6 +5073,28 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Hungarian>[COLOR:140:255:40:255]Útpont beállítása...[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_PLOT_WITHOUT_FOREST</Tag>
+		<English>Without %s1: %s2</English>
+		<Portuguese>Sem %s1: %s2</Portuguese>
+		<French>Sans %s1 : %s2</French>
+		<German>Ohne %s1: %s2</German>
+		<Italian>Senza %s1: %s2</Italian>
+		<Spanish>Sin %s1: %s2</Spanish>
+		<Russian>Без объекта «%s1»: %s2</Russian>
+		<Hungarian>Enélkül: %s1: %s2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PLOT_WITHOUT_FOREST_NOTHING</Tag>
+		<English>nothing</English>
+		<Portuguese>nada</Portuguese>
+		<French>rien</French>
+		<German>nichts</German>
+		<Italian>niente</Italian>
+		<Spanish>nada</Spanish>
+		<Russian>ничего</Russian>
+		<Hungarian>semmi</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_IS_SET</Tag>
 		<English>[COLOR_SELECTED_TEXT]Set as WP:[COLOR_REVERT] %s1</English>
 		<Portuguese>[COLOR_SELECTED_TEXT]Definido como PP:[COLOR_REVERT] %s1</Portuguese>
@@ -6020,6 +6085,17 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Hungarian>Másik szárazföldön.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_WINS_VICTORY</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] wins by %s2_VctryName Victory!!!!</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] vence (%s2_VctryName)!!!!</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] remporte une victoire (%s2_VctryName) !!!!</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] trägt den Sieg in der Kategorie %s2_VctryName davon!!!!</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] ottiene la vittoria (%s2_VctryName)!!!!</Italian>
+		<Spanish>¡¡¡¡[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] gana por victoria (%s2_VctryName)!!!!</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] одерживает победу в категории: %s2_VctryName!!!!</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]%s1_PlyrName[COLOR_REVERT] győzött! A győzelem módja: %s2_VctryName!!!!</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_HEADER</Tag>
 		<English>[COLOR_FONT_CREAM]Messages: %d1_Num[COLOR_REVERT]</English>
 		<Portuguese>[COLOR_FONT_CREAM]Mensagens: %d1_Num[COLOR_REVERT]</Portuguese>
@@ -6128,5 +6204,16 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Spanish>[COLOR_FONT_CREAM]Desde el turno %d1_Start, actualizada en el turno %d2_Update[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_FONT_CREAM]С хода %d1_Start, обновлено в ход %d2_Update[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_FONT_CREAM]A(z) %d1_Start. kör óta, frissítve a(z) %d2_Update. körben[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CITIZEN_AUTO_UNDO</Tag>
+		<English>Turn off citizen automation and put the citizens back to the jobs they had before it was turned on</English>
+		<Portuguese>Desligar a automação dos cidadãos e devolver a eles os trabalhos que tinham antes de ela ser ligada</Portuguese>
+		<French>Couper l'affectation automatique et rendre aux citoyens les métiers qu'ils avaient avant son activation</French>
+		<German>Bürgerautomatisierung ausschalten und die Bürger zurück auf ihre Arbeitsplätze von vor dem Einschalten setzen</German>
+		<Italian>Disattiva l'automazione dei cittadini e ridà loro i lavori che avevano prima dell'attivazione</Italian>
+		<Spanish>Desactivar la automatización de ciudadanos y devolverles los trabajos que tenían antes de activarla</Spanish>
+		<Russian>Выключить автоматическое распределение горожан и вернуть их на прежние места работы</Russian>
+		<Hungarian>A polgárok automatizálásának kikapcsolása, és a polgárok visszahelyezése a bekapcsolás előtti munkájukra</Hungarian>
 	</TEXT>
 </Civ4GameText>

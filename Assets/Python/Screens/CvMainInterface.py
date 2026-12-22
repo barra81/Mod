@@ -90,6 +90,9 @@ CITY_TITLE_BAR_PERCENT_HEIGHT = 5
 TRANSPORT_AREA_HEIGHT = -1
 
 CITIZEN_BAR_WIDTH = -1
+# WTP: the button of the production choice window in the city screen
+PRODUCTION_CHOOSER_BUTTON_ART = "Art/Interface/Screens/City_Management/button_production_chooser.dds"
+PRODUCTION_CHOOSER_BUTTON_DATA = 7790
 CITIZEN_BAR_WIDTH_PERCENT = 80
 
 STACK_BAR_HEIGHT = -1
@@ -470,6 +473,7 @@ class CvMainInterface:
 	aTradeReturn = [] # the views the jumps from the tooltips of the import / export window started from (the last one is the one to go back to)
 	dTraderLines = {} # the lines of the traders in the tooltips: text without colors -> id of the city
 	dTraderWin = {} # frozen windows with such lines: prefix -> the good
+	bProductionChooserTip = False # a tooltip of the production choice window itself is being shown (showProductionChooserTip)
 	bForceTradeTip = False # the tooltip of a good is made although the cursor is not on its picture (refreshTradeTips)
 	dWarLines = {} # the line "At war with ..." in the tooltips of units: text without colors -> the player (nation)
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
@@ -826,12 +830,52 @@ class CvMainInterface:
 		if len(szText) == 0:
 			return 0
 		try:
-			iWidth = CyInterface().determineWidth(self.setFontSize(szText, 0))
+			if iFont is None:
+				iFont = STANDARD_FONT_SIZE
+			iWidth = CyInterface().determineWidth(u"<font=%s>%s</font>" % (iFont, szText))
 			if iWidth > 0:
 				return iWidth
 		except:
 			pass
 		return int(len(szText) * 11)
+
+	# WTP: the geometry of the top left corner follows the round buttons of the top HUD: their middle is half the height of the top HUD (8 percent
+	# of the screen height), their size is twice SMALL_BUTTON_SIZE and the visible circle is about 0.61 of it
+	# On a screen of 1300 pixels of height and more (1440p) the corner keeps its old layout: gold at 17 / 17, the pile at 60 / 8, the two lines in
+	# the standard font at 42 and 62. Below that the corner follows the buttons.
+	def isHudLegacy( self ):
+		try:
+			return CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE).getYResolution() >= 1300
+		except:
+			return False
+
+	def getHudCenterY( self ):
+		return TOP_CENTER_HUD_HEIGHT / 2
+
+	def getHudLeft( self ):
+		if self.isHudLegacy():
+			return 17
+		return 8
+
+	def getGoldTextY( self ):
+		if self.isHudLegacy():
+			return 17
+		return self.getHudCenterY() - 14
+
+	def getGoldPileSize( self ):
+		if self.isHudLegacy() or SMALL_BUTTON_SIZE >= 36:
+			return 50
+		return 40
+
+	def getGoldPileX( self ):
+		if self.isHudLegacy():
+			return 60
+		return 51
+
+	def getGoldPileY( self ):
+		if self.isHudLegacy():
+			return 8
+		return self.getHudCenterY() - self.getGoldPileSize() / 2
 
 	def hideUpkeepLine( self, screen, szName ):
 		for szPart in ("Text", "Sign", "Amount", "Rest"):
@@ -1191,7 +1235,7 @@ class CvMainInterface:
 			screen.hide( szButtonID )
 
 	# GOLD PILE
-		screen.addDDSGFC("GoldPile", ArtFileMgr.getInterfaceArtInfo("SCREEN_GOLD_PILE").getPath(), 60, 8, 50, 50, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.addDDSGFC("GoldPile", ArtFileMgr.getInterfaceArtInfo("SCREEN_GOLD_PILE").getPath(), self.getGoldPileX(), self.getGoldPileY(), self.getGoldPileSize(), self.getGoldPileSize(), WidgetTypes.WIDGET_GENERAL, -1, -1)
 		screen.setImageShape("GoldPile", ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
 		screen.setHitMargins("GoldPile", 30, 30)
 		self.appendtoHideState(screen, "GoldPile", HIDE_TYPE_MAP, HIDE_LEVEL_HIDE)
@@ -1204,6 +1248,15 @@ class CvMainInterface:
 	# AUTOMATE PRODUCTION & CITIZEN BUTTON
 		screen.addCheckBoxGFC("AutomateProduction", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_PRODUCTION").getPath(), ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath(), CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) , yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2), SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_PRODUCTION, -1, -1, ButtonStyles.BUTTON_STYLE_LABEL )
 		self.appendtoHideState(screen, "AutomateProduction", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
+		# WTP: the production choice window from the city screen (left of the production automation): a round button with the golden rim
+		# as the other buttons of the city screen (hurry, map, import / export), centred on the row of the automation button
+		iPcSize = SMALL_BUTTON_SIZE * 2 * 3 / 4 # (its ring appears as large as the one of the automation button)
+		iPcX = CITIZEN_BAR_WIDTH + ((xResolution - CITIZEN_BAR_WIDTH) * 3 / 7) - iPcSize - 12
+		iPcY = yResolution - BOTTOM_CENTER_HUD_HEIGHT - TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - (SMALL_BUTTON_SIZE * 3 / 2) + SMALL_BUTTON_SIZE - iPcSize / 2
+		self.tProductionChooserButton = (iPcX, iPcY, iPcSize, iPcSize)
+		screen.setImageButton("WtpProductionChooserButton", PRODUCTION_CHOOSER_BUTTON_ART, iPcX, iPcY, iPcSize, iPcSize, WidgetTypes.WIDGET_GENERAL, PRODUCTION_CHOOSER_BUTTON_DATA, -1)
+		screen.hide("WtpProductionChooserButton")
+		self.appendtoHideState(screen, "WtpProductionChooserButton", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
 
 		screen.setImageButton("AutomateCitizens", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_CITIZENS").getPath(), CITIZEN_BAR_WIDTH - (SMALL_BUTTON_SIZE * 3), yResolution - BOTTOM_CENTER_HUD_HEIGHT - (STACK_BAR_HEIGHT * 2) - SMALL_BUTTON_SIZE, SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_CITIZENS, 1, -1)
 		self.appendtoHideState(screen, "AutomateCitizens", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
@@ -1629,8 +1682,20 @@ class CvMainInterface:
 		except:
 			pass
 
+		# WTP: the same for the production choice window in the city screen (on the map the redraw does no harm)
+		try:
+			if CvScreensInterface.productionChooserScreen.isOpen() and CyInterface().isCityScreenUp():
+				return 0
+		except:
+			pass
+
 		# WTP: while the amount dialog is drawn on this screen the interface must not be redrawn: the redraw then treats the city
 		# screen like the map (minimap, date, money text, dark goods bar appear); the dirty bits stay set and are handled afterwards
+		try:
+			if CvScreensInterface.yieldAmountScreen.isHostMain():
+				return 0
+		except:
+			pass
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		if not INITIALIZED:
@@ -1773,6 +1838,7 @@ class CvMainInterface:
 					bHandled = True
 
 				screen.moveToFront("CityBuildQueue")
+				screen.moveToFront("WtpProductionChooserButton")
 				screen.moveToFront("SelectedUnitText")
 				screen.moveToFront("SelectedUnitName")
 
@@ -2176,6 +2242,7 @@ class CvMainInterface:
 		# All of the hides...
 		screen.clearMultiList("CityBuildingSelectionMultiList")
 		screen.hide("AutomateProduction")
+		screen.hide("WtpProductionChooserButton")
 		#screen.hide("CityTransportPanel")
 		#screen.hide("CityGarrisonPanel")
 		screen.hide("TradeRouteText")
@@ -2393,6 +2460,7 @@ class CvMainInterface:
 				screen.show("BuildHighlightButton")
 
 				screen.show("AutomateProduction")
+				screen.show("WtpProductionChooserButton")
 				screen.show("CityBuildingSelectionMultiList")
 #TAC --->
 				screen.show("CityProductionBar")
@@ -2415,6 +2483,7 @@ class CvMainInterface:
 							screen.hide("ProductionText")
 							screen.hide("AutomateProduction")
 						screen.show("CityBuildQueue")
+						screen.moveToFront("WtpProductionChooserButton")
 
 		# MAP MANAGMENT PANEL
 			elif MAP_MANAGMENT_PANEL_UP:
@@ -2735,47 +2804,55 @@ class CvMainInterface:
 
 								SzText = ""
 								bTwoYields = False
+								# WTP fix for the original WTP mod: the green and red numbers of the production bar showed an estimate (the output of the workers
+								# with the bonuses, scaled with actual / planned and rounded down), which is neither the real production (the free output of the
+								# building was missing) nor the real shortfall (the rounding turned a shortfall of 1 into 2). Now the numbers are the real ones:
+								# what the colony makes of this good (the same number as in the tooltip: "Total ...") and what could not be made because of missing
+								# raw materials. The shortfall is the same number as in the tooltips ("from lack of ...", "cannot be made"), i.e. before the bonuses: with the bonuses
+								# it would be rounded differently again (13 would become 14).
+								# It is also shown when nobody works in the building: the free output of the building is produced anyway (e.g. +2 / +2).
+								# all the goods of the building (there can be more than two: butcher, dairy, roaster), each one once, in the order of the professions
+								aBarYields = [iYield]
 								for iArrayProfession in range(gc.getNumProfessionInfos()):
 									if (gc.getProfessionInfo(iArrayProfession).getSpecialBuilding() == iSpecialBuildingType):
 										if (not gc.getProfessionInfo(iArrayProfession).isWorkPlot() and gc.getProfessionInfo(iArrayProfession).isCitizen()):
 											if gc.getCivilizationInfo(pHeadSelectedCity.getCivilizationType()).isValidProfession(iArrayProfession):
-												iAmountYield = gc.getProfessionInfo(iArrayProfession).getYieldsProduced(0) #MultipleYieldsProduced Start
-												ProducedYield = 0
-												for pCitizen in CitizenSpecialBuildingIndexArray[iSpecialBuildingType]:
-													if (pCitizen.getProfession() == iArrayProfession):
-														ProducedYield += pHeadSelectedCity.getProfessionOutput(iArrayProfession, pCitizen)
-
-												ProducedYield = ProducedYield * pHeadSelectedCity.getBaseYieldRateModifier(iAmountYield, 0) / 100
-
-												CityProducedYield = pHeadSelectedCity.getBaseRawYieldProduced(iAmountYield)
-												CityActualYield = pHeadSelectedCity.calculateActualYieldProduced(iAmountYield)
-
-												if (CityProducedYield > 0):
-													ActualYield = ProducedYield * CityActualYield / CityProducedYield
-												else:
-													ActualYield = ProducedYield
-
-												UnproducedYield = ProducedYield - ActualYield
-
-												if (bTwoYields == False):
-													if (ActualYield > 0):
-														bTwoYields = True
-														SzText += u"<color=0,255,0> +" + str(ActualYield) + "</color>"
-													if (UnproducedYield > 0):
-														SzText += u"<color=255,0,0> -" + str(UnproducedYield) + "</color>"
-												else:
-													if (iAmountYield != iYield):
-														if (ActualYield > 0):
-															SzText += u"<color=255,255,255> /" + "</color>"
-															SzText += u"<color=0,255,0> +" + str(ActualYield) + "</color>"
-														if (UnproducedYield > 0):
-															SzText += u"<color=255,0,0> -" + str(UnproducedYield) + "</color>"
-        
+												iBarYieldOfProfession = gc.getProfessionInfo(iArrayProfession).getYieldsProduced(0)
+												if (iBarYieldOfProfession >= 0 and iBarYieldOfProfession < YieldTypes.NUM_YIELD_TYPES and not iBarYieldOfProfession in aBarYields):
+													aBarYields.append(iBarYieldOfProfession)
+								for iBarYield in aBarYields:
+									iBarModifier = pHeadSelectedCity.getBaseYieldRateModifier(iBarYield, 0)
+									CityProducedYield = pHeadSelectedCity.getBaseRawYieldProduced(iBarYield)
+									CityActualYield = pHeadSelectedCity.calculateActualYieldProduced(iBarYield)
+									ActualYield = CityActualYield * iBarModifier / 100
+									UnproducedYield = CityProducedYield - CityActualYield
+									if (bTwoYields == False):
+										if (ActualYield > 0):
+											bTwoYields = True
+											SzText += u"<color=0,255,0> +" + str(ActualYield) + "</color>"
+										if (UnproducedYield > 0):
+											SzText += u"<color=255,0,0> -" + str(UnproducedYield) + "</color>"
+									else:
+										if (ActualYield > 0):
+											SzText += u"<color=255,255,255> /" + "</color>"
+											SzText += u"<color=0,255,0> +" + str(ActualYield) + "</color>"
+										if (UnproducedYield > 0):
+											SzText += u"<color=255,0,0> -" + str(UnproducedYield) + "</color>"
+								# WTP: the text grows to the left, over the picture of the good, when there are several numbers (e.g. "+2 -13 / +2 -12"):
+								# the longer it is, the smaller the font (the picture and the numbers must not cover each other)
+								iBarTextLength = len(re.sub(u"<[^>]*>", u"", SzText).strip()) # (without the space in front of the first number, it is not visible)
+								iBarFontDelta = 0
+								if iBarTextLength > 15:
+									iBarFontDelta = -2
+								elif iBarTextLength > 11:
+									iBarFontDelta = -1
+								if STANDARD_FONT_SIZE + iBarFontDelta < 1:
+									iBarFontDelta = 1 - STANDARD_FONT_SIZE
 								szName = "WorkerOutputText" + str(iYield)
 								if (iSecondYield == -1 or iSecondYield == iYield):
-									screen.setLabelAt(szName, "ProductionBox" + str(iSpecialBuildingType), self.setFontSize(SzText , 0), CvUtil.FONT_RIGHT_JUSTIFY, (BUILDING_GRID[iSpecialBuildingType][3] + STACK_BAR_HEIGHT) *2 / 3, STACK_BAR_HEIGHT *2 /5, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_HELP_YIELD, iYield, -1)
+									screen.setLabelAt(szName, "ProductionBox" + str(iSpecialBuildingType), self.setFontSize(SzText , iBarFontDelta), CvUtil.FONT_RIGHT_JUSTIFY, (BUILDING_GRID[iSpecialBuildingType][3] + STACK_BAR_HEIGHT) *2 / 3, STACK_BAR_HEIGHT *2 /5, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_HELP_YIELD, iYield, -1)
 								else:
-									screen.setLabelAt(szName, "ProductionBox" + str(iSpecialBuildingType), self.setFontSize(SzText , 0), CvUtil.FONT_RIGHT_JUSTIFY, (BUILDING_GRID[iSpecialBuildingType][3] + STACK_BAR_HEIGHT) *2 / 3, STACK_BAR_HEIGHT *2 /5, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_HELP_TWO_YIELDS, iYield, iSecondYield)
+									screen.setLabelAt(szName, "ProductionBox" + str(iSpecialBuildingType), self.setFontSize(SzText , iBarFontDelta), CvUtil.FONT_RIGHT_JUSTIFY, (BUILDING_GRID[iSpecialBuildingType][3] + STACK_BAR_HEIGHT) *2 / 3, STACK_BAR_HEIGHT *2 /5, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_HELP_TWO_YIELDS, iYield, iSecondYield)
 
 								CitizenHideList.append(szName)
 								CitizenHideList.append("ProductionBox" + str(iSpecialBuildingType)) # R&R, Robert Surcouf Fix Production box
@@ -2875,6 +2952,7 @@ class CvMainInterface:
 			screen.hide("GarrisonUnit" + str(i))
 			screen.hide("GarrisonHealth" + str(i))
 			screen.hide("GarrisonMoveIcon" + str(i))
+			screen.hide("GarrisonStudentIcon" + str(i))
 		LAST_CACHED_GARRISON_UNITS_COUNT = CyInterface().getNumCachedInterfacePlotUnits()
 
 		xPosition = 0
@@ -2917,6 +2995,14 @@ class CvMainInterface:
 								szFileName = ArtFileMgr.getInterfaceArtInfo("OVERLAY_NOMOVE").getPath()
 							screen.addDDSGFCAt( "GarrisonMoveIcon" + str(i), "CityGarrisonPanel", szFileName, cityGarrisonX, (STACK_BAR_HEIGHT * 3 / 2) + (yPosition * (GarrisonButtonSize + self.PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION)), self.PLOT_LIST_ICON_SIZE, self.PLOT_LIST_ICON_SIZE, WidgetTypes.WIDGET_EJECT_CITIZEN, -1, -1, False )
 
+						# WTP: a small book (the symbol of the education) in the upper right corner of a unit whose specialization the city cannot educate yet
+						# (see isNewSpecializationForCity)
+							try:
+								if self.isNewSpecializationForCity(pLoopUnit, pHeadSelectedCity):
+									screen.setLabelAt("GarrisonStudentIcon" + str(i), "CityGarrisonPanel", u"<font=2>%c</font>" % gc.getYieldInfo(YieldTypes.YIELD_EDUCATION).getChar(), CvUtil.FONT_RIGHT_JUSTIFY, cityGarrisonX + GarrisonButtonSize - 2, (STACK_BAR_HEIGHT * 3 / 2) + (yPosition * (GarrisonButtonSize + self.PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION)) + 2, -1.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_EJECT_CITIZEN, pLoopUnit.getID(), -1 )
+									screen.show("GarrisonStudentIcon" + str(i))
+							except:
+								pass
 
 							xPosition += 1
 							if (xPosition == 3):
@@ -2924,6 +3010,12 @@ class CvMainInterface:
 								yPosition += 1
 
 		return 0
+
+	# WTP: a specialist (a unit type that teaches: teacher weight above 0) whose specialization the city cannot educate yet: the city learns it when a unit of this type
+	# works in it (CvCity::doSpecialists), until then the unit type is not in the list of the professions that the school can teach (CvCity::canTeach)
+	def isNewSpecializationForCity( self, pUnit, pCity ):
+		eUnitType = pUnit.getUnitType()
+		return not pCity.canTeach(eUnitType)
 
 	# Will update the game data strings
 	def updateGameDataStrings( self ):
@@ -2950,29 +3042,50 @@ class CvMainInterface:
 			if (CyUserProfile().isClockOn()):
 				screen.setLabel("ClockText", "Background", self.setFontSize(getClockText(), 0), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 24, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 				screen.show("ClockText")
+			self.drawVictoryText(screen, xResolution, yResolution)
 
 			if (gc.getPlayer(ePlayer).isAlive()):
 				szText = CyGameTextMgr().getGoldStr(ePlayer)
-				screen.setLabel("GoldText", "Background", self.setFontSize(szText, 1), CvUtil.FONT_LEFT_JUSTIFY, 17, 17, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, TIMETEXT_ID, -1 )
+				screen.setLabel("GoldText", "Background", self.setFontSize(szText, 1), CvUtil.FONT_LEFT_JUSTIFY, self.getHudLeft(), self.getGoldTextY(), -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, TIMETEXT_ID, -1 )
 				# WTP: the gold pile icon follows the amount: up to 4 digits it keeps its place, from 5 digits every digit moves it 11 pixels to the right (5 = 75, 6 = 86), so the amount only just touches it
 				try:
 					iDigits = len([c for c in unicode(szText) if c.isdigit()])
+					iPileX = self.getGoldPileX()
+					if iDigits > 4:
+						iPileX = self.getGoldPileX() - 40 + iDigits * 11
+					screen.moveItem("GoldPile", iPileX, self.getGoldPileY(), -0.3)
 				except:
 					pass
+				# WTP: the gold amount and the pile are centered on the round buttons of the top HUD (their middle is 42 pixels from the top)
 				# WTP: below the gold the military upkeep, below that the domestic market income of the last turn
 				pPlayer = gc.getPlayer(ePlayer)
 				iUpkeep = pPlayer.getMilitaryUpkeep()
 				# the two amounts end at the same place (right aligned): every line is split at its number into text, amount and rest
 				iIncome = pPlayer.getDomesticMarketIncome()
+				# on a screen below 1300 pixels of height the two lines use the font one step smaller, so they stay clear of the buttons of the top HUD
+				iHudFont = STANDARD_FONT_SIZE
+				if yResolution < 1300:
+					iHudFont = STANDARD_FONT_SIZE - 1
+				# in bold (the font tag 3b is the bold one of font 3)
+				iHudSize = iHudFont
+				iHudFont = u"%db" % iHudFont
+				if self.isHudLegacy():
+					iHudFont = u"%d" % iHudSize # (1440p: the standard font, not bold, as before)
+				# the first line starts right below the lower edge of the round buttons (the visible circle is 0.61 of the button), the second one a
+				# line further (the line distance follows the font: 20 pixels from font 3 on, 17 below)
+				iLineY1 = self.getHudCenterY() + int(0.31 * 2 * SMALL_BUTTON_SIZE) - 1
+				iLineY2 = iLineY1 + 20
+				if iHudSize < 3:
+					iLineY2 = iLineY1 + 17
+				if self.isHudLegacy():
+					iLineY1 = 42
+					iLineY2 = 62
 				aLines = []
 				if (iUpkeep > 0):
-					szText = localText.getText("TXT_KEY_MILITARY_UPKEEP_GOLD_STR", (iUpkeep,))
-					aLines.append(("MilitaryUpkeep", 42, self.splitAtNumber(localText.getText("TXT_KEY_MILITARY_UPKEEP_GOLD_STR", (iUpkeep,)), iUpkeep)))
-					screen.setLabel("MilitaryUpkeepText", "Background", self.setFontSize(szText, 0), CvUtil.FONT_LEFT_JUSTIFY, 17, 42, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+					aLines.append(("MilitaryUpkeep", iLineY1, self.splitAtNumber(localText.getText("TXT_KEY_MILITARY_UPKEEP_GOLD_STR", (iUpkeep,)), iUpkeep)))
 				else:
 					self.hideUpkeepLine(screen, "MilitaryUpkeep")
-				szText = localText.getText("TXT_KEY_DOMESTIC_MARKET_INCOME_STR", (pPlayer.getDomesticMarketIncome(),))
-				aLines.append(("DomesticIncome", 62, self.splitAtNumber(localText.getText("TXT_KEY_DOMESTIC_MARKET_INCOME_STR", (iIncome,)), iIncome)))
+				aLines.append(("DomesticIncome", iLineY2, self.splitAtNumber(localText.getText("TXT_KEY_DOMESTIC_MARKET_INCOME_STR", (iIncome,)), iIncome)))
 				# the sign (+ / -) of a line is its own label, the signs end at the same place, then a gap, then the amounts end at the same place
 				iPrefixW = 0
 				iSignW = 0
@@ -2986,14 +3099,22 @@ class CvMainInterface:
 						szSign = szPrefix[-1]
 						szPrefix = szPrefix[:-1].rstrip()
 					aSplit.append((szName, iY, szPrefix, szSign, aParts[1], aParts[2]))
-					iPrefixW = max(iPrefixW, self.getHudTextWidth(szPrefix))
-					iSignW = max(iSignW, self.getHudTextWidth(szSign))
-					iAmountW = max(iAmountW, self.getHudTextWidth(aParts[1]))
-				iSignX = 17 + iPrefixW + iGap + iSignW
+					iPrefixW = max(iPrefixW, self.getHudTextWidth(szPrefix, iHudFont))
+					iSignW = max(iSignW, self.getHudTextWidth(szSign, iHudFont))
+					iAmountW = max(iAmountW, self.getHudTextWidth(aParts[1], iHudFont))
 				# expert queue: the auto-buy line below in the same font, its reserve amount ends where the amounts above end
+				tAutoBuy = self.getExpertAutoBuyParts(ePlayer)
+				if tAutoBuy is not None:
+					iPrefixW = max(iPrefixW, self.getHudTextWidth(u"[X] " + tAutoBuy[1], iHudFont))
+					iAmountW = max(iAmountW, self.getHudTextWidth(tAutoBuy[2], iHudFont))
+				iSignX = self.getHudLeft() + iPrefixW + iGap + iSignW
 				iRightX = iSignX + iGap + iAmountW
 				for (szName, iY, szPrefix, szSign, szAmount, szRest) in aSplit:
-				screen.setLabel("DomesticIncomeText", "Background", self.setFontSize(szText, 0), CvUtil.FONT_LEFT_JUSTIFY, 17, 62, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+					screen.setLabel(szName + "Text", "Background", (u"<font=%s>%s</font>" % (iHudFont, szPrefix)), CvUtil.FONT_LEFT_JUSTIFY, self.getHudLeft(), iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+					screen.setLabel(szName + "Sign", "Background", (u"<font=%s>%s</font>" % (iHudFont, szSign)), CvUtil.FONT_RIGHT_JUSTIFY, iSignX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+					screen.setLabel(szName + "Amount", "Background", (u"<font=%s>%s</font>" % (iHudFont, szAmount)), CvUtil.FONT_RIGHT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+					screen.setLabel(szName + "Rest", "Background", (u"<font=%s>%s</font>" % (iHudFont, szRest)), CvUtil.FONT_LEFT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
+				self.drawExpertAutoBuy(screen, ePlayer, iLineY2 + (iLineY2 - iLineY1), iHudFont, iRightX, tAutoBuy)
 
 		return 0
 
@@ -3001,8 +3122,8 @@ class CvMainInterface:
 	# Will update the selection Data Strings
 	# WTP: the bonus resources of the plots around the city in the city view. The bubbles of the resource layer (Alt+R) that the exe draws
 	# are too big there and hide the yields; the DLL hides them while the city screen is up and these small icons replace them. The
-	# city is always the plot in the middle of 5 x 5 plots and the view has no zoom, so the position of a plot follows from the pixel of
-	# the middle (the same as the one of SetCityViewPortCenter) and the size of one plot (a fifth of the map frame)
+	# city is always the plot in the middle of 5 x 5 plots, so the position of a plot follows from the pixel of the middle (the same as the
+	# one of SetCityViewPortCenter) and the size of one plot (a fifth of the map frame, smaller by the zoom of wtpSetCityZoom)
 	# The icons are round textures made from the button of the bonus (Art/Interface/WTP/BonusRound/<BONUS_TYPE>.tga, a gold ring, the
 	# white square frame of the button cut off). A bonus in WTP_CITY_BONUS_NO_ROUND (none now) gets the original square button.
 	WTP_CITY_BONUS_SIZE = 34 # the diameter of the icon in pixels (the textures have 60% opacity, the yields behind them stay readable)
@@ -3011,6 +3132,29 @@ class CvMainInterface:
 	WTP_CITY_BONUS_NO_ROUND = ()
 	WTP_CITY_BONUS_SHIFT_X = 0 # the shift of the whole grid in pixels (for the fine tuning)
 	WTP_CITY_BONUS_SHIFT_Y = 0
+
+	# WTP: the city view a little farther away at 1440p, so the units and circles of the outer plots fit into the frame (the size of the
+	# frame stays). The distance of the camera is the define CAMERA_CITY_ZOOM_IN_DISTANCE (the DLL sets it from the radius of the cities,
+	# CvGlobalConstants); it is set again here (the city screen reads it when it comes up). Other resolutions: unchanged.
+	WTP_CITY_ZOOM_OUT_1440 = 1.03 # (1.10 brought the cloud layer of the far camera over the view; the light haze is there without zoom too)
+	WTP_CITY_VIEW_SHIFT_1440 = (15, -13) # the middle of the plots moved (pixels; + right, - up): with the zoom it sat left of and below the middle
+	fWtpCityZoom = 1.0
+
+	def wtpSetCityZoom(self, yResolution):
+		fFactor = 1.0
+		if yResolution == 1440:
+			fFactor = self.WTP_CITY_ZOOM_OUT_1440
+		szBase = "CAMERA_CITY_ZOOM_IN_DISTANCE_TWO_PLOT"
+		if gc.getNUM_CITY_PLOTS() <= 9:
+			szBase = "CAMERA_CITY_ZOOM_IN_DISTANCE_ONE_PLOT"
+		try:
+			fDistance = gc.getDefineFLOAT(szBase) * fFactor
+			if abs(gc.getDefineFLOAT("CAMERA_CITY_ZOOM_IN_DISTANCE") - fDistance) > 0.5:
+				gc.setDefineFLOAT("CAMERA_CITY_ZOOM_IN_DISTANCE", fDistance)
+			self.fWtpCityZoom = fFactor
+		except:
+			self.fWtpCityZoom = 1.0
+
 
 	def wtpHideCityBonusIcons(self, screen):
 		for i in range(25):
@@ -3021,7 +3165,8 @@ class CvMainInterface:
 		if pCity is None or pCity.isNone():
 			return
 		iTeam = gc.getGame().getActiveTeam()
-		iPlot = mapFrameSize / 5.0
+		# (a plot is smaller when the view is farther away: wtpSetCityZoom)
+		iPlot = mapFrameSize / 5.0 / self.fWtpCityZoom
 		iSize = self.WTP_CITY_BONUS_SIZE
 		iCityX = pCity.getX()
 		iCityY = pCity.getY()
@@ -3071,9 +3216,16 @@ class CvMainInterface:
 		mapFrameSize = CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2)
 		titleOverlap = int(CITY_TITLE_BAR_HEIGHT * 0.3)
 		resourcePad = MAP_EDGE_MARGIN_WIDTH * 2
-		x = (CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0)) / float(xResolution)
-		y = 1.00 - ((CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0)) / float(yResolution))
+		# (1440p with the view farther away: the plots in the middle of the frame, WTP_CITY_VIEW_SHIFT_1440)
+		self.wtpSetCityZoom(yResolution)
+		(iShiftX, iShiftY) = (0, 0)
+		if yResolution == 1440:
+			(iShiftX, iShiftY) = self.WTP_CITY_VIEW_SHIFT_1440
+		x = (CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0) + iShiftX) / float(xResolution)
+		y = 1.00 - ((CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0) + iShiftY) / float(yResolution))
 		CyCamera().SetCityViewPortCenter(x, y)
+		iCityViewCenterX = int(CITIZEN_BAR_WIDTH + (mapFrameSize / 2.0) - (resourcePad / 2.0) + iShiftX)
+		iCityViewCenterY = int(CITY_TITLE_BAR_HEIGHT + (mapFrameSize / 2.0) + (titleOverlap / 2.0) + iShiftY)
 
 		screen.hide("ClockText")
 		screen.hide("DefenseText")
@@ -3486,7 +3638,8 @@ class CvMainInterface:
 				screen.setText("StorageCapacityText", "Background", szBuffer, CvUtil.FONT_CENTER_JUSTIFY, xResolution * 90 / 100 , CITY_TITLE_BAR_HEIGHT / 12, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, VET_NEW_CAPACITY, -1 )
 
 			screen.hide("TimeText")
-			screen.hide("GoldText")
+			screen.hide("GoldText"); self.hideExpertAutoBuy(screen)
+			screen.hide("WTPVictoryText")
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
 
@@ -3532,6 +3685,32 @@ class CvMainInterface:
 		return 0
 
 	# Will set the table to display the out put of a city or the players whole empire
+	# the resource table shows all goods (also those with nothing in store and no change) or only the others: the setting of the button
+	# "Toggle displayed yields" (SHOW_ALL_YIELDS), turned around while the Shift key is held (WTP)
+	bYieldShift = False
+
+	def isShowAllYields( self ):
+		return (SHOW_ALL_YIELDS == True) != self.bYieldShift
+
+	# the button is highlighted while only the goods with something in store or a change are shown
+	def setYieldButtonOverlay( self, screen ):
+		if self.isShowAllYields():
+			screen.overlayButtonGFC("ShowOrHideYields", None)
+		else:
+			screen.overlayButtonGFC("ShowOrHideYields", ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath())
+
+	# every frame: Shift pressed or released turns the setting of the button around (as long as the key is held), the table is made again
+	def updateYieldShift( self ):
+		try:
+			bShift = bool(gc.getGame().isShiftKeyPressed())
+			if bShift != self.bYieldShift:
+				self.bYieldShift = bShift
+				scrYield = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+				self.setYieldButtonOverlay(scrYield)
+				self.updateResourceTable()
+		except:
+			pass
+
 	def updateResourceTable( self ):
 
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
@@ -3610,7 +3789,7 @@ class CvMainInterface:
 				screen.setHitTest(szRateLabel, HitTestTypes.HITTEST_NOHIT)
 				ResourceHideList.append(szRateLabel)
 
-				if SHOW_ALL_YIELDS == False and iStored == 0 and iRate == 0:
+				if not self.isShowAllYields() and iStored == 0 and iRate == 0:
 					screen.hide("YieldIcon" + str(index))
 				else:
 					screen.show("YieldIcon" + str(index))
@@ -3629,6 +3808,7 @@ class CvMainInterface:
 
 			# GOLD
 			screen.hide("TimeText")
+			screen.hide("GoldText"); self.hideExpertAutoBuy(screen)
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
 			screen.registerHideList(ResourceHideList, len(ResourceHideList), RESOURCE_TABLE_HIDE)
@@ -3700,6 +3880,8 @@ class CvMainInterface:
 		QueueWidth = (xResolution - CITIZEN_BAR_WIDTH) * 3 / 7
 		screen.addTableControlGFC("CityBuildQueue", 2, CITIZEN_BAR_WIDTH + 5, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2) + (STACK_BAR_HEIGHT * 3 / 2) + (MAP_EDGE_MARGIN_WIDTH / 2) - (CITY_MULTI_TAB_SIZE / 2) - ((CITY_MULTI_TAB_SIZE * 130 / 100) / 2) + (CITY_MULTI_TAB_SIZE / 2) - (STACK_BAR_HEIGHT / 2) + CITY_MULTI_TAB_SIZE * 130 / 100, QueueWidth, TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 2) - SMALL_BUTTON_SIZE * 3 / 2 + 5, False, False, self.SELECTION_PANEL_ROW_HEIGHT, self.SELECTION_PANEL_ROW_HEIGHT, TableStyles.TABLE_STYLE_STANDARD)
 		screen.setStyle("CityBuildQueue", "Table_EmptyScroll_Style")
+		# WTP: the button of the production choice window lies in the area of the queue table: in front of it, or it gets no clicks
+		screen.moveToFront("WtpProductionChooserButton")
 		screen.hide("CityBuildQueue")
 
 	# UNIT HEALTH BAR
@@ -3718,7 +3900,8 @@ class CvMainInterface:
 
 		if (CyEngine().isGlobeviewUp() or CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_HIDE_ALL):
 			screen.hide("TimeText")
-			screen.hide("GoldText")
+			screen.hide("GoldText"); self.hideExpertAutoBuy(screen)
+			screen.hide("WTPVictoryText")
 			self.hideUpkeepLine(screen, "MilitaryUpkeep")
 			self.hideUpkeepLine(screen, "DomesticIncome")
 			for iYield in EMPHASIZEYIELDS:
@@ -3736,7 +3919,9 @@ class CvMainInterface:
 			return
 		else:
 			screen.show("TimeText")
-			screen.show("GoldText")
+			screen.show("GoldText"); screen.show("ExpertAutoBuyText"); screen.show("ExpertAutoBuyAmount"); screen.show("ExpertAutoBuyRest"); screen.show("ExpertReserveDown"); screen.show("ExpertReserveUp")
+			if self.bVictoryTextShown:
+				screen.show("WTPVictoryText")
 			for szPart in ("Text", "Sign", "Amount", "Rest"):
 				screen.show("DomesticIncome" + szPart)
 			screen.setTableColumnHeader("CityBuildQueue", 0, u"", QueueWidth - (QueueWidth * 3 / 10))
@@ -4071,6 +4256,14 @@ class CvMainInterface:
 	def showCursorTooltip( self, screen, szHelp, bWidget = False, bFromPending = False, tForce = None ):
 		if not self.bHoverTip:
 			return
+		# (on the production choice window only the help of its widgets and its own tips: the help of the plot behind it does not come through)
+		if not bWidget and tForce is None and not self.bProductionChooserTip and self.isCursorOnProductionChooser():
+			return
+		# (between the end of the own turn and the start of the next one: no tooltips)
+		if not self.isOwnTurnActive():
+			if self.bCursorTipShown:
+				self.hideCursorTooltip(screen)
+			return
 		# (the cursor on a frozen window: its lines have tooltips of their own, the plot under the window is not interesting)
 		if tForce is None and self.bTipFrozen and self.getFrozenAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) >= 0:
 			return
@@ -4080,6 +4273,10 @@ class CvMainInterface:
 				return
 			# the same on the own panels of the HUD: no plot help while the cursor is on them (a shown one goes away)
 			if tForce is None and not bWidget and self.isCursorOnOwnPanel():
+				self.szSuppressHelp = u""
+				self.hideCursorTooltip(screen)
+				return
+			if (CyInterface().isCityScreenUp() and not (bWidget and (self.isTradeIconHover() or self.bForceTradeTip or self.bProductionChooserTip or self.isCursorOnProductionChooser() or self.getTopBarValueAt(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()) is not None))) or len(szHelp) == 0:
 				self.szSuppressHelp = u""
 				self.hideCursorTooltip(screen)
 				return
@@ -4888,6 +5085,7 @@ class CvMainInterface:
 					iTotal = pCity.getTotalYieldStored()
 					iMax = pCity.getMaxYieldCapacity()
 					# what the next turn change takes from the storage (child tooltip of the storage line)
+					szForecast = self.getOverflowForecastText(pCity)
 					if iTotal > iMax:
 						aOut.append([localText.getText("TXT_KEY_WTP_TIP_STORAGE_FULL", (iTotal, iMax)), szForecast])
 					else:
@@ -5189,6 +5387,23 @@ class CvMainInterface:
 	def getTipPlacement( self, iWidth, iHeight, iCursorX, iCursorY, xRes, yRes ):
 		if self.iTipMode == 1:
 			return (HELTTEXT_AREA_X_MARGIN, max(4, yRes - SADDLE_HEIGHT - iHeight))
+		if self.isPopupWidgetTip() and not self.isProductionChooserOpen():
+			# the popup of the production of a city (1440p only; the popup is about 400 pixels wide, its left edge about 175 pixels left of the middle of the
+			# screen, measured at 2560 x 1440): the tooltip stands right beside it, on its left
+			# the choices of an event popup (1440p only; the popup is about 400 pixels wide and stands in the middle of the screen): the tooltip stands
+			# right beside it, on its left (if there is no room: on its right), at the height of the cursor. The game tooltip of these choices is
+			# emptied by the DLL (CvDLLWidgetData::parseHelp), so only this one is shown
+			try:
+				if yRes == 1440 and self.iLastWidgetType == int(WidgetTypes.WIDGET_CHOOSE_EVENT):
+					iPopupHalf = 200
+					iEventX = xRes / 2 - iPopupHalf - 12 - iWidth
+					if iEventX < 4:
+						iEventX = xRes / 2 + iPopupHalf + 12
+					return (iEventX, max(4, min(yRes - iHeight - 4, iCursorY - iHeight / 2)))
+			except:
+				pass
+			# (the popup stands in the middle of the screen, about half of its width: the left edge is free)
+			return (max(4, int(xRes * 0.01)), max(4, min(yRes - iHeight - 4, iCursorY - iHeight / 2)))
 		# the pictures of the units above the action buttons: the tooltip stands above the row, its left edge at the left edge of the picture, so the
 		# other pictures and the buttons stay free (a tooltip that is too high for that goes beside the cursor as usual)
 		if self.bHudHover and self.iHudButtonType == int(WidgetTypes.WIDGET_PLOT_LIST) and len(self.aPlotListCells) > 0:
@@ -6585,6 +6800,7 @@ class CvMainInterface:
 				return
 			# the help text of the plot as the game shows it when only this ship stood on it (the DLL lists only this unit): the full
 			# help of the unit with its statistics and the lines of the plot
+			szHelp = self.stripCarries(CyGameTextMgr().getPlotHelpAlone(pPlot, pUnit)).strip()
 			if len(szHelp) == 0:
 				return
 			if len(self.szAutoSelPrefix) > 0:
@@ -7088,6 +7304,37 @@ class CvMainInterface:
 				CvEventInterface.beginEvent(CvUtil.EventRenameWaypoint, (iId, szText))
 		except:
 			pass
+
+	def getOverflowForecastText( self, pCity ):
+		# the goods that the storage overflow (or the sale threshold of a custom house) takes at the next turn change, and the gold of their sale:
+		# the forecast comes from the DLL, the same calculation as the turn change (None: nothing is lost, or the DLL has no forecast)
+		try:
+			aiForecast = pCity.getStorageOverflowForecast()
+		except:
+			return None
+		iNum = YieldTypes.NUM_YIELD_TYPES
+		if len(aiForecast) < 2 * iNum:
+			return None
+		aLines = []
+		iGold = 0
+		for iYield in range(iNum):
+			iLoss = aiForecast[iYield]
+			if iLoss <= 0:
+				continue
+			iYieldGold = aiForecast[iNum + iYield]
+			iGold += iYieldGold
+			szIcon = u"%c" % gc.getYieldInfo(iYield).getChar()
+			szName = gc.getYieldInfo(iYield).getDescription()
+			if iYieldGold > 0:
+				aLines.append(localText.getText("TXT_KEY_WTP_TIP_OVERFLOW_SOLD", (szIcon, szName, iLoss, iYieldGold)))
+			else:
+				aLines.append(localText.getText("TXT_KEY_WTP_TIP_OVERFLOW_LOST", (szIcon, szName, iLoss)))
+		if len(aLines) == 0:
+			return None
+		aLines.insert(0, localText.getText("TXT_KEY_WTP_TIP_OVERFLOW_HEAD", ()))
+		if iGold > 0:
+			aLines.append(localText.getText("TXT_KEY_WTP_TIP_OVERFLOW_TOTAL", (iGold, )))
+		return u"\n".join(aLines)
 
 	def drawTipWindow( self, screen, szPrefix, tLayout, bClickable, iLevel, aiIndent, bDark = False ):
 		(iX, iY, iWidth, iHeight, aszLines, aiPara, iPad, iLine) = tLayout
@@ -9488,6 +9735,74 @@ class CvMainInterface:
 	def getCursorBottom( self, yRes ):
 		return max(20, int(yRes * 0.025))
 
+	def isProductionChooserOpen( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isOpen()
+		except:
+			return False
+
+	def isCursorOnProductionChooser( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isOpen() and CvScreensInterface.productionChooserScreen.isCursorInside()
+		except:
+			return False
+
+	# a tooltip of the production choice window itself (the names of the filter icons): shown as a widget tooltip
+	def showProductionChooserTip( self, szText ):
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		self.bProductionChooserTip = True
+		try:
+			self.showCursorTooltip(screen, szText, True)
+		finally:
+			self.bProductionChooserTip = False
+
+	# WTP: when the city screen comes up, goes or shows another colony, the DLL shows / hides the weather features again
+	# (CvPlot::updateFeatureSymbolVisibility hides them around the colony of the city screen)
+	tWtpWeatherKey = None
+
+	def updateCityWeather( self ):
+		bUp = CyInterface().isCityScreenUp()
+		iCity = -1
+		if bUp:
+			pCity = CyInterface().getHeadSelectedCity()
+			if pCity is not None and not pCity.isNone():
+				iCity = pCity.getID()
+		tKey = (bUp, iCity)
+		if tKey == self.tWtpWeatherKey:
+			return
+		self.tWtpWeatherKey = tKey
+		try:
+			CyGame().wtpRefreshWeatherSymbols()
+		except:
+			pass
+
+	def isProductionChooserBusy( self ):
+		try:
+			return CvScreensInterface.productionChooserScreen.isBusy()
+		except:
+			return False
+
+	# the end of the own turn: all our tooltips go away (frozen ones too), and none comes up again until the next own turn begins
+	# (showCursorTooltip asks isOwnTurnActive)
+	def hideTipsAtTurnEnd( self ):
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		try:
+			self.unfreezeAllTips()
+		except:
+			pass
+		try:
+			self.hideSecondTip(screen)
+		except:
+			pass
+		self.hideCursorTooltip(screen)
+
+	def isOwnTurnActive( self ):
+		try:
+			iPlayer = gc.getGame().getActivePlayer()
+			return iPlayer < 0 or gc.getPlayer(iPlayer).isTurnActive()
+		except:
+			return True
+
 	def getTipAvoidRect( self, iCursorX, iCursorY ):
 		# the own windows whose elements have a tooltip: the tooltip appears beside the window, not over it
 		aRects = []
@@ -9502,6 +9817,12 @@ class CvMainInterface:
 			t = getattr(CvScreensInterface, "yieldAmountScreen", None)
 			if t is not None and t.isOpen():
 				aRects.append((t.iGX, t.iGY, t.W, t.H))
+		except:
+			pass
+		# (the production choice window: the tooltips of its units / buildings stand beside it, right or left of it)
+		try:
+			if self.isProductionChooserOpen():
+				aRects.append(CvScreensInterface.productionChooserScreen.getScreenRect())
 		except:
 			pass
 		aRects.append(self.tMsgRect)
@@ -10834,6 +11155,10 @@ class CvMainInterface:
 			iDX = abs(gc.getGame().getCursorClientX() - self.tCursorTipAt[0])
 			iDY = abs(gc.getGame().getCursorClientY() - self.tCursorTipAt[1])
 			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+			if iDX > 100 or iDY > 100 or (CyInterface().isCityScreenUp() and not self.isTradeIconHover() and not self.isCursorOnProductionChooser()):
+				self.hideCursorTooltip(screen)
+			elif self.iTipMode == 0:
+				self.followCursorTip(screen)
 		except:
 			self.bCursorTipShown = False
 	# Will update the help Strings
@@ -11104,6 +11429,14 @@ class CvMainInterface:
 				if self.jumpFromCompare(inputClass.getData2() / 1000, inputClass.getData2() % 1000):
 					return 1
 
+			# WTP: the button of the production choice window in the city screen
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == PRODUCTION_CHOOSER_BUTTON_DATA or inputClass.getFunctionName() == "WtpProductionChooserButton")):
+				try:
+					CvScreensInterface.productionChooserScreen.openFromCity()
+				except:
+					pass
+				return 1
+
 			# WTP: right click on the picture of a good of the import / export window with a line of its tooltip chosen (Shift + wheel): it is run
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_HELP_YIELD and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
 				if self.runTradeTipSelection():
@@ -11137,12 +11470,6 @@ class CvMainInterface:
 				CyInterface().clearSelectedCities()
 
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_HELP_SHOW_OR_HIDE_YIELDS):
-				if SHOW_ALL_YIELDS == True:
-					SHOW_ALL_YIELDS = False
-					screen.overlayButtonGFC("ShowOrHideYields", ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath())
-				else:
-					SHOW_ALL_YIELDS = True
- 					screen.overlayButtonGFC("ShowOrHideYields", None)
 				self.updateResourceTable()
 
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ACHIEVE_ADVISOR_SCREEN_MI):
@@ -11800,6 +12127,10 @@ class CvMainInterface:
 
 	def updateMessagePanel(self):
 
+		# the production choice window lies over the panel: while it is open the panel is not drawn again (a widget drawn again comes to the
+		# front, its text stood over the window); the window draws it again when it closes
+		if self.isProductionChooserOpen():
+			return
 		try:
 			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 			game = gc.getGame()
@@ -13491,6 +13822,58 @@ class CvMainInterface:
 			self.tReopenTrade = None
 
 	# Updates the Screen
+	# WTP: quiet music in the city screen. The game stops its music when the city screen opens (the engine does it, nothing in the mod can change that). So the mod
+	# starts one of the quiet songs below (AS2D scripts of the soundtrack, the length of the song in seconds) when the city screen opens from the map, a different
+	# one by chance every time (never the one of the last visit), starts another one when it is over while the screen is still open, and stops it when the screen
+	# closes. Changing from one city to the next one keeps the song. The volume is the one of the music (the scripts are of the type GAME_MUSIC).
+	CITY_MUSIC = (("AS2D_RaR_18", 123), ("AS2D_RaR_19", 130), ("AS2D_RaR_1", 253), ("AS2D_RaR_2", 172), ("AS2D_RaR_3", 201), ("AS2D_RaR_5", 221),
+		("AS2D_RaR_12", 133), ("AS2D_RaR_14", 218), ("AS2D_RaR_15", 277), ("AS2D_RaR_9", 137), ("AS2D_RaR_13", 219),
+		("AS2D_WTP_48", 502), ("AS2D_WTP_09", 397), ("AS2D_WTP_69", 174), ("AS2D_WTP_55", 253), ("AS2D_WTP_27", 206), ("AS2D_WTP_17", 231),
+		("AS2D_WTP_67", 519), ("AS2D_WTP_74", 425), ("AS2D_WTP_39", 378))
+	iCityMusicHandle = -1 # the handle of the song that the mod plays (-1: none)
+	fCityMusicEnd = 0.0 # the time (self.getTipNow() in seconds) when it is over
+	iCityMusicLast = -1 # index of the song of the last visit
+	bCityMusicScreen = False # the city screen was up at the last check
+
+	def updateCityMusic( self ):
+		try:
+			bUp = bool(CyInterface().isCityScreenUp())
+			if bUp:
+				if not self.bCityMusicScreen:
+					self.bCityMusicScreen = True
+					self.playCityMusic()
+				elif self.iCityMusicHandle != -1 and self.getTipNow() / 1000.0 > self.fCityMusicEnd:
+					# (the song is over: the next one by chance)
+					self.playCityMusic()
+			elif self.bCityMusicScreen:
+				self.bCityMusicScreen = False
+				self.stopCityMusic()
+		except:
+			pass
+
+	def playCityMusic( self ):
+		self.stopCityMusic()
+		try:
+			aChoices = [i for i in range(len(self.CITY_MUSIC)) if i != self.iCityMusicLast]
+			# (the random module of Python, not the random numbers of the game: those are the same on all computers and a sound that only plays here must not use them)
+			iChoice = random.choice(aChoices)
+			self.iCityMusicLast = iChoice
+			szScript, iSeconds = self.CITY_MUSIC[iChoice]
+			self.iCityMusicHandle = CyAudioGame().Play2DSound(szScript)
+			if self.iCityMusicHandle is None:
+				self.iCityMusicHandle = -1
+			self.fCityMusicEnd = self.getTipNow() / 1000.0 + iSeconds # (not time.time(): it does not advance between the frames of the game)
+		except:
+			self.iCityMusicHandle = -1
+
+	def stopCityMusic( self ):
+		try:
+			if self.iCityMusicHandle != -1:
+				CyAudioGame().Destroy2DSound(self.iCityMusicHandle)
+		except:
+			pass
+		self.iCityMusicHandle = -1
+
 	def update( self, fDelta ):
 		# WTP: while a map mode takes the clicks, the DLL selects no unit by the automatic unit cycling, and a unit
 		# selected anyway is deselected (a right click would move it)
@@ -13509,6 +13892,7 @@ class CvMainInterface:
 		self.updatePioneerPlanEditor()
 		self.updatePendingWpRename()
 		self.updateCursorTooltip()
+		self.updateYieldShift()
 		self.pollWidgetHelp()
 		self.updatePostJump()
 		self.updateTradeYieldFrame()
@@ -13519,6 +13903,7 @@ class CvMainInterface:
 			pass
 		self.checkTradeReturnPending()
 		self.updateCityJump()
+		self.updateCityMusic()
 		# (the message panel state is set in interfaceScreen(); update() can run before that, at the first turn of a game or after loading)
 		if self.bMessageStateSet:
 			self.updateMessageMove()
@@ -13533,6 +13918,23 @@ class CvMainInterface:
 			CvScreensInterface.yieldAmountScreen.update(fDelta)
 		except:
 			pass
+		# the production choice window (drawn on this screen): hover, mouse wheel, closing
+		try:
+			CvScreensInterface.productionChooserScreen.update(fDelta)
+		except:
+			pass
+		# the weather (drifting fog) over the plots of the colony goes away in the city screen and comes back on the map
+		try:
+			self.updateCityWeather()
+		except:
+			pass
+		# our tooltips away once the own turn has ended (the end of turn event may come before the last tooltip, and nothing else
+		# removes it while the AI moves)
+		try:
+			if (self.bCursorTipShown or self.bTipFrozen) and not self.isOwnTurnActive():
+				self.hideTipsAtTurnEnd()
+		except:
+			pass
 		return
 
 	# Adds Mouse Over Help to General Widgets
@@ -13540,8 +13942,65 @@ class CvMainInterface:
 	# follows with the network message)
 	# expert queue: "[X] Buy experts: 500 reserve  -  +" under the gold (top left); only for the active player
 	# expert queue: (box, text before the reserve, reserve, text after it) of the auto-buy line, None when it is not shown
+	def getExpertAutoBuyParts( self, ePlayer ):
+		if ePlayer != gc.getGame().getActivePlayer():
+			return None
+		pPlayer = gc.getPlayer(ePlayer)
+		if pPlayer.isExpertAutoBuy():
+			szBox = localText.changeTextColor(u"[X]", ColorTypes.COLOR_GREEN)
+		else:
+			szBox = u"[  ]"
+		iReserve = pPlayer.getExpertBuyReserve()
+		if self.iExpertReservePending is not None:
+			if self.iExpertReservePending == iReserve:
+				self.iExpertReservePending = None
+			else:
+				iReserve = self.iExpertReservePending
+		(szPrefix, szAmount, szRest) = self.splitAtNumber(localText.getText("TXT_KEY_EXPERT_AUTO_BUY_BUTTON", (iReserve,)), iReserve)
+		return (szBox, szPrefix.rstrip(), szAmount, szRest)
+
 	# expert queue: the auto-buy line below the military upkeep and the domestic income, in their font: box and text (a click switches
 	# auto-buy), the reserve right-aligned at iRightX like the amounts above, then - and +
+	def drawExpertAutoBuy( self, screen, ePlayer, iY, iHudFont, iRightX, tParts ):
+		if tParts is None:
+			self.hideExpertAutoBuy(screen)
+			return
+		(szBox, szPrefix, szAmount, szRest) = tParts
+		screen.setText("ExpertAutoBuyText", "Background", (u"<font=%s>%s %s</font>" % (iHudFont, szBox, szPrefix)), CvUtil.FONT_LEFT_JUSTIFY, self.getHudLeft(), iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_AUTO_BUY, -1)
+		screen.setLabel("ExpertAutoBuyAmount", "Background", (u"<font=%s>%s</font>" % (iHudFont, szAmount)), CvUtil.FONT_RIGHT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.setLabel("ExpertAutoBuyRest", "Background", (u"<font=%s>%s</font>" % (iHudFont, szRest)), CvUtil.FONT_LEFT_JUSTIFY, iRightX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		# - and + at a fixed place behind the longest text (they are clicked again and again)
+		iArrowX = iRightX + self.getHudTextWidth(szRest, iHudFont) + 12
+		screen.setText("ExpertReserveDown", "Background", (u"<font=%s>-</font>" % iHudFont), CvUtil.FONT_LEFT_JUSTIFY, iArrowX, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_DOWN, -1)
+		screen.setText("ExpertReserveUp", "Background", (u"<font=%s>+</font>" % iHudFont), CvUtil.FONT_LEFT_JUSTIFY, iArrowX + 24, iY, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_EXPERT_RESERVE_UP, -1)
+
+	def hideExpertAutoBuy( self, screen ):
+		screen.hide("ExpertAutoBuyText")
+		screen.hide("ExpertAutoBuyAmount")
+		screen.hide("ExpertAutoBuyRest")
+		screen.hide("ExpertReserveDown")
+		screen.hide("ExpertReserveUp")
+
+	def changeExpertAutoBuy( self, iButton ):
+		iPlayer = gc.getGame().getActivePlayer()
+		pPlayer = gc.getPlayer(iPlayer)
+		bOn = pPlayer.isExpertAutoBuy()
+		iReserve = pPlayer.getExpertBuyReserve()
+		if self.iExpertReservePending is not None:
+			iReserve = self.iExpertReservePending
+		iStep = 200
+		if CyInterface().shiftKey():
+			iStep = 1000
+		if iButton == self.BUTTON_EXPERT_AUTO_BUY:
+			bOn = not bOn
+		elif iButton == self.BUTTON_EXPERT_RESERVE_DOWN:
+			iReserve = max(0, iReserve - iStep)
+		else:
+			iReserve += iStep
+		if iButton != self.BUTTON_EXPERT_AUTO_BUY:
+			self.iExpertReservePending = iReserve
+		CyMessageControl().sendPlayerAction(iPlayer, PlayerActionTypes.PLAYER_ACTION_EXPERT_AUTO_BUY, int(bOn), iReserve, -1)
+
 	def drawAutoAssignTarget( self, bOn ):
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 		if bOn:
@@ -13606,7 +14065,52 @@ class CvMainInterface:
 
 		return u""
 
+	# WTP: the victory of the game. The game itself drew it in the middle of the screen for the rest of the game (TXT_KEY_MISC_WINS_VICTORY, now an
+	# invisible text); here it is big in the middle in the turn it is seen first, from the next turn on smaller at the top in the middle (between the
+	# edge of the screen and the buttons of the HUD). The turn it was first seen is kept in the savegame (sdToolKit 'WTPVictory'); a game that was won
+	# before this change shows it at the top at once. Russian works here (the text of the game crashed the exe with Cyrillic letters)
+	bVictoryTextShown = False
 
+	def drawVictoryText( self, screen, xResolution, yResolution ):
+		screen.hide("WTPVictoryText")
+		self.bVictoryTextShown = False
+		try:
+			eWinner = gc.getGame().getWinner()
+			eVictory = gc.getGame().getVictory()
+			if eWinner < 0 or eVictory < 0:
+				return
+			iTurn = gc.getGame().getGameTurn()
+			iFirstTurn = -1
+			if sdToolKit.sdEntityExists('WTPVictory', 0):
+				if sdToolKit.sdGetVal('WTPVictory', 0, 'Winner') == eWinner and sdToolKit.sdGetVal('WTPVictory', 0, 'Victory') == eVictory:
+					iFirstTurn = sdToolKit.sdGetVal('WTPVictory', 0, 'FirstTurn')
+			if iFirstTurn < 0:
+				# (seen for the first time now; an old game without the entry that was won long ago also lands here: only if the game ended
+				# in this turn or the turn before it is big, otherwise it goes to the top at once)
+				iFirstTurn = iTurn
+				if not self.isVictoryOfThisTurn(eWinner):
+					iFirstTurn = -2
+				sdToolKit.sdEntityInit('WTPVictory', 0, {'Winner': eWinner, 'Victory': eVictory, 'FirstTurn': iFirstTurn})
+			szText = localText.getText("TXT_KEY_WTP_WINS_VICTORY", (gc.getTeam(eWinner).getName(), gc.getVictoryInfo(eVictory).getDescription()))
+			if iFirstTurn == iTurn:
+				screen.setLabel("WTPVictoryText", "Background", u"<font=4b>" + szText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, xResolution / 2, yResolution * 72 / 100, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			else:
+				screen.setLabel("WTPVictoryText", "Background", u"<font=2>" + szText + u"</font>", CvUtil.FONT_CENTER_JUSTIFY, xResolution / 2, 6, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.show("WTPVictoryText")
+			self.bVictoryTextShown = True
+		except:
+			pass
+
+	# WTP: is the victory from the turn that just ended (the replay message of the victory is in the last two turns)? For games won before the victory
+	# text was kept in the savegame
+	def isVictoryOfThisTurn( self, eWinner ):
+		try:
+			iTurn = gc.getGame().getGameTurn()
+			for i in range(CyGame().getNumReplayMessages() - 1, -1, -1):
+				if CyGame().getReplayMessageType(i) == ReplayMessageTypes.REPLAY_MESSAGE_MAJOR_EVENT and CyGame().getReplayMessagePlayer(i) == gc.getTeam(eWinner).getLeaderID():
+					return CyGame().getReplayMessageTurn(i) >= iTurn - 1
+		except:
+			pass
 	def timeTextHelp(self):
 		player = gc.getPlayer(gc.getGame().getActivePlayer())
 		team = gc.getTeam(player.getTeam())

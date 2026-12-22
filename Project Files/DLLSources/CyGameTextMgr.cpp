@@ -70,6 +70,7 @@ std::wstring CyGameTextMgr::getSpecificUnitHelp(CyUnit* pUnit, bool bOneLine, bo
 	}
 	return szBuffer.getCString();
 }
+std::wstring CyGameTextMgr::getPlotHelpAlone(CyPlot* pPlot, CyUnit* pUnit)
 std::wstring CyGameTextMgr::getBuildingHelp(int iBuilding, bool bCivilopediaText, bool bStrategyText, CyCity* pCity)
 {
 	CvWStringBuffer szBuffer;

@@ -14,6 +14,7 @@ import CvTradeRoutesAdvisor
 import CvTradeRouteScreen
 import CvYieldAmountScreen
 import CvExpertQueueScreen # expert queue
+import CvProductionChooserScreen # WTP: production choice
 
 import CvRevolutionAdvisor
 import CvMilitaryAdvisor
@@ -206,6 +207,16 @@ def showExpertQueueScreen(argsList):
 			iCityID = argsList[0]
 		expertQueueScreen.interfaceScreen(iCityID)
 # expert queue - end
+# WTP: window of the production choice: called by CvDLLButtonPopup::launchProductionPopup instead of the popup
+# (argsList: city ID, order type, data, finished); 1 = the window takes it, 0 = the popup is used
+productionChooserScreen = CvProductionChooserScreen.CvProductionChooserScreen()
+def showProductionChooser(argsList):
+	if (-1 == CyGame().getActivePlayer()):
+		return 0
+	return productionChooserScreen.request(argsList[0], argsList[1], argsList[2], argsList[3] != 0)
+def showProductionChooserNext(argsList):
+	productionChooserScreen.showNext()
+
 revolutionAdvisor = CvRevolutionAdvisor.CvRevolutionAdvisor()
 def showRevolutionAdvisorScreen(argsList):
 	DesyncDetectorInstance = gc.startDesyncMonitor()
@@ -683,6 +694,11 @@ def handleInput (argsList):
 	# WTP: the buttons of the import / export window of the city screen
 	if (tradeRouteScreen.isOpen()):
 		if (tradeRouteScreen.handleEmbeddedInput(inputClass)):
+			return 0
+
+	# WTP: the rows and buttons of the production choice window (drawn on the main interface)
+	if (productionChooserScreen.isOpen()):
+		if (productionChooserScreen.handleInput(inputClass)):
 			return 0
 
 	# WTP: the buttons of the amount dialog when it is drawn on a harbor screen

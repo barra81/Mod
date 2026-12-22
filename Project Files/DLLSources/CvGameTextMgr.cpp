@@ -3139,6 +3139,15 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 			{
 				iYield = pPlot->calculatePotentialYield(((YieldTypes)iI), NULL, true);
 
+				// WTP: with the bare map switched on the animals that the plot has by nature (livestock yields, e.g. from a resource) are listed with their amount like
+				// the other yields, as they would be without any improvement and independent of the stock of the animals in a city (which limits the normal yield).
+				// On a plot with a forest they are not listed here but in the line "without forest" below.
+				if (iYield == 0 && gDLL->getInterfaceIFace()->isBareMapMode() && GC.getYieldInfo((YieldTypes)iI).isLivestock() && pPlot->isRevealed(GC.getGameINLINE().getActiveTeam(), false)
+					&& !(pPlot->getFeatureType() != NO_FEATURE && GC.getFeatureInfo(pPlot->getFeatureType()).getArtInfo()->getTileArtType() == TILE_ART_TYPE_TREES))
+				{
+					iYield = pPlot->calculateNatureYield((YieldTypes)iI, GC.getGameINLINE().getActiveTeam());
+				}
+
 				if (iYield != 0)
 				{
 					szTempBuffer.Format(L", %d%c", iYield, GC.getYieldInfo((YieldTypes) iI).getChar());
@@ -3147,7 +3156,37 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 			}
 		}
 
+		// WTP: with the bare map switched on (toggle "bare map") a plot with a forest (a feature that is drawn as trees) also names what it would give without it, with
+		// the improvement, route and owner as they are shown above. Only a line in the tooltip.
+		if (gDLL->getInterfaceIFace()->isBareMapMode() && pPlot->isRevealed(GC.getGameINLINE().getActiveTeam(), false) && pPlot->getFeatureType() != NO_FEATURE
+			&& GC.getFeatureInfo(pPlot->getFeatureType()).getArtInfo()->getTileArtType() == TILE_ART_TYPE_TREES)
+		{
+			const TeamTypes eForestTeam = GC.getGameINLINE().getActiveTeam();
+			PlayerTypes eForestPlayer = pPlot->getRevealedOwner(eForestTeam, false);
+			if (eForestPlayer == NO_PLAYER)
+			{
+				eForestPlayer = GC.getGameINLINE().getActivePlayer();
+			}
+			CvWString szForestYields;
+			for (YieldTypes eForestYield = FIRST_YIELD; eForestYield < NUM_YIELD_TYPES; ++eForestYield)
+			{
+				int iForestYield = pPlot->calculatePotentialYield(eForestYield, eForestPlayer, pPlot->getRevealedImprovementType(eForestTeam, false), true,
+					pPlot->getRevealedRouteType(eForestTeam, false), NO_UNIT, true);
+				// the animals that the plot has by nature without the forest (not limited by the stock of a city, see above)
+				if (iForestYield == 0 && GC.getYieldInfo(eForestYield).isLivestock() && !pPlot->isWater())
+				{
+					iForestYield = pPlot->calculateNatureYield(eForestYield, eForestTeam, true);
+				}
+				if (iForestYield != 0)
+				{
+					szTempBuffer.Format(L"%s%d%c", szForestYields.empty() ? L"" : L", ", iForestYield, GC.getYieldInfo(eForestYield).getChar());
+					szForestYields += szTempBuffer;
+				}
+			}
 			szString.append(NEWLINE);
+			szString.append(gDLL->getText("TXT_KEY_WTP_PLOT_WITHOUT_FOREST", GC.getFeatureInfo(pPlot->getFeatureType()).getDescription(), szForestYields.empty() ? gDLL->getText("TXT_KEY_WTP_PLOT_WITHOUT_FOREST_NOTHING").GetCString() : szForestYields.GetCString()));
+		}
+
 		//WTP, ray, Lakes - START
 		//not needed anymore, because we have Terrain Lake
 		/*
@@ -9261,7 +9300,9 @@ void CvGameTextMgr::setYieldHelp(CvWStringBuffer &szBuffer, CvCity& city, YieldT
 
 
 	int iConsumed = aiRawConsumedYields[eYieldType];
-	if (iConsumed > 0)
+	// WTP: also when nothing is used up at all this turn because a second raw material is missing completely (e.g. upholstered furniture without down):
+	// the planned use (getRawYieldConsumed) is what tells that this raw material is wanted, so the line with the missing amount must still be shown
+	if (iConsumed > 0 || (eYieldType != YIELD_FOOD && city.getRawYieldConsumed(eYieldType) > 0))
 	{
 		// R&R, ray , MYCP partially based on code of Aymerick - START
 		std::vector<YieldTypes> eConverted;
@@ -9322,8 +9363,22 @@ void CvGameTextMgr::setYieldHelp(CvWStringBuffer &szBuffer, CvCity& city, YieldT
 				szYieldsList += CvWString::format(L"%c", GC.getYieldInfo(*it).getChar());
 			}
 			iBaseProduction -= iUnproduced;
-			szBuffer.append(NEWLINE);
-			szBuffer.append(gDLL->getText("TXT_KEY_MISC_CONSUMED_CITY_YIELD_SPECIFIC", -iTempConsumed, info.getChar(), szYieldsList.GetCString()));
+			// (when nothing is used up because the other raw material is missing completely, the planned use is shown: that is what the workers try to make)
+			const int iShownConsumed = (iTempConsumed != 0) ? iTempConsumed : city.getRawYieldConsumed(eYieldType);
+			if (iShownConsumed != 0)
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(gDLL->getText("TXT_KEY_MISC_CONSUMED_CITY_YIELD_SPECIFIC", -iShownConsumed, info.getChar(), szYieldsList.GetCString()));
+			}
+			// WTP: how many of this raw material are missing for the full production: what the workers want to use up, minus the stock and what the colony
+			// makes of it this turn (the same calculation as the game uses for its deficit, see CvCity::calculateNetYields). The numbers of the production bar
+			// and of the tooltips of the goods ("from lack of ...") are the goods that cannot be made because of that, a different thing with more raw materials.
+			const int iMissingRaw = city.getRawYieldConsumed(eYieldType) - city.getYieldStored(eYieldType) - aiRawProducedYields[eYieldType] * city.getBaseYieldRateModifier(eYieldType) / 100;
+			if (iMissingRaw > 0)
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(gDLL->getText("TXT_KEY_WTP_RAW_MISSING_FOR_FULL_PRODUCTION", -iMissingRaw, info.getChar()));
+			}
 		}
 		// R&R, ray , MYCP partially based on code of Aymerick - END
 	}
@@ -10233,13 +10288,21 @@ void CvGameTextMgr::setCitizenHelp(CvWStringBuffer &szString, const CvCity& kCit
 					std::vector<WtpEducationEntry> aEducationEntries;
 					for (int iUnit = 0; iUnit < GC.getNumUnitInfos(); ++iUnit)
 					{
-						int iPrice = kCity.getSpecialistTuition((UnitTypes) iUnit);
-						if (iPrice >= 0)
+						if (kCity.getSpecialistTuition((UnitTypes) iUnit) >= 0)
 						{
-							szString.append(NEWLINE);
-							szString.append(gDLL->getText("TXT_KEY_MISC_HELP_GRADUATION_CHANCE", GC.getUnitInfo((UnitTypes) iUnit).getTextKeyWide(), iPrice));
 							WtpEducationEntry kEntry;
+							kEntry.szName = GC.getUnitInfo((UnitTypes) iUnit).getDescription();
+							kEntry.eUnit = (UnitTypes) iUnit;
+							kEntry.bStudent = false;
+							aEducationEntries.push_back(kEntry);
 						}
+					}
+					wtpSortEducationEntries(aEducationEntries);
+					for (size_t iEntry = 0; iEntry < aEducationEntries.size(); ++iEntry)
+					{
+						const UnitTypes eEducationUnit = aEducationEntries[iEntry].eUnit;
+						szString.append(NEWLINE);
+						szString.append(gDLL->getText("TXT_KEY_MISC_HELP_GRADUATION_CHANCE", GC.getUnitInfo(eEducationUnit).getTextKeyWide(), kCity.getSpecialistTuition(eEducationUnit)));
 					}
 				}
 			}

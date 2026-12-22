@@ -2004,6 +2004,17 @@ Viel Spass![NEWLINE]
 		<Hungarian>Tartsd lenyomva a [COLOR:140:255:40:255]&lt; SHIFT &gt;[COLOR_REVERT] gombot, miközben árut mozgatsz kolónia, hajó, Európa, Afrika vagy Port Royal között: megnyílik egy ablak a mennyiség kiválasztásához. [COLOR:140:255:40:255]&lt; SHIFT &gt;[COLOR_REVERT] + dupla kattintás egy árura a kiválasztott hajó teljes rakterét megtölti vele, amíg a készletből vagy az aranyból futja.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_77</Tag>
+		<English>Hold down [COLOR:140:255:40:255]&lt; SHIFT &gt;[COLOR_REVERT] while you scroll the map: the map scrolls 2.5 times as fast.</English>
+		<Portuguese>Segure [COLOR:140:255:40:255]&lt; SHIFT &gt;[COLOR_REVERT] ao rolar o mapa: ele rola 2,5 vezes mais rápido.</Portuguese>
+		<French>Maintenez [COLOR:140:255:40:255]&lt; MAJ &gt;[COLOR_REVERT] en faisant défiler la carte : elle défile 2,5 fois plus vite.</French>
+		<German>Halten Sie [COLOR:140:255:40:255]&lt; SHIFT &gt;[COLOR_REVERT] gedrückt, während Sie die Karte scrollen: Die Karte scrollt 2,5-mal so schnell.</German>
+		<Italian>Tieni premuto [COLOR:140:255:40:255]&lt; MAIUSC &gt;[COLOR_REVERT] mentre scorri la mappa: scorre 2,5 volte più veloce.</Italian>
+		<Spanish>Mantén pulsada [COLOR:140:255:40:255]&lt; MAYÚS &gt;[COLOR_REVERT] al desplazar el mapa: se desplaza 2,5 veces más rápido.</Spanish>
+		<Russian>Удерживайте [COLOR:140:255:40:255]&lt; SHIFT &gt;[COLOR_REVERT] при прокрутке карты: карта прокручивается в 2,5 раза быстрее.</Russian>
+		<Hungarian>Tartsd lenyomva a [COLOR:140:255:40:255]&lt; SHIFT &gt;[COLOR_REVERT] gombot a térkép görgetése közben: a térkép 2,5-ször gyorsabban görög.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_HINT_INTERFACE_78</Tag>
 		<English>Waypoints for new units: in the Domestic Advisor click the column Waypoint of a native settlement (with a mission or trading post) or of one of your colonies, then choose a colony or waypoint from the map: new units and born colonists go there by themselves. Click again to change or remove it.</English>
 		<Portuguese>Pontos de passagem para novas unidades: no Conselheiro Interno, clique na coluna Ponto de passagem de uma aldeia nativa (com missão ou feitoria) ou de uma das suas colônias e escolha uma colônia ou um ponto de passagem do mapa: novas unidades e colonos nascidos vão para lá sozinhos. Outro clique o altera ou remove.</Portuguese>
@@ -2154,6 +2165,28 @@ Viel Spass![NEWLINE]
 		<Hungarian>Üzenetpanel (opcionális): a fejlécre kattintva kinyílik, az "Automatikus kinyitás" dönti el, hogy minden körben kinyitva jelenjen-e meg, az "Útpontlista" az útpontokat, a "Küldetések" a futó küldetéseket mutatja (kereskedelmi versenyek az állással, a király és az egyház megbízásai) a kezdésük és utolsó változásuk körével; a bekapcsolt kapcsolók zöldek. Mozgatás: [COLOR:140:255:40:255]&lt; CTRL + SHIFT + W / A / S / D &gt;[COLOR_REVERT] (két gomb: átlósan, de nem az alaphelyzete fölé), a [COLOR:140:255:40:255]&lt; CTRL + SHIFT + Q &gt;[COLOR_REVERT] visszaállítja. Eltűnik, amíg az úttörőterv választógombjai láthatók.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_93</Tag>
+		<English>AI autoplay: hold [COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT] and you take over again after the running turn.</English>
+		<Portuguese>Jogo automático da IA: segure [COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT] e você reassume o controle após o turno em andamento.</Portuguese>
+		<French>Jeu automatique par l'IA : maintenez [COLOR:140:255:40:255]&lt; ÉCHAP &gt;[COLOR_REVERT] et vous reprenez la main après le tour en cours.</French>
+		<German>KI-Autoplay: Halten Sie [COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], dann übernehmen Sie nach der laufenden Runde wieder selbst.</German>
+		<Italian>Gioco automatico dell'IA: tieni premuto [COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT] e riprendi il controllo dopo il turno in corso.</Italian>
+		<Spanish>Juego automático de la IA: mantén [COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT] y retomas el control tras el turno en curso.</Spanish>
+		<Russian>Автоигра ИИ: удерживайте [COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], и после текущего хода вы снова возьмёте управление на себя.</Russian>
+		<Hungarian>MI automatikus játék: tartsd nyomva az [COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT] gombot, és a futó kör után újra te veszed át az irányítást.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_94</Tag>
+		<English>Military upkeep (next to your gold): soldiers and warships cost gold every turn. 5 land units and 1 warship are free, more with colonies of size 5 and 20. Lower difficulty levels pay less (down to 50%%). Units are dismissed only at a second gold shortfall within 30 turns.</English>
+		<Portuguese>Manutenção militar (ao lado do seu ouro): soldados e navios de guerra custam ouro a cada turno. 5 unidades terrestres e 1 navio de guerra são grátis, e mais com colônias de tamanho 5 e 20. Níveis de dificuldade mais baixos pagam menos (até 50%%). Unidades só são dispensadas se o ouro faltar pela segunda vez em 30 turnos.</Portuguese>
+		<French>Entretien militaire (à côté de votre or) : les soldats et les navires de guerre coûtent de l'or à chaque tour. 5 unités terrestres et 1 navire de guerre sont gratuits, davantage avec des colonies de taille 5 et 20. Les niveaux de difficulté inférieurs paient moins (jusqu'à 50%%). Des unités ne sont renvoyées qu'au deuxième manque d'or en 30 tours.</French>
+		<German>Militärunterhalt (neben Ihrem Gold): Soldaten und Kriegsschiffe kosten jede Runde Gold. 5 Landeinheiten und 1 Kriegsschiff sind frei, mehr mit Kolonien der Größe 5 und 20. Niedrigere Schwierigkeitsstufen zahlen weniger (bis 50%%). Einheiten werden erst bei einem zweiten Goldmangel innerhalb von 30 Runden entlassen.</German>
+		<Italian>Mantenimento militare (accanto al tuo oro): soldati e navi da guerra costano oro ogni turno. 5 unità terrestri e 1 nave da guerra sono gratis, di più con colonie di dimensione 5 e 20. Ai livelli di difficoltà bassi si paga meno (fino al 50%%). Le unità vengono congedate solo se l'oro manca una seconda volta entro 30 turni.</Italian>
+		<Spanish>Mantenimiento militar (junto a tu oro): soldados y barcos de guerra cuestan oro cada turno. 5 unidades terrestres y 1 barco de guerra son gratis, y más con colonias de tamaño 5 y 20. En las dificultades bajas se paga menos (hasta el 50%%). Solo se licencian unidades si el oro falta por segunda vez en 30 turnos.</Spanish>
+		<Russian>Содержание армии (рядом с золотом): солдаты и военные корабли стоят золота каждый ход. 5 сухопутных юнитов и 1 военный корабль бесплатны, больше — с колониями размера 5 и 20. На низких уровнях сложности платят меньше (до 50%%). Юниты увольняются только при повторной нехватке золота в течение 30 ходов.</Russian>
+		<Hungarian>Katonai fenntartás (az aranyad mellett): a katonák és hadihajók minden körben aranyba kerülnek. 5 szárazföldi egység és 1 hadihajó ingyenes, 5-ös és 20-as méretű kolóniákkal több is. Alacsonyabb nehézségi szinteken kevesebbet kell fizetni (akár csak 50%%-ot). Egységeket csak a 30 körön belüli második aranyhiánynál bocsátanak el.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_HINT_INTERFACE_95</Tag>
 		<English>Occupied forts cost enemy land units 1 more move on the plots around them and have 50%% more barracks space. Forts may be built on native land, but not next to a village; the natives like you a little less for it.</English>
 		<Portuguese>Fortes ocupados custam 1 movimento a mais às unidades terrestres inimigas nos lotes ao redor e têm 50%% mais espaço de quartel. Fortes podem ser construídos em terra nativa, mas não ao lado de uma aldeia; os nativos gostarão um pouco menos de você por isso.</Portuguese>
@@ -2229,5 +2262,38 @@ Viel Spass![NEWLINE]
 		<Spanish>La artillería necesita Pólvora: cada bombardeo gasta 3, y una artillería lleva hasta 15. "Recargar pólvora" la toma de la colonia, de un barco o de una caravana. Sin pólvora: -90%% de fuerza y no puede bombardear.</Spanish>
 		<Russian>Артиллерии нужен порох: каждый обстрел тратит 3, орудие несёт не более 15. «Пополнить порох» берёт его из колонии, с корабля или из повозки. Без пороха: -90%% силы и никаких обстрелов.</Russian>
 		<Hungarian>A tüzérségnek Puskaporra van szüksége: minden bombázás 3 egységet fogyaszt, egy tüzérségi egység legfeljebb 15-öt vihet. A "Puskapor utántöltése" a kolóniából, egy hajóról vagy egy Ekhós Szekérről veszi el. Puskapor nélkül: -90%% erő, és nincs bombázás.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_102</Tag>
+		<English>Bare Map view ([COLOR:140:255:40:255]&lt; CTRL + B &gt;[COLOR_REVERT]): the tooltip of a plot with a forest shows its yields without the forest and also lists the animals that can be bred there.</English>
+		<Portuguese>Visualização do mapa limpo ([COLOR:140:255:40:255]&lt; CTRL + B &gt;[COLOR_REVERT]): a dica de um lote de floresta mostra os seus rendimentos sem a floresta e lista também os animais que podem ser criados ali.</Portuguese>
+		<French>Vue Carte nue ([COLOR:140:255:40:255]&lt; CTRL + B &gt;[COLOR_REVERT]) : l'infobulle d'une case de forêt montre ses rendements sans la forêt et liste aussi les animaux qui peuvent y être élevés.</French>
+		<German>Kartenansicht ohne Gelände ([COLOR:140:255:40:255]&lt; STRG + B &gt;[COLOR_REVERT]): Der Tooltip eines Feldes mit Wald zeigt dessen Erträge ohne den Wald und führt zusätzlich die Tiere auf, die dort gezüchtet werden können.</German>
+		<Italian>Visuale mappa semplificata ([COLOR:140:255:40:255]&lt; CTRL + B &gt;[COLOR_REVERT]): il riquadro di una casella di foresta mostra i suoi rendimenti senza la foresta ed elenca anche gli animali che vi si possono allevare.</Italian>
+		<Spanish>Vista de mapa limpio ([COLOR:140:255:40:255]&lt; CTRL + B &gt;[COLOR_REVERT]): el cuadro de una casilla de bosque muestra sus rendimientos sin el bosque y enumera también los animales que se pueden criar allí.</Spanish>
+		<Russian>Голая карта ([COLOR:140:255:40:255]&lt; CTRL + B &gt;[COLOR_REVERT]): подсказка клетки с лесом показывает её доходы без леса и дополнительно перечисляет животных, которых там можно разводить.</Russian>
+		<Hungarian>Puszta Térkép nézet ([COLOR:140:255:40:255]&lt; CTRL + B &gt;[COLOR_REVERT]): egy erdős mező súgója a hozamokat erdő nélkül mutatja, és felsorolja az ott tenyészthető állatokat is.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_103</Tag>
+		<English>Settings are kept in WTP_GameOptions.ini (storage, military upkeep, AI transports) and WTP_TooltipSettings.ini (tooltips) in the game folder. Numbers of other features (limits, intervals, ranges) are defines in GlobalDefinesAlt.xml and can be adjusted there.</English>
+		<Portuguese>As configurações ficam em WTP_GameOptions.ini (armazenamento, manutenção militar, transportes da IA) e WTP_TooltipSettings.ini (dicas) na pasta do jogo. Os valores de outras funções (limites, intervalos, alcances) ficam em GlobalDefinesAlt.xml e podem ser ajustados lá.</Portuguese>
+		<French>Les réglages se trouvent dans WTP_GameOptions.ini (stockage, entretien militaire, transports de l'IA) et WTP_TooltipSettings.ini (infobulles) dans le dossier du jeu. Les valeurs d'autres fonctions (limites, intervalles, portées) sont définies dans GlobalDefinesAlt.xml et peuvent y être ajustées.</French>
+		<German>Einstellungen liegen in WTP_GameOptions.ini (Lager, Militärunterhalt, KI-Transporter) und WTP_TooltipSettings.ini (Tooltips) im Spielordner. Zahlen weiterer Features (Grenzen, Intervalle, Reichweiten) sind Defines in GlobalDefinesAlt.xml und können dort angepasst werden.</German>
+		<Italian>Le impostazioni sono in WTP_GameOptions.ini (stoccaggio, mantenimento militare, trasporti dell'IA) e WTP_TooltipSettings.ini (riquadri informativi) nella cartella del gioco. I valori di altre funzioni (limiti, intervalli, portate) sono in GlobalDefinesAlt.xml e si possono modificare lì.</Italian>
+		<Spanish>Los ajustes están en WTP_GameOptions.ini (almacenamiento, mantenimiento militar, transportes de la IA) y WTP_TooltipSettings.ini (cuadros de ayuda) en la carpeta del juego. Los valores de otras funciones (límites, intervalos, alcances) están en GlobalDefinesAlt.xml y se pueden ajustar allí.</Spanish>
+		<Russian>Настройки хранятся в WTP_GameOptions.ini (склады, содержание армии, транспорты ИИ) и WTP_TooltipSettings.ini (подсказки) в папке игры. Числа других функций (пределы, интервалы, радиусы) — это defines в GlobalDefinesAlt.xml, их можно менять там.</Russian>
+		<Hungarian>A beállításokat a játék mappájában lévő WTP_GameOptions.ini (raktározás, katonai fenntartás, MI szállítóeszközök) és WTP_TooltipSettings.ini (súgóbuborékok) tárolja. Más funkciók számértékei (korlátok, időközök, hatótávolságok) a GlobalDefinesAlt.xml fájlban szerepelnek, és ott módosíthatók.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_HINT_INTERFACE_104</Tag>
+		<English>Have a look at the options ([COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], Options, tab Game): tooltip mode and delay, the new import/export window, the storage and military upkeep multipliers and the trade route logic of the AI transports.</English>
+		<Portuguese>Dê uma olhada nas opções ([COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], Opções, aba Jogo): modo e atraso das dicas, a nova janela de importação/exportação, multiplicadores do armazenamento e da manutenção militar e a lógica de rotas comerciais para os transportes da IA.</Portuguese>
+		<French>Jetez un oeil aux options ([COLOR:140:255:40:255]&lt; ÉCHAP &gt;[COLOR_REVERT], Options, onglet Jeu) : mode et délai des infobulles, nouvelle fenêtre import/export, multiplicateurs du stockage et de l'entretien militaire, et logique des routes commerciales pour les transports de l'IA.</French>
+		<German>Schauen Sie sich die Optionen an ([COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], Optionen, Reiter Spiel): Tooltip-Modus und -Verzögerung, das neue Import/Export-Fenster, die Multiplikatoren für Lager und Militärunterhalt und die Handelsroutenlogik der KI-Transporter.</German>
+		<Italian>Dai un'occhiata alle opzioni ([COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], Opzioni, scheda Gioco): modalità e ritardo dei riquadri, la nuova finestra import/export, moltiplicatori dello stoccaggio e del mantenimento militare, e la logica delle rotte commerciali per i trasporti dell'IA.</Italian>
+		<Spanish>Echa un vistazo a las opciones ([COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], Opciones, pestaña Partida): modo y retardo de los cuadros de ayuda, la nueva ventana de importación/exportación, multiplicadores del almacenamiento y del mantenimiento militar, y la lógica de rutas comerciales para los transportes de la IA.</Spanish>
+		<Russian>Загляните в настройки ([COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], Настройки, вкладка «Игра»): режим и задержка подсказок, новое окно импорта/экспорта, множители складов и содержания армии и логика торговых маршрутов транспортов ИИ.</Russian>
+		<Hungarian>Nézd meg a beállításokat ([COLOR:140:255:40:255]&lt; ESC &gt;[COLOR_REVERT], Beállítások, Játék fül): súgómód és késleltetés, az új import/export ablak, a raktározás és a katonai fenntartás szorzói, valamint az MI szállítóeszközeinek kereskedelmi útvonal logikája.</Hungarian>
 	</TEXT>
 </Civ4GameText>

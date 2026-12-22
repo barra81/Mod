@@ -76,6 +76,14 @@ public:
 	int getProductionNeeded(int /*YieldTypes*/ eYield);
 	int getProductionTurnsLeft();
 	int getUnitProductionTurnsLeft(int /*UnitTypes*/ iUnit, int iNum);
+	// WTP: the window of the production choice (CvProductionChooserScreen.py)
+	int wtpRecommendedUnit();
+	int wtpRecommendedBuilding();
+	int wtpBuyMissingYieldsPrice(int /*UnitTypes*/ iUnit, int /*BuildingTypes*/ iBuilding);
+	int wtpHurryGoldFor(int /*UnitTypes*/ iUnit, int /*BuildingTypes*/ iBuilding);
+	std::wstring wtpProductionHeaderText(int /*OrderTypes*/ iOrder, int iData, bool bFinish);
+	std::wstring wtpProductionCannotBuildText();
+	std::wstring wtpLockedUpgradeText(int /*BuildingTypes*/ iBuilding);
 	int getBuildingProductionTurnsLeft(int /*BuildingTypes*/ iBuilding, int iNum);								
 	void setProduction(int iNewValue);
 	void changeProduction(int iChange);
@@ -168,6 +176,7 @@ public:
 	void setAllCitizensAutomated(bool bAutomated);
 	bool isProductionAutomated();
 	bool isAutoAssignTarget(); // WTP
+	bool isCitizenAutomation(); // WTP: the citizen automation of the colony is on
 	void setAutoAssignTarget(bool bNewValue); // WTP
 	void setProductionAutomated(bool bNewValue);
 	bool isWallOverride() const;

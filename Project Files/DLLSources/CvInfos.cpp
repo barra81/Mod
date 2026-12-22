@@ -5372,6 +5372,26 @@ int CvBuildingInfo::getPowerValue() const
 }
 int CvBuildingInfo::getYieldStorage() const
 {
+	// WTP: the storage of the warehouse line and the custom houses is scaled by WAREHOUSE_STORAGE_PERCENT (GlobalDefinesAlt.xml),
+	// on top of the game speed (iStoragePercent). All users of the storage (city capacity, tooltip, AI, Python) get the scaled value.
+	if (m_iYieldStorage > 0)
+	{
+		static const BuildingTypes aeWarehouses[] =
+		{
+			(BuildingTypes)GC.getInfoTypeForString("BUILDING_WAREHOUSE"),
+			(BuildingTypes)GC.getInfoTypeForString("BUILDING_WAREHOUSE_EXPANSION"),
+			(BuildingTypes)GC.getInfoTypeForString("BUILDING_WAREHOUSE_EXPANSION_2"),
+			(BuildingTypes)GC.getInfoTypeForString("BUILDING_CUSTOM_HOUSE"),
+			(BuildingTypes)GC.getInfoTypeForString("BUILDING_CUSTOM_OFFICE")
+		};
+		for (int i = 0; i < 5; ++i)
+		{
+			if (aeWarehouses[i] != NO_BUILDING && this == &GC.getBuildingInfo(aeWarehouses[i]))
+			{
+				return m_iYieldStorage * GC.getDefineINT("WAREHOUSE_STORAGE_PERCENT") / 100;
+			}
+		}
+	}
 	return m_iYieldStorage;
 }
 // WTP, ray, new Harbour System - START
@@ -14598,7 +14618,9 @@ bool CvAttachableInfo::read(CvXMLLoadUtility* pXML)
 //
 CvGameOptionInfo::CvGameOptionInfo() :
 m_bDefault(false),
-m_bVisible(true)
+m_bVisible(true),
+m_bScenarioOnly(false),
+m_bHeader(false)
 {
 }
 CvGameOptionInfo::~CvGameOptionInfo()
@@ -14623,6 +14645,10 @@ bool CvGameOptionInfo::getScenarioOnly() const
 {
 	return m_bScenarioOnly;
 }
+bool CvGameOptionInfo::isHeader() const
+{
+	return m_bHeader;
+}
 bool CvGameOptionInfo::read(CvXMLLoadUtility* pXML)
 {
 	if (!CvInfoBase::read(pXML))
@@ -14632,6 +14658,13 @@ bool CvGameOptionInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetChildXmlValByName(&m_bDefault, "bDefault");
 	pXML->GetChildXmlValByName(&m_bVisible, "bVisible");
 	pXML->GetChildXmlValByName(&m_bScenarioOnly, "bScenarioOnly", false);
+	// WTP: the exe lists the game options in the order of the XML; a GAMEOPTION_HEADER_* entry is a heading of the following options,
+	// it has a checkbox like any option, but no effect and it always stays off
+	m_bHeader = (strncmp(getType(), "GAMEOPTION_HEADER_", 18) == 0);
+	if (m_bHeader)
+	{
+		m_bDefault = false;
+	}
 	return true;
 }
 //////////////////////////////////////////////////////////////////////////

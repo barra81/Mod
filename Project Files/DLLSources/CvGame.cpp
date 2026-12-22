@@ -21,6 +21,7 @@
 #include "CyArgsList.h"
 #include "CvInfos.h"
 #include "CvPopupInfo.h"
+#include "CvDLLButtonPopup.h"
 #include "FProfiler.h"
 #include "CvReplayInfo.h"
 #include "CyPlot.h"
@@ -1664,6 +1665,46 @@ static void wtpCityResourceLayerTick()
 	}
 }
 
+// WTP: the AI autoplay of the human player is interrupted by holding the Escape key (the game window must be active): the autoplay then ends with the turn that
+// runs (the player gets his civilization back at its end, like when the number of turns has run out). The key must be seen down at two looks that are at least
+// WTP_AUTOPLAY_ESC_MS apart (a turn of the AI can take longer than that between two frames, so no thread is needed).
+#define WTP_AUTOPLAY_ESC_MS 700
+static void wtpAutoplayEscapeTick()
+{
+	static DWORD s_dwEscSince = 0;
+	if (GC.getGameINLINE().getAIAutoPlay() <= 1)
+	{
+		// (no autoplay, or it ends with this turn anyway: ready for the next one)
+		s_dwEscSince = 0;
+		return;
+	}
+	bool bHeld = false;
+	if ((GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0)
+	{
+		HWND hWnd = GetForegroundWindow();
+		DWORD iProcess = 0;
+		bHeld = (hWnd != NULL && GetWindowThreadProcessId(hWnd, &iProcess) != 0 && iProcess == GetCurrentProcessId());
+	}
+	if (!bHeld)
+	{
+		s_dwEscSince = 0;
+		return;
+	}
+	const DWORD dwNow = GetTickCount() | 1;
+	if (s_dwEscSince == 0)
+	{
+		s_dwEscSince = dwNow;
+		return;
+	}
+	if (dwNow - s_dwEscSince >= WTP_AUTOPLAY_ESC_MS)
+	{
+		s_dwEscSince = 0;
+		GC.getGameINLINE().setAIAutoPlay(1);
+		const CvWString szBuffer = gDLL->getText("TXT_KEY_WTP_AUTOPLAY_INTERRUPTED");
+		gDLL->UI().addPlayerMessage(GC.getGameINLINE().getActivePlayer(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, Coordinates::invalidCoord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MAJOR_EVENT, NULL, COLOR_RED);
+	}
+}
+
 void CvGame::update()
 {
 	MOD_PROFILE("CvGame::update");
@@ -1678,6 +1719,7 @@ void CvGame::update()
 	wtpDiplomacyMinimapTick(); // WTP: the nearest settlement blinks on the minimap (diplomacy option "where is their nearest settlement?")
 	doCloseCityScreenOnMiddleMouse();
 	wtpHangWatch(); // WTP: emergency exit and watch of a stuck turn change (WTP_Hang.txt)
+	wtpAutoplayEscapeTick(); // WTP: holding Escape interrupts the AI autoplay
 
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())
 	{
@@ -2131,10 +2173,46 @@ void CvGame::updateCitySight(bool bIncrement)
 }
 
 
+// WTP: a choice of production of the active player is still waiting in his popup queue (the production choice window comes at the start of
+// the turn, one colony after the other): until it is shown no jump to the next unit, the camera has to stay with the colony (the window itself
+// keeps the map click mode while it is open or more colonies wait, see CvMainInterface.update). The questions of the waypoints that use the same
+// popup type (WTP_*_WAYPOINT_POPUP) do not count.
+bool wtpProductionChoicePending(int iPlayer)
+{
+	const PlayerTypes ePlayer = (PlayerTypes)iPlayer;
+	if (ePlayer == NO_PLAYER)
+	{
+		return false;
+	}
+	const CvPopupQueue& kPopups = GET_PLAYER(ePlayer).getPopups();
+	for (CvPopupQueue::const_iterator it = kPopups.begin(); it != kPopups.end(); ++it)
+	{
+		const CvPopupInfo* pInfo = *it;
+		if (pInfo != NULL && pInfo->getButtonPopupType() == BUTTONPOPUP_CHOOSEPRODUCTION
+			&& pInfo->getData2() != WTP_NATIVE_WAYPOINT_POPUP && pInfo->getData2() != WTP_UNIT_WAYPOINT_POPUP)
+		{
+			return true;
+		}
+	}
+	// (the game moves the popups of the player into its own queue before it shows them; what lies there cannot be read, so any popup
+	// still waiting there counts: a production choice may be among them)
+	if (ePlayer == GC.getGameINLINE().getActivePlayer() && gDLL->getInterfaceIFace()->isPopupQueued())
+	{
+		return true;
+	}
+	return false;
+}
+
 void CvGame::updateSelectionList()
 {
 	// WTP: no unit is selected while a map mode of the interface takes the clicks (a right click would move it)
 	if (isMapClickMode())
+	{
+		return;
+	}
+
+	// WTP: no unit is selected while a production choice is still waiting to be shown (start of the turn)
+	if (wtpProductionChoicePending(getActivePlayer()))
 	{
 		return;
 	}
@@ -2188,6 +2266,16 @@ void CvGame::updateTestEndTurn()
 		{
 			if (!(GET_PLAYER(getActivePlayer()).hasBusyUnit()) && !(GET_PLAYER(getActivePlayer()).hasReadyUnit(bAny)))
 			{
+				// WTP: students whose specialty is to be chosen at the end of the turn: the popups open now, the turn does not end yet
+				if (WtpDeferredEducation::relaunch())
+				{
+					return;
+				}
+				// WTP: the cities whose project is finished next turn with missing materials: the panel to buy them
+				if (WtpBuyMaterialsPanel::relaunch())
+				{
+					return;
+				}
 				if (!(gDLL->getInterfaceIFace()->isForcePopup()))
 				{
 					gDLL->getInterfaceIFace()->setForcePopup(true);

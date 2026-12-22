@@ -14362,6 +14362,156 @@ bool CvUnit::canHaveProfession(ProfessionTypes eProfession, bool bBumpOther, con
 	return true;
 }
 
+// WTP: for the profession popup: what is missing for a profession the unit cannot have yet?
+// Returns true if the profession is blocked only by requirements that can be fulfilled (equipment not in stock in the city, no free place in the building, gold in Europe;
+// a special building that is not built does not count) and fills szMissing with a text of them. Returns false if the profession is
+// available (nothing missing) or blocked for good (the unit type / civilization / profession does not allow it): such professions are not shown.
+// The checks mirror canHaveProfession (keep both in sync).
+bool CvUnit::getProfessionMissing(ProfessionTypes eProfession, CvWString& szMissing) const
+{
+	szMissing.clear();
+	if (eProfession == NO_PROFESSION || eProfession == getProfession())
+	{
+		return false;
+	}
+	if (GC.getUnitInfo(getUnitType()).getProfessionsNotAllowed(eProfession))
+	{
+		return false;
+	}
+	const CvProfessionInfo& kNewProfession = GC.getProfessionInfo(eProfession);
+	CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
+	if (!kOwner.isProfessionValid(eProfession, getUnitType()))
+	{
+		return false;
+	}
+	if (eProfession == PROFESSION_WHALING_BOAT_WORKING && !isWhalingBoat())
+	{
+		return false;
+	}
+	if (eProfession == PROFESSION_FISHING_BOAT_WORKING && !isFishingBoat())
+	{
+		return false;
+	}
+	for (int i = 0; i < kNewProfession.getNumYieldsProduced(); i++)
+	{
+		if (kNewProfession.getYieldsProduced(i) == YIELD_EDUCATION && m_pUnitInfo->getStudentWeight() <= 0)
+		{
+			return false;
+		}
+	}
+	if (kOwner.isMilitaryEquipBlocked())
+	{
+		int iFreePool;
+		if (CvPlayer::getMilitaryProfessionUpkeep(eProfession, iFreePool) > 0)
+		{
+			return false; // (blocked for this turn, not something the player can fulfil here)
+		}
+	}
+
+	// (the colony as canHaveProfession finds it: the one of the plot first, else the one the unit works in)
+	CvCity* pCity = NULL;
+	if (plot() != NULL && plot()->getOwnerINLINE() == getOwnerINLINE())
+	{
+		pCity = plot()->getPlotCity();
+	}
+	if (pCity == NULL)
+	{
+		pCity = kOwner.getPopulationUnitCity(getID());
+	}
+	const bool bEuropeUnit = (pCity == NULL && kOwner.getEuropeUnitById(getID()) != NULL);
+	std::vector<CvWString> aszMissing;
+
+	if (pCity != NULL)
+	{
+		if (pCity->AI_isWorkforceHack())
+		{
+			return false;
+		}
+		if (!canLeaveCity() && !kNewProfession.isCitizen())
+		{
+			return false;
+		}
+		if (!kNewProfession.isCitizen() && movesLeft() <= 0 && kOwner.getCivilizationInfo().getDefaultProfession() != eProfession)
+		{
+			return false;
+		}
+		// equipment that is not in stock
+		if (kOwner.hasContentsYieldEquipmentAmountSecure(getProfession()) || kOwner.hasContentsYieldEquipmentAmount(eProfession))
+		{
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				int iYieldCarried = kOwner.getYieldEquipmentAmountSecure(getProfession(), eYield);
+				if (eYield == YIELD_BLACK_POWDER)
+				{
+					iYieldCarried = std::max(0, iYieldCarried - getPowderShortfall());
+				}
+				const int iYieldRequired = kOwner.getYieldEquipmentAmount(eProfession, eYield);
+				if (iYieldRequired > 0)
+				{
+					const int iLack = iYieldRequired - iYieldCarried - pCity->getYieldStored(eYield);
+					if (iLack > 0)
+					{
+						CvWString szYield;
+						szYield.Format(L"%c %s", GC.getYieldInfo(eYield).getChar(), GC.getYieldInfo(eYield).getDescription());
+						aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_YIELD", iLack, szYield.GetCString()));
+					}
+				}
+			}
+		}
+		// special building
+		if (kNewProfession.getSpecialBuilding() != NO_SPECIALBUILDING)
+		{
+			if (pCity->getProfessionOutput(eProfession, this) <= 0)
+			{
+				return false; // (the building is not built: not shown, not even greyed)
+			}
+			else if (!pCity->isAvailableProfessionSlot(eProfession, this))
+			{
+				aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_SLOT"));
+			}
+		}
+		else if (!pCity->isAvailableProfessionSlot(eProfession, this))
+		{
+			aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_SLOT"));
+		}
+	}
+	else if (bEuropeUnit && !kOwner.isEurope())
+	{
+		const int iLackGold = getEuropeProfessionChangeCost(eProfession) - kOwner.getGold();
+		if (iLackGold > 0)
+		{
+			aszMissing.push_back(gDLL->getText("TXT_KEY_WTP_PROF_MISSING_GOLD", iLackGold));
+		}
+		if (kOwner.hasContentsYieldEquipmentAmount(eProfession))
+		{
+			for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+			{
+				if (!kOwner.isYieldEuropeTradable(eYield) && kOwner.getYieldEquipmentAmount(eProfession, eYield) > kOwner.getYieldEquipmentAmount(getProfession(), eYield))
+				{
+					return false; // (not for sale in Europe: cannot be fulfilled here)
+				}
+			}
+		}
+	}
+	else
+	{
+		return false;
+	}
+
+	if (aszMissing.empty())
+	{
+		return false;
+	}
+	for (size_t i = 0; i < aszMissing.size(); ++i)
+	{
+		if (i > 0)
+		{
+			szMissing += L", ";
+		}
+		szMissing += aszMissing[i];
+	}
+	return true;
+}
 void CvUnit::processProfession(ProfessionTypes eProfession, int iChange, bool bUpdateCity, bool bRemoveYieldsFromCity)
 {
 	CvPlayer& kOwner = GET_PLAYER(getOwnerINLINE());
@@ -16907,7 +17057,9 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 		}
 
 		//popup europe screen
-		if (bShowEuropeScreen)
+		// WTP: not for an automated ship (trade route, automated transport): it is handled without the player, the screens of the ports (Europe, Africa, Port Royal) must
+		// not jump up at the arrival of such a ship, the player opens them himself
+		if (bShowEuropeScreen && !(getGroup() != NULL && getGroup()->isAutomated()))
 		{
 			if (getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE)
 			{
@@ -17313,6 +17465,10 @@ void CvUnit::setColonistLocked(bool bNewValue)
 			CvCity* pCity = GET_PLAYER(getOwnerINLINE()).getPopulationUnitCity(getID());
 
 			FAssert(pCity != NULL);
+			if (pCity == NULL)
+			{
+				return; // WTP fix: not a citizen (no colony to read the worked plot from)
+			}
 
 			CvPlot* pPlot = pCity->getPlotWorkedByUnit(this);
 

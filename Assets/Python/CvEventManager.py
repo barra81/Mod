@@ -246,6 +246,17 @@ class CvEventManager:
 		except:
 			pass
 
+		# WTP: Esc closes the production choice window (a frozen tooltip goes first)
+		try:
+			if eventType == self.EventKeyDown and int(key) == int(InputTypes.KB_ESCAPE) and CvScreensInterface.productionChooserScreen.isOpen() and not CvScreensInterface.productionChooserScreen.isOtherWindowOpen():
+				if CvScreensInterface.mainInterface.isTipFrozen():
+					CvScreensInterface.mainInterface.unfreezeCursorTooltip()
+				else:
+					CvScreensInterface.productionChooserScreen.closeByKey()
+				return 1
+		except:
+			pass
+
 		# WTP: the import / export window of the city screen takes all keys while it is open (Esc closes it)
 		if (CvScreensInterface.tradeRouteScreen.isOpen()):
 			# WTP: nested tooltips in the window: X freezes the tooltip (a short press), unless the search field was clicked (then X is a
@@ -381,8 +392,10 @@ class CvEventManager:
 			CvCameraControls.g_CameraControls.handleInput( theKey )
 
 # Dale - AoD: AoDCheatMenu START
-			if (self.bAllowCheats):		# TAC - Multiplayer - koma13
-				if( theKey == int(InputTypes.KB_Z) and self.bShift and self.bCtrl ) :
+			# WTP: the menu (AI autoplay of N turns, gold) also opens without the cheat code of the game, but never in a network game
+			if (self.bAllowCheats or not gc.getGame().isNetworkMultiPlayer()):		# TAC - Multiplayer - koma13
+				# (Z or Y: the game reads the position of the key, on a German keyboard the Z of the US layout is the Y)
+				if( (theKey == int(InputTypes.KB_Z) or theKey == int(InputTypes.KB_Y)) and self.bShift and self.bCtrl ) :
 					self.beginEvent(CvUtil.EventAoDCheatMenu)
 # Dale - AoD: AoDCheatMenu END
 
@@ -577,6 +590,12 @@ class CvEventManager:
 				CvScreensInterface.yieldAmountScreen.windowActivated()
 		except:
 			pass
+		# the production choice window is drawn again (its widgets on the main interface are gone)
+		try:
+			if bActive:
+				CvScreensInterface.productionChooserScreen.windowActivated()
+		except:
+			pass
 
 	def onCityScreenOpen(self, argsList):
 		'Called when the game window activates or deactivates'
@@ -666,6 +685,12 @@ class CvEventManager:
 
 		CvAdvisorUtils.endTurnNags(iPlayer)
 		CvAdvisorUtils.endTurnFeats(iPlayer)
+		# WTP: our tooltips (frozen ones too) go away at the end of the own turn
+		if iPlayer == gc.getGame().getActivePlayer():
+			try:
+				CvScreensInterface.mainInterface.hideTipsAtTurnEnd()
+			except:
+				pass
 
 	def onEndTurnReady(self, argsList):
 		iGameTurn = argsList[0]
@@ -1461,7 +1486,7 @@ class CvEventManager:
 		popup.addButton(localText.getText("TXT_KEY_CHEATMENU_CANCEL", ()))
 		popup.addSeparator()
 		popup.setBodyString(localText.getText("TXT_KEY_AIAUTOPLAY", ()), CvUtil.FONT_CENTER_JUSTIFY)
-		popup.createSpinBox(0, "", 0, 5, 300, 0)
+		popup.createSpinBox(0, "", 0, 5, 600, 0)
 		popup.addButton(localText.getText("TXT_KEY_AIAUTOPLAY10", ()))
 		popup.addButton(localText.getText("TXT_KEY_AIAUTOPLAY50", ()))
 		popup.addSeparator()

@@ -637,6 +637,7 @@ public:
 	bool canLeaveCity() const;
 	bool setProfession(ProfessionTypes eProfession, bool bForce = false, bool bRemoveYieldsFromCity = true);
 	bool canHaveProfession(ProfessionTypes eProfession, bool bBumpOther,  const CvPlot* pPlot = NULL, bool bForceCheck = false) const;
+	bool getProfessionMissing(ProfessionTypes eProfession, CvWString& szMissing) const; // WTP: what is missing for a profession (only the requirements that can be fulfilled)
 	void processProfession(ProfessionTypes eProfession, int iChange, bool bUpdateCity, bool bRemoveYieldsFromCity = true);
 	void processProfessionStats(ProfessionTypes eProfession, int iChange);
 private:

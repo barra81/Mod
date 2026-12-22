@@ -207,6 +207,13 @@ public:
 	int hurryProduction(HurryTypes eHurry) const;
 	int maxHurryPopulation() const;
 	int hurryYield(HurryTypes eHurry, YieldTypes eYield) const;
+	// WTP: buying the missing materials (not the hammers) of a project with gold, at the prices of the hurry. aiExpected: the materials that
+	// will be added until the project is finished (may be NULL). bPossible is false if a missing material cannot be bought
+	int getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, bool& bPossible, const int* aiExpected = NULL) const;
+	int wtpHurryGoldFor(UnitTypes eUnit, BuildingTypes eBuilding) const; // WTP: price of HURRY_GOLD if the project were the current one (-1: not possible)
+	CvWString wtpLockedUpgradeText(BuildingTypes eBuilding) const; // WTP: what the next stage of a building of the colony still lacks (empty: not such a stage)
+	bool buyMissingYields();
+	bool isBuyMaterialsPanelWanted() const; // the end of the turn asks for it (WtpBuyMaterialsPanel)
 
 	CultureLevelTypes cultureDistance(int iDX, int iDY) const;
 
@@ -344,6 +351,12 @@ public:
 
 	void setAllCitizensAutomated(bool bAutomated);
 	void setCitizenAutomated(int iUnitID);
+	// WTP (user 2026-12-19): citizen automation of the colony is off by default (the citizens keep their jobs: a new citizen gets the best free job once and is
+	// locked); the button switches it on (the jobs before are kept for the undo), the same button switches it off again and puts the citizens back
+	bool isCitizenAutomation() const { return m_bCitizenAutomation; }
+	bool hasCitizenUndo() const { return !m_aCitizenUndo.empty(); }
+	void clearCitizenUndo() { m_aCitizenUndo.clear(); }
+	bool isCitizenFullAssign() const { return m_bCitizenFullAssign; }
 
 	bool isProductionAutomated() const;
 	void setProductionAutomated(bool bNewValue, bool bClear);
@@ -1001,6 +1014,16 @@ protected:
 	PlayerTypes m_eBesieger; // WTP: siege: the player who started it, NO_PLAYER: none
 	bool m_bAutoMarketImport; // WTP: trade route preset 1, the market goods imports are updated every few turns
 	bool m_bAutoAssignTarget; // WTP: the colony takes colonists of the job automation
+	bool m_bCitizenAutomation; // WTP: the citizens are reassigned by the automation (button of the city screen); saved
+	bool m_bCitizenFullAssign; // WTP: not saved: a full job assignment although the automation is off (one citizen was set to automatic)
+	struct CitizenUndo
+	{
+		int iUnitId;
+		ProfessionTypes eProfession;
+		int iPlotIndex; // -1: no plot
+	};
+	std::vector<CitizenUndo> m_aCitizenUndo; // WTP: not saved: the jobs before the automation was switched on (until the player arranges citizens or the turn ends)
+	void undoCitizenAutomation();
 	bool m_bStorageOverfillOk; // WTP: deliveries into the full warehouse allowed (trade route preset 2)
 	bool m_bHasHurried; // Needed to remember (cache) if a hurry was conducted and we should complete the current build
 	int m_iSlaveWorkerProductionBonus;

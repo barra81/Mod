@@ -59,6 +59,8 @@ public:
 	DllExport bool launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info);
 
 	// WTP: texts of the production choice, also for the window of CvProductionChooserScreen.py (CyCity)
+	static CvWString getProductionHeaderText(const CvCity& kCity, UnitTypes eTrainUnit, BuildingTypes eConstructBuilding, bool bFinish, CvString& szArt);
+	static CvWString getProductionCannotBuildText(const CvCity& kCity);
 
 private:
 

@@ -324,6 +324,28 @@
 		<Hungarian> [ICON_MOVES]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_POPUP_BUY_MISSING_YIELDS</Tag>
+		<English>Buy the missing materials (%d1_Price[ICON_GOLD])</English>
+		<Portuguese>Comprar os materiais que faltam (%d1_Price[ICON_GOLD])</Portuguese>
+		<French>Acheter les matériaux manquants (%d1_Price[ICON_GOLD])</French>
+		<German>Fehlende Materialien kaufen (%d1_Price[ICON_GOLD])</German>
+		<Italian>Compra i materiali mancanti (%d1_Price[ICON_GOLD])</Italian>
+		<Spanish>Comprar los materiales que faltan (%d1_Price[ICON_GOLD])</Spanish>
+		<Russian>Купить недостающие материалы (%d1_Price[ICON_GOLD])</Russian>
+		<Hungarian>Hiányzó anyagok megvásárlása (%d1_Price[ICON_GOLD])</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_BUY_MATERIALS_HEADER</Tag>
+		<English>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]Next turn the [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] would be completed, but not all materials will be there. Buy them now?%s3_Requires</English>
+		<Portuguese>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]No próximo turno [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] ficaria pronto, mas nem todos os materiais estarão lá. Comprar agora?%s3_Requires</Portuguese>
+		<French>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]Au prochain tour, le projet [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] serait terminé, mais tous les matériaux ne seront pas là. Les acheter maintenant ?%s3_Requires</French>
+		<German>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]Naechste Runde waere [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] fertig, aber nicht alle Materialien werden da sein. Jetzt kaufen?%s3_Requires</German>
+		<Italian>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]Il prossimo turno [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] sarebbe completato, ma non ci saranno tutti i materiali. Comprarli adesso?%s3_Requires</Italian>
+		<Spanish>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]El próximo turno se terminaría [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT], pero no estarán todos los materiales. ¿Comprarlos ahora?%s3_Requires</Spanish>
+		<Russian>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]В следующий ход [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] был бы завершён, но не все материалы будут в наличии. Купить их сейчас?%s3_Requires</Russian>
+		<Hungarian>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]A következő körben elkészülne: [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT], de nem lesz meg minden anyag. Megveszed most?%s3_Requires</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_SETTLE_NEW_CITY_NAME</Tag>
 		<English>Settlement name :</English>
 		<Portuguese>Nome da colônia:</Portuguese>
@@ -5981,5 +6003,104 @@
 		<Spanish>Termina el asedio de la colonia junto a esta pila.</Spanish>
 		<Russian>Прекращает осаду колонии рядом с этим отрядом.</Russian>
 		<Hungarian>Befejezi a csapat melletti kolónia ostromát.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_UNAVAILABLE</Tag>
+		<English>%s1 - missing: %s2</English>
+		<Portuguese>%s1 - falta: %s2</Portuguese>
+		<French>%s1 - manque : %s2</French>
+		<German>%s1 - fehlt: %s2</German>
+		<Italian>%s1 - manca: %s2</Italian>
+		<Spanish>%s1 - falta: %s2</Spanish>
+		<Russian>%s1 - не хватает: %s2</Russian>
+		<Hungarian>%s1 - hiányzik: %s2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_MISSING_YIELD</Tag>
+		<English>%d1 more %s2</English>
+		<Portuguese>mais %d1 de %s2</Portuguese>
+		<French>encore %d1 %s2</French>
+		<German>noch %d1 %s2</German>
+		<Italian>altri %d1 di %s2</Italian>
+		<Spanish>%d1 más de %s2</Spanish>
+		<Russian>ещё %d1 %s2</Russian>
+		<Hungarian>még %d1 %s2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_MISSING_SLOT</Tag>
+		<English>no free place in the building</English>
+		<Portuguese>nenhuma vaga no edifício</Portuguese>
+		<French>aucune place libre dans le bâtiment</French>
+		<German>kein freier Platz im Gebäude</German>
+		<Italian>nessun posto libero nell'edificio</Italian>
+		<Spanish>no hay puesto libre en el edificio</Spanish>
+		<Russian>нет свободного места в здании</Russian>
+		<Hungarian>nincs szabad hely az épületben</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_PROF_MISSING_GOLD</Tag>
+		<English>%d1 more gold</English>
+		<Portuguese>mais %d1 de ouro</Portuguese>
+		<French>encore %d1 pièces d'or</French>
+		<German>noch %d1 Gold</German>
+		<Italian>altri %d1 oro</Italian>
+		<Spanish>%d1 más de oro</Spanish>
+		<Russian>ещё %d1 золота</Russian>
+		<Hungarian>még %d1 arany</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIMETEXT_DATE</Tag>
+		<English>[COLOR_FONT_CREAM]Date :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</English>
+		<Portuguese>[COLOR_FONT_CREAM]Data:[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Portuguese>
+		<French>[COLOR_FONT_CREAM]Date :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</French>
+		<German>[COLOR_FONT_CREAM]Datum :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</German>
+		<Italian>[COLOR_FONT_CREAM]Data:[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Italian>
+		<Spanish>[COLOR_FONT_CREAM]Fecha:[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Spanish>
+		<Russian>[COLOR_FONT_CREAM]Дата :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Russian>
+		<Hungarian>[COLOR_FONT_CREAM]Dátum :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_TO</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]On the way there:[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Na ida:[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]À l'aller :[COLOR_REVERT]</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Auf dem Weg dorthin:[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]All'andata:[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]De ida:[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]В пути туда:[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Úton oda:[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_BACK</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]On the way back:[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Na volta:[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Au retour :[COLOR_REVERT]</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Auf dem Rückweg:[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Al ritorno:[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]De vuelta:[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]В пути обратно:[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Úton vissza:[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_LINE_TO</Tag>
+		<English>  %d1 turns: %d2 ships, cargo %d3[ICON_GOLD]</English>
+		<Portuguese>   %d1 turnos: %d2 navios, carga %d3[ICON_GOLD]</Portuguese>
+		<French>  %d1 tours : %d2 navires, cargaison %d3[ICON_GOLD]</French>
+		<German>  %d1 Runden: %d2 Schiffe, Ladung %d3[ICON_GOLD]</German>
+		<Italian>   %d1 turni: %d2 navi, carico %d3[ICON_GOLD]</Italian>
+		<Spanish>   %d1 turnos: %d2 barcos, carga %d3[ICON_GOLD]</Spanish>
+		<Russian>  %d1 ход.: %d2 кор., груз %d3[ICON_GOLD]</Russian>
+		<Hungarian>  %d1 kör: %d2 hajó, rakomány %d3[ICON_GOLD]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HUD_SHIPS_LINE_BACK</Tag>
+		<English>  %d1 turns: %d2 ships</English>
+		<Portuguese>   %d1 turnos: %d2 navios</Portuguese>
+		<French>  %d1 tours : %d2 navires</French>
+		<German>  %d1 Runden: %d2 Schiffe</German>
+		<Italian>   %d1 turni: %d2 navi</Italian>
+		<Spanish>   %d1 turnos: %d2 barcos</Spanish>
+		<Russian>  %d1 ход.: %d2 кор.</Russian>
+		<Hungarian>  %d1 kör: %d2 hajó</Hungarian>
 	</TEXT>
 </Civ4GameText>

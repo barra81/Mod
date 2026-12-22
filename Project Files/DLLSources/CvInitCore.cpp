@@ -1105,6 +1105,10 @@ void CvInitCore::setOption(GameOptionTypes eIndex, bool bOption)
 			GC.setUseNewMovementSystem(bOption);
 			break;
 		}
+		if (GC.getGameOptionInfo(eIndex).isHeader())
+		{
+			bOption = false; // WTP: a heading of the option list (GAMEOPTION_HEADER_*) cannot be switched on
+		}
 		m_abOptions[eIndex] = bOption;
 	}
 }
