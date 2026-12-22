@@ -4063,10 +4063,14 @@ class CvMainInterface:
 				elif (iK1 == 3):
 					iY = yResolution - BOTTOM_CENTER_HUD_HEIGHT / 3 + self.iIconWidth - yResolution / 25
 				screen.setLabel(szStorageLabel, "", self.setFontSize(szStored, 0), CvUtil.FONT_CENTER_JUSTIFY, iX, iY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_CITY, -1, -1 )
+				# WTP: the mouse goes through the numbers to the icon below them (hand cursor, tooltip, right click, dragging and dropping of cargo);
+				# set after every setLabel, which makes the label anew
+				screen.setHitTest(szStorageLabel, HitTestTypes.HITTEST_NOHIT)
 				ResourceHideList.append(szStorageLabel)
 				szRateLabel = "YieldNetlabel" + str(i)
 				iY += yDelta
 				screen.setLabel(szRateLabel, "", self.setFontSize(szRate, 0), CvUtil.FONT_CENTER_JUSTIFY, iX, iY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_CITY, -1, -1 )
+				screen.setHitTest(szRateLabel, HitTestTypes.HITTEST_NOHIT)
 				ResourceHideList.append(szRateLabel)
 
 				if not self.isShowAllYields() and iStored == 0 and iRate == 0:
