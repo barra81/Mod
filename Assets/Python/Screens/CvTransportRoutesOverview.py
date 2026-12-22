@@ -1923,10 +1923,23 @@ class CvTransportRoutesOverview:
 				szCargo = szCargo + u" "
 			szCargo = szCargo + u"%d%c" % (aAmounts[eYield], gc.getYieldInfo(eYield).getChar())
 			iAmount += aAmounts[eYield]
+		# (user 2026-12-22) the value is the same as in the tooltip of the ship: what the cargo brings in the best harbour this ship can sell in (Europe, Africa, Port Royal;
+		# the profit of the harbour with its price rules, not the amount times one price)
+		aiHarbour = [0, 0, 0]
+		for eYield in aYields:
 			try:
-				iValue += aAmounts[eYield] * max(0, self.player.getYieldSellPrice(eYield))
+				aiHarbour[0] += self.player.getSellToEuropeProfit(eYield, aAmounts[eYield])
+				aiHarbour[1] += self.player.getSellToAfricaProfit(eYield, aAmounts[eYield])
+				aiHarbour[2] += self.player.getSellToPortRoyalProfit(eYield, aAmounts[eYield])
 			except:
 				pass
+		for iH in range(3):
+			try:
+				bReach = pUnit.canReachHarbour(iH)
+			except:
+				bReach = True
+			if bReach:
+				iValue = max(iValue, aiHarbour[iH])
 		if iTreasure > 0:
 			if len(szCargo) > 0:
 				szCargo = szCargo + u" "

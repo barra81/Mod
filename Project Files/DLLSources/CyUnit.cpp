@@ -300,6 +300,11 @@ int /*InvisibleTypes*/ CyUnit::getSeeInvisibleType(int i)
 {
 	return m_pUnit ? (int) m_pUnit->getSeeInvisibleType(i) : (int) NO_INVISIBLE;
 }
+bool CyUnit::canReachHarbour(int iHarbour)
+{
+	return m_pUnit ? m_pUnit->canReachHarbour(iHarbour) : false;
+}
+
 bool CyUnit::isHuman()
 {
 	return m_pUnit ? m_pUnit->isHuman() : false;

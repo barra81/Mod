@@ -84,6 +84,7 @@ public:
 	int /*InvisibleTypes*/ getInvisibleType();
 	int getNumSeeInvisibleTypes();
 	int /*InvisibleTypes*/ getSeeInvisibleType(int i);
+	bool canReachHarbour(int iHarbour); // WTP: 0 Europe, 1 Africa, 2 Port Royal: can this unit sell there (ship type, trade rights)
 	bool isHuman();
 	int visibilityRange();
 	int baseMoves();
