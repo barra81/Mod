@@ -4301,14 +4301,18 @@ void CvDLLWidgetData::parseCityYieldHelp(const CvWidgetDataStruct &widgetDataStr
 	{
 		if (widgetDataStruct.m_eWidgetType == WIDGET_MOVE_CARGO_TO_TRANSPORT && !g_bWtpInternalHelp && eYield >= FIRST_YIELD && eYield < NUM_YIELD_TYPES)
 		{
-			// WTP: the goods bar of the city screen: the net surplus of all colonies directly under the name of the good (the first line)
+			// WTP: the goods bar of the city screen: directly under the name of the good (the first lines): the amount of the good in all own colonies and
+			// in the cargo of the own units (in circulation), and the net surplus of all colonies
 			CvWStringBuffer szYieldHelp;
 			GAMETEXT.setYieldHelp(szYieldHelp, *pCity, eYield);
 			CvWString szAll = szYieldHelp.getCString();
 			int iNet = 0;
+			int iStock = 0; // in the warehouses of all colonies
+			int iCargo = 0; // in the cargo of the units (ships, wagons, units that carry the good)
 			int iLoopCity;
 			for (CvCity* pLoopCity = kPlayer.firstCity(&iLoopCity); pLoopCity != NULL; pLoopCity = kPlayer.nextCity(&iLoopCity))
 			{
+				iStock += pLoopCity->getYieldStored(eYield);
 				int iShare = pLoopCity->calculateNetYield(eYield);
 				if (eYield != YIELD_FOOD)
 				{
@@ -4330,8 +4334,19 @@ void CvDLLWidgetData::parseCityYieldHelp(const CvWidgetDataStruct &widgetDataStr
 			{
 				szNum = L"0";
 			}
+			int iLoopUnit;
+			for (CvUnit* pLoopUnit = kPlayer.firstUnit(&iLoopUnit); pLoopUnit != NULL; pLoopUnit = kPlayer.nextUnit(&iLoopUnit))
+			{
+				if (pLoopUnit->getYield() == eYield && !pLoopUnit->getUnitInfo().isTreasure())
+				{
+					iCargo += pLoopUnit->getYieldStored();
+				}
+			}
 			CvWString szLine = gDLL->getText("TXT_KEY_WTP_TIP_TRADERS_NET_ALL", szNum.GetCString());
 			szLine += CvWString::format(L" %c", GC.getYieldInfo(eYield).getChar());
+			CvWString szTotal = gDLL->getText("TXT_KEY_WTP_TIP_TOTAL_ALL", iStock + iCargo, iCargo);
+			szTotal += CvWString::format(L" %c", GC.getYieldInfo(eYield).getChar());
+			szLine = szTotal + L"\n" + szLine;
 			size_t iPos = szAll.find(L'\n');
 			if (iPos == CvWString::npos)
 			{

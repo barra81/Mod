@@ -8198,6 +8198,12 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Russian>[ICON_BULLET][COLOR_WARNING_TEXT]%d1%s2[COLOR_REVERT] [COLOR_YELLOW]не хватает для полного производства[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_ALL</Tag>
+		<English>In circulation: %d1 (of it %d2 in cargo)</English>
+		<German>Im Umlauf: %d1 (davon %d2 in Fracht)</German>
+		<Russian>В обращении: %d1 (из них %d2 в грузе)</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_TRADERS_NET_ALL</Tag>
 		<English>All colonies, net per turn: %s1</English>
 		<German>Alle Kolonien, netto pro Runde: %s1</German>
