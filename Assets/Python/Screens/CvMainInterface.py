@@ -11237,10 +11237,19 @@ class CvMainInterface:
 				(iGuard, iPassed) = self.getTabGuard(self.getTextPixels(szLabel, fTabLine), fTabLine)
 				aGuard.append((iGuard, iPassed))
 				iEnd = max(iEnd, iPassed + 1)
+			# the numbers end at the same place (as in a column of figures): the shorter one gets blanks before it (the width of the number without the icon and the colors)
+			aWidth = []
+			for (szLabel, szValue) in aParts:
+				szPlain = re.sub(u"<[^>]*>", u"", szValue)
+				szPlain = u"".join([c for c in szPlain if ord(c) < 0x2000]).strip()
+				aWidth.append(self.getTextPixels(szPlain, fTabLine))
+			fSpace = 3.98 * fTabLine / 22.0
+			fMax = max(aWidth)
 			aOut = []
 			for k in range(2):
 				(szLabel, szValue) = aParts[k]
-				aOut.append(szLabel + u" " * aGuard[k][0] + u"\t" * (iEnd - aGuard[k][1]) + szValue)
+				iPad = int(round((fMax - aWidth[k]) / fSpace))
+				aOut.append(szLabel + u" " * aGuard[k][0] + u"\t" * (iEnd - aGuard[k][1]) + u" " * iPad + szValue)
 			return (aOut[0], aOut[1])
 		except:
 			return (szFirst, szSecond)
