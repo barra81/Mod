@@ -25238,6 +25238,12 @@ namespace
 	std::map<int, std::pair<int, int> > g_mapTravelWalkSpot;
 	std::set<int> g_setTravelNoWalk;
 
+	// WTP (user 2026-12-22): the plan of a unit that walks (the way on foot is one mission that runs for turns without a new plan): unit id -> (turn of the plan, turns on foot).
+	// A long way is planned again every TRAVEL_REPLAN_TURNS turns, so that an automated transport that is free by then (or comes near) takes the unit (not saved)
+	static const int TRAVEL_REPLAN_MIN_WALK = 6;
+	static const int TRAVEL_REPLAN_TURNS = 3;
+	std::map<int, std::pair<int, int> > g_mapTravelWalkPlan;
+
 	// the sea ways found during one plan: (unit type, from plot, landing plot) -> (turns, plot the ship sails to; -1: none)
 	typedef std::map<std::pair<int, std::pair<int, int> >, std::pair<int, int> > TravelSailCache;
 	TravelSailCache* g_pTravelSailCache = NULL;
@@ -25595,6 +25601,16 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 	}
 	iTurns = iWalk;
 	return true;
+}
+
+// WTP (user 2026-12-22): a unit that walks a long way (TRAVEL_REPLAN_MIN_WALK turns or more at the time of its plan) is planned again every TRAVEL_REPLAN_TURNS turns:
+// CvSelectionGroupAI::AI_update then ends its walking mission, and AI_travelStep makes a new plan (a ship that is free by now or comes near can take it). Only the units
+// that walk (not those aboard or waiting for a ship) and only a plan of this walk
+bool CvUnitAI::AI_travelWalkReplanDue() const
+{
+	const std::map<int, std::pair<int, int> >::const_iterator it = g_mapTravelWalkPlan.find(getID());
+	return it != g_mapTravelWalkPlan.end() && !isCargo() && it->second.second >= TRAVEL_REPLAN_MIN_WALK
+		&& GC.getGameINLINE().getGameTurn() - it->second.first >= TRAVEL_REPLAN_TURNS;
 }
 
 // WTP (user 2026-12-17): the turns that the ship of the plan needs to the pickup place of this unit, as the path preview of the game counts them (from the moves the
@@ -25973,6 +25989,7 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 	{
 		g_mapTravelWalkSpot.erase(getID());
 		g_setTravelNoWalk.erase(getID());
+		g_mapTravelWalkPlan.erase(getID());
 		AI_setTravelPickup(NULL);
 		// ashore where the ship stops for us: in a colony or village, or onto the land plot next to the ship
 		if (canMove() && (atPlot(&kTarget) || (pDrop != NULL && atPlot(pDrop))))
@@ -25992,6 +26009,7 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 	}
 	if (atPlot(&kTarget))
 	{
+		g_mapTravelWalkPlan.erase(getID());
 		return TRAVEL_ARRIVED;
 	}
 
@@ -26055,9 +26073,11 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRAVEL_WALK", getName().GetCString(), iTurns);
 			gDLL->UI().addPlayerMessage(getOwnerINLINE(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, getButton(), COLOR_WHITE, kTarget.getX_INLINE(), kTarget.getY_INLINE());
 		}
+		g_mapTravelWalkPlan[getID()] = std::make_pair(iNowTurn, iTurns);
 		getGroup()->pushMission(MISSION_MOVE_TO, kTarget.getX_INLINE(), kTarget.getY_INLINE());
 		return TRAVEL_ON_WAY;
 	}
+	g_mapTravelWalkPlan.erase(getID()); // (a ship takes it)
 	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d %S travels with %S from %d,%d to %d,%d, ashore at %d,%d (%d turns)", getOwnerINLINE(),
 		kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pNewShip->getName().GetCString(), pPickup->getX_INLINE(), pPickup->getY_INLINE(),
 		kTarget.getX_INLINE(), kTarget.getY_INLINE(), pNewDrop->getX_INLINE(), pNewDrop->getY_INLINE(), iTurns);
