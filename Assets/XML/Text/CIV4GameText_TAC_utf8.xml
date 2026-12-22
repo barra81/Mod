@@ -7192,9 +7192,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_HELP</Tag>
-		<English>How long the cursor has to rest on something before the nested tooltip appears. While a tooltip is shown, the next one appears at once. Moving the cursor starts the time again. The round buttons (top, minimap, unit actions) show their tooltip without delay. "Only on key X": the tooltip appears only when you press X.</English>
-		<German>Wie lange der Mauszeiger auf etwas ruhen muss, bevor der Nested Tooltip erscheint. Solange ein Tooltip angezeigt wird, erscheint der nächste sofort. Bewegt man den Mauszeiger, beginnt die Zeit neu. Die runden Knöpfe (oben, Minimap, Einheiten-Aktionen) zeigen ihren Tooltip ohne Verzögerung. "Nur mit Taste X": Der Tooltip erscheint nur, wenn Sie X drücken.</German>
-		<Russian>Как долго курсор должен оставаться на объекте, прежде чем появится вложенная подсказка. Пока подсказка показана, следующая появляется сразу. При движении курсора время отсчитывается заново. Круглые кнопки (вверху, у миникарты, действия юнита) показывают подсказку без задержки. «Только по клавише X»: подсказка появляется только при нажатии X.</Russian>
+		<English>How long the cursor has to rest on something before the nested tooltip appears. While a tooltip is shown, the next one appears at once. Moving the cursor starts the time again. The round buttons (top, minimap, unit actions) and the row of unit pictures show their tooltip without delay. "Only on key X": the tooltip appears only when you press X.</English>
+		<German>Wie lange der Mauszeiger auf etwas ruhen muss, bevor der Nested Tooltip erscheint. Solange ein Tooltip angezeigt wird, erscheint der nächste sofort. Bewegt man den Mauszeiger, beginnt die Zeit neu. Die runden Knöpfe (oben, Minimap, Einheiten-Aktionen) und die Leiste der Einheitenbilder zeigen ihren Tooltip ohne Verzögerung. "Nur mit Taste X": Der Tooltip erscheint nur, wenn Sie X drücken.</German>
+		<Russian>Как долго курсор должен оставаться на объекте, прежде чем появится вложенная подсказка. Пока подсказка показана, следующая появляется сразу. При движении курсора время отсчитывается заново. Круглые кнопки (вверху, у миникарты, действия юнита) и ряд изображений юнитов показывают подсказку без задержки. «Только по клавише X»: подсказка появляется только при нажатии X.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_OPTIONS_TIP_QUICK</Tag>

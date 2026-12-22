@@ -1479,6 +1479,8 @@ class CvMainInterface:
 		NUM_PLOT_LIST_BUTTONS = int(Width / Height)
 		iMargin = (Width - NUM_PLOT_LIST_BUTTONS * Height) / 2
 
+		self.aPlotListPos = []
+		self.aPlotListCells = []
 		for j in range(gc.getMAX_PLOT_LIST_ROWS()):
 			iRow = gc.getMAX_PLOT_LIST_ROWS() - (j + 1)
 			yPixel = yResolution - LOWER_SADDLE_HEIGHT - (LARGE_BUTTON_SIZE + 4) - iRow * (LARGE_BUTTON_SIZE + self.PLOT_LIST_BUTTON_SPACER)
@@ -1490,6 +1492,7 @@ class CvMainInterface:
 			for i in range(self.numPlotListButtons()):
 				k = j * self.numPlotListButtons() + i
 				xOffset = i * (LARGE_BUTTON_SIZE + self.PLOT_LIST_BUTTON_SPACER)
+				self.aPlotListPos.append((xPixel + xOffset, yPixel))
 
 				szString = "PlotListButtonMulti" + str(k)
 				screen.addCheckBoxGFCAt(szStringPanel, szString, ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_GOVERNOR").getPath(), ArtFileMgr.getInterfaceArtInfo("BUTTON_HILITE_SQUARE").getPath(), xOffset, 0, LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE, WidgetTypes.WIDGET_PLOT_LIST, k, -1, ButtonStyles.BUTTON_STYLE_LABEL )
@@ -1497,11 +1500,14 @@ class CvMainInterface:
 
 				szStringHealth = szString + "Health"
 				screen.addStackedBarGFCAt( szStringHealth, szStringPanel, xOffset, LARGE_BUTTON_SIZE - self.PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION, LARGE_BUTTON_SIZE, self.PLOT_LIST_HEALTH_BAR_HEIGHT, InfoBarTypes.NUM_INFOBAR_TYPES, WidgetTypes.WIDGET_GENERAL, k, -1 )
+				# WTP: the mouse goes through the health bar and the dot to the picture of the unit (tooltip, click)
+				screen.setHitTest(szStringHealth, HitTestTypes.HITTEST_NOHIT)
 				screen.hide( szStringHealth )
 
 				szStringIcon = szString + "Icon"
 				szFileName = ArtFileMgr.getInterfaceArtInfo("OVERLAY_MOVE").getPath()
 				screen.addDDSGFCAt( szStringIcon, szStringPanel, szFileName, xOffset, 0, self.PLOT_LIST_ICON_SIZE, self.PLOT_LIST_ICON_SIZE, WidgetTypes.WIDGET_PLOT_LIST, k, -1, False )
+				screen.setHitTest(szStringIcon, HitTestTypes.HITTEST_NOHIT)
 				screen.hide( szStringIcon )
 
 	# ENDTURN TEXT & BUTTON
@@ -1946,6 +1952,7 @@ class CvMainInterface:
 		screen.hide("MapCityLeftPanelShadow")
 		screen.hide("MapCityRightPanelShadow")
 
+		self.aPlotListCells = []
 		for j in range(gc.getMAX_PLOT_LIST_ROWS()):
 			for i in range(self.numPlotListButtons()):
 				szString = "PlotListButtonMulti" + str(j * self.numPlotListButtons() + i)
@@ -2000,6 +2007,9 @@ class CvMainInterface:
 
 						screen.setState(szString, pLoopUnit.IsSelected())
 						screen.show( szString )
+						if iCount < len(self.aPlotListPos):
+							# (the place of the picture with the half of the gap to its neighbours, so the tooltips change without a break along the row)
+							self.aPlotListCells.append((self.aPlotListPos[iCount][0] - 4, self.aPlotListPos[iCount][1], LARGE_BUTTON_SIZE + self.PLOT_LIST_BUTTON_SPACER))
 
 						# place the health bar
 						if (pLoopUnit.isFighting()):
@@ -4556,9 +4566,9 @@ class CvMainInterface:
 				return
 			# tooltip delay: a tooltip waits until the cursor has rested for the time of the option. Another text (the cursor has gone from one
 			# thing to the next) removes the tooltip that is shown and starts the time again
-			# (in the import / export window the tooltips come at once, whatever the delay is; the same on the round buttons of the HUD, only the
+			# (in the import / export window the tooltips come at once, whatever the delay is; the same on the round buttons and the unit pictures of the HUD, only the
 			# setting "only on key X" counts there too)
-			bNoDelay = self.isCursorInTradeWindow() or (bWidget and self.iHudRoundType >= 0 and self.iTipDelay > 0 and self.isHudHover())
+			bNoDelay = self.isCursorInTradeWindow() or (bWidget and self.iHudButtonType >= 0 and self.iTipDelay > 0 and self.isHudHover())
 			if tForce is None and self.iTipDelay != 0 and not bFromPending and not bNoDelay and (not self.bCursorTipShown or (szHelp != self.szCursorTipText and not self.bTipQuick)):
 				if self.bCursorTipShown:
 					self.hideCursorTooltip(screen)
@@ -10283,7 +10293,9 @@ class CvMainInterface:
 	# the cursor has left it. With many actions the pictures and even the rings of the row overlap, so all buttons of the same widget type count together
 	aRoundButtons = [] # top row and minimap ring: (center x, center y, radius of the ring, half the size of the picture, widget type)
 	aRoundActionButtons = [] # the same for the actions of the selected unit (the row is made anew for every unit)
-	iHudRoundType = -1 # the widget type of the round button the cursor is on (-1: another HUD element)
+	aPlotListPos = [] # the places of the pictures of the units above the action buttons (all)
+	aPlotListCells = [] # (x, y, size) of those that are shown: square cells without gaps; for the tooltip they count like the round buttons
+	iHudButtonType = -1 # the widget type of the round button / picture of a unit the cursor is on (-1: another HUD element)
 
 	def setRoundHudButton( self, screen, szName, iX, iY, iSize, eWidgetType, bAction = False ):
 		screen.setImageShape(szName, ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
@@ -10294,12 +10306,17 @@ class CvMainInterface:
 		else:
 			self.aRoundButtons.append(tButton)
 
-	# where the cursor is: 2 = on the ring of a round button of this widget type, 1 = only on the picture around a ring, 0 = on none of them
-	def getRoundHudPlace( self, iWidgetType ):
+	# where the cursor is: 2 = on the ring of a round button (or on the picture of a unit) of this widget type, 1 = only on the picture around a ring, 0 = on none of them
+	def getHudButtonPlace( self, iWidgetType ):
 		if CyInterface().isCityScreenUp():
 			return 0
 		iX = gc.getGame().getCursorClientX()
 		iY = gc.getGame().getCursorClientY()
+		if iWidgetType == int(WidgetTypes.WIDGET_PLOT_LIST):
+			for (iCellX, iCellY, iSize) in self.aPlotListCells:
+				if iX >= iCellX and iX < iCellX + iSize and iY >= iCellY and iY < iCellY + iSize:
+					return 2
+			return 0
 		iPlace = 0
 		for tButton in self.aRoundButtons + self.aRoundActionButtons:
 			if tButton[4] != iWidgetType:
@@ -10317,8 +10334,8 @@ class CvMainInterface:
 			return False
 		try:
 			# a round button: exactly the rings count
-			if self.iHudRoundType >= 0:
-				if self.getRoundHudPlace(self.iHudRoundType) != 2:
+			if self.iHudButtonType >= 0:
+				if self.getHudButtonPlace(self.iHudButtonType) != 2:
 					self.bHudHover = False
 					self.szHudHelp = u""
 					# (away at once: the tooltip of the button came without a delay, the plot beside it must not come without one because of it)
@@ -10371,14 +10388,14 @@ class CvMainInterface:
 				szText = self.addRawNote(szText)
 			if szText and len(szText) > 0:
 				# (a round button of the HUD whose ring the cursor is not on: no tooltip)
-				iPlace = self.getRoundHudPlace(int(eWidgetType))
+				iPlace = self.getHudButtonPlace(int(eWidgetType))
 				if iPlace == 1:
 					screen.setHelpTextString(u"")
 					return
 				if iPlace == 2:
-					self.iHudRoundType = int(eWidgetType)
+					self.iHudButtonType = int(eWidgetType)
 				else:
-					self.iHudRoundType = -1
+					self.iHudButtonType = -1
 				self.iWidgetHelpTick = self.iTick
 				self.bHudHover = True
 				self.tHudHoverAt = (gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
