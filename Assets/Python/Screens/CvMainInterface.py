@@ -11861,8 +11861,9 @@ class CvMainInterface:
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
 				if self.openTradeWindowForYield(inputClass.getData1()):
 					return 1
-			# WTP: right click on an entry of the import / export list of the city screen (data2 = the good): the same as a right click on the good in the goods bar
-			if (inputClass.getButtonType() == WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT and inputClass.getData2() >= 0 and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
+			# WTP: left click on an entry of the import / export list of the city screen (data2 = the good): the same as a right click on the good in the goods bar
+			# (the right click on an entry opens the edit popup, see CvDLLWidgetData::executeAltAction)
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT and inputClass.getData2() >= 0 and (inputClass.getFlags() & MouseFlags.MOUSE_LBUTTONUP)):
 				if self.openTradeWindowForYield(inputClass.getData2()):
 					return 1
 
