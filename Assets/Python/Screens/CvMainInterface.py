@@ -11172,16 +11172,38 @@ class CvMainInterface:
 		try:
 			pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
 			aStocks = []
+			# the colonies that import / export the good (as the window of the good shows them): their names have the colors of the import and the export
+			dTrade = {}
+			try:
+				for t in CvScreensInterface.tradeRouteScreen.getTraders(iYield):
+					dTrade[t[0]] = (t[2], t[3])
+			except:
+				pass
+			szIcon = unichr(gc.getYieldInfo(iYield).getChar())
 			(loopCity, iter) = pPlayer.firstCity(False)
 			while loopCity:
 				iStock = loopCity.getYieldStored(iYield)
-				if iStock > 0:
-					aStocks.append((-iStock, loopCity.getName(), loopCity.getID()))
+				iShare = self.getCityNetShare(loopCity, iYield)
+				if iStock > 0 or iShare != 0 or dTrade.has_key(loopCity.getID()):
+					aStocks.append((-iStock, loopCity.getName(), loopCity.getID(), iShare))
 				(loopCity, iter) = pPlayer.nextCity(iter, False)
 			aStocks.sort()
 			aLines = []
-			for (iNeg, szName, iCity) in aStocks[:20]:
-				szLine = szName + u": " + unicode(-iNeg)
+			for (iNeg, szName, iCity, iShare) in aStocks[:20]:
+				# name (color of the import / export), stock, the good, surplus per turn (production minus use: green / red)
+				szColored = szName
+				if dTrade.has_key(iCity):
+					if dTrade[iCity][0]:
+						szColored = WtpColors.tag(WtpColors.IMPORT, szName)
+					elif dTrade[iCity][1]:
+						szColored = WtpColors.tag(WtpColors.EXPORT, szName)
+				if iShare > 0:
+					szShare = u"<color=0,255,0,255>+%d</color>" % iShare
+				elif iShare < 0:
+					szShare = u"<color=255,0,0,255>%d</color>" % iShare
+				else:
+					szShare = u"0"
+				szLine = szColored + u": " + unicode(-iNeg) + u" " + szIcon + u" " + szShare
 				aLines.append(szLine)
 				# (the lines of the colonies can be clicked as the lines of the traders: the jump to the colony, the window opens with the good)
 				self.dTraderLines[self.normTipText(szLine)] = iCity
