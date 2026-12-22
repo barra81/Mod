@@ -4513,6 +4513,13 @@ class CvTransportRoutesOverview:
 				iValue = screen.getPullDownData(szName, screen.getSelectedPullDownID(szName))
 				if szName == "TROType":
 					self.iTypeFilter = iValue
+					# (user 2026-12-22) a change of the group with the statistics window open: the page chosen as the default with the checkbox (2 details, 3 table) comes first
+					# there too, not only when the window is opened (the table is no page of the group "other automations", it always has its table)
+					if self.szPopup == "total" and iValue != 4:
+						iDefaultPage = CvTroLook.loadDefaultPage()
+						if iDefaultPage == 2 or iDefaultPage == 3:
+							self.bStatsDetails = (iDefaultPage == 2)
+							self.bStatsTable = (iDefaultPage == 3)
 				else:
 					self.iDomainFilter = iValue
 				self.refresh()
