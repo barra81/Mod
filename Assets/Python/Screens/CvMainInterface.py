@@ -1442,9 +1442,10 @@ class CvMainInterface:
 
 			screen.addDragableButton("YieldIcon" + str(iYield), gc.getYieldInfo(iYield).getIcon(), "", iX, iY, self.iIconWidth, self.iIconWidth, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, iYield, -1, ButtonStyles.BUTTON_STYLE_IMAGE )
 			self.appendtoHideState(screen, "YieldIcon" + str(iYield), HIDE_TYPE_CITY, HIDE_LEVEL_NORMAL)
-			# WTP: the numbers under the icon are labels and take the mouse (no hand cursor, no right click, no dragging of the cargo there): a transparent
-			# button of the same good lies over the icon and its numbers (moved to the front below)
-			screen.addDragableButton("YieldHit" + str(iYield), ArtFileMgr.getInterfaceArtInfo("INTERFACE_TRANSPARENT").getPath(), "", iX, iY, self.iIconWidth, self.iIconWidth, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, iYield, -1, ButtonStyles.BUTTON_STYLE_IMAGE )
+			# WTP: the numbers under the icon are labels and take the mouse (no hand cursor, no right click there): a transparent button of the same good lies
+			# over the icon and its numbers (moved to the front below). It is no drag button: a cargo is dragged from the icon (dragging from a transparent
+			# drag button gave a broken cargo)
+			screen.setImageButton("YieldHit" + str(iYield), ArtFileMgr.getInterfaceArtInfo("INTERFACE_TRANSPARENT").getPath(), iX, iY, self.iIconWidth, self.iIconWidth, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, iYield, -1 )
 			self.appendtoHideState(screen, "YieldHit" + str(iYield), HIDE_TYPE_CITY, HIDE_LEVEL_NORMAL)
 
 		screen.addScrollPanel("CityReciveCargo", u"", 0, yResolution - BOTTOM_CENTER_HUD_HEIGHT, xResolution, BOTTOM_CENTER_HUD_HEIGHT, PanelStyles.PANEL_STYLE_MAIN, False, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_CITY, -1, -1 )
