@@ -2141,9 +2141,9 @@ void CvDLLButtonPopup::OnFocus(CvPopup* pPopup, CvPopupInfo &info)
 // WTP: POPUPS IN THE MIDDLE OF THE SCREEN (player option, off by default; idea: Col4Dragger by Barra). The game puts the multipurpose popups (go to,
 // profession, events, texts...) at the top right of the screen; the place is fixed in the exe, but the window can be dragged at its upper border. So that
 // is done here: after a popup was opened, its golden upper border is looked for at its fixed place, and the window is dragged to the middle with one
-// uninterrupted series of mouse inputs. Then the cursor goes to the first line that can be clicked. The game does not tell where that is, so it is read
-// from the picture of the window: the lines of text are searched, the cursor goes to the likely one, and the game colors the line under the cursor
-// golden if it can be clicked (otherwise the next line is tried). It only concerns the own screen (no game data).
+// uninterrupted series of mouse inputs whose last one puts the cursor on the first line that can be clicked. The game does not tell where that is, so it
+// is read from the picture of the window (before the drag, so nothing has to be waited for): the lines of text are searched, the likely one is taken, and
+// the game colors the line under the cursor golden if it can be clicked (otherwise the next line is tried). It only concerns the own screen (no game data).
 // The numbers were measured at 2560x1440, 1920x1080 and 1280x720; the size of the popup and its distance to the right border are the same there.
 #ifndef MOUSEEVENTF_VIRTUALDESK
 #define MOUSEEVENTF_VIRTUALDESK 0x4000
@@ -2160,6 +2160,9 @@ static const int WTP_POPUP_MIDDLE_FROM_RIGHT = 231; // the middle of a popup of 
 static const int WTP_POPUP_MAX_TRIES = 6;
 static const int WTP_POPUP_MIN_BORDER = 250; // so many pixels of a row have the color of the border: it is the border (386 at the usual width)
 static const int WTP_POPUP_MAX_LINES = 14; // so many lines are tried at most
+static const DWORD WTP_POPUP_LOOK_MS = 10; // the time between two looks while something is expected (in fact: every frame)
+static const DWORD WTP_POPUP_FIND_MS = 300; // so long the dragged popup is looked for at its new place
+static const DWORD WTP_POPUP_LINE_MS = 80; // so long a line has time to turn golden
 
 enum WtpPopupPhases
 {
@@ -2320,10 +2323,9 @@ private:
 
 static bool s_bWtpPopupCenter = false;
 static bool s_bWtpPopupDone = false; // this popup was moved (or it did not work): nothing more until the next popup
-static bool s_bWtpPopupSeen = false; // the border was there at the last look (it is dragged at the second look, when the window stands still)
 static WtpPopupPhases s_eWtpPopupPhase = WTP_POPUP_PHASE_WAIT;
 static int s_iWtpPopupTries = 0;
-static int s_iWtpPopupLooks = 0;
+static DWORD s_dwWtpPopupPhase = 0; // when the phase (or the line) began
 static int s_iWtpPopupTop = 0; // where the upper border and the middle of the popup should be after the drag (client coordinates)
 static int s_iWtpPopupMiddle = 0;
 static int s_iWtpPopupHalfWidth = 200;
@@ -2344,9 +2346,9 @@ static void wtpPopupCenterEvent()
 {
 	s_dwWtpPopupEvent = GetTickCount() | 1;
 	s_bWtpPopupDone = false;
-	s_bWtpPopupSeen = false;
 	s_eWtpPopupPhase = WTP_POPUP_PHASE_WAIT;
 	s_iWtpPopupTries = 0;
+	s_dwWtpPopupNext = GetTickCount(); // (the next look at once)
 }
 
 static void wtpFillMouseInput(INPUT& kInput, const POINT& kScreen, DWORD uiFlags)
@@ -2460,13 +2462,25 @@ static void wtpFindPopupLines(const WtpScreenPart& kScreen, int iLeft, int iTop,
 }
 
 // the cursor goes to the end of the text of a line, so it does not cover the text
-static void wtpSetCursorToPopupLine(HWND hWnd, int iLine)
+static POINT wtpGetPopupLinePoint(int iLine)
 {
 	const WtpPopupLine& kLine = s_akWtpPopupLines[iLine];
 	POINT pt = { std::max(kLine.iLeft + 6, kLine.iRight - 6), kLine.iTop + 7 };
+	return pt;
+}
+
+static void wtpSetCursorToPopupLine(HWND hWnd, int iLine)
+{
+	POINT pt = wtpGetPopupLinePoint(iLine);
+	s_dwWtpPopupPhase = GetTickCount();
 	if (ClientToScreen(hWnd, &pt))
 	{
-		SetCursorPos(pt.x, pt.y);
+		// (not moved again if it is there already: put there by the drag)
+		POINT kNow;
+		if (!GetCursorPos(&kNow) || abs((int)(kNow.x - pt.x)) > 3 || abs((int)(kNow.y - pt.y)) > 3)
+		{
+			SetCursorPos(pt.x, pt.y);
+		}
 		s_kWtpPopupSet = pt;
 	}
 }
@@ -2483,9 +2497,11 @@ void wtpPopupCenterTick()
 	{
 		return;
 	}
-	// for three seconds after a popup was opened / closed it is looked for often, later only seldom and only while a popup is up (one that waited as a symbol)
+	// right after a popup was opened / closed it is looked for in every frame, then for three seconds often, later only seldom and only while a popup is up
+	// (one that waited as a symbol)
 	const bool bWatch = (s_dwWtpPopupEvent != 0 && dwNow - s_dwWtpPopupEvent < 3000) || s_eWtpPopupPhase != WTP_POPUP_PHASE_WAIT;
-	s_dwWtpPopupNext = dwNow + (bWatch ? 60 : 500);
+	const bool bFast = (s_dwWtpPopupEvent != 0 && dwNow - s_dwWtpPopupEvent < 600) || s_eWtpPopupPhase != WTP_POPUP_PHASE_WAIT;
+	s_dwWtpPopupNext = dwNow + (bFast ? WTP_POPUP_LOOK_MS : (bWatch ? 60 : 500));
 	if (!bWatch && !gDLL->getInterfaceIFace()->isPopupUp())
 	{
 		return;
@@ -2542,7 +2558,7 @@ void wtpPopupCenterTick()
 				}
 			}
 		}
-		if (++s_iWtpPopupLooks >= 5)
+		if (dwNow - s_dwWtpPopupPhase >= WTP_POPUP_FIND_MS)
 		{
 			// it is not there (the drag has failed or the popup is closed): the cursor goes back, and it is looked for at the old place again
 			SetCursorPos(s_kWtpPopupCursor.x, s_kWtpPopupCursor.y);
@@ -2594,6 +2610,10 @@ void wtpPopupCenterTick()
 			s_eWtpPopupPhase = WTP_POPUP_PHASE_WAIT;
 			return;
 		}
+		if (dwNow - s_dwWtpPopupPhase < WTP_POPUP_LINE_MS)
+		{
+			return; // (the picture may not be drawn yet)
+		}
 		++s_iWtpPopupLine;
 		if (s_iWtpPopupLine >= (int)s_akWtpPopupLines.size() || s_iWtpPopupLine >= WTP_POPUP_MAX_LINES)
 		{
@@ -2608,16 +2628,16 @@ void wtpPopupCenterTick()
 
 	// a new popup at the top right: one of two pixels of its border
 	int iGrabX = kRect.right - 356;
-	if (!kScreen.capture(hWnd, iGrabX, WTP_POPUP_BORDER_Y, 1, 1) || !kScreen.isColor(iGrabX, WTP_POPUP_BORDER_Y, 150, 101, 51, 2))
+	const bool bCaptured = kScreen.capture(hWnd, iGrabX, WTP_POPUP_BORDER_Y, 311, 1);
+	if (!bCaptured || !kScreen.isColor(iGrabX, WTP_POPUP_BORDER_Y, 150, 101, 51, 2))
 	{
 		iGrabX = kRect.right - 46;
-		if (!kScreen.capture(hWnd, iGrabX, WTP_POPUP_BORDER_Y, 1, 1) || !kScreen.isColor(iGrabX, WTP_POPUP_BORDER_Y, 150, 101, 51, 2))
+		if (!bCaptured || !kScreen.isColor(iGrabX, WTP_POPUP_BORDER_Y, 150, 101, 51, 2))
 		{
 			if (s_iWtpPopupTries > 0)
 			{
 				s_bWtpPopupDone = true; // (it was there and is gone after the drag)
 			}
-			s_bWtpPopupSeen = false;
 			return;
 		}
 	}
@@ -2626,47 +2646,53 @@ void wtpPopupCenterTick()
 		s_bWtpPopupDone = true;
 		return;
 	}
-	if (!s_bWtpPopupSeen)
-	{
-		s_bWtpPopupSeen = true;
-		return;
-	}
 	if (!GetCursorPos(&s_kWtpPopupCursor))
 	{
 		return;
 	}
-	// how wide it is
+	const int iDY = wtpGetPopupCenterDY(kRect.bottom);
 	int iMiddle = kRect.right - WTP_POPUP_MIDDLE_FROM_RIGHT;
 	s_iWtpPopupHalfWidth = 200;
+	s_akWtpPopupLines.clear();
+	// how wide it is and where its lines are
 	const int iPartLeft = std::max(0, (int)kRect.right - 1000);
-	if (kScreen.capture(hWnd, iPartLeft, WTP_POPUP_BORDER_Y, kRect.right - iPartLeft, 1) && kScreen.isBorderRow(WTP_POPUP_BORDER_Y, iFrom, iTo))
+	if (kScreen.capture(hWnd, iPartLeft, WTP_POPUP_BORDER_Y, kRect.right - iPartLeft, std::min((int)kRect.bottom - WTP_POPUP_BORDER_Y, 1000))
+		&& kScreen.isBorderRow(WTP_POPUP_BORDER_Y, iFrom, iTo))
 	{
 		iMiddle = (iFrom + iTo) / 2;
 		s_iWtpPopupHalfWidth = (iTo - iFrom) / 2 + 7;
+		wtpFindPopupLines(kScreen, iFrom - 6, WTP_POPUP_BORDER_Y, iTo - iFrom + 14);
 	}
 
 	// (every second try takes the row two pixels below)
 	const int iDX = kRect.right / 2 - iMiddle;
-	const int iDY = wtpGetPopupCenterDY(kRect.bottom);
 	POINT kFrom = { iGrabX, WTP_POPUP_BORDER_Y + 2 * (s_iWtpPopupTries % 2) };
 	POINT kTo = { kFrom.x + iDX, kFrom.y + iDY };
-	if (!ClientToScreen(hWnd, &kFrom) || !ClientToScreen(hWnd, &kTo))
+	// where the cursor stays: on the first line (without lines: a little below the upper border)
+	POINT kStay = { kRect.right / 2, WTP_POPUP_BORDER_Y + iDY + 85 };
+	if (!s_akWtpPopupLines.empty())
+	{
+		const POINT kLine = wtpGetPopupLinePoint(0);
+		kStay.x = kLine.x + iDX;
+		kStay.y = std::min((int)kRect.bottom - 5, (int)kLine.y + iDY);
+	}
+	if (!ClientToScreen(hWnd, &kFrom) || !ClientToScreen(hWnd, &kTo) || !ClientToScreen(hWnd, &kStay))
 	{
 		return;
 	}
 	const bool bSwapped = (GetSystemMetrics(SM_SWAPBUTTON) != 0);
-	INPUT akInput[4];
+	INPUT akInput[5];
 	wtpFillMouseInput(akInput[0], kFrom, MOUSEEVENTF_MOVE);
 	wtpFillMouseInput(akInput[1], kFrom, MOUSEEVENTF_MOVE | (bSwapped ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN));
 	wtpFillMouseInput(akInput[2], kTo, MOUSEEVENTF_MOVE);
 	wtpFillMouseInput(akInput[3], kTo, MOUSEEVENTF_MOVE | (bSwapped ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP));
+	wtpFillMouseInput(akInput[4], kStay, MOUSEEVENTF_MOVE);
 	++s_iWtpPopupTries;
-	s_bWtpPopupSeen = false;
-	if (SendInput(4, akInput, sizeof(INPUT)) == 4)
+	if (SendInput(5, akInput, sizeof(INPUT)) == 5)
 	{
 		s_iWtpPopupTop = WTP_POPUP_BORDER_Y + iDY;
 		s_iWtpPopupMiddle = kRect.right / 2;
-		s_iWtpPopupLooks = 0;
+		s_dwWtpPopupPhase = dwNow;
 		s_eWtpPopupPhase = WTP_POPUP_PHASE_FIND;
 	}
 }
