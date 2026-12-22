@@ -13463,6 +13463,9 @@ class CvMainInterface:
 				szHelp = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_HELP", (self.iMsgX, self.iMsgY))
 			elif bMore:
 				szHelp = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_MORE_HELP", ())
+				if self.bMsgQuestView:
+					# (the list of the quests: what the colors of the titles mean)
+					szHelp += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_MORE_QUESTS_HELP", ())
 			elif iWp >= 0:
 				szHelp = self.getMsgWaypointHelp(iWp)
 			elif iMsg >= 0 and self.bMsgQuestView:
