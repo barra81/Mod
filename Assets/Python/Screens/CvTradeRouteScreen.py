@@ -487,7 +487,7 @@ class CvTradeRouteScreen:
 	# what the window shows (not what was changed in it): the view, the goods of the filter, the search text, the page; the window of the same
 	# city is opened again with it in the city screen (see CvMainInterface)
 	def getState(self):
-		return {"city": self.iCity, "condensed": self.bCondensed, "view": self.iView, "confirmed": list(self.aConfirmed), "query": self.szQuery, "temp": self.bTempFilter, "first": self.iFirst, "data": dict([(k, dict(v)) for (k, v) in self.dData.items()]), "base": dict([(k, dict(v)) for (k, v) in self.dBase.items()])}
+		return {"city": self.iCity, "condensed": self.bCondensed, "view": self.iView, "confirmed": list(self.aConfirmed), "query": self.szQuery, "temp": self.bTempFilter, "first": self.iFirst, "mark": self.iMarkYield, "data": dict([(k, dict(v)) for (k, v) in self.dData.items()]), "base": dict([(k, dict(v)) for (k, v) in self.dBase.items()])}
 
 	def restoreState(self, tState):
 		try:
@@ -510,6 +510,9 @@ class CvTradeRouteScreen:
 				self.iFirst = self.iFirst / self.iVisible * self.iVisible
 			self.drawRows()
 			self.drawPage()
+			# the magenta ring of the good the window was opened on (the way back of a jump: the window is the same as it was)
+			if tState.get("mark", -1) >= 0:
+				self.setMarkYield(tState["mark"])
 		except:
 			import traceback
 			logTrade(traceback.format_exc())

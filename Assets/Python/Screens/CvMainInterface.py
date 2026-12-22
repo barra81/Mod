@@ -10742,9 +10742,17 @@ class CvMainInterface:
 	# what the way back needs: the window with what it shows, the view (city screen or map), the frozen tooltip and where the cursor was
 	def makeTradeReturn( self, iLevel, iYield ):
 		tWin = CvScreensInterface.tradeRouteScreen
-		tFz = self.aFrozen[iLevel]
+		# (the line was clicked in the tooltip of the good or in a child window of it: the tooltip of the good, the top window, is what comes back, with the child window)
+		iTop = iLevel
+		while self.aFrozen[iTop][6] >= 0 and self.aFrozen[iTop][6] < len(self.aFrozen):
+			iTop = self.aFrozen[iTop][6]
+		tFz = self.aFrozen[iTop]
+		tChild = None
+		if iTop != iLevel:
+			tFc = self.aFrozen[iLevel]
+			tChild = (tFc[1], list(tFc[2]), list(tFc[3]), dict(tFc[4]))
 		tR = {"state": tWin.getState(), "city": tWin.iCity, "map": not CyInterface().isCityScreenUp(), "yield": iYield,
-			"frozen": (tFz[1], list(tFz[2]), list(tFz[3]), dict(tFz[4]), tFz[5]),
+			"frozen": (tFz[1], list(tFz[2]), list(tFz[3]), dict(tFz[4]), tFz[5]), "child": tChild,
 			"cursor": (gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()), "look": None, "zoom": None, "unit": None}
 		if tR["map"]:
 			try:
@@ -11073,6 +11081,12 @@ class CvMainInterface:
 			(tLayout, aszParas, aiIndent, dDetails, tAnchor) = tR["frozen"]
 			self.addFrozenWindow(screen, tLayout, aszParas, aiIndent, dDetails, tAnchor)
 			self.dTraderWin[self.aFrozen[-1][0]] = tR["yield"]
+			if tR.get("child") is not None:
+				# the child window (the list of the colonies, the stocks ...) that was open comes back at its place
+				iParent = len(self.aFrozen) - 1
+				(tCLayout, aszCParas, aiCIndent, dCDetails) = tR["child"]
+				self.addFrozenWindow(screen, tCLayout, aszCParas, aiCIndent, dCDetails, None, iParent)
+				self.dTraderWin[self.aFrozen[-1][0]] = tR["yield"]
 			gc.getGame().setCursorClient(tR["cursor"][0], tR["cursor"][1])
 		except:
 			pass
