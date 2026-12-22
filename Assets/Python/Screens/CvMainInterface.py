@@ -4558,8 +4558,10 @@ class CvMainInterface:
 				return
 			# tooltip delay: a tooltip waits until the cursor has rested for the time of the option. Another text (the cursor has gone from one
 			# thing to the next) removes the tooltip that is shown and starts the time again
-			# (in the import / export window the tooltips come at once, whatever the delay is)
-			if tForce is None and self.iTipDelay != 0 and not bFromPending and not self.isCursorInTradeWindow() and (not self.bCursorTipShown or (szHelp != self.szCursorTipText and not self.bTipQuick)):
+			# (in the import / export window the tooltips come at once, whatever the delay is; the same on the round buttons of the HUD, only the
+			# setting "only on key X" counts there too)
+			bNoDelay = self.isCursorInTradeWindow() or (bWidget and self.tHudCircle is not None and self.iTipDelay > 0 and self.isHudHover())
+			if tForce is None and self.iTipDelay != 0 and not bFromPending and not bNoDelay and (not self.bCursorTipShown or (szHelp != self.szCursorTipText and not self.bTipQuick)):
 				if self.bCursorTipShown:
 					self.hideCursorTooltip(screen)
 				if self.szPendingHelp is None:
@@ -10311,6 +10313,8 @@ class CvMainInterface:
 				if not self.isInHudCircle(self.tHudCircle, gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()):
 					self.bHudHover = False
 					self.szHudHelp = u""
+					# (away at once: the tooltip of the button came without a delay, the plot beside it must not come without one because of it)
+					self.hideCursorTooltip(CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE))
 				return self.bHudHover
 			# the game asks for the help text again with every cursor move over the element (log). A cursor that has moved away from the place
 			# of the last question and is not asked about any more has left the element; far away it has surely left it
