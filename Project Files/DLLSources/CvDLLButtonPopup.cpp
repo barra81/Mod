@@ -3500,6 +3500,15 @@ bool CvDLLButtonPopup::launchEducationPopup(CvPopup* pPopup, CvPopupInfo &info)
 		}
 	}
 	wtpSortEducationEntries(aSortedUnits);
+	// WTP (user 2026-12-22): the buttons that are no specialty (the expert queue, examine the settlement, ask again at the end of the turn) are at the beginning of the list,
+	// not behind the many specialties (the popup is only launched below when there is something to choose from)
+	if (bExpertQueue)
+	{
+		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_POPUP_PICK"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_TEACHER_LIST")->getPath(), GC.getNumUnitInfos() + 2, WIDGET_GENERAL, -1, -1);
+	}
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_EXAMINE_CITY"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), GC.getNumUnitInfos(), WIDGET_GENERAL, -1, -1);
+	// WTP: the popup is closed and opens again when the turn is about to end (CvGame::updateTestEndTurn)
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_WTP_EDUCATION_ASK_LATER"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), GC.getNumUnitInfos() + 1, WIDGET_GENERAL, -1, -1);
 	for (size_t iSorted = 0; iSorted < aSortedUnits.size(); ++iSorted)
 	{
 		const UnitTypes eUnitType = aSortedUnits[iSorted].eUnit;
@@ -3531,15 +3540,6 @@ bool CvDLLButtonPopup::launchEducationPopup(CvPopup* pPopup, CvPopupInfo &info)
 		}
 		return false;
 	}
-
-	if (bExpertQueue)
-	{
-		gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_EXPERT_QUEUE_POPUP_PICK"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_TEACHER_LIST")->getPath(), GC.getNumUnitInfos() + 2, WIDGET_GENERAL, -1, -1);
-	}
-
-	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_POPUP_EXAMINE_CITY"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), GC.getNumUnitInfos(), WIDGET_GENERAL, -1, -1);
-	// WTP: the popup is closed and opens again when the turn is about to end (CvGame::updateTestEndTurn)
-	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, gDLL->getText("TXT_KEY_WTP_EDUCATION_ASK_LATER"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CITYSELECTION")->getPath(), GC.getNumUnitInfos() + 1, WIDGET_GENERAL, -1, -1);
 
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_MINIMIZED, 252);
 
