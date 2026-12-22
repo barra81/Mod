@@ -402,6 +402,7 @@ class CvTransportRoutesOverview:
 		self.bNoReturn = False
 		self.iDomainFilter = 0 # standard filters: land and sea
 		self.dMarked = {}
+		self.bMarkedFirst = False # the marked transports stand together at the start of the columns (opened from the line "in transport" of a good, see focusCarriers)
 		self.aStopped = []
 		self.szQuery = u""
 		self.szSuggestion = u""
@@ -583,6 +584,7 @@ class CvTransportRoutesOverview:
 			self.iDomainFilter = 0
 			self.szQuery = u""
 			self.dMarked = {}
+			self.bMarkedFirst = True
 			for dTransport in self.Transports:
 				if dCarry.has_key(dTransport["unit"]) and self.inGroup(dTransport):
 					self.dMarked[dTransport["unit"]] = True
@@ -1114,6 +1116,16 @@ class CvTransportRoutesOverview:
 			self.aVisible.append(iIndex)
 		if self.iTypeFilter == 4:
 			self.sortOtherVisible()
+		if self.bMarkedFirst and len(self.dMarked) > 0:
+			# (the carriers of a good: their columns come first, side by side, in their order; the others follow)
+			aFirst = []
+			aRest = []
+			for iIndex in self.aVisible:
+				if self.dMarked.has_key(self.Transports[iIndex]["unit"]):
+					aFirst.append(iIndex)
+				else:
+					aRest.append(iIndex)
+			self.aVisible = aFirst + aRest
 
 	# the group "other automations": the columns of the units are in the order of the table (its sorting, its first automation)
 	def sortOtherVisible(self):
