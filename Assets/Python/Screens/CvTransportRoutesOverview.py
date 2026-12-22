@@ -28,6 +28,11 @@ g_FromHotkey = False
 # the transport that the overview opens on (Shift + click on the automation button of a transport in the HUD): its unit ID, -1 without it. The overview takes it when it opens: it marks the
 # transport, sets the group (type) it belongs to and shows the details of it
 g_FocusUnit = -1
+# the good whose carriers the overview opens on (the line "in transport" in the tooltip of a good in the import / export window): its ID, -1 without it. The overview takes it when it opens:
+# it marks the transports that carry the good, sets the group with most of them and opens the table of the marked ones
+g_FocusYield = -1
+# the overview was opened from the import / export window (the line "in transport"): closing it takes the player back to the colony and the window with the good as they were
+g_ReturnToTrade = False
 # the state of the overview while the window of the markets and custom houses is open (that window replaces the overview, which closes and opens again with
 # this state: filters, search, page, marks and the statistics window), None without it
 g_Restore = None
@@ -370,7 +375,13 @@ class CvTransportRoutesOverview:
 		self.Transports.sort(key=transportSortKey)
 		if len(self.Transports) == 0:
 			global g_FromHotkey
-			if g_FromHotkey:
+			global g_ReturnToTrade
+			global g_FocusYield
+			g_FocusYield = -1
+			if g_ReturnToTrade:
+				self.returnToTrade() # (nothing to show: back to where it was opened from)
+				g_FromHotkey = False
+			elif g_FromHotkey:
 				g_FromHotkey = False
 			else:
 				self.returnToDomestic()
@@ -441,11 +452,16 @@ class CvTransportRoutesOverview:
 			iFocusUnit = self.focusTransport(iFocusUnit)
 		else:
 			iFocusUnit = -1
+		iFocusYield = g_FocusYield # (declared global above)
+		g_FocusYield = -1
+		iCarriers = 0
+		if tRestore is None and iFocusUnit < 0 and iFocusYield >= 0:
+			iCarriers = self.focusCarriers(iFocusYield) # (the line "in transport" of the tooltip of a good: the transports with the good are marked)
 		# a new opening (not the return from the window of the markets) starts (user 2026-12-20) with the group "other automations / on their way" and the table of all its units
 		# (the page of all transports of the group), as far as the group has units; without units: the statistics of all transports of the first group that has statistics
 		# (see pickStatsGroup)
 		bOpenTotal = False
-		if tRestore is None and iFocusUnit < 0:
+		if tRestore is None and iFocusUnit < 0 and iCarriers == 0:
 			iPicked = self.pickOtherGroup()
 			if iPicked < 0:
 				iPicked = self.pickStatsGroup()
@@ -513,6 +529,13 @@ class CvTransportRoutesOverview:
 					self.showTip(szFocusTip)
 			except:
 				pass
+		if iCarriers > 0 and self.iTypeFilter != 4:
+			try:
+				# the carriers of the good are marked: the table of the marked transports (the page with the table of the statistics window)
+				self.bStatsTable = True
+				self.showTotal(0)
+			except:
+				pass
 		if bOpenTotal:
 			try:
 				# the page that was chosen as the default with the checkbox next to the X (2 details, 3 table; the table is no page of the group "other automations")
@@ -528,6 +551,56 @@ class CvTransportRoutesOverview:
 			except:
 				pass
 		return 0
+
+	# the transports that carry the good iYield (the cargo of a ship, wagon ...; treasures do not count) are marked and the group (type) that has most of them is set (land and sea, no
+	# search); returns the number of the marked ones, 0 when no transport of the list carries the good (the window then opens as usual)
+	def focusCarriers(self, iYield):
+		try:
+			dCarry = {}
+			(loopUnit, iter) = self.player.firstUnit()
+			while loopUnit:
+				if loopUnit.getYield() == iYield and loopUnit.getYieldStored() > 0 and not gc.getUnitInfo(loopUnit.getUnitType()).isTreasure():
+					pTransport = loopUnit.getTransportUnit()
+					if pTransport is not None and not pTransport.isNone():
+						dCarry[pTransport.getID()] = True
+				(loopUnit, iter) = self.player.nextUnit(iter)
+			iOld = self.iTypeFilter
+			iBest = -1
+			iBestCount = 0
+			for iGroup in (1, 0, 3, 2, 4):
+				self.iTypeFilter = iGroup
+				iCount = 0
+				for dTransport in self.Transports:
+					if dCarry.has_key(dTransport["unit"]) and self.inGroup(dTransport):
+						iCount += 1
+				if iCount > iBestCount:
+					iBest = iGroup
+					iBestCount = iCount
+			if iBest < 0:
+				self.iTypeFilter = iOld
+				return 0
+			self.iTypeFilter = iBest
+			self.iDomainFilter = 0
+			self.szQuery = u""
+			self.dMarked = {}
+			for dTransport in self.Transports:
+				if dCarry.has_key(dTransport["unit"]) and self.inGroup(dTransport):
+					self.dMarked[dTransport["unit"]] = True
+			if iBest == 4:
+				self.szOtherTopAuto = None
+			return iBestCount
+		except:
+			return 0
+
+	# closed after it was opened from the import / export window: the colony and the window with the good as they were (see CvMainInterface.llmWindowClosed)
+	def returnToTrade(self):
+		global g_ReturnToTrade
+		g_ReturnToTrade = False
+		try:
+			import CvScreensInterface
+			CvScreensInterface.mainInterface.llmWindowClosed()
+		except:
+			pass
 
 	# a Shift + click on the automation button of a transport in the HUD: the transport is marked (yellow frame, as with Shift + click on its icon) and the dropdown of the type is
 	# set to the group it belongs to (fully automatic, trade routes, manual, native trade), land and sea, no search; returns the unit ID, or -1 when the window does not list it
@@ -5174,6 +5247,11 @@ class CvTransportRoutesOverview:
 		self.iDetSortCol = -1
 		self.bDetSortDesc = True
 		global g_FromHotkey
+		global g_ReturnToTrade
+		if g_ReturnToTrade:
+			g_FromHotkey = False
+			self.returnToTrade()
+			return 0
 		if g_FromHotkey:
 			g_FromHotkey = False
 			return 0

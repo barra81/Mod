@@ -505,6 +505,7 @@ class CvMainInterface:
 	dWarLines = {} # the line "At war with ..." in the tooltips of units: text without colors -> the player (nation)
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
 	dStockLines = {} # the line "in circulation" (all colonies and cargo) in the tooltips: text without colors -> the good
+	dCargoLines = {} # the line "in transport" in the child tooltip of that line: text without colors -> the good (a click opens the Large Logistics Manager with the carriers)
 	iTradeTipYield = -1
 	szTradeTipText = u""
 	iTradeFrameCity = -1 # the colony of the import / export window that the frame belongs to
@@ -7235,7 +7236,7 @@ class CvMainInterface:
 			dDetails = self.dTipDetails
 		aStops = []
 		for k in range(len(aszParas)):
-			if dDetails.has_key(k) or self.dTraderLines.has_key(self.normTipText(aszParas[k])) or self.dNetLines.has_key(self.normTipText(aszParas[k])) or self.dStockLines.has_key(self.normTipText(aszParas[k])):
+			if dDetails.has_key(k) or self.dTraderLines.has_key(self.normTipText(aszParas[k])) or self.dNetLines.has_key(self.normTipText(aszParas[k])) or self.dStockLines.has_key(self.normTipText(aszParas[k])) or self.dCargoLines.has_key(self.normTipText(aszParas[k])):
 				aStops.append(k)
 		return aStops
 
@@ -10728,6 +10729,9 @@ class CvMainInterface:
 			aszParas = self.aFrozen[iLevel][2]
 			if iPara < 0 or iPara >= len(aszParas):
 				return False
+			iCargoYield = self.dCargoLines.get(self.normTipText(aszParas[iPara]))
+			if iCargoYield is not None:
+				return self.openCargoTransports(iLevel, iCargoYield)
 			iCity = self.dTraderLines.get(self.normTipText(aszParas[iPara]))
 			if iCity is None:
 				return False
@@ -10735,17 +10739,9 @@ class CvMainInterface:
 		except:
 			return False
 
-	def jumpToTradeCity( self, iLevel, iCity, iYield ):
+	# what the way back needs: the window with what it shows, the view (city screen or map), the frozen tooltip and where the cursor was
+	def makeTradeReturn( self, iLevel, iYield ):
 		tWin = CvScreensInterface.tradeRouteScreen
-		pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
-		pCity = pPlayer.getCity(iCity)
-		if pCity is None or pCity.isNone() or not tWin.isOpen():
-			return False
-		if iCity == tWin.iCity:
-			# (the window of this colony is open: only its page goes to the good)
-			tWin.showYield(iYield)
-			return True
-		# what the way back needs: the window with what it shows, the view (city screen or map), the frozen tooltip and where the cursor was
 		tFz = self.aFrozen[iLevel]
 		tR = {"state": tWin.getState(), "city": tWin.iCity, "map": not CyInterface().isCityScreenUp(), "yield": iYield,
 			"frozen": (tFz[1], list(tFz[2]), list(tFz[3]), dict(tFz[4]), tFz[5]),
@@ -10767,8 +10763,11 @@ class CvMainInterface:
 					tR["unit"] = (pUnit.getOwner(), pUnit.getID())
 			except:
 				pass
-		# a colony is in the stack only once: a jump away from a colony that is in it already (the jumps went round in a circle) takes the way
-		# back to the first time, the loop between is dropped
+		return tR
+
+	# a colony is in the stack only once: a jump away from a colony that is in it already (the jumps went round in a circle) takes the way
+	# back to the first time, the loop between is dropped
+	def pushTradeReturn( self, tR ):
 		iSame = -1
 		for iStack in range(len(self.aTradeReturn)):
 			if self.aTradeReturn[iStack]["city"] == tR["city"]:
@@ -10778,6 +10777,58 @@ class CvMainInterface:
 			self.aTradeReturn = self.aTradeReturn[:iSame + 1]
 		else:
 			self.aTradeReturn.append(tR)
+
+	# the line "in transport" of the stock list was clicked: the Large Logistics Manager opens with the transports that carry the good marked (table page); closing it goes back
+	# to the colony and the window with the good as they were (llmWindowClosed), the stack of the way back is the one of the jumps
+	def openCargoTransports( self, iLevel, iYield ):
+		try:
+			tWin = CvScreensInterface.tradeRouteScreen
+			if not tWin.isOpen():
+				return False
+			tR = self.makeTradeReturn(iLevel, iYield)
+			self.pushTradeReturn(tR)
+			self.bLlmFromTrade = True
+			tWin.finish(False, -1, True)
+			self.unfreezeAllTips()
+			import CvTransportRoutesOverview
+			CvTransportRoutesOverview.g_FocusYield = iYield
+			CvTransportRoutesOverview.g_ReturnToTrade = True
+			CvTransportRoutesOverview.g_FromHotkey = True
+			popupInfo = CyPopupInfo()
+			popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+			popupInfo.setText(u"showTransportRoutesOverview")
+			popupInfo.addPopup(gc.getGame().getActivePlayer())
+			return True
+		except:
+			self.bLlmFromTrade = False
+			return False
+
+	bLlmFromTrade = False # the Large Logistics Manager was opened from the import / export window (its close takes the way back)
+
+	# the Large Logistics Manager that was opened from the line "in transport" is closed: the way back, as when a window opened by a jump is closed
+	def llmWindowClosed( self ):
+		try:
+			if not self.bLlmFromTrade:
+				return
+			self.bLlmFromTrade = False
+			if len(self.aTradeReturn) == 0:
+				return
+			self.doTradeReturn()
+		except:
+			pass
+
+	def jumpToTradeCity( self, iLevel, iCity, iYield ):
+		tWin = CvScreensInterface.tradeRouteScreen
+		pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
+		pCity = pPlayer.getCity(iCity)
+		if pCity is None or pCity.isNone() or not tWin.isOpen():
+			return False
+		if iCity == tWin.iCity:
+			# (the window of this colony is open: only its page goes to the good)
+			tWin.showYield(iYield)
+			return True
+		tR = self.makeTradeReturn(iLevel, iYield)
+		self.pushTradeReturn(tR)
 		tWin.finish(False, -1, True)
 		self.unfreezeAllTips()
 		if tR["map"]:
@@ -11110,7 +11161,12 @@ class CvMainInterface:
 				self.dTraderLines[self.normTipText(szLine)] = iCity
 			if len(aStocks) > 20:
 				aLines.append(u"...")
-			aLines.append(localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT", (self.getCargoAmount(iYield),)))
+			iCargo = self.getCargoAmount(iYield)
+			szCargoLine = localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT", (iCargo,))
+			aLines.append(szCargoLine)
+			if iCargo > 0:
+				# (a click on the line: the Large Logistics Manager with the transports that carry the good, see openCargoTransports)
+				self.dCargoLines[self.normTipText(szCargoLine)] = iYield
 			szText += u"\n" + u"\n".join(aLines)
 		except:
 			pass
