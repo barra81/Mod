@@ -1753,6 +1753,61 @@
 		<Hungarian>[COLOR_WARNING_TEXT]%s1_city : [COLOR_REVERT]Egy nem szabad telepes fellázadt. Úgy vélik, hogy a vadonba menekült.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_ETA</Tag>
+		<English>[COLOR_CYAN](the ship arrives in %d1 turns)[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN](o navio chega em %d1 turnos)[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN](le navire arrive dans %d1 tours)[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN](das Schiff kommt in %d1 Runden)[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN](la nave arriva tra %d1 turni)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN](el barco llega en %d1 turnos)[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN](корабль придёт через %d1 ход.)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN](a hajó %d1 kör múlva érkezik)[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_ETA_NOW</Tag>
+		<English>[COLOR_CYAN](the ship is here)[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN](o navio está aqui)[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN](le navire est ici)[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN](das Schiff ist da)[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN](la nave è qui)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN](el barco está aquí)[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN](корабль уже здесь)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN](a hajó itt van)[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_FETCH</Tag>
+		<English>[COLOR_CYAN]Picks up %s1_unit in %s2_place, arrives in %d3 turns[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Busca %s1_unit em %s2_place, chega em %d3 turnos[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Va chercher %s1_unit à %s2_place, arrive dans %d3 tours[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Holt %s1_unit in %s2_place ab, kommt in %d3 Runden an[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Va a prendere %s1_unit a %s2_place, arriva tra %d3 turni[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Va a buscar %s1_unit a %s2_place, llega en %d3 turnos[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Заберёт: %s1_unit, место: %s2_place, прибытие через %d3 ход.[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Felveszi: %s1_unit, itt: %s2_place, érkezés %d3 kör múlva[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_FETCH_NOW</Tag>
+		<English>[COLOR_CYAN]Picks up %s1_unit in %s2_place (there)[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Busca %s1_unit em %s2_place (no local)[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Va chercher %s1_unit à %s2_place (sur place)[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Holt %s1_unit in %s2_place ab (ist da)[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Va a prendere %s1_unit a %s2_place (sul posto)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Va a buscar %s1_unit a %s2_place (en el lugar)[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Заберёт: %s1_unit, место: %s2_place (уже там)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Felveszi: %s1_unit, itt: %s2_place (ott van)[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_NO_WAY_YET</Tag>
+		<English>[COLOR_YELLOW]No way yet, waiting (automated transports: %d1, pickup places: %d2, landing places: %d3; with room, reach a pickup place: %d4, sea way to a landing place: %d5)[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_YELLOW]Ainda sem caminho, espera (transportes automatizados: %d1, locais de embarque: %d2, locais de desembarque: %d3; com espaço e um local de embarque acessível: %d4, rota marítima até um local de desembarque: %d5)[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_YELLOW]Pas encore de chemin, attend (transports automatisés : %d1, lieux d'embarquement : %d2, lieux de débarquement : %d3 ; avec de la place et un lieu d'embarquement accessible : %d4, voie maritime vers un lieu de débarquement : %d5)[COLOR_REVERT]</French>
+		<German>[COLOR_YELLOW]Noch kein Weg, wartet (automatisierte Transporter: %d1, Abholorte: %d2, Landeplätze: %d3; mit Platz und Weg zum Abholort: %d4, mit Seeweg zum Landeplatz: %d5)[COLOR_REVERT]</German>
+		<Italian>[COLOR_YELLOW]Ancora nessuna via, attende (trasporti automatizzati: %d1, luoghi d'imbarco: %d2, luoghi di sbarco: %d3; con posto e un luogo d'imbarco raggiungibile: %d4, rotta marittima verso un luogo di sbarco: %d5)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_YELLOW]Todavía sin camino, espera (transportes automatizados: %d1, lugares de recogida: %d2, lugares de desembarco: %d3; con sitio y un lugar de recogida accesible: %d4, ruta marítima a un lugar de desembarco: %d5)[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_YELLOW]Пути пока нет, ждёт (автоматических транспортов: %d1, мест посадки: %d2, мест высадки: %d3; со свободным местом и путём к месту посадки: %d4, с морским путём к месту высадки: %d5)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_YELLOW]Még nincs út, várakozik (automatizált szállítóeszközök: %d1, felvételi helyek: %d2, partraszállási helyek: %d3; van helyük, és elérnek egy felvételi helyet: %d4, tengeri út egy partraszállási helyhez: %d5)[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_LBD_VETERAN_BY_MILITARY_SERVICE</Tag>
 		<English>[COLOR_POSITIVE_TEXT]A free colonist has survived enough combat to now be a [COLOR_REVERT][COLOR_UNIT_TEXT]%s1_expert[COLOR_REVERT]</English>
 		<Portuguese>[COLOR_POSITIVE_TEXT]Um colono livre sobreviveu a combates suficientes para agora ser um [COLOR_REVERT][COLOR_UNIT_TEXT]%s1_expert[COLOR_REVERT]</Portuguese>

@@ -148,6 +148,9 @@ public:
 	bool AI_travelBoard(CvUnit& kShip);
 	bool AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& pDrop, int& iShipID, int& iTurns);
 	int AI_getTravelShipID() const { return m_iTravelShipID; }
+	bool AI_travelWalkReplanDue() const; // WTP (user 2026-12-22): a long way on foot is planned again from time to time (a ship may save time by now)
+	int AI_travelShipEta() const; // WTP: the turns until the ship of its plan is at the pickup place (0: there), -1: no ship or no sea way
+	int AI_getTravelNoWay(int& iDetail) const; // WTP: -1 or, when the last plan found no way: automated transports * 10000 + ports * 100 + landing plots; iDetail: transports with room that reach a port * 100 + transports with a sea way to a landing plot (not saved)
 
 	// WTP: pioneer plan: a human player's pioneer builds the improvements the player marked (AUTOMATE_PIONEER_PLAN)
 	bool AI_doPioneerPlan();

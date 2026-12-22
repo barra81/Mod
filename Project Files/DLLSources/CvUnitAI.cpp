@@ -2669,10 +2669,9 @@ void CvUnitAI::AI_treasureMove()
 		}
 		// R&R, ray , Native Treasures - END
 
-		// WTP: from 8 waiting treasures the king transports them too, even with a galleon (it could not keep up); a human
-		// player's treasure (treasure automation) only when he has no ship with the treasure automation that can carry it
-		if (isHuman() ? !GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this)
-			: (!GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this) || bAtWar || GET_PLAYER(getOwnerINLINE()).AI_totalUnitAIs(UNITAI_TREASURE) >= 8))
+		// WTP: from 8 waiting treasures the king transports them too, even with a galleon (it could not keep up). A human player's treasure
+		// (treasure automation) is never sold by the king (user 2026-12-19): it waits for a ship, a pickup is always better
+		if (!isHuman() && (!GET_PLAYER(getOwnerINLINE()).AI_hasSeaTransport(this) || bAtWar || GET_PLAYER(getOwnerINLINE()).AI_totalUnitAIs(UNITAI_TREASURE) >= 8))
 		{
 			if (canKingTransport())
 			{
@@ -2682,7 +2681,10 @@ void CvUnitAI::AI_treasureMove()
 		}
 	}
 
-	if (AI_treasureRetreat(MAX_INT))
+	// WTP (user 2026-12-18): an own colony that is reached on foot but is more than TREASURE_MAX_COLONY_TURNS turns away is no goal: the treasure looks for
+	// a nearer pickup place instead (AI_requestPickup: an ocean coast or friendly village of its landmass, where a treasure ship fetches it)
+	static const int TREASURE_MAX_COLONY_TURNS = 15;
+	if (AI_treasureRetreat(TREASURE_MAX_COLONY_TURNS))
 	{
 		return;
 	}
@@ -8333,7 +8335,35 @@ bool CvUnitAI::AI_treasureShipEurope()
 	const CvPlot* const pTreasure = AI_europeTreasureTarget(pArrival, bFar);
 	if (pTreasure == NULL || pArrival == NULL)
 	{
+		// (user 2026-12-21) nothing to fetch: the ship does not wait in the port of Europe but takes the units that wait on the dock for the way back and sails to
+		// the OLDEST own colony it can reach; there the passengers get off (AI_treasureShipMove) and the ship goes on fetching treasures
+		CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+		for (int i = kOwner.getNumEuropeUnits() - 1; i >= 0 && !isFull(); --i)
+		{
+			CvUnit* const pDockUnit = kOwner.getEuropeUnit(i);
+			if (pDockUnit != NULL && pDockUnit->canLoadUnit(this, plot(), false))
+			{
+				kOwner.loadUnitFromEurope(pDockUnit, this);
+			}
+		}
+		const CvCity* pOldest = NULL;
+		int iLoop;
+		for (CvCity* pLoopCity = kOwner.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kOwner.nextCity(&iLoop))
+		{
+			if (pLoopCity->plot()->isEuropeAccessable() && CvPlayerAI::AI_shipCanReachCity(getUnitType(), *pLoopCity)
+				&& (pOldest == NULL || pLoopCity->getGameTurnFounded() < pOldest->getGameTurnFounded()))
+			{
+				pOldest = pLoopCity;
+			}
+		}
+		CvPlot* const pHomeArrival = (pOldest != NULL) ? findNearbyOceanPlot(*pOldest->plot()) : NULL;
+		if (pHomeArrival == NULL)
+		{
 		return false;
+		}
+		if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d treasure ship %S sails from Europe to the oldest colony %S (%d passengers)",
+			getOwnerINLINE(), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pOldest->getName().GetCString(), getCargo());
+		return AI_crossFromEurope(pHomeArrival);
 	}
 	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d treasure ship %S sails from Europe for the treasure at %d,%d (arrives at %d,%d)",
 		getOwnerINLINE(), GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(),
@@ -11616,7 +11646,7 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 
 	// WTP: a treasure does not look at the ships at all (it moved only if a transport of ours was at sea there, else it stood still where it was; the ships
 	// are fast and fetch the treasures one after the other): every ocean coast on its landmass is a place to wait; a friendly colony or native village
-	// counts half as far (below), so it is preferred only as long as it is not much farther away than the nearest suitable coast. The other units
+	// counts a quarter as far (below), so it is preferred unless it is much farther away than the nearest suitable coast; the coast must touch deep water for a galleon. The other units
 	// (settlers, ...) wait at a coast with an own transport as before
 	const bool bTreasureSeeker = (AI_getUnitAIType() == UNITAI_TREASURE);
 	for (int iI = 0; iI < GC.getMap().numPlotsINLINE(); iI++)
@@ -11626,8 +11656,19 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 		if (pLoopPlot->getArea() == getArea())
 		{
 			CvArea* pWaterArea = pLoopPlot->waterArea();
+			// WTP (user 2026-12-19): a pickup place for a treasure must touch deep water that a galleon may sail (TERRAIN_COAST, open to the sea): a shallow
+			// coast or a lake is no place for the treasure ship
+			bool bDeepWater = !bTreasureSeeker;
+			if (bTreasureSeeker && pLoopPlot->isCoastalLand(GC.getMIN_WATER_SIZE_FOR_OCEAN()))
+			{
+				for (int iDir = 0; iDir < NUM_DIRECTION_TYPES && !bDeepWater; ++iDir)
+				{
+					const CvPlot* const pWater = plotDirection(pLoopPlot->getX_INLINE(), pLoopPlot->getY_INLINE(), (DirectionTypes)iDir);
+					bDeepWater = (pWater != NULL && pWater->isWater() && pWater->getTerrainType() == TERRAIN_COAST && pWater->isEuropeAccessable());
+				}
+			}
 			const bool bPlaceFits = bTreasureSeeker
-				? pLoopPlot->isCoastalLand(GC.getMIN_WATER_SIZE_FOR_OCEAN())
+				? bDeepWater
 				: (pWaterArea != NULL && pWaterArea->getNumAIUnits(getOwnerINLINE(), UNITAI_TRANSPORT_SEA) > 0);
 			if (bPlaceFits)
 			{
@@ -11640,7 +11681,7 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 						// with a pickup order, also those waiting for another reason) hid the distance (getPathCost counts in single digits): a
 						// coast twice as far away won, or the first plot of the map on a tie. Now the cost of the way (times 10) with a small
 						// constant, a waiting unit makes a plot a little more attractive only (treasures merge in a colony or a native village),
-						// a friendly colony or native village (see isFriendlyCity) counts half as far, and nothing is multiplied by the ocean
+						// a friendly colony or native village (see isFriendlyCity) counts a quarter as far (for the other units half as far), and nothing is multiplied by the ocean
 						// distance (every plot here is on a coast)
 						const bool bTreasureWait = (AI_getUnitAIType() == UNITAI_TREASURE);
 						int iValue = bTreasureWait ? 100 + (atPlot(pLoopPlot) ? 0 : getPathCost() * 10) : 300 + (atPlot(pLoopPlot) ? 0 : getPathCost());
@@ -11657,7 +11698,8 @@ bool CvUnitAI::AI_requestPickup(int iMaxPath)
 
 						if (pLoopPlot->isFriendlyCity(*this, true))
 						{
-							iValue /= 2;
+							// (user 2026-12-19) a treasure prefers a colony or native village to a bare coast: it counts a quarter as far (otherwise half as far)
+							iValue /= bTreasureWait ? 4 : 2;
 						}
 
 						if (!bTreasureWait)
@@ -24838,11 +24880,49 @@ namespace
 			&& kShip.cargoSpace() >= kUnit.getUnitInfo().getBerthSize();
 	}
 
+	// a ship that could take the traveller may lie next to the bare coast plot: some water plot around it is open to the sea and passable for the ship type
+	// (a coastal transport does not sail the deep ocean: a coast plot that only touches deep water is no pickup place for it)
+	bool travelCoastUsable(const CvPlot& kCoast, const CvUnit& kTraveller)
+	{
+		int iLoop;
+		CvPlayer& kOwner = GET_PLAYER(kTraveller.getOwnerINLINE());
+		for (CvUnit* pShip = kOwner.firstUnit(&iLoop); pShip != NULL; pShip = kOwner.nextUnit(&iLoop))
+		{
+			if (!travelShipCanTake(*pShip, kTraveller))
+			{
+				continue;
+			}
+			for (int iI = 0; iI < NUM_DIRECTION_TYPES; ++iI)
+			{
+				const CvPlot* const pAdjacent = plotDirection(kCoast.getX_INLINE(), kCoast.getY_INLINE(), (DirectionTypes)iI);
+				if (pAdjacent != NULL && pAdjacent->isWater() && pAdjacent->isEuropeAccessable() && !pShip->getUnitInfo().getTerrainImpassable(pAdjacent->getTerrainType()))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	// the ship may enter the plot to put a traveller ashore there (a colony, a native village)
 	bool travelShipEnters(const CvUnit& kShip, const CvPlot& kDrop)
 	{
 		return kDrop.isCity() && kShip.canMoveInto(kDrop);
 	}
+
+	// the last plan of a unit that found no way: unit id -> automated transports * 10000 + ports * 100 + landing plots (shown in the help text of the unit; not saved)
+	std::map<int, std::pair<int, int> > g_mapTravelNoWay;
+
+	// WTP (user 2026-12-17): a unit whose way on foot does not work (it stands on the same plot for TRAVEL_STUCK_TURNS turns although the plan says "walk": the
+	// path finder knows a way the unit cannot go): unit id -> (plot number, turn since it stands there); the unit is then planned for the ship only (g_setTravelNoWalk)
+	std::map<int, std::pair<int, int> > g_mapTravelWalkSpot;
+	std::set<int> g_setTravelNoWalk;
+
+	// WTP (user 2026-12-22): the plan of a unit that walks (the way on foot is one mission that runs for turns without a new plan): unit id -> (turn of the plan, turns on foot).
+	// A long way is planned again every TRAVEL_REPLAN_TURNS turns, so that an automated transport that is free by then (or comes near) takes the unit (not saved)
+	static const int TRAVEL_REPLAN_MIN_WALK = 6;
+	static const int TRAVEL_REPLAN_TURNS = 3;
+	std::map<int, std::pair<int, int> > g_mapTravelWalkPlan;
 
 	// the sea ways found during one plan: (unit type, from plot, landing plot) -> (turns, plot the ship sails to; -1: none)
 	typedef std::map<std::pair<int, std::pair<int, int> >, std::pair<int, int> > TravelSailCache;
@@ -24963,7 +25043,19 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 	iShipID = -1;
 	iTurns = MAX_INT;
 	int iWalk = MAX_INT;
+	int iDiagShips = 0;
+	int iDiagPorts = 0;
+	int iDiagDrops = 0;
+	int iDiagReach = 0;
+	int iDiagSail = 0;
+	std::set<int> aiDiagReach; // the transports with room that reach a pickup place
+	std::set<int> aiDiagSail; // the transports with a sea way from a pickup place to a landing plot
+	g_mapTravelNoWay.erase(getID());
 	getGroup()->generatePath(plot(), pTarget, 0, false, &iWalk, -1, true);
+	if (g_setTravelNoWalk.count(getID()) > 0)
+	{
+		iWalk = MAX_INT;
+	}
 
 	// (a land transport with cargo may not board a ship)
 	if (getCargo() == 0)
@@ -25048,8 +25140,8 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 				}
 			}
 
-			// WTP (user 2026-12-16): a ship picks up anywhere on the coast: the nearest bare coast plot of this landmass is one more
-			// place (so a landmass without colony or friendly village has a port as well). A colony or village is preferred only
+			// WTP (user 2026-12-16): a ship picks up anywhere on the coast: the nearest bare coast plots of this landmass are more
+			// places (so a landmass without colony or friendly village has a port as well). A colony or village is preferred only
 			// while it is not much farther: the bare coast counts 2 turns extra in the score below
 			std::vector<std::pair<int, CvPlot*> > aCoast;
 			const CvMap& kMap = GC.getMap();
@@ -25062,22 +25154,20 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 				}
 			}
 			std::sort(aCoast.begin(), aCoast.end());
-			std::pair<int, CvPlot*> kBestCoast(MAX_INT, (CvPlot*)NULL);
-			for (uint i = 0; i < aCoast.size() && i < 4; ++i)
+			// (WTP 2026-12-17: the nearest coast plots that a ship of the player can lie next to, and that are reached on foot: up to TRAVEL_MAX_COAST,
+			// each one a pickup place; the nearest ones often touch only deep water, which a coastal transport does not sail)
+			static const int TRAVEL_MAX_COAST = 3;
+			int iCoastPorts = 0;
+			for (uint i = 0; i < aCoast.size() && i < 40 && iCoastPorts < TRAVEL_MAX_COAST; ++i)
 			{
 				int iFoot = 0;
-				if (!atPlot(aCoast[i].second) && !getGroup()->generatePath(plot(), aCoast[i].second, 0, false, &iFoot, -1, true))
+				if (!travelCoastUsable(*aCoast[i].second, *this)
+					|| (!atPlot(aCoast[i].second) && !getGroup()->generatePath(plot(), aCoast[i].second, 0, false, &iFoot, -1, true)))
 				{
 					continue;
 				}
-				if (iFoot < kBestCoast.first)
-				{
-					kBestCoast = std::make_pair(iFoot, aCoast[i].second);
-				}
-			}
-			if (kBestCoast.second != NULL)
-			{
-				aPorts.push_back(kBestCoast);
+				aPorts.push_back(std::make_pair(iFoot, aCoast[i].second));
+				++iCoastPorts;
 			}
 		}
 
@@ -25115,6 +25205,7 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 				{
 					continue;
 				}
+				aiDiagReach.insert(pShip->getID());
 				for (uint d = 0; d < aDrops.size(); ++d)
 				{
 					CvPlot* const pLoopDrop = aDrops[d].second;
@@ -25127,6 +25218,7 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 							pLoopDrop->getX_INLINE(), pLoopDrop->getY_INLINE(), (bLong && bCoastal) ? "too far for a coastal transport" : "no sea way to the landing plot");
 						continue;
 					}
+					aiDiagSail.insert(pShip->getID());
 					const int iTotal = std::max(aPorts[p].first, iApproach) + iSail + aDrops[d].first;
 					// (half of the way on foot to the port counts extra: a unit waits in its port unless walking saves real time)
 					const int iScore = iTotal + aPorts[p].first / 2 + (bLong ? iSail : 0) + (pPort->isCity() ? 0 : 2);
@@ -25150,6 +25242,11 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 			}
 		}
 		g_pTravelSailCache = NULL;
+		iDiagShips = iShips;
+		iDiagPorts = (int)aPorts.size();
+		iDiagDrops = (int)aDrops.size();
+		iDiagReach = (int)aiDiagReach.size();
+		iDiagSail = (int)aiDiagSail.size();
 		if (iShipID >= 0 && (iWalk == MAX_INT || iBestTotal + 2 <= iWalk))
 		{
 			iTurns = iBestTotal;
@@ -25178,15 +25275,58 @@ bool CvUnitAI::AI_travelPlan(const CvPlot& kTarget, CvPlot*& pPickup, CvPlot*& p
 	}
 	if (iWalk == MAX_INT)
 	{
+		g_mapTravelNoWay[getID()] = std::make_pair(std::min(iDiagShips, 99) * 10000 + std::min(iDiagPorts, 99) * 100 + std::min(iDiagDrops, 99),
+			std::min(iDiagReach, 99) * 100 + std::min(iDiagSail, 99));
 		return false;
 	}
 	iTurns = iWalk;
 	return true;
 }
 
+// WTP (user 2026-12-22): a unit that walks a long way (TRAVEL_REPLAN_MIN_WALK turns or more at the time of its plan) is planned again every TRAVEL_REPLAN_TURNS turns:
+// CvSelectionGroupAI::AI_update then ends its walking mission, and AI_travelStep makes a new plan (a ship that is free by now or comes near can take it). Only the units
+// that walk (not those aboard or waiting for a ship) and only a plan of this walk
+bool CvUnitAI::AI_travelWalkReplanDue() const
+{
+	const std::map<int, std::pair<int, int> >::const_iterator it = g_mapTravelWalkPlan.find(getID());
+	return it != g_mapTravelWalkPlan.end() && !isCargo() && it->second.second >= TRAVEL_REPLAN_MIN_WALK
+		&& GC.getGameINLINE().getGameTurn() - it->second.first >= TRAVEL_REPLAN_TURNS;
+}
+
+// WTP (user 2026-12-17): the turns that the ship of the plan needs to the pickup place of this unit, as the path preview of the game counts them (from the moves the
+// ship has left now); 0: it is there, -1: no ship in the plan or no sea way
+int CvUnitAI::AI_travelShipEta() const
+{
+	CvPlot* const pPickup = AI_travelPickup();
+	const CvUnit* const pShip = (m_iTravelShipID >= 0) ? GET_PLAYER(getOwnerINLINE()).getUnit(m_iTravelShipID) : NULL;
+	if (pPickup == NULL || pShip == NULL || !pShip->isOnMap_())
+	{
+		return -1;
+	}
+	if (travelAtPickup(*pShip->plot(), *pPickup))
+	{
+		return 0;
+	}
+	int iTurns = MAX_INT;
+	if (travelToPickup(*pShip, *pShip->plot(), *pPickup, iTurns) == NULL || iTurns == MAX_INT)
+	{
+		return -1;
+	}
+	return iTurns;
+}
+
+int CvUnitAI::AI_getTravelNoWay(int& iDetail) const
+{
+	const std::map<int, std::pair<int, int> >::const_iterator it = g_mapTravelNoWay.find(getID());
+	iDetail = (it != g_mapTravelNoWay.end()) ? it->second.second : 0;
+	return (it != g_mapTravelNoWay.end()) ? it->second.first : -1;
+}
+
 // WTP: transport to a city or plot: the unit sets out alone (a colony of the player as target is remembered as such)
 void CvUnitAI::AI_startTravel(int iX, int iY)
 {
+	g_mapTravelWalkSpot.erase(getID());
+	g_setTravelNoWalk.erase(getID());
 	CvPlot* const pTarget = GC.getMap().plotINLINE(iX, iY);
 	if (pTarget == NULL || pTarget->isWater() || atPlot(pTarget) || !canTransportTo())
 	{
@@ -25202,6 +25342,12 @@ void CvUnitAI::AI_startTravel(int iX, int iY)
 	}
 	getGroup()->clearMissionQueue();
 	getGroup()->setAutomateType(AUTOMATE_TRAVEL);
+	// the first step at once (the automation would only move the unit when its turn is worked off): a unit that already stands at its pickup place (a colony on
+	// the coast) waits for the ship by itself (it is no longer active and does not block the end of the turn), one that has to walk on gets its march at once, one that finds no way yet waits as well (AI_doTravel)
+	if (!AI_doTravel() && getGroup() != NULL)
+	{
+		getGroup()->setAutomateType(NO_AUTOMATE);
+	}
 }
 
 // WTP: the plot where the ship puts a travelling unit ashore (transport to a city or plot: VillageX/Y; job automation:
@@ -25521,6 +25667,9 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 	CvPlot* const pDrop = AI_travelDrop();
 	if (isCargo())
 	{
+		g_mapTravelWalkSpot.erase(getID());
+		g_setTravelNoWalk.erase(getID());
+		g_mapTravelWalkPlan.erase(getID());
 		AI_setTravelPickup(NULL);
 		// ashore where the ship stops for us: in a colony or village, or onto the land plot next to the ship
 		if (canMove() && (atPlot(&kTarget) || (pDrop != NULL && atPlot(pDrop))))
@@ -25540,6 +25689,7 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 	}
 	if (atPlot(&kTarget))
 	{
+		g_mapTravelWalkPlan.erase(getID());
 		return TRAVEL_ARRIVED;
 	}
 
@@ -25581,14 +25731,33 @@ CvUnitAI::TravelStep CvUnitAI::AI_travelStep(CvPlot& kTarget, bool bAnnounceWalk
 	CvUnit* const pNewShip = (iShipID >= 0) ? kOwner.getUnit(iShipID) : NULL;
 	if (pNewShip == NULL)
 	{
+		// the way on foot does not work: the plan says "walk" but the unit has not moved for some turns: plan again for the ship only
+		static const int TRAVEL_STUCK_TURNS = 2;
+		const int iSpot = GC.getMap().plotNumINLINE(getX_INLINE(), getY_INLINE());
+		const int iNowTurn = GC.getGameINLINE().getGameTurn();
+		const std::map<int, std::pair<int, int> >::iterator itSpot = g_mapTravelWalkSpot.find(getID());
+		if (itSpot == g_mapTravelWalkSpot.end() || itSpot->second.first != iSpot)
+		{
+			g_mapTravelWalkSpot[getID()] = std::make_pair(iSpot, iNowTurn);
+		}
+		else if (iNowTurn - itSpot->second.second >= TRAVEL_STUCK_TURNS && g_setTravelNoWalk.count(getID()) == 0)
+		{
+			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d %S does not get on on foot (since turn %d at %d,%d), plans for the ship only", getOwnerINLINE(), iNowTurn,
+				getName().GetCString(), itSpot->second.second, getX_INLINE(), getY_INLINE());
+			g_setTravelNoWalk.insert(getID());
+			g_mapTravelWalkSpot.erase(getID());
+			return AI_travelStep(kTarget, bAnnounceWalk);
+		}
 		if (bAnnounceWalk)
 		{
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRAVEL_WALK", getName().GetCString(), iTurns);
 			gDLL->UI().addPlayerMessage(getOwnerINLINE(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, getButton(), COLOR_WHITE, kTarget.getX_INLINE(), kTarget.getY_INLINE());
 		}
+		g_mapTravelWalkPlan[getID()] = std::make_pair(iNowTurn, iTurns);
 		getGroup()->pushMission(MISSION_MOVE_TO, kTarget.getX_INLINE(), kTarget.getY_INLINE());
 		return TRAVEL_ON_WAY;
 	}
+	g_mapTravelWalkPlan.erase(getID()); // (a ship takes it)
 	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d %S travels with %S from %d,%d to %d,%d, ashore at %d,%d (%d turns)", getOwnerINLINE(),
 		kOwner.getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pNewShip->getName().GetCString(), pPickup->getX_INLINE(), pPickup->getY_INLINE(),
 		kTarget.getX_INLINE(), kTarget.getY_INLINE(), pNewDrop->getX_INLINE(), pNewDrop->getY_INLINE(), iTurns);
@@ -25615,11 +25784,35 @@ bool CvUnitAI::AI_doTravel()
 		AI_clearWfTask();
 		return false;
 	}
+	// (the turn since when there is no way: unit id -> turn; not saved, after loading the waiting starts again)
+	static std::map<int, int> s_mapNoWaySince;
 	const TravelStep eStep = AI_travelStep(*pTarget, true);
 	if (eStep == TRAVEL_ON_WAY)
 	{
+		s_mapNoWaySince.erase(getID());
 		return true;
 	}
+	// WTP (user 2026-12-17): no way found right now (the automated transports are in Europe, at sea, full or busy): the unit waits where it is for
+	// TRAVEL_WAIT_TURNS turns (it is inactive, the end of the turn is not blocked) and plans again each turn; only then the message "no way"
+	if (eStep == TRAVEL_NO_WAY)
+	{
+		const int TRAVEL_WAIT_TURNS = 15;
+		const int iNow = GC.getGameINLINE().getGameTurn();
+		const std::map<int, int>::const_iterator itSince = s_mapNoWaySince.find(getID());
+		if (itSince == s_mapNoWaySince.end())
+		{
+			s_mapNoWaySince[getID()] = iNow;
+		}
+		if (itSince == s_mapNoWaySince.end() || iNow - itSince->second < TRAVEL_WAIT_TURNS)
+		{
+			if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d %S finds no way to %d,%d yet, waits", getOwnerINLINE(), iNow, getName().GetCString(), pTarget->getX_INLINE(), pTarget->getY_INLINE());
+			getGroup()->pushMission(MISSION_SKIP, -1, -1, 0, false, false, MISSIONAI_AWAIT_PICKUP, plot());
+			return true;
+		}
+	}
+	s_mapNoWaySince.erase(getID());
+	g_mapTravelWalkSpot.erase(getID());
+	g_setTravelNoWalk.erase(getID());
 	CvWString szBuffer = gDLL->getText((eStep == TRAVEL_ARRIVED) ? "TXT_KEY_TRAVEL_ARRIVED" : "TXT_KEY_TRAVEL_NO_WAY", getName().GetCString());
 	gDLL->UI().addPlayerMessage(getOwnerINLINE(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, getButton(),
 		(eStep == TRAVEL_ARRIVED) ? COLOR_WHITE : COLOR_WARNING_TEXT, getX_INLINE(), getY_INLINE());

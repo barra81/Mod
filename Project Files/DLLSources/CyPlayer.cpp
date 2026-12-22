@@ -1772,6 +1772,44 @@ CyInfoArray* CyPlayer::getTeachUnitTypes(int iTeachLevel) const
 	return new CyInfoArray(em);
 }
 
+// WTP: the colonists of the player on their way to a job in the city (Auto-Assign, also the experts of the expert queue after
+// school or purchase), for the markers in the city screen. One pass over the units, only when the city screen is drawn.
+python::list CyPlayer::getIncomingAssignJobs(int iCityID) const
+{
+	python::list kList;
+	const CvCity* const pCity = (m_pPlayer != NULL) ? m_pPlayer->getCity(iCityID) : NULL;
+	if (pCity == NULL)
+	{
+		return kList;
+	}
+	int iLoop;
+	for (CvUnit* pLoopUnit = m_pPlayer->firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = m_pPlayer->nextUnit(&iLoop))
+	{
+		const CvUnitAI& kUnit = *static_cast<const CvUnitAI*>(pLoopUnit);
+		if (kUnit.AI_getWfTask() != CvUnitAI::WF_ASSIGN || kUnit.AI_getWfCityID() != iCityID)
+		{
+			continue;
+		}
+		const ProfessionTypes eProfession = kUnit.AI_getWfProfession();
+		if (eProfession == NO_PROFESSION)
+		{
+			continue;
+		}
+		int iCityPlot = -1;
+		if (GC.getProfessionInfo(eProfession).isWorkPlot())
+		{
+			const CvPlot* const pPlot = (kUnit.AI_getWfPlotX() >= 0) ? GC.getMap().plotINLINE(kUnit.AI_getWfPlotX(), kUnit.AI_getWfPlotY()) : NULL;
+			iCityPlot = (pPlot != NULL) ? (int)pCity->getCityPlotIndex(pPlot) : -1;
+			if (iCityPlot < 0)
+			{
+				continue;
+			}
+		}
+		kList.append(python::make_tuple((int)kUnit.getUnitType(), (int)eProfession, iCityPlot, kUnit.getID()));
+	}
+	return kList;
+}
+
 int CyPlayer::getMaxTeachLevel() const
 {
 	int iLevel = 0;

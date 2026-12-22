@@ -437,6 +437,7 @@ public:
 	CyInfoArray* getTeachUnitTypes(int iTeachLevel) const;
 	int getMaxTeachLevel() const;
 
+	python::list getIncomingAssignJobs(int iCityID) const; // WTP: colonists on their way to a job in the city: (unit type, profession, city plot index or -1 for a building, unit ID)
 	int getCivEffectCount(CivEffectTypes eCivEffect) const;
 
 	unsigned int getNumUnitsOnDock() const;

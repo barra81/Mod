@@ -3,6 +3,7 @@
 #include "CvGameCoreDLL.h"
 #include "CvSelectionGroupAI.h"
 #include "CvPlayerAI.h"
+#include "CvUnitAI.h"
 #include "CvMap.h"
 #include "CvPlot.h"
 #include "CvTeamAI.h"
@@ -178,6 +179,15 @@ bool CvSelectionGroupAI::AI_update()
 	}
 
 	FAssert(!(GET_PLAYER(getOwnerINLINE()).isAutoMoves()));
+
+	// WTP (user 2026-12-22): job automation and transport of a human player's unit on a long way on foot: the walking mission ends from time to time
+	// so that the way is planned again (an automated transport may take the unit by now, see CvUnitAI::AI_travelWalkReplanDue)
+	if ((getAutomateType() == AUTOMATE_ASSIGN_JOB || getAutomateType() == AUTOMATE_TRAVEL) && headMissionQueueNode() != NULL && getHeadUnit() != NULL
+		&& static_cast<CvUnitAI*>(getHeadUnit())->AI_travelWalkReplanDue() && !isBusy())
+	{
+		clearMissionQueue();
+		setActivityType(ACTIVITY_AWAKE);
+	}
 
 	int iTempHack = 0; // XXX
 

@@ -592,4 +592,15 @@
 		<Russian>Европейские ИИ-игроки не обнаружены. Возможно, они были исключены по ошибке. "Открытые" слоты для игроков в мультиплеере не будут использоваться ИИ-игроками.</Russian>
 		<Hungarian>Nincsenek Európai MI játékosok. Lehetséges, hogy tévedésből kizártad őket. A többjátékos módban a "nyitott" játékos helyeket az MI játékosok nem fogják betölteni.</Hungarian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_ASSIGN_JOB_INCOMING</Tag>
+		<English>%s1 is on the way to this job (Auto-Assign).</English>
+		<Portuguese>%s1 está a caminho deste trabalho (designação automática).</Portuguese>
+		<French>%s1 est en route vers cet emploi (affectation automatique).</French>
+		<German>%s1 ist auf dem Weg zu diesem Arbeitsplatz (Auto-Assign).</German>
+		<Italian>%s1 è in viaggio verso questo lavoro (assegnazione automatica).</Italian>
+		<Spanish>%s1 va de camino a este trabajo (asignación automática).</Spanish>
+		<Russian>%s1 уже в пути к этой работе (автоназначение).</Russian>
+		<Hungarian>%s1 úton van ehhez a munkához (automatikus munkabeosztás).</Hungarian>
+	</TEXT>
 </Civ4GameText>

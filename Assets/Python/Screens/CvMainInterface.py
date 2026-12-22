@@ -2135,6 +2135,13 @@ class CvMainInterface:
 			if (pHeadSelectedCity.getPopulation() == 0): # TAC abandon city
 				return # TAC abandon city- Required to correct graphical bugginess when viewing a pop 0 city
 
+			# colonists already on their way to a job of this city (Auto-Assign, experts after school or purchase): marked like the queue,
+			# in front of the queued experts (widget data: unit ID, 2 = help "on the way")
+			for tIncoming in pQueuePlayer.getIncomingAssignJobs(pHeadSelectedCity.getID()):
+				if gc.getProfessionInfo(tIncoming[1]).isWorkPlot():
+					ExpertQueuePlots.setdefault(tIncoming[2], []).insert(0, (tIncoming[0], tIncoming[3], 2))
+				else:
+					ExpertQueueBuildings.setdefault(gc.getProfessionInfo(tIncoming[1]).getSpecialBuilding(), []).insert(0, (tIncoming[0], tIncoming[3], 2))
 			if (pHeadSelectedCity and CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_SHOW):
 				for iPlotIndex in range(gc.getNUM_CITY_PLOTS()):
 					# removed an if statement. Added a bogus one to avoid touching all lines due to indenting

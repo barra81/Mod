@@ -78,6 +78,7 @@ void CyPlayerPythonInterface4(python::class_<CyPlayer>& x)
 		.def("getTeachUnitTypes", &CyPlayer::getTeachUnitTypes, python::return_value_policy<python::manage_new_object>(), "CyInfoArray (int)")
 		.def("getMaxTeachLevel", &CyPlayer::getMaxTeachLevel, "int ()")
 
+		.def("getIncomingAssignJobs", &CyPlayer::getIncomingAssignJobs, "list (int iCityID) - colonists on their way to a job in the city: (unit type, profession, city plot index or -1, unit ID)")
 		.def("getCivEffectCount", &CyPlayer::getCivEffectCount, "int (CivEffectTypes eCivEffect)")
 		.def("getNumUnitsOnDock", &CyPlayer::getNumUnitsOnDock, "unsigned int ()")
 		.def("getViableTradeRoutes", &CyPlayer::getViableTradeRoutesForUnit, "list (CyUnit* pUnit)")
