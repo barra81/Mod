@@ -54,6 +54,13 @@ def handleGameOptionsClicked ( argsList ):
 	CyMessageControl().sendPlayerOption(iGameOption, bValue)
 	return 1
 
+def handleCenterPopupsClicked ( argsList ):
+	"col_dragger: the popups of the game in the middle of the screen instead of at the top right"
+	bValue, szName = argsList
+	import WtpPopupCenter
+	WtpPopupCenter.setOn(bValue)
+	return 1
+
 def handleLanguagesDropdownBoxInput ( argsList ):
 	"Handles Languages Dropdown Box input"
 	iValue, szName = argsList

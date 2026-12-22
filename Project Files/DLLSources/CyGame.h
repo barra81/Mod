@@ -166,6 +166,8 @@ public:
 	int getReplayMessagePlayer(int i) const;
 	ColorTypes getReplayMessageColor(int i) const;
 	std::wstring getReplayMessageText(int i) const;
+	void setPopupCenter(bool bNewValue); // WTP: option: the popups are moved from the top right to the middle of the screen
+	void updatePopupCenter(); // WTP: the same, called in every frame
 	uint getNumReplayMessages() const;
 	CyReplayInfo* getReplayInfo() const;
 	void saveReplay(int iPlayer);

@@ -13,6 +13,7 @@ import ScreenInput
 import CvScreenEnums
 # Achievements START
 import CvScreensInterface
+import WtpPopupCenter
 # Achievements END
 import CvEventInterface
 import time
@@ -687,6 +688,8 @@ class CvMainInterface:
 		screen.appendTableRow("EmphasizeTable")
 		for iYield in EMPHASIZEYIELDS:
 			screen.appendTableRow("EmphasizeTable")
+
+		WtpPopupCenter.apply() # (col_dragger)
 
 	# HELP TEXT AREA
 		screen.setHelpTextArea( HELPTEXT_AREA_MAX_WIDTH, FontTypes.SMALL_FONT, HELTTEXT_AREA_X_MARGIN, yResolution - SADDLE_HEIGHT, -0.1, False, "", True, False, CvUtil.FONT_LEFT_JUSTIFY, HELPTEXT_AREA_MIN_WIDTH)
@@ -3796,6 +3799,7 @@ class CvMainInterface:
 	# Updates the Screen
 	def update( self, fDelta ):
 		self.updateTerritorialInfluenceEditor()
+		WtpPopupCenter.update() # (col_dragger)
 		return
 
 	# Adds Mouse Over Help to General Widgets

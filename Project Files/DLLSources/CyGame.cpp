@@ -661,6 +661,19 @@ std::wstring CyGame::getReplayMessageText(int i) const
 {
 	return (NULL != m_pGame ? m_pGame->getReplayMessageText(i) : L"");
 }
+extern void wtpSetPopupCenter(bool bNewValue); // (CvDLLButtonPopup.cpp)
+extern void wtpPopupCenterTick();
+
+void CyGame::setPopupCenter(bool bNewValue)
+{
+	wtpSetPopupCenter(bNewValue);
+}
+
+void CyGame::updatePopupCenter()
+{
+	wtpPopupCenterTick();
+}
+
 uint CyGame::getNumReplayMessages() const
 {
 	return (NULL != m_pGame ? m_pGame->getNumReplayMessages() : 0);

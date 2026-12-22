@@ -1258,9 +1258,12 @@ void CvGame::doCloseCityScreenOnMiddleMouse()
 	gDLL->getInterfaceIFace()->clearSelectedCities();
 }
 
+extern void wtpPopupCenterTick(); // (CvDLLButtonPopup.cpp)
+
 void CvGame::update()
 {
 	MOD_PROFILE("CvGame::update");
+	wtpPopupCenterTick(); // WTP: option: popups in the middle of the screen
 	doCloseCityScreenOnMiddleMouse();
 
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())

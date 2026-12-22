@@ -67,6 +67,8 @@ void CyGamePythonInterface2(python::class_<CyGame>& x)
 		.def("getReplayMessagePlayer", &CyGame::getReplayMessagePlayer)
 		.def("getReplayMessageColor", &CyGame::getReplayMessageColor)
 		.def("getReplayMessageText", &CyGame::getReplayMessageText)
+		.def("setPopupCenter", &CyGame::setPopupCenter, "void (bool) - the popups are moved from the top right to the middle of the screen")
+		.def("updatePopupCenter", &CyGame::updatePopupCenter, "void () - moves a new popup to the middle (called in every frame)")
 		.def("getNumReplayMessages", &CyGame::getNumReplayMessages)
 		.def("getReplayInfo", &CyGame::getReplayInfo, python::return_value_policy<python::manage_new_object>())
 		;
