@@ -3980,9 +3980,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_KPI_TOTAL</Tag>
-		<English>Gold in total</English>
-		<German>Gold gesamt</German>
-		<Russian>Золото всего</Russian>
+		<English>Gold in total (after taxes)</English>
+		<German>Gold gesamt (nach Steuern)</German>
+		<Russian>Золото всего (после налогов)</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_KPI_MARKET</Tag>
