@@ -867,10 +867,6 @@
 			<Path>Art/Interface/Screens/City_Management/button_teaching.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
-			<Type>INTERFACE_TRANSPARENT</Type>
-			<Path>Art/Interface/Screens/City_Management/button_transparent.dds</Path>
-		</InterfaceArtInfo>
-		<InterfaceArtInfo>
 			<Type>INTERFACE_EXPERT_QUEUE</Type>
 			<Path>Art/Interface/Screens/City_Management/button_expert_queue.dds</Path>
 		</InterfaceArtInfo>

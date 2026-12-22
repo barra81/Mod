@@ -1444,7 +1444,7 @@ class CvMainInterface:
 			self.appendtoHideState(screen, "YieldIcon" + str(iYield), HIDE_TYPE_CITY, HIDE_LEVEL_NORMAL)
 			# WTP: the numbers under the icon are labels and take the mouse (no hand cursor, no right click, no dragging of the cargo there): a transparent
 			# button of the same good lies over the icon and its numbers (moved to the front below)
-			screen.addDragableButton("YieldHit" + str(iYield), ArtFileMgr.getInterfaceArtInfo("INTERFACE_TRANSPARENT").getPath(), "", iX, iY, self.iIconWidth, self.iIconWidth, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, iYield, -1, ButtonStyles.BUTTON_STYLE_IMAGE )
+			screen.addDragableButton("YieldHit" + str(iYield), "", "", iX, iY, self.iIconWidth, self.iIconWidth, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, iYield, -1, ButtonStyles.BUTTON_STYLE_IMAGE )
 			self.appendtoHideState(screen, "YieldHit" + str(iYield), HIDE_TYPE_CITY, HIDE_LEVEL_NORMAL)
 
 		screen.addScrollPanel("CityReciveCargo", u"", 0, yResolution - BOTTOM_CENTER_HUD_HEIGHT, xResolution, BOTTOM_CENTER_HUD_HEIGHT, PanelStyles.PANEL_STYLE_MAIN, False, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_CITY, -1, -1 )
@@ -4074,7 +4074,6 @@ class CvMainInterface:
 				iY += yDelta
 				screen.setLabel(szRateLabel, "", self.setFontSize(szRate, 0), CvUtil.FONT_CENTER_JUSTIFY, iX, iY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, i, -1 )
 				ResourceHideList.append(szRateLabel)
-				screen.moveToFront("YieldHit" + str(index))
 
 				if not self.isShowAllYields() and iStored == 0 and iRate == 0:
 					screen.hide("YieldIcon" + str(index))
