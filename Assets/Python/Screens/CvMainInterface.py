@@ -13215,6 +13215,11 @@ class CvMainInterface:
 		(iPageFirst, iPageBehind) = aPageRanges[self.iMsgQuestPage]
 		aShow = aLines[iPageFirst:iPageBehind]
 		iRows = max(1, len(aShow))
+		if not self.bMessagePanelExpanded:
+			# (user 2026-12-22) collapsed: the panel always has the height of the longest quest, so the footer (the click for the next page) stays where it is
+			# and one can click through the quests without moving the mouse
+			for (iRangeFirst, iRangeBehind) in aPageRanges:
+				iRows = max(iRows, iRangeBehind - iRangeFirst)
 		iFooterHeight = 0
 		if iPages > 1:
 			iFooterHeight = iLine + iGap / 2
