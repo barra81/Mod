@@ -2881,6 +2881,13 @@ void CvCityAI::AI_doNativeTrade()
 		}
 	}
 
+	// the good is also chosen when this city only produces it and stores less than it needs itself: the amount above was then negative, this city
+	// got the good and the other city lost it, down to below zero ("Negative cargo stored error" in a native village)
+	if (iChange <= 0)
+	{
+		return;
+	}
+
 	changeYieldStored(eBestYield, -iChange);
 	pBestCity->changeYieldStored(eBestYield, iChange);
 }
