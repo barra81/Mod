@@ -2736,6 +2736,7 @@ class CvMainInterface:
 					if pHeadSelectedUnit.getID() != g_CycleUnit:
 						g_CycleUnit = -1 # the arrows stay only for the transport they were shown for
 					ActionButtonList = []
+					self.aRoundActionButtons = []
 					for iRing in range(40):
 						screen.deleteWidget("WtpPortRing" + str(iRing))
 					screen.deleteWidget("WtpCycleLeft")
@@ -2769,8 +2770,7 @@ class CvMainInterface:
 							Ycord = yResolution - SADDLE_HEIGHT / 8
 							szName = "ActionButton" + str(iCount)
 							screen.setImageButton(szName, gc.getActionInfo(i).getButton(), int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_ACTION, i, -1)
-							screen.setImageShape(szName, ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
-							screen.setHitMargins(szName, 18, 18)
+							self.setRoundHudButton(screen, szName, int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_ACTION, True)
 							if not CyInterface().canHandleAction(i, False):
 								screen.overlayButtonGFC(szName, ArtFileMgr.getInterfaceArtInfo("INTERFACE_DISABLED_BUTTON").getPath())
 							elif pHeadSelectedUnit.isActionRecommended(i) and not self.isOwnShipInPort(i):
@@ -2813,8 +2813,7 @@ class CvMainInterface:
 						Xcord = ACTION_BUTTON_X_BEGIN - iCount * ACTION_BUTTON_X_STEP - LARGE_BUTTON_SIZE
 						Ycord = yResolution - SADDLE_HEIGHT / 8
 						screen.setImageButton("CreateGroupButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_CREATEGROUP").getPath(), int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_CREATE_GROUP, -1, -1)
-						screen.setImageShape("CreateGroupButton", ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
-						screen.setHitMargins("CreateGroupButton", 18, 18)
+						self.setRoundHudButton(screen, "CreateGroupButton", int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_CREATE_GROUP, True)
 						ActionButtonList.append("CreateGroupButton")
 
 						iCount += 1
@@ -2823,8 +2822,7 @@ class CvMainInterface:
 						Xcord = ACTION_BUTTON_X_BEGIN - iCount * ACTION_BUTTON_X_STEP - LARGE_BUTTON_SIZE
 						Ycord = yResolution - SADDLE_HEIGHT / 8
 						screen.setImageButton("DeleteGroupButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_SPLITGROUP").getPath(), int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_DELETE_GROUP, -1, -1)
-						screen.setImageShape("DeleteGroupButton", ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
-						screen.setHitMargins("DeleteGroupButton", 18, 18)
+						self.setRoundHudButton(screen, "DeleteGroupButton", int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_DELETE_GROUP, True)
 						ActionButtonList.append("DeleteGroupButton")
 
 						iCount += 1
@@ -4560,7 +4558,7 @@ class CvMainInterface:
 			# thing to the next) removes the tooltip that is shown and starts the time again
 			# (in the import / export window the tooltips come at once, whatever the delay is; the same on the round buttons of the HUD, only the
 			# setting "only on key X" counts there too)
-			bNoDelay = self.isCursorInTradeWindow() or (bWidget and self.tHudCircle is not None and self.iTipDelay > 0 and self.isHudHover())
+			bNoDelay = self.isCursorInTradeWindow() or (bWidget and self.iHudRoundType >= 0 and self.iTipDelay > 0 and self.isHudHover())
 			if tForce is None and self.iTipDelay != 0 and not bFromPending and not bNoDelay and (not self.bCursorTipShown or (szHelp != self.szCursorTipText and not self.bTipQuick)):
 				if self.bCursorTipShown:
 					self.hideCursorTooltip(screen)
@@ -10280,37 +10278,47 @@ class CvMainInterface:
 		except:
 			pass
 
-	# THE ROUND BUTTONS OF THE HUD (top row, minimap ring): the visible gold ring has a radius of a third of the size of the picture. The mouse area of the
-	# game is set to it (margins of a sixth), and the own tooltip uses the same circle: it comes on the ring and goes as soon as the cursor has left it
-	aRoundButtons = [] # (center x, center y, radius of the ring, half the size of the picture, widget type)
-	tHudCircle = None # the circle of the round button the cursor is on (None: another HUD element)
+	# THE ROUND BUTTONS OF THE HUD (top row, minimap ring, actions of the unit): the visible gold ring has a radius of a third of the size of the picture.
+	# The mouse area of the game is set to it (margins of a sixth), and the own tooltip uses the same circle: it comes on the ring and goes as soon as
+	# the cursor has left it. With many actions the pictures and even the rings of the row overlap, so all buttons of the same widget type count together
+	aRoundButtons = [] # top row and minimap ring: (center x, center y, radius of the ring, half the size of the picture, widget type)
+	aRoundActionButtons = [] # the same for the actions of the selected unit (the row is made anew for every unit)
+	iHudRoundType = -1 # the widget type of the round button the cursor is on (-1: another HUD element)
 
-	def setRoundHudButton( self, screen, szName, iX, iY, iSize, eWidgetType ):
+	def setRoundHudButton( self, screen, szName, iX, iY, iSize, eWidgetType, bAction = False ):
 		screen.setImageShape(szName, ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
 		screen.setHitMargins(szName, iSize / 6, iSize / 6)
-		self.aRoundButtons.append((iX + iSize / 2, iY + iSize / 2, iSize / 3 + 1, iSize / 2, int(eWidgetType)))
+		tButton = (iX + iSize / 2, iY + iSize / 2, iSize / 3 + 1, iSize / 2, int(eWidgetType))
+		if bAction:
+			self.aRoundActionButtons.append(tButton)
+		else:
+			self.aRoundButtons.append(tButton)
 
-	# the round button of this widget type whose picture is under the cursor (also in the corners outside of the ring), or None
-	def getRoundHudButton( self, iX, iY, iWidgetType ):
+	# where the cursor is: 2 = on the ring of a round button of this widget type, 1 = only on the picture around a ring, 0 = on none of them
+	def getRoundHudPlace( self, iWidgetType ):
 		if CyInterface().isCityScreenUp():
-			return None
-		for tButton in self.aRoundButtons:
-			if tButton[4] == iWidgetType and abs(iX - tButton[0]) <= tButton[3] and abs(iY - tButton[1]) <= tButton[3]:
-				return tButton
-		return None
-
-	def isInHudCircle( self, tButton, iX, iY ):
-		iDX = iX - tButton[0]
-		iDY = iY - tButton[1]
-		return iDX * iDX + iDY * iDY <= tButton[2] * tButton[2]
+			return 0
+		iX = gc.getGame().getCursorClientX()
+		iY = gc.getGame().getCursorClientY()
+		iPlace = 0
+		for tButton in self.aRoundButtons + self.aRoundActionButtons:
+			if tButton[4] != iWidgetType:
+				continue
+			iDX = abs(iX - tButton[0])
+			iDY = abs(iY - tButton[1])
+			if iDX * iDX + iDY * iDY <= tButton[2] * tButton[2]:
+				return 2
+			if iDX <= tButton[3] and iDY <= tButton[3]:
+				iPlace = 1
+		return iPlace
 
 	def isHudHover( self ):
 		if not self.bHudHover:
 			return False
 		try:
-			# a round button: exactly its ring counts
-			if self.tHudCircle is not None:
-				if not self.isInHudCircle(self.tHudCircle, gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()):
+			# a round button: exactly the rings count
+			if self.iHudRoundType >= 0:
+				if self.getRoundHudPlace(self.iHudRoundType) != 2:
 					self.bHudHover = False
 					self.szHudHelp = u""
 					# (away at once: the tooltip of the button came without a delay, the plot beside it must not come without one because of it)
@@ -10363,11 +10371,14 @@ class CvMainInterface:
 				szText = self.addRawNote(szText)
 			if szText and len(szText) > 0:
 				# (a round button of the HUD whose ring the cursor is not on: no tooltip)
-				tRound = self.getRoundHudButton(gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY(), int(eWidgetType))
-				if tRound is not None and not self.isInHudCircle(tRound, gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY()):
+				iPlace = self.getRoundHudPlace(int(eWidgetType))
+				if iPlace == 1:
 					screen.setHelpTextString(u"")
 					return
-				self.tHudCircle = tRound
+				if iPlace == 2:
+					self.iHudRoundType = int(eWidgetType)
+				else:
+					self.iHudRoundType = -1
 				self.iWidgetHelpTick = self.iTick
 				self.bHudHover = True
 				self.tHudHoverAt = (gc.getGame().getCursorClientX(), gc.getGame().getCursorClientY())
