@@ -7253,7 +7253,9 @@ void CvUnit::establishMission()
 	if (isHuman() &&  currentPlayerAttitude == 0)
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_NATIVES_NOT_WILLING_TO_TALK", pCity->getNameKey());
+		WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_RED, getX_INLINE(), getY_INLINE(), true, true);
+		WtpHudMessages::setPriority(false);
 		return;
 	}
 	// R&R, ray, Natives do not talk when furious - ELSE
@@ -7312,7 +7314,9 @@ void CvUnit::establishMission()
 					CvUnit* FailedMissionaryUnit = oldMissionaryPlayer.initUnit(FailedMissionaryType, GC.getUnitInfo(FailedMissionaryType).getDefaultProfession(), pCity->getX_INLINE(), pCity->getY_INLINE());
 					//  WTP, ray, we still need to display a message - your missionary was thrown out because new Mission and became a Failed Missionary
 					CvWString szBuffer = gDLL->getText("TXT_KEY_FAILED_MISSIONARY_SPAWNED_FROM_MISSION_REPLACED", plot()->getPlotCity()->getNameKey());
+					WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 					gDLL->UI().addPlayerMessage(pCity->getMissionaryPlayer(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+					WtpHudMessages::setPriority(false);
 				}
 			}
 			//Ramstormp, Disillusioned missionary - END
@@ -7350,7 +7354,9 @@ void CvUnit::establishTradePost()
 	if (isHuman() &&  currentPlayerAttitude == 0)
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_NATIVES_NOT_WILLING_TO_TALK", pCity->getNameKey());
+		WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_RED, getX_INLINE(), getY_INLINE(), true, true);
+		WtpHudMessages::setPriority(false);
 		return;
 	}
 	// R&R, ray, Natives do not talk when furious - ELSE
@@ -7413,7 +7419,9 @@ void CvUnit::establishTradePost()
 					//  WTP, ray, we still need to display a message - your trader was thrown out because new Trader and became a Failed Trader
 					CvUnit* FailedTraderUnit = oldTradePostPlayer.initUnit(FailedTraderType, GC.getUnitInfo(FailedTraderType).getDefaultProfession(), pCity->getX_INLINE(), pCity->getY_INLINE());
 					CvWString szBuffer = gDLL->getText("TXT_KEY_FAILED_TRADER_SPAWNED_FROM_TRADE_POST_REPLACED", plot()->getPlotCity()->getNameKey());
+					WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 					gDLL->UI().addPlayerMessage(pCity->getTradePostPlayer(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+					WtpHudMessages::setPriority(false);
 				}
 			}
 			// WTP, ray, Failed Trader - END
