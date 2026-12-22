@@ -11099,12 +11099,15 @@ class CvMainInterface:
 			while loopCity:
 				iStock = loopCity.getYieldStored(iYield)
 				if iStock > 0:
-					aStocks.append((-iStock, loopCity.getName()))
+					aStocks.append((-iStock, loopCity.getName(), loopCity.getID()))
 				(loopCity, iter) = pPlayer.nextCity(iter, False)
 			aStocks.sort()
 			aLines = []
-			for (iNeg, szName) in aStocks[:20]:
-				aLines.append(szName + u": " + unicode(-iNeg))
+			for (iNeg, szName, iCity) in aStocks[:20]:
+				szLine = szName + u": " + unicode(-iNeg)
+				aLines.append(szLine)
+				# (the lines of the colonies can be clicked as the lines of the traders: the jump to the colony, the window opens with the good)
+				self.dTraderLines[self.normTipText(szLine)] = iCity
 			if len(aStocks) > 20:
 				aLines.append(u"...")
 			aLines.append(localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT", (self.getCargoAmount(iYield),)))
