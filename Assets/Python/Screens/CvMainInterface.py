@@ -14383,6 +14383,7 @@ class CvMainInterface:
 			if tWin.open(tState["city"], tState["condensed"], True) != 0:
 				if tState.has_key("focus"):
 					tWin.showYield(tState["focus"])
+					tWin.setMarkYield(tState["focus"]) # (the magenta ring on the good of the jump, as after a right click on it in the goods bar)
 					# the cursor goes onto the picture of the good and its tooltip is frozen (as it was in the colony of the jump)
 					tPos = tWin.getIconCenter(tState["focus"])
 					if tPos is not None:
