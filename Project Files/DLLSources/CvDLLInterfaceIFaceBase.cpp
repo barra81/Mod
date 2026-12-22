@@ -42,6 +42,7 @@ namespace WtpHudMessages
 		}
 	};
 	static bool s_bPriority = false;
+	static bool s_bTop = false;
 	static PlayerMessages& messagesOf(PlayerTypes ePlayer)
 	{
 		static PlayerMessages aMessages[MAX_PLAYERS];
@@ -61,6 +62,10 @@ namespace WtpHudMessages
 	void setPriority(bool bPriority)
 	{
 		s_bPriority = bPriority;
+	}
+	void setTop(bool bTop)
+	{
+		s_bTop = bTop;
 	}
 	// the option "New message panel" of the game options (PLAYEROPTION_MODDER_1, default off)
 	static bool isPanelOption(PlayerTypes ePlayer)
@@ -108,7 +113,13 @@ namespace WtpHudMessages
 		kEntry.szText = szText;
 		kEntry.iX = iX;
 		kEntry.iY = iY;
-		if (s_bPriority)
+		if (s_bTop)
+		{
+			// a top message: before all the priority messages (the newest of them first, as addTop)
+			kMessages.aEntries.insert(kMessages.aEntries.begin(), kEntry);
+			kMessages.iNumPriority++;
+		}
+		else if (s_bPriority)
 		{
 			kMessages.aEntries.insert(kMessages.aEntries.begin() + kMessages.iNumPriority, kEntry);
 			kMessages.iNumPriority++;

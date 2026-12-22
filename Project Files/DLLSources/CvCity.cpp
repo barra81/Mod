@@ -9776,9 +9776,9 @@ void CvCity::doNativeTradePost()
 			{
 				szBuffer += L" " + szWaypoint;
 			}
-			WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
+			WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, pTreasure->getButton(), COLOR_WHITE, true, true);
-			WtpHudMessages::setPriority(false);
+			WtpHudMessages::setTop(false);
 		}
 	}
 	return;
@@ -11164,9 +11164,9 @@ void CvCity::ejectMissionary()
 		GET_PLAYER(missionaryPlayer).initUnit(EjectedMissionaryType, PROFESSION_MISSIONARY, getX_INLINE(), getY_INLINE());
 
 		CvWString szBuffer = gDLL->getText("TXT_KEY_MISSIONARY_EJECTED_FROM_GIFTED_CITY", plot()->getPlotCity()->getNameKey());
-		WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(missionaryPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
-		WtpHudMessages::setPriority(false);
+		WtpHudMessages::setTop(false);
 
 		setMissionaryRate(0);
 		setMissionaryPlayer(NO_PLAYER, false);
@@ -11193,9 +11193,9 @@ void CvCity::ejectTrader()
 		GET_PLAYER(tradePostPlayer).initUnit(EjectedTraderType, PROFESSION_NATIVE_TRADER, getX_INLINE(), getY_INLINE());
 
 		CvWString szBuffer = gDLL->getText("TXT_KEY_TRADER_EJECTED_FROM_GIFTED_CITY", plot()->getPlotCity()->getNameKey());
-		WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(tradePostPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
-		WtpHudMessages::setPriority(false);
+		WtpHudMessages::setTop(false);
 
 		setNativeTradeRate(0);
 		setTradePostPlayer(NO_PLAYER, false);
@@ -11490,22 +11490,22 @@ void CvCity::setMissionaryPlayer(PlayerTypes ePlayer, bool bBurnMessage)
 
 			CvWString szBuffer = gDLL->getText("TXT_KEY_MISSION_REMOVED", getNameKey(), GET_PLAYER(eOldPlayer).getCivilizationAdjectiveKey());
 
-			// WTP: the player who lost it has the message at the top of his message panel (the others get it as before)
+			// WTP: the player who lost it has the message as a top message of his message panel (the others get it as before)
 			gDLL->UI().addOtherPlayersMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
-			WtpHudMessages::setPriority(true);
+			WtpHudMessages::setTop(true);
 			gDLL->UI().addPlayerMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
-			WtpHudMessages::setPriority(false);
+			WtpHudMessages::setTop(false);
 		}
 
 		if (getMissionaryPlayer() != NO_PLAYER)
 		{
 			CvWString szBuffer = gDLL->getText("TXT_KEY_MISSION_ESTABLISHED", getNameKey(), GET_PLAYER(ePlayer).getCivilizationAdjectiveKey());
 
-			// WTP: the player who established it has the message at the top of his message panel (the others get it as before)
+			// WTP: the player who established it has the message as a top message of his message panel (the others get it as before)
 			gDLL->UI().addOtherPlayersMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
-			WtpHudMessages::setPriority(true);
+			WtpHudMessages::setTop(true);
 			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
-			WtpHudMessages::setPriority(false);
+			WtpHudMessages::setTop(false);
 		}
 
 		setBillboardDirty(true);
@@ -11538,22 +11538,22 @@ void CvCity::setTradePostPlayer(PlayerTypes ePlayer, bool bBurnMessage)
 
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_REMOVED", getNameKey(), GET_PLAYER(eOldPlayer).getCivilizationAdjectiveKey());
 
-			// WTP: the player who lost it has the message at the top of his message panel (the others get it as before)
+			// WTP: the player who lost it has the message as a top message of his message panel (the others get it as before)
 			gDLL->UI().addOtherPlayersMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
-			WtpHudMessages::setPriority(true);
+			WtpHudMessages::setTop(true);
 			gDLL->UI().addPlayerMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
-			WtpHudMessages::setPriority(false);
+			WtpHudMessages::setTop(false);
 		}
 
 		if (getTradePostPlayer() != NO_PLAYER)
 		{
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_ESTABLISHED", getNameKey(), GET_PLAYER(ePlayer).getCivilizationAdjectiveKey());
 
-			// WTP: the player who established it has the message at the top of his message panel (the others get it as before)
+			// WTP: the player who established it has the message as a top message of his message panel (the others get it as before)
 			gDLL->UI().addOtherPlayersMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
-			WtpHudMessages::setPriority(true);
+			WtpHudMessages::setTop(true);
 			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
-			WtpHudMessages::setPriority(false);
+			WtpHudMessages::setTop(false);
 		}
 
 		setBillboardDirty(true);

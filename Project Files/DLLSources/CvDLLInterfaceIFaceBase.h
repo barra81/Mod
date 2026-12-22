@@ -436,6 +436,7 @@ namespace WtpHudMessages
 	// same title is replaced (the quest texts are rebuilt several times per turn), so every quest is in the panel once, with its latest standings.
 	void addQuest(PlayerTypes ePlayer, const CvWString& szTitle, const CvWString& szTip);
 	void setPriority(bool bPriority); // the messages that are added while it is set are shown at the top of the panel
+	void setTop(bool bTop); // the messages that are added while it is set are top messages: at the very top of the panel, before the priority messages (like addTop)
 	// a message of this type for this player goes to the panel (human player with the option "New message panel" on)
 	bool isPanelMessage(PlayerTypes ePlayer, InterfaceMessageTypes eType);
 	int getNumPriority();

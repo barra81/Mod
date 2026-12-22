@@ -22070,9 +22070,9 @@ void CvPlayer::applyTradePostMestizoPoints(CvCity* pCity)
 							{
 								szBuffer += L" " + szWaypoint;
 							}
-							WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
+							WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 							gDLL->UI().addPlayerMessage(ePlayer, true, GC.getEVENT_MESSAGE_TIME(), szBuffer, pCity, "AS2D_UNIT_GREATPEOPLE", MESSAGE_TYPE_INFO, GC.getUnitInfo(eUnit).getButton(), COLOR_UNIT_TEXT, true, true);
-							WtpHudMessages::setPriority(false);
+							WtpHudMessages::setTop(false);
 
 							changeTradePostMestizoPoints(ePlayer, -iThreshold);
 						}
