@@ -2616,20 +2616,20 @@ class CvMainInterface:
 						else:
 							szImportText = u"<color=" + WtpColors.code(WtpColors.IMPORT) + u">" + szImportText + u"</color>"
 						# transport feeder - end - Nightinggale
-						aImportEntries.append((szImportText, True))
+						aImportEntries.append((szImportText, True, iYield))
 
 					if (pHeadSelectedCity.isExport(iYield)):
 						szExportText = u"%c %s" % (gc.getYieldInfo(iYield).getChar(), gc.getYieldInfo(iYield).getDescription())
 						szExportText += szThreshold
 						szExportText = u"<color=" + WtpColors.code(WtpColors.EXPORT) + u"><font=3>" + szExportText + u"</font></color>"
-						aExportEntries.append((szExportText, False))
+						aExportEntries.append((szExportText, False, iYield))
 
 				# all imports first, then all exports; filled row by row, four goods per row
 				aTradeEntries = aImportEntries + aExportEntries
 				for iEntry in range(len(aTradeEntries)):
 					if (iEntry % 4 == 0):
 						iTradeRow = screen.appendTableRow("ImportTradeRouteText")
-					screen.setTableText("ImportTradeRouteText", iEntry % 4, iTradeRow, aTradeEntries[iEntry][0], "", WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, aTradeEntries[iEntry][1], -1, CvUtil.FONT_LEFT_JUSTIFY )
+					screen.setTableText("ImportTradeRouteText", iEntry % 4, iTradeRow, aTradeEntries[iEntry][0], "", WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, aTradeEntries[iEntry][1], aTradeEntries[iEntry][2], CvUtil.FONT_LEFT_JUSTIFY )
 
 				# teacher list - start - Nightinggale
 				screen.setImageButton("TeacherListButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_TEACHER_LIST").getPath(), xResolution - (MAP_EDGE_MARGIN_WIDTH * 2) - 2 * CITY_MULTI_TAB_SIZE, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2) + (STACK_BAR_HEIGHT * 3 / 2) + (MAP_EDGE_MARGIN_WIDTH / 2)-(CITY_MULTI_TAB_SIZE / 2), CITY_MULTI_TAB_SIZE, CITY_MULTI_TAB_SIZE, WidgetTypes.WIDGET_TEACHER_LIST, -1, -1)
@@ -11860,6 +11860,10 @@ class CvMainInterface:
 			# turned) on this good and the tooltip of the good is frozen on its picture
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
 				if self.openTradeWindowForYield(inputClass.getData1()):
+					return 1
+			# WTP: right click on an entry of the import / export list of the city screen (data2 = the good): the same as a right click on the good in the goods bar
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT and inputClass.getData2() >= 0 and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
+				if self.openTradeWindowForYield(inputClass.getData2()):
 					return 1
 
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == BUILDING_MANAGMENT_TOGGLE):
