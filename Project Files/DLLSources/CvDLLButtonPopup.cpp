@@ -726,14 +726,27 @@ void CvDLLButtonPopup::OnEscape(CvPopup& popup, CvPopupInfo &info)
 }
 
 
-// WTP: the go-to menu (TAC Goto Menu) sends a single unit that the travel automation of "Transport to City / Plot" can take (a colonist or soldier of a player
+// WTP: the go-to menu (TAC Goto Menu) sends a unit that the travel automation of "Transport to City / Plot" can take (a colonist or soldier of a player
 // with an automated transport: it walks, or the transport takes it, so colonies on other islands can be reached too) with that automation to a colony or a
-// waypoint on land. A group of several units (it would fall apart: every unit travels alone), a ship, or a unit without an automated transport of the player gets
-// the regular go-to order. Used by launchGotoMenuPopup (which targets are listed), by the button of the menu (BUTTONPOPUP_GOTO_MENU) and by the
+// waypoint on land. (user 2026-12-22) Several selected units go with it as well when every one of them can be taken: the group falls apart, every unit travels
+// alone and plans its own way (CvSelectionGroup::pushMission). A ship, a group with a unit that cannot travel so, or a unit without an automated transport of
+// the player gets the regular go-to order. Used by launchGotoMenuPopup (which targets are listed), by the button of the menu (BUTTONPOPUP_GOTO_MENU) and by the
 // question whether a new unit goes to the waypoint of its colony (WTP_UNIT_WAYPOINT_POPUP); the waypoint lists of Python do the same (sendUnitToPlot).
 static bool wtpGotoMenuUsesTransport(const CvUnit* pUnit, const CvPlot* pTarget)
 {
-	return pUnit != NULL && pTarget != NULL && !pTarget->isWater() && pUnit->getGroup() != NULL && pUnit->getGroup()->getNumUnits() == 1 && pUnit->canTransportTo();
+	if (pUnit == NULL || pTarget == NULL || pTarget->isWater() || pUnit->getGroup() == NULL || !pUnit->canTransportTo())
+	{
+		return false;
+	}
+	for (CLLNode<IDInfo>* pUnitNode = pUnit->getGroup()->headUnitNode(); pUnitNode != NULL; pUnitNode = pUnit->getGroup()->nextUnitNode(pUnitNode))
+	{
+		const CvUnit* const pLoopUnit = ::getUnit(pUnitNode->m_data);
+		if (pLoopUnit != NULL && !pLoopUnit->canTransportTo())
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
 // WTP: the students that got their specialty with the shift key (city id, unit id): the task is only sent (the game executes it a moment later), the popups of these

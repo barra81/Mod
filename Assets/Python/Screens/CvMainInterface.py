@@ -7068,15 +7068,21 @@ class CvMainInterface:
 			pass
 		return False
 
-	# the unit goes to the waypoint: a single unit that the travel automation of Hannes can take (CvUnit::canTransportTo) goes to a land
+	# the unit goes to the waypoint: a unit that the travel automation of Hannes can take (CvUnit::canTransportTo) goes to a land
 	# waypoint (a colony or a plot) with Transport to Plot / City (it walks, or an automated transport takes it), as in the go-to menu
-	# (CvDLLButtonPopup wtpGotoMenuUsesTransport); otherwise the regular order to move
+	# (CvDLLButtonPopup wtpGotoMenuUsesTransport; user 2026-12-22: a group of several units too, if every one of them can be taken: every unit plans alone);
+	# otherwise the regular order to move
 	def sendUnitToPlot( self, pUnit, iX, iY ):
 		eMission = MissionTypes.MISSION_MOVE_TO
 		try:
 			pTarget = CyMap().plot(iX, iY)
-			if not pTarget.isNone() and not pTarget.isWater() and pUnit.getGroup().getNumUnits() == 1 and pUnit.canTransportTo():
+			if not pTarget.isNone() and not pTarget.isWater() and pUnit.canTransportTo():
+				pGroup = pUnit.getGroup()
 				eMission = MissionTypes.MISSION_TRANSPORT_TO
+				for iGroupUnit in range(pGroup.getNumUnits()):
+					if not pGroup.getUnitAt(iGroupUnit).canTransportTo():
+						eMission = MissionTypes.MISSION_MOVE_TO
+						break
 		except:
 			eMission = MissionTypes.MISSION_MOVE_TO
 		try:
