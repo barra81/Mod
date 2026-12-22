@@ -8205,9 +8205,9 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK</Tag>
-		<English>All colonies and cargo, in circulation: %d1</English>
-		<German>Alle Kolonien und Fracht, im Umlauf: %d1</German>
-		<Russian>Все колонии и грузы, в обращении: %d1</Russian>
+		<English>In circulation: %d1</English>
+		<German>Im Umlauf: %d1</German>
+		<Russian>В обращении: %d1</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK_HELP</Tag>
