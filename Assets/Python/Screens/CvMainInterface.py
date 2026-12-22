@@ -13169,12 +13169,43 @@ class CvMainInterface:
 		iMaxRows = max(6, int((iBottomLimit - iY - iHeaderHeight - iGap - 2 * iPad) / iLine) - 2)
 		if not self.bMessagePanelExpanded:
 			iMaxRows = 6
-		iPages = max(1, (len(aLines) + iMaxRows - 1) / iMaxRows)
+		# the pages (user 2026-12-22): a quest is never cut and never spread over two pages: it goes to the next page as a whole, unless the page
+		# would only be too long by at most iMaxOver rows (then the page may be longer than the height of the panel). The collapsed panel (a preview of 6 rows)
+		# is cut by rows as before. aPageRanges: per page (first line, behind the last line); the empty line after the last quest of a page is left out
+		iMaxOver = 5
+		aPageRanges = []
+		if not self.bMessagePanelExpanded:
+			for iFirst in range(0, max(1, len(aLines)), iMaxRows):
+				aPageRanges.append((iFirst, min(len(aLines), iFirst + iMaxRows)))
+		else:
+			iBlockStart = 0
+			iPageStart = 0
+			iPageRows = 0
+			while iBlockStart < len(aLines):
+				iBlockEnd = iBlockStart
+				while iBlockEnd < len(aLines) and aLineEntry[iBlockEnd] == aLineEntry[iBlockStart]:
+					iBlockEnd += 1
+				iBlockRows = iBlockEnd - iBlockStart
+				if aLines[iBlockEnd - 1][0] == u"":
+					iBlockRows -= 1 # (without the empty line behind the quest)
+				if iPageRows > 0 and iPageRows + iBlockRows > iMaxRows + iMaxOver:
+					# the page is closed in front of this quest (without its last empty line)
+					iPageEnd = iBlockStart
+					if aLines[iPageEnd - 1][0] == u"":
+						iPageEnd -= 1
+					aPageRanges.append((iPageStart, iPageEnd))
+					iPageStart = iBlockStart
+					iPageRows = 0
+				iPageRows += (iBlockEnd - iBlockStart)
+				iBlockStart = iBlockEnd
+			aPageRanges.append((iPageStart, len(aLines)))
+		iPages = len(aPageRanges)
 		if self.iMsgQuestPage < 0:
 			self.iMsgQuestPage = iPages - 1
 		elif self.iMsgQuestPage >= iPages:
 			self.iMsgQuestPage = 0
-		aShow = aLines[self.iMsgQuestPage * iMaxRows:(self.iMsgQuestPage + 1) * iMaxRows]
+		(iPageFirst, iPageBehind) = aPageRanges[self.iMsgQuestPage]
+		aShow = aLines[iPageFirst:iPageBehind]
 		iRows = max(1, len(aShow))
 		iFooterHeight = 0
 		if iPages > 1:
@@ -13204,7 +13235,7 @@ class CvMainInterface:
 
 		iTextY = iY + iHeaderHeight + iGap
 		# the rows of each quest on this page: the area of its help window (the original text of the quest)
-		aPageEntry = aLineEntry[self.iMsgQuestPage * iMaxRows:(self.iMsgQuestPage + 1) * iMaxRows]
+		aPageEntry = aLineEntry[iPageFirst:iPageBehind]
 		dFirstRow = {}
 		dRowCount = {}
 		for iRow in range(len(aPageEntry)):
