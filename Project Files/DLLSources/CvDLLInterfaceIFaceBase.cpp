@@ -344,6 +344,19 @@ namespace WtpHudMessages
 	}
 }
 
+// WTP: the sound of a message for the panel player (user 2026-12-22): the game sends messages about places far away (a city razed, taken or in revolt, a settlement
+// destroyed, a great person born) to every player who once saw the place; the text goes into the panel, but the sound is played only when the player
+// sees the place now, or it is in his own land or in Europe, or the message has no place. The sound of a fight he cannot see is no warning for him.
+static bool isMessageAudible(PlayerTypes ePlayer, const Coordinates& coord)
+{
+	const CvPlot* pPlot = coord.plot();
+	if (pPlot == NULL)
+	{
+		return true;
+	}
+	return pPlot->getOwnerINLINE() == ePlayer || pPlot->isEurope() || pPlot->isVisible(GET_PLAYER(ePlayer).getTeam(), false);
+}
+
 void CvDLLInterfaceIFaceBase::addPlayerMessage(PlayerTypes ePlayer, bool bForce, int iLength, CvWString szString,
 		Coordinates coord, LPCTSTR pszSound, InterfaceMessageTypes eType,
 		LPCSTR pszIcon, ColorTypes eFlashColor,
@@ -359,7 +372,7 @@ void CvDLLInterfaceIFaceBase::addPlayerMessage(PlayerTypes ePlayer, bool bForce,
 		WtpHudMessages::add(ePlayer, szString, coord.x(), coord.y());
 		// the sound of a message is played here because a message that is only logged has none, so every message plays its own sound as before
 		// (only for the active player: the others do not sit at the screen now)
-		if (pszSound != NULL && pszSound[0] != 0 && ePlayer == GC.getGameINLINE().getActivePlayer())
+		if (pszSound != NULL && pszSound[0] != 0 && ePlayer == GC.getGameINLINE().getActivePlayer() && isMessageAudible(ePlayer, coord))
 		{
 			playGeneralSound(pszSound);
 		}
