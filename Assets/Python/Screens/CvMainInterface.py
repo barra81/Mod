@@ -10,6 +10,7 @@
 from CvPythonExtensions import *
 import CvUtil
 import WtpColors
+import WtpPopupCenter
 import ScreenInput
 import CvScreenEnums
 # Achievements START
@@ -315,6 +316,7 @@ WTP_WAY_TYPE = -2 # (the "automate type" of the GoTo button: units on their way,
 
 def wtpLoadTipSettings():
 	# (mode, delay index, quick): default is the game tooltip (2), the delay "medium" (2) for the case that the hover tooltip is chosen
+	aiValues = [2, 2, 0, 0, 0]
 	try:
 		f = open(TIP_SETTINGS_FILE, "r")
 		for szLine in f.readlines():
@@ -1100,6 +1102,7 @@ class CvMainInterface:
 
 	# HELP TEXT AREA
 		self.setGameHelpArea(screen, yResolution - SADDLE_HEIGHT)
+		WtpPopupCenter.apply() # (col_dragger)
 
 	# ADVISOR BUTTONS
 
@@ -2590,7 +2593,6 @@ class CvMainInterface:
 							szThreshold += unicode(iAutoThreshold) + "/"
 						szThreshold += unicode(iThreshold) + ")"
 					# transport feeder - end - Nightinggale
-
 
 					if (pHeadSelectedCity.isImport(iYield)):
 						szImportText = u"<font=3>%c %s</font>" % (gc.getYieldInfo(iYield).getChar(), gc.getYieldInfo(iYield).getDescription())
@@ -5791,6 +5793,14 @@ class CvMainInterface:
 		if self.isPopupWidgetTip() and not self.isProductionChooserOpen():
 			# the popup of the production of a city (1440p only; the popup is about 400 pixels wide, its left edge about 175 pixels left of the middle of the
 			# screen, measured at 2560 x 1440): the tooltip stands right beside it, on its left
+			try:
+				if yRes == 1440 and self.iLastWidgetType in (int(WidgetTypes.WIDGET_TRAIN), int(WidgetTypes.WIDGET_CONSTRUCT)):
+					iPopupLeft = 175
+					if WtpPopupCenter.bOn:
+						iPopupLeft = 200 # (the option col_dragger puts it exactly in the middle)
+					return (max(4, xRes / 2 - iPopupLeft - 12 - iWidth), max(4, min(yRes - iHeight - 4, iCursorY - iHeight / 2)))
+			except:
+				pass
 			# the choices of an event popup (1440p only; the popup is about 400 pixels wide and stands in the middle of the screen): the tooltip stands
 			# right beside it, on its left (if there is no room: on its right), at the height of the cursor. The game tooltip of these choices is
 			# emptied by the DLL (CvDLLWidgetData::parseHelp), so only this one is shown
@@ -14413,12 +14423,6 @@ class CvMainInterface:
 
 	# WTP: a click on the map while territorial influence or the pioneer plan is on: the mode takes it (no unit is selected
 	# or moved). Returns True if the click was taken.
-	def isProductionChooserBusy( self ):
-		try:
-			return CvScreensInterface.productionChooserScreen.isBusy()
-		except:
-			return False
-
 	def isMapClickMode(self):
 		return self.bTerritorialInfluenceMode or self.bPioneerPlanMode or self.bPrivateBuildMode
 
@@ -14750,6 +14754,7 @@ class CvMainInterface:
 			self.updateStopAutomation()
 		except:
 			pass
+		WtpPopupCenter.update() # (col_dragger)
 		# the weather (drifting fog) over the plots of the colony goes away in the city screen and comes back on the map
 		try:
 			self.updateCityWeather()

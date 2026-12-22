@@ -752,6 +752,8 @@ extern int wtpGetWidgetHelpType();
 extern void wtpSetHideGameHelp(bool b);
 extern void wtpSetInternalHelp(bool b);
 extern void wtpSetHideYieldHelp(bool b);
+extern void wtpSetPopupCenter(bool bNewValue); // (CvDLLButtonPopup.cpp)
+extern void wtpPopupCenterTick();
 extern bool wtpIsDiplomacyUp();
 std::wstring CyGame::getWidgetHelpText() const
 {
@@ -852,6 +854,16 @@ bool CyGame::wtpIsOtherPopupPending() const
 void CyGame::setHideGameHelp(bool bNewValue)
 {
 	wtpSetHideGameHelp(bNewValue);
+}
+
+void CyGame::setPopupCenter(bool bNewValue)
+{
+	wtpSetPopupCenter(bNewValue);
+}
+
+void CyGame::updatePopupCenter()
+{
+	wtpPopupCenterTick();
 }
 
 void CyGame::setHideYieldHelp(bool bNewValue)

@@ -10383,6 +10383,28 @@
 		<Hungarian>A hozzárendelt kereskedelmi útvonalai is törlődnek.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_CENTER_POPUPS</Tag>
+		<English>Popups in the middle of the screen</English>
+		<Portuguese>Janelas do jogo no meio da tela</Portuguese>
+		<French>Fenêtres du jeu au milieu de l'écran</French>
+		<German>Popups in der Bildschirmmitte</German>
+		<Italian>Finestre del gioco al centro dello schermo</Italian>
+		<Spanish>Ventanas emergentes en el centro de la pantalla</Spanish>
+		<Russian>Всплывающие окна в центре экрана</Russian>
+		<Hungarian>Felugró ablakok a képernyő közepén</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_CENTER_POPUPS_HELP</Tag>
+		<English>col_dragger: The popups that the game opens at the top right (go to, professions, events, messages) are moved to the middle of the screen. The mouse cursor goes there too, to the first line that can be clicked.</English>
+		<Portuguese>col_dragger: as janelas que o jogo abre no canto superior direito (ir para, profissões, eventos, mensagens) são movidas para o meio da tela. O cursor do mouse também vai para lá, para a primeira linha clicável.</Portuguese>
+		<French>col_dragger : les fenêtres que le jeu ouvre en haut à droite (aller à, professions, événements, messages) sont déplacées au milieu de l'écran. Le curseur de la souris y va aussi, sur la première ligne cliquable.</French>
+		<German>col_dragger: Die Popups, die das Spiel oben rechts öffnet (Gehe zu, Berufe, Ereignisse, Meldungen), werden in die Bildschirmmitte verschoben. Der Mauszeiger springt mit, auf die erste anklickbare Zeile.</German>
+		<Italian>col_dragger: le finestre che il gioco apre in alto a destra (vai a, professioni, eventi, messaggi) vengono spostate al centro dello schermo. Ci va anche il cursore del mouse, sulla prima riga cliccabile.</Italian>
+		<Spanish>col_dragger: las ventanas que el juego abre arriba a la derecha (ir a, profesiones, sucesos, mensajes) se mueven al centro de la pantalla. El cursor del ratón va también allí, a la primera línea en la que se puede hacer clic.</Spanish>
+		<Russian>col_dragger: Окна, которые игра открывает справа вверху (перемещение, профессии, события, сообщения), переносятся в центр экрана. Курсор мыши переходит туда же, на первую строку, которую можно выбрать.</Russian>
+		<Hungarian>col_dragger: A játék által jobbra fent megnyitott felugró ablakok (ugrás, szakmák, események, üzenetek) a képernyő közepére kerülnek. Az egérkurzor is odaugrik, az első kattintható sorra.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY</Tag>
 		<English>Tooltip delay:</English>
 		<Portuguese>Atraso das dicas:</Portuguese>

@@ -1589,5 +1589,8 @@ inline bool CvPlayer::is(CivCategoryTypes eCivCategory) const
 bool wtpDiplomacyPlaceAvailable(int iPlayer);
 void wtpDiplomacyShowPlace(int iPlayer);
 void wtpDiplomacyMinimapTick();
+// WTP: popups in the middle of the screen (CvDLLButtonPopup.cpp)
+void wtpSetPopupCenter(bool bNewValue);
+void wtpPopupCenterTick();
 
 #endif

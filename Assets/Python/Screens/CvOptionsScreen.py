@@ -301,6 +301,11 @@ class CvOptionsScreen:
 				tab.setToolTip(szWidgetName, szHelp)
 				i += 1
 
+		# WTP: col_dragger: the popups of the game in the middle of the screen instead of at the top right (no player option of the game: WtpPopupCenter.py).
+		# It stands below the last player option
+		import WtpPopupCenter
+		tab.attachCheckBox("GameVBox2", "CenterPopupsCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_CENTER_POPUPS", ()), self.callbackIFace, "handleCenterPopupsClicked", "CenterPopupsCheckBox", WtpPopupCenter.bOn)
+		tab.setToolTip("CenterPopupsCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_CENTER_POPUPS_HELP", ()))
 
 		tab.attachSpacer("GameOuterVBox")
 

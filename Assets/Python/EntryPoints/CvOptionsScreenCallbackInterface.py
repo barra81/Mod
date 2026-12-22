@@ -94,6 +94,13 @@ def handleTipQuickClicked ( argsList ):
 		pass
 	return 1
 
+def handleCenterPopupsClicked ( argsList ):
+	"col_dragger: the popups of the game in the middle of the screen instead of at the top right"
+	bValue, szName = argsList
+	import WtpPopupCenter
+	WtpPopupCenter.setOn(bValue)
+	return 1
+
 def handleTipAutoFreezeClicked ( argsList ):
 	"WTP: the tooltip of an activated unit is frozen until the unit gets an order"
 	bValue, szName = argsList
