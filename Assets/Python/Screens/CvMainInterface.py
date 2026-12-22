@@ -504,6 +504,7 @@ class CvMainInterface:
 	bForceTradeTip = False # the tooltip of a good is made although the cursor is not on its picture (refreshTradeTips)
 	dWarLines = {} # the line "At war with ..." in the tooltips of units: text without colors -> the player (nation)
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
+	dStockLines = {} # the line "in circulation" (all colonies and cargo) in the tooltips: text without colors -> the good
 	iTradeTipYield = -1
 	szTradeTipText = u""
 	iTradeFrameCity = -1 # the colony of the import / export window that the frame belongs to
@@ -7234,7 +7235,7 @@ class CvMainInterface:
 			dDetails = self.dTipDetails
 		aStops = []
 		for k in range(len(aszParas)):
-			if dDetails.has_key(k) or self.dTraderLines.has_key(self.normTipText(aszParas[k])) or self.dNetLines.has_key(self.normTipText(aszParas[k])):
+			if dDetails.has_key(k) or self.dTraderLines.has_key(self.normTipText(aszParas[k])) or self.dNetLines.has_key(self.normTipText(aszParas[k])) or self.dStockLines.has_key(self.normTipText(aszParas[k])):
 				aStops.append(k)
 		return aStops
 
@@ -7256,6 +7257,8 @@ class CvMainInterface:
 					return szTrader
 			if self.dNetLines.has_key(self.normTipText(aszParas[iPara])):
 				return self.getNetHelpText(iYield)
+			if self.dStockLines.has_key(self.normTipText(aszParas[iPara])):
+				return self.getStockHelpText(iYield)
 		return szDetail
 
 	# the child tooltip of the line of a colony in the tooltip of a good (import / export window): the name of the colony, its export settings
@@ -8719,6 +8722,9 @@ class CvMainInterface:
 		elif iPara >= 0 and iSel < 0 and self.dTraderWin.has_key(self.aFrozen[iFz][0]) and self.dNetLines.has_key(self.normTipText(aszTopParas[iPara])):
 			# the line "all colonies, net per turn" in the tooltip of a good: what the sum means (consumption already deducted)
 			self.showSecondTip(screen, self.getNetHelpText(self.dTraderWin[self.aFrozen[iFz][0]]), iCY, tTop, iFz)
+		elif iPara >= 0 and iSel < 0 and self.dTraderWin.has_key(self.aFrozen[iFz][0]) and self.dStockLines.has_key(self.normTipText(aszTopParas[iPara])):
+			# the line "in circulation" in the tooltip of a good: the stock of every colony and what is in transport
+			self.showSecondTip(screen, self.getStockHelpText(self.dTraderWin[self.aFrozen[iFz][0]]), iCY, tTop, iFz)
 		elif tWp is not None and tWp["paras"].has_key(iPara):
 			# a line of waypoints: the list of the waypoints, or the choices of a waypoint (the one chosen with the wheel in yellow)
 			if bWpRow:
@@ -11054,6 +11060,59 @@ class CvMainInterface:
 			pass
 		return szText
 
+	# the goods of the player that are in transport: the cargo of his units (ships, wagons ...), without the treasures
+	def getCargoAmount( self, iYield ):
+		iCargo = 0
+		try:
+			pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
+			(loopUnit, iter) = pPlayer.firstUnit()
+			while loopUnit:
+				if loopUnit.getYield() == iYield and loopUnit.getYieldStored() > 0 and not gc.getUnitInfo(loopUnit.getUnitType()).isTreasure():
+					iCargo += loopUnit.getYieldStored()
+				(loopUnit, iter) = pPlayer.nextUnit(iter)
+		except:
+			pass
+		return iCargo
+
+	# the line "in circulation" of the tooltip of a good: the stock of all colonies and the cargo of the units together
+	def getTotalStockNote( self, iYield ):
+		try:
+			pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
+			iStock = 0
+			(loopCity, iter) = pPlayer.firstCity(False)
+			while loopCity:
+				iStock += loopCity.getYieldStored(iYield)
+				(loopCity, iter) = pPlayer.nextCity(iter, False)
+			szLine = localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK", (iStock + self.getCargoAmount(iYield),)) + u" " + unichr(gc.getYieldInfo(iYield).getChar())
+			self.dStockLines[self.normTipText(szLine)] = iYield
+			return szLine
+		except:
+			return u""
+
+	# the child tooltip of that line: the stock of every colony that has some (the biggest first) and the rest: what is in transport
+	def getStockHelpText( self, iYield ):
+		szText = localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK_HELP", ())
+		try:
+			pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
+			aStocks = []
+			(loopCity, iter) = pPlayer.firstCity(False)
+			while loopCity:
+				iStock = loopCity.getYieldStored(iYield)
+				if iStock > 0:
+					aStocks.append((-iStock, loopCity.getName()))
+				(loopCity, iter) = pPlayer.nextCity(iter, False)
+			aStocks.sort()
+			aLines = []
+			for (iNeg, szName) in aStocks[:20]:
+				aLines.append(szName + u": " + unicode(-iNeg))
+			if len(aStocks) > 20:
+				aLines.append(u"...")
+			aLines.append(localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT", (self.getCargoAmount(iYield),)))
+			szText += u"\n" + u"\n".join(aLines)
+		except:
+			pass
+		return szText
+
 	# the line "all colonies: +N per turn" of the tooltip of a good (import / export window)
 	def getTotalNetNote( self, iYield ):
 		try:
@@ -11095,6 +11154,10 @@ class CvMainInterface:
 					szTotal = self.getTotalNetNote(iYield)
 					if len(szTotal) > 0:
 						szText = szText + u"\n" + szTotal
+					# (above it: the amount of the good in circulation, with the stocks of the colonies as child tooltip)
+					szStock = self.getTotalStockNote(iYield)
+					if len(szStock) > 0 and len(szTotal) > 0:
+						szText = szText[:len(szText) - len(szTotal)] + szStock + u"\n" + szTotal
 					self.iTradeTipYield = iYield
 					self.szTradeTipText = szText
 		except:

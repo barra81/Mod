@@ -8204,6 +8204,24 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Russian>В обращении: %d1 (из них %d2 в грузе)</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK</Tag>
+		<English>All colonies and cargo, in circulation: %d1</English>
+		<German>Alle Kolonien und Fracht, im Umlauf: %d1</German>
+		<Russian>Все колонии и грузы, в обращении: %d1</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK_HELP</Tag>
+		<English>All your goods of this kind that are in circulation: the stock in the warehouses of your colonies and what your units carry. The list shows the stock of every colony and, as the last line, what is in transport.</English>
+		<German>Alle deine Waren dieser Art im Umlauf: der Lagerbestand in den Lagerhäusern deiner Kolonien und was deine Einheiten transportieren. Die Liste zeigt den Lagerbestand jeder Kolonie und als letzte Zeile, was im Transport ist.</German>
+		<Russian>Все ваши товары этого вида в обращении: запасы на складах колоний и то, что везут ваши юниты. В списке — запас каждой колонии, а в последней строке — то, что находится в перевозке.</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT</Tag>
+		<English>In transport: %d1</English>
+		<German>Im Transport: %d1</German>
+		<Russian>В перевозке: %d1</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_TRADERS_NET_ALL</Tag>
 		<English>All colonies, net per turn: %s1</English>
 		<German>Alle Kolonien, netto pro Runde: %s1</German>
