@@ -35,6 +35,94 @@
 		<Hungarian>Minden körben a kormányzó megvizsgálja, hogy mit lenne a legcélszerűbb előállítani. Könnyedén megváltoztathatja a termelést, hogy a lehető legjobbat hozza ki a helyzetből, ha valami megváltozik.[PARAGRAPH:2]Megjegyzés: a kéréseid csak irányelvek. Ha a jövőbeni változások miatt a kért áruk nem lesznek elérhetők, a kormányzó átállítja a termelést a lehető legjobbra. Ha a kérésed később újra teljesíthetővé válik, a kormányzó emlékezni fog rá és folytatja a termelést.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_POPUP_IMPORT_LAND</Tag>
+		<English>Land</English>
+		<Portuguese>Terra</Portuguese>
+		<French>Terre</French>
+		<German>Land</German>
+		<Italian>Terra</Italian>
+		<Spanish>Tierra</Spanish>
+		<Russian>Суша</Russian>
+		<Hungarian>Szárazföld</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_IMPORT_LAND_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Land transports only[COLOR_REVERT][NEWLINE]The goods are requested by land transports only. The route is invisible for ships. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente transportes terrestres[COLOR_REVERT][NEWLINE]As mercadorias são pedidas somente por transportes terrestres. A rota é invisível para navios. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Transports terrestres seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont demandées que par les transports terrestres. La route est invisible pour les navires. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Nur Landtransporter[COLOR_REVERT][NEWLINE]Die Ware wird nur von Landtransportern angefordert. Für Schiffe ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo trasporti terrestri[COLOR_REVERT][NEWLINE]Le merci sono richieste solo dai trasporti terrestri. La rotta è invisibile per le navi. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo transportes terrestres[COLOR_REVERT][NEWLINE]Las mercancías solo las piden los transportes terrestres. La ruta es invisible para los barcos. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Только наземный транспорт[COLOR_REVERT][NEWLINE]Товары запрашиваются только наземным транспортом. Для кораблей маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak szárazföldi szállítóeszközök[COLOR_REVERT][NEWLINE]Az árut csak szárazföldi szállítóeszközök kapják meg feladatként. Az útvonal a hajók számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_IMPORT_SEA</Tag>
+		<English>Sea</English>
+		<Portuguese>Mar</Portuguese>
+		<French>Mer</French>
+		<German>See</German>
+		<Italian>Mare</Italian>
+		<Spanish>Mar</Spanish>
+		<Russian>Море</Russian>
+		<Hungarian>Tenger</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_IMPORT_SEA_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Ships only[COLOR_REVERT][NEWLINE]The goods are requested by ships only. The route is invisible for land transports. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente navios[COLOR_REVERT][NEWLINE]As mercadorias são pedidas somente por navios. A rota é invisível para transportes terrestres. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Navires seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont demandées que par les navires. La route est invisible pour les transports terrestres. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Nur Schiffe[COLOR_REVERT][NEWLINE]Die Ware wird nur von Schiffen angefordert. Für Landtransporter ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo navi[COLOR_REVERT][NEWLINE]Le merci sono richieste solo dalle navi. La rotta è invisibile per i trasporti terrestri. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo barcos[COLOR_REVERT][NEWLINE]Las mercancías solo las piden los barcos. La ruta es invisible para los transportes terrestres. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Только корабли[COLOR_REVERT][NEWLINE]Товары запрашиваются только кораблями. Для наземного транспорта маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak hajók[COLOR_REVERT][NEWLINE]Az árut csak hajók kapják meg feladatként. Az útvonal a szárazföldi szállítóeszközök számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_EXPORT_LAND</Tag>
+		<English>Land</English>
+		<Portuguese>Terra</Portuguese>
+		<French>Terre</French>
+		<German>Land</German>
+		<Italian>Terra</Italian>
+		<Spanish>Tierra</Spanish>
+		<Russian>Суша</Russian>
+		<Hungarian>Szárazföld</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_EXPORT_LAND_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Land transports only[COLOR_REVERT][NEWLINE]The goods are offered to land transports only. The route is invisible for ships. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente transportes terrestres[COLOR_REVERT][NEWLINE]As mercadorias são oferecidas somente a transportes terrestres. A rota é invisível para navios. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Transports terrestres seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont proposées qu'aux transports terrestres. La route est invisible pour les navires. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Nur Landtransporter[COLOR_REVERT][NEWLINE]Die Ware wird nur Landtransportern angeboten. Für Schiffe ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo trasporti terrestri[COLOR_REVERT][NEWLINE]Le merci sono offerte solo ai trasporti terrestri. La rotta è invisibile per le navi. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo transportes terrestres[COLOR_REVERT][NEWLINE]Las mercancías solo se ofrecen a los transportes terrestres. La ruta es invisible para los barcos. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Только наземный транспорт[COLOR_REVERT][NEWLINE]Товары предлагаются только наземному транспорту. Для кораблей маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak szárazföldi szállítóeszközök[COLOR_REVERT][NEWLINE]Az áru csak szárazföldi szállítóeszközök számára elérhető. Az útvonal a hajók számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_EXPORT_SEA</Tag>
+		<English>Sea</English>
+		<Portuguese>Mar</Portuguese>
+		<French>Mer</French>
+		<German>See</German>
+		<Italian>Mare</Italian>
+		<Spanish>Mar</Spanish>
+		<Russian>Море</Russian>
+		<Hungarian>Tenger</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_POPUP_EXPORT_SEA_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Ships only[COLOR_REVERT][NEWLINE]The goods are offered to ships only. The route is invisible for land transports. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente navios[COLOR_REVERT][NEWLINE]As mercadorias são oferecidas somente a navios. A rota é invisível para transportes terrestres. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Navires seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont proposées qu'aux navires. La route est invisible pour les transports terrestres. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Nur Schiffe[COLOR_REVERT][NEWLINE]Die Ware wird nur Schiffen angeboten. Für Landtransporter ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo navi[COLOR_REVERT][NEWLINE]Le merci sono offerte solo alle navi. La rotta è invisibile per i trasporti terrestri. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo barcos[COLOR_REVERT][NEWLINE]Las mercancías solo se ofrecen a los barcos. La ruta es invisible para los transportes terrestres. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Только корабли[COLOR_REVERT][NEWLINE]Товары предлагаются только кораблям. Для наземного транспорта маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak hajók[COLOR_REVERT][NEWLINE]Az áru csak hajók számára elérhető. Az útvonal a szárazföldi szállítóeszközök számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_POPUP_IMPORT_TITLE</Tag>
 		<English>[COLOR_SELECTED_TEXT]%s1_city[COLOR_REVERT][PARAGRAPH:2]Select imports, exports, minimum and maximum goods stored (Read Colopedia's concept page [COLOR_HIGHLIGHT_TEXT]Transport Automation[COLOR_REVERT] to learn how to use this.) :[NEWLINE]</English>
 		<Portuguese>[COLOR_SELECTED_TEXT]%s1_city[COLOR_REVERT][PARAGRAPH:2]Selecione importações, exportações, mínimo e máximo de mercadorias armazenadas (leia a página conceitual da Colopedia [COLOR_HIGHLIGHT_TEXT]Automação de transporte[COLOR_REVERT] para aprender como usar isso.) :[NEWLINE]</Portuguese>
@@ -163,6 +251,72 @@
 		<Spanish>[COLOR_HIGHLIGHT_TEXT]Activación/desactivación automática de la exportación al inicio del turno[COLOR_REVERT][PARAGRAPH:2]Un número elevado de rutas comerciales ralentiza el juego. Esta característica permite desactivar las rutas comerciales cuando no hay nada que transportar.[PARAGRAPH:2]Recuerda que el reinicio de las exportaciones no tendrá efecto hasta el siguiente turno. Esto significa que no es adecuado para los casos en los que se importa y exporta al mismo tiempo.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Включение/выключение автоматического экспорта в начале каждого хода[COLOR_REVERT][PARAGRAPH:2]Большое количество торговых путей замедляет игру. Эта функция позволяет отключать торговые пути, когда нечего перевозить.[PARAGRAPH:2]Помните, что перезапуск экспорта не вступит в силу до следующего хода. Это означает, что он не очень подходит для случаев, когда вы импортируете и экспортируете одновременно.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Az Export BE/KI kapcsolása a kör elején[COLOR_REVERT][PARAGRAPH:2]A nagyszámú kereskedelmi útvonal lelassítja a játékot. Ez a funkció lehetővé teszi a kereskedelmi útvonalak letiltását, ha nincs mit szállítani.[PARAGRAPH:2]Ne feledd, hogy az exportálás újraindítása csak a következő körben lép érvénybe. Ez azt jelenti, hogy nem alkalmas olyan esetekben, amikor egyszerre importálsz és exportálsz.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WIN_IMPORT_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Import this good[COLOR_REVERT][NEWLINE]Left: import limit[NEWLINE]While importing, no transport can make the warehouse exceed this amount.[NEWLINE]0 means no limit.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Importar este bem[COLOR_REVERT][NEWLINE]Esquerda: limite de importação[NEWLINE]Durante a importação, nenhum transporte pode fazer com que o armazém exceda esse valor.[NEWLINE]0 significa que não há limite.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Importer cette bien[COLOR_REVERT][NEWLINE]A gauche : limite d'importation[NEWLINE]Pendant l'importation, aucun transport ne peut faire dépasser ce montant à l'entrepôt.[NEWLINE]0 signifie aucune limite.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Güter importieren[COLOR_REVERT][NEWLINE]Links: Obergrenze für Importe[NEWLINE]Wenn importiert wird, kann der Lagerbestand durch ankommende Transporte nicht überschritten werden.[NEWLINE]0 bedeutet keine Einschränkungen.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Importa questo merce[COLOR_REVERT][NEWLINE]Sinistra: limite di importazione[NEWLINE]Durante l'importazione, nessun trasporto può far superare al magazzino questa quantità.[NEWLINE]0 significa nessun limite.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Importar esta mercancía[COLOR_REVERT][NEWLINE]Izquierda: límite de importación[NEWLINE]Durante la importación, ningún transporte puede hacer que el almacén supere esta cantidad.[NEWLINE]0 significa que no hay límite.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Импортировать этот товар[COLOR_REVERT][NEWLINE]Ограничение на импорт[NEWLINE]При импорте ни один транспорт не может превысить это количество на складе.[NEWLINE]0 означает отсутствие ограничений.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Áru Importja[COLOR_REVERT][NEWLINE]Balra: import limit[NEWLINE]Amíg importálva van, nem lehet a beállított raktárkészletet meghaladni.[NEWLINE]0 jelentése, hogy nincs limit.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WIN_FEEDER_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Import feeder[COLOR_REVERT][NEWLINE]Turn import on at 75%[NEWLINE]Turn import off at 100%[NEWLINE]Compared to the maintain level (the number left of Export)</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Gestor de Importação[COLOR_REVERT][NEWLINE]Ativar importação em 75%[NEWLINE]Desativar importação em 100%[NEWLINE]Em comparação com o nível a manter (o número à esquerda de Exportar)</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Gestionnaire d'importation[COLOR_REVERT][NEWLINE]Démarre l'importation à 75%[NEWLINE]Arrête l'importation à 100%[NEWLINE]Par rapport au niveau de maintien (le nombre à gauche d'Exporter)</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Importsteuerung[COLOR_REVERT][NEWLINE]Schaltet Import bei 75% an[NEWLINE]Schaltet Import bei 100% aus[NEWLINE]In Relation zum einzuhaltenden Lagerbestand (Zahl links neben Export)</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Import feeder[COLOR_REVERT][NEWLINE]Attiva l'importazione al 75%[NEWLINE]Disattiva l'importazione al 100%[NEWLINE]Rispetto al livello da mantenere (il numero a sinistra di Esporta)</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Alimentador de importación[COLOR_REVERT][NEWLINE]Activar la importación al 75%[NEWLINE]Desactivar la importación al 100%[NEWLINE]En comparación con el nivel a mantener (el número a la izquierda de Exportar)</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Фидер импорта[COLOR_REVERT][NEWLINE]Включить импорт при 75%[NEWLINE]Выключить импорт при 100%[NEWLINE]Относительно поддерживаемого уровня (число слева от «Экспорт»)</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Import beállítás[COLOR_REVERT][NEWLINE]Import elindítása 75%-nál[NEWLINE]Import leállítása 100%-nál[NEWLINE]A fenntartandó szinthez képest (az Export melletti bal oldali szám)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_IMPORT_GOOD_TITLE</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Import %s1 %s2[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Importar %s1 %s2[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Importer %s1 %s2[COLOR_REVERT]</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]%s1 %s2 importieren[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Importa %s1 %s2[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Importar %s1 %s2[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Импорт: %s1 %s2[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Import: %s1 %s2[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_EXPORT_GOOD_TITLE</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Export %s1 %s2[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Exportar %s1 %s2[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Exporter %s1 %s2[COLOR_REVERT]</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]%s1 %s2 exportieren[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Esporta %s1 %s2[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Exportar %s1 %s2[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Экспорт: %s1 %s2[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Export: %s1 %s2[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WIN_EXPORT_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Export this good[COLOR_REVERT][NEWLINE]Left: maintain level[NEWLINE]Import if warehouse is below this level or export if warehouse exceeds this level.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Exportar este bem[COLOR_REVERT][NEWLINE]Esquerda: manter o nível[NEWLINE]Importar se o armazém estiver abaixo deste nível ou exportar se o armazém exceder este nível.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Exporter ce bien[COLOR_REVERT][NEWLINE]Gauche : maintenir le niveau[NEWLINE]Importer si l'entrepôt est inférieur à ce niveau ou exporter si l'entrepôt dépasse ce niveau.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Güter exportieren[COLOR_REVERT][NEWLINE]Links: Lagerbestand einhalten[NEWLINE]Importieren, wenn der Lagerbestand unterhalb dieser Schwelle liegt.[NEWLINE]Exportieren, wenn der Lagerbestand oberhalb dieser Schwelle liegt.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Esporta questo bene[COLOR_REVERT][NEWLINE]Sinistra: mantenere il livello[NEWLINE]Importa se il magazzino è sotto questo livello o esporta se il magazzino supera questo livello.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Exportar este bien[COLOR_REVERT][NEWLINE]Izquierda: mantener el nivel[NEWLINE]Importar si el almacén está por debajo de este nivel o exportar si el almacén supera este nivel.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Экспортировать этот товар[COLOR_REVERT][NEWLINE]Поддерживать уровень[NEWLINE]Импортировать, если количество на складе ниже этого уровня; экспортировать, если количество на складе превышает этот уровень</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Áru Exportja[COLOR_REVERT][NEWLINE]Balra: szint fenntartása[NEWLINE]Importálás, ha a raktár ezen szint alatt van, vagy exportálás, ha a raktár meghaladja ezt a szintet.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WIN_AUTO_EXPORT_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Automatic turn export ON/OFF at turn start[COLOR_REVERT][NEWLINE]A high number of trade routes slows down the game. This feature allows disabling trade routes when there's nothing to transport.[NEWLINE]Remember that restarting exports won't take effect until the next turn. This means it isn't well suited for cases where you both import and export at the same time.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Ativar/desativar exportação automática no início do turno[COLOR_REVERT][NEWLINE]Um grande número de rotas comerciais torna o jogo mais lento. Este recurso permite desativar rotas comerciais quando não há nada para transportar.[NEWLINE]Lembre-se de que reiniciar as exportações não terá efeito até o próximo turno. Isso significa que não é adequado para casos em que você importa e exporta ao mesmo tempo.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Activation/désactivation automatique des exportations au début du tour [COLOR_REVERT][NEWLINE]Un nombre élevé de routes commerciales ralentit le jeu. Cette fonctionnalité permet de désactiver les routes commerciales lorsqu'il n'y a rien à transporter.[NEWLINE]N'oubliez pas que le redémarrage des exportations ne prend effet qu'au tour suivant. Cela signifie qu'elle n'est pas bien adaptée aux cas où vous importez et exportez en même temps.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Automatisches Ein- und Ausschalten des Exports bei Rundenbeginn[COLOR_REVERT][NEWLINE]Da eine hohe Anzahl von Handelsrouten das Spiel verlangsamt, ermöglicht diese Funktion es, Handelsrouten zu deaktivieren, wenn es nichts zu transportieren gibt.[NEWLINE]Denken Sie daran, dass das erneute Starten der Exporte erst in der nächsten Runde wirksam wird. Das heißt, es ist nicht gut geeignet für Fälle, in denen Sie gleichzeitig importieren und exportieren.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Automatico attiva/disattiva le esportazioni all'inizio del turno[COLOR_REVERT][NEWLINE]Un alto numero di rotte commerciali rallenta il gioco. Questa funzione permette di disabilitare le rotte commerciali quando non c'è nulla da trasportare.[NEWLINE]Ricorda che il riavvio delle esportazioni non avrà effetto fino al turno successivo. Questo significa che non è adatto ai casi in cui si importa e si esporta allo stesso tempo.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Activación/desactivación automática de la exportación al inicio del turno[COLOR_REVERT][NEWLINE]Un número elevado de rutas comerciales ralentiza el juego. Esta característica permite desactivar las rutas comerciales cuando no hay nada que transportar.[NEWLINE]Recuerda que el reinicio de las exportaciones no tendrá efecto hasta el siguiente turno. Esto significa que no es adecuado para los casos en los que se importa y exporta al mismo tiempo.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Включение/выключение автоматического экспорта в начале каждого хода[COLOR_REVERT][NEWLINE]Большое количество торговых путей замедляет игру. Эта функция позволяет отключать торговые пути, когда нечего перевозить.[NEWLINE]Помните, что перезапуск экспорта не вступит в силу до следующего хода. Это означает, что он не очень подходит для случаев, когда вы импортируете и экспортируете одновременно.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Az Export BE/KI kapcsolása a kör elején[COLOR_REVERT][NEWLINE]A nagyszámú kereskedelmi útvonal lelassítja a játékot. Ez a funkció lehetővé teszi a kereskedelmi útvonalak letiltását, ha nincs mit szállítani.[NEWLINE]Ne feledd, hogy az exportálás újraindítása csak a következő körben lép érvénybe. Ez azt jelenti, hogy nem alkalmas olyan esetekben, amikor egyszerre importálsz és exportálsz.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TRADE_ROUTES_MAIN_TABLE</Tag>

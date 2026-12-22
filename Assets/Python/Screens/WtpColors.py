@@ -1,5 +1,6 @@
 ## WTP: the colors of import, export and the raw material states: THE one place for them. Everything that marks goods as exported, imported,
 ## scarce or missing uses these values, in python through code() / tag(), and the same numbers are in these other places:
+##  - the legends of the tooltips (CIV4GameText_TAC_utf8.xml: TXT_KEY_WTP_TIP_STORED_COLORS, ..._PRODUCED_COLORS, ..._PRODUCED_LEGEND_*: [COLOR:r:g:b:a])
 ##  - the frames around the goods of the import / export window (Assets/Art/interface/screens/traderoutes/WTPFrame*.dds: textures of one pixel)
 ## If a value changes here, the XML legends and the frame textures have to change with it (see the table in the description of the commit
 ## that introduced this file).

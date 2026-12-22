@@ -134,6 +134,16 @@ void CyCityPythonInterface5(python::class_<CyCity>& x)
 		// R&R mod, vetiarvind, max yield import limit - end
 		// transport feeder - start - Nightinggale
 		.def("isImportFeeder", &CyCity::isImportFeeder, "bool isImportFeeder(int /*YieldTypes*/ eYield) const")
+		.def("isAutoExport", &CyCity::isAutoExport, "bool isAutoExport(int /*YieldTypes*/ eYield) const")
+		.def("getImportDomains", &CyCity::getImportDomains, "int getImportDomains(int /*YieldTypes*/ eYield) const")
+		.def("getExportDomains", &CyCity::getExportDomains, "int getExportDomains(int /*YieldTypes*/ eYield) const")
+		.def("isAutoMarketImport", &CyCity::isAutoMarketImport, "bool isAutoMarketImport() const")
+		.def("isStorageOverfillOk", &CyCity::isStorageOverfillOk, "bool isStorageOverfillOk() const") // WTP
+		.def("getStorageLossSellPercentage", &CyCity::getStorageLossSellPercentage, "int getStorageLossSellPercentage() const") // WTP
+		.def("isMarketDemandYield", &CyCity::isMarketDemandYield, "bool isMarketDemandYield(int /*YieldTypes*/ eYield) const")
+		.def("getMarketImportMaintain", &CyCity::getMarketImportMaintain, "int getMarketImportMaintain(int /*YieldTypes*/ eYield) const - level of the automatic market import, -1 if the market does not ask for the good")
+		.def("getMarketImportLimit", &CyCity::getMarketImportLimit, "int getMarketImportLimit(int /*YieldTypes*/ eYield) const - import limit of the automatic market import, -1 if the market does not ask for the good")
+		.def("isYieldInTradeRouteCondensedList", &CyCity::isYieldInTradeRouteCondensedList, "bool isYieldInTradeRouteCondensedList(int /*YieldTypes*/ eYield) const")
 		.def("isAutoImportStopped", &CyCity::isAutoImportStopped, "bool isAutoImportStopped(int /*YieldTypes*/ eYield) const")
 		.def("getAutoMaintainThreshold", &CyCity::getAutoMaintainThreshold, "int getAutoMaintainThreshold(int /*YieldTypes*/ eYield) const")
 		// transport feeder - end - Nightinggale

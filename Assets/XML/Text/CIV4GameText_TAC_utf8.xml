@@ -3502,6 +3502,714 @@
 		<Hungarian>Port Royal</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_EXPORT_OPTIONS</Tag>
+		<English>Export options</English>
+		<Portuguese>Opções de exportação</Portuguese>
+		<French>Options d'exportation</French>
+		<German>Export-Optionen</German>
+		<Italian>Opzioni di esportazione</Italian>
+		<Spanish>Opciones de exportación</Spanish>
+		<Russian>Параметры экспорта</Russian>
+		<Hungarian>Exportbeállítások</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_FAVORITE</Tag>
+		<English>Favorite</English>
+		<Portuguese>Favorito</Portuguese>
+		<French>Favori</French>
+		<German>Favorit</German>
+		<Italian>Preferito</Italian>
+		<Spanish>Favorito</Spanish>
+		<Russian>Избранное</Russian>
+		<Hungarian>Kedvenc</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_FAVORITE_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Favorite[COLOR_REVERT][NEWLINE]Marks this good as a favorite. The favorites view (drop down at the bottom right) lists only the favorite goods. Favorites apply to all cities and are saved with the game.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Favorito[COLOR_REVERT][NEWLINE]Marca esta mercadoria como favorita. A exibição de favoritos (lista suspensa no canto inferior direito) mostra só as mercadorias favoritas. Os favoritos valem para todas as cidades e são salvos com o jogo.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Favori[COLOR_REVERT][NEWLINE]Marque cette marchandise comme favorite. La vue des favoris (liste déroulante en bas à droite) ne montre que les marchandises favorites. Les favoris valent pour toutes les villes et sont enregistrés avec la partie.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Favorit[COLOR_REVERT][NEWLINE]Markiert diese Ware als Favorit. Die Favoritenansicht (Auswahlmenü unten rechts) zeigt nur die Favoriten. Favoriten gelten für alle Städte und werden mit dem Spielstand gespeichert.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Preferito[COLOR_REVERT][NEWLINE]Segna questa merce come preferita. La vista dei preferiti (elenco a discesa in basso a destra) mostra solo le merci preferite. I preferiti valgono per tutte le città e vengono salvati con la partita.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Favorito[COLOR_REVERT][NEWLINE]Marca esta mercancía como favorita. La vista de favoritos (lista desplegable abajo a la derecha) solo muestra las mercancías favoritas. Los favoritos valen para todas las ciudades y se guardan con la partida.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Избранное[COLOR_REVERT][NEWLINE]Отмечает этот товар как избранный. В режиме избранного (выпадающий список справа внизу) показываются только избранные товары. Избранное действует для всех городов и сохраняется вместе с игрой.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Kedvenc[COLOR_REVERT][NEWLINE]Kedvencnek jelöli ezt az árut. A kedvencek nézete (legördülő lista jobbra lent) csak a kedvenc árukat sorolja fel. A kedvencek minden városra érvényesek, és a játékkal együtt mentődnek.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_RAW_NOTE</Tag>
+		<English>Producing: %s1_Reason</English>
+		<Portuguese>Produção: %s1_Reason</Portuguese>
+		<French>Production : %s1_Reason</French>
+		<German>Produziert: %s1_Reason</German>
+		<Italian>Produzione: %s1_Reason</Italian>
+		<Spanish>Producción: %s1_Reason</Spanish>
+		<Russian>Производство: %s1_Reason</Russian>
+		<Hungarian>Termel: %s1_Reason</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_UNSAVED_1</Tag>
+		<English>Unsaved changes</English>
+		<Portuguese>Alterações não salvas</Portuguese>
+		<French>Changements non enregistrés</French>
+		<German>Nicht gespeicherte Änderungen</German>
+		<Italian>Modifiche non salvate</Italian>
+		<Spanish>Cambios sin guardar</Spanish>
+		<Russian>Несохранённые изменения</Russian>
+		<Hungarian>Nem mentett módosítások</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_UNSAVED_2</Tag>
+		<English>There are changes that are not saved yet. They only take effect when the window is closed with OK.</English>
+		<Portuguese>Há alterações que ainda não foram salvas. Elas só têm efeito se a janela for fechada com OK.</Portuguese>
+		<French>Des changements ne sont pas encore enregistrés. Ils ne prennent effet que si la fenêtre est fermée avec OK.</French>
+		<German>Es gibt Änderungen, die noch nicht gespeichert sind. Sie gelten nur, wenn das Fenster mit OK geschlossen wird.</German>
+		<Italian>Ci sono modifiche non ancora salvate. Hanno effetto solo se la finestra viene chiusa con OK.</Italian>
+		<Spanish>Hay cambios que aún no están guardados. Solo tienen efecto si la ventana se cierra con OK.</Spanish>
+		<Russian>Есть изменения, которые ещё не сохранены. Они вступят в силу, только если закрыть окно кнопкой «OK».</Russian>
+		<Hungarian>Vannak még nem mentett módosítások. Csak akkor lépnek érvénybe, ha az ablakot az OK gombbal zárod be.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_UNSAVED_OK_HELP</Tag>
+		<English>Apply the changes and close the window</English>
+		<Portuguese>Aplicar as alterações e fechar a janela</Portuguese>
+		<French>Appliquer les changements et fermer la fenêtre</French>
+		<German>Änderungen übernehmen und das Fenster schließen</German>
+		<Italian>Applica le modifiche e chiudi la finestra</Italian>
+		<Spanish>Aplicar los cambios y cerrar la ventana</Spanish>
+		<Russian>Применить изменения и закрыть окно</Russian>
+		<Hungarian>Módosítások alkalmazása és az ablak bezárása</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_UNSAVED_CLOSE</Tag>
+		<English>Close</English>
+		<Portuguese>Fechar</Portuguese>
+		<French>Fermer</French>
+		<German>Schließen</German>
+		<Italian>Chiudi</Italian>
+		<Spanish>Cerrar</Spanish>
+		<Russian>Закрыть</Russian>
+		<Hungarian>Bezárás</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_UNSAVED_CLOSE_HELP</Tag>
+		<English>The changes are discarded</English>
+		<Portuguese>As alterações são descartadas</Portuguese>
+		<French>Les changements sont abandonnés</French>
+		<German>Die Änderungen werden verworfen</German>
+		<Italian>Le modifiche vengono scartate</Italian>
+		<Spanish>Los cambios se descartan</Spanish>
+		<Russian>Изменения будут отброшены</Russian>
+		<Hungarian>A módosítások elvesznek</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_HINT</Tag>
+		<English>[COLOR:140:255:40:255]Shift + mouse wheel[COLOR_REVERT] over a number: +/- 50 ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 10), [COLOR:140:255:40:255]mouse wheel[COLOR_REVERT]: turns the page    [COLOR:140:255:40:255]Num 1-0[COLOR_REVERT]: view    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: cancel</English>
+		<Portuguese>[COLOR:140:255:40:255]Shift + roda do mouse[COLOR_REVERT] sobre um número: +/- 50 ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 10), [COLOR:140:255:40:255]roda do mouse[COLOR_REVERT]: muda a página    [COLOR:140:255:40:255]Num 1-0[COLOR_REVERT]: exibição    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: cancelar</Portuguese>
+		<French>[COLOR:140:255:40:255]Maj + molette[COLOR_REVERT] sur un nombre : +/- 50 ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT] : +/- 10), [COLOR:140:255:40:255]molette[COLOR_REVERT] : tourne la page    [COLOR:140:255:40:255]Num 1-0[COLOR_REVERT] : vue    [COLOR:140:255:40:255]Échap[COLOR_REVERT] : annuler</French>
+		<German>[COLOR:140:255:40:255]Umschalt + Mausrad[COLOR_REVERT] über einer Zahl: +/- 50 ([COLOR:140:255:40:255]Strg[COLOR_REVERT]: +/- 10), [COLOR:140:255:40:255]Mausrad[COLOR_REVERT]: blättert um    [COLOR:140:255:40:255]Num 1-0[COLOR_REVERT]: Ansicht    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: Abbrechen</German>
+		<Italian>[COLOR:140:255:40:255]Maiusc + rotellina del mouse[COLOR_REVERT] su un numero: +/- 50 ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 10), [COLOR:140:255:40:255]rotellina del mouse[COLOR_REVERT]: cambia pagina    [COLOR:140:255:40:255]Num 1-0[COLOR_REVERT]: vista    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: annulla</Italian>
+		<Spanish>[COLOR:140:255:40:255]Mayús + rueda del ratón[COLOR_REVERT] sobre un número: +/- 50 ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 10), [COLOR:140:255:40:255]rueda del ratón[COLOR_REVERT]: pasa la página    [COLOR:140:255:40:255]Núm 1-0[COLOR_REVERT]: vista    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: cancelar</Spanish>
+		<Russian>[COLOR:140:255:40:255]Shift + колесо мыши[COLOR_REVERT] над числом: +/- 50 ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 10), [COLOR:140:255:40:255]колесо мыши[COLOR_REVERT]: перелистывает страницу    [COLOR:140:255:40:255]Num 1-0[COLOR_REVERT]: режим    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: отмена</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Shift + egérgörgő[COLOR_REVERT] egy szám fölött: +/- 50 ([COLOR:140:255:40:255]Ctrl[COLOR_REVERT]: +/- 10), [COLOR:140:255:40:255]egérgörgő[COLOR_REVERT]: lapozás    [COLOR:140:255:40:255]Num 1-0[COLOR_REVERT]: nézet    [COLOR:140:255:40:255]Esc[COLOR_REVERT]: mégse</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_IMPORT_OPTIONS</Tag>
+		<English>Import options</English>
+		<Portuguese>Opções de importação</Portuguese>
+		<French>Options d'importation</French>
+		<German>Import-Optionen</German>
+		<Italian>Opzioni di importazione</Italian>
+		<Spanish>Opciones de importación</Spanish>
+		<Russian>Параметры импорта</Russian>
+		<Hungarian>Importbeállítások</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_MOVE_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Move window[COLOR_REVERT][NEWLINE]Moves the window; hold the button to keep moving. The arrow keys do the same. Shift: double steps, Ctrl: half steps, both: a third.[NEWLINE]Ctrl+Shift+Q: back to the default place.[NEWLINE]Position: %d1, %d2</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Mover janela[COLOR_REVERT][NEWLINE]Move a janela; segure o botão para continuar movendo. As setas fazem o mesmo. Shift: passos duplos, Ctrl: meios passos, ambos: um terço.[NEWLINE]Ctrl+Shift+Q: voltar ao lugar padrão.[NEWLINE]Posição: %d1, %d2</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Déplacer la fenêtre[COLOR_REVERT][NEWLINE]Déplace la fenêtre ; maintenez le bouton pour continuer. Les flèches font de même. Maj : pas doublés, Ctrl : pas réduits de moitié, les deux : un tiers.[NEWLINE]Ctrl+Maj+Q : retour à la place par défaut.[NEWLINE]Position : %d1, %d2</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Fenster verschieben[COLOR_REVERT][NEWLINE]Verschiebt das Fenster; Knopf gedrückt halten, um weiterzuschieben. Die Pfeiltasten machen dasselbe. Umschalt: doppelte Schritte, Strg: halbe Schritte, beide: ein Drittel.[NEWLINE]Strg+Umschalt+Q: zurück auf die Standardposition.[NEWLINE]Position: %d1, %d2</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Sposta finestra[COLOR_REVERT][NEWLINE]Sposta la finestra; tieni premuto il pulsante per continuare. Le frecce fanno lo stesso. Maiusc: passi doppi, Ctrl: mezzi passi, entrambi: un terzo.[NEWLINE]Ctrl+Maiusc+Q: torna alla posizione predefinita.[NEWLINE]Posizione: %d1, %d2</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Mover ventana[COLOR_REVERT][NEWLINE]Mueve la ventana; mantén el botón para seguir moviéndola. Las flechas hacen lo mismo. Mayús: pasos dobles, Ctrl: medios pasos, ambas: un tercio.[NEWLINE]Ctrl+Mayús+Q: volver al lugar normal.[NEWLINE]Posición: %d1, %d2</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Переместить окно[COLOR_REVERT][NEWLINE]Перемещает окно; удерживайте кнопку для непрерывного перемещения. Стрелки на клавиатуре делают то же самое. Shift: двойные шаги, Ctrl: половинные шаги, оба: треть шага.[NEWLINE]Ctrl+Shift+Q: вернуть на место по умолчанию.[NEWLINE]Положение: %d1, %d2</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Ablak mozgatása[COLOR_REVERT][NEWLINE]Mozgatja az ablakot; a gombot nyomva tartva tovább mozog. A nyílbillentyűk ugyanezt teszik. Shift: dupla lépések, Ctrl: fél lépések, mindkettő: harmad.[NEWLINE]Ctrl+Shift+Q: vissza az alapértelmezett helyre.[NEWLINE]Helyzet: %d1, %d2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PAGE</Tag>
+		<English>Page %d1 / %d2</English>
+		<Portuguese>Página %d1 / %d2</Portuguese>
+		<French>Page %d1 / %d2</French>
+		<German>Seite %d1 / %d2</German>
+		<Italian>Pagina %d1 / %d2</Italian>
+		<Spanish>Página %d1 / %d2</Spanish>
+		<Russian>Страница %d1 / %d2</Russian>
+		<Hungarian>Oldal: %d1 / %d2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PAGE_NEXT_HELP</Tag>
+		<English>Next page</English>
+		<Portuguese>Próxima página</Portuguese>
+		<French>Page suivante</French>
+		<German>Nächste Seite</German>
+		<Italian>Pagina successiva</Italian>
+		<Spanish>Página siguiente</Spanish>
+		<Russian>Следующая страница</Russian>
+		<Hungarian>Következő oldal</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PAGE_PREV_HELP</Tag>
+		<English>Previous page</English>
+		<Portuguese>Página anterior</Portuguese>
+		<French>Page précédente</French>
+		<German>Vorherige Seite</German>
+		<Italian>Pagina precedente</Italian>
+		<Spanish>Página anterior</Spanish>
+		<Russian>Предыдущая страница</Russian>
+		<Hungarian>Előző oldal</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET0_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Clear All[COLOR_REVERT][NEWLINE]Removes all import and export settings of this city.[NEWLINE][NEWLINE]Applies to all goods listed in the current view (the view chosen in the drop down at the bottom right, whatever it is), on all pages, not only to the ones visible on this page. Goods managed by Market automatic and goods whose automatic export you set by hand are not changed. The switch turns itself off when no good has automatic export any more.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Limpar tudo[COLOR_REVERT][NEWLINE]Remove todas as configurações de importação e exportação desta cidade.[NEWLINE][NEWLINE]Vale para todas as mercadorias da exibição atual (a escolhida na lista suspensa no canto inferior direito, seja qual for), em todas as páginas, não só para as visíveis nesta página. Mercadorias gerenciadas pelo Mercado automático e aquelas cuja exportação automática você definiu à mão não são alteradas. O interruptor se desliga sozinho quando nenhuma mercadoria tem mais exportação automática.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Tout effacer[COLOR_REVERT][NEWLINE]Retire tous les réglages d'importation et d'exportation de cette ville.[NEWLINE][NEWLINE]Vaut pour toutes les marchandises de la vue actuelle (celle choisie dans la liste déroulante en bas à droite, quelle qu'elle soit), sur toutes les pages, pas seulement pour celles visibles sur cette page. Les marchandises gérées par le Marché automatique et celles dont vous avez réglé l'exportation automatique à la main ne sont pas modifiées. L'interrupteur se coupe de lui-même quand plus aucune marchandise n'a d'exportation automatique.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Alles löschen[COLOR_REVERT][NEWLINE]Entfernt alle Import- und Export-Einstellungen dieser Stadt.[NEWLINE][NEWLINE]Gilt für alle Waren, die in der aktuellen Ansicht aufgelistet sind (die unten rechts im Auswahlmenü gewählte Ansicht, egal welche), auf allen Seiten, nicht nur für die auf dieser Seite sichtbaren. Waren, die von „Markt-Automatik" verwaltet werden, bleiben unverändert, ebenso Waren, bei denen du den automatischen Export von Hand gesetzt hast. Der Schalter geht von selbst aus, wenn keine Ware mehr automatischen Export hat.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Cancella tutto[COLOR_REVERT][NEWLINE]Toglie tutte le impostazioni di importazione ed esportazione di questa città.[NEWLINE][NEWLINE]Vale per tutte le merci della vista attuale (quella scelta nell'elenco a discesa in basso a destra, qualunque sia), su tutte le pagine, non solo per quelle visibili in questa pagina. Non cambiano le merci gestite dal Mercato automatico né quelle di cui hai impostato a mano l'esportazione automatica. L'interruttore si spegne da solo quando nessuna merce ha più l'esportazione automatica.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Borrar todo[COLOR_REVERT][NEWLINE]Quita todos los ajustes de importación y exportación de esta ciudad.[NEWLINE][NEWLINE]Vale para todas las mercancías de la vista actual (la elegida en la lista desplegable abajo a la derecha, sea cual sea), en todas las páginas, no solo para las visibles en esta página. No cambian las mercancías que gestiona Mercado automático ni aquellas cuya exportación automática fijaste a mano. El interruptor se apaga solo cuando ya ninguna mercancía tiene exportación automática.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Очистить всё[COLOR_REVERT][NEWLINE]Удаляет все настройки импорта и экспорта этого города.[NEWLINE][NEWLINE]Действует для всех товаров текущего режима просмотра (выбранного в выпадающем списке справа внизу, каким бы он ни был) на всех страницах, а не только на видимой. Товары, которыми управляет «Рыночная автоматика», и товары, у которых авто-экспорт задан вручную, не меняются. Переключатель выключается сам, когда ни у одного товара больше нет авто-экспорта.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Összes törlése[COLOR_REVERT][NEWLINE]Eltávolítja a város összes import- és exportbeállítását.[NEWLINE][NEWLINE]A jelenlegi nézetben (a jobbra lent, a legördülő listában választott nézetben, bármi legyen is az) felsorolt összes árura érvényes, minden oldalon, nem csak az ezen az oldalon láthatókra. Az Automatikus piac által kezelt áruk és azok, amelyek automatikus exportját kézzel állítottad be, nem változnak. A kapcsoló kikapcsol, ha már egyetlen árunak sincs automatikus exportja.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET1_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Import all goods[COLOR_REVERT][NEWLINE]Turns import on for all goods.[NEWLINE][NEWLINE]Applies to all goods listed in the current view (the view chosen in the drop down at the bottom right, whatever it is), on all pages, not only to the ones visible on this page.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Importar todas as mercadorias[COLOR_REVERT][NEWLINE]Liga a importação de todas as mercadorias.[NEWLINE][NEWLINE]Vale para todas as mercadorias da exibição atual (a escolhida na lista suspensa no canto inferior direito, seja qual for), em todas as páginas, não só para as visíveis nesta página.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Importer toutes les marchandises[COLOR_REVERT][NEWLINE]Active l'importation de toutes les marchandises.[NEWLINE][NEWLINE]Vaut pour toutes les marchandises de la vue actuelle (celle choisie dans la liste déroulante en bas à droite, quelle qu'elle soit), sur toutes les pages, pas seulement pour celles visibles sur cette page.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Alle Waren importieren[COLOR_REVERT][NEWLINE]Schaltet den Import für alle Waren ein.[NEWLINE][NEWLINE]Gilt für alle Waren, die in der aktuellen Ansicht aufgelistet sind (die unten rechts im Auswahlmenü gewählte Ansicht, egal welche), auf allen Seiten, nicht nur für die auf dieser Seite sichtbaren.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Importa tutte le merci[COLOR_REVERT][NEWLINE]Attiva l'importazione di tutte le merci.[NEWLINE][NEWLINE]Vale per tutte le merci della vista attuale (quella scelta nell'elenco a discesa in basso a destra, qualunque sia), su tutte le pagine, non solo per quelle visibili in questa pagina.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Importar todas las mercancías[COLOR_REVERT][NEWLINE]Activa la importación de todas las mercancías.[NEWLINE][NEWLINE]Vale para todas las mercancías de la vista actual (la elegida en la lista desplegable abajo a la derecha, sea cual sea), en todas las páginas, no solo para las visibles en esta página.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Импорт всех товаров[COLOR_REVERT][NEWLINE]Включает импорт для всех товаров.[NEWLINE][NEWLINE]Действует для всех товаров текущего режима просмотра (выбранного в выпадающем списке справа внизу, каким бы он ни был) на всех страницах, а не только на видимой.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Minden áru importja[COLOR_REVERT][NEWLINE]Minden árunál bekapcsolja az importot.[NEWLINE][NEWLINE]A jelenlegi nézetben (a jobbra lent, a legördülő listában választott nézetben, bármi legyen is az) felsorolt összes árura érvényes, minden oldalon, nem csak az ezen az oldalon láthatókra.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET2_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Auto-export all goods[COLOR_REVERT][NEWLINE]Turns automatic export on for all goods. Click again to switch it off.[NEWLINE][NEWLINE]Applies to all goods listed in the current view (the view chosen in the drop down at the bottom right, whatever it is), on all pages, not only to the ones visible on this page. Goods managed by Market automatic and goods whose automatic export you set by hand are not changed. The switch turns itself off when no good has automatic export any more.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Exportar automaticamente todas as mercadorias[COLOR_REVERT][NEWLINE]Liga a exportação automática de todas as mercadorias. Clique de novo para desligá-la.[NEWLINE][NEWLINE]Vale para todas as mercadorias da exibição atual (a escolhida na lista suspensa no canto inferior direito, seja qual for), em todas as páginas, não só para as visíveis nesta página. Mercadorias gerenciadas pelo Mercado automático e aquelas cuja exportação automática você definiu à mão não são alteradas. O interruptor se desliga sozinho quando nenhuma mercadoria tem mais exportação automática.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Exporter automatiquement toutes les marchandises[COLOR_REVERT][NEWLINE]Active l'exportation automatique de toutes les marchandises. Cliquez de nouveau pour la couper.[NEWLINE][NEWLINE]Vaut pour toutes les marchandises de la vue actuelle (celle choisie dans la liste déroulante en bas à droite, quelle qu'elle soit), sur toutes les pages, pas seulement pour celles visibles sur cette page. Les marchandises gérées par le Marché automatique et celles dont vous avez réglé l'exportation automatique à la main ne sont pas modifiées. L'interrupteur se coupe de lui-même quand plus aucune marchandise n'a d'exportation automatique.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Alle Waren automatisch exportieren[COLOR_REVERT][NEWLINE]Schaltet den automatischen Export für alle Waren ein. Erneut klicken schaltet ihn wieder aus.[NEWLINE][NEWLINE]Gilt für alle Waren, die in der aktuellen Ansicht aufgelistet sind (die unten rechts im Auswahlmenü gewählte Ansicht, egal welche), auf allen Seiten, nicht nur für die auf dieser Seite sichtbaren. Waren, die von „Markt-Automatik" verwaltet werden, bleiben unverändert.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Esporta automaticamente tutte le merci[COLOR_REVERT][NEWLINE]Attiva l'esportazione automatica di tutte le merci. Clicca di nuovo per spegnerla.[NEWLINE][NEWLINE]Vale per tutte le merci della vista attuale (quella scelta nell'elenco a discesa in basso a destra, qualunque sia), su tutte le pagine, non solo per quelle visibili in questa pagina. Non cambiano le merci gestite dal Mercato automatico né quelle di cui hai impostato a mano l'esportazione automatica. L'interruttore si spegne da solo quando nessuna merce ha più l'esportazione automatica.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Exportar automáticamente todas las mercancías[COLOR_REVERT][NEWLINE]Activa la exportación automática de todas las mercancías. Haz clic otra vez para apagarla.[NEWLINE][NEWLINE]Vale para todas las mercancías de la vista actual (la elegida en la lista desplegable abajo a la derecha, sea cual sea), en todas las páginas, no solo para las visibles en esta página. No cambian las mercancías que gestiona Mercado automático ni aquellas cuya exportación automática fijaste a mano. El interruptor se apaga solo cuando ya ninguna mercancía tiene exportación automática.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Авто-экспорт всех товаров[COLOR_REVERT][NEWLINE]Включает автоматический экспорт для всех товаров. Повторный щелчок выключает его.[NEWLINE][NEWLINE]Действует для всех товаров текущего режима просмотра (выбранного в выпадающем списке справа внизу, каким бы он ни был) на всех страницах, а не только на видимой.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Minden áru auto-exportja[COLOR_REVERT][NEWLINE]Minden árunál bekapcsolja az automatikus exportot. Kattints újra a kikapcsoláshoz.[NEWLINE][NEWLINE]A jelenlegi nézetben (a jobbra lent, a legördülő listában választott nézetben, bármi legyen is az) felsorolt összes árura érvényes, minden oldalon, nem csak az ezen az oldalon láthatókra. Az Automatikus piac által kezelt áruk és azok, amelyek automatikus exportját kézzel állítottad be, nem változnak. A kapcsoló kikapcsol, ha már egyetlen árunak sincs automatikus exportja.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET3_SHORT</Tag>
+		<English>Building material</English>
+		<Portuguese>Material de construção</Portuguese>
+		<French>Matériaux de construction</French>
+		<German>Baumaterial</German>
+		<Italian>Materiali edili</Italian>
+		<Spanish>Materiales</Spanish>
+		<Russian>Стройматериалы</Russian>
+		<Hungarian>Építőanyag</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET2_SHORT_ON</Tag>
+		<English>Auto-export all goods: ON</English>
+		<Portuguese>Exportação auto de tudo: SIM</Portuguese>
+		<French>Exportation auto de tout : OUI</French>
+		<German>Automatischer Export aller Güter: AN</German>
+		<Italian>Esportazione auto di tutto: SÌ</Italian>
+		<Spanish>Exportación auto de todo: SÍ</Spanish>
+		<Russian>Авто-экспорт всех товаров: ВКЛ.</Russian>
+		<Hungarian>Minden áru auto-exportja: BE</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET3_SHORT_ON</Tag>
+		<English>Building material: ON</English>
+		<Portuguese>Material de construção: SIM</Portuguese>
+		<French>Matériaux de construction : OUI</French>
+		<German>Baumaterial: AN</German>
+		<Italian>Materiali edili: SÌ</Italian>
+		<Spanish>Materiales: SÍ</Spanish>
+		<Russian>Стройматериалы: ВКЛ.</Russian>
+		<Hungarian>Építőanyag: BE</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET4_SHORT</Tag>
+		<English>Market automatic</English>
+		<Portuguese>Mercado automático</Portuguese>
+		<French>Marché automatique</French>
+		<German>Markt-Automatik</German>
+		<Italian>Mercato automatico</Italian>
+		<Spanish>Mercado automático</Spanish>
+		<Russian>Рыночная автоматика</Russian>
+		<Hungarian>Automatikus piac</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET4_SHORT_ON</Tag>
+		<English>Market automatic: ON</English>
+		<Portuguese>Mercado automático: SIM</Portuguese>
+		<French>Marché automatique : OUI</French>
+		<German>Markt-Automatik: AN</German>
+		<Italian>Mercato automatico: SÌ</Italian>
+		<Spanish>Mercado automático: SÍ</Spanish>
+		<Russian>Рыночная автоматика: ВКЛ.</Russian>
+		<Hungarian>Automatikus piac: BE</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_OVERFILL_OFF</Tag>
+		<English>Full warehouse: hold back</English>
+		<Portuguese>Armazém cheio: reter</Portuguese>
+		<French>Entrepôt plein : retenir</French>
+		<German>Volles Lager: zurückhalten</German>
+		<Italian>Magazzino pieno: trattieni</Italian>
+		<Spanish>Almacén lleno: retener</Spanish>
+		<Russian>Склад полон: не везти</Russian>
+		<Hungarian>Teli raktár: visszatartás</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_OVERFILL_ON</Tag>
+		<English>Full warehouse: deliver</English>
+		<Portuguese>Armazém cheio: entregar</Portuguese>
+		<French>Entrepôt plein : livrer</French>
+		<German>Volles Lager: liefern</German>
+		<Italian>Magazzino pieno: consegna</Italian>
+		<Spanish>Almacén lleno: entregar</Spanish>
+		<Russian>Склад полон: везти</Russian>
+		<Hungarian>Teli raktár: szállítás</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_OVERFILL_HELP</Tag>
+		<English>On: the colony goes on being supplied even with a full warehouse.[NEWLINE]Off (default): while the warehouse is full, the transports only bring raw materials the production here is running out of, and only as much as it needs for the next 3 turns. Everything else waits until there is room again.</English>
+		<Portuguese>Sim: a colônia continua sendo abastecida mesmo com o armazém cheio.[NEWLINE]Não (padrão): enquanto o armazém está cheio, os transportes só trazem as matérias-primas que estão acabando para a produção local, e só o quanto ela precisa para os próximos 3 turnos. Todo o resto espera até haver espaço de novo.</Portuguese>
+		<French>Oui : la colonie continue d'être approvisionnée même avec un entrepôt plein.[NEWLINE]Non (par défaut) : tant que l'entrepôt est plein, les transports n'apportent que les matières premières dont la production locale va manquer, et seulement ce qu'il lui faut pour les 3 prochains tours. Tout le reste attend qu'il y ait de nouveau de la place.</French>
+		<German>An: Die Kolonie wird trotz vollem Lager weiter beliefert.[NEWLINE]Aus (Standard): Solange das Lager voll ist, bringen die Transporter nur Rohstoffe, die der Produktion hier ausgehen, und davon nur so viel, wie sie für die nächsten 3 Runden braucht. Alles andere wartet, bis wieder Platz ist.</German>
+		<Italian>Sì: la colonia continua a essere rifornita anche con il magazzino pieno.[NEWLINE]No (predefinito): finché il magazzino è pieno, i trasporti portano solo le materie prime che stanno finendo alla produzione locale, e solo quanto le serve per i prossimi 3 turni. Tutto il resto aspetta che ci sia di nuovo posto.</Italian>
+		<Spanish>Sí: la colonia sigue recibiendo suministros aunque el almacén esté lleno.[NEWLINE]No (por defecto): mientras el almacén está lleno, los transportes solo traen las materias primas que se le acaban a la producción local, y solo lo que necesita para los 3 próximos turnos. Todo lo demás espera a que vuelva a haber sitio.</Spanish>
+		<Russian>Вкл.: колонию снабжают и при полном складе.[NEWLINE]Выкл. (по умолчанию): пока склад полон, транспорты везут только сырьё, которого не хватает здешнему производству, и лишь столько, сколько нужно на 3 следующих хода. Всё остальное ждёт, пока не освободится место.</Russian>
+		<Hungarian>Be: a kolónia teli raktárral is tovább kap ellátmányt.[NEWLINE]Ki (alapértelmezett): amíg a raktár tele van, a szállítóeszközök csak olyan nyersanyagokat hoznak, amelyekből az itteni termelés kifogyóban van, és csak annyit, amennyi a következő 3 körre kell. Minden más megvárja, amíg újra lesz hely.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SEARCH_CLEAR_HELP</Tag>
+		<English>Clear the search</English>
+		<Portuguese>Limpar a busca</Portuguese>
+		<French>Effacer la recherche</French>
+		<German>Suche löschen</German>
+		<Italian>Cancella la ricerca</Italian>
+		<Spanish>Borrar la búsqueda</Spanish>
+		<Russian>Очистить поиск</Russian>
+		<Hungarian>A keresés törlése</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SEARCH_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Search goods[COLOR_REVERT][NEWLINE]Type the name of a good: all goods that contain it are listed. Tab completes the grey suggestion. Enter confirms the good (the exact one, or the nearest) and empties the field for the next one: all confirmed goods stay listed in the filter view (kept for the next time, also after closing the window). Backspace on an empty field takes back the last one, X empties the filter.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Buscar mercadorias[COLOR_REVERT][NEWLINE]Digite o nome de uma mercadoria: são listadas todas as que o contêm. Tab completa a sugestão cinza. Enter confirma a mercadoria (a exata ou a mais próxima) e esvazia o campo para a próxima: todas as confirmadas ficam na exibição do filtro (guardadas para a próxima vez, também após fechar a janela). Backspace em um campo vazio retira a última, X esvazia o filtro.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Chercher des marchandises[COLOR_REVERT][NEWLINE]Tapez le nom d'une marchandise : toutes celles qui le contiennent sont listées. Tab complète la suggestion grise. Entrée confirme la marchandise (l'exacte, ou la plus proche) et vide le champ pour la suivante : toutes les marchandises confirmées restent listées dans la vue du filtre (conservées pour la prochaine fois, même après la fermeture de la fenêtre). Retour arrière dans un champ vide retire la dernière, X vide le filtre.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Ware suchen[COLOR_REVERT][NEWLINE]Name einer Ware tippen: alle Waren, die ihn enthalten, werden angezeigt. Tab übernimmt den grauen Vorschlag. Enter bestätigt die Ware (die genaue oder die nächstliegende) und leert das Feld für die nächste: alle bestätigten Waren bleiben in der Filteransicht (auch nach dem Schließen des Fensters für das nächste Mal gemerkt). Rücktaste bei leerem Feld nimmt die letzte zurück, X leert den Filter.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Cerca merci[COLOR_REVERT][NEWLINE]Scrivi il nome di una merce: vengono elencate tutte quelle che lo contengono. Tab completa il suggerimento grigio. Invio conferma la merce (quella esatta o la più simile) e svuota il campo per la successiva: tutte le merci confermate restano nella vista del filtro (conservate per la prossima volta, anche dopo aver chiuso la finestra). Backspace in un campo vuoto toglie l'ultima, X svuota il filtro.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Buscar mercancías[COLOR_REVERT][NEWLINE]Escribe el nombre de una mercancía: se muestran todas las que lo contienen. Tab completa la sugerencia gris. Intro confirma la mercancía (la exacta o la más parecida) y vacía el campo para la siguiente: todas las confirmadas quedan en la vista del filtro (guardadas para la próxima vez, también después de cerrar la ventana). Retroceso en un campo vacío quita la última, X vacía el filtro.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Поиск товаров[COLOR_REVERT][NEWLINE]Введите название товара: показываются все товары, содержащие его. Tab принимает серую подсказку. Enter подтверждает товар (точное совпадение или ближайшее) и очищает поле для следующего: все подтверждённые товары остаются в списке режима фильтра (сохраняется и на будущее, в том числе после закрытия окна). Backspace в пустом поле отменяет последний, X очищает фильтр.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Áruk keresése[COLOR_REVERT][NEWLINE]Írd be egy áru nevét: megjelenik minden áru, amely tartalmazza. A Tab kiegészíti a szürke javaslatot. Az Enter jóváhagyja az árut (a pontosat vagy a legközelebbit), és kiüríti a mezőt a következőnek: minden jóváhagyott áru a szűrőnézetben marad (legközelebbre is, az ablak bezárása után is). A Backspace üres mezőben visszaveszi az utolsót, az X kiüríti a szűrőt.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SEARCH_HINT</Tag>
+		<English>Search goods</English>
+		<Portuguese>Buscar mercadorias</Portuguese>
+		<French>Chercher des marchandises</French>
+		<German>Ware suchen</German>
+		<Italian>Cerca merci</Italian>
+		<Spanish>Buscar mercancías</Spanish>
+		<Russian>Поиск товаров</Russian>
+		<Hungarian>Áruk keresése</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_VIEW_ALL</Tag>
+		<English>All goods</English>
+		<Portuguese>Todas as mercadorias</Portuguese>
+		<French>Toutes les marchandises</French>
+		<German>Alle Waren</German>
+		<Italian>Tutte le merci</Italian>
+		<Spanish>Todas las mercancías</Spanish>
+		<Russian>Все товары</Russian>
+		<Hungarian>Minden áru</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_VIEW_FAV</Tag>
+		<English>Favorites</English>
+		<Portuguese>Favoritos</Portuguese>
+		<French>Favoris</French>
+		<German>Favoriten</German>
+		<Italian>Preferiti</Italian>
+		<Spanish>Favoritos</Spanish>
+		<Russian>Избранное</Russian>
+		<Hungarian>Kedvencek</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_VIEW_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]View[COLOR_REVERT][NEWLINE]Switches between all goods, your favorite goods, only the goods that are marked (import, feeder, export or auto export) in this city, the goods the presets Building material and Market automatic ask for, the goods this city produces, and the goods its current production needs.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Exibição[COLOR_REVERT][NEWLINE]Alterna entre todas as mercadorias, as suas favoritas, só as marcadas nesta cidade (importação, alimentador, exportação ou exportação auto), as pedidas pelas predefinições Material de construção e Mercado automático, as que esta cidade produz e as de que a produção atual precisa.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Vue[COLOR_REVERT][NEWLINE]Bascule entre toutes les marchandises, vos marchandises favorites, seulement les marchandises marquées dans cette ville (importation, approvisionnement, exportation ou exportation auto), les marchandises demandées par les préréglages Matériaux de construction et Marché automatique, les marchandises que cette ville produit et celles dont sa production actuelle a besoin.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Ansicht[COLOR_REVERT][NEWLINE]Wechselt zwischen allen Waren, deinen Favoriten, nur den Waren, die in dieser Stadt markiert sind (Import, Feeder, Export oder Auto-Export), den Waren, die die Presets Baumaterial und Markt-Automatik anfordern, den Waren, die diese Stadt produziert, und den Waren, die ihre aktuelle Produktion benötigt.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Vista[COLOR_REVERT][NEWLINE]Passa tra tutte le merci, le tue preferite, solo quelle segnate in questa città (importazione, rifornimento, esportazione o esportazione auto), quelle richieste dalle preimpostazioni Materiali edili e Mercato automatico, quelle prodotte da questa città e quelle che servono alla sua produzione attuale.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Vista[COLOR_REVERT][NEWLINE]Alterna entre todas las mercancías, tus favoritas, solo las marcadas en esta ciudad (importación, abastecimiento, exportación o exportación auto), las que piden los preajustes Materiales y Mercado automático, las que produce esta ciudad y las que necesita su producción actual.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Режим просмотра[COLOR_REVERT][NEWLINE]Переключает между всеми товарами, вашими избранными, только отмеченными в этом городе (импорт, фидер, экспорт или авто-экспорт), товарами, которые запрашивают шаблоны «Стройматериалы» и «Рыночная автоматика», товарами, которые производит этот город, и товарами, нужными для его текущего производства.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Nézet[COLOR_REVERT][NEWLINE]Vált az összes áru, a kedvenc áruid, az ebben a városban megjelölt áruk (import, utánpótlás, export vagy auto-export), az Építőanyag és az Automatikus piac sablon által kért áruk, a város által termelt áruk és a jelenlegi termeléséhez szükséges áruk között.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_VIEW_MARKED</Tag>
+		<English>Marked only</English>
+		<Portuguese>Só marcadas</Portuguese>
+		<French>Marquées seulement</French>
+		<German>Nur markierte</German>
+		<Italian>Solo segnate</Italian>
+		<Spanish>Solo marcadas</Spanish>
+		<Russian>Только отмеченные</Russian>
+		<Hungarian>Csak a megjelöltek</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_VIEW_NEEDED</Tag>
+		<English>Needed goods</English>
+		<Portuguese>Mercadorias necessárias</Portuguese>
+		<French>Marchandises nécessaires</French>
+		<German>Benötigte Waren</German>
+		<Italian>Merci necessarie</Italian>
+		<Spanish>Mercancías necesarias</Spanish>
+		<Russian>Нужные товары</Russian>
+		<Hungarian>Szükséges áruk</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_VIEW_PRODUCED</Tag>
+		<English>Produced goods</English>
+		<Portuguese>Mercadorias produzidas</Portuguese>
+		<French>Marchandises produites</French>
+		<German>Produzierte Waren</German>
+		<Italian>Merci prodotte</Italian>
+		<Spanish>Mercancías producidas</Spanish>
+		<Russian>Производимые товары</Russian>
+		<Hungarian>Termelt áruk</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_VIEW_FILTER</Tag>
+		<English>Filter</English>
+		<German>Filter</German>
+		<French>Filtre</French>
+		<Italian>Filtro</Italian>
+		<Spanish>Filtro</Spanish>
+		<Portuguese>Filtro</Portuguese>
+		<Russian>Фильтр</Russian>
+		<Hungarian>Szűrő</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_FILTER_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Filter[COLOR_REVERT][NEWLINE]Adds this good to the filter or takes it out again. The filter view (drop down at the bottom right) lists the goods of your searches: confirmed goods (Enter) stay in it, also for the next time and for all cities, and are saved with the game.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Filtro[COLOR_REVERT][NEWLINE]Adiciona esta mercadoria ao filtro ou a retira. A exibição do filtro (lista suspensa no canto inferior direito) mostra as mercadorias das suas buscas: as confirmadas (Enter) ficam nela, também para a próxima vez e para todas as cidades, e são salvas com o jogo.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Filtre[COLOR_REVERT][NEWLINE]Ajoute cette marchandise au filtre ou l'en retire. La vue du filtre (liste déroulante en bas à droite) montre les marchandises de vos recherches : les marchandises confirmées (Entrée) y restent, aussi pour la prochaine fois et pour toutes les villes, et sont enregistrées avec la partie.</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Filter[COLOR_REVERT][NEWLINE]Nimmt diese Ware in den Filter auf oder wieder heraus. Die Filteransicht (Auswahlmenü unten rechts) zeigt die Waren deiner Suchen: bestätigte Waren (Enter) bleiben darin, auch für das nächste Mal und für alle Städte, und werden mit dem Spielstand gespeichert.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Filtro[COLOR_REVERT][NEWLINE]Aggiunge questa merce al filtro o la toglie. La vista del filtro (elenco a discesa in basso a destra) elenca le merci delle tue ricerche: quelle confermate (Invio) vi restano, anche per la prossima volta e per tutte le città, e vengono salvate con la partita.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Filtro[COLOR_REVERT][NEWLINE]Añade esta mercancía al filtro o la quita. La vista del filtro (lista desplegable abajo a la derecha) muestra las mercancías de tus búsquedas: las confirmadas (Intro) se quedan, también para la próxima vez y para todas las ciudades, y se guardan con la partida.</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Фильтр[COLOR_REVERT][NEWLINE]Добавляет этот товар в фильтр или убирает его оттуда. В режиме фильтра (выпадающий список справа внизу) показываются товары из ваших поисков: подтверждённые товары (Enter) остаются в нём, в том числе на будущее и для всех городов, и сохраняются вместе с игрой.</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Szűrő[COLOR_REVERT][NEWLINE]Hozzáadja ezt az árut a szűrőhöz, vagy kiveszi belőle. A szűrőnézet (legördülő lista jobbra lent) a kereséseid áruit sorolja fel: a jóváhagyott áruk (Enter) benne maradnak, legközelebbre is és minden városra, és a játékkal együtt mentődnek.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_MARKET_VIEW_HINT</Tag>
+		<English>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Preset protection:[COLOR_REVERT] works in the view "All goods" only. While it is on, the goods it manages cannot be changed by the buttons Clear All, Import all goods, Auto-export all goods or presets, only by hand (you get a notice then, with a button to set the good back).</English>
+		<Portuguese>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Proteção das predefinições:[COLOR_REVERT] funciona só na exibição "Todas as mercadorias". Enquanto está ligada, as mercadorias que ela gerencia não podem ser alteradas pelos botões Limpar tudo, Importar todas as mercadorias, Exportar automaticamente todas as mercadorias nem por predefinições, só à mão (você recebe então um aviso com um botão para restaurar a mercadoria).</Portuguese>
+		<French>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Protection des préréglages :[COLOR_REVERT] fonctionne seulement dans la vue « Toutes les marchandises ». Tant qu'elle est active, les marchandises qu'elle gère ne peuvent pas être modifiées par les boutons Tout effacer, Importer tout, Exportation auto de tout ou les préréglages, seulement à la main (vous recevez alors un avis avec un bouton pour rétablir la marchandise).</French>
+		<German>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Preset-Schutz:[COLOR_REVERT] funktioniert nur in der Ansicht „Alle Waren". Solange er an ist, können die Waren, die er verwaltet, nicht durch die Knöpfe Alles löschen, Alle Waren importieren, Alle Waren automatisch exportieren oder Presets verändert werden, nur von Hand (dann erscheint ein Hinweis mit einem Knopf, der die Ware zurücksetzt).</German>
+		<Italian>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Protezione delle preimpostazioni:[COLOR_REVERT] funziona solo nella vista "Tutte le merci". Finché è attiva, le merci che gestisce non possono essere cambiate con i pulsanti Cancella tutto, Importa tutte le merci, Esporta automaticamente tutte le merci né con le preimpostazioni, ma solo a mano (ricevi allora un avviso con un pulsante per ripristinare la merce).</Italian>
+		<Spanish>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Protección de preajustes:[COLOR_REVERT] funciona solo en la vista "Todas las mercancías". Mientras está activa, las mercancías que gestiona no pueden cambiarse con los botones Borrar todo, Importar todas las mercancías, Exportar automáticamente todas las mercancías ni con preajustes, solo a mano (entonces recibes un aviso con un botón para restablecer la mercancía).</Spanish>
+		<Russian>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Защита шаблонов:[COLOR_REVERT] работает только в режиме «Все товары». Пока она включена, товары, которыми она управляет, нельзя изменить кнопками «Очистить всё», «Импорт всех товаров», «Авто-экспорт всех товаров» или шаблонами, только вручную (тогда появится уведомление с кнопкой, возвращающей товар в прежнее состояние).</Russian>
+		<Hungarian>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Sablonvédelem:[COLOR_REVERT] csak a "Minden áru" nézetben működik. Amíg be van kapcsolva, az általa kezelt árukat az Összes törlése, a Minden áru importja, a Minden áru auto-exportja gombok és a sablonok nem módosíthatják, csak te kézzel (ekkor értesítést kapsz, egy gombbal az áru visszaállításához).</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_MANUAL_1</Tag>
+		<English>Preset protection: %s1_good is managed by Market automatic</English>
+		<Portuguese>Proteção das predefinições: %s1_good é gerenciado pelo Mercado automático</Portuguese>
+		<French>Protection des préréglages : %s1_good est géré par le Marché automatique</French>
+		<German>Preset-Schutz: %s1_good wird von der Markt-Automatik verwaltet</German>
+		<Italian>Protezione delle preimpostazioni: %s1_good è gestito dal Mercato automatico</Italian>
+		<Spanish>Protección de preajustes: %s1_good lo gestiona Mercado automático</Spanish>
+		<Russian>Защита шаблонов: %s1_good управляется «Рыночной автоматикой»</Russian>
+		<Hungarian>Sablonvédelem: ezt az Automatikus piac kezeli: %s1_good</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_MANUAL_2</Tag>
+		<English>Your change differs from the setting Market automatic makes for this good.</English>
+		<Portuguese>A sua alteração difere da configuração que o Mercado automático faz para esta mercadoria.</Portuguese>
+		<French>Votre changement diffère du réglage que le Marché automatique fait pour cette marchandise.</French>
+		<German>Deine Änderung weicht von der Einstellung ab, die „Markt-Automatik" für diese Ware setzt.</German>
+		<Italian>La tua modifica è diversa dall'impostazione che il Mercato automatico fa per questa merce.</Italian>
+		<Spanish>Tu cambio difiere del ajuste que Mercado automático hace para esta mercancía.</Spanish>
+		<Russian>Ваше изменение отличается от настройки, которую «Рыночная автоматика» задаёт для этого товара.</Russian>
+		<Hungarian>A módosításod eltér attól, amit az Automatikus piac ennél az árunál beállít.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_RESET</Tag>
+		<English>Reset</English>
+		<Portuguese>Restaurar</Portuguese>
+		<French>Rétablir</French>
+		<German>Zurücksetzen</German>
+		<Italian>Ripristina</Italian>
+		<Spanish>Restablecer</Spanish>
+		<Russian>Сбросить</Russian>
+		<Hungarian>Visszaállítás</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_IGNORE</Tag>
+		<English>Ignore</English>
+		<Portuguese>Ignorar</Portuguese>
+		<French>Ignorer</French>
+		<German>Ignorieren</German>
+		<Italian>Ignora</Italian>
+		<Spanish>Ignorar</Spanish>
+		<Russian>Игнорировать</Russian>
+		<Hungarian>Mellőzés</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_SKIPPED_1</Tag>
+		<English>Preset protection: %s1_count goods not changed (managed by Market automatic)</English>
+		<Portuguese>Proteção das predefinições: %s1_count mercadorias não alteradas (gerenciadas pelo Mercado automático)</Portuguese>
+		<French>Protection des préréglages : %s1_count marchandises non modifiées (gérées par le Marché automatique)</French>
+		<German>Preset-Schutz: %s1_count Waren nicht geändert (von der Markt-Automatik verwaltet)</German>
+		<Italian>Protezione delle preimpostazioni: %s1_count merci non modificate (gestite dal Mercato automatico)</Italian>
+		<Spanish>Protección de preajustes: %s1_count mercancías no cambiadas (las gestiona Mercado automático)</Spanish>
+		<Russian>Защита шаблонов: товаров не изменено: %s1_count (ими управляет «Рыночная автоматика»)</Russian>
+		<Hungarian>Sablonvédelem: %s1_count áru nem változott (az Automatikus piac kezeli)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_SKIPPED_2</Tag>
+		<English>%s1_goods - only manual changes are possible for them while it is on.</English>
+		<Portuguese>%s1_goods - enquanto ele está ligado, só podem ser alteradas à mão.</Portuguese>
+		<French>%s1_goods - tant qu'il est actif, elles ne peuvent être modifiées qu'à la main.</French>
+		<German>%s1_goods - solange er an ist, sind für sie nur manuelle Änderungen möglich.</German>
+		<Italian>%s1_goods - finché è attivo si possono cambiare solo a mano.</Italian>
+		<Spanish>%s1_goods - mientras esté activo solo se pueden cambiar a mano.</Spanish>
+		<Russian>%s1_goods - пока она включена, для них возможны только ручные изменения.</Russian>
+		<Hungarian>%s1_goods - amíg be van kapcsolva, ezek csak kézzel módosíthatók.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_VIEW_1</Tag>
+		<English>Preset protection: Market automatic</English>
+		<Portuguese>Proteção das predefinições: o Mercado automático</Portuguese>
+		<French>Protection des préréglages : Marché automatique</French>
+		<German>Preset-Schutz: Markt-Automatik</German>
+		<Italian>Protezione delle preimpostazioni: Mercato automatico</Italian>
+		<Spanish>Protección de preajustes: Mercado automático</Spanish>
+		<Russian>Защита шаблонов: «Рыночная автоматика»</Russian>
+		<Hungarian>Sablonvédelem: az Automatikus piac</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_VIEW_2</Tag>
+		<English>can only be switched on or off in the view "All goods".</English>
+		<Portuguese>só pode ser ligado ou desligado na exibição "Todas as mercadorias".</Portuguese>
+		<French>ne peut être activé ou coupé que dans la vue « Toutes les marchandises ».</French>
+		<German>kann nur in der Ansicht „Alle Waren" ein- und ausgeschaltet werden.</German>
+		<Italian>si può attivare o disattivare solo nella vista "Tutte le merci".</Italian>
+		<Spanish>solo se puede activar o desactivar en la vista "Todas las mercancías".</Spanish>
+		<Russian>можно включить или выключить только в режиме «Все товары».</Russian>
+		<Hungarian>csak a "Minden áru" nézetben kapcsolható be vagy ki.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_PRESET_1</Tag>
+		<English>Preset protection: %s1_count goods asked for by presets are switched off</English>
+		<Portuguese>Proteção das predefinições: %s1_count mercadorias pedidas por predefinições estão desligadas</Portuguese>
+		<French>Protection des préréglages : %s1_count marchandises demandées par des préréglages sont coupées</French>
+		<German>Preset-Schutz: %s1_count Waren, die Presets anfordern, sind ausgeschaltet</German>
+		<Italian>Protezione delle preimpostazioni: %s1_count merci richieste da preimpostazioni sono disattivate</Italian>
+		<Spanish>Protección de preajustes: %s1_count mercancías pedidas por preajustes están desactivadas</Spanish>
+		<Russian>Защита шаблонов: выключено товаров, запрошенных шаблонами: %s1_count</Russian>
+		<Hungarian>Sablonvédelem: %s1_count, sablonok által kért áru ki van kapcsolva</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_WARN_PRESET_2</Tag>
+		<English>%s1_goods - Reset puts them back. Ignore: they no longer count for the presets (a preset none of whose goods is active any more switches itself off).</English>
+		<Portuguese>%s1_goods - Restaurar as repõe. Ignorar: elas deixam de contar para as predefinições (uma predefinição sem nenhuma mercadoria ativa se desliga sozinha).</Portuguese>
+		<French>%s1_goods - Rétablir les remet en place. Ignorer : elles ne comptent plus pour les préréglages (un préréglage dont plus aucune marchandise n'est active se coupe de lui-même).</French>
+		<German>%s1_goods - Zurücksetzen stellt sie wieder her. Ignorieren: sie zählen dann nicht mehr für die Presets (ein Preset, von dem keine Ware mehr aktiv ist, schaltet sich selbst aus).</German>
+		<Italian>%s1_goods - Ripristina le rimette. Ignora: non contano più per le preimpostazioni (una preimpostazione senza più merci attive si spegne da sola).</Italian>
+		<Spanish>%s1_goods - Restablecer las repone. Ignorar: dejan de contar para los preajustes (un preajuste sin ninguna mercancía activa se apaga solo).</Spanish>
+		<Russian>%s1_goods - «Сбросить» возвращает их обратно. «Игнорировать»: они больше не учитываются для шаблонов (шаблон, ни один товар которого больше не активен, выключается сам).</Russian>
+		<Hungarian>%s1_goods - A Visszaállítás újra bekapcsolja. Mellőzés: többé nem számítanak a sablonokhoz (az a sablon, amelynek már egyetlen áruja sem aktív, kikapcsol).</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_BUILD_PROTECT_HINT</Tag>
+		<English>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Preset protection:[COLOR_REVERT] while the preset is on, you get a notice when its goods are switched off again (by hand or by Clear All), with a button to put them back. If you ignore it and none of its goods is active any more, the preset switches itself off. The notice names every good with all the presets that ask for it.</English>
+		<Portuguese>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Proteção das predefinições:[COLOR_REVERT] enquanto a predefinição está ligada, você recebe um aviso quando as mercadorias dela são desligadas (à mão ou por Limpar tudo), com um botão para repô-las. Se você o ignorar e nenhuma das mercadorias estiver mais ativa, a predefinição se desliga sozinha. O aviso cita cada mercadoria com todas as predefinições que a pedem.</Portuguese>
+		<French>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Protection des préréglages :[COLOR_REVERT] tant que le préréglage est actif, vous recevez un avis quand ses marchandises sont de nouveau coupées (à la main ou par Tout effacer), avec un bouton pour les remettre. Si vous l'ignorez et que plus aucune de ses marchandises n'est active, le préréglage se coupe de lui-même. L'avis nomme chaque marchandise avec tous les préréglages qui la demandent.</French>
+		<German>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Preset-Schutz:[COLOR_REVERT] solange das Preset an ist, erscheint ein Hinweis, wenn seine Waren wieder ausgeschaltet werden (von Hand oder durch Alles löschen), mit einem Knopf, der sie zurücksetzt. Ignorierst du ihn und ist keine seiner Waren mehr aktiv, schaltet sich das Preset selbst aus. Der Hinweis nennt jede Ware mit allen Presets, die sie anfordern.</German>
+		<Italian>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Protezione delle preimpostazioni:[COLOR_REVERT] finché la preimpostazione è attiva, ricevi un avviso quando le sue merci vengono disattivate (a mano o con Cancella tutto), con un pulsante per rimetterle. Se lo ignori e nessuna delle sue merci è più attiva, la preimpostazione si spegne da sola. L'avviso nomina ogni merce con tutte le preimpostazioni che la richiedono.</Italian>
+		<Spanish>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Protección de preajustes:[COLOR_REVERT] mientras el preajuste está activo, recibes un aviso cuando sus mercancías se desactivan (a mano o con Borrar todo), con un botón para reponerlas. Si lo ignoras y ya ninguna de sus mercancías está activa, el preajuste se apaga solo. El aviso nombra cada mercancía con todos los preajustes que la piden.</Spanish>
+		<Russian>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Защита шаблонов:[COLOR_REVERT] пока шаблон включён, вы получаете уведомление, когда его товары снова выключаются (вручную или кнопкой «Очистить всё»), с кнопкой, возвращающей их обратно. Если проигнорировать его и ни один товар шаблона больше не активен, шаблон выключается сам. В уведомлении названы все товары со всеми шаблонами, которые их запрашивают.</Russian>
+		<Hungarian>[NEWLINE][NEWLINE][COLOR_HIGHLIGHT_TEXT]Sablonvédelem:[COLOR_REVERT] amíg a sablon be van kapcsolva, értesítést kapsz, ha az áruit újra kikapcsolják (kézzel vagy az Összes törlésével), egy gombbal a visszaállításukhoz. Ha mellőzöd, és már egyetlen áruja sem aktív, a sablon kikapcsol. Az értesítés minden árut megnevez az összes sablonnal együtt, amely kéri.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET5_SHORT</Tag>
+		<English>Livestock</English>
+		<Portuguese>Pecuária</Portuguese>
+		<French>Bétail</French>
+		<German>Viehzucht</German>
+		<Italian>Bestiame</Italian>
+		<Spanish>Ganadería</Spanish>
+		<Russian>Скот</Russian>
+		<Hungarian>Állatállomány</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET5_SHORT_ON</Tag>
+		<English>Livestock: ON</English>
+		<Portuguese>Pecuária: SIM</Portuguese>
+		<French>Bétail : OUI</French>
+		<German>Viehzucht: AN</German>
+		<Italian>Bestiame: SÌ</Italian>
+		<Spanish>Ganadería: SÍ</Spanish>
+		<Russian>Скот: ВКЛ.</Russian>
+		<Hungarian>Állatállomány: BE</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET5_HELP</Tag>
+		<English>Livestock: import and feeder for all livestock (horses, cattle, geese, goats, pigs, sheep, chicken), import limit and maintain level 150. Click again to switch it off: only the goods the preset turned on are switched off again, goods set by hand before stay as they are.</English>
+		<Portuguese>Pecuária: importação e alimentador para todos os animais de criação (cavalos, gado, gansos, cabras, porcos, ovelhas, galinhas), limite de importação e nível a manter 150. Clique de novo para desligar: só as mercadorias que a predefinição ligou são desligadas; as definidas antes à mão ficam como estão.</Portuguese>
+		<French>Bétail : importation et approvisionnement pour tous les animaux d'élevage (chevaux, bétail, oies, chèvres, porcs, moutons, poules), limite d'importation et niveau à maintenir 150. Cliquez de nouveau pour le couper : seules les marchandises activées par le préréglage sont coupées, celles réglées à la main auparavant restent telles quelles.</French>
+		<German>Viehzucht: Import und Feeder für alles Vieh (Pferde, Rinder, Gänse, Ziegen, Schweine, Schafe, Hühner), Importlimit und Maintain-Level 150. Noch einmal klicken schaltet es aus: nur die Waren, die das Preset eingeschaltet hat, werden wieder ausgeschaltet, vorher von Hand gesetzte Waren bleiben.</German>
+		<Italian>Bestiame: importazione e rifornimento per tutti gli animali d'allevamento (cavalli, bovini, oche, capre, maiali, pecore, galline), limite di importazione e livello da mantenere 150. Clicca di nuovo per spegnerlo: vengono disattivate solo le merci attivate dalla preimpostazione, quelle impostate prima a mano restano come sono.</Italian>
+		<Spanish>Ganadería: importación y abastecimiento de todos los animales de cría (caballos, bovinos, gansos, cabras, cerdos, ovejas, gallinas), límite de importación y nivel a mantener 150. Haz clic otra vez para apagarlo: solo se desactivan las mercancías que activó el preajuste; las fijadas antes a mano se quedan como están.</Spanish>
+		<Russian>Скот: импорт и фидер для всего скота (лошади, коровы, гуси, козы, свиньи, овцы, куры), ограничение на импорт и поддерживаемый уровень 150. Повторный щелчок выключает его: выключаются только товары, которые включил шаблон, товары, заданные ранее вручную, остаются как есть.</Russian>
+		<Hungarian>Állatállomány: import és utánpótlás minden haszonállatra (ló, marha, liba, kecske, disznó, birka, csirke), importkorlát és megtartandó szint 150. Kattints újra a kikapcsoláshoz: csak a sablon által bekapcsolt áruk kapcsolnak ki, a korábban kézzel beállítottak maradnak.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET6_SHORT</Tag>
+		<English>Military goods</English>
+		<Portuguese>Mercadorias militares</Portuguese>
+		<French>Marchandises militaires</French>
+		<German>Militärgüter</German>
+		<Italian>Merci militari</Italian>
+		<Spanish>Mercancías militares</Spanish>
+		<Russian>Военные товары</Russian>
+		<Hungarian>Hadianyag</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET6_SHORT_ON</Tag>
+		<English>Military goods: ON</English>
+		<Portuguese>Mercadorias militares: SIM</Portuguese>
+		<French>Marchandises militaires : OUI</French>
+		<German>Militärgüter: AN</German>
+		<Italian>Merci militari: SÌ</Italian>
+		<Spanish>Mercancías militares: SÍ</Spanish>
+		<Russian>Военные товары: ВКЛ.</Russian>
+		<Hungarian>Hadianyag: BE</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_PRESET6_HELP</Tag>
+		<English>Military goods: import and feeder for muskets, blades, cannons, black powder, bakery goods (provisions) and horses, at most 100 imported. Click again to switch it off: only the goods the preset turned on are switched off again, goods set by hand before stay as they are.</English>
+		<Portuguese>Mercadorias militares: importação e alimentador para armas, lâminas, canhões, pólvora, provisões e cavalos, no máximo 100 importados. Clique de novo para desligar: só as mercadorias que a predefinição ligou são desligadas; as definidas antes à mão ficam como estão.</Portuguese>
+		<French>Marchandises militaires : importation et approvisionnement pour les armes à feu, les sabres, les canons, la poudre à canon, les provisions et les chevaux, 100 au plus importés. Cliquez de nouveau pour le couper : seules les marchandises activées par le préréglage sont coupées, celles réglées à la main auparavant restent telles quelles.</French>
+		<German>Militärgüter: Import und Feeder für Musketen, Säbel, Kanonen, Schießpulver, Proviant (Backwaren) und Pferde, höchstens 100 importiert. Noch einmal klicken schaltet es aus: nur die Waren, die das Preset eingeschaltet hat, werden wieder ausgeschaltet, vorher von Hand gesetzte Waren bleiben.</German>
+		<Italian>Merci militari: importazione e rifornimento per armi, spade, cannoni, polvere da sparo, provviste e cavalli, al massimo 100 importati. Clicca di nuovo per spegnerlo: vengono disattivate solo le merci attivate dalla preimpostazione, quelle impostate prima a mano restano come sono.</Italian>
+		<Spanish>Mercancías militares: importación y abastecimiento de armas de fuego, cuchillas, cañones, pólvora, provisiones y caballos, con un máximo de 100 importados. Haz clic otra vez para apagarlo: solo se desactivan las mercancías que activó el preajuste; las fijadas antes a mano se quedan como están.</Spanish>
+		<Russian>Военные товары: импорт и фидер для мушкетов, клинков, пушек, чёрного пороха, выпечки (провиант) и лошадей, импортируется не более 100. Повторный щелчок выключает его: выключаются только товары, которые включил шаблон, товары, заданные ранее вручную, остаются как есть.</Russian>
+		<Hungarian>Hadianyag: import és utánpótlás puskára, kardra, ágyúra, puskaporra, ellátmányra és lóra, legfeljebb 100 importált. Kattints újra a kikapcsoláshoz: csak a sablon által bekapcsolt áruk kapcsolnak ki, a korábban kézzel beállítottak maradnak.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SRC_ON_BY</Tag>
+		<English>Switched on by: </English>
+		<Portuguese>Ligado por: </Portuguese>
+		<French>Activé par : </French>
+		<German>Eingeschaltet durch: </German>
+		<Italian>Attivato da: </Italian>
+		<Spanish>Activado por: </Spanish>
+		<Russian>Включено через: </Russian>
+		<Hungarian>Bekapcsolta: </Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SRC_HAND</Tag>
+		<English>by hand</English>
+		<Portuguese>à mão</Portuguese>
+		<French>à la main</French>
+		<German>von Hand</German>
+		<Italian>a mano</Italian>
+		<Spanish>a mano</Spanish>
+		<Russian>вручную</Russian>
+		<Hungarian>kézzel</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SRC_MARKET</Tag>
+		<English>market automatic</English>
+		<Portuguese>mercado automático</Portuguese>
+		<French>marché automatique</French>
+		<German>Market automatic</German>
+		<Italian>mercato automatico</Italian>
+		<Spanish>mercado automático</Spanish>
+		<Russian>рыночная автоматика</Russian>
+		<Hungarian>automatikus piac</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SRC_LIMIT</Tag>
+		<English>Import limit</English>
+		<Portuguese>Limite de importação</Portuguese>
+		<French>Limite d'importation</French>
+		<German>Importlimit</German>
+		<Italian>Limite di importazione</Italian>
+		<Spanish>Límite de importación</Spanish>
+		<Russian>Ограничение на импорт</Russian>
+		<Hungarian>Importkorlát</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADEROUTE_SRC_MAINTAIN</Tag>
+		<English>Maintain level</English>
+		<Portuguese>Nível a manter</Portuguese>
+		<French>Maintenir le niveau</French>
+		<German>Maintain-Level</German>
+		<Italian>Livello da mantenere</Italian>
+		<Spanish>Nivel a mantener</Spanish>
+		<Russian>Поддерживаемый уровень</Russian>
+		<Hungarian>Megtartandó szint</Hungarian>
+	</TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_COLORS</Tag>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_LEGEND_MISSING</Tag>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_LEGEND_IMPORT</Tag>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_LEGEND_IMPORT_SET</Tag>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_ALL</Tag>
+		<English>In circulation: %d1 (of it %d2 in cargo)</English>
+		<Portuguese>Em circulação: %d1 (%d2 deles em cargas)</Portuguese>
+		<French>En circulation : %d1 (dont %d2 en cargaison)</French>
+		<German>Im Umlauf: %d1 (davon %d2 in Fracht)</German>
+		<Italian>In circolazione: %d1 (di cui %d2 nei carichi)</Italian>
+		<Spanish>En circulación: %d1 (de ello %d2 en cargas)</Spanish>
+		<Russian>В обращении: %d1 (из них %d2 в грузе)</Russian>
+		<Hungarian>Forgalomban: %d1 (ebből %d2 rakományként)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK</Tag>
+		<English>In circulation: %d1</English>
+		<Portuguese>Em circulação: %d1</Portuguese>
+		<French>En circulation : %d1</French>
+		<German>Im Umlauf: %d1</German>
+		<Italian>In circolazione: %d1</Italian>
+		<Spanish>En circulación: %d1</Spanish>
+		<Russian>В обращении: %d1</Russian>
+		<Hungarian>Forgalomban: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK_HELP</Tag>
+		<English>Stock in the warehouses plus cargo of your units. Per colony: stock and surplus per turn. Import / export colors as in the window.</English>
+		<Portuguese>Estoque nos armazéns mais a carga das suas unidades. Por colônia: estoque e excedente por turno. Cores de importação / exportação como na janela.</Portuguese>
+		<French>Stock dans les entrepôts plus cargaison de vos unités. Par colonie : stock et excédent par tour. Couleurs d'importation / exportation comme dans la fenêtre.</French>
+		<German>Lager der Kolonien plus Fracht deiner Einheiten. Pro Kolonie: Lager und Überschuss pro Runde. Import-/Exportfarben wie im Fenster.</German>
+		<Italian>Scorte nei magazzini più il carico delle tue unità. Per colonia: scorte ed eccedenza per turno. Colori di importazione / esportazione come nella finestra.</Italian>
+		<Spanish>Existencias de los almacenes más la carga de tus unidades. Por colonia: existencias y excedente por turno. Colores de importación / exportación como en la ventana.</Spanish>
+		<Russian>Склады колоний плюс грузы ваших юнитов. По колонии: запас и избыток за ход. Цвета импорта и экспорта как в окне.</Russian>
+		<Hungarian>A raktárkészletek és az egységeid rakománya együtt. Kolóniánként: készlet és körönkénti többlet. Az import / export színei, mint az ablakban.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT</Tag>
+		<English>In transport: %d1</English>
+		<Portuguese>Em transporte: %d1</Portuguese>
+		<French>En transport : %d1</French>
+		<German>Im Transport: %d1</German>
+		<Italian>In trasporto: %d1</Italian>
+		<Spanish>En transporte: %d1</Spanish>
+		<Russian>В перевозке: %d1</Russian>
+		<Hungarian>Szállítás alatt: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_UNIT_GARRISON_TURNS</Tag>
 		<English>In the garrison for %d1_Turns of %d2_Needed turns (then the city can teach this profession)</English>
 		<Portuguese>Na guarnição há %d1_Turns de %d2_Needed turnos (depois a cidade pode ensinar esta profissão)</Portuguese>

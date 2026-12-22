@@ -56,8 +56,8 @@
 	const bool defaultPopulationRankValid = false;
 	const bool defaultHasHurried = false;
 	const bool defaultAutoMarketImport = false; // WTP
-	const bool defaultAutoAssignTarget = false; // WTP
 	const bool defaultStorageOverfillOk = false; // WTP
+	const bool defaultAutoAssignTarget = false; // WTP
 
 	const PlayerTypes defaultOwner = NO_PLAYER;
 	const PlayerTypes defaultPreviousOwner = NO_PLAYER;
@@ -199,6 +199,8 @@ enum SavegameVariableTypes
 	CitySave_Besieger, // WTP: siege
 	CitySave_AutoAssignTarget, // WTP: the colony takes colonists of the job automation
 
+	CitySave_tradeImportDomains, // WTP: import for land / sea transports only
+	CitySave_tradeExportDomains, // WTP: export for land / sea transports only
 	// expert queue - start
 	CitySave_ExpertMinTeachLevel,
 	CitySave_ExpertMaxTravelTurns,
@@ -334,6 +336,8 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		case CitySave_AutoMarketImport: return "CitySave_AutoMarketImport";
 		case CitySave_AutoAssignTarget: return "CitySave_AutoAssignTarget";
 		case CitySave_Besieger: return "CitySave_Besieger";
+		case CitySave_tradeImportDomains: return "CitySave_tradeImportDomains";
+		case CitySave_tradeExportDomains: return "CitySave_tradeExportDomains";
 		// expert queue - start
 		case CitySave_ExpertMinTeachLevel: return "CitySave_ExpertMinTeachLevel";
 		case CitySave_ExpertMaxTravelTurns: return "CitySave_ExpertMaxTravelTurns";
@@ -419,8 +423,8 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	m_bHasHurried = defaultHasHurried;
 	m_eBesieger = defaultBesieger;
 	m_bAutoMarketImport = defaultAutoMarketImport;
-	m_bAutoAssignTarget = defaultAutoAssignTarget;
 	m_bStorageOverfillOk = defaultStorageOverfillOk;
+	m_bAutoAssignTarget = defaultAutoAssignTarget;
 
 	m_eOwner = eOwner;
 	m_ePreviousOwner = defaultPreviousOwner;
@@ -437,6 +441,8 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	m_em_iTradeThreshold.reset();
  	m_em_bTradeImportsMaintain.reset();
 	m_em_bTradeAutoExport.reset();
+	m_em_iTradeImportDomains.reset();
+	m_em_iTradeExportDomains.reset();
 	m_em_bTradeStopAutoImport.reset();
 	m_em_iTradeMaxThreshold.reset();
 
@@ -548,8 +554,8 @@ void CvCity::read(CvSavegameReader reader)
 		}
 		case CitySave_Besieger                                   : reader.Read(m_eBesieger)                                 ; break;
 		case CitySave_AutoMarketImport                           : reader.Read(m_bAutoMarketImport)                         ; break;
-		case CitySave_AutoAssignTarget                           : reader.Read(m_bAutoAssignTarget)                         ; break;
 		case CitySave_StorageOverfillOk                          : reader.Read(m_bStorageOverfillOk)                        ; break;
+		case CitySave_AutoAssignTarget                           : reader.Read(m_bAutoAssignTarget)                         ; break;
 		case CitySave_CultureUpdateTimer                         : reader.Read(m_iCultureUpdateTimer)                       ; break;
 		case CitySave_CitySizeBoost                              : reader.Read(m_iCitySizeBoost)                            ; break;
 		case CitySave_Hammers                                    : reader.Read(m_iHammers)                                  ; break;
@@ -593,6 +599,8 @@ void CvCity::read(CvSavegameReader reader)
 		case CitySave_tradeImports                               : reader.Read(m_em_bTradeImports)                          ; break;
 		case CitySave_tradeExports                               : reader.Read(m_em_bTradeExports)                          ; break;
 		case CitySave_tradeAutoExports                           : reader.Read(m_em_bTradeAutoExport)                       ; break;
+		case CitySave_tradeImportDomains                         : reader.Read(m_em_iTradeImportDomains)                    ; break;
+		case CitySave_tradeExportDomains                         : reader.Read(m_em_iTradeExportDomains)                    ; break;
 		case CitySave_tradeThreshold                             : reader.Read(m_em_iTradeThreshold)                        ; break;
 		case CitySave_tradeImportsMaintain                       : reader.Read(m_em_bTradeImportsMaintain)                  ; break;
 		case CitySave_tradeStopAutoImport                        : reader.Read(m_em_bTradeStopAutoImport)                   ; break;
@@ -715,8 +723,8 @@ void CvCity::write(CvSavegameWriter writer)
 	writer.Write(CitySave_ForeignBuildingBurnTimer, m_iForeignBuildingBurnTimer, defaultForeignBuildingBurnTimer);
 	writer.Write(CitySave_Besieger, m_eBesieger, defaultBesieger);
 	writer.Write(CitySave_AutoMarketImport, m_bAutoMarketImport, defaultAutoMarketImport);
-	writer.Write(CitySave_AutoAssignTarget, m_bAutoAssignTarget, defaultAutoAssignTarget);
 	writer.Write(CitySave_StorageOverfillOk, m_bStorageOverfillOk, defaultStorageOverfillOk);
+	writer.Write(CitySave_AutoAssignTarget, m_bAutoAssignTarget, defaultAutoAssignTarget);
 	writer.Write(CitySave_CultureUpdateTimer, m_iCultureUpdateTimer, defaultCultureUpdateTimer);
 	writer.Write(CitySave_CitySizeBoost, m_iCitySizeBoost, defaultCitySizeBoost);
 	writer.Write(CitySave_Hammers, m_iHammers, defaultHammers);
@@ -760,6 +768,8 @@ void CvCity::write(CvSavegameWriter writer)
 	writer.Write(CitySave_tradeImports, m_em_bTradeImports);
 	writer.Write(CitySave_tradeExports, m_em_bTradeExports);
 	writer.Write(CitySave_tradeAutoExports, m_em_bTradeAutoExport);
+	writer.Write(CitySave_tradeImportDomains, m_em_iTradeImportDomains);
+	writer.Write(CitySave_tradeExportDomains, m_em_iTradeExportDomains);
 	writer.Write(CitySave_tradeThreshold, m_em_iTradeThreshold);
  	writer.Write(CitySave_tradeImportsMaintain, m_em_bTradeImportsMaintain);
 	writer.Write(CitySave_tradeStopAutoImport, m_em_bTradeStopAutoImport);
