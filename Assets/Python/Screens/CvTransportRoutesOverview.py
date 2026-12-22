@@ -1279,8 +1279,8 @@ class CvTransportRoutesOverview:
 	# the heights of the columns: the area of the cargo and the orders (cyan) above the units, then the unit, its buttons and the table. At 1440p and 1080p the
 	# area of the orders is higher in all views, so that more of its lines are seen (720p: not yet adapted)
 	def updateColumnLayout(self):
-		self.PASSENGER_SIZE = 24 # the icons of the passengers in the line below the cargo
-		self.PASSENGER_MAX = max(1, self.COL_WIDTH / (self.PASSENGER_SIZE + 2))
+		self.PASSENGER_SIZE = 24 # the icons of the passengers right of the word "Passengers:" (the first line of the orders area)
+		self.PASSENGER_MAX = max(1, (self.COL_WIDTH - 100) / (self.PASSENGER_SIZE + 2)) # (the word "Passengers:" takes the left part of the line)
 		self.ORDERS_H = 84
 		if 1000 <= self.YResolution < 1400:
 			# (user 2026-12-19, 1080p only: the area of the cyan text (cargo and an order of two lines) is low, the icons of the units and everything below move up; the columns are wider
@@ -1450,11 +1450,17 @@ class CvTransportRoutesOverview:
 		szCargo = dTransport.get("cargo", u"")
 		aPassengers = dTransport.get("passengers", [])
 		self.hidePassengers(iSlot)
+		szPassengerLine = u""
+		iPassengerLabelW = 0
 		if len(aPassengers) > 0:
-			# the passengers are not counted ("4 passengers") but shown: the word, and their unit icons in a row below it (the cyan orders start under that row)
+			# the passengers are not counted ("4 passengers") but shown: the first line of the column is the word, their unit icons stand right of it (user 2026-12-22: the
+			# cargo line may wrap to two lines, so the word cannot stay at its end: the place of the icons would not be known); below it the cargo, then the cyan orders
 			szCount = localText.getText("TXT_KEY_WTP_TRO_PASSENGERS", (len(aPassengers),))
 			if szCargo.find(szCount) >= 0:
-				szCargo = szCargo.replace(szCount, localText.getText("TXT_KEY_WTP_TRO_PASSENGERS_LIST", ()))
+				szCargo = szCargo.replace(szCount, u"").rstrip()
+			szLabel = localText.getText("TXT_KEY_WTP_TRO_PASSENGERS_LIST", ())
+			szPassengerLine = u"<font=3b>" + szLabel + u"</font>\n"
+			iPassengerLabelW = 8 * len(szLabel) + 10
 		szText = localText.getText("TXT_KEY_WTP_TRO_CARGO", (szCargo,))
 		szOrders = dTransport.get("orders", u"")
 		if len(szOrders) == 0:
@@ -1462,15 +1468,12 @@ class CvTransportRoutesOverview:
 		else:
 			szOrders = szOrders.replace(u"\n", u"  ")
 		szOrders = self.colorTag(self.getChartColor("COLOR_CYAN", "COLOR_HIGHLIGHT_TEXT")) + szOrders + u"</color>" # (cyan as the orders of the tooltip of the game)
-		szSpacer = u""
-		if len(aPassengers) > 0:
-			szSpacer = u"<font=3b> </font>\n" # (a line for the icons of the passengers)
-		szText = u"<font=3b>" + szText + u"</font>\n" + szSpacer + u"<font=3>" + szOrders + u"</font>" # (the cargo line in bold, the order below as before)
+		szText = szPassengerLine + u"<font=3b>" + szText + u"</font>\n" + u"<font=3>" + szOrders + u"</font>" # (the cargo line in bold, the order below as before)
 		screen.addMultilineText(szName, szText, iX, self.ORDERS_Y, self.COL_WIDTH, self.ORDERS_H, WidgetTypes.WIDGET_GENERAL, -1, -1, CvUtil.FONT_LEFT_JUSTIFY)
 		screen.show(szName)
 		for i in range(min(len(aPassengers), self.PASSENGER_MAX)):
 			szIcon = "TROPass" + str(iSlot) + "_" + str(i)
-			screen.setImageButton(szIcon, aPassengers[i], iX + i * (self.PASSENGER_SIZE + 2), self.ORDERS_Y + 24, self.PASSENGER_SIZE, self.PASSENGER_SIZE, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.setImageButton(szIcon, aPassengers[i], iX + iPassengerLabelW + i * (self.PASSENGER_SIZE + 2), self.ORDERS_Y - 1, self.PASSENGER_SIZE, self.PASSENGER_SIZE, WidgetTypes.WIDGET_GENERAL, -1, -1)
 			screen.show(szIcon)
 
 	# the unit icons of the passengers above a column (drawOrders) are taken away again
