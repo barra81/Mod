@@ -7174,9 +7174,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_OPTIONS_CENTER_POPUPS_HELP</Tag>
-		<English>The popups that the game opens at the top right (go to, professions, events, messages) are moved to the middle of the screen. The mouse cursor goes there too, to the first line that can be clicked.</English>
-		<German>Die Popups, die das Spiel oben rechts öffnet (Gehe zu, Berufe, Ereignisse, Meldungen), werden in die Bildschirmmitte verschoben. Der Mauszeiger springt mit, auf die erste anklickbare Zeile.</German>
-		<Russian>Окна, которые игра открывает справа вверху (перемещение, профессии, события, сообщения), переносятся в центр экрана. Курсор мыши переходит туда же, на первую строку, которую можно выбрать.</Russian>
+		<English>Col4Dragger: The popups that the game opens at the top right (go to, professions, events, messages) are moved to the middle of the screen. The mouse cursor goes there too, to the first line that can be clicked.</English>
+		<German>Col4Dragger: Die Popups, die das Spiel oben rechts öffnet (Gehe zu, Berufe, Ereignisse, Meldungen), werden in die Bildschirmmitte verschoben. Der Mauszeiger springt mit, auf die erste anklickbare Zeile.</German>
+		<Russian>Col4Dragger: Окна, которые игра открывает справа вверху (перемещение, профессии, события, сообщения), переносятся в центр экрана. Курсор мыши переходит туда же, на первую строку, которую можно выбрать.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY</Tag>
