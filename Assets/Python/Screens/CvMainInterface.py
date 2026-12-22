@@ -13167,16 +13167,24 @@ class CvMainInterface:
 		if self.iMsgMoveY != 0:
 			iBottomLimit = yRes - 10
 		iMaxRows = max(6, int((iBottomLimit - iY - iHeaderHeight - iGap - 2 * iPad) / iLine) - 2)
-		if not self.bMessagePanelExpanded:
-			iMaxRows = 6
 		# the pages (user 2026-12-22): a quest is never cut and never spread over two pages: it goes to the next page as a whole, unless the page
-		# would only be too long by at most iMaxOver rows (then the page may be longer than the height of the panel). The collapsed panel (a preview of 6 rows)
-		# is cut by rows as before. aPageRanges: per page (first line, behind the last line); the empty line after the last quest of a page is left out
+		# would only be too long by at most iMaxOver rows (then the page may be longer than the height of the panel). The collapsed panel
+		# shows one quest per page (user 2026-12-22: as long as one block). aPageRanges: per page (first line, behind the last line); the empty line after the last quest of a page is left out
 		iMaxOver = 5
 		aPageRanges = []
 		if not self.bMessagePanelExpanded:
-			for iFirst in range(0, max(1, len(aLines)), iMaxRows):
-				aPageRanges.append((iFirst, min(len(aLines), iFirst + iMaxRows)))
+			iBlockStart = 0
+			while iBlockStart < len(aLines):
+				iBlockEnd = iBlockStart
+				while iBlockEnd < len(aLines) and aLineEntry[iBlockEnd] == aLineEntry[iBlockStart]:
+					iBlockEnd += 1
+				iPageEnd = iBlockEnd
+				if aLines[iPageEnd - 1][0] == u"":
+					iPageEnd -= 1
+				aPageRanges.append((iBlockStart, iPageEnd))
+				iBlockStart = iBlockEnd
+			if len(aPageRanges) == 0:
+				aPageRanges.append((0, 0))
 		else:
 			iBlockStart = 0
 			iPageStart = 0
