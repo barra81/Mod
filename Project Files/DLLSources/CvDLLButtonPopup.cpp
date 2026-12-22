@@ -6128,6 +6128,8 @@ bool CvDLLButtonPopup::launchAssignJobMenuPopup(CvPopup* pPopup, CvPopupInfo &in
 		return false;
 	}
 	gDLL->getInterfaceIFace()->popupSetHeaderString(pPopup, gDLL->getText("TXT_KEY_AUTO_ASSIGN_MENU_TITLE", pUnit->getNameKey()));
+	// WTP (report of a player 2026-12-22): ESC does not close the list, and with up to 12 and more jobs the button at the end has to be scrolled to: so "Never mind" is the first button too
+	gDLL->getInterfaceIFace()->popupAddGenericButton(pPopup, L"  " + gDLL->getText("TXT_KEY_NEVER_MIND"), ARTFILEMGR.getInterfaceArtInfo("INTERFACE_BUTTONS_CANCEL")->getPath(), -1, WIDGET_GENERAL);
 	for (uint i = 0; i < aJobs.size(); ++i)
 	{
 		const CvPlayerAI::HumanJob& kJob = aJobs[i];
