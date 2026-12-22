@@ -607,13 +607,17 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 
 	# --- the rankings (pages, rows with a click) ---
 
-	# rows of bars: aRows (label, length of the bar, list of (amount, color), the figure as text); iMax: the length of the longest bar of all pages
+	# rows of bars: aRows (label, length of the bar, list of (amount, color), the figure as text[, True: the row has a scale of its own, its bar is full width]);
+	# iMax: the length of the longest bar of all pages (without the rows with a scale of their own)
 	def drawBarRows(self, aRows, iX, iY, iW, iMax):
-		iMax = max(1, iMax)
+		iMaxAll = max(1, iMax)
 		iLabelW = iW * 2 / 5
 		iNumberW = 130
 		iBarH = 22
 		for tRow in aRows:
+			iMax = iMaxAll
+			if len(tRow) > 4 and tRow[4]:
+				iMax = max(1, tRow[1])
 			self.addText(u"<font=2>" + tRow[0] + u"</font>", iX, iY, iLabelW, iBarH + 4)
 			aFractions = []
 			aColors = []
@@ -636,6 +640,8 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 		iFrom = self.aPage[iCard] * iPer
 		iMax = 1
 		for tRow in aBars:
+			if len(tRow) > 4 and tRow[4]:
+				continue
 			iMax = max(iMax, tRow[1])
 		iRowY = self.drawBarRows(aBars[iFrom:iFrom + iPer], iX + 12, iY + iTop, iW - 24, iMax)
 		if iPages > 1:
@@ -816,12 +822,24 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			return
 		cHighlight = self.getColor("COLOR_HIGHLIGHT_TEXT", "COLOR_YELLOW")
 		aBars = []
+		bOwnScale = False
 		for (iSum, iKey, iIn, iOut) in aSorted:
 			szLabel = self.cut(self.keyName(iDim, iKey), 26)
 			if iDim == DIM_COLONY and iKey == self.iCity:
 				szLabel = self.colorTag(cHighlight) + szLabel + u"</color>"
 			szFigure = self.colorTag(self.netColor(iIn - iOut)) + self.signed(iIn - iOut) + u"</color>" + self.gold()
-			aBars.append((szLabel, iSum, [(iIn, cGreen), (iOut, cRed)], szFigure))
+			# (user 2026-12-22) the king is the biggest partner by far: his bar has a scale of its own (full width), so that the bars of the others can be read
+			bKing = False
+			if iDim == DIM_PARTNER and iKey != PARTNER_PORT_ROYAL:
+				try:
+					bKing = gc.getPlayer(iKey).isEurope()
+				except:
+					bKing = False
+			if bKing:
+				bOwnScale = True
+			aBars.append((szLabel, iSum, [(iIn, cGreen), (iOut, cRed)], szFigure, bKing))
+		if bOwnScale:
+			self.addLabel(u"<font=1>" + self.colorTag(self.getColor("COLOR_GREY", "COLOR_WHITE")) + localText.getText("TXT_KEY_WTP_BS_KING_SCALE", ()) + u"</color></font>", iX + 190, iY + 38, CvUtil.FONT_LEFT_JUSTIFY, iW - 200, 24)
 		aShown = self.drawPagedRows(iCard, aBars, iX, iY, iW, iH, 68)
 		self.addRowButtons(iCard, [tRow[1] for tRow in aSorted], aShown, iX, iY, iW, 68)
 
