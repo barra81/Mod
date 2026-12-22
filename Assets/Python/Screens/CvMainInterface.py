@@ -13095,16 +13095,17 @@ class CvMainInterface:
 			szPopup = u""
 			if len(aParts) > 4:
 				szPopup = u"\n".join([szPart for szPart in aParts[4].split(u"\x1f")]).strip()
-			iKind = 0 # 1 a trade race, 2 a building quest (from the DLL; the market boom and the rest 0)
+			iKind = 0 # 1 a trade race, 2 a building quest (from the DLL; the market boom and the rest 0), 3 a race of other players (from Python, not his own quest)
 			if len(aParts) > 5:
 				try:
 					iKind = int(aParts[5])
 				except:
 					iKind = 0
 			aEntries.append((iId, iStart, iUpdate, aTexts, szPopup, iKind))
-		# (user 2026-12-21) the order: the newest change first (the turn of the last update, the ones of that turn too: races, then building quests, then the rest),
+		# (user 2026-12-22) the order: first the own quests, below them the ones that run but are not his own (kind 3: the races of other players). In each group
+		# (user 2026-12-21) the newest change first (the turn of the last update, the ones of that turn too: races, then building quests, then the rest),
 		# below them the older ones the same way
-		aEntries.sort(lambda a, b: cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
+		aEntries.sort(lambda a, b: cmp(a[5] == 3, b[5] == 3) or cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
 		return aEntries
 
 	# the message panel with the list of the running quests (trade races with the standings, orders of the king, of the church and of the founding fathers, event
@@ -13128,6 +13129,8 @@ class CvMainInterface:
 			if len(aTexts) > 0 and aTexts[0].startswith(self.WTP_QUEST_MAGENTA):
 				aTexts[0] = aTexts[0][len(self.WTP_QUEST_MAGENTA):]
 				szTitleColor = u"<color=255,0,255,255>"
+			if iKind == 3:
+				szTitleColor = u"<color=252,89,0,255>" # (COLOR_PLAYER_ORANGE: a quest that runs but is not his own)
 			for k in range(len(aTexts)):
 				aWrapped = self.wrapMessage(aTexts[k], iCharsPerLine)
 				for iPart in range(len(aWrapped)):
