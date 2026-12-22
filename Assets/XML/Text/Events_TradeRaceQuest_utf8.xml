@@ -5362,11 +5362,11 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_AFRICA_TRADE_YIELD_AND_TARGET_AMOUNT_HELP</Tag>
-		<English>Trade this quantity of goods with Africa [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can:[NEWLINE]%D1_amount %F2_yield</English>
-		<Portuguese>Negocie esta quantidade de bens com a África [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]consiga:[NEWLINE]%D1_amount %F2_yield</Portuguese>
-		<German>Liefert die folgende Warenmenge nach Afrika [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
-		<Russian>Купите или продайте следующее количество товаров в Африке [COLOR_FONT_GOLD]прежде, чем другая нация сможет это[COLOR_REVERT] сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
-		<Hungarian>Kereskedj ezzel a mennyiségű áruval Afrikával [COLOR_FONT_GOLD]mielőtt bármely más nemzet [COLOR_REVERT]megtehetné :[NEWLINE]%D1_amount %F2_yield</Hungarian>
+		<English>Trade this quantity of goods with [COLOR_GREEN]Africa[COLOR_REVERT] [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can:[NEWLINE]%D1_amount %F2_yield</English>
+		<Portuguese>Negocie esta quantidade de bens com a [COLOR_GREEN]África[COLOR_REVERT] [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]consiga:[NEWLINE]%D1_amount %F2_yield</Portuguese>
+		<German>Liefert die folgende Warenmenge nach [COLOR_GREEN]Afrika[COLOR_REVERT] [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
+		<Russian>Купите или продайте следующее количество товаров в [COLOR_GREEN]Африке[COLOR_REVERT] [COLOR_FONT_GOLD]прежде, чем другая нация сможет это[COLOR_REVERT] сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
+		<Hungarian>Kereskedj ezzel a mennyiségű áruval [COLOR_GREEN]Afrikával[COLOR_REVERT] [COLOR_FONT_GOLD]mielőtt bármely más nemzet [COLOR_REVERT]megtehetné :[NEWLINE]%D1_amount %F2_yield</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_AFRICA_TRADE_YIELD_AND_TARGET_AMOUNT_HELP_BUY</Tag>
