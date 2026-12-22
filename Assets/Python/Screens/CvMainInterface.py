@@ -13092,9 +13092,14 @@ class CvMainInterface:
 			pass
 		return szData
 
-	# a special quest of the quest list: kind 4 (from the DLL) or the market boom (its first text begins with the magenta marker)
+	# a special quest of the quest list: kind 4 (from the DLL)
 	def isSpecialQuest( self, tEntry ):
-		return tEntry[5] == 4 or (len(tEntry[3]) > 0 and tEntry[3][0].startswith(self.WTP_QUEST_MAGENTA))
+		return tEntry[5] == 4
+
+	# the market boom (its first text begins with the magenta marker): always the last entry of the list (it is there from the start of the game and lasts
+	# for the whole game, so the player finds it at the end of the list; its title is magenta too)
+	def isMarketBoomQuest( self, tEntry ):
+		return len(tEntry[3]) > 0 and tEntry[3][0].startswith(self.WTP_QUEST_MAGENTA)
 
 	# the entries of the quest list: (id, start turn, turn of the last change, [lines of the text], text of the popup of the quest); the newest quests first
 	def getQuestEntries( self, szData ):
@@ -13124,8 +13129,9 @@ class CvMainInterface:
 		# (user 2026-12-22) the order: first the own quests, below them the ones that run but are not his own (kind 3: the races of other players). In each group
 		# (user 2026-12-21) the newest change first (the turn of the last update, the ones of that turn too: races, then building quests, then the rest),
 		# below them the older ones the same way
-		# (user 2026-12-22) at the very top the special quests (kind 4: they run out after a short time, like the ruins or Cibola; the market boom too): magenta titles
-		aEntries.sort(lambda a, b: cmp(a[5] == 3, b[5] == 3) or cmp(self.isSpecialQuest(b), self.isSpecialQuest(a)) or cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
+		# (user 2026-12-22) at the very top the special quests (kind 4: they run out after a short time, like the ruins or Cibola): magenta titles; the market
+		# boom is the very last entry
+		aEntries.sort(lambda a, b: cmp(self.isMarketBoomQuest(a), self.isMarketBoomQuest(b)) or cmp(a[5] == 3, b[5] == 3) or cmp(self.isSpecialQuest(b), self.isSpecialQuest(a)) or cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
 		return aEntries
 
 	# the message panel with the list of the running quests (trade races with the standings, orders of the king, of the church and of the founding fathers, event
