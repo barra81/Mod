@@ -563,6 +563,7 @@ class CvMainInterface:
 	dMessageRects = {} # message -> (x, y, width, height) of its rows in the panel
 	tMsgPanelRect = None
 	tMsgAutoRect = None # the auto expand label at the top right of the panel (for its help window)
+	tMsgMoreRect = None # the footer line "more / next page" of the panel (for its help window; left click: next page, right click: the page before)
 	bMsgQuestView = False # the message panel shows the list of the running quests
 	iMsgQuestPage = 0
 	bMsgWpView = False # the message panel shows the list of the waypoints
@@ -11721,12 +11722,17 @@ class CvMainInterface:
 				self.setMessageAutoExpand(not self.getMessageAutoExpand())
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_MORE):
+				# left click: the next page (after the last page the list starts again with the first one), right click: the page before
+				# (before the first page it goes to the last one: the page -1 is turned into the last page when the panel is drawn)
+				iStep = 1
+				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
+					iStep = -1
 				if self.bMsgQuestView:
-					self.iMsgQuestPage += 1 # (the list starts again with the first page after the last one)
+					self.iMsgQuestPage += iStep
 				elif self.bMsgWpView:
-					self.iMsgWpPage += 1 # (the list starts again with the first page after the last one)
+					self.iMsgWpPage += iStep
 				else:
-					self.iMessagePage += 1 # (the panel starts again with the newest messages after the last page)
+					self.iMessagePage += iStep
 				self.updateMessagePanel()
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_WPS):
 				# (the toggle: the first click lists the waypoints of the land units, the second one those of the ships, the third one switches off)
@@ -12558,6 +12564,7 @@ class CvMainInterface:
 		screen.hide("HudMsgQuests")
 		screen.hide("HudMsgFooterMore")
 		screen.hide("HudMsgFooterPrevious")
+		self.tMsgMoreRect = None
 
 	def updateMessagePanel(self):
 
@@ -12759,7 +12766,9 @@ class CvMainInterface:
 			if len(aPages) == 0:
 				aPages.append((iNumPriority, iNumPriority, 0))
 			bMore = (len(aPages) > 1)
-			if self.iMessagePage >= len(aPages):
+			if self.iMessagePage < 0:
+				self.iMessagePage = len(aPages) - 1
+			elif self.iMessagePage >= len(aPages):
 				self.iMessagePage = 0
 			iFirst, iLast, iSum = aPages[self.iMessagePage]
 			if self.iMessagePage == 0:
@@ -12846,12 +12855,14 @@ class CvMainInterface:
 			iFooterY = iTextY + int(iTextLines * iLine) + iPad / 2 + iGap / 2
 			screen.hide("HudMsgFooterMore")
 			screen.hide("HudMsgFooterPrevious")
+			self.tMsgMoreRect = None
 			if bMore:
 				iOlder = aPages[self.iMessagePage][0] - iNumPriority
 				szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_MORE", (iOlder, self.iMessagePage + 1, len(aPages)))
 				screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
 				screen.show("HudMsgFooterMore")
 				screen.moveToFront("HudMsgFooterMore")
+				self.setMsgMoreRect(szMore, iX, iWidth, iFooterY, iLine)
 				iFooterY += iLine
 			if bFooterPrevious:
 				if bPrevious:
@@ -12970,7 +12981,9 @@ class CvMainInterface:
 		iPages = max(1, (len(aEntries) + iPerPage - 1) / iPerPage)
 		if not self.bMessagePanelExpanded:
 			iPages = 1
-		if self.iMsgWpPage >= iPages:
+		if self.iMsgWpPage < 0:
+			self.iMsgWpPage = iPages - 1
+		elif self.iMsgWpPage >= iPages:
 			self.iMsgWpPage = 0
 		self.aMsgWpEntries = aEntries
 		aShow = []
@@ -13028,12 +13041,14 @@ class CvMainInterface:
 
 		screen.hide("HudMsgFooterMore")
 		screen.hide("HudMsgFooterPrevious")
+		self.tMsgMoreRect = None
 		if iPages > 1:
 			iFooterY = iTextY + int(iRows * iLine) + iPad / 2 + iGap / 2
 			szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE", (self.iMsgWpPage + 1, iPages))
 			screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
 			screen.show("HudMsgFooterMore")
 			screen.moveToFront("HudMsgFooterMore")
+			self.setMsgMoreRect(szMore, iX, iWidth, iFooterY, iLine)
 
 		szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER", (len(aEntries),))
 		screen.setText("HudMsgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
@@ -13155,7 +13170,9 @@ class CvMainInterface:
 		if not self.bMessagePanelExpanded:
 			iMaxRows = 6
 		iPages = max(1, (len(aLines) + iMaxRows - 1) / iMaxRows)
-		if self.iMsgQuestPage >= iPages:
+		if self.iMsgQuestPage < 0:
+			self.iMsgQuestPage = iPages - 1
+		elif self.iMsgQuestPage >= iPages:
 			self.iMsgQuestPage = 0
 		aShow = aLines[self.iMsgQuestPage * iMaxRows:(self.iMsgQuestPage + 1) * iMaxRows]
 		iRows = max(1, len(aShow))
@@ -13211,12 +13228,14 @@ class CvMainInterface:
 
 		screen.hide("HudMsgFooterMore")
 		screen.hide("HudMsgFooterPrevious")
+		self.tMsgMoreRect = None
 		if iPages > 1:
 			iFooterY = iTextY + int(iRows * iLine) + iPad / 2 + iGap / 2
 			szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE", (self.iMsgQuestPage + 1, iPages))
 			screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
 			screen.show("HudMsgFooterMore")
 			screen.moveToFront("HudMsgFooterMore")
+			self.setMsgMoreRect(szMore, iX, iWidth, iFooterY, iLine)
 
 		szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_HEADER", (len(aEntries),))
 		screen.setText("HudMsgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
@@ -13384,9 +13403,13 @@ class CvMainInterface:
 		iWp = -1
 		iWpCol = 0
 		bAuto = False
+		bMore = False
 		if len(self.aszMessageLines) > 0 and self.tMsgPanelRect is not None:
 			iCX = gc.getGame().getCursorClientX()
 			iCY = gc.getGame().getCursorClientY()
+			if self.tMsgMoreRect is not None:
+				(iMX, iMY, iMW, iMH) = self.tMsgMoreRect
+				bMore = (iCX >= iMX and iCX < iMX + iMW and iCY >= iMY and iCY < iMY + iMH)
 			if self.tMsgAutoRect is not None:
 				(iAX, iAY, iAW, iAH) = self.tMsgAutoRect
 				bAuto = (iCX >= iAX and iCX < iAX + iAW and iCY >= iAY and iCY < iAY + iAH)
@@ -13438,6 +13461,8 @@ class CvMainInterface:
 		if not bShow:
 			if bAuto:
 				szHelp = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_HELP", (self.iMsgX, self.iMsgY))
+			elif bMore:
+				szHelp = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_MORE_HELP", ())
 			elif iWp >= 0:
 				szHelp = self.getMsgWaypointHelp(iWp)
 			elif iMsg >= 0 and self.bMsgQuestView:
@@ -13463,6 +13488,11 @@ class CvMainInterface:
 		elif szHelp != u"":
 			# (the help of the left column on the left of the panel, the one of the right column on the right, as long as there is room)
 			self.showMessagePick(screen, szHelp, gc.getGame().getCursorClientY(), iWp >= 0 and iWpCol == 0)
+
+	# the area of the footer line "more / next page" (centered in the panel; the width is estimated from the visible letters, as for the auto expand label)
+	def setMsgMoreRect(self, szMore, iX, iWidth, iFooterY, iLine):
+		iMoreWidth = int(len(re.sub(u"<[^>]*>", u"", szMore)) * iLine * 0.32)
+		self.tMsgMoreRect = (iX + (iWidth - iMoreWidth) / 2, int(iFooterY), iMoreWidth, int(iLine))
 
 	def splitIconRow(self, szWord):
 		szCore = szWord.rstrip()

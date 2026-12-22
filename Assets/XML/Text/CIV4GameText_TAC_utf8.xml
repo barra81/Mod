@@ -7023,6 +7023,12 @@
 		<Russian>[COLOR_FONT_CREAM]Путевые точки ещё не заданы[COLOR_REVERT]</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_MORE_HELP</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Next page[COLOR_REVERT][NEWLINE]Left click: the next page (after the last page the list starts again with the first one).[NEWLINE]Right click: the page before (before the first page: the last one).</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Nächste Seite[COLOR_REVERT][NEWLINE]Linksklick: die nächste Seite (nach der letzten Seite beginnt die Liste wieder mit der ersten).[NEWLINE]Rechtsklick: die Seite davor (vor der ersten Seite: die letzte).</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Следующая страница[COLOR_REVERT][NEWLINE]Щелчок левой кнопкой: следующая страница (после последней список начинается с первой).[NEWLINE]Щелчок правой кнопкой: предыдущая страница (перед первой: последняя).</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE</Tag>
 		<English>[COLOR_FONT_CREAM]More waypoints: click for the next page (%d1_Num of %d2_Num)[COLOR_REVERT]</English>
 		<German>[COLOR_FONT_CREAM]Weitere Wegpunkte: Klick für die nächste Seite (%d1_Num von %d2_Num)[COLOR_REVERT]</German>
