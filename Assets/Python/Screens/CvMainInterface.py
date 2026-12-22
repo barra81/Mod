@@ -513,6 +513,7 @@ class CvMainInterface:
 	tTradeFrameOther = (-1, 0.0) # the other good whose picture is under the cursor and since when (the frame goes when the cursor rests on it)
 	bTradeFrameArmed = False # the frozen tooltip of the good has existed (the frame goes when it is closed)
 	iTradeFrameYield = -1 # the good that has the magenta frame in the import / export window (the window was opened with a right click on its picture in the goods bar), -1 = none
+	aTradeListYields = [] # the goods of the import / export list of the city screen, in the order of its cells
 	tPostJump = None # after a jump: the tooltip of the good is shown and frozen once the cursor is on its picture
 	bEscHeld = False
 	bEscHoldDone = False
@@ -2626,6 +2627,9 @@ class CvMainInterface:
 
 				# all imports first, then all exports; filled row by row, four goods per row
 				aTradeEntries = aImportEntries + aExportEntries
+				self.aTradeListYields = []
+				for tEntry in aTradeEntries:
+					self.aTradeListYields.append(tEntry[2])
 				for iEntry in range(len(aTradeEntries)):
 					if (iEntry % 4 == 0):
 						iTradeRow = screen.appendTableRow("ImportTradeRouteText")
@@ -11798,6 +11802,17 @@ class CvMainInterface:
 		global WTP_SHOW_TURN
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
+		# WTP: click on an entry of the import / export list of the city screen (a table: it reports the clicked row in getMouseY and the column in
+		# getMouseX): the import / export window opens on the good, as after a right click on the good in the goods bar
+		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_LISTBOX_ITEM_SELECTED and inputClass.getFunctionName() == "ImportTradeRouteText"):
+			try:
+				iEntry = inputClass.getMouseY() * 4 + inputClass.getMouseX()
+				if iEntry >= 0 and iEntry < len(self.aTradeListYields):
+					self.openTradeWindowForYield(self.aTradeListYields[iEntry])
+			except:
+				self.tipError("tradeListClick")
+			return 1
+
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED):
 
 			# WTP: click on a value of the top bar of the city screen (production, bells, ...): the same value of all own colonies as a window
@@ -11860,11 +11875,6 @@ class CvMainInterface:
 			# turned) on this good and the tooltip of the good is frozen on its picture
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
 				if self.openTradeWindowForYield(inputClass.getData1()):
-					return 1
-			# WTP: left click on an entry of the import / export list of the city screen (data2 = the good): the same as a right click on the good in the goods bar
-			# (the right click on an entry opens the edit popup, see CvDLLWidgetData::executeAltAction)
-			if (inputClass.getButtonType() == WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT and inputClass.getData2() >= 0 and (inputClass.getFlags() & MouseFlags.MOUSE_LBUTTONUP)):
-				if self.openTradeWindowForYield(inputClass.getData2()):
 					return 1
 
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == BUILDING_MANAGMENT_TOGGLE):

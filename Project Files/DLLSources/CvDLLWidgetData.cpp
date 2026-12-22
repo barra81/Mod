@@ -1253,12 +1253,7 @@ bool CvDLLWidgetData::executeAction(const CvWidgetDataStruct &widgetDataStruct)
 		doEditTradeRoute(widgetDataStruct);
 		break;
 	case WIDGET_YIELD_IMPORT_EXPORT:
-		// WTP: the entries of the import / export list of the city screen (data2 = the good) open the import / export window on a left
-		// click (Python, CvMainInterface.handleInput); the edit popup is opened by their right click (executeAltAction)
-		if (widgetDataStruct.m_iData2 < 0)
-		{
-			doYieldImportExport(widgetDataStruct);
-		}
+		doYieldImportExport(widgetDataStruct);
 		break;
 
 	// R&R mod, vetiarvind, max yield import limit - start
@@ -1361,18 +1356,6 @@ bool CvDLLWidgetData::executeAltAction(const CvWidgetDataStruct &widgetDataStruc
 		bHandled = doExpertQueueJobPopup(widgetDataStruct);
 		break;
 	// expert queue - end
-
-	// WTP: right click on an entry of the import / export list of the city screen (data2 = the good): the edit popup
-	case WIDGET_YIELD_IMPORT_EXPORT:
-		if (widgetDataStruct.m_iData2 >= 0)
-		{
-			doYieldImportExport(widgetDataStruct);
-		}
-		else
-		{
-			bHandled = false;
-		}
-		break;
 
 	default:
 		bHandled = false;
