@@ -13092,6 +13092,10 @@ class CvMainInterface:
 			pass
 		return szData
 
+	# a special quest of the quest list: kind 4 (from the DLL) or the market boom (its first text begins with the magenta marker)
+	def isSpecialQuest( self, tEntry ):
+		return tEntry[5] == 4 or (len(tEntry[3]) > 0 and tEntry[3][0].startswith(self.WTP_QUEST_MAGENTA))
+
 	# the entries of the quest list: (id, start turn, turn of the last change, [lines of the text], text of the popup of the quest); the newest quests first
 	def getQuestEntries( self, szData ):
 		aEntries = []
@@ -13110,7 +13114,7 @@ class CvMainInterface:
 			szPopup = u""
 			if len(aParts) > 4:
 				szPopup = u"\n".join([szPart for szPart in aParts[4].split(u"\x1f")]).strip()
-			iKind = 0 # 1 a trade race, 2 a building quest (from the DLL; the market boom and the rest 0), 3 a race of other players (from Python, not his own quest)
+			iKind = 0 # 1 a trade race, 2 a building quest (from the DLL; the market boom and the rest 0), 3 a race of other players (from Python, not his own quest), 4 a special quest that runs out after a short time (from the DLL)
 			if len(aParts) > 5:
 				try:
 					iKind = int(aParts[5])
@@ -13120,7 +13124,8 @@ class CvMainInterface:
 		# (user 2026-12-22) the order: first the own quests, below them the ones that run but are not his own (kind 3: the races of other players). In each group
 		# (user 2026-12-21) the newest change first (the turn of the last update, the ones of that turn too: races, then building quests, then the rest),
 		# below them the older ones the same way
-		aEntries.sort(lambda a, b: cmp(a[5] == 3, b[5] == 3) or cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
+		# (user 2026-12-22) at the very top the special quests (kind 4: they run out after a short time, like the ruins or Cibola; the market boom too): magenta titles
+		aEntries.sort(lambda a, b: cmp(a[5] == 3, b[5] == 3) or cmp(self.isSpecialQuest(b), self.isSpecialQuest(a)) or cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
 		return aEntries
 
 	# the message panel with the list of the running quests (trade races with the standings, orders of the king, of the church and of the founding fathers, event
@@ -13144,6 +13149,8 @@ class CvMainInterface:
 			if len(aTexts) > 0 and aTexts[0].startswith(self.WTP_QUEST_MAGENTA):
 				aTexts[0] = aTexts[0][len(self.WTP_QUEST_MAGENTA):]
 				szTitleColor = u"<color=255,0,255,255>"
+			if iKind == 4:
+				szTitleColor = u"<color=255,0,255,255>" # (a special quest: magenta)
 			if iKind == 3:
 				szTitleColor = u"<color=252,89,0,255>" # (COLOR_PLAYER_ORANGE: a quest that runs but is not his own)
 			for k in range(len(aTexts)):

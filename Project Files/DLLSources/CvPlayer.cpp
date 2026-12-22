@@ -15004,7 +15004,7 @@ CvWString CvPlayer::getQuestListData() const
 			iUpdate = itUpdate->second;
 		}
 		// (user 2026-12-21) a quest "build N buildings": the line "built so far: x of N" in yellow; a change of x is a change of the quest. The kind of the
-		// quest for the order of the list: 1 a trade race, 2 a building quest, 0 the rest
+		// quest for the order of the list: 1 a trade race, 2 a building quest, 4 a special quest (see below), 0 the rest
 		const CvString szEventType = kEvent.getType();
 		int iKind = (szEventType.find("_TRADE_QUEST_") != CvString::npos && szEventType.find("_START") != CvString::npos) ? 1 : 0;
 		CvWString szBuiltLine;
@@ -15027,6 +15027,12 @@ CvWString CvPlayer::getQuestListData() const
 				iUpdate = iTurn;
 			}
 			s_mapQuestBuiltSeen[keyBuilt] = iBuilt;
+		}
+		// (user 2026-12-22) the special quests (the ones that run out after a short time: they have a check of expiry, like the ruins, the whaling trip, the
+		// monastery; and the quests of the seven cities of Cibola) are kind 4: the list shows them at the top, with a magenta title
+		if (!isEmpty(kEvent.getPythonExpireCheck()) || szEventType.find("CIBOLA") != CvString::npos)
+		{
+			iKind = 4;
 		}
 		for (size_t i = 0; i < szText.length(); ++i)
 		{
