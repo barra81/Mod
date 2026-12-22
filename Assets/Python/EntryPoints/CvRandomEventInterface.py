@@ -13112,9 +13112,10 @@ def _getTradeQuestStandings(iYield, eLocation):
 	standings.sort(key=lambda item: (-item[0], item[1]))
 	return standings
 
-def _appendTradeQuestStandings(szHelp, iYield, eLocation, eActivePlayer):
+def _appendTradeQuestStandings(szHelp, iYield, eLocation, eActivePlayer, aiRunFor = ()):
 	# Live race standings for first-to-ship-X quests. Sold totals for cargo exports;
 	# bought totals for trade/luxury goods imported from that market.
+	# aiRunFor (user 2026-12-22, the quests of other players): the players for whom the race runs, their names are yellow
 	standings = _getTradeQuestStandings(iYield, eLocation)
 	if len(standings) == 0:
 		return szHelp
@@ -13129,10 +13130,14 @@ def _appendTradeQuestStandings(szHelp, iYield, eLocation, eActivePlayer):
 			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_YOU_LEAD", (iAmount,))
 		elif bYou:
 			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_YOU", (iAmount,))
-		elif bLead:
-			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LEAD", (loopPlayer.getCivilizationShortDescription(0), iAmount))
 		else:
-			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LINE", (loopPlayer.getCivilizationShortDescription(0), iAmount))
+			szName = loopPlayer.getCivilizationShortDescription(0)
+			if iPlayer in aiRunFor:
+				szName = u"<color=255,255,0,255>" + szName + u"</color>"
+			if bLead:
+				szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LEAD", (szName, iAmount))
+			else:
+				szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LINE", (szName, iAmount))
 	return szHelp
 
 def _getTradeQuestLeader(iYield, eLocation):
@@ -13261,14 +13266,16 @@ def getRaceQuestLines(iPlayer):
 			standings = _getTradeQuestStandings(iYield, eLocation)
 			bRunning = False
 			bOver = False
-			aszRunFor = [] # the players for whom the quest runs (they reached the start amount)
+			aszRunFor = [] # the players for whom the quest runs (they reached the start amount): their names in yellow
+			aiRunFor = []
 			for iAmount, iLoop, loopPlayer in standings:
 				iScale = 100
 				if not isHumanSide(loopPlayer):
 					iScale = Handicap.getAITrainPercent()
 				if iAmount >= iStartAmount * iScale / 100:
 					bRunning = True
-					aszRunFor.append(loopPlayer.getCivilizationShortDescription(0))
+					aszRunFor.append(u"<color=255,255,0,255>" + loopPlayer.getCivilizationShortDescription(0) + u"</color>")
+					aiRunFor.append(iLoop)
 				if iAmount >= iDoneAmount * iScale / 100:
 					bOver = True
 			if bOver or not bRunning:
@@ -13285,7 +13292,7 @@ def getRaceQuestLines(iPlayer):
 				if iYield == gc.getInfoTypeForString("YIELD_TRADE_GOODS") or iYield == gc.getInfoTypeForString("YIELD_LUXURY_GOODS"):
 					szKey = szKey + "_BUY"
 				szHelp += "\n" + localText.getText(szKey, (iDoneAmount, gc.getYieldInfo(iYield).getChar()))
-			szHelp = _appendTradeQuestStandings(szHelp, iYield, eLocation, iPlayer)
+			szHelp = _appendTradeQuestStandings(szHelp, iYield, eLocation, iPlayer, aiRunFor)
 			szLines = (szLines + szHelp).replace("\r", "").replace("\t", " ").replace("\n", u"\x1f")
 			if szResult != u"":
 				szResult += u"\n"
