@@ -116,10 +116,26 @@ def loadDefaultPage():
 		pass
 	return iPage
 
-def saveDefaultPage(iPage):
+# (user 2026-12-22) the step of the button on the left (0 the shown transports, 1 all of the group, 2 all types) belongs to the default page: it is saved with it
+def loadDefaultMode():
+	iMode = 1
+	try:
+		f = open(DEFAULT_PAGE_FILE, "r")
+		for szLine in f.readlines():
+			if "=" in szLine:
+				aszPart = szLine.strip().split("=")
+				if aszPart[0] == "defaultmode":
+					iMode = max(0, min(2, int(aszPart[1])))
+		f.close()
+	except:
+		pass
+	return iMode
+
+def saveDefaultPage(iPage, iMode = 1):
 	try:
 		f = open(DEFAULT_PAGE_FILE, "w")
 		f.write("defaultpage=" + str(iPage) + "\n")
+		f.write("defaultmode=" + str(iMode) + "\n")
 		f.close()
 	except:
 		pass

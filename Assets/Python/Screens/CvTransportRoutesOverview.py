@@ -521,7 +521,10 @@ class CvTransportRoutesOverview:
 					self.bStatsDetails = True
 				elif iDefaultPage == 3 and self.iTypeFilter != 4:
 					self.bStatsTable = True
-				self.showTotal(1)
+				iDefaultMode = 1 # (all of the group, as before)
+				if iDefaultPage != 0:
+					iDefaultMode = CvTroLook.loadDefaultMode() # (user 2026-12-22) the step of the button on the left is part of the default
+				self.showTotal(iDefaultMode)
 			except:
 				pass
 		return 0
@@ -2870,7 +2873,7 @@ class CvTransportRoutesOverview:
 	def drawDefaultPageBox(self, iRight, iSwitchX):
 		if self.szPopup != "total":
 			return
-		bOn = (CvTroLook.loadDefaultPage() == self.getStatsPageNumber())
+		bOn = (CvTroLook.loadDefaultPage() == self.getStatsPageNumber() and CvTroLook.loadDefaultMode() == self.iTotalShown)
 		if bOn:
 			szBox = u"[X]"
 		else:
@@ -4517,9 +4520,13 @@ class CvTransportRoutesOverview:
 					# there too, not only when the window is opened (the table is no page of the group "other automations", it always has its table)
 					if self.szPopup == "total" and iValue != 4:
 						iDefaultPage = CvTroLook.loadDefaultPage()
-						if iDefaultPage == 2 or iDefaultPage == 3:
+						if iDefaultPage != 0:
 							self.bStatsDetails = (iDefaultPage == 2)
 							self.bStatsTable = (iDefaultPage == 3)
+							# the step of the button on the left that was saved with it (when this group has it)
+							iDefaultMode = CvTroLook.loadDefaultMode()
+							if self.isTotalModeUsed(TOTAL_MODES[iDefaultMode]):
+								self.iTotalShown = iDefaultMode
 				else:
 					self.iDomainFilter = iValue
 				self.refresh()
@@ -4637,11 +4644,12 @@ class CvTransportRoutesOverview:
 					return 0
 				elif iData == BTN_DEFAULT_PAGE:
 					# the shown page is the default page of the manager (when opened by hand); a second click takes it back (normal opening)
+					# (user 2026-12-22) with the step of the button on the left (shown, all of the group, all types): it is part of the default
 					iNumber = self.getStatsPageNumber()
-					if CvTroLook.loadDefaultPage() == iNumber:
+					if CvTroLook.loadDefaultPage() == iNumber and CvTroLook.loadDefaultMode() == self.iTotalShown:
 						CvTroLook.saveDefaultPage(0)
 					else:
-						CvTroLook.saveDefaultPage(iNumber)
+						CvTroLook.saveDefaultPage(iNumber, self.iTotalShown)
 					self.reopenStats()
 					return 0
 				elif iData == BTN_STATS_VIEW:
