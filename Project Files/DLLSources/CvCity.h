@@ -212,6 +212,8 @@ public:
 	int getBuyMissingYieldsPrice(UnitTypes eUnit, BuildingTypes eBuilding, bool& bPossible, const int* aiExpected = NULL) const;
 	int wtpHurryGoldFor(UnitTypes eUnit, BuildingTypes eBuilding) const; // WTP: price of HURRY_GOLD if the project were the current one (-1: not possible)
 	CvWString wtpLockedUpgradeText(BuildingTypes eBuilding) const; // WTP: what the next stage of a building of the colony still lacks (empty: not such a stage)
+	int wtpStorageGrowth() const; // WTP: how many goods the common store of the colony gains per turn at the production of this turn (negative: it empties; cached per turn)
+	int wtpStorageTurnsToFull() const; // WTP: in how many turns the store is full at that rate (0: full now, -1: it does not fill up)
 	bool buyMissingYields();
 	bool isBuyMaterialsPanelWanted() const; // the end of the turn asks for it (WtpBuyMaterialsPanel)
 

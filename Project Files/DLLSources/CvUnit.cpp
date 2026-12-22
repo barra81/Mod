@@ -1507,7 +1507,12 @@ void CvUnit::updateCombat(bool bQuick)
 			setCombatUnit(pDefender, true);
 			pDefender->setCombatUnit(this, false);
 
+			if (bVisible)
+			{
+				WtpTiming::fightBegin(); // WTP: timing log: an animated fight with a human player starts
 				WtpTurnClock::fightBegin(); // WTP: interface: the turn time without fights
+			}
+
 			pDefender->getGroup()->clearMissionQueue();
 
 			bool bFocused = (bVisible && isCombatFocus() && gDLL->getInterfaceIFace()->isCombatFocus());
@@ -12203,8 +12208,9 @@ bool CvUnit::canAssignTradeRoute(int iRouteID, bool bReusePath) const
 	if (pSource == NULL)
 		return false;
 
+	// WTP: the flag 'Enemies: evade' does not make the path go through danger (see CvSelectionGroupAI::getIgnoreDangerStatus)
 	KmodPathFinder pf;
-	const int iFlags = isIgnoreDanger() ? MOVE_IGNORE_DANGER : MOVE_NO_ENEMY_TERRITORY;
+		const int iFlags = MOVE_NO_ENEMY_TERRITORY;
 	pf.SetSettings(getGroup(), iFlags);
 
 	// Must be able to reach source
@@ -15024,7 +15030,12 @@ CvUnit* CvUnit::getCombatUnit() const
 
 void CvUnit::setCombatUnit(CvUnit* pCombatUnit, bool bAttacking)
 {
+	if (pCombatUnit == NULL)
+	{
+		WtpTiming::fightEnd(); // WTP: timing log: the fight is over (no effect when no animated fight with a human runs)
 		WtpTurnClock::fightEnd();
+	}
+
 	if (isCombatFocus())
 	{
 		gDLL->getInterfaceIFace()->setCombatFocus(false);

@@ -456,6 +456,7 @@ public:
 	bool isExpertQueueTeachable(int iUnit) const;
 	python::list getExpertQueueStudentPlan() const;
 	std::wstring getQuestListData() const; // WTP: the running quests for the quest list of the message panel: lines id<tab>start turn<tab>turn of the last change<tab>text (CvPlayer::getQuestListData)
+	python::list getTransportKpi() const; // WTP: [trips without cargo, trips with cargo (last 20 turns), turns the longest waiting export was not fetched, its colony ID, its good, colonies whose store is full within 4 turns]
 	python::list getIncomingAssignJobs(int iCityID) const; // WTP: colonists on their way to a job in the city: (unit type, profession, city plot index or -1 for a building, unit ID)
 	int getExpertUnitForProfession(int iProfession) const;
 	// expert queue - end

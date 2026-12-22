@@ -1782,6 +1782,50 @@
 		<Hungarian>[COLOR_RED]%s1_city : Egy nem szabad telepes fellázadt. Úgy vélik, hogy a vadonba menekült.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADE_ORDER_STOP</Tag>
+		<English>[COLOR_CYAN]Stop on the way: %s1_city[NEWLINE]loads%s2_yields[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Parada: %s1_city[NEWLINE]carrega%s2_yields[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Étape : %s1_city[NEWLINE]charge%s2_yields[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Zwischenstopp: %s1_city[NEWLINE]lädt%s2_yields[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Scalo: %s1_city[NEWLINE]carica%s2_yields[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Parada: %s1_city[NEWLINE]carga%s2_yields[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Остановка в пути: %s1_city[NEWLINE]загружает%s2_yields[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Megálló útközben: %s1_city[NEWLINE]berakodik:%s2_yields[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_TO</Tag>
+		<English>[COLOR_CYAN]Transport to %s1_place[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Transporte para %s1_place[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Transport vers %s1_place[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Transport nach %s1_place[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Trasporto verso %s1_place[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Transporte a %s1_place[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Транспорт в %s1_place[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Szállítás ide: %s1_place[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_ABOARD</Tag>
+		<English>[COLOR_CYAN]Aboard %s1_ship, goes ashore at %s2_place[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]A bordo: %s1_ship, desembarca em %s2_place[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]À bord : %s1_ship, débarque à %s2_place[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]An Bord von %s1_ship, geht in %s2_place an Land[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]A bordo: %s1_ship, sbarca a %s2_place[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]A bordo: %s1_ship, desembarca en %s2_place[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]На борту %s1_ship, высадка: %s2_place[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Fedélzeten: %s1_ship, itt száll partra: %s2_place[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_WAITS</Tag>
+		<English>[COLOR_CYAN]Waits in %s1_place for %s2_ship[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Espera em %s1_place: %s2_ship[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Attend à %s1_place : %s2_ship[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Wartet in %s1_place auf %s2_ship[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Attende a %s1_place: %s2_ship[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Espera en %s1_place: %s2_ship[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Ждёт в %s1_place: %s2_ship[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Itt vár: %s1_place, erre: %s2_ship[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRAVEL_ETA</Tag>
 		<English>[COLOR_CYAN](the ship arrives in %d1 turns)[COLOR_REVERT]</English>
 		<Portuguese>[COLOR_CYAN](o navio chega em %d1 turnos)[COLOR_REVERT]</Portuguese>
@@ -1826,6 +1870,28 @@
 		<Hungarian>[COLOR_CYAN]Felveszi: %s1_unit, itt: %s2_place (ott van)[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_TO_PORT</Tag>
+		<English>[COLOR_CYAN]On the way to %s1_place, %s2_ship picks it up there[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]A caminho de %s1_place, onde %s2_ship o recolherá[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]En route vers %s1_place, où %s2_ship l'embarquera[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Unterwegs nach %s1_place, dort holt %s2_ship sie ab[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]In viaggio verso %s1_place, dove %s2_ship lo prenderà a bordo[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]De camino a %s1_place, donde lo recogerá %s2_ship[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]В пути в %s1_place, там заберёт %s2_ship[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Úton van ide: %s1_place, ott veszi fel: %s2_ship[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRAVEL_WALKS</Tag>
+		<English>[COLOR_CYAN]Walks there (no transport needed)[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Vai a pé (nenhum transporte necessário)[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]S'y rend à pied (aucun transport nécessaire)[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Läuft zu Fuß (kein Transport nötig)[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Va a piedi (nessun trasporto necessario)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Va a pie (no necesita transporte)[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Идёт пешком (транспорт не нужен)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Gyalog megy oda (nincs szükség szállítóeszközre)[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TRAVEL_NO_WAY_YET</Tag>
 		<English>[COLOR_YELLOW]No way yet, waiting (automated transports: %d1, pickup places: %d2, landing places: %d3; with room, reach a pickup place: %d4, sea way to a landing place: %d5)[COLOR_REVERT]</English>
 		<Portuguese>[COLOR_YELLOW]Ainda sem caminho, espera (transportes automatizados: %d1, locais de embarque: %d2, locais de desembarque: %d3; com espaço e um local de embarque acessível: %d4, rota marítima até um local de desembarque: %d5)[COLOR_REVERT]</Portuguese>
@@ -1835,6 +1901,39 @@
 		<Spanish>[COLOR_YELLOW]Todavía sin camino, espera (transportes automatizados: %d1, lugares de recogida: %d2, lugares de desembarco: %d3; con sitio y un lugar de recogida accesible: %d4, ruta marítima a un lugar de desembarco: %d5)[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_YELLOW]Пути пока нет, ждёт (автоматических транспортов: %d1, мест посадки: %d2, мест высадки: %d3; со свободным местом и путём к месту посадки: %d4, с морским путём к месту высадки: %d5)[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_YELLOW]Még nincs út, várakozik (automatizált szállítóeszközök: %d1, felvételi helyek: %d2, partraszállási helyek: %d3; van helyük, és elérnek egy felvételi helyet: %d4, tengeri út egy partraszállási helyhez: %d5)[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADE_ORDER_WAIT</Tag>
+		<English>[COLOR_CYAN]Waits in %s1_city[NEWLINE]for the production of%s2_yields[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Espera em %s1_city[NEWLINE]a produção de%s2_yields[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Attend à %s1_city[NEWLINE]la production de%s2_yields[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Wartet in %s1_city[NEWLINE]auf die Produktion von%s2_yields[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Attende a %s1_city[NEWLINE]la produzione di%s2_yields[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Espera en %s1_city[NEWLINE]la producción de%s2_yields[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Ждёт в %s1_city[NEWLINE]производства:%s2_yields[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Itt vár: %s1_city[NEWLINE]ennek a termelésére:%s2_yields[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADE_ORDER_BRING</Tag>
+		<English>[COLOR_CYAN]Brings %F1_Icon %s2_yield[NEWLINE]from %s3_from to %s4_to[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Leva %F1_Icon %s2_yield[NEWLINE]de %s3_from para %s4_to[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Apporte %F1_Icon %s2_yield[NEWLINE]de %s3_from à %s4_to[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Bringt %F1_Icon %s2_yield[NEWLINE]von %s3_from nach %s4_to[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Porta %F1_Icon %s2_yield[NEWLINE]da %s3_from a %s4_to[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Lleva %F1_Icon %s2_yield[NEWLINE]de %s3_from a %s4_to[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Доставляет %F1_Icon %s2_yield[NEWLINE]из %s3_from в %s4_to[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Szállít: %F1_Icon %s2_yield[NEWLINE]innen: %s3_from, ide: %s4_to[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TRADE_ORDER_FETCH</Tag>
+		<English>[COLOR_CYAN]Fetches %F1_Icon %s2_yield[NEWLINE]from %s3_from to %s4_to[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Busca %F1_Icon %s2_yield[NEWLINE]de %s3_from para %s4_to[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Va chercher %F1_Icon %s2_yield[NEWLINE]de %s3_from à %s4_to[COLOR_REVERT]</French>
+		<German>[COLOR_CYAN]Holt %F1_Icon %s2_yield[NEWLINE]von %s3_from nach %s4_to[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Va a prendere %F1_Icon %s2_yield[NEWLINE]da %s3_from a %s4_to[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Va a buscar %F1_Icon %s2_yield[NEWLINE]de %s3_from a %s4_to[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CYAN]Забирает %F1_Icon %s2_yield[NEWLINE]из %s3_from в %s4_to[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CYAN]Elhoz: %F1_Icon %s2_yield[NEWLINE]innen: %s3_from, ide: %s4_to[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_AUTOPLAY_INTERRUPTED</Tag>
@@ -4683,6 +4782,28 @@
 		<Spanish>Cómo se muestran los cuadros de ayuda. Cuadros anidados: una ventana junto al cursor del ratón. La tecla [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] la fija (y de nuevo el cuadro de al lado, y así sucesivamente), el clic derecho abre la Colopedia, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] suelta el último y mantener [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] los suelta todos. Atajo para alternar entre los tres modos: [COLOR_HIGHLIGHT_TEXT]Ctrl + Mayús + T[COLOR_REVERT].</Spanish>
 		<Russian>Как показываются подсказки. Вложенные подсказки: окно прямо у курсора мыши. Клавиша [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] закрепляет его (и далее подсказку рядом с ним, и так далее), щелчок правой кнопкой открывает Колопедию, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] открепляет последнюю, удержание [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] — все. Горячая клавиша для переключения между тремя режимами: [COLOR_HIGHLIGHT_TEXT]Ctrl + Shift + T[COLOR_REVERT].</Russian>
 		<Hungarian>Hogyan jelenjenek meg a súgóbuborékok. Beágyazott súgóbuborékok: egy ablak közvetlenül az egérkurzornál. Az [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] billentyű rögzíti (újra megnyomva a mellette lévőt is, és így tovább), a jobb kattintás megnyitja a Colopediát, az [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] feloldja az utolsót, az [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] nyomva tartása mindet. Gyorsbillentyű a három mód közti váltáshoz: [COLOR_HIGHLIGHT_TEXT]Ctrl + Shift + T[COLOR_REVERT].</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STOP_AUTOMATION</Tag>
+		<English>%s1: automated[NEWLINE][COLOR_PLAYER_ORANGE]Click: stop the automation[COLOR_REVERT]</English>
+		<Portuguese>%s1: automatizado[NEWLINE][COLOR_PLAYER_ORANGE]Clique: parar a automação[COLOR_REVERT]</Portuguese>
+		<French>%s1 : automatisé[NEWLINE][COLOR_PLAYER_ORANGE]Clic : arrêter l'automatisation[COLOR_REVERT]</French>
+		<German>%s1: automatisiert[NEWLINE][COLOR_PLAYER_ORANGE]Klick: Automatisierung stoppen[COLOR_REVERT]</German>
+		<Italian>%s1: automatizzato[NEWLINE][COLOR_PLAYER_ORANGE]Clic: ferma l'automazione[COLOR_REVERT]</Italian>
+		<Spanish>%s1: automatizado[NEWLINE][COLOR_PLAYER_ORANGE]Clic: detener la automatización[COLOR_REVERT]</Spanish>
+		<Russian>%s1: автоматизировано[NEWLINE][COLOR_PLAYER_ORANGE]Клик: остановить автоматизацию[COLOR_REVERT]</Russian>
+		<Hungarian>%s1: automatizálva[NEWLINE][COLOR_PLAYER_ORANGE]Kattintás: az automatizálás leállítása[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STOP_AUTOMATION_ROUTES</Tag>
+		<English>Its assigned trade routes are cleared too.</English>
+		<Portuguese>As rotas comerciais designadas também são removidas.</Portuguese>
+		<French>Les routes commerciales qui lui sont affectées sont aussi retirées.</French>
+		<German>Die zugewiesenen Handelsrouten werden dabei gelöscht.</German>
+		<Italian>Vengono tolte anche le rotte commerciali assegnate.</Italian>
+		<Spanish>También se quitan las rutas comerciales que tiene asignadas.</Spanish>
+		<Russian>Назначенные торговые маршруты также будут сброшены.</Russian>
+		<Hungarian>A hozzárendelt kereskedelmi útvonalai is törlődnek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY</Tag>

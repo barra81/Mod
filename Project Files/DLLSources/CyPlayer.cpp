@@ -8,6 +8,7 @@
 #include "CyArea.h"
 #include "CyPlot.h"
 #include "CvPlayerAI.h"
+#include "CvSelectionGroupAI.h"
 //#include "CvEnums.h"
 #include "CvCity.h"
 #include "CvMap.h"
@@ -1914,6 +1915,22 @@ python::list CyPlayer::getExpertQueueStudentPlan() const
 std::wstring CyPlayer::getQuestListData() const
 {
 	return m_pPlayer != NULL ? std::wstring(m_pPlayer->getQuestListData().GetCString()) : std::wstring();
+}
+
+// WTP: figures for the transport overview (CvSelectionGroupAI.cpp wtpTradeKpi)
+python::list CyPlayer::getTransportKpi() const
+{
+	python::list kList;
+	if (m_pPlayer != NULL)
+	{
+		int aiKpi[6];
+		wtpTradeKpi(m_pPlayer->getID(), aiKpi);
+		for (int i = 0; i < 6; ++i)
+		{
+			kList.append(aiKpi[i]);
+		}
+	}
+	return kList;
 }
 
 int CyPlayer::getExpertUnitForProfession(int iProfession) const

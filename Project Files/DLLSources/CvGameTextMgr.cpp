@@ -383,6 +383,20 @@ void CvGameTextMgr::setMinimizePopupHelp(CvWString& szString, const CvPopupInfo 
 	}
 }
 
+// WTP: the name of a place for the tooltips: the colony / village on the plot, else (x/y)
+static CvWString wtpPlotPlaceName(const CvPlot* pPlot)
+{
+	if (pPlot == NULL)
+	{
+		return L"";
+	}
+	if (pPlot->isCity())
+	{
+		return pPlot->getPlotCity()->getName();
+	}
+	return CvWString::format(L"(%d/%d)", pPlot->getX_INLINE(), pPlot->getY_INLINE());
+}
+
 void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, bool bOneLine, bool bShort)
 {
 	CxDesyncMonitor StartAsyncExecution;
@@ -850,6 +864,84 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit, 
 			{
 				szString.append(NEWLINE);
 				szString.append(gDLL->getText("TXT_KEY_UNIT_ONLY_DEFENSIVE"));
+			}
+
+			// WTP: the current orders of an automated transport (cyan): what it brings or fetches, from colony to colony
+			if (pUnit->getTeam() == GC.getGameINLINE().getActiveTeam() && pUnit->getGroup() != NULL && pUnit->getGroup()->getAutomateType() != NO_AUTOMATE)
+			{
+				const CvSelectionGroupAI* pGroupAI = static_cast<const CvSelectionGroupAI*>(pUnit->getGroup());
+				const std::vector<CvSelectionGroupAI::WtpTradeOrder>& aOrders = pGroupAI->getTradeOrders();
+				for (uint i = 0; i < aOrders.size(); ++i)
+				{
+					const CvSelectionGroupAI::WtpTradeOrder& kOrder = aOrders[i];
+					const CvCity* pSource = ::getCity(kOrder.kSource);
+					const CvCity* pDestination = ::getCity(kOrder.kDestination);
+					if (pSource == NULL || pDestination == NULL)
+					{
+						continue;
+					}
+					// a yield to bring must be on board, yields to fetch are shown while the transport is empty
+					bool bOnBoard = false;
+					bool bAnyCargo = false;
+					CLinkList<IDInfo> aCargoUnits;
+					pUnit->getGroup()->buildCargoUnitList(aCargoUnits);
+					for (CLLNode<IDInfo>* pNode = aCargoUnits.head(); pNode != NULL; pNode = aCargoUnits.next(pNode))
+					{
+						const CvUnit* pCargo = ::getUnit(pNode->m_data);
+						if (pCargo != NULL && pCargo->getYield() != NO_YIELD && pCargo->getYieldStored() > 0)
+						{
+							bAnyCargo = true;
+							bOnBoard = bOnBoard || pCargo->getYield() == kOrder.eYield;
+						}
+					}
+					if (kOrder.bLoaded ? !bOnBoard : bAnyCargo)
+					{
+						continue;
+					}
+					szString.append(NEWLINE);
+					szString.append(gDLL->getText(kOrder.bLoaded ? "TXT_KEY_WTP_TRADE_ORDER_BRING" : "TXT_KEY_WTP_TRADE_ORDER_FETCH",
+						GC.getYieldInfo(kOrder.eYield).getChar(), GC.getYieldInfo(kOrder.eYield).getDescription(), pSource->getName().GetCString(), pDestination->getName().GetCString()));
+				}
+				// the stop on the way (loads yields there) or the waiting for production
+				const CvCity* pStopCity = ::getCity(pGroupAI->getTooltipStop());
+				if (pStopCity != NULL)
+				{
+					CvWString szStopYields;
+					const std::vector<int>& aiStopYields = pGroupAI->getTooltipStopYields();
+					for (uint iStopYield = 0; iStopYield < aiStopYields.size() && iStopYield < (uint)NUM_YIELD_TYPES; ++iStopYield)
+					{
+						if (aiStopYields[iStopYield] > 0)
+						{
+							szStopYields += CvWString::format(L" %c", GC.getYieldInfo((YieldTypes)iStopYield).getChar());
+						}
+					}
+					szString.append(NEWLINE);
+					szString.append(gDLL->getText(pGroupAI->isTooltipWaiting() ? "TXT_KEY_WTP_TRADE_ORDER_WAIT" : "TXT_KEY_WTP_TRADE_ORDER_STOP", pStopCity->getName().GetCString(), szStopYields.GetCString()));
+				}
+			}
+
+		}
+		// WTP: a unit of the active team on its way with Transport to City / Plot (go-to menu) or with the job automation (cyan, as the orders of an
+		// automated transport): where it goes, and whether it walks, waits for its ship in a port, is on the way to that port or is aboard
+		if (pUnit->getTeam() == GC.getGameINLINE().getActiveTeam() && pUnit->getDomainType() == DOMAIN_LAND)
+		{
+			const CvUnitAI* const pUnitAI = static_cast<const CvUnitAI*>(pUnit);
+			const int iTask = pUnitAI->AI_getWfTask();
+			const CvPlot* pTravelTarget = NULL;
+			if (iTask == CvUnitAI::WF_TRAVEL)
+			{
+				pTravelTarget = GC.getMap().plotINLINE(pUnitAI->AI_getWfPlotX(), pUnitAI->AI_getWfPlotY());
+			}
+			else if (iTask == CvUnitAI::WF_ASSIGN)
+			{
+				const CvCity* const pJobCity = GET_PLAYER(pUnit->getOwnerINLINE()).getCity(pUnitAI->AI_getWfCityID());
+				pTravelTarget = (pJobCity != NULL) ? pJobCity->plot() : NULL;
+			}
+			if (pTravelTarget != NULL)
+			{
+				szString.append(NEWLINE);
+				szString.append(gDLL->getText("TXT_KEY_WTP_TRAVEL_TO", wtpPlotPlaceName(pTravelTarget).GetCString()));
+				szString.append(NEWLINE);
 			}
 		}
 

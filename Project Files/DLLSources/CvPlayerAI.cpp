@@ -237,6 +237,8 @@ void CvPlayerAI::AI_reset()
 
 void CvPlayerAI::AI_doTurnPre()
 {
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_AI_DOTURNPRE);
+	WtpTiming::PlayerScope wtpPlayerTimer(WtpTiming::PS_AI_DOTURNPRE, (int)getID());
 #ifdef PROFILING_ENABLED
 	Profiler profileSession(isNative() ? "CvPlayerAI::AI_doTurnPre (native)" : "CvPlayerAI::AI_doTurnPre");
 #endif
@@ -248,9 +250,15 @@ void CvPlayerAI::AI_doTurnPre()
 
 	AI_invalidateCloseBordersAttitudeCache();
 
-	AI_doCounter();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOCOUNTER);
+		AI_doCounter();
+	}
 
-	AI_doEnemyUnitData();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOENEMYUNITDATA);
+		AI_doEnemyUnitData();
+	}
 
 	if (isHuman())
 	{
@@ -264,33 +272,72 @@ void CvPlayerAI::AI_doTurnPre()
 		pUnit->AI_setMovePriority(0);
 	}
 
-	AI_doEmotions();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOEMOTIONS);
+		AI_doEmotions();
+	}
 
-	AI_doUnitAIWeights();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOUNITAIWEIGHTS);
+		AI_doUnitAIWeights();
+	}
 
-	AI_doMilitary();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOMILITARY);
+		AI_doMilitary();
+	}
 
-	AI_doStrategy();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOSTRATEGY);
+		AI_doStrategy();
+	}
 
-	AI_updateYieldValues();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_UPDATEYIELDVALUES);
+		AI_updateYieldValues();
+	}
 
-	AI_doCitizenRelocation();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOCITIZENRELOCATION);
+		AI_doCitizenRelocation();
+	}
 
-	AI_doPeaceWarships();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOPEACEWARSHIPS);
+		AI_doPeaceWarships();
+	}
 
-	AI_updateFullStorage();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_UPDATEFULLSTORAGE);
+		AI_updateFullStorage();
+	}
 
 	AI_doWagonImpulse();
 
-	AI_doWorkforcePlan();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOWORKFORCEPLAN);
+		AI_doWorkforcePlan();
+	}
 
-	AI_doReclaimTerritory();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DORECLAIMTERRITORY);
+		AI_doReclaimTerritory();
+	}
 
-	AI_doSurplusPioneers();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DOSURPLUSPIONEERS);
+		AI_doSurplusPioneers();
+	}
 
-	AI_doNativeMercDefense();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_DONATIVEMERCDEFENSE);
+		AI_doNativeMercDefense();
+	}
 
-	AI_logStatusSummary();
+	{
+		WtpTiming::Scope wtpSub(WtpTiming::SLOT_PRE_LOGSTATUSSUMMARY);
+		AI_logStatusSummary();
+	}
 }
 
 // WTP (user 2026-12-05): when the storage of 2 inland colonies of a land area is more than 70% full, one more wagon is ordered
@@ -510,6 +557,8 @@ void CvPlayerAI::AI_logStatusSummary()
 
 void CvPlayerAI::AI_doTurnPost()
 {
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_AI_DOTURNPOST);
+	WtpTiming::PlayerScope wtpPlayerTimer(WtpTiming::PS_AI_DOTURNPOST, (int)getID());
 #ifdef PROFILING_ENABLED
 	Profiler profileSession(isNative() ? "CvPlayerAI::AI_doTurnPost (native)" : "CvPlayerAI::AI_doTurnPost");
 #endif
@@ -727,6 +776,7 @@ void CvPlayerAI::AI_doFleetModernization()
 
 void CvPlayerAI::AI_doTurnUnitsPre()
 {
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_AI_DOTURNUNITSPRE);
 #ifdef PROFILING_ENABLED
 	Profiler profileSession(isNative() ? "CvPlayerAI::AI_doTurnUnitsPre (native)" : "CvPlayerAI::AI_doTurnUnitsPre");
 #endif
@@ -1396,6 +1446,7 @@ void CvPlayerAI::AI_buySiegePowder(CvCity& kCity, int iAmount)
 
 void CvPlayerAI::AI_doTurnUnitsPost()
 {
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_AI_DOTURNUNITSPOST);
 #ifdef PROFILING_ENABLED
 	Profiler profileSession(isNative() ? "CvPlayerAI::AI_doTurnUnitsPost (native)" : "CvPlayerAI::AI_doTurnUnitsPost");
 #endif
@@ -1988,6 +2039,8 @@ int CvPlayerAI::AI_movementPriority(CvSelectionGroup* pGroup)
 
 void CvPlayerAI::AI_unitUpdate()
 {
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_AI_UNITUPDATE);
+	WtpTiming::PlayerScope wtpPlayerTimer(WtpTiming::PS_AI_UNITUPDATE, (int)getID());
 #ifdef PROFILING_ENABLED
 	Profiler profileSession(isNative() ? "CvPlayerAI::AI_unitUpdate (native)" : "CvPlayerAI::AI_unitUpdate");
 #endif
@@ -2394,6 +2447,7 @@ struct ApplyAssignWorkingPlots
 
 void CvPlayerAI::AI_assignWorkingPlots()
 {
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_ASSIGN_WORKING_PLOTS);
 	AI_manageEconomy();
 
 	// Collect cities
@@ -20181,6 +20235,16 @@ CvCity* CvPlayerAI::AI_bestFoodSurplusCity(const CvCity& kFrom, const CvCity* pE
 	CvCity* pBest = NULL;
 	int iBestSurplus = 1;
 	int iLoop;
+	// WTP: the colonists on their way are counted once for all colonies (not one scan of all units per colony)
+	std::map<int, int> mapIncoming;
+	for (CvUnit* pLoopUnit = firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iLoop))
+	{
+		const CvUnitAI& kLoopAI = static_cast<const CvUnitAI&>(*pLoopUnit);
+		if (kLoopAI.AI_getWfTask() == CvUnitAI::WF_JOIN_CITY && pLoopUnit->getID() != iSkipUnitID)
+		{
+			++mapIncoming[kLoopAI.AI_getWfCityID()];
+		}
+	}
 	for (CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
 	{
 		if (pLoopCity == pExclude)
@@ -20189,7 +20253,13 @@ CvCity* CvPlayerAI::AI_bestFoodSurplusCity(const CvCity& kFrom, const CvCity* pE
 		}
 		const bool bReachable = pLoopCity->area() == kFrom.area()
 			|| (pLoopCity->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && kFrom.isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()));
-		const int iSurplus = AI_foodSurplusForNewcomer(*pLoopCity, iSkipUnitID);
+		if (!bReachable)
+		{
+			continue;
+		}
+		const std::map<int, int>::const_iterator itIncoming = mapIncoming.find(pLoopCity->getID());
+		const int iSurplus = pLoopCity->foodDifference() - 2 * (itIncoming != mapIncoming.end() ? itIncoming->second : 0)
+			- GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
 		if (bReachable && iSurplus >= 2 && iSurplus > iBestSurplus)
 		{
 			iBestSurplus = iSurplus;
@@ -20262,6 +20332,28 @@ void CvPlayerAI::AI_wfUpdateTravel(const CvUnit& kColonist)
 				++itOld;
 			}
 		}
+	}
+	// WTP: the travel times (a Dijkstra over the map for every colony and a flood over the water for every port) change slowly, but cost
+	// most of the turn time of the workforce plan in the late game: they are calculated again after WF_TRAVEL_REFRESH_TURNS turns or when
+	// the speed of the colonist or the colonies change (a new road or transport is noticed a few turns later)
+	{
+		const int WF_TRAVEL_REFRESH_TURNS = 4;
+		std::vector<int> aiKey;
+		aiKey.push_back(0); // [0]: the turn
+		aiKey.push_back(std::max(1, kColonist.maxMoves()));
+		int iLoopKey;
+		for (CvCity* pKeyCity = firstCity(&iLoopKey); pKeyCity != NULL; pKeyCity = nextCity(&iLoopKey))
+		{
+			aiKey.push_back(pKeyCity->getID());
+		}
+		const int iNow = GC.getGameINLINE().getGameTurn();
+		if (!m_mapWfLandCost.empty() && m_aiWfTravelKey.size() == aiKey.size() && iNow >= m_aiWfTravelKey[0] && iNow - m_aiWfTravelKey[0] < WF_TRAVEL_REFRESH_TURNS
+			&& std::equal(aiKey.begin() + 1, aiKey.end(), m_aiWfTravelKey.begin() + 1))
+		{
+			return;
+		}
+		aiKey[0] = iNow;
+		m_aiWfTravelKey = aiKey;
 	}
 	// WTP: memory: the tables of the colonies that still exist are filled again in their memory (a table of the whole map for every
 	// colony, newly allocated every few turns, broke up the memory of the game); the tables of colonies that are gone are taken out
@@ -20706,6 +20798,8 @@ namespace
 		int iFoodDelta;
 	};
 
+	// the part of the value of a pair (colonist type, job) that does not depend on the single colonist (the same for all colonists of a type in one scan of a
+	// colony: the stock and the plan of the colony do not change during the scan): kept per scan, so the 100+ colonists of a colony do not work it out again
 	struct WfPairBase
 	{
 		int iStamp; // the scan this was worked out in
@@ -20715,6 +20809,7 @@ namespace
 		int iJobGold;
 		int iFoodDelta;
 	};
+
 	// gold x100 of iDelta food (positive: produced, negative: eaten) at a planned surplus of iSurplus
 	int wfFoodGold(int iSurplus, int iDelta)
 	{
@@ -26876,10 +26971,10 @@ void CvPlayerAI::AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJ
 	std::map<std::pair<int, int>, HumanJob> mapJobs;
 	// WTP (user 2026-10-24): the best job of the expert's own trade is always offered, even where food or happiness would
 	// keep it from the list, and even if better paid jobs fill the list
-	HumanJob kBestExpertJob;
+	HumanJob kBestExpertJob = HumanJob(); // WTP: value-initialized (compiler warning C4701)
 	kBestExpertJob.iScore = 0;
 	// WTP (user 2026-10-31): the same in a colony that does not produce the raw material of the job
-	HumanJob kBestUnsuppliedExpertJob;
+	HumanJob kBestUnsuppliedExpertJob = HumanJob();
 	kBestUnsuppliedExpertJob.iScore = 0;
 	// colonies short of food, and whether this worker is offered food jobs there
 	std::set<int> aFoodShortCities;

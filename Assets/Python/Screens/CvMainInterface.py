@@ -565,6 +565,8 @@ class CvMainInterface:
 	BUTTON_EXPERT_AUTO_BUY = 790
 	BUTTON_EXPERT_RESERVE_DOWN = 791
 	BUTTON_EXPERT_RESERVE_UP = 792
+	STOP_AUTOMATION_MARK = 794 # WTP: city screen: data2 of the automation symbol of a transport (the same number in CvDLLWidgetData::parseReceiveMoveCargoToTransportHelp)
+	iStopAutomationWait = -1 # frames until the transports of the city screen are drawn again after a click on that symbol
 	iExpertReservePending = None # the reserve last clicked until the game has it
 
 	def numPlotListButtons( self ):
@@ -2907,6 +2909,23 @@ class CvMainInterface:
 
 		return 0
 
+	# WTP: click on the automation symbol of a transport in the city screen. The command "Stop automation" of the game (it also ends the whaling / fishing);
+	# the second command only does something for a native trade ship, which keeps its home colony otherwise (as in the Large Logistics Manager)
+	def stopTransportAutomation( self, iUnit ):
+		pUnit = gc.getPlayer(gc.getGame().getActivePlayer()).getUnit(iUnit)
+		if pUnit is None or pUnit.isNone() or not pUnit.isAutomated():
+			return
+		CyMessageControl().sendDoCommand(iUnit, CommandTypes.COMMAND_STOP_AUTOMATION, -1, -1, False)
+		CyMessageControl().sendDoCommand(iUnit, CommandTypes.COMMAND_AUTOMATE, -1, -1, False)
+		self.iStopAutomationWait = 15 # (the order comes with a network message: the symbol goes when the panel is drawn again)
+
+	def updateStopAutomation( self ):
+		if self.iStopAutomationWait < 0:
+			return
+		self.iStopAutomationWait -= 1
+		if self.iStopAutomationWait < 0 and CyInterface().isCityScreenUp():
+			CyInterface().setDirty(InterfaceDirtyBits.SelectionButtons_DIRTY_BIT, True)
+
 	# Will update the Garrison and Transport Panels
 	def updateGarrisonAndTransports( self ):
 
@@ -2944,7 +2963,12 @@ class CvMainInterface:
 					screen.addDDSGFCAt("VisitingShipPanel" + str(i), "CityTransportPanel", ArtFileMgr.getInterfaceArtInfo("INTERFACE_EUROPE_IN_PORT_BOX").getPath(), xPosition, yLocation, TransportButtonSize + pLoopUnit.cargoSpace() * (CargoButtonSize * 11 / 10), PanelHeight, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_TRANSPORT, pLoopUnit.getID(), -1, False)
 					screen.addCheckBoxGFCAt("CityTransportPanel", "VisitingShipIcon" + str(i), pLoopUnit.getButton(), "", xPosition, yLocation + (PanelHeight / 2) - (TransportButtonSize / 2), TransportButtonSize, TransportButtonSize, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_TRANSPORT, pLoopUnit.getID(), -1, ButtonStyles.BUTTON_STYLE_LABEL)
 					if pLoopUnit.isAutomated():
-						screen.addDDSGFCAt("TransportAutomated" + str(i), "CityTransportPanel", ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_AUTOMATE").getPath(), xPosition + (CargoButtonSize * 3 / 4), yLocation + (PanelHeight / 2) - (TransportButtonSize / 2) + (CargoButtonSize * 3 / 4), TransportButtonSize * 3 / 4, TransportButtonSize * 3 / 4, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_TRANSPORT, pLoopUnit.getID(), -1, False)
+						# WTP: the symbol is a button: a click stops the automation (handleInput). It keeps the widget of the ship, so goods can be dropped on it
+						# as before; data2 marks it for the click and for its tooltip (DLL)
+						iAutoSize = TransportButtonSize * 3 / 4
+						screen.setImageButtonAt("TransportAutomated" + str(i), "CityTransportPanel", ArtFileMgr.getInterfaceArtInfo("INTERFACE_BUTTONS_AUTOMATE").getPath(), xPosition + (CargoButtonSize * 3 / 4), yLocation + (PanelHeight / 2) - (TransportButtonSize / 2) + (CargoButtonSize * 3 / 4), iAutoSize, iAutoSize, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_TRANSPORT, pLoopUnit.getID(), self.STOP_AUTOMATION_MARK)
+						screen.setImageShape("TransportAutomated" + str(i), ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
+						screen.setHitMargins("TransportAutomated" + str(i), iAutoSize / 6, iAutoSize / 6)
 					yLocation += (PanelHeight / 2) - (CargoButtonSize / 2)
 					xPosition += TransportButtonSize
 
@@ -11466,6 +11490,11 @@ class CvMainInterface:
 					pass
 				return 1
 
+			# WTP: click on the automation symbol of a transport in the city screen: its automation is stopped
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_TRANSPORT and inputClass.getData2() == self.STOP_AUTOMATION_MARK and not (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
+				self.stopTransportAutomation(inputClass.getData1())
+				return 1
+
 			# WTP: right click on the picture of a good of the import / export window with a line of its tooltip chosen (Shift + wheel): it is run
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_HELP_YIELD and (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP)):
 				if self.runTradeTipSelection():
@@ -14067,6 +14096,10 @@ class CvMainInterface:
 		# the production choice window (drawn on this screen): hover, mouse wheel, closing
 		try:
 			CvScreensInterface.productionChooserScreen.update(fDelta)
+		except:
+			pass
+		try:
+			self.updateStopAutomation()
 		except:
 			pass
 		# the weather (drifting fog) over the plots of the colony goes away in the city screen and comes back on the map

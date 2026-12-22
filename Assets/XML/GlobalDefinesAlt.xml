@@ -2130,6 +2130,11 @@
 		<iDefineIntVal>100</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: the AI transports use the trade route logic (1) or the old transport logic (0); changed during a game by the options screen -->
+		<DefineName>AI_TRADE_ROUTE_LOGIC</DefineName>
+		<iDefineIntVal>1</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- WTP: land units of the natives: this much less terrain movement cost (forests, jungles, hills, peaks; a plot costs at least 1) -->
 		<DefineName>NATIVE_EXTRA_MOVE_DISCOUNT</DefineName>
 		<iDefineIntVal>1</iDefineIntVal>

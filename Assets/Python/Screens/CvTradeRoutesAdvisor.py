@@ -320,6 +320,8 @@ class CvTradeRoutesAdvisor:
 		def sortByDestinationCities(pRoute):
 			return pRoute.getDestinationCityName()
 		
+		# WTP: the routes to a harbor in Europe (far harbor: no city as destination) come first as a group of their own, then the others
+		self.CurrentList.sort(key=lambda r: (r.getDestinationCity().iID != self.EUROPE_CITY, r.getSourceCityName(), r.getYield(), r.getDestinationCityName()))
 		self.CurrentList.sort(key=lambda r: (r.getSourceCityName(), r.getYield(), r.getDestinationCityName()))
 		szTable = self.TableNames[self.CURRENT_TABLE]
 		
@@ -877,6 +879,9 @@ class CvTradeRoutesAdvisor:
 	def toggleSelect(self):
 		self.bSelected = not self.bSelected
 		for pRoute in self.CurrentList:
+			# WTP: the routes to a far harbor (Europe) are never activated by "assign all" (taking the tick away from them is done)
+			if self.bSelected and pRoute.getDestinationCity().iID == self.EUROPE_CITY:
+				continue
 			self.AssignedRoutes[pRoute.getID()] = self.bSelected
 		self.routesTable(False)
 		

@@ -649,6 +649,7 @@ void CvGame::uninit()
 void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 {
 	g_bWtpResourceLayerSynced = false; // WTP: a new or loaded game, the resource layer is set off again (see the top of the file)
+	WtpTiming::newGame(); // WTP: the caches of the AI and of the logs that live longer than one call start new (see WtpTiming::gameNumber)
 #ifndef CHECK_GLOBAL_CONSTANTS
 	GAME_IS_STARTING_UP = true;
 #endif
@@ -6665,6 +6666,7 @@ void CvGame::updateWar()
 void CvGame::updateMoves()
 {
 	WtpTurnClock::Scope wtpClock;
+	WtpTiming::Scope wtpTimer(WtpTiming::SLOT_GAME_UPDATEMOVES);
 	MOD_PROFILE("CvGame::updateMoves");
 
 	CvSelectionGroup* pLoopSelectionGroup;
@@ -7421,8 +7423,8 @@ int CvGame::calculateSyncChecksum(CvString* pLogString) const
 		iValue += getNumCities();
 		iValue += getNumDeals();
 
-		iValue += GC.getMapINLINE().getOwnedPlots();
-		iValue += GC.getMapINLINE().getNumAreas();
+		iValue += GC.getMap().getOwnedPlots();
+		iValue += GC.getMap().getNumAreas();
 		*/
 
 		*pLogString += CvString::format("Map seed = %d\n", getMapRand().getSeed());
@@ -7676,6 +7678,7 @@ uint CvGame::getNumReplayMessages() const
 
 void CvGame::read(FDataStreamBase* pStream)
 {
+	WtpTiming::noteSaveLoaded(); // WTP: timing log: a savegame is loaded, the next report starts new
 	WtpTurnClock::reset(); // WTP: interface: the turn time collected so far is incomplete
 	CvSavegameReaderBase readerbase(pStream);
 	CvSavegameReader reader(readerbase);
@@ -8307,7 +8310,7 @@ void CvGame::updateOceanDistances()
 	}
 
 	//DannyDaemonic fix
-	//OutputDebugStr(CvString::format("[CvGame::updateOceanDistances] Plots: %i, Visits: %i\n", GC.getMapINLINE().numPlotsINLINE(), iVisits).GetCString());
+	//OutputDebugStr(CvString::format("[CvGame::updateOceanDistances] Plots: %i, Visits: %i\n", GC.getMap().numPlotsINLINE(), iVisits).GetCString());
 	OutputDebugString(CvString::format("[CvGame::updateOceanDistances] Plots: %i, Visits: %i\n", GC.getMap().numPlotsINLINE(), iVisits).GetCString());
 	//end
 }

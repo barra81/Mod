@@ -259,7 +259,7 @@ public:
 	virtual bool AI_launchAssault(CvPlot* pTargetCityPlot) = 0;
 	virtual void AI_groupBombard() = 0;
 
-	virtual bool AI_tradeRoutes() = 0;
+	virtual bool AI_tradeRoutes(const CvPlot* pVoyagePlot = NULL, bool bPickup = false) = 0;
 
 protected:
 	// WARNING: adding to this class will cause the civ4 exe to crash
