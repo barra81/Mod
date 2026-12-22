@@ -7030,9 +7030,9 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_MORE_QUESTS_HELP</Tag>
-		<English>[COLOR_HIGHLIGHT_TEXT]Colors of the quests[COLOR_REVERT][NEWLINE][COLOR_YELLOW]Yellow[COLOR_REVERT]: your own quests (the ones you can fulfill), the most recently updated first.[NEWLINE][COLOR_PLAYER_ORANGE]Orange[COLOR_REVERT]: races of the king that are running for other nations, you only see how they stand. They come after your own quests; the tooltip of the title names the nations that run them.</English>
-		<German>[COLOR_HIGHLIGHT_TEXT]Farben der Quests[COLOR_REVERT][NEWLINE][COLOR_YELLOW]Gelb[COLOR_REVERT]: deine eigenen Quests (die du erfüllen kannst), die zuletzt aktualisierten zuerst.[NEWLINE][COLOR_PLAYER_ORANGE]Orange[COLOR_REVERT]: Rennen des Königs, die für andere Nationen laufen; du siehst nur ihren Stand. Sie stehen hinter deinen eigenen Quests; der Tooltip der Überschrift nennt die Nationen, für die sie laufen.</German>
-		<Russian>[COLOR_HIGHLIGHT_TEXT]Цвета заданий[COLOR_REVERT][NEWLINE][COLOR_YELLOW]Жёлтый[COLOR_REVERT]: ваши собственные задания (те, которые вы можете выполнить), сначала недавно обновлённые.[NEWLINE][COLOR_PLAYER_ORANGE]Оранжевый[COLOR_REVERT]: состязания короля, которые идут для других наций; вы видите только их ход. Они стоят после ваших заданий; подсказка заголовка называет нации, для которых они идут.</Russian>
+		<English>[COLOR_HIGHLIGHT_TEXT]Colors of the quests[COLOR_REVERT][NEWLINE][COLOR_YELLOW]Yellow[COLOR_REVERT]: your own quests (the ones you can fulfill), the most recently updated first.[NEWLINE][COLOR_PLAYER_ORANGE]Orange[COLOR_REVERT]: races of other nations (you only see the standings), after your own quests. The tooltip of the title names the nations.</English>
+		<German>[COLOR_HIGHLIGHT_TEXT]Farben der Quests[COLOR_REVERT][NEWLINE][COLOR_YELLOW]Gelb[COLOR_REVERT]: deine eigenen Quests (die du erfüllen kannst), die zuletzt aktualisierten zuerst.[NEWLINE][COLOR_PLAYER_ORANGE]Orange[COLOR_REVERT]: Rennen anderer Nationen (du siehst nur den Stand), hinter deinen eigenen Quests. Der Tooltip der Überschrift nennt die Nationen.</German>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Цвета заданий[COLOR_REVERT][NEWLINE][COLOR_YELLOW]Жёлтый[COLOR_REVERT]: ваши собственные задания (те, которые вы можете выполнить), сначала недавно обновлённые.[NEWLINE][COLOR_PLAYER_ORANGE]Оранжевый[COLOR_REVERT]: состязания других наций (видна только их позиция), после ваших заданий. Подсказка заголовка называет нации.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE</Tag>
