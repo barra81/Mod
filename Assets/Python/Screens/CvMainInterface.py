@@ -11220,6 +11220,31 @@ class CvMainInterface:
 			pass
 		return szText
 
+	# two lines "label: value": the values start at the same tab stop (the labels get blanks and tabs behind the colon, as the names of the traders before "Exports"); the text without the
+	# blanks and tabs stays the same, so the lines are still found by their text (normTipText)
+	def alignValueLines( self, szFirst, szSecond ):
+		try:
+			aParts = []
+			for szLine in (szFirst, szSecond):
+				iColon = szLine.find(u":")
+				if iColon < 0:
+					return (szFirst, szSecond)
+				aParts.append((szLine[:iColon + 1], szLine[iColon + 1:].strip()))
+			fTabLine = float(self.getTipLineDistance(0))
+			aGuard = []
+			iEnd = 0
+			for (szLabel, szValue) in aParts:
+				(iGuard, iPassed) = self.getTabGuard(self.getTextPixels(szLabel, fTabLine), fTabLine)
+				aGuard.append((iGuard, iPassed))
+				iEnd = max(iEnd, iPassed + 1)
+			aOut = []
+			for k in range(2):
+				(szLabel, szValue) = aParts[k]
+				aOut.append(szLabel + u" " * aGuard[k][0] + u"\t" * (iEnd - aGuard[k][1]) + szValue)
+			return (aOut[0], aOut[1])
+		except:
+			return (szFirst, szSecond)
+
 	# the line "all colonies: +N per turn" of the tooltip of a good (import / export window)
 	def getTotalNetNote( self, iYield ):
 		try:
@@ -11259,12 +11284,13 @@ class CvMainInterface:
 						szText = szText + u"\n" + szTraders
 					# the surplus per turn of all the colonies together (production minus own use), green with a plus sign, red when negative
 					szTotal = self.getTotalNetNote(iYield)
-					if len(szTotal) > 0:
-						szText = szText + u"\n" + szTotal
-					# (above it: the amount of the good in circulation, with the stocks of the colonies as child tooltip)
+					# (above it: the amount of the good in circulation, with the stocks of the colonies as child tooltip; the two values stand at the same tab stop)
 					szStock = self.getTotalStockNote(iYield)
 					if len(szStock) > 0 and len(szTotal) > 0:
-						szText = szText[:len(szText) - len(szTotal)] + szStock + u"\n" + szTotal
+						(szStock, szTotal) = self.alignValueLines(szStock, szTotal)
+						szText = szText + u"\n" + szStock + u"\n" + szTotal
+					elif len(szTotal) > 0:
+						szText = szText + u"\n" + szTotal
 					self.iTradeTipYield = iYield
 					self.szTradeTipText = szText
 		except:
