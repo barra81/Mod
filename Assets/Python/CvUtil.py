@@ -58,6 +58,7 @@ EventShowWonder = 5012
 EventCreateTradeRoute = 5013
 EventEditTradeRoute = 5014
 EventDiploYieldAmount = 5015
+EventRenameWaypoint = 5017
 
 # Dale - AoD: AoDCheatMenu START
 EventAoDCheatMenu = 6000
@@ -78,6 +79,7 @@ EventKeyUp=7
 # List of unreported Events
 # Dale - AoD: AoDCheatMenu START
 SilentEvents = [EventEditCityName, EventEditUnitName, EventCreateTradeRoute, EventEditTradeRoute, EventDiploYieldAmount, EventAoDCheatMenu, EventDoEuropeScreen]
+SilentEvents = [EventEditCityName, EventEditUnitName, EventCreateTradeRoute, EventEditTradeRoute, EventDiploYieldAmount, EventRenameWaypoint, EventAoDCheatMenu, EventDoEuropeScreen]
 # Dale - AoD: AoDCheatMenu END
 
 # Popup defines (TODO: Expose these from C++)

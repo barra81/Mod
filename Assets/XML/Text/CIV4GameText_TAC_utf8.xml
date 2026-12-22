@@ -2458,6 +2458,17 @@
 		<Spanish>%s1  (%d2)</Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_COMMAND_GOTO_MENU_SELECTION_SHIP</Tag>
+		<English>%s1  (by ship)</English>
+		<Portuguese>%s1  (de navio)</Portuguese>
+		<French>%s1  (par navire)</French>
+		<German>%s1  (per Schiff)</German>
+		<Italian>%s1  (con la nave)</Italian>
+		<Spanish>%s1  (en barco)</Spanish>
+		<Russian>%s1  (на корабле)</Russian>
+		<Hungarian>%s1  (hajóval)</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_EU_SAIL</Tag>
 		<English>Select destination in the [COLOR_HIGHLIGHT_TEXT]New World[COLOR_REVERT]</English>
 		<Portuguese>Selecione o destino no [COLOR_HIGHLIGHT_TEXT]Novo Mundo[COLOR_REVERT]</Portuguese>
@@ -3474,6 +3485,17 @@
 		<Spanish>[COLOR_HIGHLIGHT_TEXT]Mover ventana[COLOR_REVERT][NEWLINE]Mueve la ventana; mantén el botón para seguir moviéndola. Las flechas hacen lo mismo. Mayús: pasos dobles, Ctrl: medios pasos, ambas: un tercio.[NEWLINE]Ctrl+Mayús+Q: volver al lugar normal.[NEWLINE]Posición: %d1, %d2</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Переместить окно[COLOR_REVERT][NEWLINE]Перемещает окно; удерживайте кнопку для непрерывного перемещения. Стрелки на клавиатуре делают то же самое. Shift: двойные шаги, Ctrl: половинные шаги, оба: треть шага.[NEWLINE]Ctrl+Shift+Q: вернуть на место по умолчанию.[NEWLINE]Положение: %d1, %d2</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Ablak mozgatása[COLOR_REVERT][NEWLINE]Mozgatja az ablakot; a gombot nyomva tartva tovább mozog. A nyílbillentyűk ugyanezt teszik. Shift: dupla lépések, Ctrl: fél lépések, mindkettő: harmad.[NEWLINE]Ctrl+Shift+Q: vissza az alapértelmezett helyre.[NEWLINE]Helyzet: %d1, %d2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PLOT_COORDS</Tag>
+		<English>Plot coordinates: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</English>
+		<Portuguese>Coordenadas do lote: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Portuguese>
+		<French>Coordonnées de la case : [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</French>
+		<German>Feldkoordinaten: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</German>
+		<Italian>Coordinate della casella: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Italian>
+		<Spanish>Coordenadas de la casilla: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Spanish>
+		<Russian>Координаты клетки: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Russian>
+		<Hungarian>A mező koordinátái: [COLOR_HIGHLIGHT_TEXT](%d1, %d2)[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_SELL_ALL_SHIFT_HELP</Tag>
@@ -4510,6 +4532,336 @@
 		<Hungarian>boldog=CONCEPT_HAPPINESS_UNHAPPINESS;elégedet=CONCEPT_HAPPINESS_UNHAPPINESS;oktat=CONCEPT_TRAINING;képzés=CONCEPT_TRAINING;növeked=CONCEPT_FOOD;jóllak=CONCEPT_FOOD;éhín=CONCEPT_FOOD;éhez=CONCEPT_FOOD;éhség=CONCEPT_FOOD;egészség=CONCEPT_HEALTH;beteg=CONCEPT_HEALTH;járvány=CONCEPT_HEALTH;lázad=CONCEPT_REBEL_SENTIMENT;függetlenség=CONCEPT_INDEPENDENCE_WAR;adó=CONCEPT_TAX_RATE;vihar=CONCEPT_WINDS_AND_STORMS;hurrikán=CONCEPT_WINDS_AND_STORMS;kalóz=CONCEPT_SMUGGLING;csempész=CONCEPT_SMUGGLING;belföldi=CONCEPT_DOMESTIC_MARKETS;misszionárius=CONCEPT_MISSIONARIES;kivándor=CONCEPT_IMMIGRATION;bevándor=CONCEPT_IMMIGRATION;fenntartás=CONCEPT_MILITARY_UPKEEP;kolostor=CONCEPT_MONASTERIES;állatállomány=CONCEPT_CATTLE_OR_SHEEP_BREEDING;bálna=CONCEPT_WHALING;raktár=CONCEPT_NEW_STORAGE;szakértő=CONCEPT_SPECIALISTS;alapító aty=CONCEPT_FATHERS;portya=CONCEPT_NATIVES;fosztogat=CONCEPT_NATIVES;kényszermunk=CONCEPT_SLAVES;rabszolg=CONCEPT_SLAVES;szolga=CONCEPT_SLAVES;édesv=CONCEPT_HEALTH;védelmi bónusz=CONCEPT_COMBAT;laktany=CONCEPT_NEW_BARRACKS_SYSTEM;visszavonul=CONCEPT_COMBAT;társadalmi=CONCEPT_TRAINING;kikötői hely=CONCEPT_NEW_HARBOUR_SYSTEM;határ=CONCEPT_BORDERS</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_HOVER_TIP_ON</Tag>
+		<English>Nested tooltips: on</English>
+		<Portuguese>Dicas aninhadas: sim</Portuguese>
+		<French>Infobulles imbriquées : oui</French>
+		<German>Nested Tooltips: an</German>
+		<Italian>Riquadri annidati: sì</Italian>
+		<Spanish>Cuadros de ayuda anidados: sí</Spanish>
+		<Russian>Вложенные подсказки: вкл.</Russian>
+		<Hungarian>Beágyazott súgóbuborékok: be</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HOVER_TIP_ORIGINAL</Tag>
+		<English>Nested tooltips: window at the original position</English>
+		<Portuguese>Dicas aninhadas: janela na posição original</Portuguese>
+		<French>Infobulles imbriquées : fenêtre à la position d'origine</French>
+		<German>Nested Tooltips: Fenster an der ursprünglichen Position</German>
+		<Italian>Riquadri annidati: finestra nella posizione originale</Italian>
+		<Spanish>Cuadros de ayuda anidados: ventana en la posición original</Spanish>
+		<Russian>Вложенные подсказки: окно на исходном месте</Russian>
+		<Hungarian>Beágyazott súgóbuborékok: ablak az eredeti helyen</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_MODE</Tag>
+		<English>Tooltips:</English>
+		<Portuguese>Dicas:</Portuguese>
+		<French>Infobulles :</French>
+		<German>Tooltips:</German>
+		<Italian>Riquadri informativi:</Italian>
+		<Spanish>Cuadros de ayuda:</Spanish>
+		<Russian>Подсказки:</Russian>
+		<Hungarian>Súgóbuborékok:</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_MODE_0</Tag>
+		<English>Nested tooltips (at the cursor) (recommended)</English>
+		<Portuguese>Dicas aninhadas (junto ao cursor) (recomendado)</Portuguese>
+		<French>Infobulles imbriquées (au curseur) (recommandé)</French>
+		<German>Nested Tooltips (am Mauszeiger) (empfohlen)</German>
+		<Italian>Riquadri annidati (accanto al cursore) (consigliato)</Italian>
+		<Spanish>Cuadros anidados (junto al cursor) (recomendado)</Spanish>
+		<Russian>Вложенные подсказки (у курсора) (рекомендуется)</Russian>
+		<Hungarian>Beágyazott súgóbuborékok (a kurzornál) (ajánlott)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_MODE_1</Tag>
+		<English>Own window at the original position</English>
+		<Portuguese>Janela própria na posição original</Portuguese>
+		<French>Fenêtre propre à la position d'origine</French>
+		<German>Eigenes Fenster an der ursprünglichen Position</German>
+		<Italian>Finestra propria nella posizione originale</Italian>
+		<Spanish>Ventana propia en la posición original</Spanish>
+		<Russian>Собственное окно на исходном месте</Russian>
+		<Hungarian>Saját ablak az eredeti helyen</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_MODE_2</Tag>
+		<English>Game tooltip</English>
+		<Portuguese>Dica do jogo</Portuguese>
+		<French>Infobulle du jeu</French>
+		<German>Spiel-Tooltip</German>
+		<Italian>Riquadro del gioco</Italian>
+		<Spanish>Cuadro de ayuda del juego</Spanish>
+		<Russian>Игровая подсказка</Russian>
+		<Hungarian>A játék súgóbuborékja</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_MODE_HELP</Tag>
+		<English>How tooltips are shown. Nested tooltips: a window right at the mouse cursor. Key [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] freezes it (and again the tooltip beside it, and so on), right click opens the Colopedia, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] unfreezes the last one, holding [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] all of them. Hotkey to switch between the three modes: [COLOR_HIGHLIGHT_TEXT]Ctrl + Shift + T[COLOR_REVERT].</English>
+		<Portuguese>Como as dicas são exibidas. Dicas aninhadas: uma janela junto ao cursor do mouse. A tecla [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] a congela (e de novo a dica ao lado, e assim por diante), o clique direito abre a Colopédia, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] descongela a última, segurar [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] descongela todas. Atalho para alternar entre os três modos: [COLOR_HIGHLIGHT_TEXT]Ctrl + Shift + T[COLOR_REVERT].</Portuguese>
+		<French>Façon dont les infobulles s'affichent. Infobulles imbriquées : une fenêtre juste au curseur de la souris. La touche [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] la fige (et de nouveau l'infobulle à côté, et ainsi de suite), un clic droit ouvre la Colopédia, [COLOR_HIGHLIGHT_TEXT]Échap[COLOR_REVERT] libère la dernière, [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] maintenue les libère toutes. Raccourci pour passer d'un mode à l'autre : [COLOR_HIGHLIGHT_TEXT]Ctrl + Maj + T[COLOR_REVERT].</French>
+		<German>Wie Tooltips angezeigt werden. Nested Tooltips: ein Fenster direkt am Mauszeiger. Taste [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] friert es ein (und erneut den Tooltip daneben, und so weiter), Rechtsklick öffnet die Colopedia, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] hebt das letzte Einfrieren auf, X gehalten alle. Tastenkombination zum Umschalten zwischen den drei Modi: [COLOR_HIGHLIGHT_TEXT]Strg + Umschalt + T[COLOR_REVERT].</German>
+		<Italian>Come vengono mostrati i riquadri informativi. Riquadri annidati: una finestra accanto al cursore del mouse. Il tasto [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] lo blocca (e di nuovo il riquadro accanto, e così via), il clic destro apre la Colopedia, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] sblocca l'ultimo, tenere premuto [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] li sblocca tutti. Scorciatoia per passare tra le tre modalità: [COLOR_HIGHLIGHT_TEXT]Ctrl + Maiusc + T[COLOR_REVERT].</Italian>
+		<Spanish>Cómo se muestran los cuadros de ayuda. Cuadros anidados: una ventana junto al cursor del ratón. La tecla [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] la fija (y de nuevo el cuadro de al lado, y así sucesivamente), el clic derecho abre la Colopedia, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] suelta el último y mantener [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] los suelta todos. Atajo para alternar entre los tres modos: [COLOR_HIGHLIGHT_TEXT]Ctrl + Mayús + T[COLOR_REVERT].</Spanish>
+		<Russian>Как показываются подсказки. Вложенные подсказки: окно прямо у курсора мыши. Клавиша [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] закрепляет его (и далее подсказку рядом с ним, и так далее), щелчок правой кнопкой открывает Колопедию, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] открепляет последнюю, удержание [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] — все. Горячая клавиша для переключения между тремя режимами: [COLOR_HIGHLIGHT_TEXT]Ctrl + Shift + T[COLOR_REVERT].</Russian>
+		<Hungarian>Hogyan jelenjenek meg a súgóbuborékok. Beágyazott súgóbuborékok: egy ablak közvetlenül az egérkurzornál. Az [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] billentyű rögzíti (újra megnyomva a mellette lévőt is, és így tovább), a jobb kattintás megnyitja a Colopediát, az [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] feloldja az utolsót, az [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] nyomva tartása mindet. Gyorsbillentyű a három mód közti váltáshoz: [COLOR_HIGHLIGHT_TEXT]Ctrl + Shift + T[COLOR_REVERT].</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY</Tag>
+		<English>Tooltip delay:</English>
+		<Portuguese>Atraso das dicas:</Portuguese>
+		<French>Délai des infobulles :</French>
+		<German>Tooltip-Verzögerung:</German>
+		<Italian>Ritardo dei riquadri:</Italian>
+		<Spanish>Retardo de los cuadros:</Spanish>
+		<Russian>Задержка подсказки:</Russian>
+		<Hungarian>A súgóbuborék késleltetése:</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_0</Tag>
+		<English>None</English>
+		<Portuguese>Nenhum</Portuguese>
+		<French>Aucun</French>
+		<German>Keine</German>
+		<Italian>Nessuno</Italian>
+		<Spanish>Ninguno</Spanish>
+		<Russian>Нет</Russian>
+		<Hungarian>Nincs</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_1</Tag>
+		<English>Short (0.25 s)</English>
+		<Portuguese>Curto (0,25 s)</Portuguese>
+		<French>Court (0,25 s)</French>
+		<German>Kurz (0,25 s)</German>
+		<Italian>Breve (0,25 s)</Italian>
+		<Spanish>Corto (0,25 s)</Spanish>
+		<Russian>Короткая (0,25 с)</Russian>
+		<Hungarian>Rövid (0,25 mp)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_2</Tag>
+		<English>Medium (0.5 s)</English>
+		<Portuguese>Médio (0,5 s)</Portuguese>
+		<French>Moyen (0,5 s)</French>
+		<German>Mittel (0,5 s)</German>
+		<Italian>Medio (0,5 s)</Italian>
+		<Spanish>Medio (0,5 s)</Spanish>
+		<Russian>Средняя (0,5 с)</Russian>
+		<Hungarian>Közepes (0,5 mp)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_3</Tag>
+		<English>Long (0.8 s)</English>
+		<Portuguese>Longo (0,8 s)</Portuguese>
+		<French>Long (0,8 s)</French>
+		<German>Lang (0,8 s)</German>
+		<Italian>Lungo (0,8 s)</Italian>
+		<Spanish>Largo (0,8 s)</Spanish>
+		<Russian>Длинная (0,8 с)</Russian>
+		<Hungarian>Hosszú (0,8 mp)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_4</Tag>
+		<English>Very long (1.2 s)</English>
+		<Portuguese>Muito longo (1,2 s)</Portuguese>
+		<French>Très long (1,2 s)</French>
+		<German>Sehr lang (1,2 s)</German>
+		<Italian>Molto lungo (1,2 s)</Italian>
+		<Spanish>Muy largo (1,2 s)</Spanish>
+		<Russian>Очень длинная (1,2 с)</Russian>
+		<Hungarian>Nagyon hosszú (1,2 mp)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_HELP</Tag>
+		<English>How long the cursor has to rest on something before the nested tooltip appears. While a tooltip is shown, the next one appears at once. Moving the cursor starts the time again. The round buttons (top, minimap, unit actions) and the row of unit pictures show their tooltip without delay. "Only on key X": the tooltip appears only when you press X.</English>
+		<Portuguese>Quanto tempo o cursor precisa ficar parado sobre algo antes de a dica aninhada aparecer. Enquanto uma dica é exibida, a próxima aparece na hora. Mover o cursor reinicia o tempo. Os botões redondos (em cima, minimapa, ações de unidade) e a fila de imagens de unidades mostram a dica sem atraso. "Só com a tecla X": a dica só aparece quando você pressiona X.</Portuguese>
+		<French>Temps pendant lequel le curseur doit rester sur un élément avant que l'infobulle imbriquée n'apparaisse. Tant qu'une infobulle est affichée, la suivante apparaît aussitôt. Bouger le curseur relance le délai. Les boutons ronds (en haut, mini-carte, actions des unités) et la rangée des images d'unités montrent leur infobulle sans délai. « Seulement avec la touche X » : l'infobulle n'apparaît que lorsque vous appuyez sur X.</French>
+		<German>Wie lange der Mauszeiger auf etwas ruhen muss, bevor der Nested Tooltip erscheint. Solange ein Tooltip angezeigt wird, erscheint der nächste sofort. Bewegt man den Mauszeiger, beginnt die Zeit neu. Die runden Knöpfe (oben, Minimap, Einheiten-Aktionen) und die Leiste der Einheitenbilder zeigen ihren Tooltip ohne Verzögerung. "Nur mit Taste X": Der Tooltip erscheint nur, wenn Sie X drücken.</German>
+		<Italian>Per quanto tempo il cursore deve restare su qualcosa prima che appaia il riquadro annidato. Mentre un riquadro è mostrato, il successivo appare subito. Muovere il cursore fa ripartire il tempo. I pulsanti rotondi (in alto, minimappa, azioni delle unità) e la fila di immagini delle unità mostrano il riquadro senza ritardo. "Solo con il tasto X": il riquadro appare solo quando premi X.</Italian>
+		<Spanish>Cuánto tiempo debe reposar el cursor sobre algo antes de que aparezca el cuadro anidado. Mientras se muestra un cuadro, el siguiente aparece enseguida. Mover el cursor reinicia el tiempo. Los botones redondos (arriba, minimapa, acciones de unidad) y la fila de imágenes de unidades muestran su cuadro sin retardo. "Solo con la tecla X": el cuadro solo aparece al pulsar X.</Spanish>
+		<Russian>Как долго курсор должен оставаться на объекте, прежде чем появится вложенная подсказка. Пока подсказка показана, следующая появляется сразу. При движении курсора время отсчитывается заново. Круглые кнопки (вверху, у миникарты, действия юнита) и ряд изображений юнитов показывают подсказку без задержки. «Только по клавише X»: подсказка появляется только при нажатии X.</Russian>
+		<Hungarian>Mennyi ideig kell a kurzornak valamin állnia, mielőtt a beágyazott súgóbuborék megjelenik. Amíg egy súgóbuborék látható, a következő azonnal megjelenik. A kurzor mozgatása újraindítja az időt. A kerek gombok (fent, minitérkép, egységműveletek) és az egységképek sora késleltetés nélkül mutatják a súgójukat. "Csak az X billentyűre": a súgóbuborék csak akkor jelenik meg, ha megnyomod az X-et.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_QUICK</Tag>
+		<English>Next tooltip without delay (while a tooltip is shown)</English>
+		<Portuguese>Próxima dica sem atraso (enquanto uma dica é exibida)</Portuguese>
+		<French>Infobulle suivante sans délai (tant qu'une infobulle est affichée)</French>
+		<German>Nächster Tooltip ohne Verzögerung (solange ein Tooltip angezeigt wird)</German>
+		<Italian>Riquadro successivo senza ritardo (mentre ne è mostrato uno)</Italian>
+		<Spanish>Siguiente cuadro sin retardo (mientras se muestra un cuadro)</Spanish>
+		<Russian>Следующая подсказка без задержки (пока показана подсказка)</Russian>
+		<Hungarian>A következő súgóbuborék késleltetés nélkül (amíg egy látható)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_QUICK_HELP</Tag>
+		<English>Off: moving the cursor on to the next thing removes the tooltip and the delay starts again. On: while a tooltip is shown, the tooltip of the next thing appears at once. The key [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] shows a tooltip that still waits for its delay at once.</English>
+		<Portuguese>Não: mover o cursor para o próximo item remove a dica e o atraso recomeça. Sim: enquanto uma dica é exibida, a do próximo item aparece na hora. A tecla [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] mostra na hora uma dica que ainda espera pelo atraso.</Portuguese>
+		<French>Non : passer le curseur sur l'élément suivant retire l'infobulle et le délai recommence. Oui : tant qu'une infobulle est affichée, celle de l'élément suivant apparaît aussitôt. La touche [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] montre aussitôt une infobulle qui attend encore son délai.</French>
+		<German>Aus: Beim Weiterfahren zum nächsten Ziel verschwindet der Tooltip und die Verzögerung beginnt neu. An: Solange ein Tooltip angezeigt wird, erscheint der Tooltip des nächsten Ziels sofort. Die Taste [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] zeigt einen Tooltip, der noch auf seine Verzögerung wartet, sofort an.</German>
+		<Italian>No: spostare il cursore sull'elemento successivo toglie il riquadro e il ritardo ricomincia. Sì: mentre un riquadro è mostrato, quello dell'elemento successivo appare subito. Il tasto [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] mostra subito un riquadro che aspetta ancora il suo ritardo.</Italian>
+		<Spanish>No: pasar el cursor a lo siguiente quita el cuadro y el retardo vuelve a empezar. Sí: mientras se muestra un cuadro, el de lo siguiente aparece enseguida. La tecla [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] muestra enseguida un cuadro que aún espera su retardo.</Spanish>
+		<Russian>Выкл.: при переходе курсора к следующему объекту подсказка исчезает, и задержка отсчитывается заново. Вкл.: пока показана подсказка, подсказка следующего объекта появляется сразу. Клавиша [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] сразу показывает подсказку, которая ещё ждёт своей задержки.</Russian>
+		<Hungarian>Ki: ha a kurzort a következő dologra viszed, a súgóbuborék eltűnik, és a késleltetés újraindul. Be: amíg egy súgóbuborék látható, a következő dologé azonnal megjelenik. Az [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] billentyű azonnal megmutatja a késleltetésére még váró súgóbuborékot.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_AUTOFREEZE</Tag>
+		<English>Auto freeze by selection</English>
+		<Portuguese>Congelar automaticamente ao selecionar</Portuguese>
+		<French>Figer automatiquement à la sélection</French>
+		<German>Automatisch einfrieren bei Auswahl</German>
+		<Italian>Blocca automaticamente alla selezione</Italian>
+		<Spanish>Fijar automáticamente al seleccionar</Spanish>
+		<Russian>Автозакрепление при выборе</Russian>
+		<Hungarian>Automatikus rögzítés kijelöléskor</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_AUTOFREEZE_HELP</Tag>
+		<English>When a unit is activated, the tooltip of its plot is frozen at once (a stack with its unit lines, or the unit alone). The frozen tooltips (and their child tooltips) go again as soon as the unit gets an order. Off by default.</English>
+		<Portuguese>Quando uma unidade é ativada, a dica do lote dela é congelada na hora (uma pilha com as linhas das suas unidades, ou a unidade sozinha). As dicas congeladas (e as suas dicas secundárias) somem assim que a unidade recebe uma ordem. Desligado por padrão.</Portuguese>
+		<French>Quand une unité est activée, l'infobulle de sa case est figée aussitôt (une pile avec les lignes de ses unités, ou l'unité seule). Les infobulles figées (et leurs infobulles secondaires) disparaissent dès que l'unité reçoit un ordre. Désactivé par défaut.</French>
+		<German>Wird eine Einheit aktiviert, wird der Tooltip ihres Feldes sofort eingefroren (ein Stapel mit seinen Einheitenzeilen oder die einzelne Einheit). Die eingefrorenen Tooltips (und ihre Child-Tooltips) verschwinden wieder, sobald die Einheit einen Befehl erhält. Standardmäßig aus.</German>
+		<Italian>Quando un'unità viene attivata, il riquadro della sua casella viene bloccato subito (un gruppo con le righe delle sue unità, o l'unità da sola). I riquadri bloccati (e i loro riquadri secondari) spariscono appena l'unità riceve un ordine. Disattivato per impostazione predefinita.</Italian>
+		<Spanish>Cuando se activa una unidad, el cuadro de su casilla se fija enseguida (un grupo con las líneas de sus unidades, o la unidad sola). Los cuadros fijados (y sus cuadros secundarios) desaparecen en cuanto la unidad recibe una orden. Desactivado por defecto.</Spanish>
+		<Russian>При активации юнита подсказка его клетки закрепляется сразу (стопка с её строками юнитов или один юнит). Закреплённые подсказки (и их дочерние подсказки) исчезают, как только юнит получает приказ. По умолчанию выключено.</Russian>
+		<Hungarian>Amikor egy egység aktívvá válik, a mezőjének súgóbuborékja azonnal rögzül (egy csoport az egységsoraival, vagy az egység egymagában). A rögzített súgóbuborékok (és a belőlük nyíló továbbiak) eltűnnek, amint az egység parancsot kap. Alapértelmezés szerint kikapcsolva.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DEBUG</Tag>
+		<English>Show errors of the tooltips (test)</English>
+		<Portuguese>Mostrar erros das dicas (teste)</Portuguese>
+		<French>Montrer les erreurs des infobulles (test)</French>
+		<German>Fehler der Tooltips anzeigen (Test)</German>
+		<Italian>Mostra gli errori dei riquadri (test)</Italian>
+		<Spanish>Mostrar errores de los cuadros de ayuda (prueba)</Spanish>
+		<Russian>Показывать ошибки подсказок (тест)</Russian>
+		<Hungarian>A súgóbuborékok hibáinak megjelenítése (teszt)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DEBUG_HELP</Tag>
+		<English>For the test phase: when the code of the tooltips fails, a message with the place of the error is shown (once for the same error) instead of the error being ignored silently. Off by default.</English>
+		<Portuguese>Para a fase de testes: quando o código das dicas falha, é exibida uma mensagem com o local do erro (uma vez para o mesmo erro) em vez de o erro ser ignorado em silêncio. Desligado por padrão.</Portuguese>
+		<French>Pour la phase de test : quand le code des infobulles échoue, un message avec l'endroit de l'erreur est affiché (une fois pour la même erreur) au lieu que l'erreur soit ignorée en silence. Désactivé par défaut.</French>
+		<German>Für die Testphase: Wenn der Code der Tooltips fehlschlägt, wird eine Meldung mit der Stelle des Fehlers angezeigt (einmal je gleichem Fehler), statt den Fehler still zu ignorieren. Standardmäßig aus.</German>
+		<Italian>Per la fase di test: quando il codice dei riquadri fallisce, viene mostrato un messaggio con il punto dell'errore (una volta per lo stesso errore) invece di ignorarlo in silenzio. Disattivato per impostazione predefinita.</Italian>
+		<Spanish>Para la fase de pruebas: cuando falla el código de los cuadros de ayuda, se muestra un mensaje con el lugar del error (una vez por error) en vez de ignorarlo en silencio. Desactivado por defecto.</Spanish>
+		<Russian>Для этапа тестирования: если код подсказок даёт сбой, показывается сообщение с местом ошибки (один раз для одной и той же ошибки) вместо того, чтобы ошибка молча игнорировалась. По умолчанию выключено.</Russian>
+		<Hungarian>A tesztidőszakra: ha a súgóbuborékok kódja hibázik, egy üzenet mutatja a hiba helyét (ugyanannál a hibánál egyszer), ahelyett hogy a hiba észrevétlen maradna. Alapértelmezés szerint kikapcsolva.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_EXPORT_SETTINGS</Tag>
+		<English>Export settings</English>
+		<Portuguese>Configurações de exportação</Portuguese>
+		<French>Réglages d'exportation</French>
+		<German>Exporteinstellung</German>
+		<Italian>Impostazioni di esportazione</Italian>
+		<Spanish>Ajustes de exportación</Spanish>
+		<Russian>Настройки экспорта</Russian>
+		<Hungarian>Exportbeállítások</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_IMPORT_SETTINGS</Tag>
+		<English>Import settings</English>
+		<Portuguese>Configurações de importação</Portuguese>
+		<French>Réglages d'importation</French>
+		<German>Importeinstellung</German>
+		<Italian>Impostazioni di importazione</Italian>
+		<Spanish>Ajustes de importación</Spanish>
+		<Russian>Настройки импорта</Russian>
+		<Hungarian>Importbeállítások</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_IMPORT_LETTERS</Tag>
+		<English>I/F/L/S</English>
+		<Portuguese>I/A/T/M</Portuguese>
+		<French>I/F/T/M</French>
+		<German>I/F/L/S</German>
+		<Italian>I/A/T/M</Italian>
+		<Spanish>I/A/T/M</Spanish>
+		<Russian>И/Ф/С/М</Russian>
+		<Hungarian>I/U/S/T</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_EXPORT_LETTERS</Tag>
+		<English>E/A/L/S</English>
+		<Portuguese>E/A/T/M</Portuguese>
+		<French>E/A/T/M</French>
+		<German>E/A/L/S</German>
+		<Italian>E/A/T/M</Italian>
+		<Spanish>E/A/T/M</Spanish>
+		<Russian>Э/А/С/М</Russian>
+		<Hungarian>E/A/S/T</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_STOCK</Tag>
+		<English>In stock: %d1</English>
+		<Portuguese>Em estoque: %d1</Portuguese>
+		<French>En stock : %d1</French>
+		<German>Auf Lager: %d1</German>
+		<Italian>In magazzino: %d1</Italian>
+		<Spanish>En existencias: %d1</Spanish>
+		<Russian>На складе: %d1</Russian>
+		<Hungarian>Készleten: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_5</Tag>
+		<English>Extra long (2 s)</English>
+		<Portuguese>Extra longo (2 s)</Portuguese>
+		<French>Extra long (2 s)</French>
+		<German>Extra lang (2 s)</German>
+		<Italian>Extra lungo (2 s)</Italian>
+		<Spanish>Extra largo (2 s)</Spanish>
+		<Russian>Очень-очень длинная (2 с)</Russian>
+		<Hungarian>Extra hosszú (2 mp)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY_6</Tag>
+		<English>Only on key X</English>
+		<Portuguese>Só com a tecla X</Portuguese>
+		<French>Seulement avec la touche X</French>
+		<German>Nur mit Taste X</German>
+		<Italian>Solo con il tasto X</Italian>
+		<Spanish>Solo con la tecla X</Spanish>
+		<Russian>Только по клавише X</Russian>
+		<Hungarian>Csak az X billentyűre</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TOTAL_PRICE_HELP</Tag>
+		<English>[NEWLINE]	Total[TAB][TAB]</English>
+		<Portuguese>[NEWLINE]	Total[TAB][TAB]</Portuguese>
+		<French>[NEWLINE]	Total[TAB][TAB]</French>
+		<German>[NEWLINE]	Gesamt[TAB][TAB]</German>
+		<Italian>[NEWLINE]	Totale[TAB][TAB]</Italian>
+		<Spanish>[NEWLINE]	Total[TAB][TAB]</Spanish>
+		<Russian>[NEWLINE]	Итого[TAB][TAB]</Russian>
+		<Hungarian>[NEWLINE]	Összesen[TAB][TAB]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_HOVER_TIP_OFF</Tag>
+		<English>Nested tooltips: off</English>
+		<Portuguese>Dicas aninhadas: não</Portuguese>
+		<French>Infobulles imbriquées : non</French>
+		<German>Nested Tooltips: aus</German>
+		<Italian>Riquadri annidati: no</Italian>
+		<Spanish>Cuadros de ayuda anidados: no</Spanish>
+		<Russian>Вложенные подсказки: выкл.</Russian>
+		<Hungarian>Beágyazott súgóbuborékok: ki</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CMP_TITLE</Tag>
+		<English>%s1 of all colonies</English>
+		<Portuguese>%s1 de todas as colônias</Portuguese>
+		<French>%s1 de toutes les colonies</French>
+		<German>%s1 aller Kolonien</German>
+		<Italian>%s1 di tutte le colonie</Italian>
+		<Spanish>%s1 de todas las colonias</Spanish>
+		<Russian>%s1 всех колоний</Russian>
+		<Hungarian>%s1 minden kolóniában</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_QUEST_OTHERS_TIP</Tag>
 		<English>This is not your own quest. The race runs for: %s1.
 You get your own quest as soon as your own sales reach the starting amount.</English>
@@ -4523,10 +4875,754 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 Собственное задание вы получите, как только ваши продажи достигнут стартового количества.</Russian>
 		<Hungarian>Ez nem a saját küldetésed. A verseny résztvevője: %s1. A saját küldetésedet akkor kapod meg, amikor a saját eladásaid elérik a kezdő mennyiséget.</Hungarian>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CMP_STORAGE_NAME</Tag>
+		<English>Storage</English>
+		<Portuguese>Armazenamento</Portuguese>
+		<French>Stockage</French>
+		<German>Lager</German>
+		<Italian>Stoccaggio</Italian>
+		<Spanish>Almacenamiento</Spanish>
+		<Russian>Хранилище</Russian>
+		<Hungarian>Raktár</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_CMP_TOTAL</Tag>
+		<English>Total: %d1</English>
+		<Portuguese>Total: %d1</Portuguese>
+		<French>Total : %d1</French>
+		<German>Summe: %d1</German>
+		<Italian>Totale: %d1</Italian>
+		<Spanish>Total: %d1</Spanish>
+		<Russian>Итого: %d1</Russian>
+		<Hungarian>Összesen: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_FROZEN_HINT</Tag>
+		<English>[COLOR:140:255:40:255]Frozen - Esc or hold X: close[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Congelada - Esc ou segurar X: fechar[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Figée - Échap ou X maintenue : fermer[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Eingefroren - Esc oder X halten: schließen[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Bloccato - Esc o tieni premuto X: chiudi[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Fijado - Esc o mantener X: cerrar[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Закреплено - Esc или удержание X: закрыть[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Rögzítve - Esc vagy X nyomva tartva: bezárás[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_RUN_COMMAND</Tag>
+		<English>Right click: run this command</English>
+		<Portuguese>Clique direito: executar esta ordem</Portuguese>
+		<French>Clic droit : exécuter cet ordre</French>
+		<German>Rechtsklick: diesen Befehl ausführen</German>
+		<Italian>Clic destro: esegui questo ordine</Italian>
+		<Spanish>Clic derecho: ejecutar esta orden</Spanish>
+		<Russian>Щелчок правой кнопкой: выполнить эту команду</Russian>
+		<Hungarian>Jobb kattintás: e parancs végrehajtása</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_AT_WAR</Tag>
+		<English>[COLOR_RED]At war with %s1[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_RED]Em guerra com %s1[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_RED]En guerre contre %s1[COLOR_REVERT]</French>
+		<German>[COLOR_RED]Im Krieg mit %s1[COLOR_REVERT]</German>
+		<Italian>[COLOR_RED]In guerra con %s1[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_RED]En guerra con %s1[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_RED]Война с %s1[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_RED]Háborúban, ellenfél: %s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_AT_WAR_HELP</Tag>
+		<English>Right click: open the diplomacy with [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
+		<Portuguese>Clique direito: abrir a diplomacia com [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Portuguese>
+		<French>Clic droit : ouvrir la diplomatie avec [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</French>
+		<German>Rechtsklick: Diplomatie mit [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] öffnen</German>
+		<Italian>Clic destro: apri la diplomazia con [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Italian>
+		<Spanish>Clic derecho: abrir la diplomacia con [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Spanish>
+		<Russian>Щелчок правой кнопкой: открыть дипломатию с [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Russian>
+		<Hungarian>Jobb kattintás: a diplomácia megnyitása, partner: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PROMO_SUM</Tag>
+		<English>[COLOR_CAT_MILITARY]Promotion sum.[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CAT_MILITARY]Soma das promoções.[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_MILITARY]Somme des promotions.[COLOR_REVERT]</French>
+		<German>[COLOR_CAT_MILITARY]Bef.-Details[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_MILITARY]Somma delle promozioni.[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Suma de ascensos.[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_CAT_MILITARY]Сумма повышений[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Előléptetések összege[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORAGE</Tag>
+		<English>Storage : %d1 / %d2</English>
+		<Portuguese>Armazenamento: %d1 / %d2</Portuguese>
+		<French>Stockage : %d1 / %d2</French>
+		<German>Lager : %d1 / %d2</German>
+		<Italian>Stoccaggio: %d1 / %d2</Italian>
+		<Spanish>Almacenamiento: %d1 / %d2</Spanish>
+		<Russian>Хранилище : %d1 / %d2</Russian>
+		<Hungarian>Raktár : %d1 / %d2</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORAGE_FULL</Tag>
+		<English>[COLOR_NEGATIVE_TEXT]Storage : %d1 / %d2[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_NEGATIVE_TEXT]Armazenamento: %d1 / %d2[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_NEGATIVE_TEXT]Stockage : %d1 / %d2[COLOR_REVERT]</French>
+		<German>[COLOR_NEGATIVE_TEXT]Lager : %d1 / %d2[COLOR_REVERT]</German>
+		<Italian>[COLOR_NEGATIVE_TEXT]Stoccaggio: %d1 / %d2[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_NEGATIVE_TEXT]Almacenamiento: %d1 / %d2[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_NEGATIVE_TEXT]Хранилище : %d1 / %d2[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_NEGATIVE_TEXT]Raktár : %d1 / %d2[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_OVERFLOW_HEAD</Tag>
+		<English>Surplus at the next turn change (estimate):</English>
+		<Portuguese>Excedente na próxima mudança de turno (estimativa):</Portuguese>
+		<French>Excédent au prochain changement de tour (estimation) :</French>
+		<German>Überschuss beim nächsten Rundenwechsel (geschätzt):</German>
+		<Italian>Eccedenza al prossimo cambio di turno (stima):</Italian>
+		<Spanish>Excedente en el próximo cambio de turno (estimación):</Spanish>
+		<Russian>Излишки при смене хода (оценка):</Russian>
+		<Hungarian>Többlet a következő körváltáskor (becslés):</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_OVERFLOW_SOLD</Tag>
+		<English>%s1 %s2 : -%d3, sold for %d4 gold</English>
+		<Portuguese>%s1 %s2 : -%d3, vendido por %d4 de ouro</Portuguese>
+		<French>%s1 %s2 : -%d3, vendu pour %d4 or</French>
+		<German>%s1 %s2 : -%d3, verkauft für %d4 Gold</German>
+		<Italian>%s1 %s2 : -%d3, venduto per %d4 oro</Italian>
+		<Spanish>%s1 %s2 : -%d3, vendido por %d4 de oro</Spanish>
+		<Russian>%s1 %s2 : -%d3, продано за %d4 золота</Russian>
+		<Hungarian>%s1 %s2 : -%d3, eladva %d4 aranyért</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_OVERFLOW_LOST</Tag>
+		<English>%s1 %s2 : -%d3, lost</English>
+		<Portuguese>%s1 %s2 : -%d3, perdido</Portuguese>
+		<French>%s1 %s2 : -%d3, perdu</French>
+		<German>%s1 %s2 : -%d3, verloren</German>
+		<Italian>%s1 %s2 : -%d3, perso</Italian>
+		<Spanish>%s1 %s2 : -%d3, perdido</Spanish>
+		<Russian>%s1 %s2 : -%d3, потеряно</Russian>
+		<Hungarian>%s1 %s2 : -%d3, elveszett</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_OVERFLOW_TOTAL</Tag>
+		<English>Gold from the sale: +%d1</English>
+		<Portuguese>Ouro da venda: +%d1</Portuguese>
+		<French>Or de la vente : +%d1</French>
+		<German>Ertrag aus dem Verkauf: +%d1 Gold</German>
+		<Italian>Oro della vendita: +%d1</Italian>
+		<Spanish>Oro de la venta: +%d1</Spanish>
+		<Russian>Золото от продажи: +%d1</Russian>
+		<Hungarian>Arany az eladásból: +%d1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_SET</Tag>
+		<English>[COLOR:140:255:40:255]Set waypoint...[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Definir ponto de passagem...[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Définir un point de passage...[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Wegpunkt setzen...[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Imposta punto di passaggio...[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Fijar punto de ruta...[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Задать путевую точку...[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Útpont beállítása...[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_IS_SET</Tag>
+		<English>[COLOR_SELECTED_TEXT]Set as WP:[COLOR_REVERT] %s1</English>
+		<Portuguese>[COLOR_SELECTED_TEXT]Definido como PP:[COLOR_REVERT] %s1</Portuguese>
+		<French>[COLOR_SELECTED_TEXT]Défini comme PP :[COLOR_REVERT] %s1</French>
+		<German>[COLOR_SELECTED_TEXT]Gesetzt als WP:[COLOR_REVERT] %s1</German>
+		<Italian>[COLOR_SELECTED_TEXT]Impostato come PP:[COLOR_REVERT] %s1</Italian>
+		<Spanish>[COLOR_SELECTED_TEXT]Fijado como PR:[COLOR_REVERT] %s1</Spanish>
+		<Russian>[COLOR_SELECTED_TEXT]Задана как путевая точка:[COLOR_REVERT] %s1</Russian>
+		<Hungarian>[COLOR_SELECTED_TEXT]Útpontként beállítva:[COLOR_REVERT] %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_PLOT_OPTIONS</Tag>
+		<English>Ctrl + right click: delete waypoint[NEWLINE]Shift + right click: rename</English>
+		<Portuguese>Ctrl + clique direito: excluir ponto de passagem[NEWLINE]Shift + clique direito: renomear</Portuguese>
+		<French>Ctrl + clic droit : supprimer le point de passage[NEWLINE]Maj + clic droit : renommer</French>
+		<German>Strg + Rechtsklick: Wegpunkt löschen[NEWLINE]Umschalt + Rechtsklick: umbenennen</German>
+		<Italian>Ctrl + clic destro: elimina punto di passaggio[NEWLINE]Maiusc + clic destro: rinomina</Italian>
+		<Spanish>Ctrl + clic derecho: borrar punto de ruta[NEWLINE]Mayús + clic derecho: cambiar el nombre</Spanish>
+		<Russian>Ctrl + щелчок правой кнопкой: удалить путевую точку[NEWLINE]Shift + щелчок правой кнопкой: переименовать</Russian>
+		<Hungarian>Ctrl + jobb kattintás: útpont törlése[NEWLINE]Shift + jobb kattintás: átnevezés</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_SET_ROW</Tag>
+		<English>[COLOR_SELECTED_TEXT]Set waypoint...[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_SELECTED_TEXT]Definir ponto de passagem...[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_SELECTED_TEXT]Définir un point de passage...[COLOR_REVERT]</French>
+		<German>[COLOR_SELECTED_TEXT]Wegpunkt setzen...[COLOR_REVERT]</German>
+		<Italian>[COLOR_SELECTED_TEXT]Imposta punto di passaggio...[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_SELECTED_TEXT]Fijar punto de ruta...[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_SELECTED_TEXT]Задать путевую точку...[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_SELECTED_TEXT]Útpont beállítása...[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_NEW</Tag>
+		<English>[COLOR_SELECTED_TEXT]New waypoint[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_SELECTED_TEXT]Novo ponto de passagem[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_SELECTED_TEXT]Nouveau point de passage[COLOR_REVERT]</French>
+		<German>[COLOR_SELECTED_TEXT]Neuer Wegpunkt[COLOR_REVERT]</German>
+		<Italian>[COLOR_SELECTED_TEXT]Nuovo punto di passaggio[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_SELECTED_TEXT]Nuevo punto de ruta[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_SELECTED_TEXT]Новая путевая точка[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_SELECTED_TEXT]Új útpont[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_NEW_HELP</Tag>
+		<English>Right click: the unit is selected, then right click the target on the map. The unit starts to go there and the place is saved as a waypoint.</English>
+		<Portuguese>Clique direito: a unidade é selecionada; depois, clique direito no alvo no mapa. A unidade começa a ir para lá e o lugar é salvo como ponto de passagem.</Portuguese>
+		<French>Clic droit : l'unité est sélectionnée, puis clic droit sur le but sur la carte. L'unité s'y met en route et le lieu est enregistré comme point de passage.</French>
+		<German>Rechtsklick: die Einheit wird ausgewählt, dann per Rechtsklick das Ziel auf der Karte wählen. Die Einheit macht sich auf den Weg und der Ort wird als Wegpunkt gespeichert.</German>
+		<Italian>Clic destro: l'unità viene selezionata, poi clic destro sulla meta sulla mappa. L'unità si mette in viaggio e il luogo viene salvato come punto di passaggio.</Italian>
+		<Spanish>Clic derecho: se selecciona la unidad; después, clic derecho en el objetivo en el mapa. La unidad se pone en marcha y el lugar se guarda como punto de ruta.</Spanish>
+		<Russian>Щелчок правой кнопкой: юнит выбирается, затем щёлкните правой кнопкой по цели на карте. Юнит отправляется туда, а место сохраняется как путевая точка.</Russian>
+		<Hungarian>Jobb kattintás: az egység kijelölődik, ezután kattints jobb gombbal a célra a térképen. Az egység elindul oda, és a hely útpontként mentődik.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_OPTIONS</Tag>
+		<English>Right click: start (the unit goes there)[NEWLINE]Ctrl + right click: delete waypoint[NEWLINE]Shift + right click: rename</English>
+		<Portuguese>Clique direito: partir (a unidade vai até lá)[NEWLINE]Ctrl + clique direito: excluir ponto de passagem[NEWLINE]Shift + clique direito: renomear</Portuguese>
+		<French>Clic droit : départ (l'unité s'y rend)[NEWLINE]Ctrl + clic droit : supprimer le point de passage[NEWLINE]Maj + clic droit : renommer</French>
+		<German>Rechtsklick: Start (die Einheit geht dorthin)[NEWLINE]Strg + Rechtsklick: Wegpunkt löschen[NEWLINE]Umschalt + Rechtsklick: umbenennen</German>
+		<Italian>Clic destro: parti (l'unità ci va)[NEWLINE]Ctrl + clic destro: elimina punto di passaggio[NEWLINE]Maiusc + clic destro: rinomina</Italian>
+		<Spanish>Clic derecho: salir (la unidad va allí)[NEWLINE]Ctrl + clic derecho: borrar punto de ruta[NEWLINE]Mayús + clic derecho: cambiar el nombre</Spanish>
+		<Russian>Щелчок правой кнопкой: старт (юнит отправляется туда)[NEWLINE]Ctrl + щелчок правой кнопкой: удалить путевую точку[NEWLINE]Shift + щелчок правой кнопкой: переименовать</Russian>
+		<Hungarian>Jobb kattintás: indulás (az egység odamegy)[NEWLINE]Ctrl + jobb kattintás: útpont törlése[NEWLINE]Shift + jobb kattintás: átnevezés</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_WHEEL</Tag>
+		<English>[COLOR:140:255:40:255]Shift + mouse wheel: choose, right click: run[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Shift + roda do mouse: escolher, clique direito: executar[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Maj + molette : choisir, clic droit : exécuter[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Umschalt + Mausrad: auswählen, Rechtsklick: ausführen[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Maiusc + rotellina del mouse: scegli, clic destro: esegui[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Mayús + rueda del ratón: elegir, clic derecho: ejecutar[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Shift + колесо мыши: выбрать, щелчок правой кнопкой: выполнить[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Shift + egérgörgő: választás, jobb kattintás: végrehajtás[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_KEYS</Tag>
+		<English>[COLOR:140:255:40:255]Ctrl + right click: delete waypoint[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + right click: rename[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + mouse wheel click or left click: look at the waypoint[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Ctrl + clique direito: excluir ponto de passagem[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + clique direito: renomear[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + clique da roda ou clique esquerdo: ver o ponto de passagem[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Ctrl + clic droit : supprimer le point de passage[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Maj + clic droit : renommer[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Maj + clic molette ou clic gauche : voir le point de passage[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Strg + Rechtsklick: Wegpunkt löschen[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Umschalt + Rechtsklick: umbenennen[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Umschalt + Mausradklick oder Linksklick: zum Wegpunkt springen[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Ctrl + clic destro: elimina punto di passaggio[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Maiusc + clic destro: rinomina[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Maiusc + clic della rotellina o clic sinistro: guarda il punto di passaggio[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Ctrl + clic derecho: borrar punto de ruta[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Mayús + clic derecho: cambiar el nombre[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Mayús + clic de la rueda o clic izquierdo: ver el punto de ruta[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Ctrl + щелчок правой кнопкой: удалить путевую точку[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + щелчок правой кнопкой: переименовать[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + щелчок колесом мыши или левой кнопкой: посмотреть путевую точку[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Ctrl + jobb kattintás: útpont törlése[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + jobb kattintás: átnevezés[COLOR_REVERT][NEWLINE][COLOR:140:255:40:255]Shift + görgőkattintás vagy bal kattintás: az útpont megtekintése[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_WAYPOINT_HINT</Tag>
+		<English>[COLOR:140:255:40:255]Ctrl + right click: Set waypoint[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Ctrl + clique direito: definir ponto de passagem[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Ctrl + clic droit : définir un point de passage[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Strg + Rechtsklick: Wegpunkt setzen[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Ctrl + clic destro: imposta punto di passaggio[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Ctrl + clic derecho: fijar punto de ruta[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Ctrl + щелчок правой кнопкой: задать путевую точку[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Ctrl + jobb kattintás: útpont beállítása[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_BUILDINGS</Tag>
+		<English>[COLOR_SELECTED_TEXT]Buildings...[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_SELECTED_TEXT]Edifícios...[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_SELECTED_TEXT]Bâtiments...[COLOR_REVERT]</French>
+		<German>[COLOR_SELECTED_TEXT]Gebäude...[COLOR_REVERT]</German>
+		<Italian>[COLOR_SELECTED_TEXT]Edifici...[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_SELECTED_TEXT]Edificios...[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_SELECTED_TEXT]Здания...[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_SELECTED_TEXT]Épületek...[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_FOLD</Tag>
+		<English>Stored...</English>
+		<Portuguese>Em estoque...</Portuguese>
+		<French>En stock...</French>
+		<German>Gelagert...</German>
+		<Italian>In magazzino...</Italian>
+		<Spanish>En almacén...</Spanish>
+		<Russian>На складе...</Russian>
+		<Hungarian>Készleten...</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_FOLD</Tag>
+		<English>Producing...</English>
+		<Portuguese>Produção...</Portuguese>
+		<French>Production...</French>
+		<German>Produziert...</German>
+		<Italian>Produzione...</Italian>
+		<Spanish>Producción...</Spanish>
+		<Russian>Производится...</Russian>
+		<Hungarian>Termelés...</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_MISSING</Tag>
+		<English>Producing...missing</English>
+		<Portuguese>Produção...falta</Portuguese>
+		<French>Production...manque</French>
+		<German>Produziert...missing</German>
+		<Italian>Produzione...manca</Italian>
+		<Spanish>Producción...falta</Spanish>
+		<Russian>Производится...не хватает</Russian>
+		<Hungarian>Termelés...hiány</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_IMPORT</Tag>
+		<English>Producing...need imp.</English>
+		<Portuguese>Produção...precisa import.</Portuguese>
+		<French>Production...import. nécess.</French>
+		<German>Produziert...bent. Imp.</German>
+		<Italian>Produzione...serve import.</Italian>
+		<Spanish>Producción...import. nec.</Spanish>
+		<Russian>Производится...нужен имп.</Russian>
+		<Hungarian>Termelés...imp. kell</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_WOOD</Tag>
+		<English>Stored...wood</English>
+		<Portuguese>Em estoque...madeira</Portuguese>
+		<French>En stock...bois</French>
+		<German>Gelagert...Holz</German>
+		<Italian>In magazzino...legname</Italian>
+		<Spanish>En almacén...madera</Spanish>
+		<Russian>На складе...дерево</Russian>
+		<Hungarian>Készleten...fa</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_FOOD</Tag>
+		<English>Stored...food</English>
+		<Portuguese>Em estoque...comida</Portuguese>
+		<French>En stock...nourriture</French>
+		<German>Gelagert...Nahrung</German>
+		<Italian>In magazzino...cibo</Italian>
+		<Spanish>En almacén...alimentos</Spanish>
+		<Russian>На складе...еда</Russian>
+		<Hungarian>Készleten...élelem</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_BOTH</Tag>
+		<English>Stored...wood&amp;food</English>
+		<Portuguese>Em estoque...madeira e comida</Portuguese>
+		<French>En stock...bois et nourriture</French>
+		<German>Gelagert...Holz&amp;Nahrung</German>
+		<Italian>In magazzino...legname e cibo</Italian>
+		<Spanish>En almacén...madera y alim.</Spanish>
+		<Russian>На складе...дерево&amp;еда</Russian>
+		<Hungarian>Készleten...fa&amp;élelem</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_IMPORT_SET</Tag>
+		<English>Producing...imp. set</English>
+		<Portuguese>Produção...import. def.</Portuguese>
+		<French>Production...import. réglée</French>
+		<German>Produziert...Imp. ges.</German>
+		<Italian>Produzione...import. imp.</Italian>
+		<Spanish>Producción...import. fijada</Spanish>
+		<Russian>Производится...имп. задан</Russian>
+		<Hungarian>Termelés...imp. beáll.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_STORED_COLORS</Tag>
+		<English>[COLOR:255:240:0:255]Golden yellow[COLOR_REVERT]: exported goods[NEWLINE][COLOR:255:200:110:255]Light orange[COLOR_REVERT]: imported goods</English>
+		<Portuguese>[COLOR:255:240:0:255]Amarelo dourado[COLOR_REVERT]: mercadorias exportadas[NEWLINE][COLOR:255:200:110:255]Laranja claro[COLOR_REVERT]: mercadorias importadas</Portuguese>
+		<French>[COLOR:255:240:0:255]Jaune doré[COLOR_REVERT] : marchandises exportées[NEWLINE][COLOR:255:200:110:255]Orange clair[COLOR_REVERT] : marchandises importées</French>
+		<German>[COLOR:255:240:0:255]Goldgelb[COLOR_REVERT]: exportierte Waren[NEWLINE][COLOR:255:200:110:255]Hellorange[COLOR_REVERT]: importierte Waren</German>
+		<Italian>[COLOR:255:240:0:255]Giallo oro[COLOR_REVERT]: merci esportate[NEWLINE][COLOR:255:200:110:255]Arancione chiaro[COLOR_REVERT]: merci importate</Italian>
+		<Spanish>[COLOR:255:240:0:255]Amarillo dorado[COLOR_REVERT]: mercancías exportadas[NEWLINE][COLOR:255:200:110:255]Naranja claro[COLOR_REVERT]: mercancías importadas</Spanish>
+		<Russian>[COLOR:255:240:0:255]Золотисто-жёлтый[COLOR_REVERT]: экспортируемые товары[NEWLINE][COLOR:255:200:110:255]Светло-оранжевый[COLOR_REVERT]: импортируемые товары</Russian>
+		<Hungarian>[COLOR:255:240:0:255]Aranysárga[COLOR_REVERT]: exportált áruk[NEWLINE][COLOR:255:200:110:255]Világos narancs[COLOR_REVERT]: importált áruk</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_LEGEND_WOOD</Tag>
+		<English>no lumber in stock</English>
+		<Portuguese>sem madeira em estoque</Portuguese>
+		<French>pas de bois en stock</French>
+		<German>kein Holz im Lager</German>
+		<Italian>niente legname in magazzino</Italian>
+		<Spanish>sin madera en existencias</Spanish>
+		<Russian>нет древесины на складе</Russian>
+		<Hungarian>nincs épületfa készleten</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_LEGEND_FOOD</Tag>
+		<English>no food in stock</English>
+		<Portuguese>sem comida em estoque</Portuguese>
+		<French>pas de nourriture en stock</French>
+		<German>keine Nahrung im Lager</German>
+		<Italian>niente cibo in magazzino</Italian>
+		<Spanish>sin alimentos en existencias</Spanish>
+		<Russian>нет еды на складе</Russian>
+		<Hungarian>nincs élelem készleten</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STORED_LEGEND_BOTH</Tag>
+		<English>neither lumber nor food in stock</English>
+		<Portuguese>sem madeira nem comida em estoque</Portuguese>
+		<French>ni bois ni nourriture en stock</French>
+		<German>weder Holz noch Nahrung im Lager</German>
+		<Italian>né legname né cibo in magazzino</Italian>
+		<Spanish>sin madera ni alimentos en existencias</Spanish>
+		<Russian>нет ни древесины, ни еды на складе</Russian>
+		<Hungarian>sem épületfa, sem élelem nincs készleten</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_PRODUCED_LEGEND_MISSING</Tag>
+		<English>raw materials missing, output reduced</English>
+		<Portuguese>faltam matérias-primas, produção reduzida</Portuguese>
+		<French>matières premières manquantes, production réduite</French>
+		<German>Rohstoffe fehlen, Ausstoß gedrosselt</German>
+		<Italian>mancano materie prime, produzione ridotta</Italian>
+		<Spanish>faltan materias primas, producción reducida</Spanish>
+		<Russian>не хватает сырья, выпуск снижен</Russian>
+		<Hungarian>hiányzó nyersanyag, csökkent termelés</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_PRODUCED_LEGEND_IMPORT</Tag>
+		<English>raw materials scarce, import needed</English>
+		<Portuguese>matérias-primas escassas, importação necessária</Portuguese>
+		<French>matières premières rares, importation nécessaire</French>
+		<German>Rohstoffe knapp, Import nötig</German>
+		<Italian>materie prime scarse, serve importare</Italian>
+		<Spanish>materias primas escasas, hace falta importar</Spanish>
+		<Russian>сырья мало, нужен импорт</Russian>
+		<Hungarian>szűkös nyersanyag, import szükséges</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_PRODUCED_LEGEND_IMPORT_SET</Tag>
+		<English>raw material import set</English>
+		<Portuguese>importação de matérias-primas definida</Portuguese>
+		<French>importation des matières premières réglée</French>
+		<German>Rohstoff-Import gesetzt</German>
+		<Italian>importazione di materie prime impostata</Italian>
+		<Spanish>importación de materias primas fijada</Spanish>
+		<Russian>импорт сырья задан</Russian>
+		<Hungarian>nyersanyagimport beállítva</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_GOODS_TRADE_HINT</Tag>
+		<English>Right click on the list: import / export window of the city, showing these goods</English>
+		<Portuguese>Clique direito na lista: janela de importação / exportação da cidade, com estas mercadorias</Portuguese>
+		<French>Clic droit sur la liste : fenêtre import/export de la ville, avec ces marchandises</French>
+		<German>Rechtsklick auf die Liste: Import-/Export-Fenster der Stadt mit diesen Waren öffnen</German>
+		<Italian>Clic destro sulla lista: finestra import / export della città, con queste merci</Italian>
+		<Spanish>Clic derecho en la lista: ventana de importación / exportación de la ciudad, con estas mercancías</Spanish>
+		<Russian>Щелчок правой кнопкой по списку: окно импорта / экспорта города с этими товарами</Russian>
+		<Hungarian>Jobb kattintás a listára: a város import / export ablaka ezekkel az árukkal</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_GOODS_TRADE_HINT_RAW</Tag>
+		<English>Right click on the list: import / export window of the city, showing the raw materials of these goods</English>
+		<Portuguese>Clique direito na lista: janela de importação / exportação da cidade, com as matérias-primas destas mercadorias</Portuguese>
+		<French>Clic droit sur la liste : fenêtre import/export de la ville, avec les matières premières de ces marchandises</French>
+		<German>Rechtsklick auf die Liste: Import-/Export-Fenster der Stadt mit den Rohstoffen dieser Waren öffnen</German>
+		<Italian>Clic destro sulla lista: finestra import / export della città, con le materie prime di queste merci</Italian>
+		<Spanish>Clic derecho en la lista: ventana de importación / exportación de la ciudad, con las materias primas de estas mercancías</Spanish>
+		<Russian>Щелчок правой кнопкой по списку: окно импорта / экспорта города с сырьём для этих товаров</Russian>
+		<Hungarian>Jobb kattintás a listára: a város import / export ablaka ezen áruk nyersanyagaival</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PRODUCED_COLORS</Tag>
+		<English>[COLOR:255:0:0:255]Red[COLOR_REVERT]: raw materials missing, output reduced[NEWLINE][COLOR:255:140:0:255]Orange[COLOR_REVERT]: raw materials scarce, import needed[NEWLINE][COLOR:255:200:110:255]Light orange[COLOR_REVERT]: raw material import set</English>
+		<Portuguese>[COLOR:255:0:0:255]Vermelho[COLOR_REVERT]: faltam matérias-primas, produção reduzida[NEWLINE][COLOR:255:140:0:255]Laranja[COLOR_REVERT]: matérias-primas escassas, importação necessária[NEWLINE][COLOR:255:200:110:255]Laranja claro[COLOR_REVERT]: importação de matérias-primas definida</Portuguese>
+		<French>[COLOR:255:0:0:255]Rouge[COLOR_REVERT] : matières premières manquantes, production réduite[NEWLINE][COLOR:255:140:0:255]Orange[COLOR_REVERT] : matières premières rares, importation nécessaire[NEWLINE][COLOR:255:200:110:255]Orange clair[COLOR_REVERT] : importation des matières premières réglée</French>
+		<German>[COLOR:255:0:0:255]Rot[COLOR_REVERT]: Rohstoffe fehlen, Ausstoß gedrosselt[NEWLINE][COLOR:255:140:0:255]Orange[COLOR_REVERT]: Rohstoffe knapp, Import nötig[NEWLINE][COLOR:255:200:110:255]Hellorange[COLOR_REVERT]: Rohstoff-Import gesetzt</German>
+		<Italian>[COLOR:255:0:0:255]Rosso[COLOR_REVERT]: mancano materie prime, produzione ridotta[NEWLINE][COLOR:255:140:0:255]Arancione[COLOR_REVERT]: materie prime scarse, serve importare[NEWLINE][COLOR:255:200:110:255]Arancione chiaro[COLOR_REVERT]: importazione di materie prime impostata</Italian>
+		<Spanish>[COLOR:255:0:0:255]Rojo[COLOR_REVERT]: faltan materias primas, producción reducida[NEWLINE][COLOR:255:140:0:255]Naranja[COLOR_REVERT]: materias primas escasas, hace falta importar[NEWLINE][COLOR:255:200:110:255]Naranja claro[COLOR_REVERT]: importación de materias primas fijada</Spanish>
+		<Russian>[COLOR:255:0:0:255]Красный[COLOR_REVERT]: не хватает сырья, выпуск снижен[NEWLINE][COLOR:255:140:0:255]Оранжевый[COLOR_REVERT]: сырья мало, нужен импорт[NEWLINE][COLOR:255:200:110:255]Светло-оранжевый[COLOR_REVERT]: импорт сырья задан</Russian>
+		<Hungarian>[COLOR:255:0:0:255]Piros[COLOR_REVERT]: hiányzó nyersanyag, csökkent termelés[NEWLINE][COLOR:255:140:0:255]Narancs[COLOR_REVERT]: szűkös nyersanyag, import szükséges[NEWLINE][COLOR:255:200:110:255]Világos narancs[COLOR_REVERT]: nyersanyagimport beállítva</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_FREEZE_HINT_CHILD</Tag>
+		<English>[COLOR:140:255:40:255]X or left click: freeze this tooltip[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]X ou clique esquerdo: congelar esta dica[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]X ou clic gauche : figer cette infobulle[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]X oder Linksklick: Tooltip einfrieren[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]X o clic sinistro: blocca questo riquadro[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]X o clic izquierdo: fijar este cuadro[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]X или щелчок левой кнопкой: закрепить эту подсказку[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]X vagy bal kattintás: e súgóbuborék rögzítése[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_FROZEN_HINT_CHILD</Tag>
+		<English>[COLOR:140:255:40:255]Frozen - left click on its line, Esc or hold X: close[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Congelada - clique esquerdo na linha dela, Esc ou segurar X: fechar[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Figée - clic gauche sur sa ligne, Échap ou X maintenue : fermer[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Eingefroren - Linksklick auf die Zeile, Esc oder X halten: schließen[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Bloccato - clic sinistro sulla sua riga, Esc o tieni premuto X: chiudi[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Fijado - clic izquierdo en su línea, Esc o mantener X: cerrar[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Закреплено - щелчок левой кнопкой по её строке, Esc или удержание X: закрыть[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Rögzítve - bal kattintás a sorára, Esc vagy X nyomva tartva: bezárás[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE</Tag>
+		<English>[NEWLINE][COLOR:140:255:40:255]Click: this value of all colonies[COLOR_REVERT]</English>
+		<Portuguese>[NEWLINE][COLOR:140:255:40:255]Clique: este valor de todas as colônias[COLOR_REVERT]</Portuguese>
+		<French>[NEWLINE][COLOR:140:255:40:255]Clic : cette valeur pour toutes les colonies[COLOR_REVERT]</French>
+		<German>[NEWLINE][COLOR:140:255:40:255]Klick: dieser Wert aller Kolonien[COLOR_REVERT]</German>
+		<Italian>[NEWLINE][COLOR:140:255:40:255]Clic: questo valore per tutte le colonie[COLOR_REVERT]</Italian>
+		<Spanish>[NEWLINE][COLOR:140:255:40:255]Clic: este valor de todas las colonias[COLOR_REVERT]</Spanish>
+		<Russian>[NEWLINE][COLOR:140:255:40:255]Щелчок: это значение всех колоний[COLOR_REVERT]</Russian>
+		<Hungarian>[NEWLINE][COLOR:140:255:40:255]Kattintás: ez az érték minden kolóniában[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CLICK_COMPARE</Tag>
+		<English>[COLOR:140:255:40:255]Click: this value of all colonies[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Clique: este valor de todas as colônias[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Clic : cette valeur pour toutes les colonies[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Klick: dieser Wert aller Kolonien[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Clic: questo valore per tutte le colonie[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Clic: este valor de todas las colonias[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Щелчок: это значение всех колоний[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Kattintás: ez az érték minden kolóniában[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_FREEZE_HINT</Tag>
+		<English>[COLOR:140:255:40:255]X: freeze this tooltip[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]X: congelar esta dica[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]X : figer cette infobulle[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]X: Tooltip einfrieren[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]X: blocca questo riquadro[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]X: fijar este cuadro[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]X: закрепить эту подсказку[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]X: e súgóbuborék rögzítése[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_MORE_UNITS</Tag>
+		<English>[COLOR:140:255:40:255]more...units[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]mais...unidades[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]plus...unités[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]mehr...Einheiten[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]altre...unità[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]más...unidades[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]ещё...юниты[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]további...egységek[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_COMMANDS</Tag>
+		<English>[COLOR:140:255:40:255]Commands...[COLOR_REVERT]</English>
+		<Portuguese>[COLOR:140:255:40:255]Ordens...[COLOR_REVERT]</Portuguese>
+		<French>[COLOR:140:255:40:255]Ordres...[COLOR_REVERT]</French>
+		<German>[COLOR:140:255:40:255]Kommandos...[COLOR_REVERT]</German>
+		<Italian>[COLOR:140:255:40:255]Ordini...[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR:140:255:40:255]Órdenes...[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR:140:255:40:255]Команды...[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR:140:255:40:255]Parancsok...[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CARGO_GOODS</Tag>
+		<English>Carries goods only</English>
+		<Portuguese>Leva só mercadorias</Portuguese>
+		<French>Ne transporte que des marchandises</French>
+		<German>Lädt nur Waren</German>
+		<Italian>Trasporta solo merci</Italian>
+		<Spanish>Solo lleva mercancías</Spanish>
+		<Russian>Перевозит только товары</Russian>
+		<Hungarian>Csak árut szállít</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CARGO_SLAVE</Tag>
+		<English>Carries slaves and goods only</English>
+		<Portuguese>Leva só escravos e mercadorias</Portuguese>
+		<French>Ne transporte que des esclaves et des marchandises</French>
+		<German>Lädt nur Sklaven und Waren</German>
+		<Italian>Trasporta solo schiavi e merci</Italian>
+		<Spanish>Solo lleva esclavos y mercancías</Spanish>
+		<Russian>Перевозит только рабов и товары</Russian>
+		<Hungarian>Csak rabszolgákat és árut szállít</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CARGO_TREASURE</Tag>
+		<English>Carries treasures and goods only</English>
+		<Portuguese>Leva só tesouros e mercadorias</Portuguese>
+		<French>Ne transporte que des trésors et des marchandises</French>
+		<German>Lädt nur Schätze und Waren</German>
+		<Italian>Trasporta solo tesori e merci</Italian>
+		<Spanish>Solo lleva tesoros y mercancías</Spanish>
+		<Russian>Перевозит только сокровища и товары</Russian>
+		<Hungarian>Csak kincseket és árut szállít</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CARGO_TROOP</Tag>
+		<English>Carries military units and goods only</English>
+		<Portuguese>Leva só unidades militares e mercadorias</Portuguese>
+		<French>Ne transporte que des unités militaires et des marchandises</French>
+		<German>Lädt nur Militäreinheiten und Waren</German>
+		<Italian>Trasporta solo unità militari e merci</Italian>
+		<Spanish>Solo lleva unidades militares y mercancías</Spanish>
+		<Russian>Перевозит только военные юниты и товары</Russian>
+		<Hungarian>Csak katonai egységeket és árut szállít</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_CARGO_ALL</Tag>
+		<English>Carries units and goods</English>
+		<Portuguese>Leva unidades e mercadorias</Portuguese>
+		<French>Transporte des unités et des marchandises</French>
+		<German>Lädt Einheiten und Waren</German>
+		<Italian>Trasporta unità e merci</Italian>
+		<Spanish>Lleva unidades y mercancías</Spanish>
+		<Russian>Перевозит юниты и товары</Russian>
+		<Hungarian>Egységeket és árut szállít</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PORTS</Tag>
+		<English>Ports: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
+		<Portuguese>Portos: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Portuguese>
+		<French>Ports : [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</French>
+		<German>Häfen: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</German>
+		<Italian>Porti: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Italian>
+		<Spanish>Puertos: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Spanish>
+		<Russian>Порты: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Russian>
+		<Hungarian>Kikötők: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_NO_OCEAN</Tag>
+		<English>[COLOR_WARNING_TEXT]Not ocean-going[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_WARNING_TEXT]Não apto para alto-mar[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_WARNING_TEXT]Ne va pas en haute mer[COLOR_REVERT]</French>
+		<German>[COLOR_WARNING_TEXT]Nicht überseetauglich[COLOR_REVERT]</German>
+		<Italian>[COLOR_WARNING_TEXT]Non adatta all'alto mare[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]No apto para alta mar[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_WARNING_TEXT]Не океанский[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Nem óceánjáró[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PORT_EUROPE</Tag>
+		<English>Europe</English>
+		<Portuguese>Europa</Portuguese>
+		<French>Europe</French>
+		<German>Europa</German>
+		<Italian>Europa</Italian>
+		<Spanish>Europa</Spanish>
+		<Russian>Европа</Russian>
+		<Hungarian>Európa</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PORT_AFRICA</Tag>
+		<English>Africa</English>
+		<Portuguese>África</Portuguese>
+		<French>Afrique</French>
+		<German>Afrika</German>
+		<Italian>Africa</Italian>
+		<Spanish>África</Spanish>
+		<Russian>Африка</Russian>
+		<Hungarian>Afrika</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PORT_ROYAL</Tag>
+		<English>Port Royal</English>
+		<Portuguese>Port Royal</Portuguese>
+		<French>Port Royal</French>
+		<German>Port Royal</German>
+		<Italian>Port Royal</Italian>
+		<Spanish>Port Royal</Spanish>
+		<Russian>Порт-Рояль</Russian>
+		<Hungarian>Port Royal</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_DRAFT_DEEP</Tag>
+		<English>Draft: [COLOR_HIGHLIGHT_TEXT]deep[COLOR_REVERT] - cannot enter: %s1</English>
+		<Portuguese>Calado: [COLOR_HIGHLIGHT_TEXT]profundo[COLOR_REVERT] - não pode entrar: %s1</Portuguese>
+		<French>Tirant d'eau : [COLOR_HIGHLIGHT_TEXT]profond[COLOR_REVERT] - ne peut pas entrer : %s1</French>
+		<German>Tiefgang: [COLOR_HIGHLIGHT_TEXT]tief[COLOR_REVERT] - kein Zugang zu: %s1</German>
+		<Italian>Pescaggio: [COLOR_HIGHLIGHT_TEXT]profondo[COLOR_REVERT] - non può entrare: %s1</Italian>
+		<Spanish>Calado: [COLOR_HIGHLIGHT_TEXT]profundo[COLOR_REVERT] - no puede entrar: %s1</Spanish>
+		<Russian>Осадка: [COLOR_HIGHLIGHT_TEXT]глубокая[COLOR_REVERT] - не может войти: %s1</Russian>
+		<Hungarian>Merülés: [COLOR_HIGHLIGHT_TEXT]mély[COLOR_REVERT] - nem hajózhat ide: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_DRAFT_SHALLOW_LIM</Tag>
+		<English>Draft: [COLOR_HIGHLIGHT_TEXT]shallow[COLOR_REVERT] - cannot enter: %s1</English>
+		<Portuguese>Calado: [COLOR_HIGHLIGHT_TEXT]raso[COLOR_REVERT] - não pode entrar: %s1</Portuguese>
+		<French>Tirant d'eau : [COLOR_HIGHLIGHT_TEXT]faible[COLOR_REVERT] - ne peut pas entrer : %s1</French>
+		<German>Tiefgang: [COLOR_HIGHLIGHT_TEXT]flach[COLOR_REVERT] - kein Zugang zu: %s1</German>
+		<Italian>Pescaggio: [COLOR_HIGHLIGHT_TEXT]basso[COLOR_REVERT] - non può entrare: %s1</Italian>
+		<Spanish>Calado: [COLOR_HIGHLIGHT_TEXT]poco profundo[COLOR_REVERT] - no puede entrar: %s1</Spanish>
+		<Russian>Осадка: [COLOR_HIGHLIGHT_TEXT]малая[COLOR_REVERT] - не может войти: %s1</Russian>
+		<Hungarian>Merülés: [COLOR_HIGHLIGHT_TEXT]sekély[COLOR_REVERT] - nem hajózhat ide: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_DRAFT_SHALLOW</Tag>
+		<English>Draft: [COLOR_HIGHLIGHT_TEXT]shallow[COLOR_REVERT]</English>
+		<Portuguese>Calado: [COLOR_HIGHLIGHT_TEXT]raso[COLOR_REVERT]</Portuguese>
+		<French>Tirant d'eau : [COLOR_HIGHLIGHT_TEXT]faible[COLOR_REVERT]</French>
+		<German>Tiefgang: [COLOR_HIGHLIGHT_TEXT]flach[COLOR_REVERT]</German>
+		<Italian>Pescaggio: [COLOR_HIGHLIGHT_TEXT]basso[COLOR_REVERT]</Italian>
+		<Spanish>Calado: [COLOR_HIGHLIGHT_TEXT]poco profundo[COLOR_REVERT]</Spanish>
+		<Russian>Осадка: [COLOR_HIGHLIGHT_TEXT]малая[COLOR_REVERT]</Russian>
+		<Hungarian>Merülés: [COLOR_HIGHLIGHT_TEXT]sekély[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_IGNORE_BORDERS</Tag>
+		<English>[COLOR_HIGHLIGHT_TEXT]Ignores borders[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Ignora fronteiras[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Ignore les frontières[COLOR_REVERT]</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Ignoriert Grenzen[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Ignora i confini[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Ignora las fronteras[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_HIGHLIGHT_TEXT]Игнорирует границы[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Figyelmen kívül hagyja a határokat[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_MORE</Tag>
+		<English>more...</English>
+		<Portuguese>mais...</Portuguese>
+		<French>plus...</French>
+		<German>mehr...</German>
+		<Italian>altro...</Italian>
+		<Spanish>más...</Spanish>
+		<Russian>ещё...</Russian>
+		<Hungarian>tovább...</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TALK</Tag>
+		<English>Right click: Talk to [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
+		<Portuguese>Clique direito: falar com [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Portuguese>
+		<French>Clic droit : parler à [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</French>
+		<German>Rechtsklick: Mit [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] sprechen</German>
+		<Italian>Clic destro: parla con [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Italian>
+		<Spanish>Clic derecho: hablar con [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Spanish>
+		<Russian>Щелчок правой кнопкой: поговорить с [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Russian>
+		<Hungarian>Jobb kattintás: Tárgyalás, partner: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_SELECT_UNIT</Tag>
+		<English>Right click: Select [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
+		<Portuguese>Clique direito: selecionar [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Portuguese>
+		<French>Clic droit : sélectionner [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</French>
+		<German>Rechtsklick: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT] auswählen</German>
+		<Italian>Clic destro: seleziona [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Italian>
+		<Spanish>Clic derecho: seleccionar [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Spanish>
+		<Russian>Щелчок правой кнопкой: выбрать [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Russian>
+		<Hungarian>Jobb kattintás: Kijelölés: [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PEDIA_HELP</Tag>
+		<English>Right click: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
+		<Portuguese>Clique direito: Colopédia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Portuguese>
+		<French>Clic droit : Colopédia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</French>
+		<German>Rechtsklick: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</German>
+		<Italian>Clic destro: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Italian>
+		<Spanish>Clic derecho: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Spanish>
+		<Russian>Щелчок правой кнопкой: Колопедия - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Russian>
+		<Hungarian>Jobb kattintás: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_PEDIA_HELP2</Tag>
+		<English>Ctrl + right click: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</English>
+		<Portuguese>Ctrl + clique direito: Colopédia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Portuguese>
+		<French>Ctrl + clic droit : Colopédia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</French>
+		<German>Strg + Rechtsklick: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</German>
+		<Italian>Ctrl + clic destro: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Italian>
+		<Spanish>Ctrl + clic derecho: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Spanish>
+		<Russian>Ctrl + щелчок правой кнопкой: Колопедия - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Russian>
+		<Hungarian>Ctrl + jobb kattintás: Colopedia - [COLOR_HIGHLIGHT_TEXT]%s1[COLOR_REVERT]</Hungarian>
+	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_PEDIA_LIST</Tag>
 		<English>[COLOR:140:255:40:255]All hits (Shift + mouse wheel: choose):[COLOR_REVERT]</English>
@@ -4537,6 +5633,83 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Spanish>[COLOR:140:255:40:255]Todos los resultados (Mayús + rueda del ratón: elegir):[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR:140:255:40:255]Все совпадения (Shift + колесо мыши: выбрать):[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR:140:255:40:255]Minden találat (Shift + egérgörgő: választás):[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_VALUE_FOLD</Tag>
+		<English>Value...</English>
+		<Portuguese>Valor...</Portuguese>
+		<French>Valeur...</French>
+		<German>Wert...</German>
+		<Italian>Valore...</Italian>
+		<Spanish>Valor...</Spanish>
+		<Russian>Ценность...</Russian>
+		<Hungarian>Érték...</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADERS_IMPORTS</Tag>
+		<English>Imports</English>
+		<Portuguese>Importações</Portuguese>
+		<French>Importations</French>
+		<German>Importiert</German>
+		<Italian>Importazioni</Italian>
+		<Spanish>Importaciones</Spanish>
+		<Russian>Импорт</Russian>
+		<Hungarian>Import</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADERS_EXPORTS</Tag>
+		<English>Exports</English>
+		<Portuguese>Exportações</Portuguese>
+		<French>Exportations</French>
+		<German>Exportiert</German>
+		<Italian>Esportazioni</Italian>
+		<Spanish>Exportaciones</Spanish>
+		<Russian>Экспорт</Russian>
+		<Hungarian>Export</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADERS_NONE</Tag>
+		<English>No colony exports or imports this good at the moment.</English>
+		<Portuguese>Nenhuma colônia exporta ou importa esta mercadoria no momento.</Portuguese>
+		<French>Aucune colonie n'exporte ni n'importe cette marchandise en ce moment.</French>
+		<German>Keine Kolonie exportiert oder importiert diese Ware im Moment.</German>
+		<Italian>Al momento nessuna colonia esporta o importa questa merce.</Italian>
+		<Spanish>Ninguna colonia exporta ni importa esta mercancía por ahora.</Spanish>
+		<Russian>Сейчас ни одна колония не экспортирует и не импортирует этот товар.</Russian>
+		<Hungarian>Jelenleg egyetlen kolónia sem exportálja vagy importálja ezt az árut.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_NET</Tag>
+		<English>Per turn: %s1</English>
+		<Portuguese>Por turno: %s1</Portuguese>
+		<French>Par tour : %s1</French>
+		<German>Pro Runde: %s1</German>
+		<Italian>Per turno: %s1</Italian>
+		<Spanish>Por turno: %s1</Spanish>
+		<Russian>За ход: %s1</Russian>
+		<Hungarian>Körönként: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_USE</Tag>
+		<English>Planned use: %s1</English>
+		<Portuguese>Uso previsto: %s1</Portuguese>
+		<French>Consommation prévue : %s1</French>
+		<German>Geplanter Verbrauch: %s1</German>
+		<Italian>Uso previsto: %s1</Italian>
+		<Spanish>Uso previsto: %s1</Spanish>
+		<Russian>Плановый расход: %s1</Russian>
+		<Hungarian>Tervezett felhasználás: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADER_RAW_MISSING</Tag>
+		<English>[ICON_BULLET][COLOR_WARNING_TEXT]%d1%s2[COLOR_REVERT] [COLOR_YELLOW]missing for the full production[COLOR_REVERT]</English>
+		<Portuguese>[ICON_BULLET][COLOR_WARNING_TEXT]Faltam %d1%s2[COLOR_REVERT] [COLOR_YELLOW]para a produção completa[COLOR_REVERT]</Portuguese>
+		<French>[ICON_BULLET][COLOR_WARNING_TEXT]%d1%s2[COLOR_REVERT] [COLOR_YELLOW]manquent pour la pleine production[COLOR_REVERT]</French>
+		<German>[ICON_BULLET][COLOR_WARNING_TEXT]%d1%s2[COLOR_REVERT] [COLOR_YELLOW]fehlen für die volle Produktion[COLOR_REVERT]</German>
+		<Italian>[ICON_BULLET][COLOR_WARNING_TEXT]Mancano %d1%s2[COLOR_REVERT] [COLOR_YELLOW]per la piena produzione[COLOR_REVERT]</Italian>
+		<Spanish>[ICON_BULLET][COLOR_WARNING_TEXT]Faltan %d1%s2[COLOR_REVERT] [COLOR_YELLOW]para la producción completa[COLOR_REVERT]</Spanish>
+		<Russian>[ICON_BULLET][COLOR_WARNING_TEXT]%d1%s2[COLOR_REVERT] [COLOR_YELLOW]не хватает для полного производства[COLOR_REVERT]</Russian>
+		<Hungarian>[ICON_BULLET][COLOR_WARNING_TEXT]%d1%s2[COLOR_REVERT] [COLOR_YELLOW]hiányzik a teljes termeléshez[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_TOTAL_ALL</Tag>
@@ -4581,6 +5754,61 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Spanish>En transporte: %d1</Spanish>
 		<Russian>В перевозке: %d1</Russian>
 		<Hungarian>Szállítás alatt: %d1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADERS_NET_ALL</Tag>
+		<English>All colonies, net per turn: %s1</English>
+		<Portuguese>Todas as colônias, líquido por turno: %s1</Portuguese>
+		<French>Toutes les colonies, net par tour : %s1</French>
+		<German>Alle Kolonien, netto pro Runde: %s1</German>
+		<Italian>Tutte le colonie, netto per turno: %s1</Italian>
+		<Spanish>Todas las colonias, neto por turno: %s1</Spanish>
+		<Russian>Все колонии, чистый итог за ход: %s1</Russian>
+		<Hungarian>Minden kolónia, nettó körönként: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADERS_NET_ALL_HELP</Tag>
+		<English>Net surplus of all your colonies together: production minus the use of the colonies themselves (consumption already deducted, planned use included). Green = more is made than used, red = more is used than made.</English>
+		<Portuguese>Excedente líquido de todas as suas colônias juntas: produção menos o consumo das próprias colônias (consumo já descontado, uso previsto incluído). Verde = produz-se mais do que se usa, vermelho = usa-se mais do que se produz.</Portuguese>
+		<French>Excédent net de toutes vos colonies réunies : production moins consommation des colonies elles-mêmes (consommation déjà déduite, consommation prévue comprise). Vert = on produit plus qu'on ne consomme, rouge = on consomme plus qu'on ne produit.</French>
+		<German>Netto-Überschuss aller deiner Kolonien zusammen: Produktion abzüglich des Eigenverbrauchs der Kolonien (Verbrauch ist bereits eingerechnet, geplanter Verbrauch inklusive). Grün = es wird mehr hergestellt als verbraucht, rot = es wird mehr verbraucht als hergestellt.</German>
+		<Italian>Eccedenza netta di tutte le tue colonie insieme: produzione meno il consumo delle colonie stesse (consumo già detratto, uso previsto compreso). Verde = si produce più di quanto si usa, rosso = si usa più di quanto si produce.</Italian>
+		<Spanish>Excedente neto de todas tus colonias juntas: producción menos el consumo de las propias colonias (consumo ya descontado, uso previsto incluido). Verde = se produce más de lo que se usa, rojo = se usa más de lo que se produce.</Spanish>
+		<Russian>Чистый избыток всех ваших колоний вместе: производство за вычетом собственного потребления колоний (потребление уже учтено, включая плановый расход). Зелёный — производится больше, чем потребляется, красный — потребляется больше, чем производится.</Russian>
+		<Hungarian>Az összes kolóniád együttes nettó többlete: termelés mínusz a kolóniák saját felhasználása (a fogyasztás már levonva, a tervezett felhasználással együtt). Zöld = több készül, mint amennyi elfogy, piros = több fogy el, mint amennyi készül.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_GOODS_BAR_RCLICK</Tag>
+		<English>[COLOR_YELLOW]Right click: import / export settings of this good[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_YELLOW]Clique direito: configurações de importação / exportação desta mercadoria[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_YELLOW]Clic droit : réglages d'importation / exportation de cette marchandise[COLOR_REVERT]</French>
+		<German>[COLOR_YELLOW]Rechtsklick: Import-/Export-Einstellungen dieser Ware[COLOR_REVERT]</German>
+		<Italian>[COLOR_YELLOW]Clic destro: impostazioni di importazione / esportazione di questa merce[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_YELLOW]Clic derecho: ajustes de importación / exportación de esta mercancía[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_YELLOW]ПКМ: настройки импорта / экспорта этого товара[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_YELLOW]Jobb kattintás: ezen áru import / export beállításai[COLOR_REVERT]</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADERS_NET_NOTRADE</Tag>
+		<English>(no import / export)</English>
+		<Portuguese>(sem importação / exportação)</Portuguese>
+		<French>(ni importation ni exportation)</French>
+		<German>(kein Import / Export)</German>
+		<Italian>(né importazione né esportazione)</Italian>
+		<Spanish>(sin importación / exportación)</Spanish>
+		<Russian>(нет импорта / экспорта)</Russian>
+		<Hungarian>(nincs import / export)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_TRADERS_MORE</Tag>
+		<English>and %d1 more</English>
+		<Portuguese>e mais %d1</Portuguese>
+		<French>et %d1 de plus</French>
+		<German>und %d1 weitere</German>
+		<Italian>e altri %d1</Italian>
+		<Spanish>y %d1 más</Spanish>
+		<Russian>и ещё %d1</Russian>
+		<Hungarian>és még %d1</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PEDIA_HELP_MORE</Tag>

@@ -1482,6 +1482,7 @@ class CvTradeRouteScreen:
 	def isTipWheel(self):
 		try:
 			import CvScreensInterface
+			return CvScreensInterface.mainInterface.isTipWheelActive()
 		except:
 			return False
 
@@ -2010,6 +2011,7 @@ class CvTradeRouteScreen:
 	def refreshTips(self, iYield = -1):
 		try:
 			import CvScreensInterface
+			CvScreensInterface.mainInterface.refreshTradeTips(iYield)
 		except:
 			pass
 
@@ -2381,6 +2383,7 @@ class CvTradeRouteScreen:
 			# closed by the player: a window that was opened by a jump from a tooltip takes him back (see CvMainInterface)
 			try:
 				import CvScreensInterface
+				CvScreensInterface.mainInterface.tradeWindowClosed()
 			except:
 				pass
 

@@ -236,14 +236,105 @@ class CvEventManager:
 			except:
 				pass
 
+		# WTP: Esc held with stacked import / export windows (jumps from the tooltips) closes all of them (the key up can come when no window is open)
+		try:
+			if eventType == self.EventKeyUp and int(key) == int(InputTypes.KB_ESCAPE):
+				CvScreensInterface.mainInterface.bEscHeld = False
+		except:
+			pass
+
+		# WTP: the import / export window of the city screen takes all keys while it is open (Esc closes it)
+		if (CvScreensInterface.tradeRouteScreen.isOpen()):
+			# WTP: nested tooltips in the window: X freezes the tooltip (a short press), unless the search field was clicked (then X is a
+			# letter of the search); Esc takes back the last frozen tooltip first, Shift + X stacks them
+			try:
+				tWin = CvScreensInterface.tradeRouteScreen
+				mi = CvScreensInterface.mainInterface
+				if (eventType == self.EventKeyDown):
+					if int(key) == int(InputTypes.KB_ESCAPE) and mi.isTipFrozen():
+						mi.unfreezeCursorTooltip()
+						return 1
+					if int(key) == int(InputTypes.KB_ESCAPE) and len(mi.aTradeReturn) > 0:
+						mi.keyEscDown()
+					if int(key) == int(InputTypes.KB_X) and not tWin.bSearchSelected and not self.bCtrl and not self.bAlt:
+						if not self.bShift:
+							if mi.keyXDown():
+								return 1
+						elif mi.isTipFrozen() and mi.stackFrozenTips():
+							return 1
+				elif (eventType == self.EventKeyUp):
+					if int(key) == int(InputTypes.KB_X) and mi.bXHeld:
+						if mi.keyXUp():
+							return 1
+			except:
+				pass
+			if (eventType == self.EventKeyDown):
+				try:
+					CvScreensInterface.tradeRouteScreen.handleKey(int(key), self.bCtrl, self.bShift, self.bAlt)
+				except:
+					# (a failed key must not stay unseen: the error goes to the log, the window is drawn again from its data)
+					try:
+						import traceback
+						CvUtil.pyPrint("TradeRouteScreen key: " + traceback.format_exc())
+						CvScreensInterface.tradeRouteScreen.recoverFromError()
+					except:
+						pass
+			elif (eventType == self.EventKeyUp):
+				try:
+					CvScreensInterface.tradeRouteScreen.handleKeyUp(int(key))
+				except:
+					pass
+			return 1
+
+		# WTP: the amount dialog of the transfers (shift + transfer) takes all keys while it is open
+		if (CvScreensInterface.yieldAmountScreen.isOpen()):
+			if (eventType == self.EventKeyDown):
+				try:
+					CvScreensInterface.yieldAmountScreen.handleKey(int(key), self.bCtrl, self.bShift, self.bAlt)
+				except:
+					pass
+			elif (eventType == self.EventKeyUp):
+				try:
+					CvScreensInterface.yieldAmountScreen.handleKeyUp(int(key))
+				except:
+					pass
 		if (self.bAllowCheats):
 			# notify debug tools of input to allow it to override the control
 			argsList = (eventType,key,self.bCtrl,self.bShift,self.bAlt,mx,my,px,py,gc.getGame().isNetworkMultiPlayer())
 			if ( CvDebugTools.g_CvDebugTools.notifyInput(argsList) ):
 				return 0
 
+		# WTP: nested tooltips. Esc unfreezes the last frozen tooltip, X (short press) freezes the tooltip that is shown,
+		# X held closes all frozen ones
+		if (eventType == self.EventKeyDown):
+			try:
+				if int(key) == int(InputTypes.KB_ESCAPE) and CvScreensInterface.mainInterface.isTipFrozen():
+					CvScreensInterface.mainInterface.unfreezeCursorTooltip()
+					return 1
+				if int(key) == int(InputTypes.KB_X) and not self.bCtrl and not self.bShift and not self.bAlt:
+					if CvScreensInterface.mainInterface.keyXDown():
+						return 1
+				if int(key) == int(InputTypes.KB_X) and self.bShift and not self.bCtrl and not self.bAlt and CvScreensInterface.mainInterface.isTipFrozen():
+					# Shift + X stacks the frozen tooltips
+					if CvScreensInterface.mainInterface.stackFrozenTips():
+						return 1
+			except:
+				pass
+		elif (eventType == self.EventKeyUp):
+			try:
+				if int(key) == int(InputTypes.KB_X):
+					if CvScreensInterface.mainInterface.keyXUp():
+						return 1
+			except:
+				pass
+
 		if ( eventType == self.EventKeyDown ):
 			theKey=int(key)
+
+			# WTP: Ctrl+Shift+T switches the hover tooltip (own tooltip window at the cursor) on and off
+			if (theKey == int(InputTypes.KB_T) and self.bCtrl and self.bShift and not self.bAlt):
+				CvScreensInterface.mainInterface.toggleHoverTip()
+				return 1
 
 			if (theKey == int(InputTypes.KB_I) and self.bCtrl and not self.bShift and not self.bAlt):
 				CvScreensInterface.mainInterface.toggleTerritorialInfluence()
@@ -460,6 +551,24 @@ class CvEventManager:
 	def onWindowActivation(self, argsList):
 		'Called when the game window activates or deactivates'
 		bActive = argsList[0]
+		# the import / export window is closed and opened again, so that the city screen is drawn again
+		try:
+			if bActive:
+				CvScreensInterface.mainInterface.windowActivatedTradeWindow()
+		except:
+			pass
+		# the frozen tooltips are drawn again (their widgets are gone after alt-tab)
+		try:
+			if bActive:
+				CvScreensInterface.mainInterface.windowActivated()
+		except:
+			pass
+		# the amount dialog of the transfers is drawn again (the city screen is not drawn again while it is open)
+		try:
+			if bActive:
+				CvScreensInterface.yieldAmountScreen.windowActivated()
+		except:
+			pass
 
 	def onCityScreenOpen(self, argsList):
 		'Called when the game window activates or deactivates'
@@ -673,6 +782,12 @@ class CvEventManager:
 		iNumUnits = argsList[2]
 		listUnitIds = argsList[3]
 
+		try:
+			# the target of an order to move can become a waypoint of the unit (tooltips of units, "Set waypoint...")
+			CvScreensInterface.mainInterface.onWaypointMission(eOwner, eMission, listUnitIds)
+		except:
+			pass
+
 		if (not self.__LOG_PUSH_MISSION):
 			return
 		if pHeadUnit:
@@ -772,6 +887,11 @@ class CvEventManager:
 	def onUnitSelected(self, argsList):
 		pUnit = argsList[0]
 		CvAdvisorUtils.unitSelectedFeats(pUnit)
+		try:
+			# a unit is activated: its tooltip is frozen until the unit gets an order
+			CvScreensInterface.mainInterface.onUnitActivated(pUnit)
+		except:
+			pass
 		
 	def onMissionaryConvertedUnit(self, argsList):
 		pUnit = argsList[0]
@@ -1054,6 +1174,12 @@ class CvEventManager:
 		iMax = argsList[2]
 		if iMax <= 0:
 			return
+		# WTP: the amount dialog with keys and mouse wheel (CvYieldAmountScreen), the popup below if it cannot be opened
+		try:
+			if CvScreensInterface.yieldAmountScreen.open(iYield, -1, iMax, -1, False, iFromPlayer) != 0:
+				return
+		except:
+			pass
 		popup = CyPopup(CvUtil.EventDiploYieldAmount, EventContextTypes.EVENTCONTEXT_ALL, True)
 		popup.setUserData((iFromPlayer, iYield))
 		popup.setBodyString(localText.getText("TXT_KEY_SELECT_YIELD_POPUP", (gc.getYieldInfo(iYield).getTextKey(),)), CvUtil.FONT_LEFT_JUSTIFY)
@@ -1227,6 +1353,20 @@ class CvEventManager:
 		'Wonder Movie Apply'
 		if (getChtLvl() > 0):
 			CvDebugTools.CvDebugTools().applyWonderMovie( (popupReturn) )
+
+	# the small window to rename a waypoint of the tooltips of units (argsList: (number of the waypoint, its name with the number in front))
+	def __eventRenameWaypointBegin(self, argsList):
+		popup = CyPopup(CvUtil.EventRenameWaypoint, EventContextTypes.EVENTCONTEXT_ALL, True)
+		popup.setUserData((argsList[0],))
+		popup.createEditBox(argsList[1], 0)
+		popup.setEditBoxMaxCharCount(30, 30, 0)
+		popup.launch(True, PopupStates.POPUPSTATE_IMMEDIATE)
+
+	def __eventRenameWaypointApply(self, playerID, userData, popupReturn):
+		try:
+			CvScreensInterface.mainInterface.applyWaypointRename(playerID, userData[0], popupReturn.getEditBoxString(0))
+		except:
+			pass
 
 	def __eventEditUnitNameBegin(self, argsList):
 		pUnit = argsList
