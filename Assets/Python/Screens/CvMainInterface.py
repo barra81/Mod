@@ -13275,7 +13275,11 @@ class CvMainInterface:
 		self.tMsgMoreRect = None
 		if iPages > 1:
 			iFooterY = iTextY + int(iRows * iLine) + iPad / 2 + iGap / 2
-			szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE", (self.iMsgQuestPage + 1, iPages))
+			# (collapsed: every click goes to the next quest; expanded: to the next page)
+			if self.bMessagePanelExpanded:
+				szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_MORE", (self.iMsgQuestPage + 1, iPages))
+			else:
+				szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_NEXT", (self.iMsgQuestPage + 1, iPages))
 			screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
 			screen.show("HudMsgFooterMore")
 			screen.moveToFront("HudMsgFooterMore")

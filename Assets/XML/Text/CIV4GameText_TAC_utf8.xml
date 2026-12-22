@@ -7035,6 +7035,18 @@
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Цвета заданий[COLOR_REVERT][NEWLINE][COLOR_YELLOW]Жёлтый[COLOR_REVERT]: ваши собственные задания (те, которые вы можете выполнить), сначала недавно обновлённые.[NEWLINE][COLOR_PLAYER_ORANGE]Оранжевый[COLOR_REVERT]: состязания других наций (видна только их позиция), после ваших заданий. Подсказка заголовка называет нации.</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_MORE</Tag>
+		<English>[COLOR_FONT_CREAM]More quests: click for the next page (%d1_Num of %d2_Num)[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Weitere Quests: Klick für die nächste Seite (%d1_Num von %d2_Num)[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]Ещё задания: щёлкните, чтобы перейти на следующую страницу (%d1_Num из %d2_Num)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_NEXT</Tag>
+		<English>[COLOR_FONT_CREAM]Click for the next quest (%d1_Num of %d2_Num)[COLOR_REVERT]</English>
+		<German>[COLOR_FONT_CREAM]Klick für die nächste Quest (%d1_Num von %d2_Num)[COLOR_REVERT]</German>
+		<Russian>[COLOR_FONT_CREAM]Щёлкните для следующего задания (%d1_Num из %d2_Num)[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE</Tag>
 		<English>[COLOR_FONT_CREAM]More waypoints: click for the next page (%d1_Num of %d2_Num)[COLOR_REVERT]</English>
 		<German>[COLOR_FONT_CREAM]Weitere Wegpunkte: Klick für die nächste Seite (%d1_Num von %d2_Num)[COLOR_REVERT]</German>
