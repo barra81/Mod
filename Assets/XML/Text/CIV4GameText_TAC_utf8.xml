@@ -7155,6 +7155,18 @@
 		<Russian>Как показываются подсказки. Вложенные подсказки: окно прямо у курсора мыши. Клавиша [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] закрепляет его (и далее подсказку рядом с ним, и так далее), щелчок правой кнопкой открывает Колопедию, [COLOR_HIGHLIGHT_TEXT]Esc[COLOR_REVERT] открепляет последнюю, удержание [COLOR_HIGHLIGHT_TEXT]X[COLOR_REVERT] — все. Горячая клавиша для переключения между тремя режимами: [COLOR_HIGHLIGHT_TEXT]Ctrl + Shift + T[COLOR_REVERT].</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STOP_AUTOMATION</Tag>
+		<English>%s1: automated[NEWLINE][COLOR_PLAYER_ORANGE]Click: stop the automation[COLOR_REVERT]</English>
+		<German>%s1: automatisiert[NEWLINE][COLOR_PLAYER_ORANGE]Klick: Automatisierung stoppen[COLOR_REVERT]</German>
+		<Russian>%s1: автоматизировано[NEWLINE][COLOR_PLAYER_ORANGE]Клик: остановить автоматизацию[COLOR_REVERT]</Russian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TIP_STOP_AUTOMATION_ROUTES</Tag>
+		<English>Its assigned trade routes are cleared too.</English>
+		<German>Die zugewiesenen Handelsrouten werden dabei gelöscht.</German>
+		<Russian>Назначенные торговые маршруты также будут сброшены.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_OPTIONS_TIP_DELAY</Tag>
 		<English>Tooltip delay:</English>
 		<German>Tooltip-Verzögerung:</German>

@@ -4683,6 +4683,17 @@ void CvDLLWidgetData::parseReceiveMoveCargoToTransportHelp(const CvWidgetDataStr
 	CvUnit* pUnit = GET_PLAYER(GC.getGameINLINE().getActivePlayer()).getUnit(widgetDataStruct.m_iData1);
 	if (pUnit != NULL)
 	{
+		// WTP: the automation symbol of a transport in the city screen (data2 = 794, CvMainInterface.STOP_AUTOMATION_MARK): a click stops the automation
+		if (widgetDataStruct.m_iData2 == 794 && pUnit->isAutomated())
+		{
+			szBuffer.append(gDLL->getText("TXT_KEY_WTP_TIP_STOP_AUTOMATION", pUnit->getName().GetCString()));
+			if (pUnit->getGroup()->getAutomateType() == AUTOMATE_TRANSPORT_ROUTES)
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(gDLL->getText("TXT_KEY_WTP_TIP_STOP_AUTOMATION_ROUTES"));
+			}
+			return;
+		}
 		GAMETEXT.setUnitHelp(szBuffer, pUnit, false, false);
 	}
 }
