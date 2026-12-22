@@ -10,6 +10,7 @@
 from CvPythonExtensions import *
 import CvUtil
 import WtpColors
+import WtpPopupCenter
 import ScreenInput
 import CvScreenEnums
 # Achievements START
@@ -315,7 +316,7 @@ WTP_WAY_TYPE = -2 # (the "automate type" of the GoTo button: units on their way,
 
 def wtpLoadTipSettings():
 	# (mode, delay index, quick): default is the game tooltip (2), the delay "medium" (2) for the case that the hover tooltip is chosen
-	aiValues = [2, 2, 0, 0, 0, 0]
+	aiValues = [2, 2, 0, 0, 0]
 	try:
 		f = open(TIP_SETTINGS_FILE, "r")
 		for szLine in f.readlines():
@@ -332,8 +333,6 @@ def wtpLoadTipSettings():
 						aiValues[3] = max(0, min(1, int(aszPart[1])))
 					elif aszPart[0] == "debug":
 						aiValues[4] = max(0, min(1, int(aszPart[1])))
-					elif aszPart[0] == "centerpopups":
-						aiValues[5] = max(0, min(1, int(aszPart[1])))
 				except:
 					pass
 		f.close()
@@ -1103,7 +1102,7 @@ class CvMainInterface:
 
 	# HELP TEXT AREA
 		self.setGameHelpArea(screen, yResolution - SADDLE_HEIGHT)
-		self.sendCenterPopups()
+		WtpPopupCenter.apply() # (col_dragger)
 
 	# ADVISOR BUTTONS
 
@@ -5797,8 +5796,8 @@ class CvMainInterface:
 			try:
 				if yRes == 1440 and self.iLastWidgetType in (int(WidgetTypes.WIDGET_TRAIN), int(WidgetTypes.WIDGET_CONSTRUCT)):
 					iPopupLeft = 175
-					if self.bCenterPopups:
-						iPopupLeft = 200 # (the option of the mod puts it exactly in the middle)
+					if WtpPopupCenter.bOn:
+						iPopupLeft = 200 # (the option col_dragger puts it exactly in the middle)
 					return (max(4, xRes / 2 - iPopupLeft - 12 - iWidth), max(4, min(yRes - iHeight - 4, iCursorY - iHeight / 2)))
 			except:
 				pass
@@ -11513,20 +11512,6 @@ class CvMainInterface:
 			self.tAutoFreeze = None
 		self.saveTipSettings()
 
-	# options screen: the popups of the game are moved from the top right to the middle of the screen (done by the DLL, wtpPopupCenterTick)
-	bCenterPopups = (aiTipSettings[5] == 1)
-
-	def setCenterPopups( self, bValue ):
-		self.bCenterPopups = bool(bValue)
-		self.sendCenterPopups()
-		self.saveTipSettings()
-
-	def sendCenterPopups( self ):
-		try:
-			gc.getGame().setPopupCenter(self.bCenterPopups)
-		except:
-			pass
-
 	def setTipQuick( self, bQuick ):
 		self.bTipQuick = bool(bQuick)
 		self.saveTipSettings()
@@ -11548,10 +11533,6 @@ class CvMainInterface:
 				f.write("debug=1\n")
 			else:
 				f.write("debug=0\n")
-			if self.bCenterPopups:
-				f.write("centerpopups=1\n")
-			else:
-				f.write("centerpopups=0\n")
 			f.close()
 		except:
 			pass
@@ -14751,11 +14732,7 @@ class CvMainInterface:
 			self.updateStopAutomation()
 		except:
 			pass
-		if self.bCenterPopups:
-			try:
-				gc.getGame().updatePopupCenter()
-			except:
-				pass
+		WtpPopupCenter.update() # (col_dragger)
 		# the weather (drifting fog) over the plots of the colony goes away in the city screen and comes back on the map
 		try:
 			self.updateCityWeather()

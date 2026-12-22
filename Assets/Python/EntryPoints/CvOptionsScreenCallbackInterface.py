@@ -95,12 +95,10 @@ def handleTipQuickClicked ( argsList ):
 	return 1
 
 def handleCenterPopupsClicked ( argsList ):
-	"WTP: the popups of the game in the middle of the screen instead of at the top right"
+	"col_dragger: the popups of the game in the middle of the screen instead of at the top right"
 	bValue, szName = argsList
-	try:
-		CvScreensInterface.mainInterface.setCenterPopups(bValue)
-	except:
-		pass
+	import WtpPopupCenter
+	WtpPopupCenter.setOn(bValue)
 	return 1
 
 def handleTipAutoFreezeClicked ( argsList ):

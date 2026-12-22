@@ -301,15 +301,10 @@ class CvOptionsScreen:
 				tab.setToolTip(szWidgetName, szHelp)
 				i += 1
 
-		# WTP: the popups of the game in the middle of the screen instead of at the top right (no player option of the game: kept by the main interface).
-		# It stands below the last player option ("New Import / Export Window")
-		bCenterPopups = False
-		try:
-			import CvScreensInterface
-			bCenterPopups = CvScreensInterface.mainInterface.bCenterPopups
-		except:
-			pass
-		tab.attachCheckBox("GameVBox2", "CenterPopupsCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_CENTER_POPUPS", ()), self.callbackIFace, "handleCenterPopupsClicked", "CenterPopupsCheckBox", bCenterPopups)
+		# WTP: col_dragger: the popups of the game in the middle of the screen instead of at the top right (no player option of the game: WtpPopupCenter.py).
+		# It stands below the last player option
+		import WtpPopupCenter
+		tab.attachCheckBox("GameVBox2", "CenterPopupsCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_CENTER_POPUPS", ()), self.callbackIFace, "handleCenterPopupsClicked", "CenterPopupsCheckBox", WtpPopupCenter.bOn)
 		tab.setToolTip("CenterPopupsCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_CENTER_POPUPS_HELP", ()))
 
 		tab.attachSpacer("GameOuterVBox")
