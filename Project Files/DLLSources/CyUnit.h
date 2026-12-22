@@ -32,6 +32,7 @@ public:
 	CyPlot* getPathEndTurnPlot();
 	bool generatePath(CyPlot* pToPlot, int iFlags = 0, bool bReuse = false, int* piPathTurns = NULL);
 	int getPatrolCenter(); // WTP: the plot number of the plot that the unit with the patrol automation patrols around (the colony where it was switched on), -1: none
+	int getPathTurnsTo(CyPlot* pToPlot); // WTP: the turns of the path to the plot (as the path shown on the map: from the moves the unit has left now), -1: no path
 	bool canEnterTerritory(int /*PlayerTypes*/ ePlayer, bool bIgnoreRightOfPassage);
 	bool canEnterArea(int /*PlayerTypes*/ ePlayer, CyArea* pArea, bool bIgnoreRightOfPassage);
 	bool canMoveInto(CyPlot* pPlot, bool bAttack, bool bDeclareWar, bool bIgnoreLoad);
@@ -83,6 +84,7 @@ public:
 	int /*InvisibleTypes*/ getInvisibleType();
 	int getNumSeeInvisibleTypes();
 	int /*InvisibleTypes*/ getSeeInvisibleType(int i);
+	bool canReachHarbour(int iHarbour); // WTP: 0 Europe, 1 Africa, 2 Port Royal: can this unit sell there (ship type, trade rights)
 	bool isHuman();
 	int visibilityRange();
 	int baseMoves();
@@ -247,6 +249,11 @@ public:
 	std::wstring getNameForm(int iForm);
 	std::wstring getNameKey();
 	std::wstring getNameNoDesc();
+	std::wstring getTransportChartData() const; // WTP: figures for the diagrams of the statistics window as text "n,n,..." (see CvGameTextMgr.cpp wtpChartDataText)
+	bool hasNativeTradeAutomation() const; // WTP: a native trade ship (also one that lost its automation on a voyage)
+	std::wstring getTransportCargoText() const; // WTP: what the transport carries now ("100[goods] 20[goods] 2 passengers", "empty")
+	std::wstring getTransportOrdersText() const; // WTP: its current orders (cyan lines of the tooltip, separated by a newline), empty without automation
+	std::wstring getTransportStatsText() const; // WTP: the statistics of a transport as marked text (like the tooltip, see CvGameTextMgr.cpp wtpTransportStatsText), empty without statistics
 	std::wstring getNameAndProfession();
 	std::wstring getNameOrProfessionKey();
 	void setName(std::wstring szNewValue);

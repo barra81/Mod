@@ -430,6 +430,38 @@ public:
 	bool calculateProjectReserve(const int aiYields[NUM_YIELD_TYPES], int aiProjectReserve[NUM_YIELD_TYPES]) const;
 	void calculateDomesticMarketSales(const int aiYields[NUM_YIELD_TYPES], const int aiProjectReserve[NUM_YIELD_TYPES], int aiSold[NUM_YIELD_TYPES], int aiProfit[NUM_YIELD_TYPES]) const;
 	int calculateOverflowSaleProfit(YieldTypes eYield, int iLoss, TradeLocationTypes* peBestPort) const;
+	// WTP: the statistics of the market and the custom house of the colony (the window "Markets and custom houses" of the trade route manager), NUM_MS numbers per
+	// yield: sold to the colonists on the market (amount, gold), sold by the custom house (amount, gold, the part of the gold that came from Africa), surplus
+	// of the warehouse sold without a custom house (amount, gold), surplus lost (amount, its value at the price of Europe); with the view of the last turns
+	// (wtpStatsRecentStep) and a history (MSH_... per block of WTP_STATS_HISTORY_BLOCK turns: gold of the market, of the custom house, of the surplus sold, value lost)
+	enum MarketStats { MS_MARKET_AMOUNT, MS_MARKET_GOLD, MS_CUSTOM_AMOUNT, MS_CUSTOM_GOLD, MS_CUSTOM_AFRICA_GOLD, MS_SURPLUS_AMOUNT, MS_SURPLUS_GOLD, MS_LOST_AMOUNT, MS_LOST_VALUE, NUM_MS };
+	enum { MSH_MARKET, MSH_CUSTOM, MSH_SURPLUS, MSH_LOST, MSH_SIZE };
+	// the history of the amounts of goods per block (own history, so that older savegames keep theirs): sold on the market, by the custom house, as surplus; lost
+	enum { MSA_MARKET, MSA_CUSTOM, MSA_SURPLUS, MSA_LOST, MSA_SIZE };
+	int getMarketStat(YieldTypes eYield, int iMs, int iWindowTurns) const; // iWindowTurns 0: the whole game, else the last turns (see getMarketSnapStat)
+	int getMarketSnapStat(YieldTypes eYield, int iMs, int iWindowTurns) const;
+	void addMarketSnapshot(int iBlock, const int* piData, int iYields, int iNums);
+	const std::vector<int>& getMarketHistory() const { return m_aiMsHistory; }
+	int getMarketHistoryBlock() const { return m_iMsHistBlock; }
+	int getMarketHistoryCurrent(int iValue) const;
+	const std::vector<int>& getMarketAmountHistory() const { return m_aiMsAmtHistory; }
+	int getMarketAmountHistoryBlock() const { return m_iMsAmtHistBlock; }
+	int getMarketAmountHistoryCurrent(int iValue) const;
+	bool hasMarketStats() const { return !m_aiMarketStats.empty(); }
+	// WTP: growth and production history (window "Growth and production", see wtpGrowthRecord): per turn GS_... (the citizens: all, working on plots, working in
+	// buildings, without work) and per good the amount produced, consumed and stored. Only human players (also during the autoplay).
+	enum { GS_POP, GS_FIELD, GS_BUILDING, GS_IDLE, GS_SIZE };
+	void recordGrowthStats();
+	void getGrowthActualYields(std::vector<int>& aiActual) const; // WTP: what the colony really produces and consumes per turn, all yields at once (see the .cpp)
+	void getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed, const std::vector<int>* paiActual = NULL) const; // WTP: the figures of a yield in the growth history (see the .cpp)
+	std::wstring getGrowthHistoryText() const;
+	// the production chains of this turn: per pair (raw material * NUM_YIELD_TYPES + product) the amount that the professions of the city consume and make (2 * NUM_YIELD_TYPES^2 numbers: consumed, made)
+	void getChainNow(std::vector<int>& aiChains, const std::vector<int>* paiActual = NULL) const;
+	std::wstring getChainHistoryText() const;
+	// WTP: the sales per good and turn (market, custom house and sold surplus together): gold, amount, value lost (the window of the markets: a click on a good shows its curve)
+	enum { MG_GOLD, MG_AMOUNT, MG_LOST, MG_SIZE };
+	void recordMarketGoodHistory();
+	std::wstring getMarketGoodHistoryText() const;
 	void calculateStorageOverflow(const int aiYields[NUM_YIELD_TYPES], const int aiProjectReserve[NUM_YIELD_TYPES], bool bProtectProject, int aiLoss[NUM_YIELD_TYPES], bool abOverflow[NUM_YIELD_TYPES], int* piCutAtStart, int* piCutLeft) const;
 	void calculateStorageOverflowForecast(int aiLoss[NUM_YIELD_TYPES], int aiGold[NUM_YIELD_TYPES]) const; // In python (CyCity::getStorageOverflowForecast)
 	int calculateNetYield(YieldTypes eYield) const;
@@ -859,10 +891,10 @@ public:
 	bool isAutoMarketImport() const { return m_bAutoMarketImport; }
 	// WTP: the colony takes colonists of the job automation (switch of the city screen, off by default)
 	bool isAutoAssignTarget() const { return m_bAutoAssignTarget; }
-	void setAutoAssignTarget(bool bNewValue) { m_bAutoAssignTarget = bNewValue; }
 	// WTP: deliveries go on when the warehouse is full (switch in the import/export window, trade route preset 2); off: the automated
 	// transports bring nothing more into a full warehouse, except what the production needs urgently
 	bool isStorageOverfillOk() const { return m_bStorageOverfillOk; }
+	void setAutoAssignTarget(bool bNewValue) { m_bAutoAssignTarget = bNewValue; }
 	void updateAutoMarketImport();
 	int getImportsLimit(YieldTypes eYield) const;
 	// R&R mod, vetiarvind, max yield import limit - End
@@ -971,6 +1003,32 @@ protected:
 	// Teacher List - end - Nightinggale
 	// expert queue - start
 	int m_iExpertMinTeachLevel; // school only trains queued experts with at least this teach level
+	// WTP: see getMarketStat
+	std::vector<int> m_aiMarketStats;
+	std::vector<int> m_aiMsSnapCur;
+	std::vector<int> m_aiMsSnapPrev; // (only read from savegames of older versions: rollMarketStats moves them into m_aiMsSnapRing)
+	std::vector<int> m_aiMsSnapRing; // the counters at the start of the last blocks of WTP_STATS_RECENT_BLOCK turns, see getMarketSnapStat
+	int m_iMsRecentBlock;
+	std::vector<int> m_aiMsHistBase;
+	std::vector<int> m_aiMsHistory;
+	int m_iMsHistBlock;
+	std::vector<int> m_aiMsAmtHistBase;
+	std::vector<int> m_aiMsAmtHistory;
+	int m_iMsAmtHistBlock;
+	std::vector<int> m_aiGsIds; // WTP: growth history (see wtpGrowthRecord)
+	std::vector<int> m_aiGsRows;
+	int m_iGsLastTurn;
+	std::vector<int> m_aiMgIds; // WTP: history of the sales per good (MG_...: gold of the sales, amount sold, value lost per turn; wtpGrowthRecord)
+	std::vector<int> m_aiMgRows;
+	int m_iMgLastTurn;
+	std::vector<int> m_aiMgBase; // the counters at the last record (MG_SIZE * NUM_YIELD_TYPES)
+	std::vector<int> m_aiGcIds; // WTP: history of the production chains (raw material -> product)
+	std::vector<int> m_aiGcRows;
+	int m_iGcLastTurn;
+	void addMarketStat(YieldTypes eYield, int iMs, int iChange);
+	void getMarketHistoryNow(std::vector<int>& aiNow) const;
+	void getMarketAmountHistoryNow(std::vector<int>& aiNow) const;
+	void rollMarketStats();
 	int m_iExpertMaxTravelTurns; // school only serves target cities within this many turns on foot, -1 = unlimited
 	// UI-only cache of calculateExpertTravelTurns (popup, expert queue screen). Not saved; synced code never reads it.
 	mutable int m_iExpertTravelCacheTurn;

@@ -33,4 +33,17 @@ Thumbs.db
 # WTP: files the game writes while playing (must survive branch switches / stashes of GitHub Desktop)
 WTP_Timing.txt
 WTP_Settings.txt
+WTP_*.txt
+WTP_Games/
+/Assets/CrashLog.txt
+/CrashLog.txt
+/Assets/NegativeCargoLog.txt
+/Assets/CvGameCoreDLL.7z
+*_20??-??-??_??-??.xlsx
+/LLM-Export/
+/Assets/LLM-Export/
+/WTP-Logs/
+/Assets/WTP-Logs/
+
+__pycache__/
 Project Files/build_release_zip.bat

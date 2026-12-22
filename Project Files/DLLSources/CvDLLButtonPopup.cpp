@@ -2053,7 +2053,9 @@ void CvDLLButtonPopup::OnFocus(CvPopup* pPopup, CvPopupInfo &info)
 			break;
 		}
 		if (info.getData2() == WTP_NATIVE_WAYPOINT_POPUP)
+		{
 			break; // WTP: the waypoint popup is wanted while the city is producing
+		}
 		{
 			PlayerTypes ePlayer = GC.getGameINLINE().getActivePlayer();
 			CvCity* pCity = GET_PLAYER(ePlayer).getCity(info.getData1());
@@ -2473,6 +2475,7 @@ static bool launchNativeWaypointPopup(CvPopup* pPopup, CvPopupInfo& info)
 	gDLL->getInterfaceIFace()->popupLaunch(pPopup, false, POPUPSTATE_IMMEDIATE);
 	return true;
 }
+
 // WTP: a unit that was created in a colony with a waypoint (the colonist that was born there): does it go there?
 static bool launchUnitWaypointPopup(CvPopup* pPopup, CvPopupInfo& info)
 {

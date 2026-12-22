@@ -217,6 +217,78 @@ bool atWar(TeamTypes eTeamA, TeamTypes eTeamB);
 bool wtpEnemyThreatensPlot(const CvPlot& kTarget, TeamTypes eTeam, DomainTypes eDomain, int iSearchRange, bool bCivilian);
 bool isPotentialEnemy(TeamTypes eOurTeam, TeamTypes eTheirTeam);
 
+// WTP: counters of the statistics windows (transports, markets and custom houses) with a view of the last turns and a history for the curves.
+// The last turns: two snapshots of the counters, taken at the start of the current and of the previous block of WTP_STATS_RECENT_BLOCK turns;
+// "recent" is the counter now minus the older snapshot (so it covers 10 to 20 turns, from wtpStatsRecentStartTurn on).
+// The history: the change of a few counters per block of WTP_STATS_HISTORY_BLOCK turns, the last WTP_STATS_HISTORY_BLOCKS blocks, oldest first. One block is
+// one turn (the older versions had blocks of WTP_STATS_OLD_HISTORY_BLOCK turns: the saves are converted, see wtpStatsConvertOldHistory), 300 turns are kept.
+enum { WTP_STATS_RECENT_BLOCK = 10, WTP_STATS_HISTORY_BLOCK = 1, WTP_STATS_HISTORY_BLOCKS = 300, WTP_STATS_OLD_HISTORY_BLOCK = 5 };
+// The treasury of the player is also kept turn by turn for the same time as the blocks cover (see CvPlayer::rollGoldHistory)
+enum { WTP_STATS_GOLD_TURNS = WTP_STATS_HISTORY_BLOCK * WTP_STATS_HISTORY_BLOCKS };
+int wtpStatsRecentStartTurn();
+// 0: still the same block, 1: the next block (the older snapshot becomes the current one), 2: a gap or the first call (both snapshots are taken now)
+int wtpStatsRecentStep(int& iBlock);
+void wtpStatsRecentApply(int iStep, const std::vector<int>& aiNow, std::vector<int>& aiCur, std::vector<int>& aiPrev);
+// aiNow: the iValues counters of the history now; the blocks that ended since the last call are appended to aiHistory (iValues numbers per block)
+void wtpStatsRollHistory(const std::vector<int>& aiNow, std::vector<int>& aiBase, std::vector<int>& aiHistory, int& iBlock, int iValues);
+// A history that a savegame of an older version has (blocks of WTP_STATS_OLD_HISTORY_BLOCK turns, the block number counts these blocks) becomes one entry per
+// turn: bSums: the numbers are sums over the block, they are split on its turns (the rest on the last one); else (the treasury) the value of the block is kept
+// for all its turns. The block that runs now starts at the same turn as before, so the counters that were saved at its start stay right.
+// The growth and production history (window "Growth and production"): one row per turn, the last WTP_STATS_HISTORY_BLOCKS turns, oldest first. A row is iFixed numbers
+// (values of the turn) and then for every good in aiIds iGroups numbers (e.g. produced, stored); the goods are the ones that had a value at least once (a good that
+// appears later is added at the end and the older rows get zeros), so a colony that makes 12 kinds of goods does not keep 70 numbers per turn.
+// aiYieldGroups: iGroups * NUM_YIELD_TYPES values of this turn ([group * NUM_YIELD_TYPES + yield]). iLastTurn: the turn of the last row (-1: none); a turn that was not
+// seen gets rows of zeros.
+// iKeys: how many kinds there are (-1: NUM_YIELD_TYPES; the production chains use the pairs raw material * NUM_YIELD_TYPES + product), aiYieldGroups has iGroups * iKeys values
+void wtpGrowthRecord(std::vector<int>& aiIds, std::vector<int>& aiRows, int& iLastTurn, int iTurn, const std::vector<int>& aiFixed, int iGroups, const std::vector<int>& aiYieldGroups, int iKeys = -1);
+// the history as text for Python: first line "Y\tid\tid...", then one line per turn "turn\tnumbers of the row"
+CvWString wtpGrowthText(const std::vector<int>& aiIds, const std::vector<int>& aiRows, int iLastTurn, int iFixed, int iGroups);
+void wtpStatsConvertOldHistory(std::vector<int>& aiHistory, int& iBlock, int iValues, bool bSums);
+
+// WTP: the ledger of the treasury (window "Balance" of the Large Logistics Manager, CvPlayer::noteLedger): every change of the gold of a human player (also in the autoplay)
+// is counted with its kind (where the gold comes from or goes to). A kind counts income (gold received) and expenses (gold paid) apart. New kinds only at the END
+// (before WTP_LEDGER_NUM): the savegame keeps the counters in this order (it stores the number of kinds, see CvPlayer::read)
+enum WtpLedgerKinds
+{
+	WTP_LEDGER_OTHER, // not assigned (e.g. the starting gold, the gold of the debug and cheat menus)
+	WTP_LEDGER_EUROPE, // goods sold to / bought in Europe (the sales before the taxes, see WTP_LEDGER_TAX)
+	WTP_LEDGER_AFRICA,
+	WTP_LEDGER_PORT_ROYAL,
+	WTP_LEDGER_MARKET, // the domestic markets of the colonies
+	WTP_LEDGER_CUSTOM_HOUSE, // the custom houses (before the taxes)
+	WTP_LEDGER_OVERFLOW, // the overflow of the warehouses sold without a custom house (before the taxes)
+	WTP_LEDGER_NATIVES, // trade with the natives (their traders in the colonies, deals with them)
+	WTP_LEDGER_TAX, // the taxes of the sales (expense; also the port tax of Port Royal and the bribes of the smugglers)
+	WTP_LEDGER_UNITS, // units, ships and colonists bought (Europe, Africa, Port Royal, offers of the king, the church, mercenaries ...) or sold
+	WTP_LEDGER_TRAINING, // education, training and equipment of the colonists
+	WTP_LEDGER_BUILDING, // buildings bought (hurry), private builds, improvements, upgrades of units, goods missing for the production
+	WTP_LEDGER_LAND, // land bought from the natives (or sold)
+	WTP_LEDGER_UPKEEP, // the military upkeep
+	WTP_LEDGER_TREASURE, // treasures sold, plunder, raids, captured colonies
+	WTP_LEDGER_EVENTS, // events, goody huts, quests
+	WTP_LEDGER_DEMANDS, // demands and payments to the king and the church (tributes, royal intervention, boycotts lifted ...)
+	WTP_LEDGER_DIPLOMACY, // deals with other players (gold in the trade screen)
+	WTP_LEDGER_LOSSES, // theft (crime), gold robbed by enemies, gold for food in a famine
+	WTP_LEDGER_COLONY_OTHER, // other income of the colonies: entertainment, forts, monasteries
+	WTP_LEDGER_NUM
+};
+// the ways a kind is split up (CvPlayer::getLedgerSplitText): by colony (the ID of the city), by good, by partner (a player; WTP_LEDGER_PARTNER_PORT_ROYAL: the port tax of Port Royal)
+enum { WTP_LEDGER_DIM_COLONY, WTP_LEDGER_DIM_GOOD, WTP_LEDGER_DIM_PARTNER, WTP_LEDGER_DIMS, WTP_LEDGER_PARTNER_PORT_ROYAL = -2 };
+// The kind of the gold that changes while it exists (CvPlayer::changeGold takes it): set right before a call of changeGold, kept until the end of the block; the one
+// before is restored then (scopes can lie in each other). Without a scope the gold counts as WTP_LEDGER_OTHER. Only for the counting, it changes nothing in the game
+class WtpLedgerScope
+{
+public:
+	WtpLedgerScope(int iKind, int iCity = -1, int iYield = -1, int iPartner = -1);
+	~WtpLedgerScope();
+	// the kind, colony (city ID), good and partner that are set now
+	static void get(int& iKind, int& iCity, int& iYield, int& iPartner);
+	static bool isSet();
+private:
+	int m_aiSaved[4];
+	bool m_bSavedSet;
+};
+
 DllExport CvCity* getCity(const IDInfo& city);
 DllExport CvUnit* getUnit(const IDInfo& unit);
 

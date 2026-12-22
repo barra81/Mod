@@ -6,6 +6,7 @@ import CvUtil
 import ScreenInput
 import CvScreenEnums
 import sdToolKit
+import time
 
 
 #R&R mod, vetiarvind, trade groups - start
@@ -109,6 +110,14 @@ class CvTradeRoutesAdvisor:
 		
 		if self.CityList == []:
 			return
+
+		# WTP: opened from the trade routes tab of the domestic advisor: go back there when closed
+		# (time.clock(), like the screens that set the times: time.time() of the game does not advance between the frames)
+		self.bReturnToDomestic = (time.clock() - getattr(self, "fReturnToDomesticTime", -100.0) < 5.0)
+		self.fReturnToDomesticTime = -100.0
+		# WTP: opened from the transport overview: go back there when closed
+		self.bReturnToOverview = (time.clock() - getattr(self, "fReturnToOverviewTime", -100.0) < 5.0)
+		self.fReturnToOverviewTime = -100.0
 		
 		# Cargo list
 		self.YieldList = []
@@ -320,9 +329,13 @@ class CvTradeRoutesAdvisor:
 		def sortByDestinationCities(pRoute):
 			return pRoute.getDestinationCityName()
 		
-		# WTP: the routes to a harbor in Europe (far harbor: no city as destination) come first as a group of their own, then the others
-		self.CurrentList.sort(key=lambda r: (r.getDestinationCity().iID != self.EUROPE_CITY, r.getSourceCityName(), r.getYield(), r.getDestinationCityName()))
-		self.CurrentList.sort(key=lambda r: (r.getSourceCityName(), r.getYield(), r.getDestinationCityName()))
+		# WTP: the routes to a harbor in Europe (far harbor: no city as destination) come first as a group of their own, sorted by the good (the order of the
+		# goods of the game), then by the colony; the others after them by colony, good and destination
+		def sortRoutes(pRoute):
+			if pRoute.getDestinationCity().iID == self.EUROPE_CITY:
+				return (0, pRoute.getYield(), pRoute.getSourceCityName(), u"")
+			return (1, pRoute.getSourceCityName(), pRoute.getYield(), pRoute.getDestinationCityName())
+		self.CurrentList.sort(key=sortRoutes)
 		szTable = self.TableNames[self.CURRENT_TABLE]
 		
 		screen.modifyLabel(self.szTitle, u"<font=3b>" + self.TableLabel[self.CURRENT_TABLE] + u"</font>", CvUtil.FONT_LEFT_JUSTIFY)
@@ -673,7 +686,8 @@ class CvTradeRoutesAdvisor:
 		szLabel = u"-"
 	
 		if self.iYields >= 0:
-			iRate = city.getYieldRate(self.iYields)
+			# (the real surplus per turn as the city screen counts it, not the planned production minus the planned consumption)
+			iRate = list(city.calculateNetYieldList())[self.iYields] - city.getYieldStored(self.iYields)
 			if iRate > 0:
 				szLabel = u"<color=63,255,63>+" + str(iRate) + u"</color>"
 			elif iRate < 0:
@@ -1079,6 +1093,25 @@ class CvTradeRoutesAdvisor:
 
 		
 	def onClose(self) :
+		if getattr(self, "bReturnToOverview", False):
+			self.bReturnToOverview = False
+			self.bReturnToDomestic = False
+			try:
+				popupInfo = CyPopupInfo()
+				popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+				popupInfo.setText(u"showTransportRoutesOverview")
+				popupInfo.addPopup(gc.getGame().getActivePlayer())
+			except:
+				pass
+		if getattr(self, "bReturnToDomestic", False):
+			self.bReturnToDomestic = False
+			try:
+				popupInfo = CyPopupInfo()
+				popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+				popupInfo.setText(u"showDomesticAdvisor")
+				popupInfo.addPopup(gc.getGame().getActivePlayer())
+			except:
+				pass
 		for iRoute, bAssigned in self.AssignedRoutes.iteritems():
 			if self.player.getTradeRoute(iRoute).getID() != iRoute: # WTP: the route was deleted meanwhile
 				continue

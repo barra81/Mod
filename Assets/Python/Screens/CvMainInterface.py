@@ -93,6 +93,7 @@ CITIZEN_BAR_WIDTH = -1
 # WTP: the button of the production choice window in the city screen
 PRODUCTION_CHOOSER_BUTTON_ART = "Art/Interface/Screens/City_Management/button_production_chooser.dds"
 PRODUCTION_CHOOSER_BUTTON_DATA = 7790
+LLM_CITY_BUTTON_ART = "Art/Interface/Screens/City_Management/button_llm_city.dds" # the symbol of the HUD button of the LLM, cut to its rim (as the one of the production choice window)
 CITIZEN_BAR_WIDTH_PERCENT = 80
 
 STACK_BAR_HEIGHT = -1
@@ -215,6 +216,8 @@ GO_TO_CITY = 1003
 
 # Achievements START
 ACHIEVE_ADVISOR_SCREEN_MI = 4200
+WTP_CYCLE_PREV = 4300 # arrows above the R / C button (and the other automation buttons with a ring): the previous / next unit automated the same way (data2: the automate type)
+WTP_CYCLE_NEXT = 4301
 # Achievements END
 
 # R&R, Robert Surcouf VET NewCapacity Help - Start
@@ -223,6 +226,8 @@ VET_NEW_CAPACITY = 4201
 
 TIMETEXT_ID = 4202
 TURNTIME_ID = 4203 # WTP: the time of the last turn change below the clock (tooltip: average)
+DATETEXT_ID = 4204 # WTP: the date at the top right (a click switches between the date and the number of the turn, tooltip: like the gold)
+WTP_SHOW_TURN = False # (the date at the top right shows the turn number instead of the date; kept while the program runs)
 WTP_TURNTIME_CACHE = None # (time of the reading, values)
 WTP_TURNTIME_SEEN = 0 # (the number of measurements of the DLL that are in the sum already)
 
@@ -294,6 +299,19 @@ g_pSelectedUnit = 0
 # WTP: the tooltip settings (options screen / Ctrl+Shift+T) are kept in a file in the game folder, so they stay after a restart
 TIP_DELAYS = (0, 250, 500, 800, 1200, 2000, -1) # milliseconds, -1: never by itself, only the key X shows the tooltip
 TIP_SETTINGS_FILE = "WTP_TooltipSettings.ini"
+# WTP: a transport that was just automated (R menu / full automation) stays the selected unit and is followed on the map
+# until another unit is selected or the turn ends
+g_LastSelUnit = -1
+g_LastSelAuto = -1
+g_FollowUnit = -1
+g_FollowTicks = 0 # (time.time() of the game is far too coarse here, so the first updates are counted)
+g_FollowTurn = -1
+g_FollowX = -1
+g_FollowY = -1
+# WTP: the transport the cycle arrows above the R / C button were last built for and their automate type
+g_CycleUnit = -1
+g_CycleType = -1
+WTP_WAY_TYPE = -2 # (the "automate type" of the GoTo button: units on their way, see isOnItsWay; -1 stays "no automation button")
 
 def wtpLoadTipSettings():
 	# (mode, delay index, quick): default is the game tooltip (2), the delay "medium" (2) for the case that the hover tooltip is chosen
@@ -374,6 +392,8 @@ class CvMainInterface:
 	BUTTON_AUTO_ASSIGN_TARGET = 755 # WTP: city screen: the colony takes colonists of the job automation
 	PRIVATE_BUILD_COST = 500 # WTP: as CvPlayer::startPrivateBuild
 	PRIVATE_BUILD_RANGE = 3 # WTP: as CvPlayer::startPrivateBuild
+	BUTTON_TRADE_ROUTE_MANAGER = 765 # WTP: HUD button next to the military advisor: opens the Large Logistics Manager
+	BUTTON_LLM_CITY = 766 # WTP: button of the city screen (left of the button of the production choice window): growth and production of this colony (Large Logistics Manager)
 	BUTTON_TIP_LINE = 762 # WTP: a line of a frozen hover tooltip (right click: Colopedia)
 	dMessagePediaChars = {}
 	aMessageConceptPatterns = []
@@ -484,6 +504,7 @@ class CvMainInterface:
 	dWarLines = {} # the line "At war with ..." in the tooltips of units: text without colors -> the player (nation)
 	dNetLines = {} # the line "all colonies, net per turn" in the tooltips: text without colors -> the good
 	dStockLines = {} # the line "in circulation" (all colonies and cargo) in the tooltips: text without colors -> the good
+	dCargoLines = {} # the line "in transport" in the child tooltip of that line: text without colors -> the good (a click opens the Large Logistics Manager with the carriers)
 	iTradeTipYield = -1
 	szTradeTipText = u""
 	iTradeFrameCity = -1 # the colony of the import / export window that the frame belongs to
@@ -1181,7 +1202,12 @@ class CvMainInterface:
 		screen.setImageButton("MilitaryAdvisorButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_MILITARY_ADVISOR").getPath(), iBtnX, (TOP_CENTER_HUD_HEIGHT - self.ADVISOR_BUTTON_SIZE) / 2, self.ADVISOR_BUTTON_SIZE, self.ADVISOR_BUTTON_SIZE, WidgetTypes.WIDGET_ACTION, gc.getControlInfo(ControlTypes.CONTROL_MILITARY_SCREEN).getActionInfoIndex(), -1 )
 		self.setRoundHudButton(screen, "MilitaryAdvisorButton", iBtnX, (TOP_CENTER_HUD_HEIGHT - self.ADVISOR_BUTTON_SIZE) / 2, self.ADVISOR_BUTTON_SIZE, WidgetTypes.WIDGET_ACTION)
 		self.appendtoHideState(screen, "MilitaryAdvisorButton", HIDE_TYPE_MAP, HIDE_LEVEL_HIDE)
+		iBtnX += self.ADVISOR_BUTTON_SPACING
+
+		# WTP: Large Logistics Manager (anchored to the military advisor: the same distance as the other buttons; the symbol of the Domestic Advisor)
+		screen.setImageButton("TradeRouteManagerButton", "Art/Interface/Game Hud/Actions/automate_city_high_res.dds", iBtnX, (TOP_CENTER_HUD_HEIGHT - self.ADVISOR_BUTTON_SIZE) / 2, self.ADVISOR_BUTTON_SIZE, self.ADVISOR_BUTTON_SIZE, WidgetTypes.WIDGET_GENERAL, self.BUTTON_TRADE_ROUTE_MANAGER, -1 )
 		self.setRoundHudButton(screen, "TradeRouteManagerButton", iBtnX, (TOP_CENTER_HUD_HEIGHT - self.ADVISOR_BUTTON_SIZE) / 2, self.ADVISOR_BUTTON_SIZE, WidgetTypes.WIDGET_GENERAL)
+		self.appendtoHideState(screen, "TradeRouteManagerButton", HIDE_TYPE_MAP, HIDE_LEVEL_HIDE)
 		iBtnX += self.ADVISOR_BUTTON_SPACING * 2
 
 		screen.setImageButton( "FatherAdvisorButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_FOUNDING_FATHER").getPath(), iBtnX, (TOP_CENTER_HUD_HEIGHT - self.ADVISOR_BUTTON_SIZE) / 2, self.ADVISOR_BUTTON_SIZE, self.ADVISOR_BUTTON_SIZE, WidgetTypes.WIDGET_ACTION, gc.getControlInfo(ControlTypes.CONTROL_FATHER_SCREEN).getActionInfoIndex(), -1 )
@@ -1270,6 +1296,11 @@ class CvMainInterface:
 		screen.setImageButton("WtpProductionChooserButton", PRODUCTION_CHOOSER_BUTTON_ART, iPcX, iPcY, iPcSize, iPcSize, WidgetTypes.WIDGET_GENERAL, PRODUCTION_CHOOSER_BUTTON_DATA, -1)
 		screen.hide("WtpProductionChooserButton")
 		self.appendtoHideState(screen, "WtpProductionChooserButton", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
+		# WTP: growth and production of this colony (Large Logistics Manager; the symbol of its button in the HUD), left of the button of the production choice window
+		# (a little larger than the others: the rim of its picture is thinner)
+		screen.setImageButton("WtpLlmCityButton", LLM_CITY_BUTTON_ART, iPcX - iPcSize - 8 - 3, iPcY - 3, iPcSize + 6, iPcSize + 6, WidgetTypes.WIDGET_GENERAL, self.BUTTON_LLM_CITY, -1)
+		screen.hide("WtpLlmCityButton")
+		self.appendtoHideState(screen, "WtpLlmCityButton", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
 
 		screen.setImageButton("AutomateCitizens", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_AUTOMATE_CITIZENS").getPath(), CITIZEN_BAR_WIDTH - (SMALL_BUTTON_SIZE * 3), yResolution - BOTTOM_CENTER_HUD_HEIGHT - (STACK_BAR_HEIGHT * 2) - SMALL_BUTTON_SIZE, SMALL_BUTTON_SIZE * 2, SMALL_BUTTON_SIZE * 2, WidgetTypes.WIDGET_AUTOMATE_CITIZENS, 1, -1)
 		self.appendtoHideState(screen, "AutomateCitizens", HIDE_TYPE_CITY, HIDE_LEVEL_HIDE)
@@ -1861,6 +1892,7 @@ class CvMainInterface:
 
 				screen.moveToFront("CityBuildQueue")
 				screen.moveToFront("WtpProductionChooserButton")
+				screen.moveToFront("WtpLlmCityButton")
 				screen.moveToFront("SelectedUnitText")
 				screen.moveToFront("SelectedUnitName")
 
@@ -2251,8 +2283,147 @@ class CvMainInterface:
 			pass
 		return False
 
+	# WTP: the automation functions of Hannes (and the path options) begin at the very left of the row of unit actions when they are there, in this order
+	# from left to right (see updateSelectionButtons): Transport to Plot, Transport to City, the path options, Patrol, the treasure automations, job
+	# assignment and Transport to Destination, native trade and supply, the pioneer automations. Transport to Plot is an interface mode (the button
+	# lets the player pick the plot, INTERFACEMODE_TRANSPORT_TO), the others are missions, commands or automations
+	WTP_LEFT_ACTION_TYPES = ("INTERFACEMODE_TRANSPORT_TO", "MISSION_TRANSPORT_TO", "COMMAND_TRANSPORT_TO_CITY", "COMMAND_ALLOW_DANGEROUS_PATH", "COMMAND_DISALLOW_DANGEROUS_PATH",
+		"COMMAND_ALLOW_DIRECT_PATH", "COMMAND_DISALLOW_DIRECT_PATH", "AUTOMATE_PATROL", "AUTOMATE_TREASURE", "AUTOMATE_TREASURE_SHIP", "COMMAND_ASSIGN_JOB",
+		"AUTOMATE_ASSIGN_JOB", "AUTOMATE_TRAVEL", "AUTOMATE_NATIVE_TRADE", "AUTOMATE_NATIVE_SUPPLY", "AUTOMATE_PIONEER_PLAN", "AUTOMATE_PRIVATE_BUILD")
+	dLeftActionRank = None # (kind, type number) -> place from the left, built at the first use
+
+	# the place of an action in WTP_LEFT_ACTION_TYPES (0 = the very left), -1 if it is not one of them
+	def getLeftActionRank(self, iAction):
+		try:
+			if self.dLeftActionRank is None:
+				dRank = {}
+				for iRank in range(len(self.WTP_LEFT_ACTION_TYPES)):
+					szType = self.WTP_LEFT_ACTION_TYPES[iRank]
+					iType = gc.getInfoTypeForString(szType)
+					if iType < 0 and szType.startswith("INTERFACEMODE_"):
+						iType = int(getattr(InterfaceModeTypes, szType, -1))
+					if iType >= 0:
+						dRank[(szType.split("_")[0], iType)] = iRank
+				self.dLeftActionRank = dRank
+			info = gc.getActionInfo(iAction)
+			for (szKind, iType) in (("INTERFACEMODE", info.getInterfaceModeType()), ("MISSION", info.getMissionType()), ("COMMAND", info.getCommandType()), ("AUTOMATE", info.getAutomateType())):
+				if iType >= 0 and self.dLeftActionRank.has_key((szKind, iType)):
+					return self.dLeftActionRank[(szKind, iType)]
+		except:
+			pass
+		return -1
+
+	# WTP: the automate type a HUD button stands for (R button: trade routes, C button: full automation), -1 for other buttons
+	def getAutomateTypeOfButton(self, iAction):
+		try:
+			# the buttons of the native trade and native supply automation, of the patrol and of the treasure automations (a treasure and a treasure ship)
+			# get the ring and the arrows too (their units are cycled by the automate type)
+			iAutomate = int(gc.getActionInfo(iAction).getAutomateType())
+			if iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_TRADE) or iAutomate == int(AutomateTypes.AUTOMATE_NATIVE_SUPPLY) or iAutomate == int(AutomateTypes.AUTOMATE_PATROL):
+				return iAutomate
+			if iAutomate == int(AutomateTypes.AUTOMATE_TREASURE) or iAutomate == int(AutomateTypes.AUTOMATE_TREASURE_SHIP):
+				return iAutomate
+			# the job automation ("Auto Assign Job"): the colonists on their way to a job get the ring and the arrows of this button (not of the GoTo button, see isOnItsWay)
+			if iAutomate == int(AutomateTypes.AUTOMATE_ASSIGN_JOB):
+				return iAutomate
+			# the button "Transport to Destination" (GoTo) stands for all units on their way that no other button marks: see isOnItsWay
+			if iAutomate == int(AutomateTypes.AUTOMATE_TRAVEL):
+				return WTP_WAY_TYPE
+			# (that automate button is not visible: the GoTo button of the HUD is the command "Go to mode (Waypoint selection)")
+			if int(gc.getActionInfo(iAction).getCommandType()) == int(CommandTypes.COMMAND_GOTO_MENU):
+				return WTP_WAY_TYPE
+			szButton = gc.getActionInfo(iAction).getButton().lower()
+			if "automate_city_high_res" in szButton:
+				return int(AutomateTypes.AUTOMATE_TRANSPORT_ROUTES)
+			if "automate_transport_high_res" in szButton:
+				return int(AutomateTypes.AUTOMATE_TRANSPORT_FULL)
+		except:
+			pass
+		return -1
+
+	# WTP: is the group on its way without a button of its own marking it (the ring of the GoTo button, "Transport to Destination")? Every automation that has no ring of its
+	# own (travel, pioneers, workers, explorers, ...) and every group with queued orders (GoTo); not the units that the rings of the R and C buttons,
+	# of the job automation, of the native trade and supply, of the patrol and of the treasure automations mark (the same units are listed by the LLM in its group "other automations / on their way")
+	def isOnItsWay(self, pGroup):
+		try:
+			iAutomate = int(pGroup.getAutomateType())
+			if iAutomate == int(AutomateTypes.NO_AUTOMATE):
+				return pGroup.getLengthMissionQueue() > 0
+			for szOwn in ("AUTOMATE_TRANSPORT_ROUTES", "AUTOMATE_TRANSPORT_FULL", "AUTOMATE_NATIVE_TRADE", "AUTOMATE_NATIVE_SUPPLY", "AUTOMATE_PATROL", "AUTOMATE_TREASURE", "AUTOMATE_TREASURE_SHIP", "AUTOMATE_ASSIGN_JOB"):
+				if iAutomate == int(getattr(AutomateTypes, szOwn)):
+					return False
+			return True
+		except:
+			return False
+
+	# WTP: the own units (not in a ship) automated with this type, sorted by id
+	def getAutomatedUnits(self, iType):
+		aUnits = []
+		try:
+			pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
+			(pUnit, iter) = pPlayer.firstUnit()
+			while (pUnit):
+				if not pUnit.isCargo() and not pUnit.isDelayedDeath():
+					if iType == WTP_WAY_TYPE:
+						if self.isOnItsWay(pUnit.getGroup()):
+							aUnits.append(pUnit.getID())
+					elif int(pUnit.getGroup().getAutomateType()) == iType:
+						aUnits.append(pUnit.getID())
+				(pUnit, iter) = pPlayer.nextUnit(iter)
+		except:
+			pass
+		aUnits.sort()
+		return aUnits
+
+	# WTP: select and center the next / previous transport of the list (the arrows above the R / C button)
+	def cycleAutomated(self, iDirection, iType):
+		try:
+			aUnits = self.getAutomatedUnits(iType)
+			if len(aUnits) == 0:
+				return
+			pCurrent = CyInterface().getHeadSelectedUnit()
+			iIndex = -1
+			if pCurrent != None and not pCurrent.isNone() and pCurrent.getID() in aUnits:
+				iIndex = (aUnits.index(pCurrent.getID()) + iDirection) % len(aUnits)
+			elif pCurrent != None and not pCurrent.isNone():
+				# the selected transport is not automated (any more): go on from its place in the order of the ids
+				iIndex = 0
+				if iDirection > 0:
+					for iPos in range(len(aUnits)):
+						if aUnits[iPos] > pCurrent.getID():
+							iIndex = iPos
+							break
+				else:
+					iIndex = len(aUnits) - 1
+					for iPos in range(len(aUnits) - 1, -1, -1):
+						if aUnits[iPos] < pCurrent.getID():
+							iIndex = iPos
+							break
+			else:
+				iIndex = 0
+			pUnit = gc.getPlayer(gc.getGame().getActivePlayer()).getUnit(aUnits[iIndex])
+			if pUnit != None and not pUnit.isNone():
+				CyInterface().selectUnit(pUnit, True, False, True)
+				pUnit.centerCamera()
+		except:
+			pass
+
+	# WTP: is the selected unit automated the way this button does it? R button (trade routes) / Shift+Alt+C button (full automation) / native trade and native supply button / patrol / treasure automations
+	def isAutomateMarked(self, iAction, pUnit):
+		try:
+			iType = self.getAutomateTypeOfButton(iAction)
+			if iType == -1:
+				return False
+			if iType == WTP_WAY_TYPE:
+				return self.isOnItsWay(pUnit.getGroup())
+			return int(pUnit.getGroup().getAutomateType()) == iType
+		except:
+			return False
+
 	def updateSelectionButtons( self ):
 		global g_pSelectedUnit
+		global g_CycleUnit
+		global g_CycleType
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		# Find out our resolution
@@ -2265,6 +2436,7 @@ class CvMainInterface:
 		screen.clearMultiList("CityBuildingSelectionMultiList")
 		screen.hide("AutomateProduction")
 		screen.hide("WtpProductionChooserButton")
+		screen.hide("WtpLlmCityButton")
 		#screen.hide("CityTransportPanel")
 		#screen.hide("CityGarrisonPanel")
 		screen.hide("TradeRouteText")
@@ -2483,6 +2655,7 @@ class CvMainInterface:
 
 				screen.show("AutomateProduction")
 				screen.show("WtpProductionChooserButton")
+				screen.show("WtpLlmCityButton")
 				screen.show("CityBuildingSelectionMultiList")
 #TAC --->
 				screen.show("CityProductionBar")
@@ -2506,6 +2679,7 @@ class CvMainInterface:
 							screen.hide("AutomateProduction")
 						screen.show("CityBuildQueue")
 						screen.moveToFront("WtpProductionChooserButton")
+						screen.moveToFront("WtpLlmCityButton")
 
 		# MAP MANAGMENT PANEL
 			elif MAP_MANAGMENT_PANEL_UP:
@@ -2571,23 +2745,82 @@ class CvMainInterface:
 					if iSpaceNeeded > iMaxSpace:
 						ACTION_BUTTON_X_STEP = ACTION_BUTTON_X_STEP * iMaxSpace / iSpaceNeeded
 
+					if pHeadSelectedUnit.getID() != g_CycleUnit:
+						g_CycleUnit = -1 # the arrows stay only for the transport they were shown for
 					ActionButtonList = []
 					self.aRoundActionButtons = []
 					for iRing in range(40):
 						screen.deleteWidget("WtpPortRing" + str(iRing))
+					screen.deleteWidget("WtpCycleLeft")
+					screen.deleteWidget("WtpCycleRight")
+					# WTP: the automation functions of Hannes always begin at the very left (getLeftActionRank). The row is built from the right, so they come
+					# last, the first of them at the very left; the buttons to create / split a group keep their place between them and the other actions
+					aNormalActions = []
+					aLeftActions = []
 					for i in actions:
+						iRank = self.getLeftActionRank(i)
+						if iRank >= 0:
+							aLeftActions.append((iRank, i))
+						else:
+							aNormalActions.append(i)
+					aLeftActions.sort()
+					aLeftActions.reverse()
+					aOrderedActions = aNormalActions + [tLeft[1] for tLeft in aLeftActions]
+					iGroupButtons = 0
+					if CyInterface().canCreateGroup():
+						iGroupButtons += 1
+					if CyInterface().canDeleteGroup():
+						iGroupButtons += 1
+					iGroupSlot = -1 # the place of the group buttons when automation functions follow them
+					for iOrder in range(len(aOrderedActions)):
+						i = aOrderedActions[iOrder]
 						if CyInterface().canHandleAction(i, True):
+							if iOrder >= len(aNormalActions) and iGroupSlot < 0:
+								iGroupSlot = iCount
+								iCount += iGroupButtons
 							Xcord = ACTION_BUTTON_X_BEGIN - iCount * ACTION_BUTTON_X_STEP - LARGE_BUTTON_SIZE
 							Ycord = yResolution - SADDLE_HEIGHT / 8
 							szName = "ActionButton" + str(iCount)
 							screen.setImageButton(szName, gc.getActionInfo(i).getButton(), int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_ACTION, i, -1)
+							self.setRoundHudButton(screen, szName, int(Xcord) - LARGE_BUTTON_SIZE, int(Ycord) - LARGE_BUTTON_SIZE, LARGE_BUTTON_SIZE * 2, WidgetTypes.WIDGET_ACTION, True)
 							if not CyInterface().canHandleAction(i, False):
 								screen.overlayButtonGFC(szName, ArtFileMgr.getInterfaceArtInfo("INTERFACE_DISABLED_BUTTON").getPath())
+							elif pHeadSelectedUnit.isActionRecommended(i) and not self.isOwnShipInPort(i):
+								# (WTP: the buttons to sail to Europe / Africa / Port Royal are marked when an own ship is in that port)
 								screen.overlayButtonGFC(szName, ArtFileMgr.getInterfaceArtInfo("INTERFACE_HIGHLIGHTED_BUTTON").getPath())
+							if (CyInterface().canHandleAction(i, False) and self.isOwnShipInPort(i)) or self.isAutomateMarked(i, pHeadSelectedUnit):
+								# WTP: a ring above the sail buttons (Europe / Africa / Port Royal) whose port has an own ship, a bit larger than the button;
+								# the same ring marks the R button / full automation button of an automated transport
+								szRing = "WtpPortRing" + str(iCount)
+								iRingPad = -(LARGE_BUTTON_SIZE / 4)
+								screen.addDDSGFC(szRing, "Art/Interface/Game Hud/Actions/port_ring.dds", int(Xcord) - LARGE_BUTTON_SIZE - iRingPad, int(Ycord) - LARGE_BUTTON_SIZE - iRingPad, LARGE_BUTTON_SIZE * 2 + iRingPad * 2, LARGE_BUTTON_SIZE * 2 + iRingPad * 2, WidgetTypes.WIDGET_GENERAL, -1, -1)
+								screen.setHitTest(szRing, HitTestTypes.HITTEST_NOHIT)
+								ActionButtonList.append(szRing)
+							# arrows above the R / C button: cycle through the other transports automated the same way (R: trade routes, C: full
+							# automation). They stay while the transport is selected after its automation was switched off (to go on from there)
+							iCycleType = self.getAutomateTypeOfButton(i)
+							if iCycleType != -1:
+								bArrows = False
+								if self.isAutomateMarked(i, pHeadSelectedUnit):
+									g_CycleUnit = pHeadSelectedUnit.getID()
+									g_CycleType = iCycleType
+									bArrows = len(self.getAutomatedUnits(iCycleType)) > 1
+								elif pHeadSelectedUnit.getID() == g_CycleUnit and iCycleType == g_CycleType:
+									bArrows = len(self.getAutomatedUnits(iCycleType)) > 0
+								if bArrows:
+									iArrow = LARGE_BUTTON_SIZE * 3 / 4
+									iArrowY = int(Ycord) - (LARGE_BUTTON_SIZE * 3 / 4) - iArrow + (LARGE_BUTTON_SIZE / 5) # just above the visible top of the ring (the ring art has a transparent margin)
+									screen.setImageButton("WtpCycleLeft", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_LEFT_ARROW").getPath(), int(Xcord) - iArrow - 2, iArrowY, iArrow, iArrow, WidgetTypes.WIDGET_GENERAL, WTP_CYCLE_PREV, iCycleType)
+									screen.setImageButton("WtpCycleRight", ArtFileMgr.getInterfaceArtInfo("INTERFACE_CITY_RIGHT_ARROW").getPath(), int(Xcord) + 2, iArrowY, iArrow, iArrow, WidgetTypes.WIDGET_GENERAL, WTP_CYCLE_NEXT, iCycleType)
+									ActionButtonList.append("WtpCycleLeft")
+									ActionButtonList.append("WtpCycleRight")
 							ActionButtonList.append(szName)
 
 							iCount += 1
 
+					# (WTP: their place before the automation functions, see above)
+					if iGroupSlot >= 0:
+						iCount = iGroupSlot
 					if (CyInterface().canCreateGroup()):
 						Xcord = ACTION_BUTTON_X_BEGIN - iCount * ACTION_BUTTON_X_STEP - LARGE_BUTTON_SIZE
 						Ycord = yResolution - SADDLE_HEIGHT / 8
@@ -3067,6 +3300,8 @@ class CvMainInterface:
 	# works in it (CvCity::doSpecialists), until then the unit type is not in the list of the professions that the school can teach (CvCity::canTeach)
 	def isNewSpecializationForCity( self, pUnit, pCity ):
 		eUnitType = pUnit.getUnitType()
+		if gc.getUnitInfo(eUnitType).getTeacherWeight() <= 0:
+			return False
 		return not pCity.canTeach(eUnitType)
 
 	# Will update the game data strings
@@ -3090,8 +3325,12 @@ class CvMainInterface:
 			return 0
 
 		if ( CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_HIDE_ALL and CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_MINIMAP_ONLY  and CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_ADVANCED_START):
-			szTimeText = unicode(CyGameTextMgr().getInterfaceTimeStr(gc.getGame().getActivePlayer()))
-			screen.setLabel("TimeText", "Background", self.setFontSize(szTimeText, 1), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 17, 17, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, TIMETEXT_ID, -1 )
+			# WTP: the date is clickable (setText): a click switches to the number of the turn and back (WTP_SHOW_TURN), the number is the one of the tooltip (game turn + 1)
+			if WTP_SHOW_TURN:
+				szTimeText = localText.getText("TXT_KEY_WTP_TIMETEXT_TURN", (CyGame().getGameTurn() + 1,))
+			else:
+				szTimeText = unicode(CyGameTextMgr().getInterfaceTimeStr(gc.getGame().getActivePlayer()))
+			screen.setText("TimeText", "Background", self.setFontSize(szTimeText, 1), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 17, 17, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, DATETEXT_ID, -1 )
 			if (CyUserProfile().isClockOn()):
 				screen.setLabel("ClockText", "Background", self.setFontSize(getClockText(), 0), CvUtil.FONT_RIGHT_JUSTIFY, xResolution - 24, 62, -0.3, FontTypes.GAME_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1 )
 				screen.show("ClockText")
@@ -3938,6 +4177,7 @@ class CvMainInterface:
 		screen.setStyle("CityBuildQueue", "Table_EmptyScroll_Style")
 		# WTP: the button of the production choice window lies in the area of the queue table: in front of it, or it gets no clicks
 		screen.moveToFront("WtpProductionChooserButton")
+		screen.moveToFront("WtpLlmCityButton")
 		screen.hide("CityBuildQueue")
 
 	# UNIT HEALTH BAR
@@ -7032,6 +7272,9 @@ class CvMainInterface:
 			aszParas = self.aszTipParas
 			dDetails = self.dTipDetails
 		aStops = []
+		for k in range(len(aszParas)):
+			if dDetails.has_key(k) or self.dTraderLines.has_key(self.normTipText(aszParas[k])) or self.dNetLines.has_key(self.normTipText(aszParas[k])) or self.dStockLines.has_key(self.normTipText(aszParas[k])) or self.dCargoLines.has_key(self.normTipText(aszParas[k])):
+				aStops.append(k)
 		return aStops
 
 	def getTradeTipDetail( self, iTarget, iPara ):
@@ -10599,6 +10842,9 @@ class CvMainInterface:
 			aszParas = self.aFrozen[iLevel][2]
 			if iPara < 0 or iPara >= len(aszParas):
 				return False
+			iCargoYield = self.dCargoLines.get(self.normTipText(aszParas[iPara]))
+			if iCargoYield is not None:
+				return self.openCargoTransports(iLevel, iCargoYield)
 			iCity = self.dTraderLines.get(self.normTipText(aszParas[iPara]))
 			if iCity is None:
 				return False
@@ -10608,6 +10854,7 @@ class CvMainInterface:
 
 	# what the way back needs: the window with what it shows, the view (city screen or map), the frozen tooltip and where the cursor was
 	def makeTradeReturn( self, iLevel, iYield ):
+		tWin = CvScreensInterface.tradeRouteScreen
 		# (the line was clicked in the tooltip of the good or in a child window of it: the tooltip of the good, the top window, is what comes back, with the child window)
 		iTop = iLevel
 		while self.aFrozen[iTop][6] >= 0 and self.aFrozen[iTop][6] < len(self.aFrozen):
@@ -10637,6 +10884,8 @@ class CvMainInterface:
 					tR["unit"] = (pUnit.getOwner(), pUnit.getID())
 			except:
 				pass
+		return tR
+
 	# a colony is in the stack only once: a jump away from a colony that is in it already (the jumps went round in a circle) takes the way
 	# back to the first time, the loop between is dropped
 	def pushTradeReturn( self, tR ):
@@ -10649,7 +10898,70 @@ class CvMainInterface:
 			self.aTradeReturn = self.aTradeReturn[:iSame + 1]
 		else:
 			self.aTradeReturn.append(tR)
+
+	# the line "in transport" of the stock list was clicked: the Large Logistics Manager opens with the transports that carry the good marked (table page); closing it goes back
+	# to the colony and the window with the good as they were (llmWindowClosed), the stack of the way back is the one of the jumps
+	def openCargoTransports( self, iLevel, iYield ):
+		try:
+			tWin = CvScreensInterface.tradeRouteScreen
+			if not tWin.isOpen():
+				return False
+			tR = self.makeTradeReturn(iLevel, iYield)
+			self.pushTradeReturn(tR)
+			self.bLlmFromTrade = True
+			tWin.finish(False, -1, True)
+			self.unfreezeAllTips()
+			if CyInterface().isCityScreenUp():
+				# (a popup waits while the city screen is up: it is left first, the way back goes into the colony again)
+				try:
+					CyInterface().clearSelectedCities()
+				except:
+					CvUtil.pyPrint("WTP cargo transports: clearSelectedCities failed")
+			import CvTransportRoutesOverview
+			CvTransportRoutesOverview.g_FocusYield = iYield
+			CvTransportRoutesOverview.g_ReturnToTrade = True
+			CvTransportRoutesOverview.g_FromHotkey = True
+			popupInfo = CyPopupInfo()
+			popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+			popupInfo.setText(u"showTransportRoutesOverview")
+			popupInfo.addPopup(gc.getGame().getActivePlayer())
+			return True
+		except:
+			self.bLlmFromTrade = False
+			return False
+
+	bLlmFromTrade = False # the Large Logistics Manager was opened from the import / export window (its close takes the way back)
+
+	# the Large Logistics Manager that was opened from the line "in transport" is closed: the way back, as when a window opened by a jump is closed
+	def llmWindowClosed( self ):
+		try:
+			if not self.bLlmFromTrade:
+				return
+			self.bLlmFromTrade = False
+			if len(self.aTradeReturn) == 0:
+				return
+			self.doTradeReturn()
+			# (the window of the overview is still on the screen for a moment: the colony and the window with the good wait longer than after a jump, so that the window
+			# is built on a finished city screen)
+			if self.tReopenTrade is not None:
+				self.iReopenWait = 12
+			CyInterface().setDirty(InterfaceDirtyBits.CityScreen_DIRTY_BIT, True)
+			CyInterface().setDirty(InterfaceDirtyBits.Domestic_Advisor_DIRTY_BIT, True)
+		except:
+			pass
+
 	def jumpToTradeCity( self, iLevel, iCity, iYield ):
+		tWin = CvScreensInterface.tradeRouteScreen
+		pPlayer = gc.getPlayer(gc.getGame().getActivePlayer())
+		pCity = pPlayer.getCity(iCity)
+		if pCity is None or pCity.isNone() or not tWin.isOpen():
+			return False
+		if iCity == tWin.iCity:
+			# (the window of this colony is open: only its page goes to the good)
+			tWin.showYield(iYield)
+			return True
+		tR = self.makeTradeReturn(iLevel, iYield)
+		self.pushTradeReturn(tR)
 		tWin.finish(False, -1, True)
 		self.unfreezeAllTips()
 		if tR["map"]:
@@ -11010,7 +11322,12 @@ class CvMainInterface:
 				self.dTraderLines[self.normTipText(szLine)] = iCity
 			if len(aStocks) > 20:
 				aLines.append(u"...")
-			aLines.append(localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT", (self.getCargoAmount(iYield),)))
+			iCargo = self.getCargoAmount(iYield)
+			szCargoLine = localText.getText("TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT", (iCargo,))
+			aLines.append(szCargoLine)
+			if iCargo > 0:
+				# (a click on the line: the Large Logistics Manager with the transports that carry the good, see openCargoTransports)
+				self.dCargoLines[self.normTipText(szCargoLine)] = iYield
 			szText += u"\n" + u"\n".join(aLines)
 		except:
 			pass
@@ -11585,6 +11902,7 @@ class CvMainInterface:
 		global AUTOMATION_MANAGMENT_PANEL_UP
 		global MAP_MANAGMENT_PANEL_UP
 		global SHOW_ALL_YIELDS
+		global WTP_SHOW_TURN
 		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
 
 		# WTP: click on an entry of the import / export list of the city screen (a table: it reports the clicked row in getMouseY and the column in
@@ -11625,10 +11943,28 @@ class CvMainInterface:
 				if self.jumpFromCompare(inputClass.getData2() / 1000, inputClass.getData2() % 1000):
 					return 1
 
+			# WTP: click on the date at the top right: it shows the turn number instead (and back)
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == DATETEXT_ID or inputClass.getFunctionName() == "TimeText")):
+				WTP_SHOW_TURN = not WTP_SHOW_TURN
+				try:
+					self.updateGameDataStrings()
+				except:
+					pass
+				return 1
+
 			# WTP: the button of the production choice window in the city screen
 			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == PRODUCTION_CHOOSER_BUTTON_DATA or inputClass.getFunctionName() == "WtpProductionChooserButton")):
 				try:
 					CvScreensInterface.productionChooserScreen.openFromCity()
+				except:
+					pass
+				return 1
+
+			# WTP: the button of the city screen: the growth and production screen of the Large Logistics Manager for this colony
+			if (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == self.BUTTON_LLM_CITY or inputClass.getFunctionName() == "WtpLlmCityButton")):
+				try:
+					import CvGrowthStatsScreen
+					CvGrowthStatsScreen.openForCity(CyInterface().getHeadSelectedCity())
 				except:
 					pass
 				return 1
@@ -11667,10 +12003,18 @@ class CvMainInterface:
 				AUTOMATION_MANAGMENT_PANEL_UP, BUILDING_MANAGMENT_PANEL_UP = False, False
 				self.updateSelectionButtons()
 
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and (inputClass.getData1() == WTP_CYCLE_PREV or inputClass.getData1() == WTP_CYCLE_NEXT)):
+				if inputClass.getData1() == WTP_CYCLE_PREV:
+					self.cycleAutomated(-1, inputClass.getData2())
+				else:
+					self.cycleAutomated(1, inputClass.getData2())
+
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_CLOSE_SCREEN):
 				CyInterface().clearSelectedCities()
 
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_HELP_SHOW_OR_HIDE_YIELDS):
+				SHOW_ALL_YIELDS = not (SHOW_ALL_YIELDS == True)
+				self.setYieldButtonOverlay(screen)
 				self.updateResourceTable()
 
 			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == ACHIEVE_ADVISOR_SCREEN_MI):
@@ -11697,6 +12041,116 @@ class CvMainInterface:
 				self.iPioneerPlanPriority = inputClass.getData2()
 				self.drawPioneerPlanChoice()
 
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_TRADE_ROUTE_MANAGER):
+				self.openTradeRouteManager()
+
+
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_TIP_LINE):
+				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
+					# the line of a colony in the tooltip of a good of the import / export window: the jump (left and right click)
+					if self.tryTraderJump(inputClass.getData2() / 1000, inputClass.getData2() % 1000):
+						return 1
+					# a line of the frozen hover tooltip: right click: Colopedia page of the first named thing of the line (Ctrl: the second)
+					self.openTipPedia(inputClass.getData2(), inputClass.isCtrlKeyDown(), inputClass.isShiftKeyDown())
+				elif (inputClass.getFlags() & MouseFlags.MOUSE_LBUTTONUP):
+					# left click on a line with a child window: the child window is frozen (as with X); on the same line again: it goes again
+					self.onTipLineLeftClick(inputClass.getData2())
+			# WTP: message panel of the turn: a click expands or collapses it
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_PANEL):
+				self.bMessagePanelExpanded = not self.bMessagePanelExpanded
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
+				self.updateMessagePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_AUTO):
+				self.setMessageAutoExpand(not self.getMessageAutoExpand())
+				self.updateMessagePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_MORE):
+				# left click: the next page (after the last page the list starts again with the first one), right click: the page before
+				# (before the first page it goes to the last one: the page -1 is turned into the last page when the panel is drawn)
+				iStep = 1
+				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
+					iStep = -1
+				if self.bMsgQuestView:
+					self.iMsgQuestPage += iStep
+				elif self.bMsgWpView:
+					self.iMsgWpPage += iStep
+				else:
+					self.iMessagePage += iStep
+				self.updateMessagePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_WPS):
+				# (the toggle: the first click lists the waypoints of the land units, the second one those of the ships, the third one switches off)
+				self.bMsgQuestView = False
+				if not self.bMsgWpView:
+					self.bMsgWpView = True
+					self.bMsgWpSea = False
+				elif not self.bMsgWpSea:
+					self.bMsgWpSea = True
+				else:
+					self.bMsgWpView = False
+					self.bMsgWpSea = False
+				self.iMsgWpPage = 0
+				# (the list opens expanded (user 2026-12-16), like the list of the quests; it goes back to the collapsed standard view when something else
+				# is selected, see updateMessageScroll)
+				self.bMessagePanelExpanded = self.bMsgWpView
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
+				self.tMsgWpSel = self.getMsgSelectionKey()
+				self.tMessagePanelKey = None
+				self.updateMessagePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_QUESTS):
+				# (the toggle: the panel shows the list of the running quests instead of the messages, or the messages again)
+				self.bMsgQuestView = not self.bMsgQuestView
+				self.bMsgWpView = False
+				self.bMsgWpSea = False
+				self.tMsgWpSel = self.getMsgSelectionKey() # (the list closes when something else is selected, see updateMessageScroll)
+				self.iMsgQuestPage = 0
+				self.bMessagePanelExpanded = self.bMsgQuestView # (the list opens expanded, the messages come back collapsed)
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
+				self.tMessagePanelKey = None
+				self.updateMessagePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_PREVIOUS):
+				self.bMessagePanelPrevious = not self.bMessagePanelPrevious
+				self.iMessagePage = 0
+				self.updateMessagePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_LINE):
+				if (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
+					# a message about a unit on its way (an expert of the expert queue): the right click goes to the unit, where it is now (Ctrl: the Colopedia page)
+					if not inputClass.isCtrlKeyDown() and self.jumpToMessageUnit(inputClass.getData2()):
+						return 1
+					# the report of a native trade ship: the right click shows the village (the place of the message; Ctrl: the Colopedia page, as for the other messages)
+					if not inputClass.isCtrlKeyDown() and self.getMessageShipName(inputClass.getData2()) != u"":
+						self.clickMessageLine(inputClass.getData2())
+						return 1
+					# right click: Colopedia page of the first named thing of the message, Ctrl + right click: of the second one
+					iContact = self.getMessageContact(inputClass.getData2())
+					if iContact >= 0 and not inputClass.isCtrlKeyDown():
+						# a message that names a native tribe: right click talks to the nation (Ctrl: the first Colopedia page)
+						self.contactMessageNation(iContact)
+					else:
+						self.openMessagePedia(inputClass.getData2(), inputClass.isCtrlKeyDown() and iContact < 0)
+				else:
+					# the report of a native trade ship: the left click jumps to the ship (where it is now); without the ship (it is gone) the place of the message is shown
+					if not self.jumpToMessageShip(inputClass.getData2()):
+						self.clickMessageLine(inputClass.getData2())
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_MESSAGE_WP):
+				self.clickMsgWaypoint(inputClass.getData2(), bool(inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP), inputClass.isShiftKeyDown())
+			# WTP: a click on a building of the city screen opens the panel to upgrade it; the buttons of the panel start the construction
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_ASSIGN_CITIZEN_TO_BUILDING and inputClass.getFunctionName().startswith("CityBuildingGraphic")):
+				self.showBuildingUpgradePanel(inputClass.getData1(), inputClass.getMouseX(), inputClass.getMouseY())
+			# WTP: a left click on the production bar of a building does the same as a click on the building (the button over the bar, see the creation of the building buttons)
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_ASSIGN_CITIZEN_TO_BUILDING and inputClass.getFunctionName().startswith("WtpBarClick")):
+				if not (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP):
+					self.showBuildingUpgradePanel(inputClass.getData1(), inputClass.getMouseX(), inputClass.getMouseY())
+			# (in case the icon or the text of the bar do deliver clicks too: the same)
+			elif (not (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP) and self.getProductionBarSpecial(inputClass.getFunctionName()) >= 0):
+				self.showBuildingUpgradePanel(self.getProductionBarSpecial(inputClass.getFunctionName()), inputClass.getMouseX(), inputClass.getMouseY())
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_CONSTRUCT and inputClass.getFunctionName().startswith("WtpUpg")):
+				self.hideBuildingUpgradePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() == self.BUTTON_BUILDING_UPGRADE_CLOSE):
+				self.hideBuildingUpgradePanel()
+			elif (inputClass.getButtonType() == WidgetTypes.WIDGET_GENERAL and inputClass.getData1() in (self.BUTTON_EXPERT_AUTO_BUY, self.BUTTON_EXPERT_RESERVE_DOWN, self.BUTTON_EXPERT_RESERVE_UP)):
+				self.changeExpertAutoBuy(inputClass.getData1())
 		return 0
 
 	# WTP: pioneer plan mode: choose an improvement and a priority, left click marks a plot, right click removes the mark
@@ -11882,6 +12336,17 @@ class CvMainInterface:
 		dMessageCharWidths[szWidthChar] = iWidthChar
 
 	# WTP: the HUD button of the Large Logistics Manager (the same as the hotkey Shift+Alt+L, see CvEventManager)
+	def openTradeRouteManager(self):
+		try:
+			import CvTransportRoutesOverview
+			CvTransportRoutesOverview.g_FromHotkey = True
+			popupInfo = CyPopupInfo()
+			popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+			popupInfo.setText(u"showTransportRoutesOverview")
+			popupInfo.addPopup(gc.getGame().getActivePlayer())
+		except:
+			pass
+
 	# WTP: panel of the city screen to upgrade a building (click on the building): the buildings of the same slot that can be
 	# constructed now, with the hammers; the buttons are the construction buttons of the game (tooltip of the building, a click
 	# puts the building to the top of the construction list)
@@ -11905,6 +12370,7 @@ class CvMainInterface:
 			return self.dBarSpecial.get(szName, -1)
 		except:
 			return -1
+
 	def showBuildingUpgradePanel(self, iSpecial, iMouseX, iMouseY):
 		try:
 			self.hideBuildingUpgradePanel()
@@ -14031,6 +14497,17 @@ class CvMainInterface:
 	# window is opened again with its state (checkReopenTradeWindow)
 	def windowActivatedTradeWindow( self ):
 		try:
+			# the growth and production screen that was opened with the button of a colony lies over the city screen: it closes for a moment with its
+			# colony, so that the city screen below it is drawn again, and is opened again by checkReopenLlm
+			if CvScreensInterface.growthStatsScreen.isOpenFromCity() and CyInterface().isCityScreenUp():
+				CvScreensInterface.growthStatsScreen.closeForReopen()
+				self.bReopenLlm = True
+				self.iReopenLlmWait = 4
+				self.iReopenLlmTries = 0
+				CyInterface().setDirty(InterfaceDirtyBits.CityScreen_DIRTY_BIT, True)
+		except:
+			pass
+		try:
 			tWin = CvScreensInterface.tradeRouteScreen
 			if tWin.isHostMain() and (CyInterface().isCityScreenUp() and not tWin.isFromMap() or not CyInterface().isCityScreenUp()):
 				# (on the map the window is opened again on the map: the HUD is hidden and the window not drawn after the alt-tab otherwise)
@@ -14040,6 +14517,33 @@ class CvMainInterface:
 				tWin.finish(False, -1, True)
 				CyInterface().setDirty(InterfaceDirtyBits.CityScreen_DIRTY_BIT, True)
 				CyInterface().setDirty(InterfaceDirtyBits.Domestic_Advisor_DIRTY_BIT, True)
+		except:
+			pass
+
+	bReopenLlm = False # the growth and production screen of a colony is closed for a moment after Alt+Tab (see windowActivatedTradeWindow)
+	iReopenLlmWait = 0
+	iReopenLlmTries = 0
+
+	# the growth and production screen comes back over the city screen (from update, with its colony, see CvGrowthStatsScreen.closeForReopen)
+	def checkReopenLlm( self ):
+		if not self.bReopenLlm:
+			return
+		if self.iReopenLlmWait > 0:
+			self.iReopenLlmWait -= 1
+			return
+		if not CyInterface().isCityScreenUp():
+			# (the city screen is not there yet; not waited for ever: then the overview stays closed)
+			self.iReopenLlmTries += 1
+			if self.iReopenLlmTries > 240:
+				self.bReopenLlm = False
+				import CvGrowthStatsScreen
+				CvGrowthStatsScreen.g_FromCity = -1
+				CvGrowthStatsScreen.g_PresetCity = None
+			return
+		self.bReopenLlm = False
+		try:
+			# (shown at once: a popup waits while the city screen is up)
+			CvScreensInterface.growthStatsScreen.interfaceScreen()
 		except:
 			pass
 
@@ -14070,6 +14574,7 @@ class CvMainInterface:
 
 	def checkReopenTradeWindow( self ):
 		self.releaseTradeListEntry()
+		self.checkReopenLlm()
 		if self.tReopenTrade is None:
 			return
 		if self.iReopenWait > 0:
@@ -14258,6 +14763,66 @@ class CvMainInterface:
 		except:
 			pass
 		self.updateBuildingUpgradePanel()
+		self.updateAutomatedFollow()
+		return
+
+	# WTP: the game selects the next unit when a transport gets automated: the transport stays selected (the game does its
+	# selection change within a moment, so the transport is selected again during the first updates) and the camera follows it
+	def updateAutomatedFollow(self):
+		global g_LastSelUnit, g_LastSelAuto, g_FollowUnit, g_FollowTicks, g_FollowTurn, g_FollowX, g_FollowY
+		try:
+			iPlayer = gc.getGame().getActivePlayer()
+			if iPlayer == -1:
+				return
+			pPlayer = gc.getPlayer(iPlayer)
+			iRoutes = int(AutomateTypes.AUTOMATE_TRANSPORT_ROUTES)
+			iFull = int(AutomateTypes.AUTOMATE_TRANSPORT_FULL)
+			pSel = CyInterface().getHeadSelectedUnit()
+			iSel = -1
+			iSelAuto = -1
+			if pSel != None and not pSel.isNone() and pSel.getOwner() == iPlayer:
+				iSel = pSel.getID()
+				iSelAuto = int(pSel.getGroup().getAutomateType())
+
+			# the unit selected a moment ago got an automation of the transport menus
+			if g_LastSelUnit != -1 and g_LastSelAuto != iRoutes and g_LastSelAuto != iFull and g_LastSelUnit != g_FollowUnit:
+				pPrev = pPlayer.getUnit(g_LastSelUnit)
+				if pPrev != None and not pPrev.isNone():
+					iNow = int(pPrev.getGroup().getAutomateType())
+					if iNow == iRoutes or iNow == iFull:
+						g_FollowUnit = g_LastSelUnit
+						g_FollowTicks = 0
+						g_FollowTurn = gc.getGame().getGameTurn()
+						g_FollowX = -1
+						g_FollowY = -1
+
+			if g_FollowUnit != -1:
+				pFollow = pPlayer.getUnit(g_FollowUnit)
+				if pFollow == None or pFollow.isNone() or g_FollowTurn != gc.getGame().getGameTurn():
+					g_FollowUnit = -1
+				elif g_FollowTicks < 8:
+					g_FollowTicks += 1
+					if iSel != g_FollowUnit:
+						CyInterface().selectUnit(pFollow, True, False, True)
+						pFollow.centerCamera()
+						g_FollowX = pFollow.getX()
+						g_FollowY = pFollow.getY()
+					elif pFollow.getX() != g_FollowX or pFollow.getY() != g_FollowY:
+						pFollow.centerCamera()
+						g_FollowX = pFollow.getX()
+						g_FollowY = pFollow.getY()
+				elif iSel == g_FollowUnit:
+					if pFollow.getX() != g_FollowX or pFollow.getY() != g_FollowY:
+						pFollow.centerCamera()
+						g_FollowX = pFollow.getX()
+						g_FollowY = pFollow.getY()
+				else:
+					g_FollowUnit = -1 # another unit was selected: the following ends
+
+			g_LastSelUnit = iSel
+			g_LastSelAuto = iSelAuto
+		except:
+			pass
 		return
 
 	# Adds Mouse Over Help to General Widgets
@@ -14360,31 +14925,50 @@ class CvMainInterface:
 				return gc.getBuildInfo(iData2).getDescription()
 			elif iData1 == self.BUTTON_PRIVATE_BUILD:
 				return localText.getText("TXT_KEY_INTERFACE_PRIVATE_BUILD", (self.PRIVATE_BUILD_COST, self.PRIVATE_BUILD_RANGE))
+			elif iData1 == self.BUTTON_TRADE_ROUTE_MANAGER:
+				return localText.getText("TXT_KEY_INTERFACE_TRADE_ROUTE_MANAGER", ("Shift+Alt+L", ""));
+			elif iData1 == self.BUTTON_LLM_CITY:
+				return localText.getText("TXT_KEY_WTP_LLM_CITY_BUTTON", ())
+			elif iData1 in (self.BUTTON_EXPERT_AUTO_BUY, self.BUTTON_EXPERT_RESERVE_DOWN, self.BUTTON_EXPERT_RESERVE_UP):
+				return localText.getText("TXT_KEY_EXPERT_AUTO_BUY_HELP", (gc.getPlayer(gc.getGame().getActivePlayer()).countExpertQueueEuropeEntries(),))
 			elif iData1 == self.BUTTON_AUTO_ASSIGN_TARGET:
 				pCity = CyInterface().getHeadSelectedCity()
 				if pCity and pCity.isAutoAssignTarget():
 					return localText.getText("TXT_KEY_INTERFACE_AUTO_ASSIGN_TARGET_ON", ())
 				return localText.getText("TXT_KEY_INTERFACE_AUTO_ASSIGN_TARGET_OFF", ())
+			elif iData1 == self.BUTTON_TIP_LINE:
+				if CyInterface().isCityScreenUp() and self.isTradeWindowOpen():
+					# (in the city screen with the import / export window the game shows this text in a window of its own, over ours)
+					return u""
+				return self.getTipPediaHelp(iData2)
+			elif iData1 == self.BUTTON_MESSAGE_LINE or iData1 == self.BUTTON_MESSAGE_AUTO or iData1 == self.BUTTON_MESSAGE_WPS or iData1 == self.BUTTON_MESSAGE_WP:
+				# (the help of the message panel is a window beside the panel, see updateMessageScroll)
+				return u""
 			elif iData1 == VET_NEW_CAPACITY:
-				return localText.getText("TXT_KEY_NEW_STORAGE_CITY_SCREEN", ());
+				return localText.getText("TXT_KEY_NEW_STORAGE_CITY_SCREEN", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == NEW_HARBOUR_SYSTEM:
 				return localText.getText("TXT_KEY_CONCEPT_NEW_HARBOUR_SYSTEM", ());
 			elif iData1 == NEW_BARRACKS_SYSTEM:
 				return localText.getText("TXT_KEY_CONCEPT_NEW_BARRACKS_SYSTEM", ());
 			elif iData1 == HELP_TOTAL_HAPPINESS_POSITIVE:
-				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_POSITIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_POSITIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_HAPPINESS_NEGATIVE:
-				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_NEGATIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_NEGATIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_HAPPINESS_ZERO:
-				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_ZERO_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_HAPPINESS_ZERO_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_LAW_POSITIVE:
-				return localText.getText("TXT_KEY_TOTAL_LAW_POSITIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_LAW_POSITIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_LAW_NEGATIVE:
-				return localText.getText("TXT_KEY_TOTAL_LAW_NEGATIVE_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_LAW_NEGATIVE_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == HELP_TOTAL_LAW_ZERO:
-				return localText.getText("TXT_KEY_TOTAL_LAW_ZERO_EFFECTS", ());
+				return localText.getText("TXT_KEY_TOTAL_LAW_ZERO_EFFECTS", ()) + localText.getText("TXT_KEY_WTP_TIP_CLICK_COMPARE_LINE", ())
 			elif iData1 == TIMETEXT_ID:
 				return self.timeTextHelp()
+			elif iData1 == DATETEXT_ID:
+				# the tooltip of the date: like the one of the turn, then the settings of the game (difficulty, game speed, map), then the hint for the click
+				return self.timeTextHelp() + self.gameSettingsText() + localText.getText("TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT", ())
+			elif iData1 == TURNTIME_ID:
+				return self.turnTimeHelp()
 
 		return u""
 
@@ -14479,6 +15063,8 @@ class CvMainInterface:
 					return CyGame().getReplayMessageTurn(i) >= iTurn - 1
 		except:
 			pass
+		return True
+
 	def drawTurnTimeText( self, screen, xResolution, bClockOn ):
 		# (between the date and the clock, right aligned with the clock, 1440p; without the clock at its place)
 		try:
@@ -14497,6 +15083,24 @@ class CvMainInterface:
 		if tStats[2] <= 0:
 			return localText.getText("TXT_KEY_WTP_TURNTIME_HELP_NONE", ())
 		return localText.getText("TXT_KEY_WTP_TURNTIME_HELP", (self.formatTurnTime(tStats[0]), self.formatTurnTime(tStats[1]), tStats[2], tStats[3]))
+
+	# WTP: the settings of the running game for the tooltip of the date: difficulty, game speed, map (script and size), version of the mod; the texts are the ones of the
+	# victory screen (TXT_KEY_SETTINGS_...)
+	def gameSettingsText(self):
+		player = gc.getPlayer(gc.getGame().getActivePlayer())
+		szText = u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_DIFFICULTY", (gc.getHandicapInfo(player.getHandicapType()).getTextKey(),)) + u"\n"
+		szText += localText.getText("TXT_KEY_SETTINGS_GAME_SPEED", (gc.getGameSpeedInfo(gc.getGame().getGameSpeedType()).getTextKey(),)) + u"\n"
+		szText += unicode(gc.getMap().getMapScriptName()) + u", " + localText.getText("TXT_KEY_SETTINGS_MAP_SIZE", (gc.getWorldInfo(gc.getMap().getWorldSize()).getTextKey(),)) + u"\n"
+		# the version of the mod (text: release and WTP base) with the revision and the build date of the DLL (an older DLL without the functions: only "?")
+		try:
+			szRevision = gc.getGame().getModVersion()
+			szBuild = gc.getGame().getModBuildDate()
+		except:
+			szRevision = "?"
+			szBuild = "?"
+		szText += localText.getText("TXT_KEY_WTP_MODVERSION", (szRevision, szBuild)) + u"\n"
+		return szText
 
 	def timeTextHelp(self):
 		player = gc.getPlayer(gc.getGame().getActivePlayer())
@@ -14519,6 +15123,9 @@ class CvMainInterface:
 
 		if gc.getGame().isOption(GameOptionTypes.GAMEOPTION_NO_MORE_VARIABLES_HIDDEN):
 			szMessage += localText.getText("TXT_KEY_CURRENT_ERA", (gc.getEraInfo(player.getCurrentEra()).getText(),()))
+		if WTP_SHOW_TURN:
+			# WTP: the top right shows the turn number: the tooltip shows the date instead of the turn
+			szMessage = localText.getText("TXT_KEY_WTP_TIMETEXT_DATE", (unicode(CyGameTextMgr().getInterfaceTimeStr(gc.getGame().getActivePlayer())),))
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_IMMIGRATION_TITLE", ())
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_IMMIGRATION", (player.getCrossesStored(), player.immigrationThreshold(), gc.getYieldInfo(YieldTypes.YIELD_CROSSES).getChar(), player.getYieldRate(YieldTypes.YIELD_CROSSES)))
 		szMessage += localText.getText("TXT_KEY_TIMETEXT_REBELS_TITLE", ())

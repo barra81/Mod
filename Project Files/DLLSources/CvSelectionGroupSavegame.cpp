@@ -12,6 +12,7 @@ const bool defaultForceUpdate = false;
 const PlayerTypes defaultOwner = NO_PLAYER;
 const ActivityTypes defaultActivityType = ACTIVITY_AWAKE;
 const AutomateTypes defaultAutomateType = NO_AUTOMATE;
+const int defaultAutomateTurn = -1; // WTP: the turn the automation was switched on (-1: none, or unknown in a savegame of an older build)
 
 
 // 
@@ -27,6 +28,7 @@ enum SavegameVariableTypes
 	SelectionGroupSave_units,
 	SelectionGroupSave_missionQueue,
 	SelectionGroupSave_TradeRoutes,
+	SelectionGroupSave_AutomateTurn,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -44,6 +46,7 @@ const char* getSavedEnumNameSelectionGroup(SavegameVariableTypes eType)
 	case SelectionGroupSave_units: return "SelectionGroupSave_units";
 	case SelectionGroupSave_missionQueue: return "SelectionGroupSave_missionQueue";
 	case SelectionGroupSave_TradeRoutes: return "SelectionGroupSave_TradeRoutes";
+	case SelectionGroupSave_AutomateTurn: return "SelectionGroupSave_AutomateTurn";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -91,6 +94,7 @@ void CvSelectionGroup::read(CvSavegameReader reader)
 		case SelectionGroupSave_Owner: reader.Read(m_eOwner); break;
 		case SelectionGroupSave_ActivityType: reader.Read(m_eActivityType); break;
 		case SelectionGroupSave_AutomateType: reader.Read(m_eAutomateType); break;
+		case SelectionGroupSave_AutomateTurn: { int iAutomateTurn = defaultAutomateTurn; reader.Read(iAutomateTurn); setAutomateTurn(iAutomateTurn); break; } // WTP: ID and owner are saved before, the turn goes to the table
 		case SelectionGroupSave_units: reader.Read(m_units); break;
 		case SelectionGroupSave_missionQueue: reader.Read(m_missionQueue); break;
 		case SelectionGroupSave_TradeRoutes:
@@ -125,6 +129,7 @@ void CvSelectionGroup::write(CvSavegameWriter writer)
 	writer.Write(SelectionGroupSave_Owner, m_eOwner, defaultOwner);
 	writer.Write(SelectionGroupSave_ActivityType, m_eActivityType, defaultActivityType);
 	writer.Write(SelectionGroupSave_AutomateType, m_eAutomateType, defaultAutomateType);
+	writer.Write(SelectionGroupSave_AutomateTurn, getAutomateTurn(), defaultAutomateTurn);
 	writer.Write(SelectionGroupSave_units, m_units);
 	writer.Write(SelectionGroupSave_missionQueue, m_missionQueue);
 	int iSize = m_aTradeRoutes.size();

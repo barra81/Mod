@@ -125,6 +125,7 @@ public:
 	int getTotalLandScored();
 	int getGold();
 	int getMilitaryUpkeep(); // WTP
+	int getMilitaryUpkeepUnitCount(); // WTP: the units that the upkeep counts (the paid ones)
 	int getDomesticMarketIncome(); // WTP
 	void setPioneerPlan(int iX, int iY, int iBuild, int iPriority); // WTP
 	int getPioneerPlanBuild(int iX, int iY); // WTP
@@ -132,6 +133,7 @@ public:
 	bool startPrivateBuild(int iX, int iY, int iBuild); // WTP
 	void setGold(int iNewValue);
 	void changeGold(int iChange);
+	void changeGoldKind(int iChange, int iKind, int iPartner); // WTP: changeGold with the kind of the ledger (WTP_LEDGER_...) and the partner (-1: none)
 	int getAdvancedStartPoints();
 	void setAdvancedStartPoints(int iNewValue);
 	void changeAdvancedStartPoints(int iChange);
@@ -455,7 +457,22 @@ public:
 	int getExpertBuyReserve() const;
 	bool isExpertQueueTeachable(int iUnit) const;
 	python::list getExpertQueueStudentPlan() const;
+	std::wstring getTransportChartDataSum(const std::wstring& szUnitIds) const; // WTP: the figures for the diagrams of several transports added up
+	std::wstring getTransportStatsSumText(const std::wstring& szUnitIds) const; // WTP: the statistics of the listed own transports (unit IDs as text "12,40,7") added up, as marked text
+	void setTransportStatsRecent(bool bRecent) const; // WTP: the statistics texts and figures of the transports show the last turns (set back to False after the calls)
+	int getTransportStatsRecentStart() const; // WTP: the turn from which "the last turns" count
 	std::wstring getQuestListData() const; // WTP: the running quests for the quest list of the message panel: lines id<tab>start turn<tab>turn of the last change<tab>text (CvPlayer::getQuestListData)
+	std::wstring getTransportGoodHistoryData(const std::wstring& szUnitIds) const; // WTP: the history per good of these own transports added up: lines "turn<tab>good<tab>gold received, gold paid, value unloaded in colonies" (CvUnit::TG_...)
+	std::wstring getTransportDetailData(const std::wstring& szUnitIds, bool bRecent) const; // WTP: per good, per place, danger, history of these own transports added up (CvGameTextMgr.cpp wtpTransportDetailText)
+	std::wstring getUpkeepHistoryData() const; // WTP: lines "start turn\tgold paid\tunits (summed over the turns)\tturns" per block, the last line is the block that runs now
+	std::wstring getLedgerData() const; // WTP: the ledger of the treasury (window "Balance"), see CvPlayer::getLedgerText
+	std::wstring getLedgerTurnData(int iCity) const; // WTP: see CvPlayer::getLedgerTurnText
+	std::wstring getLedgerSplitData(int iDim, int iFromTurn, int iToTurn) const; // WTP: see CvPlayer::getLedgerSplitText
+	std::wstring getGoldTurnData() const; // WTP: the treasury turn by turn: one line "turn\ttreasury" per turn (0 = no value), oldest first
+	std::wstring getChainHistoryData() const; // WTP: history of the production chains of all colonies: first line "Y<tab>pairs" (raw material * NUM_YIELD_TYPES + product), then per turn "turn<tab>consumed and made per pair"
+	std::wstring getGrowthHistoryData() const; // WTP: growth and production history of the player: first line "Y<tab>good ids", then per turn "turn<tab>colonies, citizens, on plots, in buildings, without work, units outside the colonies (without goods in cargo slots)<tab>produced, consumed and stored per good (three numbers each)"
+	std::wstring getGoldHistoryData() const; // WTP: lines "start turn\ttreasury" per block (0 = no value), the last line is the block that runs now
+	python::list getTransportLossData(bool bRecent) const; // WTP: lost transports [ships, their cargo amount, its value, land transports, amount, value]
 	python::list getTransportKpi() const; // WTP: [trips without cargo, trips with cargo (last 20 turns), turns the longest waiting export was not fetched, its colony ID, its good, colonies whose store is full within 4 turns]
 	python::list getIncomingAssignJobs(int iCityID) const; // WTP: colonists on their way to a job in the city: (unit type, profession, city plot index or -1 for a building, unit ID)
 	int getExpertUnitForProfession(int iProfession) const;

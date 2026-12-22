@@ -6,18 +6,14 @@
 from CvPythonExtensions import *
 import CvUtil
 import CvScreenEnums
+import CvXlsx
 import time
 
 gc = CyGlobalContext()
 
 
 def logKey(szText):
-	try:
-		f = open("WTP_AmountKeys.log", "a")
-		f.write(szText + "\n")
-		f.close()
-	except:
-		pass
+	CvXlsx.appendLog("WTP_AmountKeys.log", szText)
 
 localText = CyTranslator()
 

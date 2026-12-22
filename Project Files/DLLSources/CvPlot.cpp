@@ -11121,7 +11121,7 @@ void CvPlot::doFort()
 							int iGoldRewardRandomBase = GC.getWILD_ANIMAL_REWARD_RANDOM_BASE();
 							int iGold = GC.getGameINLINE().getSorenRandNum(iGoldRewardRandomBase, "Animal Kill Reward");
 							OOS_LOG("Fort kill animal", iGold);
-							GET_PLAYER(FortOwner).changeGold(iGold);
+							{ WtpLedgerScope kLedger(WTP_LEDGER_EVENTS); GET_PLAYER(FortOwner).changeGold(iGold); } // WTP: the ledger of the treasury
 
 							szBuffer = gDLL->getText("TXT_KEY_FORT_IMPROVEMENT_KILLED_ANIMAL", iGold);
 							gDLL->UI().addPlayerMessage(FortOwner, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_GREEN, getX_INLINE(), getY_INLINE(), true, true);
@@ -11316,7 +11316,7 @@ void CvPlot::doMonastery()
 							int iGoldRewardRandomBase = GC.getDefineINT("MONASTERY_PRESENT_BASE");
 							int iGold = GC.getGameINLINE().getSorenRandNum(iGoldRewardRandomBase, "Monastery Present");
 							OOS_LOG("Monastery gold", iGold);
-							GET_PLAYER(MonasteryOwner).changeGold(iGold);
+							{ WtpLedgerScope kLedger(WTP_LEDGER_COLONY_OTHER); GET_PLAYER(MonasteryOwner).changeGold(iGold); } // WTP: the ledger of the treasury
 							pLoopUnit2->AI_setUnitAIState(UNITAI_STATE_RETURN_HOME);
 							szBuffer = gDLL->getText("TXT_KEY_MONASTERY_IMPROVEMENT_GOT_PRESENT", iGold);
 							gDLL->UI().addPlayerMessage(MonasteryOwner, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_GREEN, getX_INLINE(), getY_INLINE(), true, true);

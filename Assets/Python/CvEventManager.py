@@ -162,6 +162,8 @@ class CvEventManager:
 			CvUtil.EventCreateTradeRoute: ('CreateTradeRoute', self.__eventCreateTradeRouteApply, self.__eventCreateTradeRouteBegin),
 			CvUtil.EventEditTradeRoute: ('EditTradeRoute', self.__eventEditTradeRouteApply, self.__eventEditTradeRouteBegin),
 			CvUtil.EventDiploYieldAmount: ('DiploYieldAmount', self.__eventDiploYieldAmountApply, self.__eventDiploYieldAmountBegin),
+			CvUtil.EventRenameWaypoint: ('RenameWaypoint', self.__eventRenameWaypointApply, self.__eventRenameWaypointBegin),
+			CvUtil.EventRenameTransport: ('RenameTransport', self.__eventRenameTransportApply, self.__eventRenameTransportBegin),
 
 # Dale - AoD: AoDCheatMenu START
 			CvUtil.EventAoDCheatMenu: ('AoDCheatMenu', self.AoDCheatMenuApply, self.AoDCheatMenuBegin),
@@ -215,6 +217,18 @@ class CvEventManager:
 		return 0
 
 #################### ON EVENTS ######################
+	def isCityOrHarbourScreenUp(self):
+		# the city screen or one of the harbour screens (Europe, Africa, Port Royal) is open
+		try:
+			if CyInterface().isCityScreenUp():
+				return True
+			for screenObj in (CvScreensInterface.europeScreen, CvScreensInterface.africaScreen, CvScreensInterface.portroyalScreen):
+				if screenObj.getScreen().isActive():
+					return True
+		except:
+			pass
+		return False
+
 	def onKbdEvent(self, argsList):
 		'keypress handler - return 1 if the event was consumed'
 
@@ -312,6 +326,8 @@ class CvEventManager:
 					CvScreensInterface.yieldAmountScreen.handleKeyUp(int(key))
 				except:
 					pass
+			return 1
+
 		if (self.bAllowCheats):
 			# notify debug tools of input to allow it to override the control
 			argsList = (eventType,key,self.bCtrl,self.bShift,self.bAlt,mx,my,px,py,gc.getGame().isNetworkMultiPlayer())
@@ -349,6 +365,20 @@ class CvEventManager:
 			if (theKey == int(InputTypes.KB_T) and self.bCtrl and self.bShift and not self.bAlt):
 				CvScreensInterface.mainInterface.toggleHoverTip()
 				return 1
+
+			# WTP: Shift+Alt+L opens the Large Logistics Manager (the overview of all transports)
+			# (not in the city screen and not in the harbour screens of Europe, Africa and Port Royal: the key combination does nothing there)
+			if (theKey == int(InputTypes.KB_L) and self.bShift and self.bAlt and not self.bCtrl and not self.isCityOrHarbourScreenUp()):
+				try:
+					import CvTransportRoutesOverview
+					CvTransportRoutesOverview.g_FromHotkey = True
+					popupInfo = CyPopupInfo()
+					popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+					popupInfo.setText(u"showTransportRoutesOverview")
+					popupInfo.addPopup(gc.getGame().getActivePlayer())
+					return 1
+				except:
+					pass
 
 			if (theKey == int(InputTypes.KB_I) and self.bCtrl and not self.bShift and not self.bAlt):
 				CvScreensInterface.mainInterface.toggleTerritorialInfluence()
@@ -477,6 +507,14 @@ class CvEventManager:
 
 
 		return 0
+
+	# WTP: a change of the gold with its kind in the ledger of the treasury (window Balance, CvPlayer::noteLedger; iKind: WTP_LEDGER_..., iPartner: a player or -1).
+	# A DLL without the ledger: the plain change
+	def changeGoldLedger(self, player, iChange, iKind, iPartner):
+		if hasattr(player, "changeGoldKind"):
+			player.changeGoldKind(iChange, iKind, iPartner)
+		else:
+			player.changeGold(iChange)
 
 	def onModNetMessage(self, argsList):
 		'Called whenever CyMessageControl().sendModNetMessage() is called - this is all for you modders!'
@@ -648,6 +686,7 @@ class CvEventManager:
 		CyMap().calculateCanalAndChokePoints() # Super Forts
 
 		CvMarketBoom.checkMarketBoom()
+
 		# WTP: the landmark signs of a map made by the Random New World map script (signs can only be set once the game runs)
 		placeMapSigns = getattr(CvUtil, "placePendingMapSigns", None)
 		if placeMapSigns is not None:
@@ -1420,6 +1459,23 @@ class CvEventManager:
 		except:
 			pass
 
+	# WTP: the transport overview asks for the name of a transport (the popup is made there)
+	def __eventRenameTransportBegin(self, argsList):
+		return
+
+	def __eventRenameTransportApply(self, playerID, userData, popupReturn):
+		iUnitID = userData[0]
+		unit = gc.getPlayer(playerID).getUnit(iUnitID)
+		if unit is None or unit.isNone():
+			return
+		if popupReturn.getButtonClicked() != 0: # Cancel: the old name stays
+			return
+		newName = popupReturn.getEditBoxString(0).strip()
+		if (len(newName) > 25):
+			newName = newName[:25]
+		if len(newName) > 0 and newName != unit.getNameNoDesc():
+			unit.setName(newName)
+
 	def __eventEditUnitNameBegin(self, argsList):
 		pUnit = argsList
 		popup = CyPopup(CvUtil.EventEditUnitName, EventContextTypes.EVENTCONTEXT_ALL, True)
@@ -1513,12 +1569,13 @@ class CvEventManager:
 			CyGame().setAIAutoPlay(50)
 		iMoneyTree = 0
 		iMoneyTree = popupReturn.getSpinnerWidgetValue(int(1))
+		# (WTP: the gold of this menu counts as "other" in the ledger of the treasury, window Balance: kind 0)
 		if (iMoneyTree > 0):
-			iPlayer.changeGold(iMoneyTree)
+			self.changeGoldLedger(iPlayer, iMoneyTree, 0, -1)
 		if (autoIdx == 3):
-			iPlayer.changeGold(1000)
+			self.changeGoldLedger(iPlayer, 1000, 0, -1)
 		if (autoIdx == 4):
-			iPlayer.changeGold(5000)
+			self.changeGoldLedger(iPlayer, 5000, 0, -1)
 		return
 # Dale - AoD: AoDCheatMenu END
 
@@ -1560,14 +1617,14 @@ class CvEventManager:
 		elif iMode == SELL_SHIP_IN_EUROPE:
 			if (not transport.isNone() and not iSellPrice == -1):
 				transport.kill(False)
-				player.changeGold(iSellPrice)
+				self.changeGoldLedger(player, iSellPrice, 9, player.getParent()) # (WTP: the ledger of the treasury: units sold, kind 9 = WTP_LEDGER_UNITS)
 				CyInterface().setDirty(InterfaceDirtyBits.EuropeScreen_DIRTY_BIT, True)
 				CyInterface().setDirty(InterfaceDirtyBits.AfricaScreen_DIRTY_BIT, True)
 				CyInterface().setDirty(InterfaceDirtyBits.PortRoyalScreen_DIRTY_BIT, True)
 		elif iMode == LIFT_BOYCOTT_IN_EUROPE:
 			if (not iYield == -1 and (player.getGold() - iBoycottPrice) >= 0):
 				player.setYieldEuropeTradable(iYield, True)
-				player.changeGold(-iBoycottPrice)
+				self.changeGoldLedger(player, -iBoycottPrice, 16, player.getParent()) # (WTP: the ledger of the treasury: demands of the king, kind 16 = WTP_LEDGER_DEMANDS)
 				CyInterface().setDirty(InterfaceDirtyBits.EuropeScreen_DIRTY_BIT, True)
 				CyInterface().setDirty(InterfaceDirtyBits.AfricaScreen_DIRTY_BIT, True)
 				

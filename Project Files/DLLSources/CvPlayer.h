@@ -1211,6 +1211,39 @@ protected:
 	// expert queue - start
 	std::vector<ExpertQueueEntry> m_aExpertQueue;
 	int m_iExpertQueueNextID;
+	std::vector<int> m_aiTsLoss; // WTP: see noteTransportLost
+	std::vector<int> m_aiTsLossSnapCur;
+	std::vector<int> m_aiTsLossSnapPrev;
+	int m_iTsLossRecentBlock;
+	std::vector<int> m_aiGoldHistory; // WTP: see rollGoldHistory
+	int m_iGoldHistBlock;
+	std::vector<int> m_aiGsIds; // WTP: growth history (see wtpGrowthRecord)
+	std::vector<int> m_aiGsRows;
+	int m_iGsLastTurn;
+	std::vector<int> m_aiGcIds; // WTP: history of the production chains
+	std::vector<int> m_aiGcRows;
+	int m_iGcLastTurn;
+	std::vector<int> m_aiGoldTurns; // WTP: the treasury turn by turn, see rollGoldHistory
+	int m_iGoldTurnLast;
+	// WTP: the ledger (see noteLedger)
+	int m_iLedgerKinds; // the number of kinds of the counters (WTP_LEDGER_NUM; a save of an older version may have fewer: converted on load)
+	int m_iLedgerStart; // the first turn that was counted (-1: none yet)
+	std::vector<int> m_aiLedgerTotals; // 2 per kind: income, expenses (the whole game)
+	std::vector<int> m_aiLedgerTurns; // 2 * m_iLedgerKinds per turn, oldest first, the last row is the turn m_iLedgerTurnLast
+	int m_iLedgerTurnLast;
+	std::vector<int> m_aiLedgerEntries; // LEDGER_ENTRY per entry: kind, dim, key, income, expenses (the whole game), then income and expenses per block (0: the block that runs now)
+	int m_iLedgerBlock; // the block (turn / WTP_STATS_RECENT_BLOCK) of the block 0 of the entries (-1: none yet)
+	std::map<int, std::vector<int> > m_mapLedgerCityTurns; // city ID -> income and expenses per turn (the same rows as m_aiLedgerTurns)
+	mutable std::map<std::pair<int, int>, int> m_mapLedgerIndex; // (kind * WTP_LEDGER_DIMS + dim, key) -> the place of the entry (not saved, see getLedgerEntry)
+	int getLedgerEntry(int iKind, int iDim, int iKey);
+	void addLedger(int iKind, int iIncome, int iExpenses, int iCity, int iYield, int iPartner);
+	void ensureLedgerTurn();
+	void ensureLedgerBlock();
+	void convertLedgerKinds();
+	std::vector<int> m_aiUpkeepNow; // WTP: counters of the military upkeep paid (UPH_...), see noteMilitaryUpkeep
+	std::vector<int> m_aiUpkeepBase;
+	std::vector<int> m_aiUpkeepHistory;
+	int m_iUpkeepHistBlock;
 	bool m_bExpertAutoBuy;
 	int m_iExpertBuyReserve;
 	std::vector<std::pair<int, int> > m_aExpertQueueUnits; // (unit ID, turn it was bought in Europe; -1 = graduate)
@@ -1371,7 +1404,52 @@ protected:
 public:
 	bool isPayingMilitaryUpkeep() const; // WTP
 	int getMilitaryUpkeep() const;
+	int getMilitaryUpkeepUnitCount() const; // WTP: the units that the upkeep counts
 	// WTP: domestic market income of the last turn; gold stolen and earned through culture in this turn (one message)
+	// WTP: transports of the player killed or captured by an enemy (CvUnit::noteTransportLost; ships, then land transports: count, amount of the cargo, its value
+	// at the price of Europe), with the view of the last turns (see wtpStatsRecentStep)
+	enum { TSL_SEA_COUNT, TSL_SEA_AMOUNT, TSL_SEA_VALUE, TSL_LAND_COUNT, TSL_LAND_AMOUNT, TSL_LAND_VALUE, NUM_TSL };
+	void noteTransportLost(bool bSea, int iAmount, int iValue);
+	int getTransportLoss(int iIndex, bool bRecent) const;
+	void rollTransportLossStats();
+	// WTP: the treasury at the end of every block of WTP_STATS_HISTORY_BLOCK turns (the curve of the window of the markets and custom houses), the last
+	// WTP_STATS_HISTORY_BLOCKS blocks, oldest first; 0 = no value (the block was not seen). m_iGoldHistBlock: the block that runs now (-1: none yet)
+	const std::vector<int>& getGoldHistory() const { return m_aiGoldHistory; }
+	int getGoldHistoryBlock() const { return m_iGoldHistBlock; }
+	// The treasury turn by turn for the last WTP_STATS_GOLD_TURNS turns (oldest first, the last entry is the turn m_iGoldTurnLast; 0 = no value): the curve of the
+	// treasury in the window of the markets (the blocks of 5 turns would hide the peaks and lows)
+	const std::vector<int>& getGoldTurns() const { return m_aiGoldTurns; }
+	int getGoldTurnLast() const { return m_iGoldTurnLast; }
+	void rollGoldHistory();
+	// WTP: the ledger of the treasury (window "Balance"): every change of the gold (changeGold) with its kind (WTP_LEDGER_..., the scope that is set, see WtpLedgerScope),
+	// income and expenses apart. Only human players (also during the autoplay). Kept: the sums of the whole game per kind; one row per turn (income and expenses of every
+	// kind) for the last WTP_STATS_HISTORY_BLOCKS turns; per colony one pair (income, expenses) per turn for the same turns; and the split of every kind by colony, good and
+	// partner (the sums of the whole game and of the last LEDGER_BLOCKS blocks of WTP_STATS_RECENT_BLOCK turns, so the periods of the view of 20 to 100 turns are in it)
+	enum { LEDGER_BLOCKS = 11, LEDGER_ENTRY = 5 + 2 * LEDGER_BLOCKS };
+	bool isLedgerPlayer() const;
+	void noteLedger(int iChange); // from changeGold, with the scope that is set
+	// gold that is counted without a change of the treasury: the taxes of a sale (the sale counts with the taxes as income, the taxes as an expense of WTP_LEDGER_TAX), iNet:
+	// the gold that the player received, iTaxPercent: the tax rate of the sale
+	void noteLedgerTax(int iKind, int iNet, int iTaxPercent, int iCity, int iYield, int iPartner);
+	void rollLedger(); // the row of the turn (the start of the turn of the player)
+	std::wstring getLedgerText() const; // "S\tfirst turn", "K\tkind\tincome\texpenses" (the whole game)
+	std::wstring getLedgerTurnText(int iCity) const; // one line per turn: "turn\tincome\texpenses" of each kind (iCity -1), or of the colony
+	std::wstring getLedgerSplitText(int iDim, int iFromTurn, int iToTurn) const; // "kind\tkey\tincome\texpenses" (iFromTurn < 0: the whole game, else the blocks in the turns)
+	// WTP: growth and production history of the whole player (window "Growth and production", see wtpGrowthRecord): per turn GSP_... and per good the amount
+	// produced, consumed and stored (summed over the colonies, so that colonies that were lost or founded are in it too). Only human players (also during the autoplay).
+	// GSP_UNITS: the units outside the colonies without the goods in the cargo slots (they count as units too, see recordGrowthStats).
+	enum { GSP_COLONIES, GSP_POP, GSP_FIELD, GSP_BUILDING, GSP_IDLE, GSP_UNITS, GSP_SIZE };
+	void recordGrowthStats();
+	std::wstring getGrowthHistoryText() const;
+	std::wstring getChainHistoryText() const; // the production chains of all colonies added up (see CvCity::getChainNow)
+	// WTP: the military upkeep that was paid, per block of WTP_STATS_HISTORY_BLOCK turns (the window of the markets): gold paid, units counted (summed over the turns),
+	// turns counted. Only human players (also during the autoplay).
+	enum { UPH_GOLD, UPH_UNITS, UPH_TURNS, UPH_SIZE };
+	void noteMilitaryUpkeep(int iPaid, int iUnits);
+	void rollUpkeepHistory();
+	const std::vector<int>& getUpkeepHistory() const { return m_aiUpkeepHistory; }
+	int getUpkeepHistoryBlock() const { return m_iUpkeepHistBlock; }
+	int getUpkeepHistoryCurrent(int iValue) const;
 	int getDomesticMarketIncome() const { return m_iDomesticMarketIncome; }
 	void changeDomesticMarketIncome(int iChange) { m_iDomesticMarketIncome += iChange; }
 	void changeTurnCrimeGold(int iChange) { m_iTurnCrimeGold += iChange; }

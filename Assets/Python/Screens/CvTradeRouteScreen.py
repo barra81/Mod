@@ -7,6 +7,7 @@
 from CvPythonExtensions import *
 import CvUtil
 import CvScreenEnums
+import CvXlsx
 import WtpSearchComplete
 import WtpColors
 
@@ -104,12 +105,7 @@ def isNewWindowEnabled():
 		return False
 
 def logTrade(szText):
-	try:
-		f = open("WTP_TradeRoutes.log", "a")
-		f.write(szText + "\n")
-		f.close()
-	except:
-		pass
+	CvXlsx.appendLog("WTP_TradeRoutes.log", szText)
 
 # the favorite goods are stored in the script data of the player (saved with the game, valid for all cities): a marker
 # [[WTPFAV:TYPE_1,TYPE_2]] in the text (the random events keep their own markers in the same text, they are left alone)
@@ -696,7 +692,7 @@ class CvTradeRouteScreen:
 			pCity = self.getCity()
 			self.aYields = []
 			if pCity != None and not pCity.isNone():
-				self.aYields = [i for i in self.aAllYields if pCity.getYieldRate(i) > 0]
+				self.aYields = [i for i in self.aAllYields if pCity.calculateActualYieldProduced(i) > 0 and pCity.getYieldRate(i) > 0]
 		elif self.iView == VIEW_NEEDED:
 			pCity = self.getCity()
 			self.aYields = []

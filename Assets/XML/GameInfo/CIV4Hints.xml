@@ -262,18 +262,6 @@
 			<Description>TXT_KEY_HINT_INTERFACE_86</Description>
 		</HintInfo>
 		<HintInfo>
-			<Description>TXT_KEY_HINT_INTERFACE_83</Description>
-		</HintInfo>
-		<HintInfo>
-			<Description>TXT_KEY_HINT_INTERFACE_85</Description>
-		</HintInfo>
-		<HintInfo>
-			<Description>TXT_KEY_HINT_INTERFACE_82</Description>
-		</HintInfo>
-		<HintInfo>
-			<Description>TXT_KEY_HINT_INTERFACE_84</Description>
-		</HintInfo>
-		<HintInfo>
 			<Description>TXT_KEY_HINT_INTERFACE_87</Description>
 		</HintInfo>
 		<HintInfo>
@@ -284,6 +272,15 @@
 		</HintInfo>
 		<HintInfo>
 			<Description>TXT_KEY_HINT_INTERFACE_90</Description>
+		</HintInfo>
+		<HintInfo>
+			<Description>TXT_KEY_HINT_INTERFACE_68</Description>
+		</HintInfo>
+		<HintInfo>
+			<Description>TXT_KEY_HINT_INTERFACE_91</Description>
+		</HintInfo>
+		<HintInfo>
+			<Description>TXT_KEY_HINT_INTERFACE_92</Description>
 		</HintInfo>
 		<HintInfo>
 			<Description>TXT_KEY_HINT_INTERFACE_93</Description>
@@ -383,9 +380,6 @@
 		</HintInfo>
 		<HintInfo>
 			<Description>TXT_KEY_HINT_21</Description>
-		</HintInfo>
-		<HintInfo>
-			<Description>TXT_KEY_HINT_INTERFACE_91</Description>
 		</HintInfo>
 		<HintInfo>
 			<Description>TXT_KEY_HINT_22</Description>

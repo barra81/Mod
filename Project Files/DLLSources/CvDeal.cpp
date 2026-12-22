@@ -682,8 +682,8 @@ bool CvDeal::startTrade(TradeData trade, PlayerTypes eFromPlayer, PlayerTypes eT
 		{
 			int iGold = trade.m_iData1;
 			OOS_LOG("deal move gold", iGold);
-			GET_PLAYER(eFromPlayer).changeGold(-iGold);
-			GET_PLAYER(eToPlayer).changeGold(iGold * GET_PLAYER(eToPlayer).getExtraTradeMultiplier(eFromPlayer) / 100);
+			{ WtpLedgerScope kLedger(GET_PLAYER(eToPlayer).isNative() ? WTP_LEDGER_NATIVES : WTP_LEDGER_DIPLOMACY, -1, -1, eToPlayer); GET_PLAYER(eFromPlayer).changeGold(-iGold); } // WTP: the ledger of the treasury
+			{ WtpLedgerScope kLedger(GET_PLAYER(eFromPlayer).isNative() ? WTP_LEDGER_NATIVES : WTP_LEDGER_DIPLOMACY, -1, -1, eFromPlayer); GET_PLAYER(eToPlayer).changeGold(wtpTradeGoldNoted(GET_PLAYER(eToPlayer), iGold, eFromPlayer, 3)); } // WTP: the ledger of the treasury - WTP: the gold of the deal with the AI trade bonus, noted for WTP_AiStats.txt
 			GET_PLAYER(eFromPlayer).AI_changeGoldTradedTo(eToPlayer, iGold);
 
 			for (int i = 0; i < GC.getNumFatherPointInfos(); ++i)

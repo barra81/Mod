@@ -12545,6 +12545,7 @@ bool CvUnitAI::AI_breakAutomation()
 		if (!isIgnoreDanger())
 		{
 			bBreak = true;
+			noteTransportDangerStop(); // WTP: statistics of the transport
 		}
 		// TAC - Trade Routes Advisor - koma13 - END
 	}

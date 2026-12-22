@@ -527,6 +527,9 @@ void CvCity::doTurn()
 
 	PROFILE_FUNC();
 
+	rollMarketStats(); // WTP: statistics of the market and the custom house
+	recordGrowthStats(); // WTP: growth and production history
+
 	// WTP: siege: it ends when the besiegers are gone, too few or weaker than the soldiers in the city (checked at the end of
 	// the owner's turn, so besiegers killed in that turn do not count any more); while it lasts the defense does not recover
 	// and the besiegers wear it down by SIEGE_DEFENSE_DAMAGE_PER_TURN percent each turn
@@ -3090,6 +3093,7 @@ bool CvCity::buyMissingYields()
 		}
 	}
 	OOS_LOG_3("BuyMissingYields", CvString(getName()).c_str(), iPrice);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_BUILDING, getID()); GET_PLAYER(getOwnerINLINE()).changeGold(-iPrice); } // WTP: the ledger of the treasury
 	return true;
 }
 
@@ -3160,7 +3164,7 @@ void CvCity::hurry(HurryTypes eHurry)
 	}
 	// TAC - AI Military Buildup - koma13 - END
 	OOS_LOG_3("Hurry", CvString(getName()).c_str(), getID());
-	GET_PLAYER(getOwnerINLINE()).changeGold(-iHurryGold);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_BUILDING, getID()); GET_PLAYER(getOwnerINLINE()).changeGold(-iHurryGold); } // WTP: the ledger of the treasury
 	GET_PLAYER(getOwnerINLINE()).AI_changeHurrySpending(iHurryGold);
 	changePopulation(-iHurryPopulation);
 
@@ -8589,7 +8593,7 @@ void CvCity::doGrowth()
 							CvString(getName()).c_str(),
 							iGoldToPayedForStarvationDonation);
 
-						kPlayer.changeGold(-iGoldToPayedForStarvationDonation);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iGoldToPayedForStarvationDonation); } // WTP: the ledger of the treasury
 						changeFood(iFoodReceivedForStarvationDonation);
 
 						gDLL->UI().addPlayerMessage(
@@ -8635,11 +8639,11 @@ void CvCity::doGrowth()
 
 					if (iGold > iGoldForAI)
 					{
-						kPlayer.changeGold(-iGoldForAI);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iGoldForAI); } // WTP: the ledger of the treasury
 					}
 					else
 					{
-						kPlayer.changeGold(-iGold);
+						{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iGold); } // WTP: the ledger of the treasury
 					}
 
 					changeFood(iFoodReceivedForStarvationDonation);
@@ -9044,6 +9048,10 @@ void CvCity::doYields()
 			{
 				iDomesticMarketGold += aiSaleProfit[eSold]; // WTP: buy log of the AI
 				aiYields[eSold] -= aiSold[eSold];
+				{ WtpLedgerScope kLedger(WTP_LEDGER_MARKET, getID(), eSold); GET_PLAYER(getOwnerINLINE()).changeGold(aiSaleProfit[eSold]); } // WTP: the ledger of the treasury
+				addMarketStat(eSold, MS_MARKET_AMOUNT, aiSold[eSold]); // WTP: statistics of the market
+				addMarketStat(eSold, MS_MARKET_GOLD, aiSaleProfit[eSold]);
+				wtpAiStatsIncome(getOwnerINLINE(), 2, aiSaleProfit[eSold]); // WTP: noted for WTP_AiStats.txt
 				GET_PLAYER(getOwnerINLINE()).changeDomesticMarketIncome(aiSaleProfit[eSold]); // WTP: shown below the gold
 			}
 		}
@@ -9216,8 +9224,7 @@ void CvCity::doYields()
 					{
 						CvPlayer& kPlayerEurope = GET_PLAYER(GET_PLAYER(getOwnerINLINE()).getParent());
 						OOS_LOG_3("doYields", CvString(getName()).c_str(), iProfit);
-						GET_PLAYER(getOwnerINLINE()).changeGold(iProfit * GET_PLAYER(getOwnerINLINE()).getExtraTradeMultiplier(kPlayerEurope.getID()) / 100);
-						GET_PLAYER(getOwnerINLINE()).changeGold(wtpTradeGoldNoted(GET_PLAYER(getOwnerINLINE()), iProfit, kPlayerEurope.getID(), 1)); // WTP: the gold of the sale with the AI trade bonus, noted for WTP_AiStats.txt
+						{ WtpLedgerScope kLedger(bHasUnlockedTradeSettings ? WTP_LEDGER_CUSTOM_HOUSE : WTP_LEDGER_OVERFLOW, getID(), eYield, kPlayerEurope.getID()); GET_PLAYER(getOwnerINLINE()).changeGold(wtpTradeGoldNoted(GET_PLAYER(getOwnerINLINE()), iProfit, kPlayerEurope.getID(), 1)); GET_PLAYER(getOwnerINLINE()).noteLedgerTax(bHasUnlockedTradeSettings ? WTP_LEDGER_CUSTOM_HOUSE : WTP_LEDGER_OVERFLOW, iProfit, GET_PLAYER(getOwnerINLINE()).getTaxRate(), getID(), eYield, kPlayerEurope.getID()); } // WTP: the ledger of the treasury - WTP: the gold of the sale with the AI trade bonus, noted for WTP_AiStats.txt
 
 						int iDiscountedLoss = iOverflowYieldSellPercent * iLoss / 100;
 						// WTP: called on the city owner so the tax score is credited to the colony that actually sold (a shared king can have several
@@ -9240,6 +9247,12 @@ void CvCity::doYields()
 
 							// R&R, ray, adjustment for less Custom House messages
 							iCustomHouseProfit = iCustomHouseProfit + iProfit;
+							addMarketStat(eYield, MS_CUSTOM_AMOUNT, iLoss); // WTP: statistics of the custom house
+							addMarketStat(eYield, MS_CUSTOM_GOLD, iProfit);
+							if (BestPort == TRADE_LOCATION_AFRICA)
+							{
+								addMarketStat(eYield, MS_CUSTOM_AFRICA_GOLD, iProfit);
+							}
 							//CvWString szBuffer = gDLL->getText("TXT_KEY_GOODS_SOLD_CUSTOM_HOUSE", iLoss, GC.getYieldInfo(eYield).getChar(), getNameKey(), iProfit);
 							//gDLL->getInterfaceIFace()->addMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_BUILD_BANK", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYield).getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_WHITE"), getX_INLINE(), getY_INLINE(), true, true);
 						}
@@ -9247,12 +9260,16 @@ void CvCity::doYields()
 						{
 							szSurplusSoldYields.append(CvWString::format(L"%c", GC.getYieldInfo(eYield).getChar()));
 							iSurplusSoldGold += iProfit;
+							addMarketStat(eYield, MS_SURPLUS_AMOUNT, iLoss); // WTP: statistics of the surplus
+							addMarketStat(eYield, MS_SURPLUS_GOLD, iProfit);
 						}
 						// R&R, ray , Changes to Custom House - END
 					}
 					else
 					{
 						szSurplusLostYields.append(CvWString::format(L"%c", GC.getYieldInfo(eYield).getChar()));
+						addMarketStat(eYield, MS_LOST_AMOUNT, iLoss); // WTP: statistics of the lost surplus (its value at the price of Europe)
+						addMarketStat(eYield, MS_LOST_VALUE, GET_PLAYER(getOwnerINLINE()).getSellToEuropeProfit(eYield, iLoss));
 					}
 					}
 				}
@@ -9756,7 +9773,9 @@ void CvCity::doNativeTradePost()
 			// WTP: the treasure goes to the waypoint of the settlement, the message tells it
 			const CvWString szWaypoint = GET_PLAYER(ePlayer).sendUnitToNativeWaypoint(pTreasure, this);
 			if (!szWaypoint.empty())
+			{
 				szBuffer += L" " + szWaypoint;
+			}
 			WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, pTreasure->getButton(), COLOR_WHITE, true, true);
 			WtpHudMessages::setTop(false);
@@ -12114,6 +12133,7 @@ void CvCity::doCityCrime()
 	if (kPlayer.getGold() > iGoldStolen)
 	{
 		OOS_LOG_3("Crime", CvString(getName()).c_str(), iGoldStolen);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_LOSSES, getID()); kPlayer.changeGold(-iGoldStolen); } // WTP: the ledger of the treasury
 		// WTP: one message per turn for all colonies (CvPlayer::doTurn)
 		kPlayer.changeTurnCrimeGold(iGoldStolen);
 
@@ -14609,7 +14629,8 @@ bool CvCity::educateStudent(int iUnitId, UnitTypes eUnit, CvUnit** ppNewUnit)
 
 	setEducationThresholdMultiplier((getEducationThresholdMultiplier() * (100 + GC.getEDUCATION_THRESHOLD_INCREASE())) / 100);
 	OOS_LOG_3("educateStudent", CvString(getName()).c_str(), iPrice);
-	kPlayer.changeGold(-iPrice);
+	{ WtpLedgerScope kLedger(WTP_LEDGER_TRAINING, getID()); kPlayer.changeGold(-iPrice); } // WTP: the ledger of the treasury
+
 	// WTP: the place the graduate left in the school is taken again by a free colonist on the colony plot (human players; the same for a
 	// graduation by hand and one of the expert queue). The message of the graduation says how many moved up.
 	const int iRefilled = kPlayer.isHuman() ? wtpRefillSchool(pLearnUnit) : 0;
@@ -17034,7 +17055,7 @@ void CvCity::doEntertainmentBuildings()
 	if (highestLevelEntertainmentBuilding != NO_BUILDING && iGoldthroughCulture > 0)
 	{
 		OOS_LOG_3("Entertainment building", CvString(getName()).c_str(), iGoldthroughCulture);
-		GET_PLAYER(getOwnerINLINE()).changeGold(iGoldthroughCulture);
+		{ WtpLedgerScope kLedger(WTP_LEDGER_COLONY_OTHER, getID()); GET_PLAYER(getOwnerINLINE()).changeGold(iGoldthroughCulture); } // WTP: the ledger of the treasury
 		GET_PLAYER(getOwnerINLINE()).changeTurnCultureGold(iGoldthroughCulture); // WTP: one message per turn (CvPlayer::doTurn)
 
 		//CvWString szBuffer = gDLL->getText("TXT_KEY_GOLD_BY_ENTERTAINMENT", GC.getBuildingInfo(highestLevelEntertainmentBuilding).getDescription(), getNameKey(), iGoldthroughCulture);
@@ -17537,3 +17558,424 @@ bool CvCity::getAutoMarketImportLevels(YieldTypes eYield, int& iMaintainLevel, i
 	return false;
 }
 
+// WTP: the statistics of the market and the custom house (see CvCity.h getMarketStat)
+void CvCity::addMarketStat(YieldTypes eYield, int iMs, int iChange)
+{
+	// (only the colonies of human players, also during the autoplay (m_bDisableHuman): the window shows no others, and the AI would only cost memory and time)
+	if (isNative() || !GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay() || eYield < 0 || eYield >= NUM_YIELD_TYPES || iMs < 0 || iMs >= NUM_MS || iChange == 0)
+	{
+		return;
+	}
+	if (m_aiMarketStats.empty())
+	{
+		m_aiMarketStats.assign(NUM_YIELD_TYPES * NUM_MS, 0);
+		m_aiMgBase.assign(MG_SIZE * NUM_YIELD_TYPES, 0); // (the history of the sales per good counts from the first sale)
+	}
+	m_aiMarketStats[eYield * NUM_MS + iMs] += iChange;
+}
+
+int CvCity::getMarketStat(YieldTypes eYield, int iMs, int iWindowTurns) const
+{
+	if (m_aiMarketStats.empty() || eYield < 0 || eYield >= NUM_YIELD_TYPES || iMs < 0 || iMs >= NUM_MS)
+	{
+		return 0;
+	}
+	int iValue = m_aiMarketStats[eYield * NUM_MS + iMs];
+	if (iWindowTurns > 0)
+	{
+		iValue -= getMarketSnapStat(eYield, iMs, iWindowTurns);
+	}
+	return iValue;
+}
+
+// the counter at the start of the block that lies iWindowTurns turns (in whole blocks of WTP_STATS_RECENT_BLOCK) before the block of now: the window covers that many turns
+// plus the part of the block that has passed. The snapshots in m_aiMsSnapRing: [block, number of goods, per good: the good and its NUM_MS numbers], the goods without numbers
+// are left out. Without a snapshot of that block (a colony that is younger, or a savegame from before the snapshots) the nearest older one counts, or else the oldest one
+// (for a younger colony its first one, taken when its counting began), and without any snapshot zero
+int CvCity::getMarketSnapStat(YieldTypes eYield, int iMs, int iWindowTurns) const
+{
+	const int iBase = std::max(0, GC.getGameINLINE().getGameTurn() / WTP_STATS_RECENT_BLOCK - iWindowTurns / WTP_STATS_RECENT_BLOCK);
+	int iFound = -1; // the start of the snapshot that counts
+	int iFoundBlock = -1;
+	int iIndex = 0;
+	const int iSize = (int)m_aiMsSnapRing.size();
+	while (iIndex + 2 <= iSize)
+	{
+		const int iBlock = m_aiMsSnapRing[iIndex];
+		// the better one: the latest at or before the base block; as long as there is none the oldest
+		bool bBetter = (iFound < 0);
+		if (!bBetter)
+		{
+			bBetter = (iFoundBlock <= iBase) ? (iBlock <= iBase && iBlock > iFoundBlock) : (iBlock <= iBase || iBlock < iFoundBlock);
+		}
+		if (bBetter)
+		{
+			iFound = iIndex;
+			iFoundBlock = iBlock;
+		}
+		iIndex += 2 + m_aiMsSnapRing[iIndex + 1] * (1 + NUM_MS);
+	}
+	if (iFound < 0)
+	{
+		return 0;
+	}
+	const int iGoods = m_aiMsSnapRing[iFound + 1];
+	for (int i = 0; i < iGoods; ++i)
+	{
+		const int iStart = iFound + 2 + i * (1 + NUM_MS);
+		if (iStart + NUM_MS < iSize && m_aiMsSnapRing[iStart] == (int)eYield)
+		{
+			return m_aiMsSnapRing[iStart + 1 + iMs];
+		}
+	}
+	return 0;
+}
+
+// adds the snapshot of the counters (piData: iYields goods with iNums numbers each, in the order of the goods) of the block to the ring: only the goods with numbers, and the snapshots of the
+// blocks that are further back than the longest window of the view (10 blocks) leave it
+void CvCity::addMarketSnapshot(int iBlock, const int* piData, int iYields, int iNums)
+{
+	std::vector<int> aiGoods;
+	int iGoods = 0;
+	for (int iYield = 0; iYield < iYields; ++iYield)
+	{
+		bool bAny = false;
+		for (int iMs = 0; iMs < iNums && !bAny; ++iMs)
+		{
+			bAny = (piData[iYield * iNums + iMs] != 0);
+		}
+		if (!bAny)
+		{
+			continue;
+		}
+		aiGoods.push_back(iYield);
+		for (int iMs = 0; iMs < NUM_MS; ++iMs)
+		{
+			aiGoods.push_back(iMs < iNums ? piData[iYield * iNums + iMs] : 0);
+		}
+		++iGoods;
+	}
+	m_aiMsSnapRing.push_back(iBlock);
+	m_aiMsSnapRing.push_back(iGoods);
+	m_aiMsSnapRing.insert(m_aiMsSnapRing.end(), aiGoods.begin(), aiGoods.end());
+	// the old ones out (the ring is cut at the start of a snapshot)
+	int iIndex = 0;
+	while (iIndex + 2 <= (int)m_aiMsSnapRing.size() && m_aiMsSnapRing[iIndex] < iBlock - 10)
+	{
+		iIndex += 2 + m_aiMsSnapRing[iIndex + 1] * (1 + NUM_MS);
+	}
+	if (iIndex > 0)
+	{
+		m_aiMsSnapRing.erase(m_aiMsSnapRing.begin(), m_aiMsSnapRing.begin() + std::min(iIndex, (int)m_aiMsSnapRing.size()));
+	}
+}
+
+void CvCity::getMarketHistoryNow(std::vector<int>& aiNow) const
+{
+	aiNow.assign(MSH_SIZE, 0);
+	if (m_aiMarketStats.empty())
+	{
+		return;
+	}
+	for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+	{
+		const int* piStats = &m_aiMarketStats[iYield * NUM_MS];
+		aiNow[MSH_MARKET] += piStats[MS_MARKET_GOLD];
+		aiNow[MSH_CUSTOM] += piStats[MS_CUSTOM_GOLD];
+		aiNow[MSH_SURPLUS] += piStats[MS_SURPLUS_GOLD];
+		aiNow[MSH_LOST] += piStats[MS_LOST_VALUE];
+	}
+}
+
+void CvCity::getMarketAmountHistoryNow(std::vector<int>& aiNow) const
+{
+	aiNow.assign(MSA_SIZE, 0);
+	if (m_aiMarketStats.empty())
+	{
+		return;
+	}
+	for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+	{
+		const int* piStats = &m_aiMarketStats[iYield * NUM_MS];
+		aiNow[MSA_MARKET] += piStats[MS_MARKET_AMOUNT];
+		aiNow[MSA_CUSTOM] += piStats[MS_CUSTOM_AMOUNT];
+		aiNow[MSA_SURPLUS] += piStats[MS_SURPLUS_AMOUNT];
+		aiNow[MSA_LOST] += piStats[MS_LOST_AMOUNT];
+	}
+}
+
+int CvCity::getMarketAmountHistoryCurrent(int iValue) const
+{
+	if (iValue < 0 || iValue >= MSA_SIZE)
+	{
+		return 0;
+	}
+	std::vector<int> aiNow;
+	getMarketAmountHistoryNow(aiNow);
+	return aiNow[iValue] - (iValue < (int)m_aiMsAmtHistBase.size() ? m_aiMsAmtHistBase[iValue] : 0);
+}
+
+int CvCity::getMarketHistoryCurrent(int iValue) const
+{
+	if (iValue < 0 || iValue >= MSH_SIZE)
+	{
+		return 0;
+	}
+	std::vector<int> aiNow;
+	getMarketHistoryNow(aiNow);
+	return aiNow[iValue] - (iValue < (int)m_aiMsHistBase.size() ? m_aiMsHistBase[iValue] : 0);
+}
+
+// WTP: the citizens and the production of this turn for the window "Growth and production": the citizens working on plots (field), in buildings, the others
+// (no work), and per good the amount that the city produces per turn (raw production with the modifier of the city), the amount that it consumes per turn
+// and the amount in its warehouse
+// WTP: produced and consumed of a yield per turn for the growth history (window of the growth, CvGrowthStatsScreen). The goods: the real output with all modifiers and what
+// the professions (and the citizens: food) really consume (getGrowthActualYields). Happiness, law and health are what the colony counts with: the whole happiness against the whole unhappiness, the
+// law against the crime, the health (healers, central plot, resources) against the negative health from the population; the surplus is then the net of the colony
+// what the colony really produces and consumes per turn, as the city screen counts it (calculateNetYields): the production with all modifiers of the city, cut where a
+// profession lacks its raw material or where a passthrough good has no animals; the consumption of the professions that really work. Per yield: the produced amounts
+// (index = yield) and then the consumed ones (index = NUM_YIELD_TYPES + yield). calculateNetYields gives the net rate (produced with its modifier minus consumed; the stored
+// amount is taken off at its end), so the produced amount is the net rate plus the consumed one (it is the same whichever modifier the cut professions and the
+// passthrough goods use)
+void CvCity::getGrowthActualYields(std::vector<int>& aiActual) const
+{
+	int aiNet[NUM_YIELD_TYPES];
+	int aiProduced[NUM_YIELD_TYPES];
+	int aiConsumed[NUM_YIELD_TYPES];
+	calculateNetYields(aiNet, aiProduced, aiConsumed, false);
+	aiActual.assign(2 * NUM_YIELD_TYPES, 0);
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		aiActual[NUM_YIELD_TYPES + eYield] = std::max(0, aiConsumed[eYield]);
+		aiActual[eYield] = std::max(0, aiNet[eYield] + aiConsumed[eYield]);
+	}
+	// the culture of the colony also has the part of the population (a third of the citizens, see getCultureRate): "Total Culture" of the tooltip
+	const YieldTypes eCulture = (YieldTypes)GC.getDefineINT("CULTURE_YIELD");
+	if (eCulture != NO_YIELD && !isNative())
+	{
+		aiActual[eCulture] += getPopulation() / 3;
+	}
+}
+
+void CvCity::getGrowthYieldFigures(YieldTypes eYield, int& iProduced, int& iConsumed, const std::vector<int>* paiActual) const
+{
+	if (eYield == YIELD_HAPPINESS)
+	{
+		iProduced = getCityHappiness();
+		iConsumed = getCityUnHappiness();
+		return;
+	}
+	if (eYield == YIELD_LAW)
+	{
+		iProduced = getCityLaw();
+		iConsumed = getCityCrime();
+		return;
+	}
+	if (eYield == YIELD_HEALTH)
+	{
+		const int iPlus = calculateNetYield(YIELD_HEALTH) + getCityHealthChangeFromCentralPlot() + getCityHealthChangeFromRessourcesInCityRadius();
+		iProduced = std::max(0, iPlus);
+		iConsumed = getCityHealthChangeFromPopulation() + std::max(0, -iPlus);
+		return;
+	}
+	// (the real output of the colony, not the base production times the modifier: see getGrowthActualYields; callers that ask for all yields give the list)
+	if (isOccupation())
+	{
+		iProduced = 0;
+		iConsumed = 0;
+		return;
+	}
+	std::vector<int> aiOwn;
+	if (paiActual == NULL)
+	{
+		getGrowthActualYields(aiOwn);
+		paiActual = &aiOwn;
+	}
+	iProduced = (*paiActual)[eYield];
+	iConsumed = (*paiActual)[NUM_YIELD_TYPES + eYield];
+}
+
+void CvCity::recordGrowthStats()
+{
+	if (isNative() || !GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay())
+	{
+		return;
+	}
+	std::vector<int> aiFixed(GS_SIZE, 0);
+	for (size_t i = 0; i < m_aPopulationUnits.size(); ++i)
+	{
+		const CvUnit* pUnit = m_aPopulationUnits[i];
+		if (pUnit == NULL)
+		{
+			continue;
+		}
+		++aiFixed[GS_POP];
+		const ProfessionTypes eProfession = pUnit->getProfession();
+		if (eProfession == NO_PROFESSION || !GC.getProfessionInfo(eProfession).isCitizen())
+		{
+			++aiFixed[GS_IDLE];
+		}
+		else if (GC.getProfessionInfo(eProfession).isWorkPlot())
+		{
+			++aiFixed[GS_FIELD];
+		}
+		else
+		{
+			++aiFixed[GS_BUILDING];
+		}
+	}
+	std::vector<int> aiYields(3 * NUM_YIELD_TYPES, 0); // produced, consumed, stored
+	std::vector<int> aiActual;
+	getGrowthActualYields(aiActual);
+	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
+	{
+		getGrowthYieldFigures(eYield, aiYields[eYield], aiYields[NUM_YIELD_TYPES + eYield], &aiActual);
+		aiYields[2 * NUM_YIELD_TYPES + eYield] = getYieldStored(eYield);
+	}
+	wtpGrowthRecord(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GC.getGameINLINE().getGameTurn(), aiFixed, 3, aiYields);
+	std::vector<int> aiChains;
+	getChainNow(aiChains, &aiActual);
+	wtpGrowthRecord(m_aiGcIds, m_aiGcRows, m_iGcLastTurn, GC.getGameINLINE().getGameTurn(), std::vector<int>(), 2, aiChains, NUM_YIELD_TYPES * NUM_YIELD_TYPES);
+}
+
+// the production chains of this turn: every citizen whose profession consumes a good and makes another one adds the input that it consumes and the output that it makes
+// (with the modifier of the city) to the pair raw material -> product
+void CvCity::getChainNow(std::vector<int>& aiChains, const std::vector<int>* paiActual) const
+{
+	const int iKeys = NUM_YIELD_TYPES * NUM_YIELD_TYPES;
+	aiChains.assign(2 * iKeys, 0);
+	if (isOccupation())
+	{
+		return;
+	}
+	for (size_t i = 0; i < m_aPopulationUnits.size(); ++i)
+	{
+		const CvUnit* pUnit = m_aPopulationUnits[i];
+		if (pUnit == NULL || pUnit->getProfession() == NO_PROFESSION)
+		{
+			continue;
+		}
+		const ProfessionTypes eProfession = pUnit->getProfession();
+		const CvProfessionInfo& kProfession = GC.getProfessionInfo(eProfession);
+		if (kProfession.getNumYieldsConsumed() <= 0 || kProfession.getNumYieldsProduced() <= 0)
+		{
+			continue;
+		}
+		const int iInput = getProfessionInput(eProfession, pUnit);
+		const int iOutput = getProfessionOutput(eProfession, pUnit);
+		for (int iIn = 0; iIn < kProfession.getNumYieldsConsumed(); ++iIn)
+		{
+			const int iRaw = kProfession.getYieldsConsumed(iIn);
+			for (int iOut = 0; iOut < kProfession.getNumYieldsProduced(); ++iOut)
+			{
+				const int iProduct = kProfession.getYieldsProduced(iOut);
+				if (iRaw < 0 || iProduct < 0 || iRaw == iProduct)
+				{
+					continue;
+				}
+				const int iKey = iRaw * NUM_YIELD_TYPES + iProduct;
+				aiChains[iKey] += iInput;
+				aiChains[iKeys + iKey] += iOutput * getBaseYieldRateModifier((YieldTypes)iProduct) / 100;
+			}
+		}
+	}
+	// what really happens: a raw material that is short (the professions that use it are cut, see getGrowthActualYields) lets only the share of it that is really
+	// consumed through, the input and the output of the chains of that raw material are cut by the same share
+	std::vector<int> aiOwn;
+	if (paiActual == NULL)
+	{
+		getGrowthActualYields(aiOwn);
+		paiActual = &aiOwn;
+	}
+	for (int iRaw = 0; iRaw < NUM_YIELD_TYPES; ++iRaw)
+	{
+		const int iPlanned = getRawYieldConsumed((YieldTypes)iRaw);
+		const int iActual = (*paiActual)[NUM_YIELD_TYPES + iRaw];
+		if (iPlanned <= 0 || iActual >= iPlanned)
+		{
+			continue;
+		}
+		for (int iProduct = 0; iProduct < NUM_YIELD_TYPES; ++iProduct)
+		{
+			const int iKey = iRaw * NUM_YIELD_TYPES + iProduct;
+			aiChains[iKey] = aiChains[iKey] * iActual / iPlanned;
+			aiChains[iKeys + iKey] = aiChains[iKeys + iKey] * iActual / iPlanned;
+		}
+	}
+}
+
+std::wstring CvCity::getChainHistoryText() const
+{
+	return std::wstring(wtpGrowthText(m_aiGcIds, m_aiGcRows, m_iGcLastTurn, 0, 2).GetCString());
+}
+
+std::wstring CvCity::getGrowthHistoryText() const
+{
+	return std::wstring(wtpGrowthText(m_aiGsIds, m_aiGsRows, m_iGsLastTurn, GS_SIZE, 3).GetCString());
+}
+
+void CvCity::rollMarketStats()
+{
+	if (isNative() || !GET_PLAYER(getOwnerINLINE()).isHumanOrAutoplay())
+	{
+		return;
+	}
+	// a savegame of an older version has two snapshots (Prev: the start of the block before the one that was running, Cur: the start of that one): they go into the ring
+	if (m_aiMsSnapRing.empty() && m_iMsRecentBlock >= 1)
+	{
+		if (m_aiMsSnapPrev.size() >= 2 && (int)m_aiMsSnapPrev.size() >= 2 + m_aiMsSnapPrev[0] * m_aiMsSnapPrev[1])
+		{
+			addMarketSnapshot(m_iMsRecentBlock - 1, &m_aiMsSnapPrev[2], m_aiMsSnapPrev[0], m_aiMsSnapPrev[1]);
+		}
+		if (m_aiMsSnapCur.size() >= 2 && (int)m_aiMsSnapCur.size() >= 2 + m_aiMsSnapCur[0] * m_aiMsSnapCur[1])
+		{
+			addMarketSnapshot(m_iMsRecentBlock, &m_aiMsSnapCur[2], m_aiMsSnapCur[0], m_aiMsSnapCur[1]);
+		}
+	}
+	m_aiMsSnapPrev.clear();
+	m_aiMsSnapCur.clear();
+	// every block of WTP_STATS_RECENT_BLOCK turns: the snapshot of the counters now
+	const int iStep = wtpStatsRecentStep(m_iMsRecentBlock);
+	if (iStep != 0 && !m_aiMarketStats.empty())
+	{
+		addMarketSnapshot(m_iMsRecentBlock, &m_aiMarketStats[0], NUM_YIELD_TYPES, NUM_MS);
+	}
+	std::vector<int> aiNow;
+	getMarketHistoryNow(aiNow);
+	wtpStatsRollHistory(aiNow, m_aiMsHistBase, m_aiMsHistory, m_iMsHistBlock, MSH_SIZE);
+	getMarketAmountHistoryNow(aiNow);
+	wtpStatsRollHistory(aiNow, m_aiMsAmtHistBase, m_aiMsAmtHistory, m_iMsAmtHistBlock, MSA_SIZE);
+	recordMarketGoodHistory();
+}
+
+// the sales per good in this turn (the counters now minus the ones at the last record); a savegame from before this history has no base: it starts from the counters of now
+void CvCity::recordMarketGoodHistory()
+{
+	if (m_aiMarketStats.empty())
+	{
+		return;
+	}
+	std::vector<int> aiNow(MG_SIZE * NUM_YIELD_TYPES, 0);
+	for (int iYield = 0; iYield < NUM_YIELD_TYPES; ++iYield)
+	{
+		const int* piStats = &m_aiMarketStats[iYield * NUM_MS];
+		aiNow[MG_GOLD * NUM_YIELD_TYPES + iYield] = piStats[MS_MARKET_GOLD] + piStats[MS_CUSTOM_GOLD] + piStats[MS_SURPLUS_GOLD];
+		aiNow[MG_AMOUNT * NUM_YIELD_TYPES + iYield] = piStats[MS_MARKET_AMOUNT] + piStats[MS_CUSTOM_AMOUNT] + piStats[MS_SURPLUS_AMOUNT];
+		aiNow[MG_LOST * NUM_YIELD_TYPES + iYield] = piStats[MS_LOST_VALUE];
+	}
+	std::vector<int> aiDelta(aiNow.size(), 0);
+	if (m_aiMgBase.size() == aiNow.size())
+	{
+		for (size_t i = 0; i < aiNow.size(); ++i)
+		{
+			aiDelta[i] = aiNow[i] - m_aiMgBase[i];
+		}
+	}
+	m_aiMgBase = aiNow;
+	wtpGrowthRecord(m_aiMgIds, m_aiMgRows, m_iMgLastTurn, GC.getGameINLINE().getGameTurn(), std::vector<int>(), MG_SIZE, aiDelta);
+}
+
+std::wstring CvCity::getMarketGoodHistoryText() const
+{
+	return std::wstring(wtpGrowthText(m_aiMgIds, m_aiMgRows, m_iMgLastTurn, 0, MG_SIZE).GetCString());
+}

@@ -42,6 +42,9 @@ TRADE_ROUTES_ADVISOR = 31
 AFRICA_SCREEN = 32
 # RaR, ray, Port Royal
 PORT_ROYAL_SCREEN = 33
+# WTP: overview of the trade route assignments of all transports
+TRANSPORT_ROUTES_OVERVIEW = 34
+
 # WTP: dialog for the amount of goods to transfer (shift + transfer)
 YIELD_AMOUNT = 35
 
@@ -51,6 +54,14 @@ EXPERT_QUEUE_SCREEN = 36
 # WTP: window of the production choice (replaces the popup 'What would you like to build')
 PRODUCTION_CHOOSER_SCREEN = 37
 
+# WTP: markets and custom houses of the colonies (dashboard, opened from the Large Logistics Manager)
+MARKET_STATS_SCREEN = 38
+
+# WTP: growth and production of the colonies (dashboard, opened from the Large Logistics Manager)
+GROWTH_STATS_SCREEN = 39
+
+# WTP: balance: income and expenses of the player (dashboard, opened from the Large Logistics Manager)
+BALANCE_STATS_SCREEN = 40
 
 MAIN_INTERFACE = 99
 

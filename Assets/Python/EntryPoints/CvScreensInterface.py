@@ -10,6 +10,10 @@ import CvAchieveAdvisor
 # Achievements END
 # TAC - Trade Route Advisor - koma13 - START
 import CvTradeRoutesAdvisor
+import CvTransportRoutesOverview
+import CvMarketStatsScreen
+import CvGrowthStatsScreen
+import CvBalanceStatsScreen
 # TAC - Trade Route Advisor - koma13 - END
 import CvTradeRouteScreen
 import CvYieldAmountScreen
@@ -197,6 +201,42 @@ def showTradeRoutesAdvisor(argsList):
 		tradeRoutesAdvisor.interfaceScreen()
 # TAC - Trade Routes Advisor - koma13 - END
 
+# WTP: overview of the trade route assignments of all transports (button of the trade routes tab of the domestic advisor)
+transportRoutesOverview = CvTransportRoutesOverview.CvTransportRoutesOverview()
+# WTP: the DLL offers a numbered name for a transport that was just automated / got its first trade route
+def askTransportName(argsList):
+	CvTransportRoutesOverview.offerTransportName(argsList[0], argsList[1])
+
+def showTransportRoutesOverview(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		# WTP: Shift + click on the automation button of a transport in the HUD (the DLL: data2 = 1, data1 = the transport): the window opens on its details
+		try:
+			if len(argsList) > 1 and argsList[1] == 1 and argsList[0] >= 0:
+				CvTransportRoutesOverview.g_FocusUnit = argsList[0]
+				CvTransportRoutesOverview.g_FromHotkey = True # (closing it shows the game again)
+		except:
+			pass
+		transportRoutesOverview.interfaceScreen()
+
+# WTP: markets and custom houses of the colonies (button of the Large Logistics Manager)
+marketStatsScreen = CvMarketStatsScreen.CvMarketStatsScreen()
+def showMarketStatsScreen(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		marketStatsScreen.interfaceScreen()
+# WTP: growth and production of the colonies (button of the Large Logistics Manager)
+growthStatsScreen = CvGrowthStatsScreen.CvGrowthStatsScreen()
+def showGrowthStatsScreen(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		growthStatsScreen.interfaceScreen()
+# WTP: balance: income and expenses of the player (button of the Large Logistics Manager)
+balanceStatsScreen = CvBalanceStatsScreen.CvBalanceStatsScreen()
+def showBalanceStatsScreen(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		balanceStatsScreen.interfaceScreen()
 # expert queue - start
 expertQueueScreen = CvExpertQueueScreen.CvExpertQueueScreen()
 def showExpertQueueScreen(argsList):
@@ -207,6 +247,7 @@ def showExpertQueueScreen(argsList):
 			iCityID = argsList[0]
 		expertQueueScreen.interfaceScreen(iCityID)
 # expert queue - end
+
 # WTP: window of the production choice: called by CvDLLButtonPopup::launchProductionPopup instead of the popup
 # (argsList: city ID, order type, data, finished); 1 = the window takes it, 0 = the popup is used
 productionChooserScreen = CvProductionChooserScreen.CvProductionChooserScreen()
@@ -734,8 +775,25 @@ def update (argsList):
 	if (yieldAmountScreen.isOpen() and yieldAmountScreen.isEmbedded() and argsList[0] != YIELD_AMOUNT and not yieldAmountScreen.isHostMain()): # (on the main interface its own update does it: not twice per frame)
 		yieldAmountScreen.update(argsList[1])
 
+# WTP: diplomacy opened from the native info tab of the domestic advisor
 bReturnToDomesticAfterDiplomacy = False
+
+# WTP: screen id of a trade screen opened from the exported goods tab of the domestic advisor (-1: none)
+iReturnToDomesticScreen = -1
+
 def onClose (argsList):
+	global iReturnToDomesticScreen
+	# WTP: back to the domestic advisor (exported goods tab) when the trade screen opened from there is closed
+	if (iReturnToDomesticScreen != -1 and argsList[0] == iReturnToDomesticScreen):
+		iReturnToDomesticScreen = -1
+		try:
+			popupInfo = CyPopupInfo()
+			popupInfo.setButtonPopupType(ButtonPopupTypes.BUTTONPOPUP_PYTHON_SCREEN)
+			popupInfo.setText(u"showDomesticAdvisor")
+			popupInfo.addPopup(CyGame().getActivePlayer())
+		except:
+			pass
+
 	# allows overides for mods
 	if (CvScreenUtilsInterface.getScreenUtils().onClose(argsList)):
 		return
@@ -780,6 +838,7 @@ def minimapClicked (argsList):
 
 	if (MILITARY_ADVISOR == argsList[0]):
 		militaryAdvisor.minimapClicked()
+	# WTP: the minimap of the Large Logistics Manager only shows the transports (a click on it does nothing)
 	return
 
 ############################################################################
@@ -932,7 +991,12 @@ HandleCloseMap = {  DAWN_OF_MAN : dawnOfMan,
 				# add new screens here
 				# TAC - Trade Routes Advisor - koma13 - START
 					TRADE_ROUTES_ADVISOR : tradeRoutesAdvisor,
+					YIELD_AMOUNT : yieldAmountScreen,
 				# TAC - Trade Routes Advisor - koma13 - END
+					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
+					MARKET_STATS_SCREEN : marketStatsScreen,
+					GROWTH_STATS_SCREEN : growthStatsScreen,
+					BALANCE_STATS_SCREEN : balanceStatsScreen,
 				}
 #######################################################################################
 ## Handle Mouseover Map
@@ -1006,8 +1070,14 @@ HandleInputMap = {  MAIN_INTERFACE : mainInterface,
 # Achievements END
 				# TAC - Trade Routes Advisor - koma13 - START
 					TRADE_ROUTES_ADVISOR : tradeRoutesAdvisor,
+					YIELD_AMOUNT : yieldAmountScreen,
 				# TAC - Trade Routes Advisor - koma13 - END
+					TRANSPORT_ROUTES_OVERVIEW : transportRoutesOverview,
+					MARKET_STATS_SCREEN : marketStatsScreen,
+					GROWTH_STATS_SCREEN : growthStatsScreen,
+					BALANCE_STATS_SCREEN : balanceStatsScreen,
 					XML_EDITOR : xmlEditor,
+					EXPERT_QUEUE_SCREEN : expertQueueScreen, # expert queue
 				}
 
 #######################################################################################
