@@ -1442,17 +1442,12 @@ class CvMainInterface:
 
 			screen.addDragableButton("YieldIcon" + str(iYield), gc.getYieldInfo(iYield).getIcon(), "", iX, iY, self.iIconWidth, self.iIconWidth, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, iYield, -1, ButtonStyles.BUTTON_STYLE_IMAGE )
 			self.appendtoHideState(screen, "YieldIcon" + str(iYield), HIDE_TYPE_CITY, HIDE_LEVEL_NORMAL)
-			# WTP: the numbers under the icon are labels and take the mouse (no hand cursor, no right click, no dragging of the cargo there): a transparent
-			# button of the same good lies over the icon and its numbers (moved to the front below)
-			screen.addDragableButton("YieldHit" + str(iYield), "", "", iX, iY, self.iIconWidth, self.iIconWidth, WidgetTypes.WIDGET_MOVE_CARGO_TO_TRANSPORT, iYield, -1, ButtonStyles.BUTTON_STYLE_IMAGE )
-			self.appendtoHideState(screen, "YieldHit" + str(iYield), HIDE_TYPE_CITY, HIDE_LEVEL_NORMAL)
 
 		screen.addScrollPanel("CityReciveCargo", u"", 0, yResolution - BOTTOM_CENTER_HUD_HEIGHT, xResolution, BOTTOM_CENTER_HUD_HEIGHT, PanelStyles.PANEL_STYLE_MAIN, False, WidgetTypes.WIDGET_RECEIVE_MOVE_CARGO_TO_CITY, -1, -1 )
 		self.appendtoHideState(screen, "CityReciveCargo", HIDE_TYPE_CITY, HIDE_LEVEL_NORMAL)
 
 		for iYield in self.TableYields:
 			screen.moveToFront("YieldIcon" + str(iYield))
-			screen.moveToFront("YieldHit" + str(iYield))
 
 	# MAP YIELD EMPHASIZE
 		BOX_WIDTH = xResolution / len(EMPHASIZEYIELDS)
@@ -3944,7 +3939,6 @@ class CvMainInterface:
 				screen.hide("ResourceTable")
 				for iYield in range(YieldTypes.NUM_YIELD_TYPES):
 					screen.hide("YieldIcon" + str(iYield))
-					screen.hide("YieldHit" + str(iYield))
 					screen.hide("YieldStoredlabel" + str(iYield))
 					screen.hide("YieldNetlabel" + str(iYield))
 
@@ -4077,10 +4071,8 @@ class CvMainInterface:
 
 				if not self.isShowAllYields() and iStored == 0 and iRate == 0:
 					screen.hide("YieldIcon" + str(index))
-					screen.hide("YieldHit" + str(index))
 				else:
 					screen.show("YieldIcon" + str(index))
-					screen.show("YieldHit" + str(index))
 
 			# The stuff below does not depend on the yield index so they were moved out of the loop above
 			# REBEL BAR FILL PERCENTAGE
