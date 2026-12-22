@@ -8211,9 +8211,9 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK_HELP</Tag>
-		<English>All your goods of this kind that are in circulation: the stock in the warehouses of your colonies and what your units carry. The list shows every colony with its stock and the surplus per turn (production minus use); colonies that import the good have the color of the import, those that export it the color of the export. The last line shows what is in transport.</English>
-		<German>Alle deine Waren dieser Art im Umlauf: der Lagerbestand in den Lagerhäusern deiner Kolonien und was deine Einheiten transportieren. Die Liste zeigt jede Kolonie mit Lagerbestand und Überschuss pro Runde (Produktion minus Verbrauch); Kolonien, die die Ware importieren, haben die Farbe des Imports, exportierende die Farbe des Exports. Die letzte Zeile zeigt, was im Transport ist.</German>
-		<Russian>Все ваши товары этого вида в обращении: запасы на складах колоний и то, что везут ваши юниты. В списке — каждая колония с запасом и избытком за ход (производство минус потребление); колонии, импортирующие товар, окрашены цветом импорта, экспортирующие — цветом экспорта. В последней строке — то, что находится в перевозке.</Russian>
+		<English>Stock in the warehouses plus cargo of your units. Per colony: stock and surplus per turn. Import / export colors as in the window.</English>
+		<German>Lager der Kolonien plus Fracht deiner Einheiten. Pro Kolonie: Lager und Überschuss pro Runde. Import-/Exportfarben wie im Fenster.</German>
+		<Russian>Склады колоний плюс грузы ваших юнитов. По колонии: запас и избыток за ход. Цвета импорта и экспорта как в окне.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_TOTAL_STOCK_TRANSPORT</Tag>
