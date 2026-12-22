@@ -13240,7 +13240,7 @@ def getRaceQuestLines(iPlayer):
 	# player whose own sales reached the start amount ("race is on" is a message for all), so the others did not see the race in the quest list. A race is
 	# running as long as some player has sold (bought, for trade and luxury goods) the start amount (for an AI player scaled by the handicap, as the trigger does)
 	# and nobody the amount of the end (DONE_1). The standings are the totals of all players, the AI ones too (CvPlayer::changeYieldTradedCounters).
-	# Line: id, start turn, turn of the last change, text (lines separated by the character 0x1f), popup (empty), kind 3 (a race of other players, not his own quest); lines are joined by a new line
+	# Line: id, start turn, turn of the last change, text (lines separated by the character 0x1f), popup (for whom the race runs), kind 3 (a race of other players, not his own quest); lines are joined by a new line
 	szResult = u""
 	try:
 		player = gc.getPlayer(iPlayer)
@@ -13261,12 +13261,14 @@ def getRaceQuestLines(iPlayer):
 			standings = _getTradeQuestStandings(iYield, eLocation)
 			bRunning = False
 			bOver = False
+			aszRunFor = [] # the players for whom the quest runs (they reached the start amount)
 			for iAmount, iLoop, loopPlayer in standings:
 				iScale = 100
 				if not isHumanSide(loopPlayer):
 					iScale = Handicap.getAITrainPercent()
 				if iAmount >= iStartAmount * iScale / 100:
 					bRunning = True
+					aszRunFor.append(loopPlayer.getCivilizationShortDescription(0))
 				if iAmount >= iDoneAmount * iScale / 100:
 					bOver = True
 			if bOver or not bRunning:
@@ -13287,7 +13289,9 @@ def getRaceQuestLines(iPlayer):
 			szLines = (szLines + szHelp).replace("\r", "").replace("\t", " ").replace("\n", u"\x1f")
 			if szResult != u"":
 				szResult += u"\n"
-			szResult += u"%d\t%d\t%d\t%s\t\t3" % (100000 + iEvent, iTurn, iTurn, szLines)
+			# (user 2026-12-22) the help window of the line: for whom the quest runs (it is not his own)
+			szTip = localText.getText("TXT_KEY_WTP_QUEST_OTHERS_TIP", (u", ".join(aszRunFor),)).replace("\r", "").replace("\t", " ").replace("\n", u"\x1f")
+			szResult += u"%d\t%d\t%d\t%s\t%s\t3" % (100000 + iEvent, iTurn, iTurn, szLines, szTip)
 	except:
 		import traceback
 		traceback.print_exc()

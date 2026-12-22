@@ -7277,6 +7277,15 @@
 		<Russian>%s1 всех колоний</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_QUEST_OTHERS_TIP</Tag>
+		<English>This is not your own quest. The race runs for: %s1.
+You get your own quest as soon as your own sales reach the starting amount.</English>
+		<German>Das ist nicht dein eigener Auftrag. Das Rennen läuft für: %s1.
+Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmenge erreichen.</German>
+		<Russian>Это не ваше собственное задание. Гонка идёт для: %s1.
+Собственное задание вы получите, как только ваши продажи достигнут стартового количества.</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_CMP_STORAGE_NAME</Tag>
 		<English>Storage</English>
 		<German>Lager</German>
