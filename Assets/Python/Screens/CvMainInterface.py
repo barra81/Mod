@@ -513,7 +513,9 @@ class CvMainInterface:
 	tTradeFrameOther = (-1, 0.0) # the other good whose picture is under the cursor and since when (the frame goes when the cursor rests on it)
 	bTradeFrameArmed = False # the frozen tooltip of the good has existed (the frame goes when it is closed)
 	iTradeFrameYield = -1 # the good that has the magenta frame in the import / export window (the window was opened with a right click on its picture in the goods bar), -1 = none
-	aTradeListYields = [] # the goods of the import / export list of the city screen, in the order of its cells
+	aTradeListTexts = [] # the cell texts of that list (for the click feedback)
+	tTradePress = None # click feedback of an entry of that list: [index, frames left]
+	aTradeListYields = [] # (import?, good) of the import / export list of the city screen, in the order of its cells
 	tPostJump = None # after a jump: the tooltip of the good is shown and frozen once the cursor is on its picture
 	bEscHeld = False
 	bEscHoldDone = False
@@ -2628,8 +2630,11 @@ class CvMainInterface:
 				# all imports first, then all exports; filled row by row, four goods per row
 				aTradeEntries = aImportEntries + aExportEntries
 				self.aTradeListYields = []
+				self.aTradeListTexts = []
+				self.tTradePress = None
 				for tEntry in aTradeEntries:
-					self.aTradeListYields.append(tEntry[2])
+					self.aTradeListYields.append((tEntry[1], tEntry[2]))
+					self.aTradeListTexts.append(tEntry[0])
 				for iEntry in range(len(aTradeEntries)):
 					if (iEntry % 4 == 0):
 						iTradeRow = screen.appendTableRow("ImportTradeRouteText")
@@ -11808,7 +11813,8 @@ class CvMainInterface:
 			try:
 				iEntry = inputClass.getMouseY() * 4 + inputClass.getMouseX()
 				if iEntry >= 0 and iEntry < len(self.aTradeListYields):
-					self.openTradeWindowForYield(self.aTradeListYields[iEntry])
+					self.pressTradeListEntry(iEntry)
+					self.openTradeWindowForYield(self.aTradeListYields[iEntry][1])
 			except:
 				self.tipError("tradeListClick")
 			return 1
@@ -14430,7 +14436,33 @@ class CvMainInterface:
 		except:
 			pass
 
+	# click feedback of an entry of the import / export list (a table cell has no button animation): the text hops a little to the right and down for a
+	# moment (a leading blank and a smaller font), then it is set back (from update)
+	def pressTradeListEntry( self, iEntry ):
+		try:
+			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+			screen.setTableText("ImportTradeRouteText", iEntry % 4, iEntry / 4, u"<font=2> </font>" + self.aTradeListTexts[iEntry], "", WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, self.aTradeListYields[iEntry][0], self.aTradeListYields[iEntry][1], CvUtil.FONT_LEFT_JUSTIFY )
+			self.tTradePress = [iEntry, 6]
+		except:
+			self.tTradePress = None
+
+	def releaseTradeListEntry( self ):
+		if self.tTradePress is None:
+			return
+		if self.tTradePress[1] > 0:
+			self.tTradePress[1] -= 1
+			return
+		iEntry = self.tTradePress[0]
+		self.tTradePress = None
+		try:
+			if iEntry < len(self.aTradeListTexts) and CyInterface().isCityScreenUp():
+				screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+				screen.setTableText("ImportTradeRouteText", iEntry % 4, iEntry / 4, self.aTradeListTexts[iEntry], "", WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, self.aTradeListYields[iEntry][0], self.aTradeListYields[iEntry][1], CvUtil.FONT_LEFT_JUSTIFY )
+		except:
+			pass
+
 	def checkReopenTradeWindow( self ):
+		self.releaseTradeListEntry()
 		self.checkReopenLlm()
 		if self.tReopenTrade is None:
 			return
