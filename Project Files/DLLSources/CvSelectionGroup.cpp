@@ -27,6 +27,10 @@
 #include "KmodPathFinder.h"
 #include "BetterBTSAI.h"
 
+// WTP: the target of the last order to move of a player (see CvSelectionGroup.h)
+int CvSelectionGroup::s_iWtpLastManualMoveX = -1;
+int CvSelectionGroup::s_iWtpLastManualMoveY = -1;
+
 KmodPathFinder CvSelectionGroup::path_finder; // K-Mod
 
 // Public Functions...
@@ -484,6 +488,13 @@ void CvSelectionGroup::pushMission(MissionTypes eMission, int iData1, int iData2
 	mission.iData2 = iData2;
 	mission.iFlags = iFlags;
 	mission.iPushTurn = GC.getGameINLINE().getGameTurn();
+
+	if (bManual && eMission == MISSION_MOVE_TO)
+	{
+		// WTP: kept for the waypoints of Python (see s_iWtpLastManualMoveX)
+		s_iWtpLastManualMoveX = iData1;
+		s_iWtpLastManualMoveY = iData2;
+	}
 
 	if (canAllMove()) // K-Mod. Do not set the AI mission type if this is just a "follow" command!
 		AI_setMissionAI(eMissionAI, pMissionAIPlot, pMissionAIUnit);

@@ -292,6 +292,17 @@ int CySelectionGroup::getNumUnits()
 	return m_pSelectionGroup ? m_pSelectionGroup->getNumUnits() : -1;
 }
 
+// WTP: the target of the last order to move that a player gave, also when it failed at once (no way): for the waypoints of Python
+int CySelectionGroup::wtpLastManualMoveX()
+{
+	return CvSelectionGroup::s_iWtpLastManualMoveX;
+}
+
+int CySelectionGroup::wtpLastManualMoveY()
+{
+	return CvSelectionGroup::s_iWtpLastManualMoveY;
+}
+
 void CySelectionGroup::clearMissionQueue()
 {
 	if (m_pSelectionGroup)

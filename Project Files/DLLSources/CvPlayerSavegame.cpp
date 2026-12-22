@@ -344,6 +344,7 @@ enum SavegameVariableTypes
 	PlayerSave_MilitaryShortTurn, // WTP
 	PlayerSave_DomesticMarketIncome, // WTP
 	PlayerSave_PioneerPlans, // WTP
+	PlayerSave_NativeWaypoints, // WTP
 	PlayerSave_TaxMigrationDone, // WTP: per-colony taxes (StaticShielding/Mod)
 	// expert queue - start
 	PlayerSave_ExpertQueue,
@@ -567,6 +568,7 @@ const char* getSavedEnumNamePlayer(SavegameVariableTypes eType)
 	case PlayerSave_MilitaryShortTurn: return "PlayerSave_MilitaryShortTurn";
 	case PlayerSave_DomesticMarketIncome: return "PlayerSave_DomesticMarketIncome";
 	case PlayerSave_PioneerPlans: return "PlayerSave_PioneerPlans";
+	case PlayerSave_NativeWaypoints: return "PlayerSave_NativeWaypoints";
 	// WTP, Schmiddie, Slave Emancipation - END
 	// WTP, Schmiddie, Trade Post Mestizo - START
 	case PlayerSave_TradePostMestizoPoints: return "PlayerSave_TradePostMestizoPoints";
@@ -806,6 +808,7 @@ void CvPlayer::resetSavedData(PlayerTypes eID, bool bConstructorCall)
 	m_aDocksNextUnits.clear();
 	m_achievesGained.clear();
 	m_achievesTurn.clear();
+	m_aiNativeWaypoints.clear();
 	m_triggersFired.clear();
 
 	// R&R, ray, Bargaining - START
@@ -1109,6 +1112,7 @@ void CvPlayer::read(CvSavegameReader reader)
 		case PlayerSave_chievesGained: reader.Read(m_achievesGained); break;
 		case PlayerSave_chievesTurn: reader.Read(m_achievesTurn); break;
 		case PlayerSave_triggersFired: reader.Read(m_triggersFired); break;
+		case PlayerSave_NativeWaypoints: reader.Read(m_aiNativeWaypoints); break;
 
 		case PlayerSave_OppressometerDiscriminationModifier: reader.Discard<int>(); break;
 		case PlayerSave_OppressometerForcedLaborModifier: reader.Discard<int>(); break;
@@ -1472,6 +1476,7 @@ void CvPlayer::write(CvSavegameWriter writer)
 	writer.Write(PlayerSave_chievesGained, m_achievesGained);
 	writer.Write(PlayerSave_chievesTurn, m_achievesTurn);
 	writer.Write(PlayerSave_triggersFired, m_triggersFired);
+	writer.Write(PlayerSave_NativeWaypoints, m_aiNativeWaypoints);
 
 	// forces a cache update on read
 	// Anything relying on CivEffect should be below this

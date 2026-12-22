@@ -80,6 +80,8 @@ public:
 	bool isAssignedTradeRoute(int iRouteID) const;
 	bool canAssignTradeRoute(int iRouteID, bool bReusePath) const;
 	int getNumUnits();
+	int wtpLastManualMoveX(); // WTP: target of the last order to move of a player (CvSelectionGroup::s_iWtpLastManualMoveX)
+	int wtpLastManualMoveY();
 	void clearMissionQueue();
 	int getLengthMissionQueue();
 	int getMissionType( int iNode );

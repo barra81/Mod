@@ -21677,6 +21677,144 @@ bool CvPlayer::isIndependenceMilitaryUnit(const CvUnit& kUnit)
 	return kUnit.getDomainType() == DOMAIN_LAND && !kUnit.isOnlyDefensive() && !kUnit.isUnarmed();
 }
 
+// WTP: waypoint of a settlement (native settlement with a mission / trading post of the player, or one of his own colonies)
+int CvPlayer::getNativeWaypoint(int iPlotIndex) const
+{
+	for (size_t i = 0; i + 1 < m_aiNativeWaypoints.size(); i += 2)
+	{
+		if (m_aiNativeWaypoints[i] == iPlotIndex)
+		{
+			return m_aiNativeWaypoints[i + 1];
+		}
+	}
+	return -1;
+}
+void CvPlayer::setNativeWaypoint(int iPlotIndex, int iTarget)
+{
+	// the banner of the settlement shows the waypoint marker
+	CvPlot* pWpPlot = GC.getMap().plotByIndexINLINE(iPlotIndex);
+	if (pWpPlot != NULL && pWpPlot->isCity())
+	{
+		pWpPlot->getPlotCity()->setBillboardDirty(true);
+	}
+
+	for (size_t i = 0; i + 1 < m_aiNativeWaypoints.size(); i += 2)
+	{
+		if (m_aiNativeWaypoints[i] == iPlotIndex)
+		{
+			if (iTarget < 0)
+			{
+				m_aiNativeWaypoints.erase(m_aiNativeWaypoints.begin() + i, m_aiNativeWaypoints.begin() + i + 2);
+			}
+			else
+			{
+				m_aiNativeWaypoints[i + 1] = iTarget;
+			}
+			return;
+		}
+	}
+	if (iTarget >= 0)
+	{
+		m_aiNativeWaypoints.push_back(iPlotIndex);
+		m_aiNativeWaypoints.push_back(iTarget);
+	}
+}
+// the name of a waypoint of the player on the map (kept by Python), the coordinates if there is none
+static CvWString wtpWaypointPlotName(const CvPlot* pPlot)
+{
+	CvWString szName;
+	CyArgsList argsList;
+	argsList.add(pPlot->getX_INLINE());
+	argsList.add(pPlot->getY_INLINE());
+	if (!gDLL->getPythonIFace()->callFunction(PYScreensModule, "getWaypointNameAt", argsList.makeFunctionArgs(), &szName) || szName.empty())
+	{
+		szName = CvWString::format(L"%d,%d", pPlot->getX_INLINE(), pPlot->getY_INLINE());
+	}
+	return szName;
+}
+
+CvPlot* CvPlayer::getNativeWaypointPlot(int iSourcePlotIndex) const
+{
+	const int iTarget = getNativeWaypoint(iSourcePlotIndex);
+	if (iTarget < 0)
+	{
+		return NULL;
+	}
+	if (iTarget >= WAYPOINT_PLOT_BASE)
+	{
+		return GC.getMap().plotByIndexINLINE(iTarget - WAYPOINT_PLOT_BASE);
+	}
+	CvCity* pTarget = getCity(iTarget);
+	return (pTarget != NULL) ? pTarget->plot() : NULL;
+}
+
+CvWString CvPlayer::getNativeWaypointTargetName(int iSourcePlotIndex) const
+{
+	const int iTarget = getNativeWaypoint(iSourcePlotIndex);
+	if (iTarget < 0)
+	{
+		return CvWString();
+	}
+	if (iTarget >= WAYPOINT_PLOT_BASE)
+	{
+		const CvPlot* pPlot = GC.getMap().plotByIndexINLINE(iTarget - WAYPOINT_PLOT_BASE);
+		return (pPlot != NULL) ? wtpWaypointPlotName(pPlot) : CvWString();
+	}
+	CvCity* pTarget = getCity(iTarget);
+	return (pTarget != NULL) ? CvWString(pTarget->getName()) : CvWString();
+}
+// a unit that was just created in a settlement with a waypoint of this player (a native settlement of his mission / trading post, or one of his own colonies: a colonist
+// that was born there): it goes to the waypoint. The returned sentence is added to the message of the settlement (which centers on the settlement, where the unit is)
+CvWString CvPlayer::sendUnitToNativeWaypoint(CvUnit* pUnit, const CvCity* pSourceCity)
+{
+	CvWString szResult;
+	if (pUnit == NULL || pSourceCity == NULL || !isHuman())
+	{
+		return szResult;
+	}
+	const int iTarget = getNativeWaypoint(GC.getMap().plotNum(pSourceCity->getX_INLINE(), pSourceCity->getY_INLINE()));
+	if (iTarget < 0)
+	{
+		return szResult;
+	}
+	const int iSourcePlot = GC.getMap().plotNum(pSourceCity->getX_INLINE(), pSourceCity->getY_INLINE());
+	CvPlot* pTargetPlot = getNativeWaypointPlot(iSourcePlot);
+	const CvWString szTargetName = getNativeWaypointTargetName(iSourcePlot);
+	CvSelectionGroup* pGroup = pUnit->getGroup();
+	if (pTargetPlot == NULL || pGroup == NULL || pTargetPlot == pUnit->plot())
+	{
+		return szResult;
+	}
+	int iPathTurns = 0;
+	const bool bPath = pGroup->generatePath(pUnit->plot(), pTargetPlot, 0, false, &iPathTurns);
+	// WTP (user 2026-12-16): the large logistics manager lists the unit as "Waypoint" and not as a plain go-to (see CvUnit::startExpertQueueTrip)
+	if (pUnit->getScriptData().empty())
+	{
+		pUnit->setScriptData(CvString::format("WTP_WP:%d:%d", pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE()));
+	}
+	// WTP (user 2026-12-19): a waypoint is treated like the go-to "Transport to city/plot": first the travel automation (the unit walks or
+	// takes an automated transport, so a waypoint on another landmass works); without an automated transport the regular go-to is the fallback.
+	// Treasures are excluded (user 2026-12-19): they keep the plain go-to as before
+	bool bTravel = false;
+	if (!pUnit->getUnitInfo().isTreasure() && pUnit->canTransportTo())
+	{
+		static_cast<CvUnitAI*>(pUnit)->AI_startTravel(pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE());
+		bTravel = (pUnit->getGroup() != NULL && pUnit->getGroup()->getAutomateType() == AUTOMATE_TRAVEL);
+	}
+	if (!bTravel)
+	{
+		pGroup->pushMission(MISSION_MOVE_TO, pTargetPlot->getX_INLINE(), pTargetPlot->getY_INLINE());
+	}
+	if (bPath)
+	{
+		szResult = gDLL->getText("TXT_KEY_WTP_WAYPOINT_UNIT_SENT", pUnit->getNameKey(), szTargetName.GetCString(), std::max(1, iPathTurns));
+	}
+	else
+	{
+		szResult = gDLL->getText("TXT_KEY_WTP_WAYPOINT_UNIT_SENT_NOPATH", pUnit->getNameKey(), szTargetName.GetCString());
+	}
+	return szResult;
+}
 void CvPlayer::applyMissionaryPoints(CvCity* pCity)
 {
 	FAssert(pCity->getOwnerINLINE() == getID());
@@ -21710,6 +21848,10 @@ void CvPlayer::applyMissionaryPoints(CvCity* pCity)
 								gDLL->getEventReporterIFace()->missionaryConvertedUnit(pUnit);
 
 								CvWString szBuffer = gDLL->getText("TXT_KEY_NATIVES_CONVERTED", pCity->getNameKey());
+								// WTP: the unit goes to the waypoint of the settlement, the message tells it
+								const CvWString szWaypoint = GET_PLAYER(ePlayer).sendUnitToNativeWaypoint(pUnit, pCity);
+								if (!szWaypoint.empty())
+									szBuffer += L" " + szWaypoint;
 								gDLL->UI().addPlayerMessage(ePlayer, true, GC.getEVENT_MESSAGE_TIME(), szBuffer, pCity, "AS2D_UNIT_GREATPEOPLE", MESSAGE_TYPE_INFO, GC.getUnitInfo(eUnit).getButton(), COLOR_UNIT_TEXT, true, true);
 
 								changeMissionaryPoints(ePlayer, -iThreshold);
@@ -21849,6 +21991,10 @@ void CvPlayer::applyTradePostMestizoPoints(CvCity* pCity)
 							gDLL->getEventReporterIFace()->missionaryConvertedUnit(pUnit);
 
 							CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_MESTIZO_CREATED", pCity->getNameKey());
+							// WTP: the unit goes to the waypoint of the settlement, the message tells it
+							const CvWString szWaypoint = GET_PLAYER(ePlayer).sendUnitToNativeWaypoint(pUnit, pCity);
+							if (!szWaypoint.empty())
+								szBuffer += L" " + szWaypoint;
 							WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 							gDLL->UI().addPlayerMessage(ePlayer, true, GC.getEVENT_MESSAGE_TIME(), szBuffer, pCity, "AS2D_UNIT_GREATPEOPLE", MESSAGE_TYPE_INFO, GC.getUnitInfo(eUnit).getButton(), COLOR_UNIT_TEXT, true, true);
 							WtpHudMessages::setTop(false);

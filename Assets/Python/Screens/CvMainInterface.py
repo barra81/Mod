@@ -465,6 +465,7 @@ class CvMainInterface:
 	tAutoFreeze = None # (x, y, time) of the plot of a unit that was activated: its tooltip is frozen as soon as it shows
 	szAutoSelPrefix = u"" # the frozen window of the unit that a right click on a line of a stack selected (it goes when another unit is selected)
 	tWpRenamePending = None # (number, sea) of a new waypoint: the window for its name opens in the next frame
+	bWpSoundPending = False # the sound of the message of a new waypoint (Ctrl + right click) is played in the next frame
 	fTipSelectAt = -100.0 # the time (seconds) of the last selection of a unit made in a tooltip
 	aTradeReturn = [] # the views the jumps from the tooltips of the import / export window started from (the last one is the one to go back to)
 	dTraderLines = {} # the lines of the traders in the tooltips: text without colors -> id of the city
@@ -5560,6 +5561,7 @@ class CvMainInterface:
 				szName = tWp[3]
 			# the names of the colonies are protected: also with a number in front ("3 Plymouth", "3. Plymouth")
 			if self.getOwnColonyAt(tWp[1], tWp[2], ePlayer) is None and self.isColonyName(szName, ePlayer):
+				self.showModMessage(localText.getText("TXT_KEY_WTP_WAYPOINT_NAME_COLONY", (szName,)))
 				return
 			del aWp[iAt]
 			iInsert = iAt
@@ -6377,12 +6379,38 @@ class CvMainInterface:
 						CyInterface().selectUnit(pUnit, True, False, False)
 						self.markTipSelection()
 						self.unfreezeAllTips()
+						self.sendUnitToPlot(pUnit, aWp[k][1], aWp[k][2])
 					break
 			return True
 		except:
 			pass
 		return False
 
+	# the unit goes to the waypoint: a unit that the travel automation of Hannes can take (CvUnit::canTransportTo) goes to a land
+	# waypoint (a colony or a plot) with Transport to Plot / City (it walks, or an automated transport takes it), as in the go-to menu
+	# (CvDLLButtonPopup wtpGotoMenuUsesTransport; user 2026-12-22: a group of several units too, if every one of them can be taken: every unit plans alone);
+	# otherwise the regular order to move
+	def sendUnitToPlot( self, pUnit, iX, iY ):
+		eMission = MissionTypes.MISSION_MOVE_TO
+		try:
+			pTarget = CyMap().plot(iX, iY)
+			if not pTarget.isNone() and not pTarget.isWater() and pUnit.canTransportTo():
+				pGroup = pUnit.getGroup()
+				eMission = MissionTypes.MISSION_TRANSPORT_TO
+				for iGroupUnit in range(pGroup.getNumUnits()):
+					if not pGroup.getUnitAt(iGroupUnit).canTransportTo():
+						eMission = MissionTypes.MISSION_MOVE_TO
+						break
+		except:
+			eMission = MissionTypes.MISSION_MOVE_TO
+		try:
+			CyMessageControl().sendPushMission(pUnit.getID(), eMission, iX, iY, 0, False)
+		except:
+			try:
+				pPlot = CyMap().plot(iX, iY)
+				pUnit.getGroup().pushMission(MissionTypes.MISSION_MOVE_TO, iX, iY, 0, False, True, MissionAITypes.NO_MISSIONAI, pPlot, pUnit)
+			except:
+				pass
 
 	# a unit was selected in a tooltip: for a moment the selection does not count as a change (the list of the waypoints of the message panel
 	# stays open, see updateMessageScroll)
@@ -6439,6 +6467,7 @@ class CvMainInterface:
 			self.tipError("onUnitActivated")
 
 	# Shift + click on the button "Load cargo" (the DLL calls this after the goods are loaded): the tooltip of the ship opens frozen, as if the
+	# ship stood alone on its plot (its own help text, then the lines of the plot), beside the plot, but above the pictures of the units. It closes with the next order of the ship (onWaypointMission,
 	# as the tooltip of a unit that was selected from a stack), when the ship has moved away or the turn has changed (updateLoadTip).
 	def showLoadedUnitTip( self, iUnitId ):
 		try:
@@ -6855,9 +6884,97 @@ class CvMainInterface:
 			self.tipError("closeAutoSelWindows")
 
 	# called by the game for every order that the player gives to a group (CvEventManager.onSelectionGroupPushMission)
+	def onWaypointMission( self, eOwner, eMission, aUnitIds = None, bCtrl = False ):
+		try:
+			if len(self.szAutoSelPrefix) > 0 and eOwner == gc.getGame().getActivePlayer():
+				# an order for the unit that was selected from a stack tooltip: the frozen tooltips of the stack go (an order for other units does
+				# not close them)
+				if aUnitIds is None or self.tAutoSelUnit is None or (self.tAutoSelUnit[1] in aUnitIds):
+					self.closeAutoSelWindows()
+		except:
+			self.tipError("onWaypointMission")
+		try:
+			# Ctrl + right click: the order to move creates the waypoint at once (without the waypoint mode of the tooltips of units)
+			if eMission == MissionTypes.MISSION_MOVE_TO and eOwner == gc.getGame().getActivePlayer() and bCtrl:
+				pCtrlHead = CyInterface().getHeadSelectedUnit()
+				if pCtrlHead is not None and not pCtrlHead.isNone() and pCtrlHead.getOwner() == eOwner:
+					pCtrlPlot = self.getManualMoveTarget(pCtrlHead)
+					if pCtrlPlot is not None and not pCtrlPlot.isNone():
+						self.iWpUnit = -1
+						self.addWaypointAtPlot(pCtrlPlot, self.isSeaUnit(pCtrlHead), False, True)
+						return
+		except:
+			self.tipError("onWaypointMission ctrl")
+		try:
+			if self.iWpUnit < 0:
+				return
+			if eOwner != gc.getGame().getActivePlayer() or (self.getTipNow() / 1000.0) - self.fWpStart > 60:
+				self.iWpUnit = -1
+				return
+			pHead = CyInterface().getHeadSelectedUnit()
+			if pHead is None or pHead.isNone() or pHead.getID() != self.iWpUnit or eMission != MissionTypes.MISSION_MOVE_TO:
+				# another unit or another order: the waypoint mode is over
+				self.iWpUnit = -1
+				return
+			pPlot = self.getManualMoveTarget(pHead)
+			if pPlot is None or pPlot.isNone():
+				return
+			self.iWpUnit = -1
+			self.addWaypointAtPlot(pPlot, self.isSeaUnit(pHead), True, False)
+		except:
+			self.iWpUnit = -1
+
+	# the target of the order to move that was just given: the DLL keeps it (CvSelectionGroup::s_iWtpLastManualMoveX), also when the order
+	# failed at once because there is no way, e.g. a plot on another landmass (then the mission queue no longer has it and no waypoint was
+	# saved); the last plot of the mission queue only as the fallback
+	def getManualMoveTarget( self, pHead ):
+		pGroup = pHead.getGroup()
+		try:
+			iX = pGroup.wtpLastManualMoveX()
+			iY = pGroup.wtpLastManualMoveY()
+			if iX >= 0 and iY >= 0:
+				pPlot = CyMap().plot(iX, iY)
+				if pPlot is not None and not pPlot.isNone():
+					return pPlot
+		except:
+			pass
+		return pGroup.lastMissionPlot()
+
+	# a new waypoint of the player at a plot (the waypoint mode of the tooltips of units, and Ctrl + right click).
+	# bAskName: the window to name it follows (not for an own colony: its name is fixed). bNoDouble: not if there is a waypoint at this plot already
+	def addWaypointAtPlot( self, pPlot, bSea, bAskName, bNoDouble ):
+		(aWp, iNext) = self.getWaypoints(-1, bSea)
+		if bNoDouble:
+			for tWp in aWp:
+				if tWp[1] == pPlot.getX() and tWp[2] == pPlot.getY():
+					# a waypoint is here already: say so (a silent Ctrl + right click looks like nothing happened)
+					self.showModMessage(localText.getText("TXT_KEY_WTP_WAYPOINT_EXISTS", (self.getWaypointTextById(bSea, tWp[0]),)), u"", (pPlot.getX(), pPlot.getY()))
+					self.bWpSoundPending = True
+					return
+		iNext += 1
+		# (the new waypoint is the last of the list of the ships or of the land units: its number follows the existing ones)
+		aWp.append((iNext, pPlot.getX(), pPlot.getY(), self.getWaypointLabel(pPlot)))
+		self.saveWaypoints(aWp, iNext, -1, bSea)
+		# (Ctrl + right click: the sound follows in the next frame, in the middle of the order of the game it was not heard)
+		# (no "x if c else y": the Python of the game is 2.4)
+		szMessageSound = None
+		if bNoDouble:
+			szMessageSound = u""
+			self.bWpSoundPending = True
+		self.showModMessage(localText.getText("TXT_KEY_WTP_WAYPOINT_SAVED", (self.getWaypointTextById(bSea, iNext),)), szMessageSound, (pPlot.getX(), pPlot.getY()))
+		# the name is asked for (the window of the rename with the suggested name, only OK). The window opens in the next frame
+		# (see updatePendingWpRename), not in the middle of the order of the game
+		if bAskName and self.getOwnColonyAt(pPlot.getX(), pPlot.getY()) is None:
+			self.tWpRenamePending = (iNext, bSea)
 
 	# the window to name a new waypoint (the rename window with the suggested name: OK takes it, or the player changes it first)
 	def updatePendingWpRename( self ):
+		if self.bWpSoundPending:
+			self.bWpSoundPending = False
+			try:
+				CyInterface().playGeneralSound(self.szModMessageSound)
+			except:
+				pass
 		if self.tWpRenamePending is None:
 			return
 		(iId, bSea) = self.tWpRenamePending
@@ -13287,6 +13404,7 @@ class CvMainInterface:
 		self.iTick += 1
 		self.updateTerritorialInfluenceEditor()
 		self.updatePioneerPlanEditor()
+		self.updatePendingWpRename()
 		self.updateCursorTooltip()
 		self.pollWidgetHelp()
 		self.updatePostJump()

@@ -225,6 +225,105 @@
 		<Hungarian>Település megvizsgálása</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_HEADER</Tag>
+		<English>Waypoint for units from %s1_Village: choose the destination</English>
+		<Portuguese>Ponto de passagem para unidades de %s1_Village: escolha o destino</Portuguese>
+		<French>Point de passage pour les unités de %s1_Village : choisissez la destination</French>
+		<German>Wegpunkt für Einheiten aus %s1_Village: Ziel wählen</German>
+		<Italian>Punto di passaggio per le unità di %s1_Village: scegli la destinazione</Italian>
+		<Spanish>Punto de ruta para las unidades de %s1_Village: elige el destino</Spanish>
+		<Russian>Путевая точка для юнитов из %s1_Village: выберите место назначения</Russian>
+		<Hungarian>Útpont az innen érkező egységeknek: %s1_Village. Válaszd ki az úti célt</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_TURNTIME_TEXT</Tag>
+		<English>ttm: %s1</English>
+		<Portuguese>ttm: %s1</Portuguese>
+		<French>tdt : %s1</French>
+		<German>ttm: %s1</German>
+		<Italian>ttm: %s1</Italian>
+		<Spanish>ttm: %s1</Spanish>
+		<Russian>ttm: %s1</Russian>
+		<Hungarian>ttm: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_CONFIRM</Tag>
+		<English>%s1_Unit in %s2_City: go to the waypoint %s3_Target?</English>
+		<Portuguese>%s1_Unit em %s2_City: ir para o ponto de passagem %s3_Target?</Portuguese>
+		<French>%s1_Unit à %s2_City : aller au point de passage %s3_Target ?</French>
+		<German>%s1_Unit in %s2_City: zum Wegpunkt %s3_Target schicken?</German>
+		<Italian>%s1_Unit a %s2_City: andare al punto di passaggio %s3_Target?</Italian>
+		<Spanish>%s1_Unit en %s2_City: ¿ir al punto de ruta %s3_Target?</Spanish>
+		<Russian>%s1_Unit в %s2_City: отправить к путевой точке %s3_Target?</Russian>
+		<Hungarian>%s1_Unit itt: %s2_City. Induljon ehhez az útponthoz: %s3_Target?</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_HEADER_CITY</Tag>
+		<English>Waypoint for colonists born in %s1_City: choose the destination</English>
+		<Portuguese>Ponto de passagem para colonos nascidos em %s1_City: escolha o destino</Portuguese>
+		<French>Point de passage pour les colons nés à %s1_City : choisissez la destination</French>
+		<German>Wegpunkt für in %s1_City geborene Siedler: Ziel wählen</German>
+		<Italian>Punto di passaggio per i coloni nati a %s1_City: scegli la destinazione</Italian>
+		<Spanish>Punto de ruta para los colonos nacidos en %s1_City: elige el destino</Spanish>
+		<Russian>Путевая точка для колонистов, рождённых в %s1_City: выберите место назначения</Russian>
+		<Hungarian>Útpont az itt született telepeseknek: %s1_City. Válaszd ki az úti célt</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_REMOVE</Tag>
+		<English>Remove waypoint</English>
+		<Portuguese>Remover ponto de passagem</Portuguese>
+		<French>Supprimer le point de passage</French>
+		<German>Wegpunkt entfernen</German>
+		<Italian>Rimuovi punto di passaggio</Italian>
+		<Spanish>Quitar punto de ruta</Spanish>
+		<Russian>Удалить путевую точку</Russian>
+		<Hungarian>Útpont eltávolítása</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_UNIT_SENT</Tag>
+		<English>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] is on its way to %s2_City (waypoint), about %d3 turns.</English>
+		<Portuguese>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] está a caminho de %s2_City (ponto de passagem), cerca de %d3 turnos.</Portuguese>
+		<French>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] est en route vers %s2_City (point de passage), environ %d3 tours.</French>
+		<German>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] ist auf dem Weg nach %s2_City (Wegpunkt), voraussichtlich %d3 Runden.</German>
+		<Italian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] è in viaggio verso %s2_City (punto di passaggio), circa %d3 turni.</Italian>
+		<Spanish>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] va de camino a %s2_City (punto de ruta), unos %d3 turnos.</Spanish>
+		<Russian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] направляется в %s2_City (путевая точка), ходов в пути: около %d3.</Russian>
+		<Hungarian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] úton van ide: %s2_City (útpont), kb. %d3 kör.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_UNIT_SENT_NOPATH</Tag>
+		<English>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] is on its way to %s2_City (waypoint).</English>
+		<Portuguese>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] está a caminho de %s2_City (ponto de passagem).</Portuguese>
+		<French>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] est en route vers %s2_City (point de passage).</French>
+		<German>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] ist auf dem Weg nach %s2_City (Wegpunkt).</German>
+		<Italian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] è in viaggio verso %s2_City (punto di passaggio).</Italian>
+		<Spanish>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] va de camino a %s2_City (punto de ruta).</Spanish>
+		<Russian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] направляется в %s2_City (путевая точка).</Russian>
+		<Hungarian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] úton van ide: %s2_City (útpont).</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_COLUMN</Tag>
+		<English>Waypoint</English>
+		<Portuguese>Ponto de passagem</Portuguese>
+		<French>Point de passage</French>
+		<German>Wegpunkt</German>
+		<Italian>Punto di passaggio</Italian>
+		<Spanish>Punto de ruta</Spanish>
+		<Russian>Путевая точка</Russian>
+		<Hungarian>Útpont</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_BANNER</Tag>
+		<English> [ICON_MOVES]</English>
+		<Portuguese> [ICON_MOVES]</Portuguese>
+		<French> [ICON_MOVES]</French>
+		<German> [ICON_MOVES]</German>
+		<Italian> [ICON_MOVES]</Italian>
+		<Spanish> [ICON_MOVES]</Spanish>
+		<Russian> [ICON_MOVES]</Russian>
+		<Hungarian> [ICON_MOVES]</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_SETTLE_NEW_CITY_NAME</Tag>
 		<English>Settlement name :</English>
 		<Portuguese>Nome da colônia:</Portuguese>

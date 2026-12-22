@@ -7992,6 +7992,15 @@ void CvCity::doGrowth()
 						getX_INLINE(),
 						getY_INLINE());
 
+				if (!isNative() && pGrowthUnit != NULL && GET_PLAYER(getOwnerINLINE()).isHuman())
+				{
+					if (GET_PLAYER(getOwnerINLINE()).getNativeWaypoint(GC.getMap().plotNum(getX_INLINE(), getY_INLINE())) >= 0)
+					{
+						// the new unit (the free colonist, or e.g. a refugee of the ethnically correct growth) goes to the waypoint only after the player confirmed it
+						gDLL->getInterfaceIFace()->addPopup(new CvPopupInfo(BUTTONPOPUP_CHOOSEPRODUCTION, pGrowthUnit->getID(), WTP_UNIT_WAYPOINT_POPUP, GC.getMap().plotNum(getX_INLINE(), getY_INLINE())), getOwnerINLINE(), false, false);
+					}
+				}
+
 				// WTP, Schmiddie, Native military unit cap START
 				if (isNative() && pGrowthUnit != NULL)
 				{
@@ -8981,6 +8990,10 @@ void CvCity::doNativeTradePost()
 
 			// we send a message now
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_CREATED_TREASURE", getNameKey());
+			// WTP: the treasure goes to the waypoint of the settlement, the message tells it
+			const CvWString szWaypoint = GET_PLAYER(ePlayer).sendUnitToNativeWaypoint(pTreasure, this);
+			if (!szWaypoint.empty())
+				szBuffer += L" " + szWaypoint;
 			WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, pTreasure->getButton(), COLOR_WHITE, true, true);
 			WtpHudMessages::setTop(false);

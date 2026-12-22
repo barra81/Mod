@@ -241,6 +241,7 @@ public:
 	void setLeaderUnitType(int /*UnitTypes*/ leaderUnitType);
 	CyUnit* getTransportUnit() const;
 	bool isCargo();
+	bool canTransportTo(); // WTP: the travel automation of Transport to City / Plot can take the unit
 	int getExtraDomainModifier(int /*DomainTypes*/ eIndex);
 	std::wstring getName();
 	std::wstring getNameForm(int iForm);

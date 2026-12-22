@@ -5129,6 +5129,50 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Hungarian>[COLOR:140:255:40:255]Ctrl + jobb kattintás: útpont beállítása[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_EXISTS</Tag>
+		<English>Waypoint exists already here: %s1</English>
+		<Portuguese>Já existe um ponto de passagem aqui: %s1</Portuguese>
+		<French>Un point de passage existe déjà ici : %s1</French>
+		<German>Hier gibt es schon einen Wegpunkt: %s1</German>
+		<Italian>Qui esiste già un punto di passaggio: %s1</Italian>
+		<Spanish>Aquí ya existe un punto de ruta: %s1</Spanish>
+		<Russian>Здесь уже есть путевая точка: %s1</Russian>
+		<Hungarian>Itt már van útpont: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_SAVED</Tag>
+		<English>Waypoint saved: %s1</English>
+		<Portuguese>Ponto de passagem salvo: %s1</Portuguese>
+		<French>Point de passage enregistré : %s1</French>
+		<German>Wegpunkt gespeichert: %s1</German>
+		<Italian>Punto di passaggio salvato: %s1</Italian>
+		<Spanish>Punto de ruta guardado: %s1</Spanish>
+		<Russian>Путевая точка сохранена: %s1</Russian>
+		<Hungarian>Útpont elmentve: %s1</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_NAME_COLONY</Tag>
+		<English>"%s1" is the name of a colony and cannot be used for a waypoint.</English>
+		<Portuguese>"%s1" é o nome de uma colônia e não pode ser usado para um ponto de passagem.</Portuguese>
+		<French>« %s1 » est le nom d'une colonie et ne peut pas servir de point de passage.</French>
+		<German>"%s1" ist der Name einer Kolonie und kann nicht für einen Wegpunkt verwendet werden.</German>
+		<Italian>"%s1" è il nome di una colonia e non può essere usato per un punto di passaggio.</Italian>
+		<Spanish>"%s1" es el nombre de una colonia y no puede usarse para un punto de ruta.</Spanish>
+		<Russian>«%s1» — название колонии, его нельзя использовать для путевой точки.</Russian>
+		<Hungarian>"%s1" egy kolónia neve, ezért nem használható útponthoz.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_WAYPOINT_RENAME</Tag>
+		<English>Name of the waypoint. A number and a dot in front (2. name) puts it at that place of the list.</English>
+		<Portuguese>Nome do ponto de passagem. Um número e um ponto na frente (2. nome) o coloca nesse lugar da lista.</Portuguese>
+		<French>Nom du point de passage. Un nombre suivi d'un point au début (2. nom) le place à ce rang de la liste.</French>
+		<German>Name des Wegpunkts. Mit Zahl und Punkt davor (2. Name) wird er an diese Stelle der Liste gesetzt.</German>
+		<Italian>Nome del punto di passaggio. Un numero e un punto davanti (2. nome) lo mette a quel posto della lista.</Italian>
+		<Spanish>Nombre del punto de ruta. Un número y un punto delante (2. nombre) lo pone en ese lugar de la lista.</Spanish>
+		<Russian>Название путевой точки. Число и точка в начале (2. название) помещают её на это место в списке.</Russian>
+		<Hungarian>Az útpont neve. Egy szám és egy pont elöl (2. név) a lista adott helyére teszi.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_TIP_BUILDINGS</Tag>
 		<English>[COLOR_SELECTED_TEXT]Buildings...[COLOR_REVERT]</English>
 		<Portuguese>[COLOR_SELECTED_TEXT]Edifícios...[COLOR_REVERT]</Portuguese>

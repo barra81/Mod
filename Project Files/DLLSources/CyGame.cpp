@@ -7,6 +7,7 @@
 #include "CvDLLWidgetData.h"
 #include "CvGameTextMgr.h"
 #include "CvDLLInterfaceIFaceBase.h"
+#include "CvPopupInfo.h"
 #include "CvGameAI.h"
 #include "CyGlobalContext.h"
 #include "CyPlayer.h"
