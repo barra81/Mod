@@ -2019,6 +2019,14 @@
 		<DefineName>PIRATE_BARBARIAN_MOVES</DefineName>
 		<iDefineIntVal>7</iDefineIntVal>
 	</Define>
+	<!-- WTP: factor for the map scroll speed (edge scrolling) while the shift key is held. 1.0 = no change, 2.0 = twice as fast, default 2.5 -->
+	<Define>
+		<!-- NOTE: WAREHOUSE_STORAGE_PERCENT and the MILITARY_UPKEEP_SPEED_* values below are replaced at every turn start / game load by the game options (WTP_GameOptions.ini, WtpGameOptions.py); edit them there. The game speed factors of the upkeep (Fast 135, Normal 100, Epic 50, Marathon 35, Buildup 100) are kept in WtpGameOptions.py (dSpeedBase), the values here are only the start values. -->
+		<!-- WTP: storage of Warehouse, Warehouse Expansion 1+2, Custom House and Custom Office in percent (100 = unchanged, 130 = +30%).
+		     Comes on top of the game speed factor (iStoragePercent in CIV4GameSpeedInfo.xml). Needs the capacity of the cities to be recalculated, i.e. a new turn. -->
+		<DefineName>WAREHOUSE_STORAGE_PERCENT</DefineName>
+		<iDefineIntVal>100</iDefineIntVal>
+	</Define>
 	<Define>
 		<!-- WTP: land units of the natives: this much less terrain movement cost (forests, jungles, hills, peaks; a plot costs at least 1) -->
 		<DefineName>NATIVE_EXTRA_MOVE_DISCOUNT</DefineName>

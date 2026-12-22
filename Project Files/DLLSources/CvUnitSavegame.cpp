@@ -153,6 +153,7 @@ enum SavegameVariableTypes
 	// WTP: black powder of land artillery
 	UnitSave_PowderUsed,
 
+	UnitSave_GarrisonTurns, // WTP: new tags only at the END
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -232,6 +233,7 @@ const char* getSavedEnumNameUnit(SavegameVariableTypes eType)
 	case UnitSave_AttachedLeaderInitialBonusGranted: return "UnitSave_AttachedLeaderInitialBonusGranted";
 	case UnitSave_LeaderReadyTurn: return "UnitSave_LeaderReadyTurn";
 	case UnitSave_PowderUsed: return "UnitSave_PowderUsed";
+	case UnitSave_GarrisonTurns: return "UnitSave_GarrisonTurns";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -292,6 +294,7 @@ void CvUnit::resetSavedData(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool b
 	m_bAllowDangerousPath = defaultAllowDangerousPath;
 	m_bAllowDirectPath = defaultAllowDirectPath;
 	m_iPowderUsed = defaultPowderUsed;
+	m_iGarrisonTurns = 0;
 
 	m_bBarbarian = defaultBarbarian;
 
@@ -425,6 +428,7 @@ void CvUnit::read(CvSavegameReader reader)
 		case UnitSave_AllowDangerousPath: reader.Read(m_bAllowDangerousPath); break;
 		case UnitSave_AllowDirectPath: reader.Read(m_bAllowDirectPath); break;
 		case UnitSave_PowderUsed: reader.Read(m_iPowderUsed); break;
+		case UnitSave_GarrisonTurns: reader.Read(m_iGarrisonTurns); break;
 		}
 	}
 
@@ -482,6 +486,7 @@ void CvUnit::write(CvSavegameWriter writer)
 	writer.Write(UnitSave_CombatTimer, m_iCombatTimer, defaultCombatTimer);
 	writer.Write(UnitSave_CombatDamage, m_iCombatDamage, defaultCombatDamage);
 	writer.Write(UnitSave_FortifyTurns, m_iFortifyTurns, defaultFortifyTurns);
+	writer.Write(UnitSave_GarrisonTurns, m_iGarrisonTurns, 0);
 
 	//writer.Write(UnitSave_ExtraVisibilityRange, m_iExtraVisibilityRange, defaultExtraVisibilityRange);
 

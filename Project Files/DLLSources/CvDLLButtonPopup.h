@@ -15,6 +15,32 @@
 #include "CvPopupReturn.h"
 
 class CvPopup;
+class CvCity;
+
+// WTP: graduating students whose specialty the player wants to choose at the end of the turn ("ask me again at the end of the turn" in the education popup)
+// WTP: the panel to buy the missing materials of a project that is finished next turn: asked for when the turn is about to end (once per city and turn)
+namespace WtpBuyMaterialsPanel
+{
+	// opens the panels; true if one was opened (the turn must not end yet)
+	bool relaunch();
+}
+
+namespace WtpDeferredEducation
+{
+	void add(int iCityId, int iUnitId);
+	// opens the education popups of the deferred students that still wait. true if a popup was opened (the turn must not end yet)
+	bool relaunch();
+}
+
+// WTP: the units of the education lists: alphabetical, a student first
+struct WtpEducationEntry
+{
+	CvWString szName;
+	UnitTypes eUnit;
+	bool bStudent;
+};
+void wtpSortEducationEntries(std::vector<WtpEducationEntry>& aEntries);
+
 class CvDLLButtonPopup
 {
 
@@ -31,6 +57,8 @@ public:
 	DllExport virtual void OnFocus(CvPopup* pPopup, CvPopupInfo &info);
 
 	DllExport bool launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info);
+
+	// WTP: texts of the production choice, also for the window of CvProductionChooserScreen.py (CyCity)
 
 private:
 
@@ -75,6 +103,8 @@ private:
 	bool launchYieldImportExportPopup(CvPopup* pPopup, CvPopupInfo &info);
 	// Teacher List - start - Nightinggale
 	bool launchTeacherListPopup(CvPopup* pPopup, CvPopupInfo &info);
+	bool launchExpertQueueJobPopup(CvPopup* pPopup, CvPopupInfo &info); // expert queue
+	bool launchExpertQueuePickPopup(CvPopup* pPopup, CvPopupInfo &info); // expert queue
 	// Teacher List - end - Nightinggale
 	// R&R, Robert Surcouf, Custom House Popup-Screen START
 	bool launchCustomHousePopup(CvPopup* pPopup, CvPopupInfo &info);

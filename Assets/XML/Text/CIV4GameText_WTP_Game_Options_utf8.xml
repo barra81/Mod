@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPT_STORAGE</Tag>
+		<English>Storage multiplier:</English>
+		<Portuguese>Multiplicador do armazenamento:</Portuguese>
+		<French>Multiplicateur du stockage :</French>
+		<German>Lager-Multiplikator:</German>
+		<Italian>Moltiplicatore dello stoccaggio:</Italian>
+		<Spanish>Multiplicador del almacenamiento:</Spanish>
+		<Russian>Множитель хранилища:</Russian>
+		<Hungarian>Raktározás szorzója:</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPT_STORAGE_HELP</Tag>
+		<English>Storage of the Warehouse, Warehouse Expansions, Custom House and Custom Office in percent of the normal value (100% = as in the game speed alone, 50% = half, 200% = double). Applies to all colonies. The change comes into effect at the start of the next turn or when a savegame is loaded.</English>
+		<Portuguese>Capacidade do Armazém, das suas expansões, da Alfândega e do Escritório Alfandegário em porcentagem do valor normal (100% = como só com a velocidade do jogo, 50% = metade, 200% = o dobro). Vale para todas as colônias. A mudança entra em vigor no início do próximo turno ou quando um jogo salvo é carregado.</Portuguese>
+		<French>Capacité de stockage de l'Entrepôt, des Extensions d'entrepôt, du Poste de douane et du Bureau de douane en pourcentage de la valeur normale (100% = comme avec la seule vitesse de jeu, 50% = la moitié, 200% = le double). Vaut pour toutes les colonies. Le changement prend effet au début du prochain tour ou au chargement d'une sauvegarde.</French>
+		<German>Lagerkapazität von Lagerhaus, Lagerhaus-Erweiterungen, Zollhaus und Zollamt in Prozent des normalen Werts (100% = wie durch die Spielgeschwindigkeit allein, 50% = halb, 200% = doppelt). Gilt für alle Kolonien. Die Änderung wirkt ab dem Beginn der nächsten Runde oder nach dem Laden eines Spielstands.</German>
+		<Italian>Capacità del Magazzino, delle sue espansioni, della Dogana e dell'Ufficio doganale in percentuale del valore normale (100% = come con la sola velocità di gioco, 50% = la metà, 200% = il doppio). Vale per tutte le colonie. La modifica ha effetto all'inizio del prossimo turno o al caricamento di una partita salvata.</Italian>
+		<Spanish>Capacidad del Almacén, sus ampliaciones, la Aduana y la oficina de aduanas en porcentaje del valor normal (100% = como con la sola velocidad de juego, 50% = la mitad, 200% = el doble). Vale para todas las colonias. El cambio se aplica al inicio del próximo turno o al cargar una partida guardada.</Spanish>
+		<Russian>Ёмкость хранилища, расширенного хранилища, Таможни и Центрального таможенного управления в процентах от обычного значения (100% = как при одной лишь скорости игры, 50% = половина, 200% = вдвое больше). Действует для всех колоний. Изменение вступает в силу в начале следующего хода или при загрузке сохранённой игры.</Russian>
+		<Hungarian>A Raktár, a Raktárbővítések, a Vámház és a Vámhivatal tárolókapacitása a normál érték százalékában (100% = csak a játéksebesség szerint, 50% = fele, 200% = kétszerese). Minden kolóniára érvényes. A módosítás a következő kör elején vagy egy mentés betöltésekor lép érvénybe.</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_OPT_STORAGE_WARN</Tag>
+		<English>Storage multiplier changed. The new value comes into effect at the start of the next turn or when a savegame is loaded.[NEWLINE][NEWLINE]Caution: if the storage becomes smaller, the storage of colonies can suddenly overflow. The goods above the new limit are lost (sold) as with any surplus.</English>
+		<Portuguese>Multiplicador do armazenamento alterado. O novo valor entra em vigor no início do próximo turno ou quando um jogo salvo é carregado.[NEWLINE][NEWLINE]Atenção: se a capacidade diminuir, os armazéns das colônias podem transbordar de repente. As mercadorias acima do novo limite são perdidas (vendidas) como qualquer excedente.</Portuguese>
+		<French>Multiplicateur du stockage modifié. La nouvelle valeur prend effet au début du prochain tour ou au chargement d'une sauvegarde.[NEWLINE][NEWLINE]Attention : si la capacité diminue, les entrepôts des colonies peuvent soudain déborder. Les marchandises au-dessus de la nouvelle limite sont perdues (vendues) comme tout excédent.</French>
+		<German>Lager-Multiplikator geändert. Der neue Wert wirkt ab dem Beginn der nächsten Runde oder nach dem Laden eines Spielstands.[NEWLINE][NEWLINE]Achtung: Wird das Lager kleiner, können die Lager der Kolonien plötzlich überlaufen. Waren über der neuen Grenze gehen verloren (werden verkauft) wie bei jedem Überschuss.</German>
+		<Italian>Moltiplicatore dello stoccaggio cambiato. Il nuovo valore ha effetto all'inizio del prossimo turno o al caricamento di una partita salvata.[NEWLINE][NEWLINE]Attenzione: se la capacità diminuisce, i magazzini delle colonie possono traboccare all'improvviso. Le merci oltre il nuovo limite vanno perse (vendute) come ogni eccedenza.</Italian>
+		<Spanish>Multiplicador del almacenamiento cambiado. El nuevo valor se aplica al inicio del próximo turno o al cargar una partida guardada.[NEWLINE][NEWLINE]Atención: si la capacidad disminuye, los almacenes de las colonias pueden desbordarse de repente. Las mercancías por encima del nuevo límite se pierden (se venden) como cualquier excedente.</Spanish>
+		<Russian>Множитель хранилища изменён. Новое значение вступит в силу в начале следующего хода или при загрузке сохранённой игры.[NEWLINE][NEWLINE]Внимание: если хранилище уменьшится, хранилища колоний могут внезапно переполниться. Товары сверх нового предела теряются (продаются), как при любом излишке.</Russian>
+		<Hungarian>A raktározás szorzója megváltozott. Az új érték a következő kör elején vagy egy mentés betöltésekor lép érvénybe.[NEWLINE][NEWLINE]Figyelem: ha a kapacitás csökken, a kolóniák raktárai hirtelen túlcsordulhatnak. Az új korlát feletti áruk elvesznek (eladódnak), mint bármely többlet.</Hungarian>
+	</TEXT>
+</Civ4GameText>

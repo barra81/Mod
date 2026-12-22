@@ -25588,3 +25588,114 @@ bool CvPlayerAI::AI_humanSeat(CvUnit& kUnit, CvCity& kCity, ProfessionTypes ePro
 	gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_INFO, kUnit.getButton(), COLOR_GREEN, kCity.getX_INLINE(), kCity.getY_INLINE());
 	return true;
 }
+
+// expert queue: the best city plot of kCity for a queued field job (eProfession) of an eUnit: the highest yield of the job; a free plot
+// the colony can work, else one a regular colonist works in this job (he makes room); not a plot an expert of the job works. -1 = none
+int CvPlayerAI::AI_expertQueuePlot(const CvCity& kCity, ProfessionTypes eProfession, UnitTypes eUnit) const
+{
+	const CvProfessionInfo& kProfession = GC.getProfessionInfo(eProfession);
+	const YieldTypes eYield = (kProfession.getNumYieldsProduced() > 0) ? (YieldTypes)kProfession.getYieldsProduced(0) : NO_YIELD;
+	if (!kProfession.isWorkPlot() || eYield == NO_YIELD)
+	{
+		return -1;
+	}
+	int iBest = -1;
+	int iBestValue = 0;
+	FOREACH(CityPlot)
+	{
+		if (eLoopCityPlot == CITY_HOME_PLOT)
+		{
+			continue;
+		}
+		CvPlot* const pLoopPlot = kCity.getCityIndexPlot(eLoopCityPlot);
+		if (pLoopPlot == NULL || pLoopPlot->isWater() != kProfession.isWater() || (pLoopPlot->getWorkingCity() != &kCity && pLoopPlot->getWorkingCity() != NULL))
+		{
+			continue;
+		}
+		const CvUnit* const pHolder = kCity.getUnitWorkingPlot(eLoopCityPlot);
+		bool bFree = pHolder == NULL && kCity.canWork(pLoopPlot);
+		if (pHolder != NULL && (pHolder->getProfession() != eProfession || wfIsExpertFor(static_cast<const CvUnitAI&>(*pHolder), eProfession)))
+		{
+			continue;
+		}
+		if (pHolder == NULL && !bFree)
+		{
+			continue;
+		}
+		// a free plot counts double: nobody has to make room
+		const int iValue = pLoopPlot->calculatePotentialYield(eYield, getID(), pLoopPlot->getImprovementType(), false, pLoopPlot->getRouteType(), eUnit, true) * 4 + (bFree ? 1 : 0);
+		if (iValue > iBestValue)
+		{
+			iBestValue = iValue;
+			iBest = eLoopCityPlot;
+		}
+	}
+	return iBest;
+}
+
+// expert queue: kUnit has reached kCity: it takes its job (plot iX, iY or, for a building job, a slot of the building). A regular colonist
+// in the job makes room (on the plot, or in the full building the one in the same job). Without the job it joins the colony like the
+// job automation does (CvUnitAI::AI_doAutoAssign). Returns false if it cannot join the colony at all.
+bool CvPlayerAI::AI_expertQueueSeat(CvUnit& kUnit, CvCity& kCity, ProfessionTypes eProfession, int iX, int iY)
+{
+	const CvProfessionInfo& kProfession = GC.getProfessionInfo(eProfession);
+	int iDisplaceID = -1;
+	if (kProfession.isWorkPlot())
+	{
+		CvPlot* pPlot = (iX >= 0) ? GC.getMap().plotINLINE(iX, iY) : NULL;
+		CityPlotTypes ePlot = (pPlot != NULL) ? kCity.getCityPlotIndex(pPlot) : NO_CITY_PLOT;
+		const CvUnit* pHolder = (ePlot != NO_CITY_PLOT) ? kCity.getUnitWorkingPlot(ePlot) : NULL;
+		// the plot is gone or an expert works it: another one
+		if (ePlot == NO_CITY_PLOT || (pHolder != NULL && (pHolder->getProfession() != eProfession || wfIsExpertFor(static_cast<const CvUnitAI&>(*pHolder), eProfession))))
+		{
+			const int iPlot = AI_expertQueuePlot(kCity, eProfession, kUnit.getUnitType());
+			pPlot = (iPlot >= 0) ? kCity.getCityIndexPlot((CityPlotTypes)iPlot) : NULL;
+			ePlot = (pPlot != NULL) ? (CityPlotTypes)iPlot : NO_CITY_PLOT;
+			pHolder = (ePlot != NO_CITY_PLOT) ? kCity.getUnitWorkingPlot(ePlot) : NULL;
+		}
+		if (pPlot != NULL)
+		{
+			iDisplaceID = (pHolder != NULL) ? pHolder->getID() : -1;
+			if (AI_humanSeat(kUnit, kCity, eProfession, pPlot->getX_INLINE(), pPlot->getY_INLINE(), iDisplaceID))
+			{
+				return true;
+			}
+		}
+	}
+	else
+	{
+		// a regular colonist in the same job makes room only if the building is full (its slots are shared by all its jobs)
+		const int iSpecial = kProfession.getSpecialBuilding();
+		int iUsed = 0;
+		int iRegularID = -1;
+		for (int iPop = 0; iPop < kCity.getPopulation(); ++iPop)
+		{
+			const CvUnit* const pCitizen = kCity.getPopulationUnitByIndex(iPop);
+			if (pCitizen == NULL || pCitizen->getProfession() == NO_PROFESSION || GC.getProfessionInfo(pCitizen->getProfession()).isWorkPlot()
+				|| GC.getProfessionInfo(pCitizen->getProfession()).getSpecialBuilding() != iSpecial)
+			{
+				continue;
+			}
+			++iUsed;
+			if (iRegularID < 0 && pCitizen->getProfession() == eProfession && !wfIsExpertFor(static_cast<const CvUnitAI&>(*pCitizen), eProfession))
+			{
+				iRegularID = pCitizen->getID();
+			}
+		}
+		if (iUsed >= kCity.getNumProfessionBuildingSlots(eProfession))
+		{
+			iDisplaceID = iRegularID;
+		}
+		if (AI_humanSeat(kUnit, kCity, eProfession, -1, -1, iDisplaceID))
+		{
+			return true;
+		}
+	}
+	// no such job (any more): the colony takes him in its best job
+	if (kUnit.canJoinCity(kCity.plot(), false, true))
+	{
+		kUnit.joinCity();
+		return true;
+	}
+	return false;
+}

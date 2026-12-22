@@ -44,6 +44,10 @@
 	const int defaultEducationThresholdMultiplier = 100 ;
 	const int defaultPopulationRank = -1;
 
+	// expert queue - start
+	const int defaultExpertMinTeachLevel = 0;
+	const int defaultExpertMaxTravelTurns = -1;
+	// expert queue - end
 	const bool defaultStirredUp = false; // R&R, ray , Stirring Up Natives
 	const bool defaultNeverLost = true;
 	const bool defaultBombarded = false;
@@ -195,6 +199,10 @@ enum SavegameVariableTypes
 	CitySave_Besieger, // WTP: siege
 	CitySave_AutoAssignTarget, // WTP: the colony takes colonists of the job automation
 
+	// expert queue - start
+	CitySave_ExpertMinTeachLevel,
+	CitySave_ExpertMaxTravelTurns,
+	// expert queue - end
 	CitySave_StorageOverfillOk, // WTP: deliveries into the full warehouse allowed (trade route preset 2)
 	NUM_CITYSAVE_ENUM_VALUES,
 };
@@ -326,7 +334,11 @@ const char* getSavedEnumNameCity(SavegameVariableTypes eType)
 		case CitySave_AutoMarketImport: return "CitySave_AutoMarketImport";
 		case CitySave_AutoAssignTarget: return "CitySave_AutoAssignTarget";
 		case CitySave_Besieger: return "CitySave_Besieger";
+		// expert queue - start
+		case CitySave_ExpertMinTeachLevel: return "CitySave_ExpertMinTeachLevel";
+		case CitySave_ExpertMaxTravelTurns: return "CitySave_ExpertMaxTravelTurns";
 		case CitySave_StorageOverfillOk: return "CitySave_StorageOverfillOk";
+		// expert queue - end
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -428,6 +440,14 @@ void CvCity::resetSavedData(int iID, PlayerTypes eOwner, Coordinates resetCoord,
 	m_em_bTradeStopAutoImport.reset();
 	m_em_iTradeMaxThreshold.reset();
 
+	// expert queue - start
+	m_iExpertMinTeachLevel = defaultExpertMinTeachLevel;
+	m_iExpertMaxTravelTurns = defaultExpertMaxTravelTurns;
+	m_iExpertTravelCacheTurn = -1; // UI cache, not saved
+	m_iExpertTravelCacheLimit = -1;
+	m_iExpertTravelCacheCities = -1;
+	m_aExpertTravelCache.clear();
+	// expert queue - end
 	m_eMissionaryPlayer = defaultMissionaryPlayer;
 	m_eTradePostPlayer = defaultTradePostPlayer; // WTP, ray, Native Trade Posts - START
 	m_ePreferredYieldAtCityPlot = defaultPreferredYieldAtCityPlot;
@@ -630,6 +650,10 @@ void CvCity::read(CvSavegameReader reader)
 
 		case CitySave_Oppressometer                              : reader.Discard<int>()                                    ; break;
 		case CitySave_OppressometerGrowthModifier                : reader.Discard<int>()                                    ; break;
+		// expert queue - start
+		case CitySave_ExpertMinTeachLevel                        : reader.Read(m_iExpertMinTeachLevel)                      ; break;
+		case CitySave_ExpertMaxTravelTurns                       : reader.Read(m_iExpertMaxTravelTurns)                     ; break;
+		// expert queue - end
 		}
 	}
 
@@ -741,6 +765,10 @@ void CvCity::write(CvSavegameWriter writer)
 	writer.Write(CitySave_tradeStopAutoImport, m_em_bTradeStopAutoImport);
 	writer.Write(CitySave_tradeMaxThreshold, m_em_iTradeMaxThreshold);
 
+	// expert queue - start
+	writer.Write(CitySave_ExpertMinTeachLevel, m_iExpertMinTeachLevel, defaultExpertMinTeachLevel);
+	writer.Write(CitySave_ExpertMaxTravelTurns, m_iExpertMaxTravelTurns, defaultExpertMaxTravelTurns);
+	// expert queue - end
 	writer.Write(CitySave_MissionaryPlayer, m_eMissionaryPlayer, defaultMissionaryPlayer);
 	writer.Write(CitySave_TradePostPlayer, m_eTradePostPlayer, defaultTradePostPlayer); // WTP, ray, Native Trade Posts - START
 	writer.Write(CitySave_PreferredYieldAtCityPlot, m_ePreferredYieldAtCityPlot, defaultPreferredYieldAtCityPlot);

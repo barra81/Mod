@@ -11,6 +11,7 @@ import CvAchieveAdvisor
 # TAC - Trade Route Advisor - koma13 - START
 import CvTradeRoutesAdvisor
 # TAC - Trade Route Advisor - koma13 - END
+import CvExpertQueueScreen # expert queue
 
 import CvRevolutionAdvisor
 import CvMilitaryAdvisor
@@ -119,6 +120,16 @@ def showTradeRoutesAdvisor(argsList):
 		tradeRoutesAdvisor.interfaceScreen()
 # TAC - Trade Routes Advisor - koma13 - END
 
+# expert queue - start
+expertQueueScreen = CvExpertQueueScreen.CvExpertQueueScreen()
+def showExpertQueueScreen(argsList):
+	DesyncDetectorInstance = gc.startDesyncMonitor()
+	if (-1 != CyGame().getActivePlayer()):
+		iCityID = -1
+		if argsList:
+			iCityID = argsList[0]
+		expertQueueScreen.interfaceScreen(iCityID)
+# expert queue - end
 revolutionAdvisor = CvRevolutionAdvisor.CvRevolutionAdvisor()
 def showRevolutionAdvisorScreen(argsList):
 	DesyncDetectorInstance = gc.startDesyncMonitor()

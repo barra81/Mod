@@ -84,6 +84,15 @@ const bool defaultPbemNewTurn = false;
 const bool defaultExtendedGame = false;
 const bool defaultFoundedFirstCity = false;
 const bool defaultStrike = false;
+const int defaultExpertQueueNextID = 0;
+const bool defaultExpertAutoBuy = false;
+const int defaultExpertBuyReserve = 0;
+const int defaultExpertFetchShip = -1;
+
+// expert queue: each entry is saved as this many ints (ID, unit, city ID, profession, city plot)
+static const int EXPERT_QUEUE_SAVE_INTS = 8; // per entry: ID, unit, city, profession, city plot, rank, school city of the rank, school the entry is bound to. The data starts with EXPERT_QUEUE_SAVE_MARKER
+// (older test saves: marker -3 with 7 values per entry (no bound school), marker -2 with 6 values (no ranks) or no marker with 5 (no ranks))
+static const int EXPERT_QUEUE_SAVE_MARKER = -4;
 
 const PlayerTypes defaultID = NO_PLAYER;
 const LeaderHeadTypes defaultPersonalityType = NO_LEADER;
@@ -334,6 +343,15 @@ enum SavegameVariableTypes
 	PlayerSave_MilitaryShortTurn, // WTP
 	PlayerSave_DomesticMarketIncome, // WTP
 	PlayerSave_PioneerPlans, // WTP
+	// expert queue - start
+	PlayerSave_ExpertQueue,
+	PlayerSave_ExpertQueueNextID,
+	// expert queue - end
+	// expert queue (Europe purchase), at the end so older savegames keep their values
+	PlayerSave_ExpertAutoBuy,
+	PlayerSave_ExpertBuyReserve,
+	PlayerSave_ExpertQueueUnits,
+	PlayerSave_ExpertFetchShip,
 	NUM_SAVE_ENUM_VALUES,
 };
 
@@ -551,6 +569,12 @@ const char* getSavedEnumNamePlayer(SavegameVariableTypes eType)
 	case PlayerSave_TradePostMestizoPoints: return "PlayerSave_TradePostMestizoPoints";
 	case PlayerSave_TradePostMestizoThresholdMultiplier: return "PlayerSave_TradePostMestizoThresholdMultiplier";
 	// WTP, Schmiddie, Trade Post Mestizo - END
+	case PlayerSave_ExpertQueue: return "PlayerSave_ExpertQueue";
+	case PlayerSave_ExpertQueueNextID: return "PlayerSave_ExpertQueueNextID";
+	case PlayerSave_ExpertAutoBuy: return "PlayerSave_ExpertAutoBuy";
+	case PlayerSave_ExpertBuyReserve: return "PlayerSave_ExpertBuyReserve";
+	case PlayerSave_ExpertQueueUnits: return "PlayerSave_ExpertQueueUnits";
+	case PlayerSave_ExpertFetchShip: return "PlayerSave_ExpertFetchShip";
 	}
 	FAssertMsg(0, "Missing case");
 	return "";
@@ -640,6 +664,13 @@ void CvPlayer::resetSavedData(PlayerTypes eID, bool bConstructorCall)
 	m_bExtendedGame = defaultExtendedGame;
 	m_bFoundedFirstCity = defaultFoundedFirstCity;
 	m_bStrike = defaultStrike;
+	m_aExpertQueue.clear();
+	m_iExpertQueueNextID = defaultExpertQueueNextID;
+	m_bExpertAutoBuy = defaultExpertAutoBuy;
+	m_iExpertBuyReserve = defaultExpertBuyReserve;
+	m_aExpertQueueUnits.clear();
+	m_iExpertFetchShip = defaultExpertFetchShip;
+	m_iExpertQueueRevision = 0;
 
 	m_eID = eID;
 	updateTeamType();
@@ -1081,6 +1112,59 @@ void CvPlayer::read(CvSavegameReader reader)
 		case PlayerSave_WillingToBargain_Enummap: reader.Read(m_em_bWillingToBargain); break;
 		case PlayerSave_TimeNoTrade_Enummap: reader.Read(m_em_iTimeNoTrade); break;
 		case PlayerSave_TimerUsedShipsAndImmigrants: reader.Read(m_em_TimerUsedShipsAndImmigrants); break;
+		case PlayerSave_ExpertQueue:
+		{
+			std::vector<int> aiData;
+			reader.Read(aiData);
+			const bool bNewMarker = !aiData.empty() && aiData[0] == EXPERT_QUEUE_SAVE_MARKER;
+			const bool bMarker = bNewMarker || (!aiData.empty() && aiData[0] == -3); // with ranks
+			const bool bOldMarker = !aiData.empty() && aiData[0] == -2;
+			const unsigned int iInts = bNewMarker ? EXPERT_QUEUE_SAVE_INTS : (bMarker ? 7 : (bOldMarker ? 6 : 5));
+			for (unsigned int i = (bMarker || bOldMarker) ? 1 : 0; i + iInts <= aiData.size(); i += iInts)
+			{
+				ExpertQueueEntry kEntry;
+				kEntry.iID = aiData[i];
+				kEntry.eUnit = (UnitTypes)aiData[i + 1];
+				kEntry.iCityID = aiData[i + 2];
+				kEntry.eProfession = (ProfessionTypes)aiData[i + 3];
+				kEntry.iCityPlot = aiData[i + 4];
+				kEntry.iRank = bMarker ? std::max(0, aiData[i + 5]) : 0;
+				kEntry.iRankCity = (bMarker && kEntry.iRank > 0) ? aiData[i + 6] : -1;
+				kEntry.iSchoolCity = bNewMarker ? aiData[i + 7] : -1;
+				if (kEntry.iRankCity == -1)
+				{
+					kEntry.iRank = 0;
+				}
+				// drop entries that no longer match the XML (unit/profession list changed between versions)
+				if (kEntry.eUnit <= NO_UNIT || kEntry.eUnit >= NUM_UNIT_TYPES)
+				{
+					continue;
+				}
+				if (kEntry.eProfession < NO_PROFESSION || kEntry.eProfession >= NUM_PROFESSION_TYPES)
+				{
+					continue;
+				}
+				m_aExpertQueue.push_back(kEntry);
+			}
+			normalizeExpertQueueRanks();
+			break;
+		}
+		case PlayerSave_ExpertQueueNextID: reader.Read(m_iExpertQueueNextID); break;
+		case PlayerSave_ExpertAutoBuy: reader.Read(m_bExpertAutoBuy); break;
+		case PlayerSave_ExpertBuyReserve: reader.Read(m_iExpertBuyReserve); break;
+		case PlayerSave_ExpertQueueUnits:
+		{
+			// pairs: unit ID, turn it was bought in Europe (-1 = graduate)
+			std::vector<int> aiData;
+			reader.Read(aiData);
+			m_aExpertQueueUnits.clear();
+			for (unsigned int i = 0; i + 1 < aiData.size(); i += 2)
+			{
+				m_aExpertQueueUnits.push_back(std::make_pair(aiData[i], aiData[i + 1]));
+			}
+			break;
+		}
+		case PlayerSave_ExpertFetchShip: reader.Read(m_iExpertFetchShip); break;
 
 		case PlayerSave_CacheUpdate:
 			// Updating cache prior to reading anything, which relies on cache to load properly or set other caches
@@ -1400,6 +1484,40 @@ void CvPlayer::write(CvSavegameWriter writer)
 	writer.Write(PlayerSave_WillingToBargain_Enummap, m_em_bWillingToBargain);
 	writer.Write(PlayerSave_TimeNoTrade_Enummap, m_em_iTimeNoTrade);
 	writer.Write(PlayerSave_TimerUsedShipsAndImmigrants, m_em_TimerUsedShipsAndImmigrants);
+	// expert queue - start
+	{
+		std::vector<int> aiData;
+		aiData.reserve(1 + m_aExpertQueue.size() * EXPERT_QUEUE_SAVE_INTS);
+		aiData.push_back(EXPERT_QUEUE_SAVE_MARKER);
+		for (unsigned int i = 0; i < m_aExpertQueue.size(); ++i)
+		{
+			const ExpertQueueEntry& kEntry = m_aExpertQueue[i];
+			aiData.push_back(kEntry.iID);
+			aiData.push_back(kEntry.eUnit);
+			aiData.push_back(kEntry.iCityID);
+			aiData.push_back(kEntry.eProfession);
+			aiData.push_back(kEntry.iCityPlot);
+			aiData.push_back(kEntry.iRank);
+			aiData.push_back(kEntry.iRankCity);
+			aiData.push_back(kEntry.iSchoolCity);
+		}
+		writer.Write(PlayerSave_ExpertQueue, aiData);
+	}
+	writer.Write(PlayerSave_ExpertQueueNextID, m_iExpertQueueNextID, defaultExpertQueueNextID);
+	writer.Write(PlayerSave_ExpertAutoBuy, m_bExpertAutoBuy, defaultExpertAutoBuy);
+	writer.Write(PlayerSave_ExpertBuyReserve, m_iExpertBuyReserve, defaultExpertBuyReserve);
+	if (!m_aExpertQueueUnits.empty())
+	{
+		std::vector<int> aiData;
+		for (unsigned int i = 0; i < m_aExpertQueueUnits.size(); ++i)
+		{
+			aiData.push_back(m_aExpertQueueUnits[i].first);
+			aiData.push_back(m_aExpertQueueUnits[i].second);
+		}
+		writer.Write(PlayerSave_ExpertQueueUnits, aiData);
+	}
+	writer.Write(PlayerSave_ExpertFetchShip, m_iExpertFetchShip, defaultExpertFetchShip);
+	// expert queue - end
 
 	writer.Write(PlayerSave_END);
 }

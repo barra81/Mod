@@ -867,6 +867,10 @@
 			<Path>Art/Interface/Screens/City_Management/button_teaching.dds</Path>
 		</InterfaceArtInfo>
 		<InterfaceArtInfo>
+			<Type>INTERFACE_EXPERT_QUEUE</Type>
+			<Path>Art/Interface/Screens/City_Management/button_expert_queue.dds</Path>
+		</InterfaceArtInfo>
+		<InterfaceArtInfo>
 			<Type>INTERFACE_HAPPINESS_BUTTON</Type>
 			<Path>Art/Interface/Game Hud/Actions/Happiness_Advisor_Button.dds</Path>
 		</InterfaceArtInfo>

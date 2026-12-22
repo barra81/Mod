@@ -1013,6 +1013,16 @@ void CvUnit::doTurn()
 
 	testPromotionReady();
 
+	// WTP (user 2026-12-21): the turns in the garrison (a land unit on the plot of an own city, not on a ship, not a citizen at work)
+	if (isOnMap_() && !isCargo() && getDomainType() == DOMAIN_LAND && plot()->isCity() && plot()->getOwnerINLINE() == getOwnerINLINE())
+	{
+		++m_iGarrisonTurns;
+	}
+	else
+	{
+		m_iGarrisonTurns = 0;
+	}
+
 	// WTP: the AI reloads the black powder of its artillery by itself (the human player with the button)
 	if (m_iPowderUsed > 0 && !isHuman() && canReloadPowder())
 	{
@@ -13051,6 +13061,11 @@ void CvUnit::setCombatDamage(int iNewValue)
 }
 
 
+bool CvUnit::isGarrisonTeachable() const
+{
+	return getUnitInfo().NBMOD_GetTeachLevel() >= 1 && getUnitInfo().getTeacherWeight() > 0;
+}
+
 int CvUnit::getFortifyTurns() const
 {
 	return m_iFortifyTurns;
@@ -16240,6 +16255,15 @@ void CvUnit::setYieldStored(int iYieldAmount)
 					{
 						if (isHuman())
 						{
+							// expert queue - start
+							// The player's central expert queue has priority over the city's Teacher List.
+							if (pCity->doExpertQueueGraduation(getID()))
+							{
+								// this student has been converted into the expert and no longer exists
+								return;
+							}
+							// expert queue - end
+
 							// Teacher List - start - Nightinggale
 							CvPlayer& kPlayer = GET_PLAYER(GC.getGameINLINE().getActivePlayer());
 							std::vector<UnitTypes> ordered_units;
@@ -16555,6 +16579,14 @@ void CvUnit::setUnitTravelState(UnitTravelStates eState, bool bShowEuropeScreen)
 		else
 		{
 			GET_PLAYER(getOwnerINLINE()).updateGroupCycle(this);
+		}
+
+		// expert queue: a ship of a human player arriving in Europe takes the experts of the queue waiting there (not the automated
+		// transport sent for them: it takes them in its Europe routine, CvUnitAI::AI_europeUpdate, and sails back)
+		if (eState == UNIT_TRAVEL_STATE_IN_EUROPE && getDomainType() == DOMAIN_SEA && isHuman() && getTransportUnit() == NULL
+			&& GET_PLAYER(getOwnerINLINE()).getExpertFetchShip() != getID())
+		{
+			GET_PLAYER(getOwnerINLINE()).loadExpertQueueUnits(*this);
 		}
 
 		//popup europe screen
@@ -16885,6 +16917,58 @@ bool CvUnit::isColonistLocked() const
 {
 	return m_bColonistLocked;
 }
+
+
+// Called in synced code right after a queued expert graduated in kSchool. Sends the unit to its colony with the travel automation of
+// "Transport to City" (walk or automated transport); without an automated transport of the player the regular go-to order is the fallback.
+// On arrival (or if the order breaks) the player decides what the unit does.
+void CvUnit::startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTypes eProfession)
+{
+	if (pTarget == NULL)
+	{
+		// no target colony (soldiers, pioneers, ...): the unit waits in the school city
+		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_TARGET", getUnitInfo().getTextKeyWide(), kSchool.getNameKey());
+		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
+		return;
+	}
+
+	const CvWString szJob = (eProfession != NO_PROFESSION) ? CvWString(GC.getProfessionInfo(eProfession).getDescription()) : gDLL->getText("TXT_KEY_EXPERT_QUEUE_NO_JOB");
+
+	if (pTarget == &kSchool)
+	{
+		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_HERE", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), szJob.GetCString());
+		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
+		return;
+	}
+
+	// First choice: the travel automation of "Transport to City" (the expert walks or takes an automated transport, so other islands work too).
+	// It needs an automated transport of the player (canTransportTo); otherwise the regular go-to order below is the fallback.
+	bool bTravel = false;
+	if (canTransportTo())
+	{
+		static_cast<CvUnitAI*>(this)->AI_startTravel(pTarget->getX_INLINE(), pTarget->getY_INLINE());
+		bTravel = (getGroup()->getAutomateType() == AUTOMATE_TRAVEL);
+	}
+
+	if (bTravel || generatePath(pTarget->plot(), 0, false))
+	{
+		if (!bTravel)
+		{
+			// Fallback, the regular go-to order: appended, not started (human go-to orders execute when the player ends the turn).
+			getGroup()->pushMission(MISSION_MOVE_TO, pTarget->getX_INLINE(), pTarget->getY_INLINE(), 0, true, false);
+		}
+
+		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_HEADING", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
+	}
+	else
+	{
+		// no land route (other landmass, blocked): the unit stays in the school city
+		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_ROUTE", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_YELLOW, true, true);
+	}
+}
+// expert queue - end
 
 void CvUnit::setColonistLocked(bool bNewValue)
 {

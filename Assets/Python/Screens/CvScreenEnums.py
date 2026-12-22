@@ -42,6 +42,9 @@ TRADE_ROUTES_ADVISOR = 31
 AFRICA_SCREEN = 32
 # RaR, ray, Port Royal
 PORT_ROYAL_SCREEN = 33
+# expert queue: central list of the experts to train (button in the city screen)
+EXPERT_QUEUE_SCREEN = 36
+
 
 MAIN_INTERFACE = 99
 

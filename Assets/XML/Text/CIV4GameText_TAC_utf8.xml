@@ -1691,12 +1691,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_STUDENT_ALMOST_GRADUATED</Tag>
-		<English>%s2_city : A striving citizen will finish his education at the %s3_building in %d1_Num [NUM1:turn:turns].</English>
-		<Portuguese>%s2_city: Um cidadão esforçado terminará seus estudos no %s3_building em %d1_Num [NUM1:turno:turnos].</Portuguese>
-		<French>%s2_city : Un étudiant va bientôt achever sa formation dans l'%s3_building : %d1_Num [NUM1:tour:tours].</French>
-		<German>%s2_city : In %d1 [NUM1:Runde:Runden] wird ein strebsamer Bürger an der %s3_building seine Ausbildung beenden.</German>
-		<Russian>[COLOR_SELECTED_TEXT]%s2_city :[COLOR_REVERT] Способный горожанин закончит обучение в [COLOR_FONT_CREAM]%s3_building[COLOR_REVERT] через %d1_Num [NUM1:ход:хода].</Russian>
-		<Hungarian>%s2_city : Egy ügyes lakos %d1_Num [NUM1:kör:kör] múlva befejezi a városi %s3_building falai között a tanulmányait.</Hungarian>
+		<English>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : A striving citizen will finish his education at the [COLOR_REVERT]%s3_building[COLOR_CYAN] in [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:turn:turns].[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN]: Um cidadão esforçado terminará seus estudos no [COLOR_REVERT]%s3_building[COLOR_CYAN] em [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:turno:turnos].[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Un étudiant va bientôt achever sa formation dans l'[COLOR_REVERT]%s3_building[COLOR_CYAN] : [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:tour:tours].[COLOR_REVERT]</French>
+		<German>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : In [COLOR_REVERT]%d1[COLOR_CYAN] [NUM1:Runde:Runden] wird ein strebsamer Bürger an der [COLOR_REVERT]%s3_building[COLOR_CYAN] seine Ausbildung beenden.[COLOR_REVERT]</German>
+		<Italian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Un cittadino diligente completerà la formazione (edificio: [COLOR_REVERT]%s3_building[COLOR_CYAN]) tra [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:turno:turni].[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Un ciudadano aplicado terminará su formación (edificio: [COLOR_REVERT]%s3_building[COLOR_CYAN]) en [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:turno:turnos].[COLOR_REVERT]</Spanish>
+		<Russian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Способный горожанин закончит обучение в [COLOR_REVERT]%s3_building[COLOR_CYAN] через [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:ход:хода].[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Egy ügyes lakos [COLOR_REVERT]%d1_Num[COLOR_CYAN] [NUM1:kör:kör] múlva befejezi a városi [COLOR_REVERT]%s3_building[COLOR_CYAN] falai között a tanulmányait.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_LBD_EXPERT</Tag>
@@ -3387,5 +3389,17 @@
 		</Spanish>
 		<Russian>Испанским</Russian>
 		<Hungarian>Spanyol Királyi:Spanyol Királyi</Hungarian>
+	</TEXT>
+		<Tag>TXT_KEY_WTP_EDUCATION_ASK_LATER</Tag>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_UNIT_GARRISON_TURNS</Tag>
+		<English>In the garrison for %d1_Turns of %d2_Needed turns (then the city can teach this profession)</English>
+		<Portuguese>Na guarnição há %d1_Turns de %d2_Needed turnos (depois a cidade pode ensinar esta profissão)</Portuguese>
+		<French>En garnison depuis %d1_Turns tours sur %d2_Needed (ensuite la ville peut enseigner cette profession)</French>
+		<German>In der Garnison seit %d1_Turns von %d2_Needed Runden (danach kann die Stadt diesen Beruf lehren)</German>
+		<Italian>In guarnigione da %d1_Turns di %d2_Needed turni (poi la città può insegnare questa professione)</Italian>
+		<Spanish>En la guarnición desde hace %d1_Turns de %d2_Needed turnos (después la ciudad puede enseñar esta profesión)</Spanish>
+		<Russian>В гарнизоне %d1_Turns из %d2_Needed ходов (затем город сможет обучать этой профессии)</Russian>
+		<Hungarian>%d1_Turns / %d2_Needed kör óta a helyőrségben (ezután a város taníthatja ezt a szakmát)</Hungarian>
 	</TEXT>
 </Civ4GameText>

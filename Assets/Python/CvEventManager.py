@@ -17,6 +17,7 @@ import CvWorldBuilderScreen
 import CvAdvisorUtils
 import CvRandomEventInterface
 import CvMarketBoom
+import WtpGameOptions
 
 gc = CyGlobalContext()
 localText = CyTranslator()

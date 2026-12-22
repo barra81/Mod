@@ -524,6 +524,13 @@ public:
 	void setCombatDamage(int iNewValue);
 
 	int getFortifyTurns() const;
+	// WTP (user 2026-12-21): the turns in a row that a land unit stands on the plot of an own city without working in it (the garrison; counted in doTurn,
+	// 0 elsewhere); after GARRISON_TEACH_TURNS the city counts the unit's type as taught (CvCity::doSpecialists) as if it had worked there
+	static const int GARRISON_TEACH_TURNS = 20;
+	int getGarrisonTurns() const { return m_iGarrisonTurns; }
+	// a profession that a school can teach at all (as the teacher list of the city offers them: a teach level and a teacher weight); not the free colonist, the
+	// indentured servant, the converted native, the mestizo and so on
+	bool isGarrisonTeachable() const; // (in CvUnit.cpp: CvUnitInfo is not complete in this header)
 	void setFortifyTurns(int iNewValue);
 	void changeFortifyTurns(int iChange);
 	int getBlitzCount() const;
@@ -811,6 +818,12 @@ public:
 	bool isColonistLocked() const;
 	void setColonistLocked(bool bNewValue);
 
+	// expert queue - start
+	// Sends a freshly trained expert to the colony it was queued for: travel automation of "Transport to City", the regular go-to order as
+	// fallback. Nothing is stored: on arrival (or if the order breaks) the player decides what the unit does.
+	void startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTypes eProfession);
+	// expert queue - end
+
 	// < JAnimals Mod Start >
 	bool isBarbarian() const;
 	void setBarbarian(bool bNewValue);
@@ -1048,6 +1061,7 @@ protected:
 
 	int m_iPowderUsed; // WTP: black powder the artillery has fired, in hundredths
 
+	int m_iGarrisonTurns; // see getGarrisonTurns
 	UnitTravelStates m_eUnitTravelState;
 
 	IDInfo m_combatUnit;

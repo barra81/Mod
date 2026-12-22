@@ -743,6 +743,10 @@ public:
 	void AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJobs, int iMaxJobs, std::vector<HumanJob>* paFoodJobs = NULL);
 	bool AI_humanFindJob(const CvUnit& kUnit, int& iCityID, ProfessionTypes& eBestProfession, int& iX, int& iY, int& iDisplaceID, int& iTurns, int& iGold);
 	bool AI_humanSeat(CvUnit& kUnit, CvCity& kCity, ProfessionTypes eProfession, int iX, int iY, int iDisplaceID);
+	// expert queue: the city plot for a queued field job without a plot (-1 = none), and seating a queued expert in its job (a regular
+	// colonist in the job makes room; without a free job it joins the colony in its best job)
+	int AI_expertQueuePlot(const CvCity& kCity, ProfessionTypes eProfession, UnitTypes eUnit) const;
+	bool AI_expertQueueSeat(CvUnit& kUnit, CvCity& kCity, ProfessionTypes eProfession, int iX, int iY);
 	int AI_humanIncomingCitizens(const CvCity& kCity) const;
 	int AI_humanUnhappinessWith(const CvCity& kCity, int iNewCitizens) const;
 	int AI_humanPlannedHappiness(const CvCity& kCity, const CvUnit* pExclude) const;

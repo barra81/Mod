@@ -490,6 +490,19 @@ bool CvUnitAI::AI_europeUpdate()
 	}
 	else
 	{
+		// expert queue: the automated transport sent for the experts waiting in Europe takes them and sails back (to deliver them, see
+		// AI_transportAutoAssignColonists); other ships of ours in Europe take them too (CvPlayer::loadExpertQueueUnits)
+		if (isHuman() && getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE)
+		{
+			CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+			kOwner.loadExpertQueueUnits(*this);
+			if (kOwner.getExpertFetchShip() == getID())
+			{
+				kOwner.setExpertFetchShip(-1);
+				crossOcean(UNIT_TRAVEL_STATE_FROM_EUROPE);
+				return false;
+			}
+		}
 		// WTP: the native trade ship has its own routine in Europe
 		if (AI_isNativeTradeShip() && getUnitTravelState() == UNIT_TRAVEL_STATE_IN_EUROPE)
 		{
@@ -4670,6 +4683,18 @@ void CvUnitAI::AI_transportMoveFull()
 	if (AI_breakAutomation())
 	{
 		return;
+	}
+
+	// expert queue: sent to Europe for the experts waiting there (CvPlayer::doExpertQueueEuropeTurn); there they board and it comes back
+	// (AI_europeUpdate). A ship that got cargo meanwhile or finds no way does its usual work and another ship is sent
+	CvPlayerAI& kFetchOwner = GET_PLAYER(getOwnerINLINE());
+	if (kFetchOwner.getExpertFetchShip() == getID())
+	{
+		if (!hasCargo() && AI_sailToEurope(true))
+		{
+			return;
+		}
+		kFetchOwner.setExpertFetchShip(-1);
 	}
 
 	// WTP: colonists with the job automation come first (brought to their colony, fetched from their port)
@@ -26216,8 +26241,15 @@ bool CvUnitAI::AI_startAutoAssign(int iChosenCityID, ProfessionTypes eChosenProf
 bool CvUnitAI::AI_doAutoAssign()
 {
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+	// expert queue: a graduate or an expert bought in Europe for a queued job takes no other job
+	const bool bQueued = kOwner.isExpertQueueUnit(getID());
 	for (int iTry = 0; iTry < 3; ++iTry)
 	{
+		if (bQueued && m_iWfTask != WF_ASSIGN)
+		{
+			kOwner.removeExpertQueueUnit(getID());
+			return false;
+		}
 		if (m_iWfTask != WF_ASSIGN && !AI_startAutoAssign())
 		{
 			return false;
@@ -26227,6 +26259,12 @@ bool CvUnitAI::AI_doAutoAssign()
 		{
 			AI_clearWfTask();
 			continue;
+		}
+		// expert queue: aboard a ship the player sails (from Europe): ashore in the first colony of ours, on from there
+		if (bQueued && isCargo() && canMove() && plot()->isCity() && plot()->getOwnerINLINE() == getOwnerINLINE()
+			&& getTransportUnit() != NULL && !CvPlayerAI::AI_isWfShip(*getTransportUnit()))
+		{
+			unload();
 		}
 		if (atPlot(pCity->plot()) && !isCargo())
 		{
@@ -26243,6 +26281,13 @@ bool CvUnitAI::AI_doAutoAssign()
 			// the automation ends before the colonist leaves the map
 			CvSelectionGroup* const pGroup = getGroup();
 			pGroup->setAutomateType(NO_AUTOMATE);
+			if (bQueued)
+			{
+				kOwner.removeExpertQueueUnit(getID());
+				// (a colony that takes nobody: the expert waits there for the player)
+				kOwner.AI_expertQueueSeat(*this, *pCity, eProfession, iX, iY);
+				return true;
+			}
 			if (kOwner.AI_humanSeat(*this, *pCity, eProfession, iX, iY, iDisplaceID))
 			{
 				return true;
