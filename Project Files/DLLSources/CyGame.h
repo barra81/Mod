@@ -168,6 +168,21 @@ public:
 	ColorTypes getReplayMessageColor(int i) const;
 	std::wstring getReplayMessageText(int i) const;
 	uint getNumReplayMessages() const;
+	// WTP: the messages of the turn for the message panel of the main interface
+	int getNumHudMessages() const;
+	std::wstring getHudMessageText(int i) const;
+	int getHudMessageX(int i) const;
+	int getHudMessageY(int i) const;
+	int getNumHudMessagesPrevious() const;
+	int getNumHudPriority() const;
+	void addHudMessage(std::wstring szText, bool bPriority) const; // WTP: a message of the Python code for the message panel (priority: at the top)
+	// WTP: the same as CyInterface().addMessage, but through the DLL: the message panel gets the message (CyInterface goes to the exe directly)
+	void addMessage(int iPlayer, bool bForce, int iLength, std::wstring szString, std::string szSound, int eType, std::string szIcon, int eFlashColor,
+		int iFlashX, int iFlashY, bool bShowOffScreenArrows, bool bShowOnScreenArrows) const;
+	int getNumHudPriorityPrevious() const;
+	std::wstring getHudMessagePreviousText(int i) const;
+	int getHudMessagePreviousX(int i) const;
+	int getHudMessagePreviousY(int i) const;
 	CyReplayInfo* getReplayInfo() const;
 	void saveReplay(int iPlayer);
 	void addPlayer(int /*PlayerTypes*/ eNewPlayer, int /*LeaderHeadTypes*/ eLeader, int /*CivilizationTypes*/ eCiv);
@@ -202,6 +217,7 @@ public:
 	bool isShiftKeyPressed() const; // is the shift key down
 	int getCursorClientX() const; // mouse position in the game window (-1 if unknown)
 	int getCursorClientY() const;
+	void diplomacyShowEnemy(int iEnemyTeam) const; // WTP: diplomacy screen: the settlements of the possible enemy (request to join a war) blink too
 
 	// WTP: the amount dialog of the transfers (python)
 	bool isArrowKeyPressed(int iDir) const; // 0: left, 1: right, 2: up, 3: down

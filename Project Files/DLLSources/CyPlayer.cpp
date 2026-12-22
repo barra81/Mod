@@ -1903,6 +1903,11 @@ python::list CyPlayer::getExpertQueueStudentPlan() const
 	return kList;
 }
 
+std::wstring CyPlayer::getQuestListData() const
+{
+	return m_pPlayer != NULL ? std::wstring(m_pPlayer->getQuestListData().GetCString()) : std::wstring();
+}
+
 int CyPlayer::getExpertUnitForProfession(int iProfession) const
 {
 	return m_pPlayer ? (int)m_pPlayer->getExpertUnitForProfession((ProfessionTypes)iProfession) : -1;

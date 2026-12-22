@@ -4,6 +4,7 @@
 
 #include "CvGameCoreDLL.h"
 #include "CyGame.h"
+#include "CvDLLInterfaceIFaceBase.h"
 #include "CvGameAI.h"
 #include "CyGlobalContext.h"
 #include "CyPlayer.h"
@@ -670,6 +671,75 @@ std::wstring CyGame::getReplayMessageText(int i) const
 {
 	return (NULL != m_pGame ? m_pGame->getReplayMessageText(i) : L"");
 }
+int CyGame::getNumHudMessages() const
+{
+	return WtpHudMessages::getNum();
+}
+std::wstring CyGame::getHudMessageText(int i) const
+{
+	return std::wstring(WtpHudMessages::getText(i).GetCString());
+}
+int CyGame::getHudMessageX(int i) const
+{
+	return WtpHudMessages::getX(i);
+}
+int CyGame::getHudMessageY(int i) const
+{
+	return WtpHudMessages::getY(i);
+}
+void CyGame::addHudMessage(std::wstring szText, bool bPriority) const
+{
+	if (bPriority)
+	{
+		WtpHudMessages::addTop(CvWString(szText));
+		return;
+	}
+	WtpHudMessages::add(CvWString(szText), -1, -1);
+}
+
+void CyGame::addMessage(int iPlayer, bool bForce, int iLength, std::wstring szString, std::string szSound, int eType, std::string szIcon, int eFlashColor,
+	int iFlashX, int iFlashY, bool bShowOffScreenArrows, bool bShowOnScreenArrows) const
+{
+	if (iPlayer < 0 || iPlayer >= MAX_PLAYERS)
+	{
+		return;
+	}
+	gDLL->getInterfaceIFace()->addPlayerMessage((PlayerTypes)iPlayer, bForce, iLength, CvWString(szString), Coordinates(iFlashX, iFlashY),
+		szSound.empty() ? NULL : szSound.c_str(), (InterfaceMessageTypes)eType, szIcon.empty() ? NULL : szIcon.c_str(), (ColorTypes)eFlashColor,
+		bShowOffScreenArrows, bShowOnScreenArrows);
+}
+
+int CyGame::getNumHudPriority() const
+{
+	return WtpHudMessages::getNumPriority();
+}
+
+int CyGame::getNumHudPriorityPrevious() const
+{
+	return WtpHudMessages::getNumPriorityPrevious();
+}
+
+int CyGame::getNumHudMessagesPrevious() const
+{
+	return WtpHudMessages::getNumPrevious();
+}
+std::wstring CyGame::getHudMessagePreviousText(int i) const
+{
+	return std::wstring(WtpHudMessages::getPreviousText(i).GetCString());
+}
+int CyGame::getHudMessagePreviousX(int i) const
+{
+	return WtpHudMessages::getPreviousX(i);
+}
+int CyGame::getHudMessagePreviousY(int i) const
+{
+	return WtpHudMessages::getPreviousY(i);
+}
+
+
+
+
+
 uint CyGame::getNumReplayMessages() const
 {
 	return (NULL != m_pGame ? m_pGame->getNumReplayMessages() : 0);
@@ -1007,3 +1077,8 @@ void CyGame::sendDiploYieldAmount(int iYield, int iAmount, int iFromPlayer) cons
 
 
 
+extern void wtpDiplomacyShowEnemy(int iEnemyTeam);
+void CyGame::diplomacyShowEnemy(int iEnemyTeam) const
+{
+	wtpDiplomacyShowEnemy(iEnemyTeam);
+}

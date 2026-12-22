@@ -16,6 +16,9 @@ import CvScreensInterface
 # Achievements END
 import CvEventInterface
 import time
+import random
+import re
+import sys
 import math
 
 # GLOBAL SYSTEM SHORTCUTS
@@ -285,6 +288,43 @@ class CvMainInterface:
 
 	BUTTON_TERRITORIAL_INFLUENCE = 750
 	# WTP: the map click modes of the pioneer plan. Defaults of the class: update() can run (and ask isMapClickMode) before interfaceScreen() has set them on the instance
+	# WTP: message panel: the camera hold of the arrow keys; the keys and update() can run before interfaceScreen() has set them on the instance
+	iMsgCamKeep = 0
+	fMsgCamTurn = 0.0
+	fMsgCamPitch = 0.0
+	iMsgHoldWait = 0
+	aMsgHeld = () # (replaced by a list in interfaceScreen)
+	bMessageStateSet = False # (the message panel has its state: set by interfaceScreen(), the values below are the defaults of the class until then)
+	bMessagePanelExpanded = False
+	bMessageAutoExpand = None
+	iMessageTurn = -1
+	bMessageTurnPending = True
+	iMsgMoveX = 0
+	iMsgMoveY = 0
+	iMsgX = 0
+	iMsgY = 0
+	bMessagePosRead = False
+	bMessagePanelPrevious = False
+	iMessagePage = 0
+	# WTP: defaults of the class for the values that interfaceScreen() sets on the instance: update(), the keys and the widgets can run before interfaceScreen() ran
+	# (first turn of a game, after loading) and must not fail with 'instance has no attribute'; interfaceScreen() sets the real values
+	iTipFontSize = None
+	m_pCurrentTerritorialInfluencePlot = None
+	bTerritorialInfluenceOldNoUnitCycling = False
+	iPioneerPlanBuild = -1
+	iPioneerPlanPriority = 1
+	aszPioneerPlanWidgets = ()
+	iPioneerPlanHoverY = 0
+	tMessagePanelKey = None
+	aszMessageLines = ()
+	atMessageTargets = ()
+	aszUpgradeWidgets = ()
+	iUpgradeCity = -1
+	TableYields = ()
+	BOTTOM_BUTTON_ROWS = 3
+	PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION = 6
+	PLOT_LIST_HEALTH_BAR_HEIGHT = 11
+	PLOT_LIST_ICON_SIZE = 12
 	bPioneerPlanMode = False
 	bPrivateBuildMode = False
 	BUTTON_PIONEER_PLAN = 751 # WTP
@@ -294,6 +334,41 @@ class CvMainInterface:
 	BUTTON_AUTO_ASSIGN_TARGET = 755 # WTP: city screen: the colony takes colonists of the job automation
 	PRIVATE_BUILD_COST = 500 # WTP: as CvPlayer::startPrivateBuild
 	PRIVATE_BUILD_RANGE = 3 # WTP: as CvPlayer::startPrivateBuild
+	dMessageTips = {} # WTP: message index -> tooltip text (messages with WTP_HUD_TIP_MARKER: the quests with their race standings)
+	WTP_HUD_TIP_MARKER = u"[[WTPTIP]]" # the same as in the DLL (CvTalkingHeadMessage.h)
+	WTP_QUEST_MAGENTA = u"[[WTPMAGENTA]]" # an entry of the quest list whose first text begins with it has a magenta title (the market boom, see CvMarketBoom.getQuestLine)
+	WTP_HUD_SHIP_MARKER = u"[[WTPSHIP]]" # the same
+	dMessageShips = {} # WTP: message index -> ID of the ship of a native trade report (messages with WTP_HUD_SHIP_MARKER)
+	WTP_HUD_UNIT_MARKER = u"[[WTPUNIT]]" # the same
+	dMessageUnits = {} # WTP: message index -> ID of the unit a message is about that goes somewhere (an expert of the expert queue on his way; WTP_HUD_UNIT_MARKER)
+	BUTTON_MESSAGE_PANEL = 756 # WTP: the message panel of the turn (click: expand / collapse)
+	BUTTON_MESSAGE_MORE = 758 # WTP: message panel footer: the next older page of messages
+	BUTTON_MESSAGE_PREVIOUS = 759 # WTP: message panel footer: the messages of the turn before / back
+	BUTTON_MESSAGE_AUTO = 761 # WTP: message panel: auto expand at the start of a turn on / off
+	BUTTON_MESSAGE_LINE = 757 # WTP: a line of a message of the message panel (click: center the map on its place)
+	BUTTON_MESSAGE_WPS = 763 # WTP: message panel: the toggle "List WPs" (the panel shows the waypoints instead of the messages)
+	BUTTON_MESSAGE_QUESTS = 767 # WTP: message panel: the toggle "Quests" (the panel shows the list of the running quests instead of the messages)
+	BUTTON_MESSAGE_WP = 764 # WTP: message panel: a waypoint of the list (iData2 = its index in aMsgWpEntries)
+	dMessagePediaAll = {} # the same with gold at the end instead of left out (mouse wheel list of the message panel)
+	dMessageLineIndex = {}
+	dMessageRects = {} # message -> (x, y, width, height) of its rows in the panel
+	tMsgPanelRect = None
+	tMsgAutoRect = None # the auto expand label at the top right of the panel (for its help window)
+	tMsgMoreRect = None # the footer line "more / next page" of the panel (for its help window; left click: next page, right click: the page before)
+	bMsgQuestView = False # the message panel shows the list of the running quests
+	iMsgQuestPage = 0
+	bMsgWpView = False # the message panel shows the list of the waypoints
+	bMsgWpSea = False # ... of the ships (otherwise of the land units); the toggle: off, land, sea, off ...
+	iMsgWpPage = 0
+	aMsgWpEntries = [] # the waypoints of the list: (sea, number, x, y, name, text of the line)
+	aMsgWpRects = [] # (x, y, width, height, index, column) of the waypoints of the page that is shown
+	tMsgWpSel = None # what was selected when the list of the waypoints or of the quests was switched on (see getMsgSelectionKey): the list closes when that changes
+	szMsgSelText = u"" # the message with a target chosen by shift + mouse wheel and the index of the target
+	iMsgSelIdx = 0
+	bMsgWheel = False
+	tMsgPickKey = None
+	bMsgPickShown = False
+	iMsgPickLines = 0
 	# expert queue: buy the Europe entries at turn start (switch) and the gold kept after a purchase (arrows)
 	BUTTON_EXPERT_AUTO_BUY = 790
 	BUTTON_EXPERT_RESERVE_DOWN = 791
@@ -559,6 +634,9 @@ class CvMainInterface:
 	# Wraps <Font> tags around text
 	def setFontSize( self, Text, relativeSize ):
 		size = STANDARD_FONT_SIZE + relativeSize
+		if relativeSize == -1:
+			# WTP: the texts of our own panels and tooltips (only they use -1)
+			size = self.getTipFontSize()
 		if size > 4:
 			size = 4
 		return "<font=" + str(size) + ">" + Text + "</font>"
@@ -568,6 +646,7 @@ class CvMainInterface:
 		if (CyGame().isPitbossHost()):
 			return
 
+		self.iTipFontSize = None
 		self.bTerritorialInfluenceMode = False
 		self.m_pCurrentTerritorialInfluencePlot = None
 		self.bTerritorialInfluenceLeftMouseDown = False
@@ -580,6 +659,31 @@ class CvMainInterface:
 		self.iPioneerPlanPriority = 1
 		self.aszPioneerPlanWidgets = []
 		self.iPioneerPlanHoverY = 0
+		# WTP: message panel (the messages of the turn, click to expand)
+		# (the interface is built again when the player comes back to the game with Alt+Tab: the state of the panel stays then,
+		# it starts from scratch only in another turn, i.e. after loading another game)
+		if getattr(self, "iMessageTurn", -1) != CyGame().getGameTurn() or not self.bMessageStateSet:
+			self.bMessageStateSet = True # (the state of the message panel is set; the class has defaults for the values, see above)
+			self.bMessagePanelExpanded = False
+			self.bMessageAutoExpand = None # opens expanded at the start of a turn (saved with the game; None: not read yet)
+			self.iMessageTurn = -1
+			self.bMessageTurnPending = True
+			self.iMsgMoveX = 0 # the message panel moved by the player (Shift + arrow keys)
+			self.iMsgMoveY = 0
+			self.iMsgX = 0
+			self.iMsgY = 0
+			self.aMsgHeld = [] # the arrow keys that are down
+			self.iMsgHoldWait = 0
+			self.iMsgCamKeep = 0 # frames the camera is kept where it was (the game turns it a little with Shift + arrow keys itself)
+			self.fMsgCamTurn = 0.0
+			self.fMsgCamPitch = 0.0
+			self.bMessagePosRead = False # the position is read from the script data of the player
+			self.bMessagePanelPrevious = False # shows the messages of the turn before
+			self.iMessagePage = 0 # page of the expanded panel (0 = the newest messages)
+		self.aMsgHeld = []
+		self.tMessagePanelKey = None
+		self.aszMessageLines = []
+		self.atMessageTargets = []
 
 		self.TableYields = []
 		for iYield in range(YieldTypes.NUM_YIELD_TYPES):
@@ -1296,6 +1400,7 @@ class CvMainInterface:
 			screen.hideEndTurn("EndTurnText")
 
 		self.updateEndTurnButton()
+		self.updateMessagePanel()
 
 		if (CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_HIDE_ALL and CyInterface().getShowInterface() != InterfaceVisibility.INTERFACE_ADVANCED_START):
 			if (CyInterface().isCityScreenUp()):
@@ -3865,6 +3970,8 @@ class CvMainInterface:
 				screen.hide(szName)
 			CyEngine().clearAreaBorderPlots(AreaBorderLayers.AREA_BORDER_LAYER_WORLD_BUILDER)
 			CyEngine().clearAreaBorderPlots(AreaBorderLayers.AREA_BORDER_LAYER_REVEALED_PLOTS)
+		# (the message panel is hidden while the choice is there, and comes back with it gone)
+		self.updateMessagePanel()
 
 	# WTP: the choice of the pioneer plan below the top bar: a button per improvement (the pioneers' build buttons, the name
 	# in the help), the chosen one highlighted; the two priorities; the plan of the plot under the mouse
@@ -3950,6 +4057,8 @@ class CvMainInterface:
 			for szName in self.aszPioneerPlanWidgets:
 				screen.hide(szName)
 			CyEngine().clearAreaBorderPlots(AreaBorderLayers.AREA_BORDER_LAYER_WORLD_BUILDER)
+		# (the message panel is hidden while the choice is there, and comes back with it gone)
+		self.updateMessagePanel()
 
 	def updatePioneerPlanEditor(self):
 
@@ -4002,6 +4111,1739 @@ class CvMainInterface:
 				iPriority = pPlayer.getPioneerPlanPriority(iX, iY)
 				if iPriority > 0:
 					CyEngine().fillAreaBorderPlotAlt(iX, iY, AreaBorderLayers.AREA_BORDER_LAYER_REVEALED_PLOTS, self.pioneerPlanColor(iPriority), 1.0)
+
+	# WTP: the message panel. The game's own message area (top center) shows the messages of a turn only for a few seconds and ignores the
+	# mouse. The DLL keeps the messages of the turn (CyGame.getNumHudMessages, MESSAGE_PANEL_ENABLED in GlobalDefinesAlt.xml) and this panel
+	# shows them as long as the turn lasts: the newest ones when collapsed, all of them after a click on the header (it grows downwards).
+	# Every line of a message is a clickable label (the game does not pass clicks on a multiline text): a click centers the map on the place
+	# of the message (colony, battle, unit ...) or on the named colony / native settlement. A message that names a native tribe or its chief
+	# and has no place of its own also opens the diplomacy with the tribe (and centers its main settlement).
+	# widths of the letters of a proportional font in thousandths of an em (a wide W or M and a narrow i or l differ by a factor of 4; with the
+	# same number of characters a line of wide letters would be much wider than the panel). 450 = the average of a line of English text.
+	dMessageCharWidths = {}
+	for szWidthChar, iWidthChar in zip(u"abcdefghijklmnopqrstuvwxyz", (556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500)):
+		dMessageCharWidths[szWidthChar] = iWidthChar
+	for szWidthChar in u"ABCDEFGHKLNOPQRSTUVXYZ":
+		dMessageCharWidths[szWidthChar] = 667
+	for szWidthChar, iWidthChar in ((u"M", 833), (u"W", 944), (u"I", 278), (u"J", 500), (u" ", 278), (u".", 278), (u",", 278), (u":", 278), (u";", 278), (u"!", 278), (u"'", 191), (u"-", 333), (u"(", 333), (u")", 333)):
+		dMessageCharWidths[szWidthChar] = iWidthChar
+
+	# WTP: the HUD button of the Large Logistics Manager (the same as the hotkey Shift+Alt+L, see CvEventManager)
+	# WTP: line distance of the panels and tooltips. The font of these texts (<font=STANDARD_FONT_SIZE-1>) depends on the resolution class and
+	# not on the screen height: the same font at 1080 and at 1440 (22 pixels line distance, measured), a smaller one in the lowest class.
+	# So the distance is 22 pixels scaled by the width the game itself measures for the font in use against the font of the 1440 layout.
+	dTipLineCache = {}
+	iTipFontSize = None
+
+	# WTP: the font of our own panels and tooltips: one step smaller than the standard font of the resolution class, and one more below
+	# 1300 pixels of screen height (1080p), where the standard font is large for a screen of that size
+	def getTipFontSize( self ):
+		if self.iTipFontSize is None:
+			iSize = STANDARD_FONT_SIZE - 1
+			try:
+				if CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE).getYResolution() < 1300 and iSize >= 3:
+					iSize -= 1
+			except:
+				return iSize
+			self.iTipFontSize = iSize
+		return self.iTipFontSize
+
+	def getTipLineDistance( self, yRes ):
+		kKey = (self.getTipFontSize(), yRes)
+		if self.dTipLineCache.has_key(kKey):
+			return self.dTipLineCache[kKey]
+		iLine = 22
+		if self.getTipFontSize() == 3:
+			self.dTipLineCache[kKey] = iLine
+			return iLine
+		try:
+			szRef = u"The quick brown fox jumps over the lazy dog, 0123456789 and so on"
+			iNow = CyInterface().determineWidth(self.setFontSize(szRef, -1))
+			iBase = CyInterface().determineWidth(u"<font=3>" + szRef + u"</font>")
+			if iNow > 0 and iBase > 0:
+				fScale = max(0.6, min(1.0, float(iNow) / iBase))
+				iLine = max(14, int(22 * fScale + 0.5))
+				self.dTipLineCache[kKey] = iLine
+			else:
+				iLine = 19
+		except:
+			iLine = 19
+		return iLine
+
+	# maximal width of a tooltip window: a share of the screen width, but at least as many characters as at 1440 (the font does not get smaller
+	# with the screen: at 1080 a window of 20 percent would hold far fewer characters per line), and never more than a larger share of the screen
+	def getTipMaxWidth( self, xRes, iChar, bWidget ):
+		if bWidget:
+			return max(300, int(xRes * 0.14), min(int(xRes * 0.2), int(50 * iChar)))
+		return max(300, int(xRes * 0.2), min(int(xRes * 0.28), int(72 * iChar)))
+
+	def getMessageWidth(self, szText):
+		# width in characters of an average letter: the symbols of the game font (icons) are wider than letters
+		iWidth = 0
+		for szChar in szText:
+			if ord(szChar) >= 0x2000:
+				iWidth += self.fMsgIconWidth
+			else:
+				iWidth += self.dMessageCharWidths.get(szChar, 556) / 450.0
+		return iWidth
+
+
+	def getMessageTargets(self, aszMessages, aiX, aiY):
+		# for every message: (x, y, ePlayer) - the plot to center (x < 0: none) and the native player to contact (-1: none)
+		atTargets = []
+		pMap = gc.getMap()
+		iTeam = gc.getGame().getActiveTeam()
+		aNatives = [] # (name, ePlayer, x, y)
+		aCities = [] # (name, x, y)
+		for ePlayer in range(gc.getMAX_PLAYERS()):
+			pPlayer = gc.getPlayer(ePlayer)
+			if not pPlayer.isAlive():
+				continue
+			pCapital = None
+			for iCity in range(pPlayer.getNumCities()):
+				pCity = pPlayer.getCity(iCity)
+				if pCity is None or pCity.isNone() or not pCity.isRevealed(iTeam, False):
+					continue
+				if pCapital is None:
+					pCapital = pCity
+				aCities.append((pCity.getName(), pCity.getX(), pCity.getY()))
+			if pPlayer.isNative():
+				# (a tribe whose village is not known yet is in the list too: its messages (raids) still offer the talk, only the place is missing)
+				iCapX = -1
+				iCapY = -1
+				if pCapital is not None:
+					try:
+						pBest = pPlayer.getCapitalCity()
+						if pBest is not None and not pBest.isNone() and pBest.isRevealed(iTeam, False):
+							pCapital = pBest
+					except:
+						pass
+					iCapX = pCapital.getX()
+					iCapY = pCapital.getY()
+				for szName in (pPlayer.getName(), pPlayer.getCivilizationShortDescription(0), pPlayer.getCivilizationAdjective(0)):
+					if szName and len(szName) >= 3:
+						aNatives.append((szName, ePlayer, iCapX, iCapY))
+		aCities.sort(key = lambda t: -len(t[0]))
+
+		for i in range(len(aszMessages)):
+			szPlain = re.sub(u"<[^>]*>", u"", aszMessages[i])
+			iX = aiX[i]
+			iY = aiY[i]
+			if iX >= 0 and iY >= 0 and iX < pMap.getGridWidth() and iY < pMap.getGridHeight() and not pMap.plot(iX, iY).isNone():
+				ePlace = -1
+				# (also an attack that was fought off: "fought off an enemy Ngabe Warrior") every message about a raid (raid, raiding party, Überfall ...) also offers the contact to the tribe that raids
+				if re.search(u"raid|\u00fcberfall|incursi|fought off|repelled|abgewehrt|zur\u00fcckgeschlagen|victory|sieg \u00fcber|gefecht gewonnen", szPlain, re.IGNORECASE | re.UNICODE):
+					for (szName, ePlayer, iPX, iPY) in aNatives:
+						if szName in szPlain:
+							ePlace = ePlayer
+							break
+				atTargets.append((iX, iY, ePlace))
+				continue
+			tTarget = None
+			# (a message of the mod with its place, e.g. a waypoint)
+			tModPlot = getattr(self, "dModMessagePlot", {}).get(szPlain.strip())
+			if tModPlot is not None:
+				atTargets.append((tModPlot[0], tModPlot[1], -1))
+				continue
+			for (szName, ePlayer, iPX, iPY) in aNatives:
+				if szName in szPlain:
+					tTarget = (iPX, iPY, ePlayer)
+					break
+			if tTarget is None:
+				for (szName, iPX, iPY) in aCities:
+					if szName and szName in szPlain:
+						tTarget = (iPX, iPY, -1)
+						break
+			if tTarget is None:
+				tTarget = (-1, -1, -1)
+			atTargets.append(tTarget)
+		return atTargets
+
+	# the auto expand option of the message panel, kept in the script data of the player: [[WTPMSG:0]] / [[WTPMSG:1]] (on when nothing is saved)
+	def getMessageAutoExpand(self):
+		if self.bMessageAutoExpand is None:
+			self.bMessageAutoExpand = True
+			try:
+				szData = gc.getActivePlayer().getScriptData()
+				if szData is not None and szData.find("[[WTPMSG:0]]") != -1:
+					self.bMessageAutoExpand = False
+			except:
+				pass
+		return self.bMessageAutoExpand
+
+	def setMessageAutoExpand(self, bAuto):
+		self.bMessageAutoExpand = bAuto
+		try:
+			pPlayer = gc.getActivePlayer()
+			szData = pPlayer.getScriptData()
+			if szData is None:
+				szData = ""
+			szData = szData.replace("[[WTPMSG:0]]", "").replace("[[WTPMSG:1]]", "")
+			szData = szData + "[[WTPMSG:" + str(int(bAuto)) + "]]"
+			pPlayer.setScriptData(szData)
+		except:
+			pass
+
+	# the option "New message panel" of the game options (PLAYEROPTION_MODDER_1, default off, kept in the profile of the player).
+	# In a hotseat / PBEM game the game sets the options of a player only while he is the active one, so before his first turn he does not have
+	# them: the option of any human player counts then (the DLL asks the same, see WtpHudMessages::isPanelOption), otherwise the panel would stay
+	# hidden for him while the game's own message area is switched off for the messages
+	def isMessagePanelOption(self):
+		try:
+			if gc.getActivePlayer().isOption(PlayerOptionTypes.PLAYEROPTION_MODDER_1):
+				return True
+			if gc.getGame().isHotSeat() or gc.getGame().isPbem():
+				for iPlayer in range(gc.getMAX_PLAYERS()):
+					pPlayer = gc.getPlayer(iPlayer)
+					if pPlayer.isHuman() and pPlayer.isOption(PlayerOptionTypes.PLAYEROPTION_MODDER_1):
+						return True
+			return False
+		except:
+			return False
+
+	# the position of the panel, kept in the script data of the player: [[WTPMSGPOS:x:y]] (offset from the default place)
+	def readMessagePosition(self):
+		if self.bMessagePosRead:
+			return
+		self.bMessagePosRead = True
+		try:
+			szData = gc.getActivePlayer().getScriptData()
+			if szData is not None:
+				iStart = szData.find("[[WTPMSGPOS:")
+				if iStart != -1:
+					iEnd = szData.find("]]", iStart)
+					aszPos = szData[iStart + 12:iEnd].split(":")
+					self.iMsgMoveX = int(aszPos[0])
+					self.iMsgMoveY = int(aszPos[1])
+		except:
+			pass
+
+	def saveMessagePosition(self):
+		try:
+			pPlayer = gc.getActivePlayer()
+			szData = pPlayer.getScriptData()
+			if szData is None:
+				szData = ""
+			iStart = szData.find("[[WTPMSGPOS:")
+			if iStart != -1:
+				iEnd = szData.find("]]", iStart)
+				szData = szData[:iStart] + szData[iEnd + 2:]
+			if self.iMsgMoveX != 0 or self.iMsgMoveY != 0:
+				szData = szData + "[[WTPMSGPOS:" + str(self.iMsgMoveX) + ":" + str(self.iMsgMoveY) + "]]"
+			pPlayer.setScriptData(szData)
+		except:
+			pass
+
+	# the message panel is moved with Ctrl + Shift + W A S D (two keys at once: diagonal)
+	def isMessagePanelShown(self):
+		return self.tMessagePanelKey is not None
+
+	# Ctrl + Shift + Q: back to the default place
+	def resetMessagePanel(self):
+		self.iMsgMoveX = 0
+		self.iMsgMoveY = 0
+		self.saveMessagePosition()
+		self.updateMessagePanel()
+
+	def pressMessageArrow(self, iDir):
+		if iDir in self.aMsgHeld:
+			return
+		if len(self.aMsgHeld) == 0 and self.iMsgCamKeep <= 0:
+			try:
+				self.fMsgCamTurn = CyCamera().GetBaseTurn()
+				self.fMsgCamPitch = CyCamera().GetBasePitch()
+			except:
+				pass
+		self.iMsgCamKeep = 40
+		self.aMsgHeld.append(iDir)
+		self.iMsgHoldWait = 18
+		self.moveMessagePanel([iDir])
+
+	def releaseMessageArrow(self, iDir):
+		if iDir in self.aMsgHeld:
+			self.aMsgHeld.remove(iDir)
+			self.iMsgCamKeep = 40
+			if len(self.aMsgHeld) == 0:
+				self.saveMessagePosition()
+
+	def moveMessagePanel(self, aDirs):
+		for iDir in aDirs:
+			self.iMsgMoveX += [-40, 40, 0, 0][iDir]
+			self.iMsgMoveY += [0, 0, -40, 40][iDir]
+		self.updateMessagePanel()
+
+	def updateMessageMove(self):
+		# the camera stays where it was while the panel is moved (and a moment after, the game turns it back by itself)
+		if self.iMsgCamKeep > 0:
+			try:
+				CyCamera().SetBaseTurn(self.fMsgCamTurn)
+				CyCamera().SetBasePitch(self.fMsgCamPitch)
+			except:
+				pass
+			if len(self.aMsgHeld) == 0:
+				self.iMsgCamKeep -= 1
+		if len(self.aMsgHeld) == 0:
+			return
+		try:
+			bShift = CyInterface().shiftKey() and CyInterface().ctrlKey()
+		except:
+			bShift = True
+		if not bShift:
+			self.aMsgHeld = []
+			self.saveMessagePosition()
+			return
+		self.iMsgHoldWait -= 1
+		if self.iMsgHoldWait <= 0:
+			self.iMsgHoldWait = 3
+			self.moveMessagePanel(list(self.aMsgHeld))
+
+	# WTP: the collapsed panel is paler and less dense as long as the mouse is not over it (the colors of the texts get this alpha at most)
+	MESSAGE_IDLE_ALPHA = 150
+
+	def isMessagePanelIdle(self):
+		return (not self.bMessagePanelExpanded) and (not getattr(self, "bMsgHover", False))
+
+	def fadeMessageText(self, szText, bIdle):
+		if not bIdle:
+			return szText
+		try:
+			iAlpha = self.MESSAGE_IDLE_ALPHA
+			szFaded = re.sub(u"<color=(\\d+),(\\d+),(\\d+),(\\d+)>", lambda m: u"<color=%s,%s,%s,%d>" % (m.group(1), m.group(2), m.group(3), min(int(m.group(4)), iAlpha)), szText)
+			return u"<color=235,230,215,%d>%s</color>" % (iAlpha, szFaded)
+		except:
+			return szText
+
+	# every frame: the collapsed panel takes its full look while the mouse is over it and goes pale again when the mouse leaves
+	def updateMessageHover(self):
+		try:
+			if self.tMessagePanelKey is None:
+				return
+			bOver = False
+			if not self.bMessagePanelExpanded:
+				bOver = self.isCursorOnOwnPanel()
+			if bOver != getattr(self, "bMsgHover", False):
+				self.bMsgHover = bOver
+				self.updateMessagePanel()
+		except:
+			pass
+
+	def hideMessagePanel(self, screen):
+		for szName in self.aszMessageLines:
+			screen.hide(szName)
+		self.aszMessageLines = []
+		screen.deleteWidget("HudMsgPanel")
+		screen.deleteWidget("HudMsgPanelBack1")
+		screen.deleteWidget("HudMsgPanelBack2")
+		screen.hide("HudMsgHeader")
+		screen.hide("HudMsgAuto")
+		screen.hide("HudMsgWps")
+		screen.hide("HudMsgQuests")
+		screen.hide("HudMsgFooterMore")
+		screen.hide("HudMsgFooterPrevious")
+		self.tMsgMoreRect = None
+
+	def updateMessagePanel(self):
+
+		try:
+			screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE )
+			game = gc.getGame()
+			iNumCurrent = game.getNumHudMessages()
+			iNumPrevious = game.getNumHudMessagesPrevious()
+			# hotseat: another player sits at the screen now. The panel shows his messages (the DLL keeps them per player) with his own settings
+			# (auto expand and position in his script data) and opens like at the start of a turn
+			if game.getActivePlayer() != getattr(self, "iMessagePlayer", game.getActivePlayer()):
+				self.bMessageAutoExpand = None
+				self.bMessagePosRead = False
+				self.iMsgMoveX = 0
+				self.iMsgMoveY = 0
+				self.bMessagePanelExpanded = False
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
+				self.iMessageTurn = -1
+			self.iMessagePlayer = game.getActivePlayer()
+			# a new turn: the panel opens expanded with its first messages (when the option is on)
+			if game.getGameTurn() != self.iMessageTurn:
+				self.iMessageTurn = game.getGameTurn()
+				self.bMessageTurnPending = True
+			if self.bMessageTurnPending and iNumCurrent > 0:
+				self.bMessageTurnPending = False
+				self.bMessagePanelExpanded = self.getMessageAutoExpand()
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
+			bPrevious = self.bMessagePanelPrevious and self.bMessagePanelExpanded
+			if bPrevious:
+				iNum = iNumPrevious
+			else:
+				iNum = iNumCurrent
+			# (MESSAGE_PANEL_ENABLED = 0: the DLL collects no messages, so there is nothing to show)
+			# (the choice buttons of the pioneer plan and of the private pioneer take its place: it is hidden as long as they are there)
+			bShow = ((iNumCurrent > 0 or self.bMsgWpView or self.bMsgQuestView) and self.isMessagePanelOption()
+				and CyInterface().getShowInterface() == InterfaceVisibility.INTERFACE_SHOW and not CyInterface().isCityScreenUp()
+				and not (self.bPioneerPlanMode or self.bPrivateBuildMode))
+			if iNumCurrent == 0:
+				self.bMessageTurnPending = True
+				if not (self.bMsgWpView or self.bMsgQuestView):
+					self.bMessagePanelExpanded = False # (a list of the waypoints or of the quests stays expanded without messages)
+				self.bMessagePanelPrevious = False
+				self.iMessagePage = 0
+
+			if not bShow:
+				if self.tMessagePanelKey is not None:
+					self.tMessagePanelKey = None
+					self.hideMessagePanel(screen)
+				return
+
+			xRes = screen.getXResolution()
+			yRes = screen.getYResolution()
+			if bPrevious:
+				iNumPriority = game.getNumHudPriorityPrevious()
+			else:
+				iNumPriority = game.getNumHudPriority()
+			self.readMessagePosition()
+			aWpEntries = []
+			tWpKey = None
+			if self.bMsgWpView:
+				aWpEntries = self.getMsgWaypointEntries()
+				tWpKey = (self.iMsgWpPage, tuple([t[5] for t in aWpEntries]))
+			szQuestData = u""
+			if self.bMsgQuestView:
+				szQuestData = self.getQuestData()
+				tWpKey = (self.iMsgQuestPage, szQuestData)
+			tKey = (self.iMessagePlayer, iNumCurrent, iNumPrevious, iNumPriority, bPrevious, self.iMessagePage, self.bMessagePanelExpanded, self.getMessageAutoExpand(), self.iMsgMoveX, self.iMsgMoveY, xRes, yRes, self.bMsgWpView, self.bMsgWpSea, tWpKey, self.bMsgQuestView, self.isMessagePanelIdle())
+			if tKey == self.tMessagePanelKey:
+				return
+			self.tMessagePanelKey = tKey
+
+			# geometry: centered below the top HUD, about as wide as the game's own message area
+			iLine = self.getTipLineDistance(yRes) # distance of the text lines (measured: 22 pixels at 1440, the font follows the resolution class)
+			iPad = max(6, iLine / 2)
+			iWidth = max(380, int(xRes * 0.23))
+			# the font does not shrink with the screen: at least the number of characters per line of the 1440 layout (84), at most a third of the screen
+			iWidth = max(iWidth, min(int(xRes * 0.34), int(84 * iLine * 0.32)))
+			iX = (xRes - iWidth) / 2
+			# just below the round buttons of the top HUD (their size depends on the resolution class, not on the screen height: 83 pixels with 36)
+			iY = max(int(yRes * 0.058), int(83 * SMALL_BUTTON_SIZE / 36.0))
+			# moved by the player (stays on the screen, and never higher than the default place: there it would cover the round buttons of the top HUD)
+			iBaseX = iX
+			iBaseY = iY
+			iX = max(0, min(xRes - iWidth, iX + self.iMsgMoveX))
+			iY = max(iBaseY, min(yRes - 120, iY + self.iMsgMoveY))
+			self.iMsgMoveX = iX - iBaseX
+			self.iMsgMoveY = iY - iBaseY
+			self.iMsgX = iX
+			self.iMsgY = iY
+			iHeaderHeight = int(iLine * 0.73)
+			iGap = int(iLine * 0.8) # a blank line between the header and the messages
+			iIndent = int(iLine * 0.95) # the lines after the first one of a message
+			# characters per line (measured: about 6.6 pixels per character at 22 pixels line distance)
+			iCharsPerLine = max(20, int((iWidth - 2 * iPad - iIndent) / (iLine * 0.32)))
+
+			if self.bMsgQuestView:
+				self.drawMsgQuestView(screen, szQuestData, iX, iY, iWidth, iLine, iPad, iHeaderHeight, iGap, yRes, iCharsPerLine, iIndent)
+				return
+			if self.bMsgWpView:
+				self.drawMsgWaypointView(screen, aWpEntries, iX, iY, iWidth, iLine, iPad, iHeaderHeight, iGap, yRes)
+				return
+
+			aszMessages = []
+			aiX = []
+			aiY = []
+			for i in range(iNum):
+				if bPrevious:
+					aszMessages.append(game.getHudMessagePreviousText(i))
+					aiX.append(game.getHudMessagePreviousX(i))
+					aiY.append(game.getHudMessagePreviousY(i))
+				else:
+					aszMessages.append(game.getHudMessageText(i))
+					aiX.append(game.getHudMessageX(i))
+					aiY.append(game.getHudMessageY(i))
+			# the report of a native trade ship: after the marker the ID of the ship (a left click on the line jumps to the ship)
+			self.dMessageShips = {}
+			for i in range(len(aszMessages)):
+				iShip = aszMessages[i].find(self.WTP_HUD_SHIP_MARKER)
+				if iShip >= 0:
+					try:
+						self.dMessageShips[i] = int(aszMessages[i][iShip + len(self.WTP_HUD_SHIP_MARKER):].strip())
+					except:
+						pass
+					aszMessages[i] = aszMessages[i][:iShip]
+			# a message about a unit on its way (an expert of the expert queue): after the marker the ID of the unit (a right click on the line goes to the unit)
+			self.dMessageUnits = {}
+			for i in range(len(aszMessages)):
+				iUnitMark = aszMessages[i].find(self.WTP_HUD_UNIT_MARKER)
+				if iUnitMark >= 0:
+					try:
+						self.dMessageUnits[i] = int(aszMessages[i][iUnitMark + len(self.WTP_HUD_UNIT_MARKER):].strip())
+					except:
+						pass
+					aszMessages[i] = aszMessages[i][:iUnitMark]
+			# messages with a tooltip (the quests): the text after the marker is the tooltip, the line shows only the text before it
+			self.dMessageTips = {}
+			for i in range(len(aszMessages)):
+				iTip = aszMessages[i].find(self.WTP_HUD_TIP_MARKER)
+				if iTip >= 0:
+					self.dMessageTips[i] = aszMessages[i][iTip + len(self.WTP_HUD_TIP_MARKER):]
+					aszMessages[i] = aszMessages[i][:iTip]
+			# (measured in the panel: a symbol is 3.1 characters wide, 22 of them in a row left room for two more)
+			self.fMsgIconWidth = 3.1
+			try:
+				aatLines = [self.wrapMessage(szMessage, iCharsPerLine) for szMessage in aszMessages]
+			finally:
+				self.fMsgIconWidth = 3.4
+			atTargets = self.getMessageTargets(aszMessages, aiX, aiY)
+			self.aszMessageTexts = aszMessages
+			self.atMessageTargets = atTargets
+
+			# which messages: collapsed the newest ones that fit; expanded pages of the full height of the panel, the newest page
+			# first, a click on the footer shows the next older page (and after the last one the newest again)
+			# the expanded panel ends at 80 percent of the screen height in its default place, moved down it may reach the bottom edge
+			iBottomLimit = int(yRes * 0.80)
+			if self.iMsgMoveY != 0:
+				iBottomLimit = yRes - 10
+			bFooterPrevious = self.bMessagePanelExpanded and (iNumPrevious > 0 or bPrevious)
+			if self.bMessagePanelExpanded:
+				iFooterLines = 1 # the footer of the previous turn
+				iMaxLines = max(6, (iBottomLimit - iY - iHeaderHeight - iGap - 2 * iPad) / iLine - 2 * iFooterLines)
+			else:
+				iFooterLines = 0
+				iMaxLines = 7 # collapsed: three priority messages of two lines each (3 * 2.2 lines)
+				if yRes >= 1000:
+					iMaxLines = 9 # 1080p and 1440p: eight lines of text (the extra space after each message counts as well), was 7 = six lines
+			# the priority messages (the first iNumPriority ones) are always at the top of the newest page; on the other pages the others
+			iNumPriority = min(iNumPriority, iNum)
+			fMessageGap = 0.2 # extra space after every message (in lines), better to read
+			aiPriority = []
+			iPriorityLines = 0
+			for i in range(iNumPriority):
+				if len(aiPriority) > 0 and iPriorityLines + len(aatLines[i]) + fMessageGap > max(2, iMaxLines - 2 * int(self.bMessagePanelExpanded)):
+					break
+				aiPriority.append(i)
+				iPriorityLines += len(aatLines[i]) + fMessageGap
+			aPages = []
+			iEnd = iNum
+			while iEnd > iNumPriority:
+				if len(aPages) == 0:
+					iLimit = max(1, iMaxLines - iPriorityLines)
+				else:
+					iLimit = iMaxLines
+				iFirst = iEnd
+				iSum = 0
+				while iFirst > iNumPriority and (iSum + len(aatLines[iFirst - 1]) + fMessageGap <= iLimit or (iFirst == iEnd and (self.bMessagePanelExpanded or iPriorityLines == 0))):
+					iFirst -= 1
+					iSum += len(aatLines[iFirst]) + fMessageGap
+				aPages.append((iFirst, iEnd, iSum))
+				iEnd = iFirst
+				if not self.bMessagePanelExpanded:
+					break
+			if len(aPages) == 0:
+				aPages.append((iNumPriority, iNumPriority, 0))
+			bMore = (len(aPages) > 1)
+			if self.iMessagePage < 0:
+				self.iMessagePage = len(aPages) - 1
+			elif self.iMessagePage >= len(aPages):
+				self.iMessagePage = 0
+			iFirst, iLast, iSum = aPages[self.iMessagePage]
+			if self.iMessagePage == 0:
+				aiShow = aiPriority + range(iFirst, iLast)
+				iTextLines = iSum + iPriorityLines
+			else:
+				aiShow = range(iFirst, iLast)
+				iTextLines = iSum
+			iFooterHeight = 0
+			if bMore:
+				iFooterHeight += iLine
+			if bFooterPrevious:
+				iFooterHeight += iLine
+			if iFooterHeight > 0:
+				iFooterHeight += iGap / 2
+			iTextHeight = int(iTextLines * iLine) + iPad / 2
+			iHeight = iHeaderHeight + iGap + iTextHeight + iFooterHeight + iPad
+
+			if self.bMessagePanelExpanded:
+				if bPrevious:
+					szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_PREVIOUS_HEADER", (iNum,))
+				else:
+					szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_HEADER", (iNum,))
+			else:
+				szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_HEADER", (iNum,))
+
+			# the old labels are hidden, the ones that are needed again are shown by setText
+			for szName in self.aszMessageLines:
+				screen.hide(szName)
+			self.aszMessageLines = []
+			self.dMessageCapitals = {}
+			self.dMessageLineIndex = {}
+			self.dMessageRects = {}
+			self.aMsgWpRects = []
+			self.tMsgPanelRect = (iX, iY, iWidth, iHeight)
+
+			# a denser background: the panel style is semi-transparent, several of them on top of each other are better to read
+			# (two when collapsed, three when expanded)
+			screen.deleteWidget("HudMsgPanel")
+			screen.deleteWidget("HudMsgPanelBack1")
+			screen.deleteWidget("HudMsgPanelBack2")
+			bIdle = self.isMessagePanelIdle()
+			if not bIdle:
+				# (collapsed and not under the mouse: only the one layer of the panel itself, paler text, so that the panel is less in the way)
+				screen.addPanel("HudMsgPanelBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.show("HudMsgPanelBack1")
+				screen.moveToFront("HudMsgPanelBack1")
+			if self.bMessagePanelExpanded:
+				screen.addPanel("HudMsgPanelBack2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+				screen.show("HudMsgPanelBack2")
+				screen.moveToFront("HudMsgPanelBack2")
+			screen.addPanel("HudMsgPanel", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+			screen.show("HudMsgPanel")
+			screen.moveToFront("HudMsgPanel")
+
+			szBullet = u"%c " % game.getSymbolID(FontSymbols.BULLET_CHAR)
+			iLabel = 0
+			iTextY = iY + iHeaderHeight + iGap
+			fRow = 0.0
+			for i in aiShow:
+				iTargetX, iTargetY, eContact = atTargets[i]
+				self.dMessageRects[i] = (iX, iTextY + int(fRow * iLine), iWidth, max(1, int(len(aatLines[i]) * iLine)))
+				for iPart in range(len(aatLines[i])):
+					szLine = aatLines[i][iPart]
+					if iPart == 0:
+						szLine = szBullet + szLine
+						iLineX = iX + iPad
+					else:
+						iLineX = iX + iPad + iIndent
+					szName = "HudMsgLine%d" % iLabel
+					iLabel += 1
+					eWidget = WidgetTypes.WIDGET_GENERAL
+					iData1 = self.BUTTON_MESSAGE_LINE
+					iData2 = i
+					screen.setText(szName, "Background", self.fadeMessageText(self.setFontSize(szLine, -1), bIdle), CvUtil.FONT_LEFT_JUSTIFY, iLineX, iTextY + int(fRow * iLine), -0.3, FontTypes.SMALL_FONT, eWidget, iData1, iData2)
+					self.dMessageLineIndex[szName] = i
+					screen.show(szName)
+					screen.moveToFront(szName)
+					self.aszMessageLines.append(szName)
+					fRow += 1.0
+				fRow += fMessageGap
+
+			# footer: further (older) messages, the messages of the turn before
+			iFooterY = iTextY + int(iTextLines * iLine) + iPad / 2 + iGap / 2
+			screen.hide("HudMsgFooterMore")
+			screen.hide("HudMsgFooterPrevious")
+			self.tMsgMoreRect = None
+			if bMore:
+				iOlder = aPages[self.iMessagePage][0] - iNumPriority
+				szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_MORE", (iOlder, self.iMessagePage + 1, len(aPages)))
+				screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
+				screen.show("HudMsgFooterMore")
+				screen.moveToFront("HudMsgFooterMore")
+				self.setMsgMoreRect(szMore, iX, iWidth, iFooterY, iLine)
+				iFooterY += iLine
+			if bFooterPrevious:
+				if bPrevious:
+					szPrevious = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_CURRENT", ())
+				else:
+					szPrevious = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_PREVIOUS", ())
+				screen.setText("HudMsgFooterPrevious", "Background", self.setFontSize(szPrevious, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PREVIOUS, -1)
+				screen.show("HudMsgFooterPrevious")
+				screen.moveToFront("HudMsgFooterPrevious")
+
+			screen.setText("HudMsgHeader", "Background", self.fadeMessageText(self.setFontSize(szHeader, -1), bIdle), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+			screen.show("HudMsgHeader")
+			screen.moveToFront("HudMsgHeader")
+			# the option at the top right corner
+			szAuto = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", self.getMessageAutoExpand())
+			iAutoWidth = int(len(re.sub(u"<[^>]*>", u"", szAuto)) * iLine * 0.32) + iPad
+			self.tMsgAutoRect = (iX + iWidth - iPad - iAutoWidth, iY, iAutoWidth + iPad, iHeaderHeight + iPad)
+			screen.setText("HudMsgAuto", "Background", self.fadeMessageText(self.setFontSize(szAuto, -1), bIdle), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
+			screen.show("HudMsgAuto")
+			screen.moveToFront("HudMsgAuto")
+			self.drawMsgWpToggle(screen, iX, iY, iPad, iWidth, iLine)
+			self.liftPioneerPlanWidgets(screen)
+		except:
+			# the panel must never break the main interface
+			self.tMessagePanelKey = None
+			if not getattr(self, "bMessagePanelErrorShown", False):
+				self.bMessagePanelErrorShown = True
+				CvUtil.pyPrint("Message panel failed: " + str(sys.exc_info()[1]))
+
+	# WTP: shift + mouse wheel on a message line chooses among all the things named in it: a window beside the panel lists them (the chosen one
+	# in yellow), the right click opens the chosen one. The rows of every message are kept when the panel is drawn.
+	def isMessageSelected( self, iMessage ):
+		try:
+			return self.aszMessageTexts[iMessage] == self.szMsgSelText
+		except:
+			return False
+
+	def getMessagePickNames( self ):
+		aszNames = ["HudMsgPickBack1", "HudMsgPickBack2"]
+		for i in range(self.iMsgPickLines):
+			aszNames.append("HudMsgPickLine%d" % i)
+		return aszNames
+
+	def hideMessagePick( self, screen ):
+		try:
+			if self.bMsgPickShown:
+				for szName in self.getMessagePickNames():
+					screen.hide(szName)
+					screen.deleteWidget(szName)
+		except:
+			pass
+		self.bMsgPickShown = False
+		self.iMsgPickLines = 0
+	# the time in seconds for the time out of the list of the waypoints: the clock of the tooltips (getTipNow of port/nested-tooltip; the clock of
+	# the game does not advance); 0 without it, then the list does not go back by itself
+	def getMsgWpNow( self ):
+		try:
+			return self.getTipNow() / 1000.0
+		except:
+			return 0.0
+
+	# the toggle "List WPs" at the top left corner of the message panel
+	# the text of a toggle of the panel: white when it is off, green when it is on (no words for the state)
+	def getMsgToggleText( self, szKey, bOn ):
+		szText = localText.getText(szKey, ())
+		if bOn:
+			return u"<color=0,255,0,255>" + szText + u"</color>"
+		return u"<color=255,255,255,255>" + szText + u"</color>"
+
+	def drawMsgWpToggle( self, screen, iX, iY, iPad, iWidth = 0, iLine = 22 ):
+		if self.bMsgWpView and self.bMsgWpSea:
+			szWps = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_SEA", True)
+		elif self.bMsgWpView:
+			szWps = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_LAND", True)
+		else:
+			szWps = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_OFF", False)
+		# the toggle "Quests": left of the toggle "Auto expand" (the header is in the middle)
+		szAuto = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", ())
+		iAutoWidth = int(len(szAuto) * iLine * 0.32) + iPad
+		szQuests = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS", self.bMsgQuestView)
+		screen.setText("HudMsgQuests", "Background", self.setFontSize(szQuests, -1), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad - iAutoWidth - iPad * 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_QUESTS, -1)
+		screen.show("HudMsgQuests")
+		screen.moveToFront("HudMsgQuests")
+		screen.setText("HudMsgWps", "Background", self.setFontSize(szWps, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_WPS, -1)
+		screen.show("HudMsgWps")
+		screen.moveToFront("HudMsgWps")
+
+	# the waypoints for the list of the message panel: the ones of the land units or of the ships, in the order of the lists of the tooltips
+	# (colonies first, then the others numbered): (sea, number, x, y, name, text of the line)
+	def getMsgWaypointEntries( self ):
+		aEntries = []
+		try:
+			for tEntry in self.getWaypointView(self.bMsgWpSea):
+				aEntries.append((self.bMsgWpSea, tEntry[0], tEntry[1], tEntry[2], tEntry[3], tEntry[4]))
+		except:
+			pass
+		return aEntries
+
+	# the message panel with the list of the waypoints instead of the messages: in three columns (the entries one after the other from left to
+	# right), a page of the height that the expanded panel has; the footer shows the next page
+	def drawMsgWaypointView( self, screen, aEntries, iX, iY, iWidth, iLine, iPad, iHeaderHeight, iGap, yRes ):
+		self.aszMessageTexts = []
+		self.atMessageTargets = []
+		self.aMsgWaypoints = []
+		iCell = iWidth / 3
+		# (a name must not reach into the next column: a safety margin of about a tenth, the widths of the letters are only estimated)
+		iChars = max(8, int(0.9 * (iCell - 2 * iPad) / (iLine * 0.32)))
+		iBottomLimit = int(yRes * 0.80)
+		if self.iMsgMoveY != 0:
+			iBottomLimit = yRes - 10
+		iMaxRows = max(4, int((iBottomLimit - iY - iHeaderHeight - iGap - 2 * iPad) / iLine) - 2)
+		if not self.bMessagePanelExpanded:
+			# (collapsed: the first rows only; a click on the header shows all)
+			iMaxRows = 3
+		iPerPage = iMaxRows * 3
+		iPages = max(1, (len(aEntries) + iPerPage - 1) / iPerPage)
+		if not self.bMessagePanelExpanded:
+			iPages = 1
+		if self.iMsgWpPage < 0:
+			self.iMsgWpPage = iPages - 1
+		elif self.iMsgWpPage >= iPages:
+			self.iMsgWpPage = 0
+		self.aMsgWpEntries = aEntries
+		aShow = []
+		for k in range(self.iMsgWpPage * iPerPage, min(len(aEntries), (self.iMsgWpPage + 1) * iPerPage)):
+			aShow.append(k)
+		iRows = max(1, (len(aShow) + 2) / 3)
+		iFooterHeight = 0
+		if iPages > 1:
+			iFooterHeight = iLine + iGap / 2
+		iHeight = iHeaderHeight + iGap + int(iRows * iLine) + iPad / 2 + iFooterHeight + iPad
+
+		for szName in self.aszMessageLines:
+			screen.hide(szName)
+		self.aszMessageLines = []
+		self.dMessageCapitals = {}
+		self.dMessageLineIndex = {}
+		self.dMessageRects = {}
+		self.aMsgWpRects = []
+		self.tMsgPanelRect = (iX, iY, iWidth, iHeight)
+		screen.deleteWidget("HudMsgPanel")
+		screen.deleteWidget("HudMsgPanelBack1")
+		screen.deleteWidget("HudMsgPanelBack2")
+		screen.addPanel("HudMsgPanelBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show("HudMsgPanelBack1")
+		screen.moveToFront("HudMsgPanelBack1")
+		screen.addPanel("HudMsgPanelBack2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show("HudMsgPanelBack2")
+		screen.moveToFront("HudMsgPanelBack2")
+		screen.addPanel("HudMsgPanel", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+		screen.show("HudMsgPanel")
+		screen.moveToFront("HudMsgPanel")
+
+		iTextY = iY + iHeaderHeight + iGap
+		if len(aEntries) == 0:
+			szEmpty = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_EMPTY", ())
+			screen.setText("HudMsgLine0", "Background", self.setFontSize(szEmpty, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad, iTextY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.show("HudMsgLine0")
+			screen.moveToFront("HudMsgLine0")
+			self.aszMessageLines.append("HudMsgLine0")
+		for i in range(len(aShow)):
+			iCol = i % 3
+			iRow = i / 3
+			iCellX = iX + iCol * iCell
+			iCellY = iTextY + int(iRow * iLine)
+			szText = aEntries[aShow[i]][5]
+			# (the names can have color / font tags of the terrains: a long name is cut by its visible letters, the tags stay)
+			# (yellow like the messages of the mod in the panel: the colors of the names are left out)
+			szText = u"<color=255,255,0,255>" + self.cutTaggedText(re.sub(u"<color=[^>]*>|</color>", u"", szText), iChars) + u"</color>"
+			szName = "HudMsgLine%d" % i
+			screen.setText(szName, "Background", self.setFontSize(szText, -1), CvUtil.FONT_LEFT_JUSTIFY, iCellX + iPad, iCellY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_WP, aShow[i])
+			screen.show(szName)
+			screen.moveToFront(szName)
+			self.aszMessageLines.append(szName)
+			self.aMsgWpRects.append((iCellX, iCellY, iCell, int(iLine), aShow[i], iCol))
+
+		screen.hide("HudMsgFooterMore")
+		screen.hide("HudMsgFooterPrevious")
+		self.tMsgMoreRect = None
+		if iPages > 1:
+			iFooterY = iTextY + int(iRows * iLine) + iPad / 2 + iGap / 2
+			szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_MORE", (self.iMsgWpPage + 1, iPages))
+			screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
+			screen.show("HudMsgFooterMore")
+			screen.moveToFront("HudMsgFooterMore")
+			self.setMsgMoreRect(szMore, iX, iWidth, iFooterY, iLine)
+
+		szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_HEADER", (len(aEntries),))
+		screen.setText("HudMsgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+		screen.show("HudMsgHeader")
+		screen.moveToFront("HudMsgHeader")
+		szAuto = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", self.getMessageAutoExpand())
+		iAutoWidth = int(len(re.sub(u"<[^>]*>", u"", szAuto)) * iLine * 0.32) + iPad
+		self.tMsgAutoRect = (iX + iWidth - iPad - iAutoWidth, iY, iAutoWidth + iPad, iHeaderHeight + iPad)
+		screen.setText("HudMsgAuto", "Background", self.setFontSize(szAuto, -1), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
+		screen.show("HudMsgAuto")
+		screen.moveToFront("HudMsgAuto")
+		self.drawMsgWpToggle(screen, iX, iY, iPad, iWidth, iLine)
+		self.liftPioneerPlanWidgets(screen)
+
+	# the running quests as text from the DLL: lines "id<tab>start turn<tab>turn of the last change<tab>text" (the lines of the text separated by 0x1f);
+	# the DLL refreshes the standings of the trade races (CvPlayer::getQuestListData). The market boom of the start of the game is one of the quests
+	# as long as it lasts (a line of the same kind with the id -1 from CvMarketBoom.getQuestLine)
+	def getQuestData( self ):
+		szData = u""
+		try:
+			szData = gc.getPlayer(gc.getGame().getActivePlayer()).getQuestListData()
+		except:
+		try:
+			import CvRandomEventInterface
+			szRaces = CvRandomEventInterface.getRaceQuestLines(gc.getGame().getActivePlayer())
+			if szRaces != u"":
+				if szData != u"":
+					szData += u"\n"
+				szData += szRaces
+		except:
+			pass
+		try:
+			import CvMarketBoom
+			szBoom = CvMarketBoom.getQuestLine(gc.getGame().getActivePlayer())
+			if szBoom != u"":
+				if szData != u"":
+					szData += u"\n"
+				szData += szBoom
+		except:
+		return szData
+
+	# a special quest of the quest list: kind 4 (from the DLL)
+	def isSpecialQuest( self, tEntry ):
+		return tEntry[5] == 4
+
+	# the market boom (its first text begins with the magenta marker): always the last entry of the list (it is there from the start of the game and lasts
+	# for the whole game, so the player finds it at the end of the list; its title is magenta too)
+	def isMarketBoomQuest( self, tEntry ):
+		return len(tEntry[3]) > 0 and tEntry[3][0].startswith(self.WTP_QUEST_MAGENTA)
+
+	# the entries of the quest list: (id, start turn, turn of the last change, [lines of the text], text of the popup of the quest); the newest quests first
+	def getQuestEntries( self, szData ):
+		aEntries = []
+		for szLine in szData.split(u"\n"):
+			aParts = szLine.split(u"\t", 5)
+			if len(aParts) < 4:
+			szText = re.sub(u"\\[\\[TQLEAD:.*?\\]\\]", u"", aParts[3])
+			aTexts = [szPart for szPart in szText.split(u"\x1f") if szPart.strip() != u""]
+			szPopup = u""
+			if len(aParts) > 4:
+				szPopup = u"\n".join([szPart for szPart in aParts[4].split(u"\x1f")]).strip()
+			iKind = 0 # 1 a trade race, 2 a building quest (from the DLL; the market boom and the rest 0), 3 a race of other players (from Python, not his own quest), 4 a special quest that runs out after a short time (from the DLL)
+			if len(aParts) > 5:
+				try:
+					iKind = int(aParts[5])
+				except:
+					iKind = 0
+			aEntries.append((iId, iStart, iUpdate, aTexts, szPopup, iKind))
+		# (user 2026-12-22) the order: first the own quests, below them the ones that run but are not his own (kind 3: the races of other players). In each group
+		# (user 2026-12-21) the newest change first (the turn of the last update, the ones of that turn too: races, then building quests, then the rest),
+		# below them the older ones the same way
+		# (user 2026-12-22) at the very top the special quests (kind 4: they run out after a short time, like the ruins or Cibola): magenta titles; the market
+		# boom is the very last entry
+		aEntries.sort(lambda a, b: cmp(self.isMarketBoomQuest(a), self.isMarketBoomQuest(b)) or cmp(a[5] == 3, b[5] == 3) or cmp(self.isSpecialQuest(b), self.isSpecialQuest(a)) or cmp(b[2], a[2]) or cmp(b[5] == 1 and 3 or b[5] == 2 and 2 or 1, a[5] == 1 and 3 or a[5] == 2 and 2 or 1) or cmp(b[1], a[1]) or cmp(b[0], a[0]))
+		return aEntries
+
+	# the message panel with the list of the running quests (trade races with the standings, orders of the king, of the church and of the founding fathers, event
+	# quests, the market boom of the start of the game while it lasts): per quest its text and a line with the turn in which it began and the turn in which it changed the last time; a page of the height that the
+	# expanded panel has, the footer shows the next page
+	def drawMsgQuestView( self, screen, szData, iX, iY, iWidth, iLine, iPad, iHeaderHeight, iGap, yRes, iCharsPerLine, iIndent ):
+		self.aszMessageTexts = []
+		self.atMessageTargets = []
+		self.aMsgWaypoints = []
+		aEntries = self.getQuestEntries(szData)
+		aLineEntry = [] # per line of aLines: the index of its quest (for the help window of the entry)
+		self.dMessageTips = {}
+		for iEntry in range(len(aEntries)):
+			self.aszMessageTexts.append(u"QUEST%d" % aEntries[iEntry][0]) # (no text of the game: the help window of the entry is only its popup text)
+			if aEntries[iEntry][4] != u"":
+				self.dMessageTips[iEntry] = aEntries[iEntry][4]
+		for iEntry in range(len(aEntries)):
+			(iId, iStart, iUpdate, aTexts, szPopup, iKind) = aEntries[iEntry]
+			szTitleColor = u"<color=255,255,0,255>" # (the title of a quest is yellow; the market boom has the magenta of its message)
+			if len(aTexts) > 0 and aTexts[0].startswith(self.WTP_QUEST_MAGENTA):
+				aTexts[0] = aTexts[0][len(self.WTP_QUEST_MAGENTA):]
+				szTitleColor = u"<color=255,0,255,255>"
+			if iKind == 4:
+				szTitleColor = u"<color=255,0,255,255>" # (a special quest: magenta)
+			if iKind == 3:
+				szTitleColor = u"<color=252,89,0,255>" # (COLOR_PLAYER_ORANGE: a quest that runs but is not his own)
+			for k in range(len(aTexts)):
+				aWrapped = self.wrapMessage(aTexts[k], iCharsPerLine)
+				for iPart in range(len(aWrapped)):
+					if k == 0 and iPart == 0:
+						aLines.append((szTitleColor + re.sub(u"<color=[^>]*>|</color>", u"", aWrapped[iPart]) + u"</color>", 0))
+					else:
+						aLines.append((aWrapped[iPart], iIndent))
+			if iUpdate != iStart:
+				szTurns = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURNS", (iStart, iUpdate))
+			else:
+				szTurns = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUEST_TURN", (iStart,))
+			aLines.append((szTurns, iIndent))
+			aLines.append((u"", 0))
+			aLineEntry += [iEntry] * (len(aLines) - len(aLineEntry))
+		iBottomLimit = int(yRes * 0.80)
+		if self.iMsgMoveY != 0:
+			iBottomLimit = yRes - 10
+		iMaxRows = max(6, int((iBottomLimit - iY - iHeaderHeight - iGap - 2 * iPad) / iLine) - 2)
+		# the pages (user 2026-12-22): a quest is never cut and never spread over two pages: it goes to the next page as a whole, unless the page
+		# would only be too long by at most iMaxOver rows (then the page may be longer than the height of the panel). The collapsed panel
+		# shows one quest per page (user 2026-12-22: as long as one block). aPageRanges: per page (first line, behind the last line); the empty line after the last quest of a page is left out
+		iMaxOver = 5
+		aPageRanges = []
+		if not self.bMessagePanelExpanded:
+			iBlockStart = 0
+			while iBlockStart < len(aLines):
+				iBlockEnd = iBlockStart
+				while iBlockEnd < len(aLines) and aLineEntry[iBlockEnd] == aLineEntry[iBlockStart]:
+					iBlockEnd += 1
+				iPageEnd = iBlockEnd
+				if aLines[iPageEnd - 1][0] == u"":
+					iPageEnd -= 1
+				aPageRanges.append((iBlockStart, iPageEnd))
+				iBlockStart = iBlockEnd
+			if len(aPageRanges) == 0:
+				aPageRanges.append((0, 0))
+		else:
+			iBlockStart = 0
+			iPageStart = 0
+			iPageRows = 0
+			while iBlockStart < len(aLines):
+				iBlockEnd = iBlockStart
+				while iBlockEnd < len(aLines) and aLineEntry[iBlockEnd] == aLineEntry[iBlockStart]:
+					iBlockEnd += 1
+				iBlockRows = iBlockEnd - iBlockStart
+				if aLines[iBlockEnd - 1][0] == u"":
+					iBlockRows -= 1 # (without the empty line behind the quest)
+				if iPageRows > 0 and iPageRows + iBlockRows > iMaxRows + iMaxOver:
+					# the page is closed in front of this quest (without its last empty line)
+					iPageEnd = iBlockStart
+					if aLines[iPageEnd - 1][0] == u"":
+						iPageEnd -= 1
+					aPageRanges.append((iPageStart, iPageEnd))
+					iPageStart = iBlockStart
+					iPageRows = 0
+				iPageRows += (iBlockEnd - iBlockStart)
+				iBlockStart = iBlockEnd
+			aPageRanges.append((iPageStart, len(aLines)))
+		iPages = len(aPageRanges)
+		if self.iMsgQuestPage < 0:
+			self.iMsgQuestPage = iPages - 1
+		elif self.iMsgQuestPage >= iPages:
+			self.iMsgQuestPage = 0
+		(iPageFirst, iPageBehind) = aPageRanges[self.iMsgQuestPage]
+		aShow = aLines[iPageFirst:iPageBehind]
+		iRows = max(1, len(aShow))
+		if not self.bMessagePanelExpanded:
+			# (user 2026-12-22) collapsed: the panel always has the height of the longest quest, so the footer (the click for the next page) stays where it is
+			# and one can click through the quests without moving the mouse
+			for (iRangeFirst, iRangeBehind) in aPageRanges:
+				iRows = max(iRows, iRangeBehind - iRangeFirst)
+		iFooterHeight = 0
+		if iPages > 1:
+			iFooterHeight = iLine + iGap / 2
+		iHeight = iHeaderHeight + iGap + int(iRows * iLine) + iPad / 2 + iFooterHeight + iPad
+
+		for szName in self.aszMessageLines:
+		self.aszMessageLines = []
+		self.dMessageCapitals = {}
+		self.dMessageLineIndex = {}
+		self.dMessageRects = {}
+		self.aMsgWpRects = []
+		self.tMsgPanelRect = (iX, iY, iWidth, iHeight)
+		screen.deleteWidget("HudMsgPanel")
+		screen.deleteWidget("HudMsgPanelBack1")
+		screen.deleteWidget("HudMsgPanelBack2")
+		screen.addPanel("HudMsgPanelBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show("HudMsgPanelBack1")
+		screen.moveToFront("HudMsgPanelBack1")
+		screen.addPanel("HudMsgPanelBack2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+		screen.show("HudMsgPanelBack2")
+		screen.moveToFront("HudMsgPanelBack2")
+		screen.addPanel("HudMsgPanel", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+		screen.show("HudMsgPanel")
+		screen.moveToFront("HudMsgPanel")
+
+		iTextY = iY + iHeaderHeight + iGap
+		# the rows of each quest on this page: the area of its help window (the original text of the quest)
+		aPageEntry = aLineEntry[iPageFirst:iPageBehind]
+		dFirstRow = {}
+		dRowCount = {}
+		for iRow in range(len(aPageEntry)):
+			iEntry = aPageEntry[iRow]
+			if iEntry not in dFirstRow:
+				dFirstRow[iEntry] = iRow
+			dRowCount[iEntry] = iRow - dFirstRow[iEntry] + 1
+		for iEntry in dFirstRow.keys():
+			self.dMessageRects[iEntry] = (iX, iTextY + int(dFirstRow[iEntry] * iLine), iWidth, max(1, int(dRowCount[iEntry] * iLine)))
+		if len(aEntries) == 0:
+			aShow = [(localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_EMPTY", ()), 0)]
+		for i in range(len(aShow)):
+			(szText, iLineIndent) = aShow[i]
+			if szText == u"":
+			szName = "HudMsgLine%d" % i
+			screen.setText(szName, "Background", self.setFontSize(szText, -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad + iLineIndent, iTextY + int(i * iLine), -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			self.aszMessageLines.append(szName)
+
+		screen.hide("HudMsgFooterMore")
+		screen.hide("HudMsgFooterPrevious")
+		self.tMsgMoreRect = None
+		if iPages > 1:
+			iFooterY = iTextY + int(iRows * iLine) + iPad / 2 + iGap / 2
+			# (collapsed: every click goes to the next quest; expanded: to the next page)
+			if self.bMessagePanelExpanded:
+				szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_MORE", (self.iMsgQuestPage + 1, iPages))
+			else:
+				szMore = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_NEXT", (self.iMsgQuestPage + 1, iPages))
+			screen.setText("HudMsgFooterMore", "Background", self.setFontSize(szMore, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iFooterY, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_MORE, -1)
+			screen.show("HudMsgFooterMore")
+			screen.moveToFront("HudMsgFooterMore")
+			self.setMsgMoreRect(szMore, iX, iWidth, iFooterY, iLine)
+
+		szHeader = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_QUESTS_HEADER", (len(aEntries),))
+		screen.setText("HudMsgHeader", "Background", self.setFontSize(szHeader, -1), CvUtil.FONT_CENTER_JUSTIFY, iX + iWidth / 2, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_PANEL, -1)
+		screen.show("HudMsgHeader")
+		screen.moveToFront("HudMsgHeader")
+		szAuto = self.getMsgToggleText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO", self.getMessageAutoExpand())
+		iAutoWidth = int(len(re.sub(u"<[^>]*>", u"", szAuto)) * iLine * 0.32) + iPad
+		self.tMsgAutoRect = (iX + iWidth - iPad - iAutoWidth, iY, iAutoWidth + iPad, iHeaderHeight + iPad)
+		screen.setText("HudMsgAuto", "Background", self.setFontSize(szAuto, -1), CvUtil.FONT_RIGHT_JUSTIFY, iX + iWidth - iPad, iY + iPad / 2, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, self.BUTTON_MESSAGE_AUTO, -1)
+		screen.show("HudMsgAuto")
+		screen.moveToFront("HudMsgAuto")
+		self.drawMsgWpToggle(screen, iX, iY, iPad, iWidth, iLine)
+		self.liftPioneerPlanWidgets(screen)
+
+	# a text with tags (<color=...>, <font=...>) cut to the width of iMax average letters (by the real width of its visible letters, narrow letters
+	# take less room; the tags have no width); a cut text ends with "..", the tags that are open are closed
+	def cutTaggedText( self, szText, iMax ):
+		if self.getMessageWidth(re.sub(u"<[^>]*>", u"", szText)) <= iMax:
+			return szText
+		aOpen = []
+		szResult = u""
+		iVisible = 0
+		for szPart in re.split(u"(<[^>]*>)", szText):
+			if len(szPart) == 0:
+				continue
+			if szPart[0] == u"<" and szPart[-1] == u">":
+				szResult += szPart
+				if szPart[1:2] == u"/":
+					if len(aOpen) > 0:
+						aOpen.pop()
+				else:
+					mTag = re.match(u"<([a-zA-Z]+)", szPart)
+					if mTag is not None:
+						aOpen.append(mTag.group(1))
+				continue
+			bFull = False
+			for szChar in szPart:
+				iVisible += self.getMessageWidth(szChar)
+				if iVisible > iMax - 1.3:
+					bFull = True
+					break
+				szResult += szChar
+			if bFull:
+				break
+		szResult += u".."
+		while len(aOpen) > 0:
+			szResult += u"</" + aOpen.pop() + u">"
+		return szResult
+
+	# a click on a waypoint of the list: left shows its place on the map, right renames it, Shift + right deletes it
+	def clickMsgWaypoint( self, iIndex, bRight, bShift ):
+		try:
+			(bSea, iId, iX, iY, szName, szText) = self.aMsgWpEntries[iIndex]
+			if not bRight:
+				CyCamera().JustLookAtPlot(CyMap().plot(iX, iY))
+			elif bShift:
+				(aWp, iNext) = self.getWaypoints(-1, bSea)
+				for k in range(len(aWp)):
+					if aWp[k][0] == iId:
+						# (the numbers of the others close up)
+						del aWp[k]
+						break
+				self.saveWaypoints(aWp, iNext, -1, bSea)
+				self.refreshWaypointLists()
+			else:
+				CvEventInterface.beginEvent(CvUtil.EventRenameWaypoint, (iId, szText))
+		except:
+			pass
+
+	# the help window of a waypoint of the list
+	def getMsgWaypointHelp( self, iIndex ):
+		try:
+			(bSea, iId, iX, iY, szName, szText) = self.aMsgWpEntries[iIndex]
+			if bSea:
+				szKind = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_KIND_SEA", ())
+			else:
+				szKind = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_KIND_LAND", ())
+			return localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_WPS_HELP", (szText, szKind))
+		except:
+			return u""
+
+	def showMessagePick( self, screen, szText, iCursorY, bPreferLeft = False ):
+		try:
+			xRes = screen.getXResolution()
+			yRes = screen.getYResolution()
+			iLine = self.getTipLineDistance(yRes) # as in the message panel
+			iPad = max(6, iLine / 2)
+			iChar = iLine * 0.32
+			iMaxWidth = self.getTipMaxWidth(xRes, iChar, False)
+			iCharsPerLine = max(20, int((iMaxWidth - 2 * iPad) / iChar))
+			aszLines = []
+			for szPart in szText.split(u"\n"):
+				aszLines += self.wrapMessage(szPart, iCharsPerLine)
+			iLongest = 0
+			for szLine in aszLines:
+				iLongest = max(iLongest, len(re.sub(u"<[^>]*>", u"", szLine)))
+			iWidth = max(120, min(iMaxWidth, int(iLongest * iChar) + 2 * iPad + 8))
+			(iPX, iPY, iPW, iPH) = self.tMsgPanelRect
+			# the window never goes beyond the height of the panel: it stays between the top of the panel and the bottom of the fully expanded panel
+			# (80 percent of the screen height, the same limit as in updateMessagePanel); a longer text is cut and ends with "..."
+			iBottomLimit = int(yRes * 0.80)
+			if self.iMsgMoveY != 0:
+				iBottomLimit = yRes - 10
+			iMaxLines = max(3, int((iBottomLimit - iPY - 2 * iPad) / iLine))
+			if len(aszLines) > iMaxLines:
+				aszLines = aszLines[:iMaxLines - 1] + [u"..."]
+			iHeight = len(aszLines) * iLine + 2 * iPad
+			# beside the panel (right of it, left if there is no room) at the height of the cursor
+			iX = iPX + iPW + 12
+			if bPreferLeft and iPX - 12 - iWidth >= 4:
+				iX = iPX - 12 - iWidth
+			elif iX + iWidth > xRes - 4:
+				iX = iPX - 12 - iWidth
+			iX = max(4, iX)
+			iY = max(iPY, min(iBottomLimit - iHeight, iCursorY - iHeight / 2))
+			screen.addPanel("HudMsgPickBack1", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			screen.addPanel("HudMsgPickBack2", u"", u"", True, False, iX, iY, iWidth, iHeight, PanelStyles.PANEL_STYLE_HUD_HELP, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			self.iMsgPickLines = len(aszLines)
+			for i in range(len(aszLines)):
+				screen.setText("HudMsgPickLine%d" % i, "Background", self.setFontSize(aszLines[i], -1), CvUtil.FONT_LEFT_JUSTIFY, iX + iPad, iY + iPad + i * iLine, -0.3, FontTypes.SMALL_FONT, WidgetTypes.WIDGET_GENERAL, -1, -1)
+			for szName in self.getMessagePickNames():
+				screen.show(szName)
+				screen.moveToFront(szName)
+			self.bMsgPickShown = True
+		except:
+			self.bMsgPickShown = False
+
+	# what is selected now: the colony of the city screen or the first selected unit, as (1 colony / 0 unit, owner, number); None: nothing
+	def getMsgSelectionKey( self ):
+		try:
+			pCity = CyInterface().getHeadSelectedCity()
+			if pCity is not None and not pCity.isNone():
+				return (1, pCity.getOwner(), pCity.getID())
+			pUnit = CyInterface().getHeadSelectedUnit()
+			if pUnit is not None and not pUnit.isNone():
+				return (0, pUnit.getOwner(), pUnit.getID())
+		except:
+			pass
+		return None
+
+	# every frame: the message line under the cursor, the shift key and the mouse wheel
+	def updateMessageScroll( self ):
+		screen = CyGInterfaceScreen("MainInterface", CvScreenEnums.MAIN_INTERFACE)
+		# the list of the waypoints goes back to the collapsed standard view when something else is selected than when it was switched on (another
+		# unit or colony), or when what was selected is not selected any more (a selection made in a tooltip does not count)
+		# (the list of the quests does the same, user 2026-12-19)
+		if self.bMsgWpView or self.bMsgQuestView:
+			try:
+				if self.getMsgWpNow() - getattr(self, "fTipSelectAt", -100.0) < 1.5:
+					# (a unit that the player chose in a tooltip, and what follows from it, does not count as another selection)
+					self.tMsgWpSel = self.getMsgSelectionKey()
+				elif self.getMsgSelectionKey() != self.tMsgWpSel:
+					self.bMsgWpView = False
+					self.bMsgWpSea = False
+					self.bMsgQuestView = False
+					self.bMessagePanelExpanded = False
+					self.bMessagePanelPrevious = False
+					self.iMessagePage = 0
+					self.iMsgWpPage = 0
+					self.tMessagePanelKey = None
+					self.updateMessagePanel()
+			except:
+				pass
+		iMsg = -1
+		iWp = -1
+		iWpCol = 0
+		bAuto = False
+		bMore = False
+		if len(self.aszMessageLines) > 0 and self.tMsgPanelRect is not None:
+			iCX = gc.getGame().getCursorClientX()
+			iCY = gc.getGame().getCursorClientY()
+			if self.tMsgMoreRect is not None:
+				(iMX, iMY, iMW, iMH) = self.tMsgMoreRect
+				bMore = (iCX >= iMX and iCX < iMX + iMW and iCY >= iMY and iCY < iMY + iMH)
+			if self.tMsgAutoRect is not None:
+				(iAX, iAY, iAW, iAH) = self.tMsgAutoRect
+				bAuto = (iCX >= iAX and iCX < iAX + iAW and iCY >= iAY and iCY < iAY + iAH)
+			for iIndex in self.dMessageRects.keys():
+				(iRX, iRY, iRW, iRH) = self.dMessageRects[iIndex]
+				if iCX >= iRX and iCX < iRX + iRW and iCY >= iRY and iCY < iRY + iRH:
+					iMsg = iIndex
+					break
+			# (the list of the waypoints: the cell under the cursor)
+			for (iRX, iRY, iRW, iRH, iIndex, iColumn) in self.aMsgWpRects:
+				if iCX >= iRX and iCX < iRX + iRW and iCY >= iRY and iCY < iRY + iRH:
+					iWp = iIndex
+					iWpCol = iColumn
+					break
+		aAll = []
+		if iMsg >= 0:
+			aAll = self.getMessagePediaAllTargets(iMsg)
+		bShift = False
+		try:
+			bShift = CyInterface().shiftKey()
+		except:
+			pass
+		# the wheel is only taken (the map does not zoom) while shift is down and the line names more than one thing
+		bWheel = (iMsg >= 0 and bShift and len(aAll) > 1)
+		if bWheel != self.bMsgWheel:
+			self.bMsgWheel = bWheel
+			try:
+				gc.getGame().setWheelCapture(bWheel)
+			except:
+				pass
+		if bWheel:
+			iNotches = gc.getGame().takeWheelNotches()
+			if iNotches != 0:
+				szText = self.aszMessageTexts[iMsg]
+				if szText != self.szMsgSelText:
+					self.szMsgSelText = szText
+					self.iMsgSelIdx = 0
+				# the wheel towards the user: the next one, away from the user: the one before
+				self.iMsgSelIdx = (self.iMsgSelIdx - iNotches) % len(aAll)
+		# the window: while shift is down, or while a chosen one is kept (as long as the cursor stays on the line)
+		bShow = (iMsg >= 0 and len(aAll) > 1 and (bShift or self.isMessageSelected(iMsg)))
+		iSel = -1
+		if bShow:
+			iSel = 0
+			if self.isMessageSelected(iMsg):
+				iSel = self.iMsgSelIdx
+		# the help of the line under the cursor / of the auto expand label: a window beside the panel (not at the cursor)
+		szHelp = u""
+		if not bShow:
+			if bAuto:
+				szHelp = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_AUTO_HELP", (self.iMsgX, self.iMsgY))
+			elif bMore:
+				szHelp = localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_MORE_HELP", ())
+				if self.bMsgQuestView:
+					# (the list of the quests: what the colors of the titles mean)
+					szHelp += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PANEL_MORE_QUESTS_HELP", ())
+			elif iWp >= 0:
+				szHelp = self.getMsgWaypointHelp(iWp)
+			elif iMsg >= 0 and self.bMsgQuestView:
+				# (the list of the quests: the original text of the quest, the one of its popup)
+				szHelp = self.dMessageTips.get(iMsg, u"")
+			elif iMsg >= 0:
+				szHelp = self.getMessagePediaHelp(iMsg)
+		tKey = (iMsg, iSel, bShow, szHelp, iWpCol)
+		if iMsg >= 0:
+			tKey = (self.aszMessageTexts[iMsg], iSel, bShow, szHelp, iWpCol)
+		if tKey == self.tMsgPickKey:
+			return
+		self.tMsgPickKey = tKey
+		self.hideMessagePick(screen)
+		if bShow:
+			szText = localText.getText("TXT_KEY_WTP_TIP_PEDIA_LIST", ())
+			for i in range(len(aAll)):
+				if i == iSel:
+					szText += u"\n  <color=255,255,0,255>" + aAll[i][0] + u"</color>"
+				else:
+					szText += u"\n  " + aAll[i][0]
+			self.showMessagePick(screen, szText, gc.getGame().getCursorClientY())
+		elif szHelp != u"":
+			# (the help of the left column on the left of the panel, the one of the right column on the right, as long as there is room)
+			self.showMessagePick(screen, szHelp, gc.getGame().getCursorClientY(), iWp >= 0 and iWpCol == 0)
+
+	# the area of the footer line "more / next page" (centered in the panel; the width is estimated from the visible letters, as for the auto expand label)
+	def setMsgMoreRect(self, szMore, iX, iWidth, iFooterY, iLine):
+		iMoreWidth = int(len(re.sub(u"<[^>]*>", u"", szMore)) * iLine * 0.32)
+		self.tMsgMoreRect = (iX + (iWidth - iMoreWidth) / 2, int(iFooterY), iMoreWidth, int(iLine))
+
+	def getMessagePediaTargets(self, iMessage):
+		try:
+			return self.getTextPediaTargets(self.aszMessageTexts[iMessage])
+		except:
+			return []
+
+	def getMessagePediaAllTargets(self, iMessage):
+		try:
+			return self.getTextPediaAllTargets(self.aszMessageTexts[iMessage])
+		except:
+			return []
+
+	def getTextPediaAllTargets(self, szMessage):
+		# all things named in a text, in the order of priority (colored names and symbols, game concepts, other names; gold last)
+		aResult = self.getTextPediaTargets(szMessage)
+		return self.dMessagePediaAll.get(szMessage, aResult)
+
+	def getTextPediaTargets(self, szMessage):
+		# the things named (colored) in a text that have a Colopedia page: [(name, screen, id)] in the order of the text
+		aResult = []
+		try:
+			if szMessage in self.dMessagePediaCache:
+				return self.dMessagePediaCache[szMessage]
+			if len(self.dMessagePediaCache) > 300:
+				self.dMessagePediaCache = {}
+				self.dMessagePediaAll = {}
+			if self.dMessagePediaNames is None:
+				dNames = {}
+				# later entries must not overwrite earlier ones: units first, then professions, buildings, goods, bonuses, promotions
+				aKinds = ((CvScreenEnums.PEDIA_UNIT, gc.getNumUnitInfos, gc.getUnitInfo),
+					(CvScreenEnums.PEDIA_PROFESSION, gc.getNumProfessionInfos, gc.getProfessionInfo),
+					(CvScreenEnums.PEDIA_BUILDING, gc.getNumBuildingInfos, gc.getBuildingInfo),
+					(CvScreenEnums.PEDIA_YIELDS, gc.getNumYieldInfos, gc.getYieldInfo),
+					(CvScreenEnums.PEDIA_BONUS, gc.getNumBonusInfos, gc.getBonusInfo),
+					(CvScreenEnums.PEDIA_PROMOTION, gc.getNumPromotionInfos, gc.getPromotionInfo),
+					(CvScreenEnums.PEDIA_TERRAIN, gc.getNumTerrainInfos, gc.getTerrainInfo),
+					(CvScreenEnums.PEDIA_FEATURE, gc.getNumFeatureInfos, gc.getFeatureInfo),
+					(CvScreenEnums.PEDIA_IMPROVEMENT, gc.getNumImprovementInfos, gc.getImprovementInfo))
+				for (eScreen, fNum, fInfo) in aKinds:
+					for i in range(fNum()):
+						# (the names of some infos have color tags: [COLOR_CAT_ROAD]Paved Country Road[COLOR_REVERT])
+						szName = re.sub(u"<[^>]*>", u"", fInfo(i).getDescription() or u"")
+						if szName and len(szName) >= 3:
+							szKey = szName.lower()
+							if not szKey in dNames:
+								dNames[szKey] = (szName, eScreen, i)
+				# the roads have no page of their own: the concept "Pioneers and improvements" tells about them
+				try:
+					iImprovements = -1
+					for i in range(gc.getNumConceptInfos()):
+						if gc.getConceptInfo(i).getType() == "CONCEPT_IMPROVEMENTS":
+							iImprovements = i
+					if iImprovements >= 0:
+						for i in range(gc.getNumRouteInfos()):
+							szName = re.sub(u"<[^>]*>", u"", gc.getRouteInfo(i).getDescription() or u"")
+							if szName and len(szName) >= 3 and not szName.lower() in dNames:
+								dNames[szName.lower()] = (szName, "CONCEPT", iImprovements)
+				except:
+					pass
+				# the symbols (font characters) of goods and bonus resources
+				dChars = {}
+				for (eScreen, fNum, fInfo) in ((CvScreenEnums.PEDIA_YIELDS, gc.getNumYieldInfos, gc.getYieldInfo), (CvScreenEnums.PEDIA_BONUS, gc.getNumBonusInfos, gc.getBonusInfo)):
+					for i in range(fNum()):
+						try:
+							iChar = fInfo(i).getChar()
+							if iChar > 0:
+								dChars[unichr(iChar)] = (re.sub(u"<[^>]*>", u"", fInfo(i).getDescription()), eScreen, i)
+						except:
+							pass
+				# concepts (Colopedia: game concepts): by their name and by the key words of the text MESSAGE_CONCEPT_WORDS ("stem=CONCEPT_TYPE;...")
+				dConcepts = {}
+				aConceptNames = []
+				for i in range(gc.getNumConceptInfos()):
+					try:
+						szName = re.sub(u"<[^>]*>", u"", gc.getConceptInfo(i).getDescription() or u"")
+						dConcepts[gc.getConceptInfo(i).getType()] = (szName, "CONCEPT", i)
+						if szName and len(szName) >= 4:
+							aConceptNames.append((szName, i))
+					except:
+						pass
+				aAliases = []
+				for szEntry in localText.getText("TXT_KEY_WTP_MESSAGE_CONCEPT_WORDS", ()).split(u";"):
+					aParts = szEntry.strip().split(u"=")
+					if len(aParts) == 2 and aParts[1].strip() in dConcepts:
+						aAliases.append((re.compile(u"(?<!\\w)" + re.escape(aParts[0].strip()) + u"\\w*", re.UNICODE | re.IGNORECASE), dConcepts[aParts[1].strip()]))
+				for (szName, i) in aConceptNames:
+					aAliases.append((re.compile(u"(?<!\\w)" + re.escape(szName) + u"(?!\\w)", re.UNICODE | re.IGNORECASE), dConcepts[gc.getConceptInfo(i).getType()]))
+				self.aMessageConceptPatterns = aAliases
+				self.dMessageConcepts = dConcepts
+				# the summarized storage messages (surplus sold / lost): fixed Colopedia entries instead of the many goods symbols
+				aSpecial = []
+				for (szKey, aTypes) in (("TXT_KEY_WTP_SURPLUS_SOLD", ("CONCEPT_DOMESTIC_MARKETS", "CONCEPT_NEW_STORAGE")), ("TXT_KEY_WTP_SURPLUS_LOST", ("CONCEPT_NEW_STORAGE",))):
+					try:
+						szText = localText.getText(szKey, (u"\x01", u"\x02", 0))
+						szText = szText[szText.index(u"\x01") + 1:szText.index(u"\x02")]
+						szText = re.sub(u"<[^>]*>", u"", szText).strip()
+						if len(szText) > 10:
+							aSpecial.append((szText, [dConcepts[t] for t in aTypes if t in dConcepts], None))
+					except:
+						pass
+				# the messages about a new great person (great general / admiral, brave lieutenant, able captain): the unit page and the concept
+				try:
+					tConcept = dConcepts.get("CONCEPT_GREAT_GENERALS")
+					dUnits = {}
+					for szUnit in ("UNIT_GREAT_GENERAL", "UNIT_GREAT_ADMIRAL", "UNIT_BRAVE_LIEUTENANT", "UNIT_CAPABLE_CAPTAIN"):
+						eUnit = gc.getInfoTypeForString(szUnit)
+						if eUnit >= 0:
+							dUnits[szUnit] = (gc.getUnitInfo(eUnit).getDescription(), CvScreenEnums.PEDIA_UNIT, eUnit)
+					aGroups = []
+					for szKey in ("TXT_KEY_MISC_GP_BORN", "TXT_KEY_MISC_GP_BORN_SOMEWHERE", "TXT_KEY_MISC_GP_BORN_FIELD"):
+						aGroups.append((szKey, "UNIT_GREAT_GENERAL"))
+					for szKey in ("TXT_KEY_MISC_BL_BORN", "TXT_KEY_MISC_BL_BORN_SOMEWHERE", "TXT_KEY_MISC_BL_BORN_FIELD"):
+						aGroups.append((szKey, "UNIT_BRAVE_LIEUTENANT"))
+					for szKey in ("TXT_KEY_MISC_CC_BORN", "TXT_KEY_MISC_CC_BORN_SOMEWHERE", "TXT_KEY_MISC_CC_BORN_FIELD"):
+						aGroups.append((szKey, "UNIT_CAPABLE_CAPTAIN"))
+					for (szKey, szUnit) in aGroups:
+						if not szUnit in dUnits:
+							continue
+						aPieces = re.split(u"[\x01\x02]", localText.getText(szKey, (u"\x01", u"\x02")))
+						aPieces = [re.sub(u"<[^>]*>", u"", t).strip() for t in aPieces]
+						aPieces.sort(key = lambda t: -len(t))
+						if len(aPieces[0]) > 10:
+							aTargets = [dUnits[szUnit]]
+							if tConcept is not None:
+								aTargets.append(tConcept)
+							# great generals: the admiral instead of the general if the text names him
+							aSpecial.append((aPieces[0], aTargets, szUnit == "UNIT_GREAT_GENERAL" and "UNIT_GREAT_ADMIRAL" in dUnits and dUnits["UNIT_GREAT_ADMIRAL"]))
+				except:
+					pass
+				self.aMessageSpecial = aSpecial
+				self.dMessagePediaChars = dChars
+				aNameList = [(k, v) for (k, v) in dNames.items() if len(k) >= 3]
+				aNameList.sort(key = lambda t: -len(t[0]))
+				self.aMessageNameList = aNameList
+				self.dMessagePediaNames = dNames
+			szPlainAll = re.sub(u"<[^>]*>", u"", szMessage)
+			for (szFragment, aSpecialTargets, bGreat) in self.aMessageSpecial:
+				if szFragment in szPlainAll:
+					aResult = list(aSpecialTargets)
+					if bGreat and bGreat[0].lower() in szPlainAll.lower() and len(aResult) > 0:
+						aResult[0] = bGreat
+					self.dMessagePediaCache[szMessage] = aResult
+					return aResult
+			# the names of settlements are cut out of the text (Fort Nassau is a city, not a fort)
+			# exception: a settlement named like a Colopedia concept (Port Royal) keeps its link
+			aConceptNames = [t[0].lower() for t in self.dMessageConcepts.values()]
+			aCityNames = []
+			for ePlayer in range(gc.getMAX_PLAYERS()):
+				pPlayer = gc.getPlayer(ePlayer)
+				if not pPlayer.isAlive():
+					continue
+				for iCity in range(pPlayer.getNumCities()):
+					pCity = pPlayer.getCity(iCity)
+					if pCity is not None and not pCity.isNone():
+						szCity = pCity.getName().lower()
+						if len(szCity) >= 3 and not szCity in aCityNames and not szCity in aConceptNames:
+							aCityNames.append(szCity)
+			aCityNames.sort(key = lambda t: -len(t))
+			def maskCities(szText):
+				szLower = szText.lower()
+				for szCity in aCityNames:
+					iPos = szLower.find(szCity)
+					while iPos >= 0:
+						szText = szText[:iPos] + u" " * len(szCity) + szText[iPos + len(szCity):]
+						szLower = szLower[:iPos] + u" " * len(szCity) + szLower[iPos + len(szCity):]
+						iPos = szLower.find(szCity, iPos + len(szCity))
+				return szText
+			dNames = self.dMessagePediaNames
+			dChars = self.dMessagePediaChars
+			aFound = [] # (position in the text, target)
+			for oMatch in re.finditer(u"<color=[^>]*>(.*?)</color>", szMessage):
+				szSegment = re.sub(u"<[^>]*>", u"", oMatch.group(1))
+				szSegment = re.compile(u"^[^\\w]+|[^\\w]+$", re.UNICODE).sub(u"", szSegment).lower()
+				if len(szSegment) < 3 or szSegment in aCityNames:
+					continue
+				tFound = dNames.get(szSegment)
+				if tFound is None:
+					# plural forms
+					if szSegment.endswith(u"ies"):
+						tFound = dNames.get(szSegment[:-3] + u"y")
+					if tFound is None and szSegment.endswith(u"es"):
+						tFound = dNames.get(szSegment[:-2])
+					if tFound is None and szSegment.endswith(u"s"):
+						tFound = dNames.get(szSegment[:-1])
+				if tFound is not None:
+					aFound.append((oMatch.start(), tFound))
+			# symbols
+			for iPos in range(len(szMessage)):
+				tFound = dChars.get(szMessage[iPos])
+				if tFound is not None:
+					aFound.append((iPos, tFound))
+			aFound.sort(key = lambda t: t[0])
+			for (iPos, tFound) in aFound:
+				if not tFound in aResult:
+					aResult.append(tFound)
+			# names in the whole text (marked or not): whole words only (at least 3 letters), the longest names first, a found name is cut out of the text
+			szRest = maskCities(re.sub(u"<[^>]*>", u"", szMessage)).lower()
+			aRest = []
+			oWord = re.compile(u"\\w", re.UNICODE)
+			for (szKey, tFound) in self.aMessageNameList:
+				iStart = 0
+				while True:
+					iPos = szRest.find(szKey, iStart)
+					if iPos < 0:
+						break
+					iEnd = iPos + len(szKey)
+					bOk = (iPos == 0 or oWord.match(szRest[iPos - 1]) is None) and (iEnd >= len(szRest) or oWord.match(szRest[iEnd]) is None)
+					if bOk:
+						aRest.append((iPos, tFound))
+						szRest = szRest[:iPos] + u" " * len(szKey) + szRest[iEnd:]
+						break
+					iStart = iPos + 1
+			aRest.sort(key = lambda t: t[0])
+			# game concepts in the plain text (after the marked names and symbols, before the other names)
+			szPlain = maskCities(re.sub(u"<[^>]*>", u"", szMessage))
+			aConcepts = []
+			for (oPattern, tConcept) in self.aMessageConceptPatterns:
+				oMatch = oPattern.search(szPlain)
+				if oMatch is not None:
+					aConcepts.append((oMatch.start(), tConcept))
+			aConcepts.sort(key = lambda t: t[0])
+			for (iPos, tFound) in aConcepts:
+				if not tFound in aResult:
+					aResult.append(tFound)
+			# the names found in the whole text come last (the game concepts have priority)
+			for (iPos, tFound) in aRest:
+				if not tFound in aResult:
+					aResult.append(tFound)
+			# gold is mentioned in many messages: with more than two hits it is left out
+			aAll = list(aResult)
+			if len(aResult) > 2:
+				szGold = gc.getYieldInfo(YieldTypes.YIELD_GOLD).getDescription().lower()
+				aResult = [t for t in aResult if t[0].lower() != szGold]
+				aAll = aResult + [t for t in aAll if t[0].lower() == szGold]
+			self.dMessagePediaAll[szMessage] = aAll
+			self.dMessagePediaCache[szMessage] = aResult
+		except:
+			pass
+		return aResult
+
+	def openMessagePedia(self, iMessage, bSecond):
+		try:
+			aTargets = self.getMessagePediaTargets(iMessage)
+			iIndex = 0
+			if bSecond:
+				iIndex = 1
+			if self.isMessageSelected(iMessage):
+				# the target chosen with shift + mouse wheel
+				aTargets = self.getMessagePediaAllTargets(iMessage)
+				iIndex = self.iMsgSelIdx
+			if iIndex < len(aTargets):
+				szName, eScreen, iEntry = aTargets[iIndex]
+				if eScreen == "CONCEPT":
+					iEntryId = CvScreensInterface.pediaMainScreen.pediaHistorical.getIdFromEntryInfo(CivilopediaPageTypes.CIVILOPEDIA_PAGE_CONCEPT, iEntry)
+					CvScreensInterface.pediaMainScreen.pediaJump(CvScreenEnums.PEDIA_HISTORY, iEntryId, True)
+				else:
+					CvScreensInterface.pediaMainScreen.pediaJump(eScreen, iEntry, True)
+		except:
+			pass
+
+	# the name of the ship of a native trade report ("" if the line has none or the ship is gone)
+	def getMessageShipName(self, iMessage):
+		try:
+			pUnit = gc.getActivePlayer().getUnit(self.dMessageShips.get(iMessage, -1))
+			if pUnit is not None and not pUnit.isNone():
+				return pUnit.getName()
+		except:
+			pass
+		return u""
+
+	# the ship of a native trade report (the ship is selected and the camera goes to it); False if the line has no ship or the ship is gone
+	def jumpToMessageShip(self, iMessage):
+		try:
+			iShip = self.dMessageShips.get(iMessage, -1)
+			if iShip < 0:
+				return False
+			pUnit = gc.getActivePlayer().getUnit(iShip)
+			if pUnit is None or pUnit.isNone():
+				return False
+			CyInterface().selectUnit(pUnit, True, False, False)
+			CyCamera().JustLookAtPlot(pUnit.plot())
+			return True
+		except:
+			pass # (a ship that cannot be found: the click does nothing)
+		return False
+
+	# the unit a message is about that goes somewhere (an expert of the expert queue on his way); None if the line has none or the unit is gone
+	def getMessageUnit(self, iMessage):
+		try:
+			iUnit = self.dMessageUnits.get(iMessage, -1)
+			if iUnit < 0:
+				return None
+			pUnit = gc.getActivePlayer().getUnit(iUnit)
+			if pUnit is not None and not pUnit.isNone():
+				return pUnit
+		except:
+			pass
+		return None
+
+	# the unit of such a message is selected and the camera goes to it (where it is now); False if the line has no unit or the unit is gone
+	def jumpToMessageUnit(self, iMessage):
+		pUnit = self.getMessageUnit(iMessage)
+		if pUnit is None:
+			return False
+		try:
+			CyInterface().selectUnit(pUnit, True, False, False)
+			CyCamera().JustLookAtPlot(pUnit.plot())
+			return True
+		except:
+			pass
+		return False
+
+	# the native player a message names (-1: none); right click on such a message talks to the nation
+	def getMessageContact(self, iMessage):
+		try:
+			iX, iY, eContact = self.atMessageTargets[iMessage]
+			if eContact >= 0 and gc.getActivePlayer().canContact(eContact):
+				return eContact
+		except:
+			pass
+		return -1
+
+	def contactMessageNation(self, eContact):
+		try:
+			gc.getActivePlayer().contact(eContact)
+		except:
+			pass
+
+	# the founding father a message names ("X has been able to enlist the support of Y": the father is the longest father name in the
+	# text), -1 if the message names none
+	def getMessageFather(self, iMessage):
+		try:
+			szText = re.sub(u"<[^>]*>", u"", self.aszMessageTexts[iMessage])
+			iBest = -1
+			iBestLen = 0
+			for iFather in range(gc.getNumFatherInfos()):
+				szName = gc.getFatherInfo(iFather).getDescription()
+				if szName and len(szName) > iBestLen and szText.find(szName) >= 0:
+					iBest = iFather
+					iBestLen = len(szName)
+			return iBest
+		except:
+			return -1
+
+	# a click on a line that names a founding father: the founding fathers screen opens at the tab of the father (trade, exploration ...) and
+	# the father has a frame (the screen cannot be scrolled from python)
+	# Python 2.4: no conditional expression
+	def openMessageFather(self, iMessage):
+		try:
+			iFather = self.getMessageFather(iMessage)
+			if iFather < 0:
+				return False
+			CvScreensInterface.fatherScreen.interfaceScreen(gc.getFatherInfo(iFather).getFatherCategory(), iFather)
+			return True
+		except:
+			return False
+
+	# the tooltip of a message line: the hint of a founding father message first, then the hints of getMessagePediaHelpBase
+	def getMessagePediaHelp(self, iMessage):
+		szHelp = self.getMessagePediaHelpBase(iMessage)
+		try:
+			iFather = self.getMessageFather(iMessage)
+			if iFather >= 0 and self.dMessageTips.get(iMessage, u"") == u"":
+				szFatherHelp = localText.getText("TXT_KEY_WTP_MESSAGE_FATHER_HELP", (gc.getFatherCategoryInfo(gc.getFatherInfo(iFather).getFatherCategory()).getDescription(),))
+				if szHelp != u"":
+					return szFatherHelp + u"\n" + szHelp
+				return szFatherHelp
+		except:
+			pass
+		return szHelp
+
+	def getMessagePediaHelpBase(self, iMessage):
+		try:
+			# a quest: the quest text with the race standings
+			szTip = self.dMessageTips.get(iMessage, u"")
+			if szTip != u"":
+				return szTip
+			# a message about a unit on its way: the right click goes to the unit, the left click shows the place of the message, Ctrl + right click opens the Colopedia
+			pMessageUnit = self.getMessageUnit(iMessage)
+			if pMessageUnit is not None:
+				szText = localText.getText("TXT_KEY_WTP_MESSAGE_UNIT_HELP", (pMessageUnit.getName(),))
+				aUnitTargets = self.getMessagePediaTargets(iMessage)
+				if len(aUnitTargets) > 0:
+					szText += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP2", (aUnitTargets[0][0],))
+				return szText
+			# the report of a native trade ship: the left click jumps to the ship, the right click shows the village, Ctrl + right click opens the Colopedia
+			szShipName = self.getMessageShipName(iMessage)
+			if szShipName != u"":
+				szText = localText.getText("TXT_KEY_WTP_MESSAGE_SHIP_HELP", (szShipName,))
+				aShipTargets = self.getMessagePediaTargets(iMessage)
+				if len(aShipTargets) > 0:
+					szText += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP2", (aShipTargets[0][0],))
+				return szText
+			iContact = self.getMessageContact(iMessage)
+			if iContact >= 0:
+				pNative = gc.getPlayer(iContact)
+				szNation = pNative.getCivilizationShortDescription(0)
+				if not szNation:
+					szNation = pNative.getName()
+				szText = localText.getText("TXT_KEY_WTP_MESSAGE_CONTACT_HELP", (szNation,))
+				aContactTargets = self.getMessagePediaTargets(iMessage)
+				if len(aContactTargets) > 0:
+					szText += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP2", (aContactTargets[0][0],))
+				return szText
+			aTargets = self.getMessagePediaTargets(iMessage)
+			if len(aTargets) == 0:
+				return u""
+			aAll = self.getMessagePediaAllTargets(iMessage)
+			if self.isMessageSelected(iMessage):
+				szText = localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP", (aAll[self.iMsgSelIdx][0],))
+			else:
+				szText = localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP", (aTargets[0][0],))
+				if len(aTargets) > 1:
+					szText += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP2", (aTargets[1][0],))
+			if len(aAll) > 1:
+				szText += u"\n" + localText.getText("TXT_KEY_WTP_MESSAGE_PEDIA_HELP_MORE", (len(aAll),))
+			return szText
+		except:
+			return u""
+
+	def clickMessageLine(self, iMessage):
+		# a message that names a founding father: opens the founding fathers screen at his tab
+		if self.openMessageFather(iMessage):
+			return
+		# centers the map on the place of the message
+		try:
+			iX, iY, eContact = self.atMessageTargets[iMessage]
+			if iX >= 0:
+				CyCamera().JustLookAtPlot(gc.getMap().plot(iX, iY))
+		except:
+			pass
 
 	def updateTerritorialInfluenceEditor(self):
 
@@ -4113,6 +5955,14 @@ class CvMainInterface:
 			CyInterface().clearSelectionList()
 		self.updateTerritorialInfluenceEditor()
 		self.updatePioneerPlanEditor()
+		# (the message panel state is set in interfaceScreen(); update() can run before that, at the first turn of a game or after loading)
+		if self.bMessageStateSet:
+			self.updateMessageMove()
+			self.updateMessageHover()
+		try:
+			self.updateMessageScroll()
+		except:
+			pass
 		return
 
 	# Adds Mouse Over Help to General Widgets

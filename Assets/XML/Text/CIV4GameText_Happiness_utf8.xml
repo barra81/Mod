@@ -429,12 +429,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FESTIVITIES_BECAUSE_HAPPINESS</Tag>
-		<English>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]The high Happiness has led to festivities that generated %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</English>
-		<Portuguese>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A alta Felicidade levou a festividades que geraram %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</Portuguese>
-		<French>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Le niveau de bonheur élevé a été célébré, et nous en avons reçu %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</French>
-		<German>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Die hohe Zufriedenheit in der Stadt hat zu Feierlichkeiten geführt, die %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT] erzeugt haben.</German>
-		<Russian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Высокое счастье привело к празднествам, которые принесли %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</Russian>
-		<Hungarian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A magas Boldogság hatására Ünnepséget tartottak, ami %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT]ot eredményezett.</Hungarian>
+		<English>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]The [COLOR_POSITIVE_TEXT]high Happiness[COLOR_REVERT] has led to festivities that generated %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</English>
+		<Portuguese>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A [COLOR_POSITIVE_TEXT]alta Felicidade[COLOR_REVERT] levou a festividades que geraram %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</Portuguese>
+		<French>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Le [COLOR_POSITIVE_TEXT]niveau de bonheur élevé[COLOR_REVERT] a été célébré, et nous en avons reçu %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</French>
+		<German>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Die [COLOR_POSITIVE_TEXT]hohe Zufriedenheit[COLOR_REVERT] in der Stadt hat zu Feierlichkeiten geführt, die %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT] erzeugt haben.</German>
+		<Italian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]L'[COLOR_POSITIVE_TEXT]alta soddisfazione[COLOR_REVERT] ha portato a festeggiamenti che hanno generato %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</Italian>
+		<Spanish>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]La [COLOR_POSITIVE_TEXT]alta satisfacción[COLOR_REVERT] ha dado lugar a festejos que han generado %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</Spanish>
+		<Russian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT][COLOR_POSITIVE_TEXT]Высокое счастье[COLOR_REVERT] привело к празднествам, которые принесли %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT].</Russian>
+		<Hungarian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A [COLOR_POSITIVE_TEXT]magas Boldogság[COLOR_REVERT] hatására Ünnepséget tartottak, ami %d2 [COLOR_HIGHLIGHT_TEXT]%s3_father_points[COLOR_REVERT]ot eredményezett.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CITY_UNREST_BECAUSE_CRIME</Tag>
@@ -465,12 +467,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CITY_DOMESTIC_MARKET_EVENT_POSITIVE</Tag>
-		<English>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]The high happiness has caused increased domestic demand and prices.</English>
-		<Portuguese>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A elevada felicidade causou aumento da demanda interna e dos preços.</Portuguese>
-		<French>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Le niveau de bonheur élevé a provoqué la hausse des prix et de la demande du marché local.</French>
-		<German>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Die hohe Zufriedenheit hat zu erhöhten Preisen und starker Nachfrage geführt.</German>
-		<Russian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Высокий уровень счастья вызвал увеличение внутреннего спроса и цен.</Russian>
-		<Hungarian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A Magas Boldogság hatására megnőtt a Belföldi kereslet és az árak.</Hungarian>
+		<English>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]The [COLOR_POSITIVE_TEXT]high happiness[COLOR_REVERT] has caused increased domestic demand and prices.</English>
+		<Portuguese>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A [COLOR_POSITIVE_TEXT]elevada felicidade[COLOR_REVERT] causou aumento da demanda interna e dos preços.</Portuguese>
+		<French>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Le [COLOR_POSITIVE_TEXT]niveau de bonheur élevé[COLOR_REVERT] a provoqué la hausse des prix et de la demande du marché local.</French>
+		<German>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]Die [COLOR_POSITIVE_TEXT]hohe Zufriedenheit[COLOR_REVERT] hat zu erhöhten Preisen und starker Nachfrage geführt.</German>
+		<Italian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]L'[COLOR_POSITIVE_TEXT]alta soddisfazione[COLOR_REVERT] ha fatto salire la domanda interna e i prezzi.</Italian>
+		<Spanish>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]La [COLOR_POSITIVE_TEXT]alta satisfacción[COLOR_REVERT] ha hecho subir la demanda interior y los precios.</Spanish>
+		<Russian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT][COLOR_POSITIVE_TEXT]Высокий уровень счастья[COLOR_REVERT] вызвал увеличение внутреннего спроса и цен.</Russian>
+		<Hungarian>[COLOR_POSITIVE_TEXT]%s1_city_name : [COLOR_REVERT]A [COLOR_POSITIVE_TEXT]Magas Boldogság[COLOR_REVERT] hatására megnőtt a Belföldi kereslet és az árak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CITY_DOMESTIC_MARKET_EVENT_NEGATIVE</Tag>

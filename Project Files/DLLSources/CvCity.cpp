@@ -5546,7 +5546,9 @@ void CvCity::calculateNetYields(int aiYields[NUM_YIELD_TYPES], int* aiProducedYi
 						if (!pyl.hasAnyYield() && bPrintWarning)
 						{
 							CvWString szBuffer = gDLL->getText("TXT_KEY_NO_RAW_ON_FIELD", getNameKey(),GC.getYieldInfo(eYieldProduced).getChar());
+							WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 							gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYieldProduced).getButton(), COLOR_RED, true, true);
+							WtpHudMessages::setPriority(false);
 						}
 					}
 				}
@@ -5784,8 +5786,15 @@ void CvCity::calculateNetYields(int aiYields[NUM_YIELD_TYPES], int* aiProducedYi
 						 eYieldConsumed = eYieldConsumed2;
 					}
 				}
-				CvWString szBuffer = gDLL->getText("TXT_KEY_NO_RAW", getNameKey(),GC.getYieldInfo(eYieldConsumed).getChar(), GC.getYieldInfo(eYieldProduced).getChar());
+				// WTP: the message names the amount that is missing per turn (consumption minus what is produced and stored)
+				int iMissing = aiConsumedYields[eYieldConsumed] - aiProducedYields[eYieldConsumed] * getBaseYieldRateModifier(eYieldConsumed) / 100 - getYieldStored(eYieldConsumed);
+				iMissing = std::max(1, iMissing);
+				// WTP: the production only stops when nothing of the raw material is there at all; with a part of it the production goes on reduced
+				const bool bProductionStopped = (iMissing >= aiConsumedYields[eYieldConsumed]);
+				CvWString szBuffer = gDLL->getText(bProductionStopped ? "TXT_KEY_WTP_NO_RAW_AMOUNT" : "TXT_KEY_WTP_REDUCED_RAW_AMOUNT", getNameKey(), GC.getYieldInfo(eYieldConsumed).getChar(), GC.getYieldInfo(eYieldProduced).getChar(), iMissing);
+				WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 				gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYieldConsumed).getButton(), COLOR_RED, true, true);
+				WtpHudMessages::setPriority(false);
 			}
 		}
 	}
@@ -5810,7 +5819,9 @@ void CvCity::calculateNetYields(int aiYields[NUM_YIELD_TYPES], int* aiProducedYi
 					}
 				}
 				CvWString szBuffer = gDLL->getText("TXT_KEY_ALMOST_NO_RAW", getNameKey(),GC.getYieldInfo(eYieldConsumed).getChar(), GC.getYieldInfo(eYieldProduced).getChar());
+				WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 				gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYieldConsumed).getButton(), COLOR_RED, true, true);
+				WtpHudMessages::setPriority(false);
 			}
 		}
 	}
@@ -5833,7 +5844,9 @@ void CvCity::calculateNetYields(int aiYields[NUM_YIELD_TYPES], int* aiProducedYi
 						 eYieldConsumed = eYieldConsumed2;
 					}
 					CvWString szBuffer = gDLL->getText("TXT_KEY_NOT_ENOUGH_RAW", getNameKey(),GC.getYieldInfo(eYieldConsumed).getChar(), GC.getYieldInfo(eYieldProduced).getChar());
+					WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 					gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYieldConsumed).getButton(), COLOR_RED, true, true);
+					WtpHudMessages::setPriority(false);
 				}
 			}
 		}
@@ -8238,6 +8251,10 @@ void CvCity::doYields()
 
 	// R&R, ray, adjustment for less Custom House messages
 	int iCustomHouseProfit = 0;
+	// WTP: the messages about the storage surplus (sold / lost) of one city are merged to one message each: all yield icons, then the sum
+	CvWString szSurplusSoldYields;
+	int iSurplusSoldGold = 0;
+	CvWString szSurplusLostYields;
 	bool bPrintOnce = false;
 
 	for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_YIELD_TYPES; ++eYield)
@@ -8258,6 +8275,8 @@ void CvCity::doYields()
 		case YIELD_EDUCATION:
 			{
 				std::vector<CvUnit*> apStudents;
+				// WTP: the students that finish in 1 or 2 turns are counted per city: one message for each of the two times (plural when more than one)
+				int aiGraduating[3] = { 0, 0, 0 };
 				for (uint i = 0; i < m_aPopulationUnits.size(); ++i)
 				{
 					CvUnit* pLoopUnit = m_aPopulationUnits[i];
@@ -8274,20 +8293,83 @@ void CvCity::doYields()
 							pLoopUnit->setYieldStored(pLoopUnit->getYieldStored() + std::max(iStudentOutput, 1));
 
 							// TAC - Messages - Ray - START
-							BuildingTypes eSchoolBuilding = getYieldBuilding(YIELD_EDUCATION);
 							int iEducationNeeded = educationThreshold() - pLoopUnit->getYieldStored();
 
 							int rStudentOutput = std::max(iStudentOutput, 1);
 							int iTurns = std::max(0, (iEducationNeeded + rStudentOutput - 1) / rStudentOutput);  // round up
 
 							if (iTurns == 2 || iTurns == 1) {
-								CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_STUDENT_ALMOST_GRADUATED", iTurns, getNameKey(), GC.getBuildingInfo(eSchoolBuilding).getTextKeyWide());
-								gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(YIELD_EDUCATION).getButton(), COLOR_WHITE, true, true);
-
+								aiGraduating[iTurns]++;
 							}
 							// TAC - Messages - Ray - END
 
 						}
+					}
+				}
+				// WTP expert queue: which students are expected to fill which queue entry (needs all students, so it is asked once per city)
+				std::vector<std::pair<int, int> > aQueuePlan;
+				if ((aiGraduating[1] > 0 || aiGraduating[2] > 0) && GET_PLAYER(getOwnerINLINE()).getExpertQueueSize() > 0)
+				{
+					int iNumStudents = 0;
+					GET_PLAYER(getOwnerINLINE()).getExpertQueueStudentPlan(aQueuePlan, iNumStudents, true);
+				}
+				for (int iGraduateTurns = 1; iGraduateTurns <= 2; ++iGraduateTurns)
+				{
+					if (aiGraduating[iGraduateTurns] > 0)
+					{
+						const BuildingTypes eSchoolBuilding = getYieldBuilding(YIELD_EDUCATION);
+						CvWString szBuffer;
+						if (aiGraduating[iGraduateTurns] == 1)
+						{
+							szBuffer = gDLL->getText("TXT_KEY_MISC_STUDENT_ALMOST_GRADUATED", iGraduateTurns, getNameKey(), GC.getBuildingInfo(eSchoolBuilding).getTextKeyWide());
+						}
+						else
+						{
+							szBuffer = gDLL->getText("TXT_KEY_MISC_STUDENTS_ALMOST_GRADUATED", iGraduateTurns, getNameKey(), GC.getBuildingInfo(eSchoolBuilding).getTextKeyWide(), aiGraduating[iGraduateTurns]);
+						}
+						// The experts of the queue these students will become: the same one message, with the degrees added ("2x Farmer, Fisher")
+						std::vector<std::pair<UnitTypes, int> > aDegrees;
+						for (uint i = 0; i < aQueuePlan.size(); ++i)
+						{
+							if (aQueuePlan[i].first == getID() && aQueuePlan[i].second == iGraduateTurns)
+							{
+								const UnitTypes eDegree = GET_PLAYER(getOwnerINLINE()).getExpertQueueEntry(i).eUnit;
+								uint j = 0;
+								while (j < aDegrees.size() && aDegrees[j].first != eDegree)
+								{
+									++j;
+								}
+								if (j == aDegrees.size())
+								{
+									aDegrees.push_back(std::make_pair(eDegree, 1));
+								}
+								else
+								{
+									++aDegrees[j].second;
+								}
+							}
+						}
+						if (!aDegrees.empty())
+						{
+							CvWString szDegrees;
+							for (uint j = 0; j < aDegrees.size(); ++j)
+							{
+								if (j > 0)
+								{
+									szDegrees += L", ";
+								}
+								if (aDegrees[j].second > 1)
+								{
+									szDegrees += CvWString::format(L"%dx ", aDegrees[j].second);
+								}
+								szDegrees += GC.getUnitInfo(aDegrees[j].first).getDescription();
+							}
+							szBuffer += L" ";
+							szBuffer += gDLL->getText("TXT_KEY_MISC_STUDENTS_EXPECTED_DEGREES", szDegrees.GetCString());
+						}
+						WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
+						gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(YIELD_EDUCATION).getButton(), COLOR_WHITE, true, true);
+						WtpHudMessages::setPriority(false);
 					}
 				}
 			}
@@ -8400,15 +8482,14 @@ void CvCity::doYields()
 						}
 						else
 						{
-							CvWString szBuffer = gDLL->getText("TXT_KEY_GOODS_LOST_SOLD", iLoss, GC.getYieldInfo(eYield).getChar(), getNameKey(), iProfit);
-							gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), NULL, MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYield).getButton(), COLOR_WHITE, true, true);
+							szSurplusSoldYields.append(CvWString::format(L"%c", GC.getYieldInfo(eYield).getChar()));
+							iSurplusSoldGold += iProfit;
 						}
 						// R&R, ray , Changes to Custom House - END
 					}
 					else
 					{
-						CvWString szBuffer = gDLL->getText("TXT_KEY_GOODS_LOST", iLoss, GC.getYieldInfo(eYield).getChar(), getNameKey());
-						gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, GC.getYieldInfo(eYield).getButton(), COLOR_RED, true, true);
+						szSurplusLostYields.append(CvWString::format(L"%c", GC.getYieldInfo(eYield).getChar()));
 					}
 				}
 				else if (!bPrintOnce && (iMaxCapacity - iTotalYields) > 0 && (iMaxCapacity - iTotalYields) < (iMaxCapacity / 10)) //only do this message once
@@ -8431,6 +8512,21 @@ void CvCity::doYields()
 			}
 		}
 		doAutoExport(eYield); // auto traderoute - Nightinggale
+	}
+
+	if (!szSurplusSoldYields.empty())
+	{
+		CvWString szBuffer = gDLL->getText("TXT_KEY_WTP_SURPLUS_SOLD", getNameKey(), szSurplusSoldYields.GetCString(), iSurplusSoldGold);
+		WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
+		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), NULL, MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);
+		WtpHudMessages::setPriority(false);
+	}
+	if (!szSurplusLostYields.empty())
+	{
+		CvWString szBuffer = gDLL->getText("TXT_KEY_WTP_SURPLUS_LOST", getNameKey(), szSurplusLostYields.GetCString());
+		WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
+		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_RED, true, true);
+		WtpHudMessages::setPriority(false);
 	}
 
 	// R&R, ray, adjustment for less Custom House messages
@@ -8885,7 +8981,9 @@ void CvCity::doNativeTradePost()
 
 			// we send a message now
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_CREATED_TREASURE", getNameKey());
+			WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, pTreasure->getButton(), COLOR_WHITE, true, true);
+			WtpHudMessages::setTop(false);
 		}
 	}
 	return;
@@ -10271,7 +10369,9 @@ void CvCity::ejectMissionary()
 		GET_PLAYER(missionaryPlayer).initUnit(EjectedMissionaryType, PROFESSION_MISSIONARY, getX_INLINE(), getY_INLINE());
 
 		CvWString szBuffer = gDLL->getText("TXT_KEY_MISSIONARY_EJECTED_FROM_GIFTED_CITY", plot()->getPlotCity()->getNameKey());
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(missionaryPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+		WtpHudMessages::setTop(false);
 
 		setMissionaryRate(0);
 		setMissionaryPlayer(NO_PLAYER, false);
@@ -10298,7 +10398,9 @@ void CvCity::ejectTrader()
 		GET_PLAYER(tradePostPlayer).initUnit(EjectedTraderType, PROFESSION_NATIVE_TRADER, getX_INLINE(), getY_INLINE());
 
 		CvWString szBuffer = gDLL->getText("TXT_KEY_TRADER_EJECTED_FROM_GIFTED_CITY", plot()->getPlotCity()->getNameKey());
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(tradePostPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+		WtpHudMessages::setTop(false);
 
 		setNativeTradeRate(0);
 		setTradePostPlayer(NO_PLAYER, false);
@@ -10593,14 +10695,22 @@ void CvCity::setMissionaryPlayer(PlayerTypes ePlayer, bool bBurnMessage)
 
 			CvWString szBuffer = gDLL->getText("TXT_KEY_MISSION_REMOVED", getNameKey(), GET_PLAYER(eOldPlayer).getCivilizationAdjectiveKey());
 
-			gDLL->UI().addAllPlayersMessage(false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
+			// WTP: the player who lost it has the message as a top message of his message panel (the others get it as before)
+			gDLL->UI().addOtherPlayersMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
+			WtpHudMessages::setTop(true);
+			gDLL->UI().addPlayerMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
+			WtpHudMessages::setTop(false);
 		}
 
 		if (getMissionaryPlayer() != NO_PLAYER)
 		{
 			CvWString szBuffer = gDLL->getText("TXT_KEY_MISSION_ESTABLISHED", getNameKey(), GET_PLAYER(ePlayer).getCivilizationAdjectiveKey());
 
-			gDLL->UI().addAllPlayersMessage(false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+			// WTP: the player who established it has the message as a top message of his message panel (the others get it as before)
+			gDLL->UI().addOtherPlayersMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+			WtpHudMessages::setTop(true);
+			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+			WtpHudMessages::setTop(false);
 		}
 
 		setBillboardDirty(true);
@@ -10633,14 +10743,22 @@ void CvCity::setTradePostPlayer(PlayerTypes ePlayer, bool bBurnMessage)
 
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_REMOVED", getNameKey(), GET_PLAYER(eOldPlayer).getCivilizationAdjectiveKey());
 
-			gDLL->UI().addAllPlayersMessage(false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
+			// WTP: the player who lost it has the message as a top message of his message panel (the others get it as before)
+			gDLL->UI().addOtherPlayersMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
+			WtpHudMessages::setTop(true);
+			gDLL->UI().addPlayerMessage(eOldPlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CITYCAPTURED", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_HIGHLIGHT_TEXT, false, false);
+			WtpHudMessages::setTop(false);
 		}
 
 		if (getTradePostPlayer() != NO_PLAYER)
 		{
 			CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_ESTABLISHED", getNameKey(), GET_PLAYER(ePlayer).getCivilizationAdjectiveKey());
 
-			gDLL->UI().addAllPlayersMessage(false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+			// WTP: the player who established it has the message as a top message of his message panel (the others get it as before)
+			gDLL->UI().addOtherPlayersMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+			WtpHudMessages::setTop(true);
+			gDLL->UI().addPlayerMessage(ePlayer, false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, true, true);
+			WtpHudMessages::setTop(false);
 		}
 
 		setBillboardDirty(true);
@@ -15280,7 +15398,9 @@ bool CvCity::LbD_try_escape(CvUnit* convUnit, int base, int mod_crim, int mod_se
 	//ray16
 	CvWString szBuffer = gDLL->getText("TXT_KEY_LBD_ESCAPE", getNameKey());
 	//Ende ray16
+	WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 	gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, buttonStringForMessage, COLOR_WHITE, true, true);
+	WtpHudMessages::setPriority(false);
 
 	return true;
 }
@@ -15379,7 +15499,9 @@ bool CvCity::LbD_try_revolt(CvUnit* convUnit, int base, int mod_crim, int mod_sl
 
 	// AddMessage
 	CvWString szBuffer = gDLL->getText("TXT_KEY_LBD_REVOLT", getNameKey());
+	WtpHudMessages::setPriority(true); // WTP: shown at the top of the message panel
 	gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_DEAL_CANCELLED", MESSAGE_TYPE_MINOR_EVENT, buttonStringForMessage, COLOR_WHITE, true, true);
+	WtpHudMessages::setPriority(false);
 
 	return true;
 }

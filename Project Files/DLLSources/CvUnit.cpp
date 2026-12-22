@@ -7184,7 +7184,9 @@ void CvUnit::establishMission()
 	if (isHuman() &&  currentPlayerAttitude == 0)
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_NATIVES_NOT_WILLING_TO_TALK", pCity->getNameKey());
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_RED, getX_INLINE(), getY_INLINE(), true, true);
+		WtpHudMessages::setTop(false);
 		return;
 	}
 	// R&R, ray, Natives do not talk when furious - ELSE
@@ -7192,7 +7194,9 @@ void CvUnit::establishMission()
 	if (GC.getGameINLINE().getSorenRandNum(100, "Mission failure roll") > getMissionarySuccessPercent())
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_MISSION_FAILED", plot()->getPlotCity()->getNameKey());
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+		WtpHudMessages::setTop(false);
 		kCityOwner.AI_changeMemoryCount((getOwnerINLINE()), MEMORY_MISSIONARY_FAIL, 1);
 
 		//Ramstormp, Disillusioned missionary - START
@@ -7205,7 +7209,9 @@ void CvUnit::establishMission()
 				CvUnit* FailedMissionaryUnit = GET_PLAYER(getOwnerINLINE()).initUnit(FailedMissionaryType, GC.getUnitInfo(FailedMissionaryType).getDefaultProfession(), pCity->getX_INLINE(), pCity->getY_INLINE());
 				//  WTP, ray, we still need to display a message - your missionary failed and became a Failed Missionary
 				CvWString szBuffer = gDLL->getText("TXT_KEY_FAILED_MISSIONARY_SPAWNED_FROM_FAIL", plot()->getPlotCity()->getNameKey());
+				WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 				gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+				WtpHudMessages::setTop(false);
 			}
 		}
 		//Ramstormp, Disillusioned missionary - END
@@ -7239,7 +7245,9 @@ void CvUnit::establishMission()
 					CvUnit* FailedMissionaryUnit = oldMissionaryPlayer.initUnit(FailedMissionaryType, GC.getUnitInfo(FailedMissionaryType).getDefaultProfession(), pCity->getX_INLINE(), pCity->getY_INLINE());
 					//  WTP, ray, we still need to display a message - your missionary was thrown out because new Mission and became a Failed Missionary
 					CvWString szBuffer = gDLL->getText("TXT_KEY_FAILED_MISSIONARY_SPAWNED_FROM_MISSION_REPLACED", plot()->getPlotCity()->getNameKey());
+					WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 					gDLL->UI().addPlayerMessage(pCity->getMissionaryPlayer(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_MISSION).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+					WtpHudMessages::setTop(false);
 				}
 			}
 			//Ramstormp, Disillusioned missionary - END
@@ -7277,7 +7285,9 @@ void CvUnit::establishTradePost()
 	if (isHuman() &&  currentPlayerAttitude == 0)
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_NATIVES_NOT_WILLING_TO_TALK", pCity->getNameKey());
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_RED, getX_INLINE(), getY_INLINE(), true, true);
+		WtpHudMessages::setTop(false);
 		return;
 	}
 	// R&R, ray, Natives do not talk when furious - ELSE
@@ -7285,7 +7295,9 @@ void CvUnit::establishTradePost()
 	if (GC.getGameINLINE().getSorenRandNum(100, "Trade Post failure roll") > getNativeTradePostSuccessPercent())
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_FAILED", plot()->getPlotCity()->getNameKey());
+		WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+		WtpHudMessages::setTop(false);
 		// removed the Memory Count because it display strange unfitting since it is not a Mission and there is no special Memory Count for Trade Posts
 		//GET_PLAYER(pCity->getOwnerINLINE()).AI_changeMemoryCount((getOwnerINLINE()), MEMORY_MISSIONARY_FAIL, 1);
 
@@ -7300,7 +7312,9 @@ void CvUnit::establishTradePost()
 				CvUnit* FailedTraderUnit = GET_PLAYER(getOwnerINLINE()).initUnit(FailedTraderType, GC.getUnitInfo(FailedTraderType).getDefaultProfession(), pCity->getX_INLINE(), pCity->getY_INLINE());
 				//  WTP, ray, we still need to display a message - your trader failed and became a Failed Trader
 				CvWString szBuffer = gDLL->getText("TXT_KEY_FAILED_TRADER_SPAWNED_FROM_FAIL", plot()->getPlotCity()->getNameKey());
+				WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 				gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+				WtpHudMessages::setTop(false);
 			}
 		}
 		// WTP, ray, Failed Trader - END
@@ -7336,7 +7350,9 @@ void CvUnit::establishTradePost()
 					//  WTP, ray, we still need to display a message - your trader was thrown out because new Trader and became a Failed Trader
 					CvUnit* FailedTraderUnit = oldTradePostPlayer.initUnit(FailedTraderType, GC.getUnitInfo(FailedTraderType).getDefaultProfession(), pCity->getX_INLINE(), pCity->getY_INLINE());
 					CvWString szBuffer = gDLL->getText("TXT_KEY_FAILED_TRADER_SPAWNED_FROM_TRADE_POST_REPLACED", plot()->getPlotCity()->getNameKey());
+					WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 					gDLL->UI().addPlayerMessage(pCity->getTradePostPlayer(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MINOR_EVENT, GC.getCommandInfo(COMMAND_ESTABLISH_TRADE_POST).getButton(), COLOR_HIGHLIGHT_TEXT, getX_INLINE(), getY_INLINE(), true, true);
+					WtpHudMessages::setTop(false);
 				}
 			}
 			// WTP, ray, Failed Trader - END
@@ -17219,6 +17235,17 @@ bool CvUnit::isColonistLocked() const
 	return m_bColonistLocked;
 }
 
+// expert queue - start
+// WTP: the message panel of the mod gets the ID of the unit after a marker (python: a right click on the line goes to the unit, where it is now); the game's
+// own message area would show the marker, so it is only added when the mod's panel takes the message
+static void wtpAddUnitMarker(CvWString& szBuffer, const CvUnit& kUnit, InterfaceMessageTypes eType)
+{
+	if (WtpHudMessages::isPanelMessage(kUnit.getOwnerINLINE(), eType))
+	{
+		szBuffer += WTP_HUD_UNIT_MARKER;
+		szBuffer += CvWString::format(L"%d", kUnit.getID());
+	}
+}
 
 // Called in synced code right after a queued expert graduated in kSchool. Sends the unit to its colony with the travel automation of
 // "Transport to City" (walk or automated transport); without an automated transport of the player the regular go-to order is the fallback.
@@ -17229,6 +17256,7 @@ void CvUnit::startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTy
 	{
 		// no target colony (soldiers, pioneers, ...): the unit waits in the school city
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_TARGET", getUnitInfo().getTextKeyWide(), kSchool.getNameKey());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
 		return;
 	}
@@ -17238,6 +17266,7 @@ void CvUnit::startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTy
 	if (pTarget == &kSchool)
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_HERE", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), szJob.GetCString());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
 		return;
 	}
@@ -17260,12 +17289,14 @@ void CvUnit::startExpertQueueTrip(CvCity& kSchool, CvCity* pTarget, ProfessionTy
 		}
 
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_HEADING", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_WHITE, true, true);
 	}
 	else
 	{
 		// no land route (other landmass, blocked): the unit stays in the school city
 		CvWString szBuffer = gDLL->getText("TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_ROUTE", getUnitInfo().getTextKeyWide(), kSchool.getNameKey(), pTarget->getNameKey(), szJob.GetCString());
+		wtpAddUnitMarker(szBuffer, *this, MESSAGE_TYPE_MINOR_EVENT);
 		gDLL->UI().addPlayerMessage(getOwnerINLINE(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, coord(), "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, getButton(), COLOR_YELLOW, true, true);
 	}
 }

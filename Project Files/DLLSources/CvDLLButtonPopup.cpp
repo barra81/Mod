@@ -701,6 +701,8 @@ void CvDLLButtonPopup::OnEscape(CvPopup& popup, CvPopupInfo &info)
 	case BUTTONPOPUP_CONFIRMCOMMAND:
 	case BUTTONPOPUP_ACHIEVEMENTS: //closing achievement window with escape
 	case BUTTONPOPUP_GOTO_MENU:		// TAC - Goto Menu - koma13
+	case BUTTONPOPUP_TRANSPORT_TO_MENU: // WTP: closed with ESC like the go-to menu
+	case BUTTONPOPUP_ASSIGN_JOB_MENU: // WTP: closed with ESC like the go-to menu (report of a player 2026-12-22)
 	case BUTTONPOPUP_CHOOSE_CITY_PLOT_YIELD:
 		gDLL->getInterfaceIFace()->popupSetAsCancelled(&popup);
 		break;

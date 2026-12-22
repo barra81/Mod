@@ -95,6 +95,7 @@ void CyPlayerPythonInterface4(python::class_<CyPlayer>& x)
 		.def("isExpertQueueTeachable", &CyPlayer::isExpertQueueTeachable, "bool (int /*UnitTypes*/ iUnit)")
 		.def("getIncomingAssignJobs", &CyPlayer::getIncomingAssignJobs, "list (int iCityID) - colonists on their way to a job in the city: (unit type, profession, city plot index or -1, unit ID)")
 		.def("getExpertQueueStudentPlan", &CyPlayer::getExpertQueueStudentPlan, "list () - [number of students, (school city ID, turns) per queue entry]")
+		.def("getQuestListData", &CyPlayer::getQuestListData, "str () - WTP: the running quests, lines id<tab>start turn<tab>turn of the last change<tab>text (lines of the text separated by the character 0x1f)")
 		.def("getExpertUnitForProfession", &CyPlayer::getExpertUnitForProfession, "int /*UnitTypes*/ (int /*ProfessionTypes*/ iProfession)")
 		// expert queue - end
 

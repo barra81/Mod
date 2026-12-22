@@ -6402,12 +6402,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_EUROPE_TRADE_YIELD_AND_TARGET_AMOUNT_HELP</Tag>
-		<English>Trade this quantity of goods with Europe [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
-		<Portuguese>Negocie esta quantidade de bens com a Europa [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]consiga:[NEWLINE]%D1_amount %F2_yield</Portuguese>
-		<French>Échangez cette quantité de biens avec l'Europe [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield </French>
-		<German>Liefert die folgende Warenmenge nach Europa, [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
-		<Russian>Продайте товар в указанном количестве в Европе [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
-		<Hungarian>Kereskedj ennyi áruval Európával [COLOR_FONT_GOLD]mielőtt bármely más nemzet [COLOR_REVERT]megtehetné :[NEWLINE]%D1_amount %F2_yield</Hungarian>
+		<English>Trade this quantity of goods with [COLOR_GREEN]Europe[COLOR_REVERT] [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
+		<Portuguese>Negocie esta quantidade de bens com a [COLOR_GREEN]Europa[COLOR_REVERT] [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]consiga:[NEWLINE]%D1_amount %F2_yield</Portuguese>
+		<French>Échangez cette quantité de biens avec l'[COLOR_GREEN]Europe[COLOR_REVERT] [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield </French>
+		<German>Liefert die folgende Warenmenge nach [COLOR_GREEN]Europa[COLOR_REVERT], [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
+		<Italian>Commercia questa quantità di merci con l'[COLOR_GREEN]Europa[COLOR_REVERT] [COLOR_FONT_GOLD]prima di ogni altra nazione [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Italian>
+		<Spanish>Comercia con esta cantidad de mercancías con [COLOR_GREEN]Europa[COLOR_REVERT] [COLOR_FONT_GOLD]antes que cualquier otra nación [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Spanish>
+		<Russian>Продайте товар в указанном количестве в [COLOR_GREEN]Европе[COLOR_REVERT] [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
+		<Hungarian>Kereskedj ennyi áruval [COLOR_GREEN]Európával[COLOR_REVERT] [COLOR_FONT_GOLD]mielőtt bármely más nemzet [COLOR_REVERT]megtehetné :[NEWLINE]%D1_amount %F2_yield</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_HEADER</Tag>
@@ -6491,12 +6493,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_EUROPE_TRADE_YIELD_AND_TARGET_AMOUNT_HELP_BUY</Tag>
-		<English>Trade the following quantity of goods from Europe to the colonies [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
-		<Portuguese>Negocie a seguinte quantidade de mercadorias da Europa para as colônias [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]possa:[NEWLINE]%D1_amount %F2_yield</Portuguese>
-		<French>Acheminez d'Europe vers vos colonies cette quantité de biens [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT]: %D1_amount %F2_yield</French>
-		<German>Liefert die folgende Warenmenge aus Europa in die Kolonien, [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
-		<Russian>Продайте товар в указанном количестве из Европы в колонии [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
-		<Hungarian>Hozzál ennyi árut Európából a gyarmatokra [COLOR_FONT_GOLD]mielőtt bármely más nemzet[COLOR_REVERT] megtehetné: [NEWLINE]%D1_amount %F2_yield</Hungarian>
+		<English>Trade the following quantity of goods from [COLOR_GREEN]Europe[COLOR_REVERT] to the colonies [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
+		<Portuguese>Negocie a seguinte quantidade de mercadorias da [COLOR_GREEN]Europa[COLOR_REVERT] para as colônias [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]possa:[NEWLINE]%D1_amount %F2_yield</Portuguese>
+		<French>Acheminez d'[COLOR_GREEN]Europe[COLOR_REVERT] vers vos colonies cette quantité de biens [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT]: %D1_amount %F2_yield</French>
+		<German>Liefert die folgende Warenmenge aus [COLOR_GREEN]Europa[COLOR_REVERT] in die Kolonien, [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
+		<Italian>Porta la seguente quantità di merci dall'[COLOR_GREEN]Europa[COLOR_REVERT] alle colonie [COLOR_FONT_GOLD]prima di ogni altra nazione [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Italian>
+		<Spanish>Lleva la siguiente cantidad de mercancías de [COLOR_GREEN]Europa[COLOR_REVERT] a las colonias [COLOR_FONT_GOLD]antes que cualquier otra nación [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Spanish>
+		<Russian>Продайте товар в указанном количестве из [COLOR_GREEN]Европы[COLOR_REVERT] в колонии [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
+		<Hungarian>Hozzál ennyi árut [COLOR_GREEN]Európából[COLOR_REVERT] a gyarmatokra [COLOR_FONT_GOLD]mielőtt bármely más nemzet[COLOR_REVERT] megtehetné: [NEWLINE]%D1_amount %F2_yield</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_EUROPE_TRADE_PRICE_AND_ATTITUDE_HELP</Tag>
@@ -6624,21 +6628,25 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_PORTROYAL_TRADE_YIELD_AND_TARGET_AMOUNT_HELP</Tag>
-		<English>Trade this quantity of goods with Port Royal [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
-		<Portuguese>Negocie esta quantidade de mercadorias com Port Royal [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]possa:[NEWLINE]%D1_amount %F2_yield</Portuguese>
-		<French>Échangez avec Port Royal cette quantité de biens [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT] :[NEWLINE]%D1_amount %F2_yield</French>
-		<German>Liefert die folgende Warenmenge nach Port Royal, [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
-		<Russian>Продайте товар в указанном количестве в Порт Ройале [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
-		<Hungarian>Kereskedj ennyi áruval Port Royal-lal [COLOR_FONT_GOLD], mielőtt bármely más nemzet [COLOR_REVERT]megtehetné: [NEWLINE]%D1_amount %F2_yield</Hungarian>
+		<English>Trade this quantity of goods with [COLOR_GREEN]Port Royal[COLOR_REVERT] [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
+		<Portuguese>Negocie esta quantidade de mercadorias com [COLOR_GREEN]Port Royal[COLOR_REVERT] [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]possa:[NEWLINE]%D1_amount %F2_yield</Portuguese>
+		<French>Échangez avec [COLOR_GREEN]Port Royal[COLOR_REVERT] cette quantité de biens [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT] :[NEWLINE]%D1_amount %F2_yield</French>
+		<German>Liefert die folgende Warenmenge nach [COLOR_GREEN]Port Royal[COLOR_REVERT], [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
+		<Italian>Commercia questa quantità di merci con [COLOR_GREEN]Port Royal[COLOR_REVERT] [COLOR_FONT_GOLD]prima di ogni altra nazione [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Italian>
+		<Spanish>Comercia con esta cantidad de mercancías con [COLOR_GREEN]Port Royal[COLOR_REVERT] [COLOR_FONT_GOLD]antes que cualquier otra nación [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Spanish>
+		<Russian>Продайте товар в указанном количестве в [COLOR_GREEN]Порт Ройале[COLOR_REVERT] [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
+		<Hungarian>Kereskedj ennyi áruval [COLOR_GREEN]Port Royal-lal[COLOR_REVERT] [COLOR_FONT_GOLD], mielőtt bármely más nemzet [COLOR_REVERT]megtehetné: [NEWLINE]%D1_amount %F2_yield</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_PORTROYAL_TRADE_YIELD_AND_TARGET_AMOUNT_HELP_BUY</Tag>
-		<English>Trade the following quantity of goods from Port Royal to the colonies [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
-		<Portuguese>Negocie a seguinte quantidade de mercadorias de Port Royal para as colônias [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]possa:[NEWLINE]%D1_amount %F2_yield</Portuguese>
-		<French>Acheminez de Port Royal vers vos colonies cette quantité de biens [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT] :[NEWLINE]%D1_amount %F2_yield</French>
-		<German>Liefert die folgende Warenmenge aus Port Royal in die Kolonien, [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
-		<Russian>Продайте товар в указанном количестве из Порт Ройала в колонии [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
-		<Hungarian>Hozzál ennyi árut Port Royal-ból [COLOR_FONT_GOLD]mielőtt bármely más nemzet[COLOR_REVERT] megtehetné: [NEWLINE]%D1_amount %F2_yield</Hungarian>
+		<English>Trade the following quantity of goods from [COLOR_GREEN]Port Royal[COLOR_REVERT] to the colonies [COLOR_FONT_GOLD]before any other nation [COLOR_REVERT]can :[NEWLINE]%D1_amount %F2_yield</English>
+		<Portuguese>Negocie a seguinte quantidade de mercadorias de [COLOR_GREEN]Port Royal[COLOR_REVERT] para as colônias [COLOR_FONT_GOLD]antes que qualquer outra nação [COLOR_REVERT]possa:[NEWLINE]%D1_amount %F2_yield</Portuguese>
+		<French>Acheminez de [COLOR_GREEN]Port Royal[COLOR_REVERT] vers vos colonies cette quantité de biens [COLOR_FONT_GOLD]avant toute autre nation [COLOR_REVERT] :[NEWLINE]%D1_amount %F2_yield</French>
+		<German>Liefert die folgende Warenmenge aus [COLOR_GREEN]Port Royal[COLOR_REVERT] in die Kolonien, [COLOR_FONT_GOLD]bevor es eine andere Nation [COLOR_REVERT]tut :[NEWLINE]%D1_amount %F2_yield</German>
+		<Italian>Porta la seguente quantità di merci da [COLOR_GREEN]Port Royal[COLOR_REVERT] alle colonie [COLOR_FONT_GOLD]prima di ogni altra nazione [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Italian>
+		<Spanish>Lleva la siguiente cantidad de mercancías de [COLOR_GREEN]Port Royal[COLOR_REVERT] a las colonias [COLOR_FONT_GOLD]antes que cualquier otra nación [COLOR_REVERT]:[NEWLINE]%D1_amount %F2_yield</Spanish>
+		<Russian>Продайте товар в указанном количестве из [COLOR_GREEN]Порт Ройала[COLOR_REVERT] в колонии [COLOR_FONT_GOLD]прежде, чем другая нация сможет это [COLOR_REVERT]сделать первой :[NEWLINE]%D1_amount %F2_yield</Russian>
+		<Hungarian>Hozzál ennyi árut [COLOR_GREEN]Port Royal-ból[COLOR_REVERT] [COLOR_FONT_GOLD]mielőtt bármely más nemzet[COLOR_REVERT] megtehetné: [NEWLINE]%D1_amount %F2_yield</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_PORTROYAL_TRADE_PRICE_AND_ATTITUDE_HELP</Tag>
@@ -6651,12 +6659,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENTTRIGGER_ECCENTRIC_ARCHITECT</Tag>
-		<English>There are rumours that his Majesty has sent an experienced architect to your colonies in order to support the development of the colonies.</English>
-		<Portuguese>Há rumores de que Sua Majestade enviou um arquiteto experiente às suas colônias para apoiar o desenvolvimento das colônias.</Portuguese>
-		<French>Il paraitrait que sa Majesté a envoyé un architecte expérimenté dans vos colonies afin d'aider à les bâtir.</French>
-		<German>Es heißt, der König habe zur Förderung der Entwicklung seiner Kolonien in der Neuen Welt einen Architekten nach [COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT] entsandt.</German>
-		<Russian>Ходят слухи об отправке в колонии опытного архитектора, чтобы поддержать их развитие.</Russian>
-		<Hungarian>Pletykák szerint Őfelsége egy tapasztalt építészt küldött a gyarmatainkra, hogy támogassa azok fejlődését.</Hungarian>
+		<English>There are rumours that his Majesty has sent an [COLOR_POSITIVE_TEXT]experienced architect[COLOR_REVERT] to your colonies in order to support the development of the colonies.</English>
+		<Portuguese>Há rumores de que Sua Majestade enviou um [COLOR_POSITIVE_TEXT]arquiteto experiente[COLOR_REVERT] às suas colônias para apoiar o desenvolvimento das colônias.</Portuguese>
+		<French>Il paraitrait que sa Majesté a envoyé un [COLOR_POSITIVE_TEXT]architecte expérimenté[COLOR_REVERT] dans vos colonies afin d'aider à les bâtir.</French>
+		<German>Es heißt, der König habe zur Förderung der Entwicklung seiner Kolonien in der Neuen Welt einen [COLOR_POSITIVE_TEXT]Architekten[COLOR_REVERT] nach [COLOR_SELECTED_TEXT]%s2_city[COLOR_REVERT] entsandt.</German>
+		<Italian>Si dice che Sua Maestà abbia inviato un [COLOR_POSITIVE_TEXT]architetto esperto[COLOR_REVERT] nelle vostre colonie per sostenerne lo sviluppo.</Italian>
+		<Spanish>Se rumorea que Su Majestad ha enviado un [COLOR_POSITIVE_TEXT]arquitecto experimentado[COLOR_REVERT] a vuestras colonias para apoyar su desarrollo.</Spanish>
+		<Russian>Ходят слухи об отправке в колонии [COLOR_POSITIVE_TEXT]опытного архитектора[COLOR_REVERT], чтобы поддержать их развитие.</Russian>
+		<Hungarian>Pletykák szerint Őfelsége egy [COLOR_POSITIVE_TEXT]tapasztalt építészt[COLOR_REVERT] küldött a gyarmatainkra, hogy támogassa azok fejlődését.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_TRIGGER_ECCENTRIC_ARCHITECT_1</Tag>

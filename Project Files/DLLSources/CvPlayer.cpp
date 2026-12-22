@@ -9077,6 +9077,9 @@ void CvPlayer::setTurnActive(bool bNewValue, bool bDoTurn)
 				gDLL->getInterfaceIFace()->clearQueuedPopups();
 				gDLL->getInterfaceIFace()->flushTalkingHeadMessages();
 			}
+			// WTP: message panel: the messages of the next turn start here (for every player, not only the active one: in hotseat
+			// the turn of a player may end when another one is already active)
+			WtpHudMessages::clear(getID());
 
 			GC.getGameINLINE().changeNumGameTurnActive(-1);
 
@@ -11765,6 +11768,7 @@ void CvPlayer::doGold()
 				const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_WARNING", iUpkeep, MILITARY_UPKEEP_GRACE_TURNS);
 				gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, Coordinates::invalidCoord(), "AS2D_POSITIVE_DINK",
 					MESSAGE_TYPE_MAJOR_EVENT, NULL, COLOR_RED);
+				WtpHudMessages::setPriority(false);
 			}
 		}
 		for (int iDismissed = 0; bDismiss && iDismissed < 2 && iUpkeep > getGold(); ++iDismissed)
@@ -11811,6 +11815,7 @@ void CvPlayer::doGold()
 			{
 				const CvWString szBuffer = gDLL->getText("TXT_KEY_MILITARY_UPKEEP_DISMISSED", pUnit->getName().GetCString());
 				gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_POSITIVE_DINK", MESSAGE_TYPE_MAJOR_EVENT, pUnit->getButton(), COLOR_RED, pUnit->getX_INLINE(), pUnit->getY_INLINE());
+				WtpHudMessages::setPriority(false);
 			}
 			if (pUnit->getProfession() != NO_PROFESSION)
 			{
@@ -14448,7 +14453,50 @@ void CvPlayer::showMissedMessages()
 		if (!msg.getShown())
 		{
 			msg.setShown(true);
-			gDLL->getInterfaceIFace()->showMessage(msg);
+			// WTP: the quest text (title + help with the race standings) is not shown in the game's own message area when the player has the
+			// message panel: the panel has the title as a priority message and the rest as its tooltip. The message stays in the list (the quest
+			// log and the turn log have it, refreshQuestMessages replaces it).
+			if (msg.getMessageType() == MESSAGE_TYPE_QUEST && WtpHudMessages::isPanelMessage(getID(), MESSAGE_TYPE_INFO))
+			{
+				const CvWString szQuest(msg.getDescription());
+				const size_t iBreak = szQuest.find(L'\n');
+				if (iBreak == CvWString::npos)
+				{
+					WtpHudMessages::addQuest(getID(), szQuest, CvWString());
+				}
+				else
+				{
+					WtpHudMessages::addQuest(getID(), szQuest.substr(0, iBreak), szQuest.substr(iBreak + 1));
+				}
+				++it;
+				continue;
+			}
+			// WTP: a message of the message panel (only logged, see CvDLLInterfaceIFaceBase::addPlayerMessage) is in the panel already:
+			// showMessage would put it into the game's own message area all the same (hotseat: all of them at once when the turn starts)
+			if (msg.getMessageType() == MESSAGE_TYPE_LOG_ONLY && msg.getLength() >= WTP_HUD_MESSAGE_LENGTH_BASE)
+			{
+				++it;
+				continue;
+			}
+			// WTP: a message that did not come through addPlayerMessage (the exe, CyInterface().addMessage of Python) goes to the message
+			// panel instead of the game's own message area (hotseat: all of them would pop up at once over the panel)
+			if (WtpHudMessages::isPanelMessage(getID(), msg.getMessageType()))
+			{
+				WtpHudMessages::add(getID(), CvWString(msg.getDescription()), msg.getX(), msg.getY());
+				if (GC.getDefineINT("MESSAGE_PANEL_HIDE_ENGINE_DISPLAY") != 0)
+				{
+					msg.setLength(WTP_HUD_MESSAGE_LENGTH_BASE + (int)msg.getMessageType());
+					msg.setMessageType(MESSAGE_TYPE_LOG_ONLY);
+				}
+				else
+				{
+					gDLL->getInterfaceIFace()->showMessage(msg);
+				}
+			}
+			else
+			{
+				gDLL->getInterfaceIFace()->showMessage(msg);
+			}
 		}
 		++it;
 	}
@@ -14709,6 +14757,22 @@ bool CvPlayer::isTriggerFired(EventTriggerTypes eEventTrigger) const
 	return (std::find(m_triggersFired.begin(), m_triggersFired.end(), eEventTrigger) != m_triggersFired.end());
 }
 
+// WTP: the player who wins a trade race (his event "..._DONE_x" is applied), as long as the quests of the other players are cleared by it:
+// their message "another colonial nation was the first ..." (expireEvent) then knows whose capital a click on it shows
+static PlayerTypes s_eTradeRaceWinner = NO_PLAYER;
+
+// WTP: is the type string one of a trade race (EVENTTRIGGER_/EVENT_<EUROPE|AFRICA|PORTROYAL>_TRADE_QUEST_<good>_<szEnd>)?
+static bool isTradeRaceType(const char* szType, const char* szEnd)
+{
+	if (szType == NULL || strstr(szType, "_TRADE_QUEST_") == NULL)
+	{
+		return false;
+	}
+	const size_t iLen = strlen(szType);
+	const size_t iEnd = strlen(szEnd);
+	return (iLen >= iEnd && strncmp(szType + iLen - iEnd, szEnd, iEnd) == 0);
+}
+
 void CvPlayer::resetEventOccured(EventTypes eEvent, bool bAnnounce)
 {
 	FAssert(eEvent >= 0 && eEvent < GC.getNumEventInfos());
@@ -14756,6 +14820,14 @@ void CvPlayer::refreshQuestMessages()
 		}
 
 		const CvWString szNew = szMessageBuffer.getCString();
+		{
+			// WTP: the turn in which the text of the quest changed (for the quest list of the message panel)
+			std::map<int, CvWString>::const_iterator itOld = m_mapQuestMessages.find(kTriggeredData.getID());
+			if (itOld != m_mapQuestMessages.end() && itOld->second != szNew)
+			{
+				m_mapQuestUpdateTurn[kTriggeredData.getID()] = GC.getGameINLINE().getGameTurn();
+			}
+		}
 		m_mapQuestMessages[kTriggeredData.getID()] = szNew;
 
 		gDLL->getInterfaceIFace()->addQuestMessage(getID(), szNew, kTriggeredData.getID());
@@ -14785,6 +14857,168 @@ void CvPlayer::refreshQuestMessages()
 	gDLL->getInterfaceIFace()->dirtyTurnLog(getID());
 }
 
+// WTP (user 2026-12-21): a quest of the kind "build N buildings" (its trigger of the end has the start quest as prerequisite event and a number of buildings of some
+// building classes): the trigger of its end, or NO_EVENTTRIGGER; the number of the buildings that the player has counts as the game itself counts it for the trigger
+// (the sum of getBuildingClassCount over the classes, see isEventTriggerPossible)
+static EventTriggerTypes getQuestBuildingTrigger(EventTypes eQuestEvent)
+{
+	static std::map<int, int> s_mapQuestBuildingTrigger;
+	std::map<int, int>::const_iterator it = s_mapQuestBuildingTrigger.find((int)eQuestEvent);
+	if (it != s_mapQuestBuildingTrigger.end())
+	{
+		return (EventTriggerTypes)it->second;
+	}
+	int iFound = (int)NO_EVENTTRIGGER;
+	for (int iTrigger = 0; iTrigger < GC.getNumEventTriggerInfos() && iFound == (int)NO_EVENTTRIGGER; ++iTrigger)
+	{
+		const CvEventTriggerInfo& kLoop = GC.getEventTriggerInfo((EventTriggerTypes)iTrigger);
+		if (kLoop.getNumBuildings() <= 0 || kLoop.getBuildingsRequired().getLength() <= 0)
+		{
+			continue;
+		}
+		const InfoArray<EventTypes>& aPrereq = kLoop.getPrereqEvents();
+		for (int i = 0; i < aPrereq.getLength(); ++i)
+		{
+			if (aPrereq.getEvent(i) == eQuestEvent)
+			{
+				iFound = iTrigger;
+				break;
+			}
+		}
+	}
+	s_mapQuestBuildingTrigger[(int)eQuestEvent] = iFound;
+	return (EventTriggerTypes)iFound;
+}
+
+// the last number of buildings that was shown per (player, quest): a change of it counts as a change of the quest (the turn of the last change in the list); not saved
+static std::map<std::pair<int, int>, int> s_mapQuestBuiltSeen;
+
+// WTP: the running quests (events with isQuest) for the quest list of the message panel (CvMainInterface.py): per line quest id, turn of the start, turn of the last change
+// of its text (the start turn if it did not change), the text with the current standings (made as refreshQuestMessages makes it; the lines of the text are
+// separated by the character 0x1f, the lines of the result by a line break; fifth field: the text of the popup of the quest). The change of the text is noticed here too, so the list is up to date during the turn
+CvWString CvPlayer::getQuestListData() const
+{
+	CvWString szResult;
+	CvPlayer* pThis = const_cast<CvPlayer*>(this);
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	for (CvEventMap::const_iterator it = m_mapEventsOccured.begin(); it != m_mapEventsOccured.end(); ++it)
+	{
+		const EventTypes eEvent = it->first;
+		EventTriggeredData kTriggeredData = it->second;
+		CvEventInfo& kEvent = GC.getEventInfo(eEvent);
+		if (!kEvent.isQuest())
+		{
+			continue;
+		}
+		CvWStringBuffer szMessageBuffer;
+		szMessageBuffer.append(kEvent.getDescription());
+		if (!isEmpty(kEvent.getPythonHelp()))
+		{
+			CvWString szHelp;
+			CyArgsList argsList;
+			argsList.add(gDLL->getPythonIFace()->makePythonObject(&kTriggeredData));
+			argsList.add(eEvent);
+			gDLL->getPythonIFace()->callFunction(PYRandomEventModule, kEvent.getPythonHelp(), argsList.makeFunctionArgs(), &szHelp);
+			szMessageBuffer.append(NEWLINE);
+			szMessageBuffer.append(szHelp);
+		}
+		CvWString szText = szMessageBuffer.getCString();
+		const int iId = kTriggeredData.getID();
+		std::map<int, CvWString>::const_iterator itOld = m_mapQuestMessages.find(iId);
+		if (itOld != m_mapQuestMessages.end() && itOld->second != szText)
+		{
+			pThis->m_mapQuestUpdateTurn[iId] = iTurn;
+			pThis->m_mapQuestMessages[iId] = szText;
+		}
+		int iUpdate = kTriggeredData.m_iTurn;
+		std::map<int, int>::const_iterator itUpdate = m_mapQuestUpdateTurn.find(iId);
+		if (itUpdate != m_mapQuestUpdateTurn.end())
+		{
+			iUpdate = itUpdate->second;
+		}
+		// (user 2026-12-21) a quest "build N buildings": the line "built so far: x of N" in yellow; a change of x is a change of the quest. The kind of the
+		// quest for the order of the list: 1 a trade race, 2 a building quest, 4 a special quest (see below), 0 the rest
+		const CvString szEventType = kEvent.getType();
+		int iKind = (szEventType.find("_TRADE_QUEST_") != CvString::npos && szEventType.find("_START") != CvString::npos) ? 1 : 0;
+		CvWString szBuiltLine;
+		const EventTriggerTypes eBuildTrigger = getQuestBuildingTrigger(eEvent);
+		if (eBuildTrigger != NO_EVENTTRIGGER)
+		{
+			const CvEventTriggerInfo& kBuild = GC.getEventTriggerInfo(eBuildTrigger);
+			int iBuilt = 0;
+			iKind = 2;
+			if (kBuild.unitTriggers().NumUnits > 0 && kBuild.unitTriggers().UnitsRequired.getLength() > 0)
+			{
+				// (user 2026-12-22) a quest with units (the six ships with hidden nationality: the buildings of its trigger are only the government building that
+				// any colony has): the units of the classes of the trigger are counted, as the trigger counts them (isTriggerPossible)
+				for (int i = 0; i < kBuild.unitTriggers().UnitsRequired.getLength(); ++i)
+				{
+					iBuilt += getUnitClassCount(kBuild.unitTriggers().UnitsRequired.getUnitClass(i));
+				}
+				szBuiltLine = CvWString(L"<color=255,255,0,255>") + gDLL->getText("TXT_KEY_WTP_QUEST_UNITS_PROGRESS", iBuilt, kBuild.unitTriggers().NumUnits) + CvWString(L"</color>");
+			}
+			else
+			{
+				for (int i = 0; i < kBuild.getBuildingsRequired().getLength(); ++i)
+				{
+					iBuilt += getBuildingClassCount(kBuild.getBuildingsRequired().getBuildingClass(i));
+				}
+				szBuiltLine = CvWString(L"<color=255,255,0,255>") + gDLL->getText("TXT_KEY_WTP_QUEST_BUILT_PROGRESS", iBuilt, kBuild.getNumBuildings()) + CvWString(L"</color>");
+			}
+			const std::pair<int, int> keyBuilt((int)getID(), iId);
+			std::map<std::pair<int, int>, int>::const_iterator itSeen = s_mapQuestBuiltSeen.find(keyBuilt);
+			if (itSeen != s_mapQuestBuiltSeen.end() && itSeen->second != iBuilt)
+			{
+				pThis->m_mapQuestUpdateTurn[iId] = iTurn;
+				iUpdate = iTurn;
+			}
+			s_mapQuestBuiltSeen[keyBuilt] = iBuilt;
+		}
+		// (user 2026-12-22) the special quests (the ones that run out after a short time: they have a check of expiry, like the ruins, the whaling trip, the
+		// monastery; and the quests of the seven cities of Cibola) are kind 4: the list shows them at the top, with a magenta title
+		if (!isEmpty(kEvent.getPythonExpireCheck()) || szEventType.find("CIBOLA") != CvString::npos)
+		{
+			iKind = 4;
+		}
+		for (size_t i = 0; i < szText.length(); ++i)
+		{
+			if (szText[i] == L'\n' || szText[i] == L'\r')
+			{
+				szText[i] = L'\x1f';
+			}
+		}
+		if (!szBuiltLine.empty())
+		{
+			szText += L"\x1f" + szBuiltLine;
+		}
+		if (!szResult.empty())
+		{
+			szResult += L"\n";
+		}
+		szResult += CvWString::format(L"%d\t%d\t%d\t", iId, kTriggeredData.m_iTurn, iUpdate);
+		szResult += szText;
+		// WTP (user 2026-12-19): fifth field: the original text of the quest, the one of its popup (kept in the triggered data and in the savegame);
+		// the quest list shows it as the help window of the entry (lines separated by the character 0x1f as above, no tabs)
+		CvWString szPopup = kTriggeredData.m_szText;
+		for (size_t i = 0; i < szPopup.length(); ++i)
+		{
+			if (szPopup[i] == L'\n' || szPopup[i] == L'\r')
+			{
+				szPopup[i] = L'\x1f';
+			}
+			else if (szPopup[i] == L'\t')
+			{
+				szPopup[i] = L' ';
+			}
+		}
+		if (!szBuiltLine.empty())
+		{
+			szPopup += L"\x1f" + szBuiltLine;
+		}
+		szResult += L"\t" + szPopup + CvWString::format(L"\t%d", iKind);
+	}
+	return szResult;
+}
 void CvPlayer::setEventOccured(EventTypes eEvent, const EventTriggeredData& kEventTriggered, bool bOthers)
 {
 	FAssert(eEvent >= 0 && eEvent < GC.getNumEventInfos());
@@ -14925,8 +15159,48 @@ void CvPlayer::setTriggerFired(const EventTriggeredData& kTriggeredData, bool bO
 	{
 		CvPlot* pPlot = coord.plot();
 
+		// WTP: the report that a native village is pressed by European neighbours (EVENTTRIGGER_PRESSED_NATIVE_VILLAGE): a click on its line in
+		// the message panel shows the village, not the city of the player the event was started from (that city is the plot of the event), and the
+		// world news of it are top priority messages in the yellow of the units
+		static const EventTriggerTypes ePressedVillageTrigger = (EventTriggerTypes)GC.getInfoTypeForString("EVENTTRIGGER_PRESSED_NATIVE_VILLAGE", true);
+		const bool bPressedVillage = (ePressedVillageTrigger != NO_EVENTTRIGGER && kTriggeredData.m_eTrigger == ePressedVillageTrigger);
+		Coordinates msgCoord = coord;
+		CvPlot* pMsgPlot = pPlot;
+		if (bPressedVillage && kTriggeredData.m_eOtherPlayer != NO_PLAYER && kTriggeredData.m_iOtherPlayerCityId >= 0)
+		{
+			const CvCity* pVillage = GET_PLAYER(kTriggeredData.m_eOtherPlayer).getCity(kTriggeredData.m_iOtherPlayerCityId);
+			if (pVillage != NULL)
+			{
+				msgCoord = pVillage->coord();
+				pMsgPlot = msgCoord.plot();
+			}
+		}
+
 		if (!kTriggeredData.m_szGlobalText.empty())
 		{
+			// the start of a trade race (EVENTTRIGGER_EUROPE_TRADE_QUEST_<good>_START): "The race to dominate the market ... has begun" is a top priority
+			// message (the words "race to dominate the market" are magenta in the texts themselves: COLOR_WTP_EVENT, the gold of the good stays); the
+			// player the trigger fired for has the text of his popup as tooltip
+			// and the end of it ("... we're now the top trader ..."): top priority as well; the other players get the capital of the winner (this player)
+			// as place of the message if their team has seen it
+			const bool bTradeRaceStart = isTradeRaceType(kTrigger.getType(), "_START");
+			const bool bTradeRaceDone = isTradeRaceType(kTrigger.getType(), "_DONE");
+			CvCity* pWinnerCapital = NULL;
+			if (bTradeRaceDone)
+			{
+				pWinnerCapital = getCapitalCity();
+				if (pWinnerCapital == NULL)
+				{
+					pWinnerCapital = getPrimaryCity();
+				}
+			}
+			// (the world news of the pressed village: yellow of the units, top priority)
+			CvWString szGlobalText = kTriggeredData.m_szGlobalText;
+			if (bPressedVillage)
+			{
+				szGlobalText = CvWString(L"<color=255,255,0,255>") + kTriggeredData.m_szGlobalText + CvWString(L"</color>");
+			}
+
 			for (int iPlayer = 0; iPlayer < MAX_PLAYERS; ++iPlayer)
 			{
 				CvPlayer& kLoopPlayer = GET_PLAYER((PlayerTypes)iPlayer);
@@ -14936,42 +15210,62 @@ void CvPlayer::setTriggerFired(const EventTriggeredData& kTriggeredData, bool bO
 					if (GET_TEAM(kLoopPlayer.getTeam()).isHasMet(getTeam()) && (NO_PLAYER == kTriggeredData.m_eOtherPlayer || GET_TEAM(GET_PLAYER(kTriggeredData.m_eOtherPlayer).getTeam()).isHasMet(getTeam())))
 					{
 						bool bShowPlot = kTrigger.isShowPlot();
+						Coordinates loopCoord = msgCoord;
+						CvPlot* pLoopPlot = pMsgPlot;
+						if (pWinnerCapital != NULL && kLoopPlayer.getTeam() != getTeam() && pWinnerCapital->plot()->isRevealed(kLoopPlayer.getTeam(), false))
+						{
+							loopCoord = pWinnerCapital->coord();
+							pLoopPlot = pWinnerCapital->plot();
+							bShowPlot = true;
+						}
 
 						if (bShowPlot)
 						{
 							if (kLoopPlayer.getTeam() != getTeam())
 							{
-								if (NULL == pPlot || !pPlot->isRevealed(kLoopPlayer.getTeam(), false))
+								if (NULL == pLoopPlot || !pLoopPlot->isRevealed(kLoopPlayer.getTeam(), false))
 								{
 									bShowPlot = false;
 								}
 							}
 						}
 
+						WtpHudMessages::setPriority(bPressedVillage || bTradeRaceStart || bTradeRaceDone);
+						CvWString szMessageText = szGlobalText;
+						// (only where the message goes to the panel: the tooltip is part of the text, the game's own message area would show it)
+						if (bTradeRaceStart && (PlayerTypes)iPlayer == getID() && !kTriggeredData.m_szText.empty() && WtpHudMessages::isPanelMessage((PlayerTypes)iPlayer, MESSAGE_TYPE_MINOR_EVENT))
+						{
+							szMessageText += CvWString(WTP_HUD_TIP_MARKER) + kTriggeredData.m_szText;
+						}
 						if (bShowPlot)
 						{
-							gDLL->UI().addPlayerMessage((PlayerTypes)iPlayer, false, GC.getEVENT_MESSAGE_TIME(), kTriggeredData.m_szGlobalText, coord, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);
+							gDLL->UI().addPlayerMessage((PlayerTypes)iPlayer, false, GC.getEVENT_MESSAGE_TIME(), szMessageText, loopCoord, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);
 						}
 						else
 						{
-							gDLL->UI().addPlayerMessage((PlayerTypes)iPlayer, false, GC.getEVENT_MESSAGE_TIME(), kTriggeredData.m_szGlobalText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT);
+							gDLL->UI().addPlayerMessage((PlayerTypes)iPlayer, false, GC.getEVENT_MESSAGE_TIME(), szMessageText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT);
 						}
+						WtpHudMessages::setPriority(false);
 					}
 				}
 			}
 
-			GC.getGameINLINE().addReplayMessage(REPLAY_MESSAGE_MAJOR_EVENT, getID(), kTriggeredData.m_szGlobalText, coord.x(), coord.y(), COLOR_HIGHLIGHT_TEXT);
+			GC.getGameINLINE().addReplayMessage(REPLAY_MESSAGE_MAJOR_EVENT, getID(), kTriggeredData.m_szGlobalText, msgCoord.x(), msgCoord.y(), COLOR_HIGHLIGHT_TEXT);
 		}
 		else if (!kTriggeredData.m_szText.empty())
 		{
+			// WTP: the message that an event has started: top priority in the message panel, in its own bright color (magenta)
+			const CvWString szEventText = CvWString(L"<color=255,64,255,255>") + kTriggeredData.m_szText + CvWString(L"</color>");
+			WtpHudMessages::setPriority(true);
 			if (kTrigger.isShowPlot() && NULL != pPlot && pPlot->isRevealed(getTeam(), false))
 			{
-				gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), kTriggeredData.m_szText, coord, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);
+				gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), szEventText, coord, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE, true, true);
 			}
 			else
 			{
-				gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), kTriggeredData.m_szText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE);
+				gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), szEventText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_WHITE);
 			}
+			WtpHudMessages::setPriority(false);
 		}
 	}
 
@@ -15940,10 +16234,12 @@ void CvPlayer::applyEvent(EventTypes eEvent, const EventTriggeredData& kTriggere
 			{
 				if (kEvent.isGlobal())
 				{
+					s_eTradeRaceWinner = getID();
 					for (int j = 0; j < MAX_PLAYERS; j++)
 					{
 						GET_PLAYER((PlayerTypes)j).resetEventOccured((EventTypes)iEvent, j != getID());
 					}
+					s_eTradeRaceWinner = NO_PLAYER;
 				}
 				else if (kEvent.isTeam())
 				{
@@ -16640,7 +16936,35 @@ void CvPlayer::expireEvent(EventTypes eEvent, const EventTriggeredData& kTrigger
 
 		if (bFail)
 		{
-			gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), gDLL->getText(GC.getEventInfo(eEvent).getQuestFailTextKey()), "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_RED);
+			const CvWString szFailText = gDLL->getText(GC.getEventInfo(eEvent).getQuestFailTextKey());
+			if (isTradeRaceType(GC.getEventInfo(eEvent).getType(), "_START"))
+			{
+				// WTP: lost trade race: top priority message; a click on it shows the capital of the winner (if this team has seen it)
+				const PlayerTypes eWinner = s_eTradeRaceWinner;
+				const CvCity* pWinnerCapital = NULL;
+				if (eWinner != NO_PLAYER && eWinner != getID())
+				{
+					pWinnerCapital = GET_PLAYER(eWinner).getCapitalCity();
+					if (pWinnerCapital == NULL)
+					{
+						pWinnerCapital = GET_PLAYER(eWinner).getPrimaryCity();
+					}
+				}
+				WtpHudMessages::setPriority(true);
+				if (pWinnerCapital != NULL && pWinnerCapital->plot()->isRevealed(getTeam(), false))
+				{
+					gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), szFailText, pWinnerCapital->coord(), "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_RED, true, true);
+				}
+				else
+				{
+					gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), szFailText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_RED);
+				}
+				WtpHudMessages::setPriority(false);
+			}
+			else
+			{
+				gDLL->UI().addPlayerMessage(getID(), false, GC.getEVENT_MESSAGE_TIME(), szFailText, "AS2D_CIVIC_ADOPT", MESSAGE_TYPE_MINOR_EVENT, NULL, COLOR_RED);
+			}
 		}
 	}
 }
@@ -21524,7 +21848,9 @@ void CvPlayer::applyTradePostMestizoPoints(CvCity* pCity)
 							gDLL->getEventReporterIFace()->missionaryConvertedUnit(pUnit);
 
 							CvWString szBuffer = gDLL->getText("TXT_KEY_TRADE_POST_MESTIZO_CREATED", pCity->getNameKey());
+							WtpHudMessages::setTop(true); // WTP: shown at the top of the message panel
 							gDLL->UI().addPlayerMessage(ePlayer, true, GC.getEVENT_MESSAGE_TIME(), szBuffer, pCity, "AS2D_UNIT_GREATPEOPLE", MESSAGE_TYPE_INFO, GC.getUnitInfo(eUnit).getButton(), COLOR_UNIT_TEXT, true, true);
+							WtpHudMessages::setTop(false);
 
 							changeTradePostMestizoPoints(ePlayer, -iThreshold);
 						}
@@ -28719,4 +29045,45 @@ int CvPlayer::calculateEuropeTravelTime(EuropeTypes eEurope) const
 	return iTravelTime;
 }
 
+
+// All settlements of the player that the active team knows also blink on the minimap (bottom left) for a few seconds, as the active units do: the map itself
+// is not redrawn while the diplomacy screen is open. Each settlement and the four plots next to it (a small cross, so that it is seen on the small map) are
+// drawn in the yellow of the units and in the normal color in turns, from the game loop (wtpDiplomacyMinimapTick, called every frame by CvGame::update).
+// With a request for help against another nation the settlements of the possible enemy blink too (see wtpDiplomacyShowEnemy).
+static std::vector<std::pair<int, int> > s_aWtpBlinkSpots;
+// the settlements of the possible enemy (the request of the partner to join a war or to stop trading, see wtpDiplomacyShowEnemy): they blink in the color of the attitude
+// of the enemy to the player and in red, in turns (never in the normal color); drawn as an X (the settlements of the partner as a cross)
+static std::vector<std::pair<int, int> > s_aWtpBlinkEnemySpots;
+static int s_iWtpEnemyColor = -1; // the color type of the attitude
+// paints a spot list: each settlement and its 4 neighbours (a cross, or an X with the 4 corners: bX); iColor < 0: the normal minimap color
+static void wtpPaintBlinkSpots(const std::vector<std::pair<int, int> >& aSpots, int iColor, bool bX)
+{
+	for (size_t i = 0; i < aSpots.size(); ++i)
+				if (bX ? ((iDX == 0) != (iDY == 0)) : (iDX != 0 && iDY != 0))
+				{
+					continue; // the cross: not the corners; the X: not the 4 neighbours (the middle and the corners)
+				}
+				CvPlot* pLoopPlot = plotXY(aSpots[i].first, aSpots[i].second, iDX, iDY);
+				if (iColor >= 0)
+					gDLL->getInterfaceIFace()->setMinimapColor(MINIMAPMODE_TERRITORY, pLoopPlot->getX_INLINE(), pLoopPlot->getY_INLINE(), (ColorTypes)iColor, 1.0f);
+}
+// the phase of the blinking: 0 = the normal minimap colors everywhere (the end), 1 = the partner in yellow and the enemy in the color of its attitude, 2 = the partner in
+// the normal color and the enemy in red
+static void wtpSetBlinkSpot(int iPhase)
+{
+	if (s_aWtpBlinkSpots.empty() && s_aWtpBlinkEnemySpots.empty())
+	{
+	}
+	wtpPaintBlinkSpots(s_aWtpBlinkSpots, (iPhase == 1) ? (int)COLOR_UNIT_TEXT : -1, false);
+	int iEnemyColor = -1;
+	if (iPhase == 1)
+	{
+		iEnemyColor = s_iWtpEnemyColor;
+	}
+	else if (iPhase == 2)
+	{
+		iEnemyColor = GC.getInfoTypeForString("COLOR_RED");
+	}
+	wtpPaintBlinkSpots(s_aWtpBlinkEnemySpots, iEnemyColor, true);
+}
 

@@ -31,6 +31,7 @@ class CvFoundingFatherScreen:
 		self.iCivSelected = 0
 
 		self.TypeSelection = 0
+		self.iHighlightFather = -1 # the father with a frame (see interfaceScreen)
 
 		self.TopPanelHeight = 55
 
@@ -38,7 +39,9 @@ class CvFoundingFatherScreen:
 		return CyGInterfaceScreen(self.SCREEN_NAME, CvScreenEnums.FATHER_SCREEN)
 
 	# Screen construction function
-	def interfaceScreen (self, iCategory):
+	# iHighlightFather: a father who gets a frame in the yellow of the import (WTP: the click on a message of the message panel that names him;
+	# -1 = no frame, the call of the game)
+	def interfaceScreen (self, iCategory, iHighlightFather = -1):
 		
 		screen = self.getScreen()
 
@@ -47,6 +50,8 @@ class CvFoundingFatherScreen:
 
 		if screen.isActive():
 			return
+
+		self.iHighlightFather = iHighlightFather
 			
 		if (iCategory != -1):
 			self.TypeSelection = iCategory
@@ -210,6 +215,16 @@ class CvFoundingFatherScreen:
 				szBarTitle = localText.changeTextColor(szBarTitle, ColorTypes.COLOR_FONT_GOLD)
 				screen.setLabelAt("TopBarTitle" + str(iCategory), "TopAcumulationBar" + str(iCategory), "<font=3>" + szBarTitle + "</font>", CvUtil.FONT_LEFT_JUSTIFY, 20, self.BarAreaHeight / 4, -0.1, FontTypes.SMALL_FONT,  WidgetTypes.WIDGET_GENERAL, -1, -1)
 				
+	# WTP: the frame of the father the message panel pointed to: four thin strips around his box in the color of WtpColors.EXPORT, the golden yellow (the same
+	# one-pixel texture as the export frames of the trade route screen). It is drawn right after the box and before the portrait and the flag,
+	# so these two are in front of it.
+	def drawFatherFrame(self, screen, szPanel, iX, iY, iW, iH):
+		iThick = 4
+		szArt = "Art/Interface/Screens/TradeRoutes/WTPFrameExp.dds"
+		aStrips = [(iX - iThick, iY - iThick, iW + 2 * iThick, iThick), (iX - iThick, iY + iH, iW + 2 * iThick, iThick), (iX - iThick, iY, iThick, iH), (iX + iW, iY, iThick, iH)]
+		for iStrip in range(4):
+			screen.addDDSGFCAt("FatherFrame" + str(iStrip), szPanel, szArt, aStrips[iStrip][0], aStrips[iStrip][1], aStrips[iStrip][2], aStrips[iStrip][3], WidgetTypes.WIDGET_GENERAL, -1, -1, False)
+
 	def placeFathers (self):
 
 		# Get the screen
@@ -239,6 +254,8 @@ class CvFoundingFatherScreen:
 			TextBoxName = "FatherTextBox" + str(i)
 			if (index % 2 == 0):
 				screen.addDDSGFCAt(BoxName, ScrollPanel, ArtFileMgr.getInterfaceArtInfo("FATHER_LEFT_BOX").getPath(), (self.FatherRecordWidth * (j+ 1)) - (self.FatherRecordWidth / 2), self.BarAreaHeight + self.FatherRecordHeight + (self.FatherRecordHeight / 6) + 5 + (self.TopPanelHeight * 3 / 4), self.FatherRecordWidth + (self.FatherRecordWidth / 2), (self.FatherRecordHeight / 2), WidgetTypes.WIDGET_GENERAL, -1, -1, False )
+				if i == self.iHighlightFather:
+					self.drawFatherFrame(screen, ScrollPanel, (self.FatherRecordWidth * (j+ 1)) - (self.FatherRecordWidth / 2), self.BarAreaHeight + self.FatherRecordHeight + (self.FatherRecordHeight / 6) + 5 + (self.TopPanelHeight * 3 / 4), self.FatherRecordWidth + (self.FatherRecordWidth / 2), (self.FatherRecordHeight / 2))
 				screen.addDDSGFCAt("Portrait" + str(i), ScrollPanel, gc.getFatherInfo(i).getPortrait(), (self.FatherRecordWidth * (j+ 1)) - (self.FatherRecordHeight * 6 / 7), self.BarAreaHeight + self.FatherRecordHeight - 30 + (self.FatherRecordWidth / 5), self.FatherRecordHeight * 9 / 10, self.FatherRecordHeight * 9 / 10, WidgetTypes.WIDGET_PEDIA_JUMP_TO_FATHER, i, -1, False)
 				screen.setImageShape("Portrait" + str(i), ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
 				screen.setHitMargins("Portrait" + str(i), self.FatherRecordHeight / 5, 0);
@@ -278,6 +295,8 @@ class CvFoundingFatherScreen:
 							break
 			else:				
 				screen.addDDSGFCAt(BoxName, ScrollPanel, ArtFileMgr.getInterfaceArtInfo("FATHER_RIGHT_BOX").getPath(), (self.FatherRecordWidth * (j - 1)), self.TopPanelHeight, self.FatherRecordWidth + (self.FatherRecordWidth / 2), (self.FatherRecordHeight / 2), WidgetTypes.WIDGET_GENERAL, -1, -1, False )
+				if i == self.iHighlightFather:
+					self.drawFatherFrame(screen, ScrollPanel, (self.FatherRecordWidth * (j - 1)), self.TopPanelHeight, self.FatherRecordWidth + (self.FatherRecordWidth / 2), (self.FatherRecordHeight / 2))
 				screen.addDDSGFCAt("Portrait" + str(i), ScrollPanel, gc.getFatherInfo(i).getPortrait(), (self.FatherRecordWidth * (j - 1)) + self.FatherRecordWidth, self.TopPanelHeight / 4, self.FatherRecordHeight * 9 / 10, self.FatherRecordHeight * 9 / 10, WidgetTypes.WIDGET_PEDIA_JUMP_TO_FATHER, i, -1, False)
 				screen.setImageShape("Portrait" + str(i), ImageShapes.IMAGE_SHAPE_ELLIPSE, -1)
 				screen.setHitMargins("Portrait" + str(i), self.FatherRecordHeight / 5, 0);

@@ -424,5 +424,36 @@ public:
 	virtual void setBusy(bool bBusy) = 0;
 };
 
+// WTP: the messages of the human player since the end of his last turn, for the message panel of the main interface (Python,
+// CyGame.getNumHudMessages ...). The panel can be clicked to expand it, the messages of the game's own message area are too short-lived to read.
+// Every human player has his own messages (hotseat); the getters and add / addTop without a player are those of the active player.
+namespace WtpHudMessages
+{
+	void add(PlayerTypes ePlayer, const CvWString& szText, int iX, int iY);
+	void add(const CvWString& szText, int iX, int iY);
+	void addTop(const CvWString& szText); // a message of the mod: always at the very top of the panel (before the other priority messages)
+	// the quest of a player: a priority message with the title as text and the quest text as tooltip (WTP_HUD_TIP_MARKER). A message of the
+	// same title is replaced (the quest texts are rebuilt several times per turn), so every quest is in the panel once, with its latest standings.
+	void addQuest(PlayerTypes ePlayer, const CvWString& szTitle, const CvWString& szTip);
+	void setPriority(bool bPriority); // the messages that are added while it is set are shown at the top of the panel
+	void setTop(bool bTop); // the messages that are added while it is set are top messages: at the very top of the panel, before the priority messages (like addTop)
+	// a message of this type for this player goes to the panel (human player with the option "New message panel" on)
+	bool isPanelMessage(PlayerTypes ePlayer, InterfaceMessageTypes eType);
+	int getNumPriority();
+	int getNumPriorityPrevious();
+	void clear(PlayerTypes ePlayer); // the end of the turn of the player: his messages become those of the turn before
+	int getNum();
+	const CvWString& getText(int i);
+	int getX(int i);
+	int getY(int i);
+	int getNumPrevious();
+	const CvWString& getPreviousText(int i);
+	int getPreviousX(int i);
+	int getPreviousY(int i);
+	// for the savegame: the messages are kept over a save / load
+	CvWString serialize();
+	void deserialize(const CvWString& szData);
+}
+
 
 #endif // CvDLLInterfaceIFaceBase_h

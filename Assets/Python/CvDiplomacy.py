@@ -715,6 +715,7 @@ class CvDiplomacy:
 
 	def addUserComment(self, eComment, iData1, iData2, *args):
 		" Helper for adding User Comments "
+		# WTP: the option "show me their settlements" (was: where is their nearest settlement?) always stands directly above the line with EXIT (Farewell), so it is added before it
 		iComment = self.getCommentID( eComment )
 		self.diploScreen.addUserComment( iComment, iData1, iData2, self.getDiplomacyComment(iComment), args)
 

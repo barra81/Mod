@@ -1808,7 +1808,7 @@ def applyDiscoveryLegendaryScoutXP(argsList):
 
 	_setDiscoveryLegendaryScoutLeftTurn(unit, -1)
 
-	CyInterface().addMessage(
+	CyGame().addMessage(
 		kTriggeredData.ePlayer,
 		True,
 		10,
@@ -2712,7 +2712,7 @@ def _changeKingRelation(argsList, iChange):
 
 	if player.isHuman():
 		if iChange > 0:
-			CyInterface().addMessage(
+			CyGame().addMessage(
 				kTriggeredData.ePlayer,
 				False,
 				10,
@@ -2727,7 +2727,7 @@ def _changeKingRelation(argsList, iChange):
 				True
 			)
 		elif iChange < 0:
-			CyInterface().addMessage(
+			CyGame().addMessage(
 				kTriggeredData.ePlayer,
 				False,
 				10,
@@ -2846,7 +2846,7 @@ def applyDiscoveryFever(argsList):
 
 	# Player feedback
 	if player.isHuman():
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			kTriggeredData.ePlayer,
 			True,
 			10,
@@ -3033,7 +3033,7 @@ def applyDiscoveryDesert(argsList):
 
 	# Player feedback
 	if player.isHuman():
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			kTriggeredData.ePlayer,
 			True,
 			10,
@@ -3862,7 +3862,7 @@ def applyVolcano1(argsList):
 			plot = listPlots[gc.getGame().getSorenRandNum(len(listPlots), "Volcano event improvement destroyed")]
 			iImprovement = plot.getImprovementType()
 			szBuffer = localText.getText("TXT_KEY_EVENT_CITY_IMPROVEMENT_DESTROYED", (gc.getImprovementInfo(iImprovement).getTextKey(), ))
-			CyInterface().addMessage(kTriggeredData.ePlayer, False, gc.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_BOMBARDED", InterfaceMessageTypes.MESSAGE_TYPE_INFO, gc.getImprovementInfo(iImprovement).getButton(), gc.getInfoTypeForString("COLOR_RED"), plot.getX(), plot.getY(), True, True)
+			CyGame().addMessage(kTriggeredData.ePlayer, False, gc.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_BOMBARDED", InterfaceMessageTypes.MESSAGE_TYPE_INFO, gc.getImprovementInfo(iImprovement).getButton(), gc.getInfoTypeForString("COLOR_RED"), plot.getX(), plot.getY(), True, True)
 			if iImprovement in listRuins:
 				plot.setImprovementType(iRuins)
 			else:
@@ -6394,7 +6394,7 @@ def applyPirates1a(argsList):
 		unit.kill(False)
 
 		if player.isHuman():
-			CyInterface().addMessage(
+			CyGame().addMessage(
 				kTriggeredData.ePlayer,
 				False,
 				gc.getEVENT_MESSAGE_TIME(),
@@ -6402,7 +6402,7 @@ def applyPirates1a(argsList):
 					localText.getText("TXT_KEY_EVENT_PIRATES_1A_STOLEN", (szCityName,)),
 					ColorTypes(7)
 				),
-				None,
+				"",
 				InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
 				"",
 				ColorTypes(7),
@@ -6420,7 +6420,7 @@ def applyPirates1a(argsList):
 	city.spawnBarbarianUnitOnAdjacentPlotOfCity(iPirateCutterClass)
 
 	if player.isHuman():
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			kTriggeredData.ePlayer,
 			False,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -6428,7 +6428,7 @@ def applyPirates1a(argsList):
 				localText.getText("TXT_KEY_EVENT_PIRATES_1A_CUTTER", (city.getName(),)),
 				ColorTypes(7)
 			),
-			None,
+			"",
 			InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
 			"",
 			ColorTypes(7),
@@ -9385,7 +9385,7 @@ def changeFailedTraderToExpertTrader(argsList):
 	_clearDiscoveryFailedTraderSelectedUnitData(player)
 
 	if bSeasoned:
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			kTriggeredData.ePlayer,
 			True,
 			10,
@@ -10557,7 +10557,7 @@ def _showNativeTrainingProgressMessage(player, unit, iCount):
 	else:
 		szText = localText.getText("TXT_KEY_EVENT_NATIVE_TRAINING_PROGRESS_3", (unit.getNameKey(),))
 
-	CyInterface().addMessage(
+	CyGame().addMessage(
 		player.getID(),
 		True,
 		10,
@@ -10581,7 +10581,7 @@ def _showNativeTrainingVisitedVillageMessage(player, unit):
 
 	szText = localText.getText("TXT_KEY_EVENT_NATIVE_TRAINING_PROGRESS_VISITED_ONLY", (unit.getNameKey(),))
 
-	CyInterface().addMessage(
+	CyGame().addMessage(
 		player.getID(),
 		True,
 		10,
@@ -10957,7 +10957,7 @@ def applyStirredUpNativesHorsesQuestStart(argsList):
 	_sunHorsesSetNumber(player, _sunHorsesKeyPlotY(), nativeCity.getY())
 
 	if player.isHuman():
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			kTriggeredData.ePlayer,
 			True,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -11339,7 +11339,7 @@ def applyStirredUpNativesMusketsQuestStart(argsList):
 	_sunMusketsSetNumber(player, _sunMusketsKeyPlotY(), nativeCity.getY())
 
 	if player.isHuman():
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			kTriggeredData.ePlayer,
 			True,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -11786,7 +11786,7 @@ def _nlrMaintainReturnedPlots(player):
 				nativePlayer.AI_changeAttitudeExtra(player.getID(), -4)
 
 				if player.isHuman():
-					CyInterface().addMessage(
+					CyGame().addMessage(
 						player.getID(),
 						True,
 						gc.getEVENT_MESSAGE_TIME(),
@@ -12676,7 +12676,7 @@ def _nsgMaintainLockedPlot(player):
 			nativePlayer.AI_changeAttitudeExtra(player.getID(), -4)
 			_nsgRemove(player, _nsgReturnedKey())
 
-			CyInterface().addMessage(
+			CyGame().addMessage(
 				player.getID(),
 				True,
 				20,
@@ -12684,7 +12684,7 @@ def _nsgMaintainLockedPlot(player):
 					"TXT_KEY_EVENT_NATIVE_SACRED_GROUNDS_RELATIONS_WORSEN",
 					(nativeCity.getNameKey(),)
 				),
-				None,
+				"",
 				InterfaceMessageTypes.MESSAGE_TYPE_MINOR_EVENT,
 				"",
 				ColorTypes(7),
@@ -13039,9 +13039,10 @@ def _getTradeQuestStandings(iYield, eLocation):
 	standings.sort(key=lambda item: (-item[0], item[1]))
 	return standings
 
-def _appendTradeQuestStandings(szHelp, iYield, eLocation, eActivePlayer):
+def _appendTradeQuestStandings(szHelp, iYield, eLocation, eActivePlayer, aiRunFor = ()):
 	# Live race standings for first-to-ship-X quests. Sold totals for cargo exports;
 	# bought totals for trade/luxury goods imported from that market.
+	# aiRunFor (user 2026-12-22, the quests of other players): the players for whom the race runs, their names are yellow
 	standings = _getTradeQuestStandings(iYield, eLocation)
 	if len(standings) == 0:
 		return szHelp
@@ -13056,10 +13057,14 @@ def _appendTradeQuestStandings(szHelp, iYield, eLocation, eActivePlayer):
 			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_YOU_LEAD", (iAmount,))
 		elif bYou:
 			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_YOU", (iAmount,))
-		elif bLead:
-			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LEAD", (loopPlayer.getCivilizationShortDescription(0), iAmount))
 		else:
-			szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LINE", (loopPlayer.getCivilizationShortDescription(0), iAmount))
+			szName = loopPlayer.getCivilizationShortDescription(0)
+			if iPlayer in aiRunFor:
+				szName = u"<color=255,255,0,255>" + szName + u"</color>"
+			if bLead:
+				szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LEAD", (szName, iAmount))
+			else:
+				szHelp += localText.getText("TXT_KEY_EVENT_TRADE_QUEST_STANDINGS_LINE", (szName, iAmount))
 	return szHelp
 
 def _getTradeQuestLeader(iYield, eLocation):
@@ -13162,6 +13167,70 @@ def _writeTradeQuestLeaderStore(player, leaders):
 	iEnd = iEnd + len(TRADE_QUEST_LEADER_SUFFIX)
 	player.setScriptData(szData[:iStart] + szNew + szData[iEnd:])
 
+def getRaceQuestLines(iPlayer):
+	# (user 2026-12-21) the lines of the quest list (message panel) for the trade races that someone else began: the game makes the quest of a race only for the
+	# player whose own sales reached the start amount ("race is on" is a message for all), so the others did not see the race in the quest list. A race is
+	# running as long as some player has sold (bought, for trade and luxury goods) the start amount (for an AI player scaled by the handicap, as the trigger does)
+	# and nobody the amount of the end (DONE_1). The standings are the totals of all players, the AI ones too (CvPlayer::changeYieldTradedCounters).
+	# Line: id, start turn, turn of the last change, text (lines separated by the character 0x1f), popup (for whom the race runs), kind 3 (a race of other players, not his own quest); lines are joined by a new line
+	szResult = u""
+	try:
+		player = gc.getPlayer(iPlayer)
+		if player is None or player.isNone() or not player.isPlayable() or player.isNative() or player.isEurope():
+			return szResult
+		Speed = gc.getGameSpeedInfo(CyGame().getGameSpeedType())
+		Handicap = gc.getHandicapInfo(CyGame().getHandicapType())
+		iTurn = CyGame().getGameTurn()
+		for iEvent, szType, eLocation, iYield, szLocationKey in _getTradeQuestStartInfos():
+			if player.getEventOccured(iEvent) is not None:
+				continue # (his own quest is in the list already)
+			event = gc.getEventInfo(iEvent)
+			iDone = gc.getInfoTypeForString(szType[:-6] + "_DONE_1")
+			if iDone < 0:
+				continue
+			iStartAmount = event.getGenericParameter(1) * Speed.getStoragePercent() / 100
+			iDoneAmount = event.getGenericParameter(3) * Speed.getStoragePercent() / 100 # (the target of the race, as the help text of the start quest names it)
+			standings = _getTradeQuestStandings(iYield, eLocation)
+			bRunning = False
+			bOver = False
+			aszRunFor = [] # the players for whom the quest runs (they reached the start amount): their names in yellow
+			aiRunFor = []
+			for iAmount, iLoop, loopPlayer in standings:
+				iScale = 100
+				if not isHumanSide(loopPlayer):
+					iScale = Handicap.getAITrainPercent()
+				if iAmount >= iStartAmount * iScale / 100:
+					bRunning = True
+					aszRunFor.append(u"<color=255,255,0,255>" + loopPlayer.getCivilizationShortDescription(0) + u"</color>")
+					aiRunFor.append(iLoop)
+				if iAmount >= iDoneAmount * iScale / 100:
+					bOver = True
+			if bOver or not bRunning:
+				continue
+			szLines = localText.getText(str(event.getDescription()), ()) # (the translator takes a byte string, not unicode)
+			szHelp = ""
+			if iStartAmount > 0:
+				if szType.find("EVENT_EUROPE_") == 0:
+					szKey = "TXT_KEY_EVENT_EUROPE_TRADE_YIELD_AND_TARGET_AMOUNT_HELP"
+				elif szType.find("EVENT_AFRICA_") == 0:
+					szKey = "TXT_KEY_EVENT_AFRICA_TRADE_YIELD_AND_TARGET_AMOUNT_HELP"
+				else:
+					szKey = "TXT_KEY_EVENT_PORTROYAL_TRADE_YIELD_AND_TARGET_AMOUNT_HELP"
+				if iYield == gc.getInfoTypeForString("YIELD_TRADE_GOODS") or iYield == gc.getInfoTypeForString("YIELD_LUXURY_GOODS"):
+					szKey = szKey + "_BUY"
+				szHelp += "\n" + localText.getText(szKey, (iDoneAmount, gc.getYieldInfo(iYield).getChar()))
+			szHelp = _appendTradeQuestStandings(szHelp, iYield, eLocation, iPlayer, aiRunFor)
+			szLines = (szLines + szHelp).replace("\r", "").replace("\t", " ").replace("\n", u"\x1f")
+			if szResult != u"":
+				szResult += u"\n"
+			# (user 2026-12-22) the help window of the line: for whom the quest runs (it is not his own)
+			szTip = localText.getText("TXT_KEY_WTP_QUEST_OTHERS_TIP", (u", ".join(aszRunFor),)).replace("\r", "").replace("\t", " ").replace("\n", u"\x1f")
+			szResult += u"%d\t%d\t%d\t%s\t%s\t3" % (100000 + iEvent, iTurn, iTurn, szLines, szTip)
+	except:
+		import traceback
+		traceback.print_exc()
+	return szResult
+
 def checkTradeQuestLeadershipChanges(iPlayer):
 	# Event-log ping when someone takes the lead on a first-to-ship quest the human already has.
 	player = gc.getPlayer(iPlayer)
@@ -13223,7 +13292,7 @@ def checkTradeQuestLeadershipChanges(iPlayer):
 			else:
 				iColor = gc.getInfoTypeForString("COLOR_YELLOW")
 
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			iPlayer,
 			True,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -19070,7 +19139,7 @@ def _applyDirectSuccessfulCriminalRaid(city):
 	if bestType == "gold" and bestLoot > 0:
 		player.changeGold(-bestLoot)
 
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			player.getID(),
 			True,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -19094,7 +19163,7 @@ def _applyDirectSuccessfulCriminalRaid(city):
 
 		sYieldName = gc.getYieldInfo(bestYield).getDescription()
 
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			player.getID(),
 			True,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -19117,7 +19186,7 @@ def _applyDirectSuccessfulCriminalRaid(city):
 		)
 		return True
 
-	CyInterface().addMessage(
+	CyGame().addMessage(
 		player.getID(),
 		True,
 		gc.getEVENT_MESSAGE_TIME(),
@@ -19160,7 +19229,7 @@ def applyCriminalsBlackmailCityRefuse(argsList):
 
 		# 50%: city successfully defended
 		if iRoll < 50:
-			CyInterface().addMessage(
+			CyGame().addMessage(
 				player.getID(),
 				True,
 				gc.getEVENT_MESSAGE_TIME(),
@@ -19180,7 +19249,7 @@ def applyCriminalsBlackmailCityRefuse(argsList):
 			return True
 
 		# 50%: defenders fail to prevent the raid
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			player.getID(),
 			True,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -19434,14 +19503,14 @@ def _sendFerryStationRobbersMessage(ePlayer, szTextKey, plot, iColor):
 	if plot is None or plot.isNone():
 		return
 
-	CyInterface().addMessage(
+	CyGame().addMessage(
 		ePlayer,
 		True,
 		gc.getEVENT_MESSAGE_TIME(),
 		localText.getText(szTextKey, ()),
-		None,
+		"",
 		0,
-		None,
+		"",
 		ColorTypes(iColor),
 		plot.getX(),
 		plot.getY(),
@@ -27189,7 +27258,7 @@ def _sendNativeRefugeesMessage(receivingCity):
 		if not player.isHuman():
 			continue
 
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			iPlayer,
 			False,
 			gc.getEVENT_MESSAGE_TIME(),
@@ -27321,7 +27390,7 @@ def _sendAncestorsCallMessage(city):
 		if not player.isHuman():
 			continue
 
-		CyInterface().addMessage(
+		CyGame().addMessage(
 			iPlayer,
 			False,
 			gc.getEVENT_MESSAGE_TIME(),
