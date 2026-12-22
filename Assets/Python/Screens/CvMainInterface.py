@@ -353,6 +353,18 @@ class CvMainInterface:
 	fMsgCamPitch = 0.0
 	iMsgHoldWait = 0
 	aMsgHeld = () # (replaced by a list in interfaceScreen)
+	bMessageStateSet = False # (the message panel has its state: set by interfaceScreen(), the values below are the defaults of the class until then)
+	bMessagePanelExpanded = False
+	bMessageAutoExpand = None
+	iMessageTurn = -1
+	bMessageTurnPending = True
+	iMsgMoveX = 0
+	iMsgMoveY = 0
+	iMsgX = 0
+	iMsgY = 0
+	bMessagePosRead = False
+	bMessagePanelPrevious = False
+	iMessagePage = 0
 	# WTP: defaults of the class for the values that interfaceScreen() sets on the instance: update(), the keys and the widgets can run before interfaceScreen() ran
 	# (first turn of a game, after loading) and must not fail with 'instance has no attribute'; interfaceScreen() sets the real values
 	iTipFontSize = None
@@ -925,7 +937,8 @@ class CvMainInterface:
 		# WTP: message panel (the messages of the turn, click to expand)
 		# (the interface is built again when the player comes back to the game with Alt+Tab: the state of the panel stays then,
 		# it starts from scratch only in another turn, i.e. after loading another game)
-		if getattr(self, "iMessageTurn", -1) != CyGame().getGameTurn() or not hasattr(self, "iMsgMoveX"):
+		if getattr(self, "iMessageTurn", -1) != CyGame().getGameTurn() or not self.bMessageStateSet:
+			self.bMessageStateSet = True # (the state of the message panel is set; the class has defaults for the values, see above)
 			self.bMessagePanelExpanded = False
 			self.bMessageAutoExpand = None # opens expanded at the start of a turn (saved with the game; None: not read yet)
 			self.iMessageTurn = -1
@@ -14242,7 +14255,7 @@ class CvMainInterface:
 		self.updateCityJump()
 		self.updateCityMusic()
 		# (the message panel state is set in interfaceScreen(); update() can run before that, at the first turn of a game or after loading)
-		if hasattr(self, "bMessagePosRead"):
+		if self.bMessageStateSet:
 			self.updateMessageMove()
 			self.updateMessageHover()
 			self.updatePendingGameMessages()
