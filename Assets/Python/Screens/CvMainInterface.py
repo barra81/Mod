@@ -5786,6 +5786,14 @@ class CvMainInterface:
 				pass
 			# (the popup stands in the middle of the screen, about half of its width: the left edge is free)
 			return (max(4, int(xRes * 0.01)), max(4, min(yRes - iHeight - 4, iCursorY - iHeight / 2)))
+		# the pictures of the units above the action buttons: the tooltip stands above the row, its left edge at the left edge of the picture, so the
+		# other pictures and the buttons stay free (a tooltip that is too high for that goes beside the cursor as usual)
+		if self.bHudHover and self.iHudButtonType == int(WidgetTypes.WIDGET_PLOT_LIST) and len(self.aPlotListCells) > 0:
+			iRowTop = min([tCell[1] for tCell in self.aPlotListCells])
+			if iRowTop - 8 - iHeight >= 4:
+				for (iCellX, iCellY, iSize) in self.aPlotListCells:
+					if iCursorX >= iCellX and iCursorX < iCellX + iSize and iCursorY >= iCellY and iCursorY < iCellY + iSize:
+						return (max(4, min(xRes - iWidth - 4, iCellX + 4)), iRowTop - 8 - iHeight)
 		iGap = max(48, int(yRes * 0.04))
 		tRect = self.getTipAvoidRect(iCursorX, iCursorY)
 		if tRect is not None:
