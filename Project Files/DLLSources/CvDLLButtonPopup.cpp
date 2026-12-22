@@ -673,9 +673,12 @@ void CvDLLButtonPopup::OnAltExecute(CvPopup& popup, const PopupReturn& popupRetu
 }
 
 
+static void wtpPopupCenterEvent(); // WTP: see launchButtonPopup
+
 void CvDLLButtonPopup::OnEscape(CvPopup& popup, CvPopupInfo &info)
 {
 	CxDesyncMonitor StartAsyncExecution;
+	wtpPopupCenterEvent();
 
 	PopupButtonContainerBase* container = PopupButtonContainerBase::getNew(info.getButtonPopupType());
 	if (container != NULL)
@@ -797,6 +800,7 @@ static void wtpEducateWaitingStudents(int iChosenCityId, int iChosenUnitId, Unit
 void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, CvPopupInfo &info)
 {
 	CxDesyncMonitor StartAsyncExecution;
+	wtpPopupCenterEvent();
 
 	PopupButtonContainerBase* container = PopupButtonContainerBase::getNew(info.getButtonPopupType());
 	if (container != NULL)
@@ -2134,9 +2138,220 @@ void CvDLLButtonPopup::OnFocus(CvPopup* pPopup, CvPopupInfo &info)
 }
 
 // returns false if popup is not launched
+// WTP: POPUPS IN THE MIDDLE OF THE SCREEN (player option, off by default; idea: Col4Dragger by Barra). The game puts the multipurpose popups (go to,
+// profession, events, texts...) at the top right of the screen; the place is fixed in the exe, but the window can be dragged at its upper border. So that
+// is done here: after a popup was opened, its golden upper border is looked for at its fixed place, and the window is dragged to the middle with one
+// uninterrupted series of mouse inputs. Then the cursor goes back to where it was. It only concerns the own screen (no game data).
+// The numbers were measured at 2560x1440, 1920x1080 and 1280x720; the size of the popup and its distance to the right border are the same there.
+#ifndef MOUSEEVENTF_VIRTUALDESK
+#define MOUSEEVENTF_VIRTUALDESK 0x4000
+#endif
+#ifndef SM_XVIRTUALSCREEN
+#define SM_XVIRTUALSCREEN 76
+#define SM_YVIRTUALSCREEN 77
+#define SM_CXVIRTUALSCREEN 78
+#define SM_CYVIRTUALSCREEN 79
+#endif
+
+static const int WTP_POPUP_BORDER_Y = 79; // the row of the golden border
+static const int WTP_POPUP_MIDDLE_FROM_RIGHT = 231; // the middle of the popup, counted from the right border of the screen
+static const int WTP_POPUP_MAX_TRIES = 6;
+
+static bool s_bWtpPopupCenter = false;
+static bool s_bWtpPopupDone = false; // this popup was moved (or it did not work): nothing more until the next popup
+static bool s_bWtpPopupSeen = false; // the border was there at the last look (it is dragged at the second look, when the window stands still)
+static bool s_bWtpPopupCursorBack = false;
+static int s_iWtpPopupTries = 0;
+static DWORD s_dwWtpPopupEvent = 0;
+static DWORD s_dwWtpPopupNext = 0;
+static POINT s_kWtpPopupCursor = { 0, 0 };
+static POINT s_kWtpPopupTarget = { 0, 0 };
+
+void wtpSetPopupCenter(bool bNewValue)
+{
+	s_bWtpPopupCenter = bNewValue;
+}
+
+// a popup was opened or closed (the next one of the queue may appear then)
+static void wtpPopupCenterEvent()
+{
+	s_dwWtpPopupEvent = GetTickCount() | 1;
+	s_bWtpPopupDone = false;
+	s_bWtpPopupSeen = false;
+	s_iWtpPopupTries = 0;
+}
+
+static bool wtpIsPopupBorder(HWND hWnd, int iX)
+{
+	// (GetPixel from the loaded library: the DLL is not linked with gdi32)
+	typedef COLORREF (WINAPI *GetPixelFunction)(HDC, int, int);
+	static GetPixelFunction s_pGetPixel = NULL;
+	if (s_pGetPixel == NULL)
+	{
+		HMODULE hGdi = GetModuleHandleA("gdi32.dll");
+		if (hGdi == NULL)
+		{
+			return false;
+		}
+		s_pGetPixel = (GetPixelFunction)GetProcAddress(hGdi, "GetPixel");
+		if (s_pGetPixel == NULL)
+		{
+			return false;
+		}
+	}
+	POINT pt = { iX, WTP_POPUP_BORDER_Y };
+	if (!ClientToScreen(hWnd, &pt))
+	{
+		return false;
+	}
+	HDC hDC = GetDC(NULL);
+	if (hDC == NULL)
+	{
+		return false;
+	}
+	const COLORREF uiColor = s_pGetPixel(hDC, pt.x, pt.y);
+	ReleaseDC(NULL, hDC);
+	return uiColor != 0xFFFFFFFF
+		&& abs((int)GetRValue(uiColor) - 150) <= 2 && abs((int)GetGValue(uiColor) - 101) <= 2 && abs((int)GetBValue(uiColor) - 51) <= 2;
+}
+
+static void wtpFillMouseInput(INPUT& kInput, const POINT& kScreen, DWORD uiFlags)
+{
+	const int iLeft = GetSystemMetrics(SM_XVIRTUALSCREEN);
+	const int iTop = GetSystemMetrics(SM_YVIRTUALSCREEN);
+	const int iWidth = std::max(1, GetSystemMetrics(SM_CXVIRTUALSCREEN));
+	const int iHeight = std::max(1, GetSystemMetrics(SM_CYVIRTUALSCREEN));
+	ZeroMemory(&kInput, sizeof(INPUT));
+	kInput.type = INPUT_MOUSE;
+	kInput.mi.dx = (LONG)(((__int64)(kScreen.x - iLeft) * 65536 + iWidth - 1) / iWidth);
+	kInput.mi.dy = (LONG)(((__int64)(kScreen.y - iTop) * 65536 + iHeight - 1) / iHeight);
+	kInput.mi.dwFlags = uiFlags | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK;
+}
+
+// how far down the popup goes (measured at three heights, between them in proportion)
+static int wtpGetPopupCenterDY(int iHeight)
+{
+	if (iHeight <= 720)
+	{
+		return 61;
+	}
+	if (iHeight <= 1080)
+	{
+		return 61 + (iHeight - 720) * (200 - 61) / (1080 - 720);
+	}
+	return std::min(700, 200 + (iHeight - 1080) * (401 - 200) / (1440 - 1080));
+}
+
+// called in every frame (python, CvMainInterface.update) and by the game loop (CvGame::update)
+void wtpPopupCenterTick()
+{
+	if (!s_bWtpPopupCenter && !s_bWtpPopupCursorBack)
+	{
+		return;
+	}
+	const DWORD dwNow = GetTickCount();
+	if ((int)(dwNow - s_dwWtpPopupNext) < 0)
+	{
+		return;
+	}
+
+	if (s_bWtpPopupCursorBack)
+	{
+		// the cursor goes back, unless the player has moved the mouse in the meantime
+		s_bWtpPopupCursorBack = false;
+		s_dwWtpPopupNext = dwNow + 120;
+		POINT kNow;
+		if (GetCursorPos(&kNow) && abs(kNow.x - s_kWtpPopupTarget.x) <= 3 && abs(kNow.y - s_kWtpPopupTarget.y) <= 3)
+		{
+			SetCursorPos(s_kWtpPopupCursor.x, s_kWtpPopupCursor.y);
+		}
+		return;
+	}
+	if (s_bWtpPopupDone)
+	{
+		return;
+	}
+
+	// for three seconds after a popup was opened / closed it is looked for often, later only seldom and only while a popup is up (one that waited as a symbol)
+	const bool bWatch = (s_dwWtpPopupEvent != 0 && dwNow - s_dwWtpPopupEvent < 3000);
+	s_dwWtpPopupNext = dwNow + (bWatch ? 60 : 500);
+	if (!bWatch && !gDLL->getInterfaceIFace()->isPopupUp())
+	{
+		return;
+	}
+	HWND hWnd = GetForegroundWindow();
+	DWORD iProcess = 0;
+	if (hWnd == NULL || GetWindowThreadProcessId(hWnd, &iProcess) == 0 || iProcess != GetCurrentProcessId())
+	{
+		return;
+	}
+	if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0 || (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0 || (GetAsyncKeyState(VK_MBUTTON) & 0x8000) != 0)
+	{
+		return; // (the player holds a button: later)
+	}
+	RECT kRect;
+	if (!GetClientRect(hWnd, &kRect) || kRect.right < 1024 || kRect.bottom < 600)
+	{
+		return;
+	}
+
+	int iGrabX = kRect.right - 356;
+	if (!wtpIsPopupBorder(hWnd, iGrabX))
+	{
+		iGrabX = kRect.right - 46;
+		if (!wtpIsPopupBorder(hWnd, iGrabX))
+		{
+			if (s_iWtpPopupTries > 0)
+			{
+				s_bWtpPopupDone = true; // (it was there and is gone after the drag)
+			}
+			s_bWtpPopupSeen = false;
+			return;
+		}
+	}
+	if (s_iWtpPopupTries >= WTP_POPUP_MAX_TRIES)
+	{
+		s_bWtpPopupDone = true;
+		return;
+	}
+	if (!s_bWtpPopupSeen)
+	{
+		s_bWtpPopupSeen = true;
+		return;
+	}
+	if (!GetCursorPos(&s_kWtpPopupCursor))
+	{
+		return;
+	}
+
+	// (every second try takes the row two pixels below)
+	POINT kFrom = { iGrabX, WTP_POPUP_BORDER_Y + 2 * (s_iWtpPopupTries % 2) };
+	POINT kTo = { iGrabX + WTP_POPUP_MIDDLE_FROM_RIGHT - kRect.right / 2, kFrom.y + wtpGetPopupCenterDY(kRect.bottom) };
+	if (!ClientToScreen(hWnd, &kFrom) || !ClientToScreen(hWnd, &kTo))
+	{
+		return;
+	}
+	const bool bSwapped = (GetSystemMetrics(SM_SWAPBUTTON) != 0);
+	INPUT akInput[4];
+	wtpFillMouseInput(akInput[0], kFrom, MOUSEEVENTF_MOVE);
+	wtpFillMouseInput(akInput[1], kFrom, MOUSEEVENTF_MOVE | (bSwapped ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN));
+	wtpFillMouseInput(akInput[2], kTo, MOUSEEVENTF_MOVE);
+	wtpFillMouseInput(akInput[3], kTo, MOUSEEVENTF_MOVE | (bSwapped ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP));
+	++s_iWtpPopupTries;
+	s_bWtpPopupSeen = false;
+	if (SendInput(4, akInput, sizeof(INPUT)) == 4)
+	{
+		s_kWtpPopupTarget = kTo;
+		s_bWtpPopupCursorBack = true;
+		s_dwWtpPopupNext = dwNow + 50;
+	}
+}
+
 bool CvDLLButtonPopup::launchButtonPopup(CvPopup* pPopup, CvPopupInfo &info)
 {
 	CxDesyncMonitor StartAsyncExecution;
+
+	wtpPopupCenterEvent();
 
 	bool bLaunched = false;
 

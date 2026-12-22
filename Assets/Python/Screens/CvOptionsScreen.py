@@ -359,6 +359,15 @@ class CvOptionsScreen:
 		tab.attachCheckBox("GameOuterVBox", "TipDebugCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_TIP_DEBUG", ()), self.callbackIFace, "handleTipDebugClicked", "TipDebugCheckBox", bTipDebug)
 		tab.setToolTip("TipDebugCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_TIP_DEBUG_HELP", ()))
 
+		# WTP: the popups of the game in the middle of the screen instead of at the top right
+		bCenterPopups = False
+		try:
+			bCenterPopups = CvScreensInterface.mainInterface.bCenterPopups
+		except:
+			pass
+		tab.attachCheckBox("GameOuterVBox", "CenterPopupsCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_CENTER_POPUPS", ()), self.callbackIFace, "handleCenterPopupsClicked", "CenterPopupsCheckBox", bCenterPopups)
+		tab.setToolTip("CenterPopupsCheckBox", localText.getText("TXT_KEY_WTP_OPTIONS_CENTER_POPUPS_HELP", ()))
+
 		tab.attachSpacer("GameOuterVBox")
 
 		tab.attachHBox("GameOuterVBox", "LangHBox")

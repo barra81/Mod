@@ -1717,6 +1717,7 @@ void CvGame::update()
 		wtpCrashLogSelfTest();
 	}
 	wtpCityResourceLayerTick(); // WTP: no big resource bubbles in the city view
+	wtpPopupCenterTick(); // WTP: option: popups in the middle of the screen
 	wtpDiplomacyMinimapTick(); // WTP: the nearest settlement blinks on the minimap (diplomacy option "where is their nearest settlement?")
 	doCloseCityScreenOnMiddleMouse();
 	wtpHangWatch(); // WTP: emergency exit and watch of a stuck turn change (WTP_Hang.txt)
