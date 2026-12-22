@@ -2576,7 +2576,8 @@ class CvMainInterface:
 				# imports and exports share one table with four columns; each good is shown in its own color
 				for iCol in range(4):
 					screen.setTableColumnHeader("ImportTradeRouteText", iCol, u"", (BUILD_AREA_WIDTH * 2) / 4 - 6)
-				aTradeEntries = []
+				aImportEntries = []
+				aExportEntries = []
 
 				# R&R, Robert Surcouf, Custom House Popup-Screen START
 				# R&R mod, vetiarvind, max yield import limit - start
@@ -2615,15 +2616,16 @@ class CvMainInterface:
 						else:
 							szImportText = u"<color=" + WtpColors.code(WtpColors.IMPORT) + u">" + szImportText + u"</color>"
 						# transport feeder - end - Nightinggale
-						aTradeEntries.append((szImportText, True))
+						aImportEntries.append((szImportText, True))
 
 					if (pHeadSelectedCity.isExport(iYield)):
 						szExportText = u"%c %s" % (gc.getYieldInfo(iYield).getChar(), gc.getYieldInfo(iYield).getDescription())
 						szExportText += szThreshold
 						szExportText = u"<color=" + WtpColors.code(WtpColors.EXPORT) + u"><font=3>" + szExportText + u"</font></color>"
-						aTradeEntries.append((szExportText, False))
+						aExportEntries.append((szExportText, False))
 
-				# fill the table row by row, four goods per row
+				# all imports first, then all exports; filled row by row, four goods per row
+				aTradeEntries = aImportEntries + aExportEntries
 				for iEntry in range(len(aTradeEntries)):
 					if (iEntry % 4 == 0):
 						iTradeRow = screen.appendTableRow("ImportTradeRouteText")
