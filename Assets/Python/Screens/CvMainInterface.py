@@ -353,6 +353,25 @@ class CvMainInterface:
 	fMsgCamPitch = 0.0
 	iMsgHoldWait = 0
 	aMsgHeld = () # (replaced by a list in interfaceScreen)
+	# WTP: defaults of the class for the values that interfaceScreen() sets on the instance: update(), the keys and the widgets can run before interfaceScreen() ran
+	# (first turn of a game, after loading) and must not fail with 'instance has no attribute'; interfaceScreen() sets the real values
+	iTipFontSize = None
+	m_pCurrentTerritorialInfluencePlot = None
+	bTerritorialInfluenceOldNoUnitCycling = False
+	iPioneerPlanBuild = -1
+	iPioneerPlanPriority = 1
+	aszPioneerPlanWidgets = ()
+	iPioneerPlanHoverY = 0
+	tMessagePanelKey = None
+	aszMessageLines = ()
+	atMessageTargets = ()
+	aszUpgradeWidgets = ()
+	iUpgradeCity = -1
+	TableYields = ()
+	BOTTOM_BUTTON_ROWS = 3
+	PLOT_LIST_HEALTH_BAR_SHORTENING_CORRECTION = 6
+	PLOT_LIST_HEALTH_BAR_HEIGHT = 11
+	PLOT_LIST_ICON_SIZE = 12
 	bPioneerPlanMode = False
 	bPrivateBuildMode = False
 	BUTTON_PIONEER_PLAN = 751 # WTP
