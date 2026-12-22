@@ -9536,6 +9536,12 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Russian>В гарнизоне %d1_Turns из %d2_Needed ходов (затем город сможет обучать этой профессии)</Russian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_QUEST_UNITS_PROGRESS</Tag>
+		<English>Units so far: %d1_Have of %d2_Needed</English>
+		<German>Bisher vorhanden: %d1_Have von %d2_Needed</German>
+		<Russian>Имеется: %d1_Have из %d2_Needed</Russian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_QUEST_BUILT_PROGRESS</Tag>
 		<English>Built so far: %d1_Built of %d2_Needed</English>
 		<German>Bisher gebaut: %d1_Built von %d2_Needed</German>

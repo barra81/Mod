@@ -15013,12 +15013,25 @@ CvWString CvPlayer::getQuestListData() const
 		{
 			const CvEventTriggerInfo& kBuild = GC.getEventTriggerInfo(eBuildTrigger);
 			int iBuilt = 0;
-			for (int i = 0; i < kBuild.getBuildingsRequired().getLength(); ++i)
-			{
-				iBuilt += getBuildingClassCount(kBuild.getBuildingsRequired().getBuildingClass(i));
-			}
 			iKind = 2;
-			szBuiltLine = CvWString(L"<color=255,255,0,255>") + gDLL->getText("TXT_KEY_WTP_QUEST_BUILT_PROGRESS", iBuilt, kBuild.getNumBuildings()) + CvWString(L"</color>");
+			if (kBuild.unitTriggers().NumUnits > 0 && kBuild.unitTriggers().UnitsRequired.getLength() > 0)
+			{
+				// (user 2026-12-22) a quest with units (the six ships with hidden nationality: the buildings of its trigger are only the government building that
+				// any colony has): the units of the classes of the trigger are counted, as the trigger counts them (isTriggerPossible)
+				for (int i = 0; i < kBuild.unitTriggers().UnitsRequired.getLength(); ++i)
+				{
+					iBuilt += getUnitClassCount(kBuild.unitTriggers().UnitsRequired.getUnitClass(i));
+				}
+				szBuiltLine = CvWString(L"<color=255,255,0,255>") + gDLL->getText("TXT_KEY_WTP_QUEST_UNITS_PROGRESS", iBuilt, kBuild.unitTriggers().NumUnits) + CvWString(L"</color>");
+			}
+			else
+			{
+				for (int i = 0; i < kBuild.getBuildingsRequired().getLength(); ++i)
+				{
+					iBuilt += getBuildingClassCount(kBuild.getBuildingsRequired().getBuildingClass(i));
+				}
+				szBuiltLine = CvWString(L"<color=255,255,0,255>") + gDLL->getText("TXT_KEY_WTP_QUEST_BUILT_PROGRESS", iBuilt, kBuild.getNumBuildings()) + CvWString(L"</color>");
+			}
 			const std::pair<int, int> keyBuilt((int)getID(), iId);
 			std::map<std::pair<int, int>, int>::const_iterator itSeen = s_mapQuestBuiltSeen.find(keyBuilt);
 			if (itSeen != s_mapQuestBuiltSeen.end() && itSeen->second != iBuilt)
