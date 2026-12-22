@@ -2448,7 +2448,6 @@ class CvMainInterface:
 		#screen.hide("CityGarrisonPanel")
 		screen.hide("TradeRouteText")
 		screen.hide("ImportTradeRouteText")
-		screen.hide("ExportTradeRouteText")
 		screen.hide("ImportButton")
 		screen.hide("ExportButton")
 		# teacher list - start - Nightinggale
@@ -2568,21 +2567,23 @@ class CvMainInterface:
 				screen.show("EmphasizeTable")
 
 				# R&R, Robert Surcouf, Custom House Popup-Screen START
-				screen.setButtonGFC("ImportButton", self.setFontSize(localText.getText("TXT_KEY_DEMO_SCREEN_IMPORTS_TEXT", ()), 1), "", CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2), CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH, BUILD_AREA_WIDTH * 2 / 5, STACK_BAR_HEIGHT * 3 / 4, WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, True, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+				screen.setButtonGFC("ImportButton", self.setFontSize(localText.getText("TXT_KEY_DEMO_SCREEN_IMPORTS_TEXT", ()), 1), "", CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2), CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH, BUILD_AREA_WIDTH * 2 / 5, STACK_BAR_HEIGHT, WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, True, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 
 				#screen.setButtonGFC("ImportButton", self.setFontSize(localText.getText("TXT_KEY_DEMO_SCREEN_IMPORTS_TEXT", ()), 1), "", CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2), CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH, BUILD_AREA_WIDTH - MEDIUM_BUTTON_SIZE, 3 * STACK_BAR_HEIGHT / 2, WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, true, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 				# R&R, Robert Surcouf, Custom House Popup-Screen END
-				screen.addTableControlGFC("ImportTradeRouteText", 1, CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2), CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH + STACK_BAR_HEIGHT * 3 / 4 + 4, BUILD_AREA_WIDTH, TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 3) + (STACK_BAR_HEIGHT * 3 / 2 - STACK_BAR_HEIGHT * 3 / 4 - 4), False, False, MEDIUM_BUTTON_SIZE, MEDIUM_BUTTON_SIZE, TableStyles.TABLE_STYLE_STANDARD)
+				screen.addTableControlGFC("ImportTradeRouteText", 4, CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2), CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH + STACK_BAR_HEIGHT + 4, BUILD_AREA_WIDTH * 2, TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 3) + (STACK_BAR_HEIGHT * 3 / 2 - STACK_BAR_HEIGHT - 4), False, False, MEDIUM_BUTTON_SIZE, MEDIUM_BUTTON_SIZE, TableStyles.TABLE_STYLE_STANDARD)
 				screen.setStyle("ImportTradeRouteText", "Table_EmptyScroll_Style")
+				# imports and exports share one table with four columns; each good is shown in its own color
+				for iCol in range(4):
+					screen.setTableColumnHeader("ImportTradeRouteText", iCol, u"", (BUILD_AREA_WIDTH * 2) / 4 - 6)
+				aTradeEntries = []
 
 				# R&R, Robert Surcouf, Custom House Popup-Screen START
 				# R&R mod, vetiarvind, max yield import limit - start
-				screen.setButtonGFC("ExportButton", self.setFontSize(localText.getText("TXT_KEY_DEMO_SCREEN_EXPORTS_TEXT", ()), 1), "", CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2) + BUILD_AREA_WIDTH, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH, BUILD_AREA_WIDTH * 2 / 5, STACK_BAR_HEIGHT * 3 / 4, WidgetTypes.WIDGET_CONDENSED_YIELD_IMPORT_EXPORT, False, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
+				screen.setButtonGFC("ExportButton", self.setFontSize(localText.getText("TXT_KEY_DEMO_SCREEN_EXPORTS_TEXT", ()), 1), "", CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2) + BUILD_AREA_WIDTH, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH, BUILD_AREA_WIDTH * 2 / 5, STACK_BAR_HEIGHT, WidgetTypes.WIDGET_CONDENSED_YIELD_IMPORT_EXPORT, False, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 				# R&R mod, vetiarvind, max yield import limit - end
 				#screen.setButtonGFC("ExportButton", self.setFontSize(localText.getText("TXT_KEY_DEMO_SCREEN_EXPORTS_TEXT", ()), 1), "", CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2) + BUILD_AREA_WIDTH, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH, BUILD_AREA_WIDTH - MEDIUM_BUTTON_SIZE, 3 * STACK_BAR_HEIGHT / 2, WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, False, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
 				# R&R, Robert Surcouf, Custom House Popup-Screen END
-				screen.addTableControlGFC("ExportTradeRouteText", 1, CITIZEN_BAR_WIDTH + (MAP_EDGE_MARGIN_WIDTH * 2) + BUILD_AREA_WIDTH, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH + STACK_BAR_HEIGHT * 3 / 4 + 4, BUILD_AREA_WIDTH, TRANSPORT_AREA_HEIGHT - (STACK_BAR_HEIGHT * 3) + (STACK_BAR_HEIGHT * 3 / 2 - STACK_BAR_HEIGHT * 3 / 4 - 4), False, False, MEDIUM_BUTTON_SIZE, MEDIUM_BUTTON_SIZE, TableStyles.TABLE_STYLE_STANDARD)
-				screen.setStyle("ExportTradeRouteText", "Table_EmptyScroll_Style")
 
 				for iYield in range(YieldTypes.NUM_YIELD_TYPES):
 					# transport feeder - start - Nightinggale
@@ -2596,25 +2597,14 @@ class CvMainInterface:
 						szThreshold += unicode(iThreshold) + ")"
 					# transport feeder - end - Nightinggale
 
-					if (pHeadSelectedCity.isExport(iYield)):
-						iExportRow = screen.appendTableRow("ExportTradeRouteText")
-						szExportText = u"<font=3>%c %s</font>" % (gc.getYieldInfo(iYield).getChar(), gc.getYieldInfo(iYield).getDescription())
-						# transport feeder - start - Nightinggale
-						#if pHeadSelectedCity.getMaintainLevel(iYield) > 0:
-						#	szExportText += " (%s %d)" % (localText.getText("TXT_KEY_TRADE_ROUTE_MAINTAIN", ()), pHeadSelectedCity.getMaintainLevel(iYield))
-						szExportText += szThreshold
-						# transport feeder - end - Nightinggale
-						screen.setTableText("ExportTradeRouteText", 0, iExportRow, u"<font=3>%s</font>" % szExportText, "", WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, False, -1, CvUtil.FONT_LEFT_JUSTIFY )
-
 					if (pHeadSelectedCity.isImport(iYield)):
-						iImportRow = screen.appendTableRow("ImportTradeRouteText")
 						szImportText = u"<font=3>%c %s</font>" % (gc.getYieldInfo(iYield).getChar(), gc.getYieldInfo(iYield).getDescription())
 						# R&R mod, vetiarvind, max yield import limit - start
 						if pHeadSelectedCity.getImportsLimit(iYield) > 0:
 							szImportText += " (%s %d)" % (localText.getText("TXT_KEY_TRADE_ROUTE_LIMIT", ()), pHeadSelectedCity.getImportsLimit(iYield))
 						# R&R mod, vetiarvind, max yield import limit - end
 						# transport feeder - start - Nightinggale
-						# turn text green or red for feeder serviced yields
+						# feeder serviced yields green or red, all other imports in the import color
 						if (pHeadSelectedCity.isImportFeeder(iYield)):
 							if (pHeadSelectedCity.isAutoImportStopped(iYield)):
 								szImportText = localText.getText("TXT_KEY_COLOR_NEGATIVE", ()) + szImportText
@@ -2622,8 +2612,22 @@ class CvMainInterface:
 								szImportText = localText.getText("TXT_KEY_COLOR_POSITIVE", ()) + szImportText
 							szImportText += szThreshold
 							szImportText += localText.getText("TXT_KEY_COLOR_REVERT", ())
+						else:
+							szImportText = u"<color=" + WtpColors.code(WtpColors.IMPORT) + u">" + szImportText + u"</color>"
 						# transport feeder - end - Nightinggale
-						screen.setTableText("ImportTradeRouteText", 0, iImportRow, szImportText, "", WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, True, -1, CvUtil.FONT_LEFT_JUSTIFY )
+						aTradeEntries.append((szImportText, True))
+
+					if (pHeadSelectedCity.isExport(iYield)):
+						szExportText = u"%c %s" % (gc.getYieldInfo(iYield).getChar(), gc.getYieldInfo(iYield).getDescription())
+						szExportText += szThreshold
+						szExportText = u"<color=" + WtpColors.code(WtpColors.EXPORT) + u"><font=3>" + szExportText + u"</font></color>"
+						aTradeEntries.append((szExportText, False))
+
+				# fill the table row by row, four goods per row
+				for iEntry in range(len(aTradeEntries)):
+					if (iEntry % 4 == 0):
+						iTradeRow = screen.appendTableRow("ImportTradeRouteText")
+					screen.setTableText("ImportTradeRouteText", iEntry % 4, iTradeRow, aTradeEntries[iEntry][0], "", WidgetTypes.WIDGET_YIELD_IMPORT_EXPORT, aTradeEntries[iEntry][1], -1, CvUtil.FONT_LEFT_JUSTIFY )
 
 				# teacher list - start - Nightinggale
 				screen.setImageButton("TeacherListButton", ArtFileMgr.getInterfaceArtInfo("INTERFACE_TEACHER_LIST").getPath(), xResolution - (MAP_EDGE_MARGIN_WIDTH * 2) - 2 * CITY_MULTI_TAB_SIZE, CITY_TITLE_BAR_HEIGHT + CITY_VIEW_BOX_HEIGHT_AND_WIDTH - (MAP_EDGE_MARGIN_WIDTH * 2) + (STACK_BAR_HEIGHT * 3 / 2) + (MAP_EDGE_MARGIN_WIDTH / 2)-(CITY_MULTI_TAB_SIZE / 2), CITY_MULTI_TAB_SIZE, CITY_MULTI_TAB_SIZE, WidgetTypes.WIDGET_TEACHER_LIST, -1, -1)
