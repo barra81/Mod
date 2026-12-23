@@ -8842,12 +8842,12 @@ class CvMainInterface:
 			# (the hint "Frozen - Esc or hold X: close"; there the highlight that the game draws under a line does not hide the colors)
 			szFilter = self.getGoodsFilterText(aszTopParas, 0)
 			if len(szFilter) > 0:
-				self.showSecondTip(screen, szFilter, iCY, tTop, iFz, None, localText.getText("TXT_KEY_WTP_TIP_GOODS_TRADE_HINT", ()), None, ("filter", 0))
+				self.showSecondTip(screen, szFilter, iCY, tTop, iFz, None, self.getGoodsTradeHint("TXT_KEY_WTP_TIP_GOODS_TRADE_HINT"), None, ("filter", 0))
 		elif ((iPara >= 0 and iSel < 0) or (iLineIdx >= 0 and self.isHintLine(aiPara, iLineIdx))) and self.isStoredGoodsWindow(aszTopParas, "TXT_KEY_CITY_BAR_PRODUCING"):
 			# the window with the goods that a city produces: the same
 			szFilter = self.getGoodsFilterText(aszTopParas, 1)
 			if len(szFilter) > 0:
-				self.showSecondTip(screen, szFilter, iCY, tTop, iFz, None, localText.getText("TXT_KEY_WTP_TIP_GOODS_TRADE_HINT_RAW", ()), None, ("filter", 1))
+				self.showSecondTip(screen, szFilter, iCY, tTop, iFz, None, self.getGoodsTradeHint("TXT_KEY_WTP_TIP_GOODS_TRADE_HINT_RAW"), None, ("filter", 1))
 		elif iPara >= 0 and iSel < 0 and self.showAloneUnitTip(screen, iFz, aszTopParas, iPara, iCY, tTop):
 			# a line of a unit of a stack: the tooltip of the unit as if it stood alone on the plot
 			pass
@@ -8966,6 +8966,14 @@ class CvMainInterface:
 		iParent = self.aFrozen[iSib][6]
 		if iParent >= 0 and iParent < len(self.aFrozen):
 			self.aFrozen[iSib][7] = (self.aFrozen[iSib][1][0] - self.aFrozen[iParent][1][0], self.aFrozen[iSib][1][1] - self.aFrozen[iParent][1][1])
+
+	# the hint of the right click on the list of the goods (it opens the import / export window): only with the option "New Import / Export Window",
+	# the right click does nothing without it (openGoodsTradeWindow)
+	def getGoodsTradeHint( self, szKey ):
+		import CvTradeRouteScreen
+		if CvTradeRouteScreen.isNewWindowEnabled():
+			return localText.getText(szKey, ())
+		return None
 
 	# the window that lists the marked goods of the window of the stored goods (kind 0) or the produced goods (kind 1) of a city, sorted by the
 	# colors of the marks (one line for each good, the explanation of the color as the heading); empty when no good is marked
@@ -11912,7 +11920,9 @@ class CvMainInterface:
 		if (inputClass.getNotifyCode() == NotifyCode.NOTIFY_LISTBOX_ITEM_SELECTED and inputClass.getFunctionName() == "ImportTradeRouteText"):
 			try:
 				iEntry = inputClass.getMouseY() * 4 + inputClass.getMouseX()
-				if iEntry >= 0 and iEntry < len(self.aTradeListYields):
+				import CvTradeRouteScreen
+				# (without the option "New Import / Export Window" a click does nothing, so there is no click feedback either)
+				if iEntry >= 0 and iEntry < len(self.aTradeListYields) and CvTradeRouteScreen.isNewWindowEnabled():
 					self.pressTradeListEntry(iEntry)
 					self.openTradeWindowForYield(self.aTradeListYields[iEntry][1])
 			except:

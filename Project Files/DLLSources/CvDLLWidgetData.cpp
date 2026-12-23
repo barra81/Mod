@@ -4384,9 +4384,10 @@ void CvDLLWidgetData::parseCityYieldHelp(const CvWidgetDataStruct &widgetDataStr
 	}
 
 	// WTP: the goods bar of the city screen: a right click on the good opens the import / export window on it (python: CvMainInterface.openTradeWindowForYield);
-	// the line is only for the tooltip of the bar itself (not for the texts the mod makes internally) and for an own city
+	// the line is only for the tooltip of the bar itself (not for the texts the mod makes internally) and for an own city, and only with the option
+	// "New Import / Export Window" (the right click does nothing without it; python asks the same option, CvTradeRouteScreen.isNewWindowEnabled)
 	if (pCity != NULL && widgetDataStruct.m_eWidgetType == WIDGET_MOVE_CARGO_TO_TRANSPORT && !g_bWtpInternalHelp
-		&& pCity->getOwnerINLINE() == eActivePlayer && gDLL->getInterfaceIFace()->isCityScreenUp())
+		&& pCity->getOwnerINLINE() == eActivePlayer && gDLL->getInterfaceIFace()->isCityScreenUp() && gDLL->getPlayerOption(PLAYEROPTION_MODDER_2))
 	{
 		szBuffer.append(NEWLINE);
 		szBuffer.append(gDLL->getText("TXT_KEY_WTP_TIP_GOODS_BAR_RCLICK"));
