@@ -103,18 +103,22 @@
 	<TEXT>
 		<Tag>TXT_KEY_PLAYEROPTION_MODDER_1</Tag>
 		<English>New message panel</English>
-		<Portuguese>New message panel</Portuguese>
-		<French>New message panel</French>
+		<Portuguese>Novo painel de mensagens</Portuguese>
+		<French>Nouveau panneau des messages</French>
 		<German>Neues Meldungsfenster</German>
-		<Italian>New message panel</Italian>
-		<Spanish>New message panel</Spanish>
+		<Italian>Nuovo pannello dei messaggi</Italian>
+		<Spanish>Nuevo panel de mensajes</Spanish>
 		<Russian>Новая панель сообщений</Russian>
 		<Hungarian>Új üzenetpanel</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PLAYEROPTION_MODDER_1_HELP</Tag>
 		<English>The messages of a turn stay in a panel at the top center of the screen (click to expand, Ctrl+Shift+W/A/S/D moves it). Off: the game's own message display.</English>
+		<Portuguese>As mensagens de um turno ficam em um painel no topo, no centro da tela (clique para expandir, Ctrl+Shift+W/A/S/D o move). Não: a exibição de mensagens do próprio jogo.</Portuguese>
+		<French>Les messages d'un tour restent dans un panneau en haut au milieu de l'écran (cliquez pour le déplier, Ctrl+Maj+W/A/S/D le déplace). Non : l'affichage des messages du jeu lui-même.</French>
 		<German>Die Meldungen einer Runde bleiben in einem Fenster oben in der Bildschirmmitte (Klick klappt es aus, Strg+Umschalt+W/A/S/D verschiebt es). Aus: die normale Meldungsanzeige des Spiels.</German>
+		<Italian>I messaggi di un turno restano in un pannello in alto al centro dello schermo (clicca per espanderlo, Ctrl+Maiusc+W/A/S/D lo sposta). No: la visualizzazione dei messaggi del gioco.</Italian>
+		<Spanish>Los mensajes de un turno quedan en un panel arriba, en el centro de la pantalla (clic para desplegarlo, Ctrl+Mayús+W/A/S/D lo mueve). No: la presentación de mensajes propia del juego.</Spanish>
 		<Russian>Сообщения хода остаются на панели вверху в центре экрана (щелчок раскрывает её, Ctrl+Shift+W/A/S/D перемещает). Выкл.: обычный показ сообщений игры.</Russian>
 		<Hungarian>Egy kör üzenetei a képernyő tetején középen lévő panelen maradnak (kattints a kinyitáshoz, a Ctrl+Shift+W/A/S/D mozgatja). Ki: a játék saját üzenetmegjelenítése.</Hungarian>
 	</TEXT>

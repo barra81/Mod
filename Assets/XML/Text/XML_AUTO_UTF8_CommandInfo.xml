@@ -75,11 +75,11 @@
 	<TEXT>
 		<Tag>TXT_KEY_COMMAND_CHOOSE_TRADE_ROUTES_HELP</Tag>
 		<English>Automate this transport by selecting the transport routes it should follow.[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM with this transport: [COLOR:140:255:40:255]Shift + click[COLOR_REVERT] on the button</English>
-		<Portuguese>Automatizar esse transporte selecionando as rotas de transporte que ele deverá seguir.</Portuguese>
-		<French>Automatiser ce transport en sélectionnant les routes commerciales qu'il devrait suivre.</French>
+		<Portuguese>Automatizar esse transporte selecionando as rotas de transporte que ele deverá seguir.[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM com este transporte: [COLOR:140:255:40:255]Shift + clique[COLOR_REVERT] no botão</Portuguese>
+		<French>Automatiser ce transport en sélectionnant les routes commerciales qu'il devrait suivre.[NEWLINE][NEWLINE]LLM : [COLOR:140:255:40:255]Maj+Alt+L[COLOR_REVERT][NEWLINE]LLM avec ce transport : [COLOR:140:255:40:255]Maj + clic[COLOR_REVERT] sur le bouton</French>
 		<German>Routenverwaltung aufrufen, um Transportrouten einzurichten und zuzuweisen.[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM mit diesem Transport: [COLOR:140:255:40:255]Shift + Klick[COLOR_REVERT] auf den Knopf</German>
-		<Italian>Automatizza questo trasporto scegliendo le rotte commerciali che dovrebbe seguire.</Italian>
-		<Spanish>Automatizar este transporte seleccionando las rutas comerciales que debe seguir.</Spanish>
+		<Italian>Automatizza questo trasporto scegliendo le rotte commerciali che dovrebbe seguire.[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Maiusc+Alt+L[COLOR_REVERT][NEWLINE]LLM con questo trasporto: [COLOR:140:255:40:255]Maiusc + clic[COLOR_REVERT] sul pulsante</Italian>
+		<Spanish>Automatizar este transporte seleccionando las rutas comerciales que debe seguir.[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Mayús+Alt+L[COLOR_REVERT][NEWLINE]LLM con este transporte: [COLOR:140:255:40:255]Mayús + clic[COLOR_REVERT] en el botón</Spanish>
 		<Russian>Автоматизируйте этот транспорт, выбрав транспортные маршруты, по которым он должен следовать[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM с этим транспортом: [COLOR:140:255:40:255]Shift + щелчок[COLOR_REVERT] по кнопке</Russian>
 		<Hungarian>Automatizálja ezt a szállítóeszközt a követendő szállítási útvonalak kiválasztásával.[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM ezzel a szállítóeszközzel: [COLOR:140:255:40:255]Shift + kattintás[COLOR_REVERT] a gombra</Hungarian>
 	</TEXT>

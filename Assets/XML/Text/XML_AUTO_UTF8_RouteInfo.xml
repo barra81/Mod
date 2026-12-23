@@ -5,12 +5,12 @@
 		<English>[COLOR_CAT_ROAD]Road[COLOR_REVERT]</English>
 		
 		<Portuguese>
-			<Text>Estrada</Text>
+			<Text>[COLOR_CAT_ROAD]Estrada[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
 		<French>
-			<Text>Route</Text>
+			<Text>[COLOR_CAT_ROAD]Route[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</French>
@@ -20,12 +20,12 @@
 			<Plural>0:1</Plural>
 		</German>
 		<Italian>
-			<Text>Strada:Strade</Text>
+			<Text>[COLOR_CAT_ROAD]Strada[COLOR_REVERT]:[COLOR_CAT_ROAD]Strade[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Italian>
 		<Spanish>
-			<Text>Carretera:Carreteras</Text>
+			<Text>[COLOR_CAT_ROAD]Carretera[COLOR_REVERT]:[COLOR_CAT_ROAD]Carreteras[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
@@ -36,14 +36,14 @@
 		<Tag>TXT_KEY_ROUTE_COUNTRY_ROAD</Tag>
 		<English>[COLOR_CAT_ROAD]Country Road[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Estrada de terra</Text>
+			<Text>[COLOR_CAT_ROAD]Estrada de terra[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Route de gravier</French>
+		<French>[COLOR_CAT_ROAD]Route de gravier[COLOR_REVERT]</French>
 		<German>[COLOR_CAT_ROAD]Landstraße[COLOR_REVERT]</German>
-		<Italian>Strada di campagna</Italian>
-		<Spanish>Carretera rural</Spanish>
+		<Italian>[COLOR_CAT_ROAD]Strada di campagna[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_ROAD]Carretera rural[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_ROAD]Гравийная дорога[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_ROAD]Kavicsos Út[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -51,14 +51,14 @@
 		<Tag>TXT_KEY_ROUTE_PLASTERED_ROAD</Tag>
 		<English>[COLOR_CAT_ROAD]Paved Country Road[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Estrada de terra pavimentada</Text>
+			<Text>[COLOR_CAT_ROAD]Estrada de terra pavimentada[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Route pavée</French>
+		<French>[COLOR_CAT_ROAD]Route pavée[COLOR_REVERT]</French>
 		<German>[COLOR_CAT_ROAD]gepflasterte Landstraße[COLOR_REVERT]</German>
-		<Italian>Strada di campagna intonacata</Italian>
-		<Spanish>Carretera rural enlucida</Spanish>
+		<Italian>[COLOR_CAT_ROAD]Strada di campagna intonacata[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_ROAD]Carretera rural enlucida[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_ROAD]Вымощенная камнем дорога[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_ROAD]Kövezett Út[COLOR_REVERT]</Hungarian>
 	</TEXT>

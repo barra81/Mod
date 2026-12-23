@@ -4,48 +4,52 @@
 		<Tag>TXT_KEY_FEATURE_FOREST</Tag>
 		<English>[COLOR_CAT_PROD]Deciduous Forest[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Floresta Decídua</Text>
+			<Text>[COLOR_CAT_PROD]Floresta Decídua[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Forêt de feuillus</French>
+		<French>[COLOR_CAT_PROD]Forêt de feuillus[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Laubwald[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Foresta decidua[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Bosque caducifolio[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Лиственный лес[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Lombhullató Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOREST_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Deciduous forests[COLOR_REVERT] grow in intermediate and high latitudes, and also on higher terrain in low latitudes. Your colonists can harvest [COLOR:255:205:40:255][LINK=YIELD_FUR]fur[\LINK][COLOR_REVERT] and [COLOR:190:130:70:255][LINK=YIELD_LUMBER]lumber[\LINK][COLOR_REVERT] there.[PARAGRAPH:1]Forests prevent any other resource on that plot except [COLOR:190:130:70:255][LINK=YIELD_ORE]ore[\LINK][COLOR_REVERT], unless a bonus resource is present.[COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Lodges[\LINK][COLOR_REVERT] and [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]trapper huts[\LINK][COLOR_REVERT] can be built in deciduous forests. Putting up any other improvement clears the forest.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneers[\LINK][COLOR_REVERT] can plant deciduous forests on [COLOR:215:200:150:255][LINK=TERRAIN_PLAINS]prairie[\LINK][COLOR_REVERT] terrain.[PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1]A forest, also referred to as a wood or the woods and less often as a "wold" (or "weald"), "holt", or "frith" (or "firth"), means trees are the dominant plant. There are many definitions for forest. Forests cover 9.4% of the Earth's surface (or 30% of the land area), though long ago they covered much more, about 50% of the land, creating habitats for a wide range of organisms, working as hydrologic flow modulators and soil conservers, constituting one of the most important aspects of the Earth's biosphere. Although forest is primarily trees the forest ecosystem has many additional species such as fungi.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Florestas decíduas[COLOR_REVERT] crescem em latitudes intermediárias e altas, e também em terrenos mais elevados em latitudes baixas. Seus colonos podem colher [LINK=YIELD_FUR]peles[\LINK] e [LINK=YIELD_LUMBER]madeira[\LINK] lá.[PARAGRAPH:1]As florestas impedem qualquer outro recurso naquele terreno, exceto [LINK=YIELD_ORE]minério[\LINK], a menos que um recurso bônus esteja presente.[LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK] e [LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK] podem ser construídos em florestas decíduas. Colocar qualquer outra melhoria limpa a floresta.[PARAGRAPH:1][LINK=PROFESSION_PIONEER]Pioneiros[\LINK] podem plantar florestas decíduas em terrenos de [LINK=TERRAIN_PLAINS]planícies[\LINK].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta, também chamada de bosque ou bosque e menos frequentemente como "wold" (ou "weald"), "holt" ou "frith" (ou "firth"), significa que as árvores são a planta dominante. Existem muitas definições para floresta. As florestas cobrem 9,4% da superfície terrestre (ou 30% da área terrestre), embora há muito tempo cobrissem muito mais, cerca de 50% da terra, criando habitats para uma ampla gama de organismos, funcionando como moduladores de fluxo hidrológico e conservadores do solo, constituindo um dos aspectos mais importantes da biosfera terrestre. Embora a floresta seja composta principalmente de árvores, o ecossistema florestal possui muitas espécies adicionais, como fungos.</Portuguese>
-		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]La [COLOR_HIGHLIGHT_TEXT]Forêt[COLOR_REVERT] pousse à des lattitudes intermédiaires. Le terrain permet de produire de la [LINK=YIELD_FUR]fourrure[\LINK] et du [LINK=YIELD_LUMBER]bois de construction[\LINK].[PARAGRAPH:1]La forêt empêche la production de n'importe quelle autre bien à l'exception du [LINK=YIELD_ORE]minerai[\LINK], à part si une ressource bonus y est présente. Des [LINK=IMPROVEMENT_LODGE]abris[\LINK] et des [LINK=IMPROVEMENT_TRAPPER_HUT]Huttes de trappeurs[\LINK] peuvent être construites dans la forêt.[PARAGRAPH:1]Les [LINK=PROFESSION_PIONEER]pionniers[\LINK] peuvent planter de la forêt sur les terrains de [LINK=TERRAIN_GRASS]prairie[\LINK] et de [LINK=TERRAIN_PLAINS]Plaines[\LINK].[PARAGRAPH:2][BOLD]Contexte :[\BOLD][PARAGRAPH:1]Une forêt ou un massif forestier est une étendue boisée, relativement grande, constituée d'un ou plusieurs peuplements d'arbres et d'espèces associées. Un boisement de faible étendue est dit bois, boqueteau ou bosquet selon son importance. Divers types de forêts existent; des forêts primaires aux forêts dites urbaines, avec les gradients intermédiaires. Il existe également de nombreux types d'exploitation des forêts (sylviculture, agrosylviculture). La forêt est aussi un milieu de vie et une source de revenus pour l'homme : au début du XXe siècle, plus de 500 millions de personnes, dont 150 millions d'autochtones vivent encore en forêt ou à ses abords. Elle abrite une grande richesse écologique composée d'une centaine d'espèces de mammifères, d'une cinquantaine d'espèces d'oiseaux, d'un millier d'espèces végétales et de plusieurs millions d'espèces d'insectes.</French>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Florestas decíduas[COLOR_REVERT] crescem em latitudes intermediárias e altas, e também em terrenos mais elevados em latitudes baixas. Seus colonos podem colher [COLOR:255:205:40:255][LINK=YIELD_FUR]peles[\LINK][COLOR_REVERT] e [COLOR:190:130:70:255][LINK=YIELD_LUMBER]madeira[\LINK][COLOR_REVERT] lá.[PARAGRAPH:1]As florestas impedem qualquer outro recurso naquele terreno, exceto [COLOR:190:130:70:255][LINK=YIELD_ORE]minério[\LINK][COLOR_REVERT], a menos que um recurso bônus esteja presente.[COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK][COLOR_REVERT] e [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK][COLOR_REVERT] podem ser construídos em florestas decíduas. Colocar qualquer outra melhoria limpa a floresta.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneiros[\LINK][COLOR_REVERT] podem plantar florestas decíduas em terrenos de [COLOR:215:200:150:255][LINK=TERRAIN_PLAINS]planícies[\LINK][COLOR_REVERT].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta, também chamada de bosque ou bosque e menos frequentemente como "wold" (ou "weald"), "holt" ou "frith" (ou "firth"), significa que as árvores são a planta dominante. Existem muitas definições para floresta. As florestas cobrem 9,4% da superfície terrestre (ou 30% da área terrestre), embora há muito tempo cobrissem muito mais, cerca de 50% da terra, criando habitats para uma ampla gama de organismos, funcionando como moduladores de fluxo hidrológico e conservadores do solo, constituindo um dos aspectos mais importantes da biosfera terrestre. Embora a floresta seja composta principalmente de árvores, o ecossistema florestal possui muitas espécies adicionais, como fungos.</Portuguese>
+		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]La [COLOR_HIGHLIGHT_TEXT]Forêt[COLOR_REVERT] pousse à des lattitudes intermédiaires. Le terrain permet de produire de la [COLOR:255:205:40:255][LINK=YIELD_FUR]fourrure[\LINK][COLOR_REVERT] et du [COLOR:190:130:70:255][LINK=YIELD_LUMBER]bois de construction[\LINK][COLOR_REVERT].[PARAGRAPH:1]La forêt empêche la production de n'importe quelle autre bien à l'exception du [COLOR:190:130:70:255][LINK=YIELD_ORE]minerai[\LINK][COLOR_REVERT], à part si une ressource bonus y est présente. Des [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]abris[\LINK][COLOR_REVERT] et des [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]Huttes de trappeurs[\LINK][COLOR_REVERT] peuvent être construites dans la forêt.[PARAGRAPH:1]Les [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]pionniers[\LINK][COLOR_REVERT] peuvent planter de la forêt sur les terrains de [LINK=TERRAIN_GRASS]prairie[\LINK] et de [COLOR:215:200:150:255][LINK=TERRAIN_PLAINS]Plaines[\LINK][COLOR_REVERT].[PARAGRAPH:2][BOLD]Contexte :[\BOLD][PARAGRAPH:1]Une forêt ou un massif forestier est une étendue boisée, relativement grande, constituée d'un ou plusieurs peuplements d'arbres et d'espèces associées. Un boisement de faible étendue est dit bois, boqueteau ou bosquet selon son importance. Divers types de forêts existent; des forêts primaires aux forêts dites urbaines, avec les gradients intermédiaires. Il existe également de nombreux types d'exploitation des forêts (sylviculture, agrosylviculture). La forêt est aussi un milieu de vie et une source de revenus pour l'homme : au début du XXe siècle, plus de 500 millions de personnes, dont 150 millions d'autochtones vivent encore en forêt ou à ses abords. Elle abrite une grande richesse écologique composée d'une centaine d'espèces de mammifères, d'une cinquantaine d'espèces d'oiseaux, d'un millier d'espèces végétales et de plusieurs millions d'espèces d'insectes.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Laubwald[COLOR_REVERT] wächst in gemäßigten und nördlichen Breitengraden, aber auch in höheren Lagen der niedrigeren Breitengrade. Die Kolonisten können dort [COLOR:255:205:40:255][LINK=YIELD_FUR]Pelze[\LINK][COLOR_REVERT] gewinnen und [COLOR:190:130:70:255][LINK=YIELD_LUMBER]Holz[\LINK][COLOR_REVERT] schlagen. Zur Gewinnung anderer Rohstoffe sind Wälder schlecht geeignet. Es können [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Holzfällerhütten[\LINK][COLOR_REVERT] und [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]Jagdhütten[\LINK][COLOR_REVERT] in Laubwäldern gebaut werden. Andere Geländeverbesserungen entfernen den Wald.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioniere[\LINK][COLOR_REVERT] können neue Laubwälder in der [COLOR:215:200:150:255][LINK=TERRAIN_PLAINS]Prärie[\LINK][COLOR_REVERT] anpflanzen.[PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Unter einem Wald versteht man ein Gebiet mit stark ausgeprägtem Baumbewuchs verschiendensten Alters. Die Dichte und die Baumarten und Pflanzenarten variieren von Region zu Region.</German>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOREST_EVERGREEN</Tag>
 		<English>[COLOR_CAT_PROD]Coniferous Forest[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Floresta de Coníferas</Text>
+			<Text>[COLOR_CAT_PROD]Floresta de Coníferas[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Forêt de conifères</French>
+		<French>[COLOR_CAT_PROD]Forêt de conifères[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Nadelwald[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Foresta di conifere[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Bosque de coníferas[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Хвойный лес[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Tűlevelű Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOREST_EVERGREEN_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Coniferous forests[COLOR_REVERT] grow in intermediate and high latitudes, and also on higher terrain in low latitudes. Your colonists can harvest [COLOR:255:205:40:255][LINK=YIELD_FUR]fur[\LINK][COLOR_REVERT] and [COLOR:190:130:70:255][LINK=YIELD_LUMBER]lumber[\LINK][COLOR_REVERT] there.[NEWLINE]Forests prevent any other resource on that plot except [COLOR:190:130:70:255][LINK=YIELD_ORE]ore[\LINK][COLOR_REVERT], unless a bonus resource is present.[COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Lodges[\LINK][COLOR_REVERT] and [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]trapper huts[\LINK][COLOR_REVERT] can be built in  coniferous forests. Putting up any other improvement clears the forest.[NEWLINE][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneers[\LINK][COLOR_REVERT] can plant coniferous forests on [COLOR:215:200:150:255][LINK=TERRAIN_GRASS]grassland[\LINK][COLOR_REVERT] terrain.[PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1]An evergreen forest keeps its leaves, or needles, year round. Seeds are protected inside cones, one of the features that makes evergreens much hardier than deciduous trees. Subarctic forests will be exclusively coniferous. Although forest is primarily trees the forest ecosystem has many additional species such as fungi.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Florestas de coníferas[COLOR_REVERT] crescem em latitudes intermediárias e altas, e também em terrenos mais elevados em latitudes baixas. Seus colonos podem colher [LINK=YIELD_FUR]peles[\LINK] e [LINK=YIELD_LUMBER]madeira[\LINK] lá.[NEWLINE]As florestas impedem qualquer outro recurso naquele terreno, exceto [LINK=YIELD_ORE]minério[\LINK], a menos que um recurso bônus esteja presente.[LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK] e [LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK] podem ser construídos em florestas de coníferas. Colocar qualquer outra melhoria limpa a floresta.[NEWLINE][LINK=PROFESSION_PIONEER]Pioneiros[\LINK] podem plantar florestas de coníferas em terrenos de [LINK=TERRAIN_GRASS]pradarias[\LINK].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta perene mantém suas folhas, ou agulhas, o ano todo. As sementes são protegidas dentro de cones, uma das características que torna as sempre-vivas muito mais resistentes do que as árvores decíduas. As florestas subárticas serão exclusivamente de coníferas. Embora a floresta seja composta principalmente de árvores, o ecossistema florestal possui muitas espécies adicionais, como fungos.</Portuguese>
-		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]La [COLOR_HIGHLIGHT_TEXT]Forêt[COLOR_REVERT] pousse à des lattitudes intermédiaires. Le terrain permet de produire de la [LINK=YIELD_FUR]fourrure[\LINK] et du [LINK=YIELD_LUMBER]bois de construction[\LINK].[NEWLINE]La forêt empêche la production de n'importe quelle autre bien à l'exception du [LINK=YIELD_ORE]minerai[\LINK], à part si une ressource bonus y est présente. Des [LINK=IMPROVEMENT_LODGE]abris[\LINK] et des [LINK=IMPROVEMENT_TRAPPER_HUT]Huttes de trappeurs[\LINK] peuvent être construites dans la forêt.[NEWLINE]Les [LINK=PROFESSION_PIONEER]pionniers[\LINK] peuvent planter de la forêt sur les terrains de [LINK=TERRAIN_GRASS]prairie[\LINK] et de [LINK=TERRAIN_PLAINS]Plaines[\LINK].[PARAGRAPH:2][BOLD]Contexte :[\BOLD][PARAGRAPH:1]Une forêt ou un massif forestier est une étendue boisée, relativement grande, constituée d'un ou plusieurs peuplements d'arbres et d'espèces associées. Un boisement de faible étendue est dit bois, boqueteau ou bosquet selon son importance. Divers types de forêts existent ; des forêts primaires aux forêts dites urbaines, avec les gradients intermédiaires. Il existe également de nombreux types d'exploitation des forêts (sylviculture, agrosylviculture). La forêt est aussi un milieu de vie et une source de revenus pour l'homme : au début du XXe siècle, plus de 500 millions de personnes, dont 150 millions d'autochtones vivent encore en forêt ou à ses abords. Elle abrite une grande richesse écologique composée d'une centaine d'espèces de mammifères, d'une cinquantaine d'espèces d'oiseaux, d'un millier d'espèces végétales et de plusieurs millions d'espèces d'insectes.</French>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Florestas de coníferas[COLOR_REVERT] crescem em latitudes intermediárias e altas, e também em terrenos mais elevados em latitudes baixas. Seus colonos podem colher [COLOR:255:205:40:255][LINK=YIELD_FUR]peles[\LINK][COLOR_REVERT] e [COLOR:190:130:70:255][LINK=YIELD_LUMBER]madeira[\LINK][COLOR_REVERT] lá.[NEWLINE]As florestas impedem qualquer outro recurso naquele terreno, exceto [COLOR:190:130:70:255][LINK=YIELD_ORE]minério[\LINK][COLOR_REVERT], a menos que um recurso bônus esteja presente.[COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK][COLOR_REVERT] e [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK][COLOR_REVERT] podem ser construídos em florestas de coníferas. Colocar qualquer outra melhoria limpa a floresta.[NEWLINE][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneiros[\LINK][COLOR_REVERT] podem plantar florestas de coníferas em terrenos de [COLOR:215:200:150:255][LINK=TERRAIN_GRASS]pradarias[\LINK][COLOR_REVERT].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta perene mantém suas folhas, ou agulhas, o ano todo. As sementes são protegidas dentro de cones, uma das características que torna as sempre-vivas muito mais resistentes do que as árvores decíduas. As florestas subárticas serão exclusivamente de coníferas. Embora a floresta seja composta principalmente de árvores, o ecossistema florestal possui muitas espécies adicionais, como fungos.</Portuguese>
+		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]La [COLOR_HIGHLIGHT_TEXT]Forêt[COLOR_REVERT] pousse à des lattitudes intermédiaires. Le terrain permet de produire de la [COLOR:255:205:40:255][LINK=YIELD_FUR]fourrure[\LINK][COLOR_REVERT] et du [COLOR:190:130:70:255][LINK=YIELD_LUMBER]bois de construction[\LINK][COLOR_REVERT].[NEWLINE]La forêt empêche la production de n'importe quelle autre bien à l'exception du [COLOR:190:130:70:255][LINK=YIELD_ORE]minerai[\LINK][COLOR_REVERT], à part si une ressource bonus y est présente. Des [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]abris[\LINK][COLOR_REVERT] et des [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]Huttes de trappeurs[\LINK][COLOR_REVERT] peuvent être construites dans la forêt.[NEWLINE]Les [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]pionniers[\LINK][COLOR_REVERT] peuvent planter de la forêt sur les terrains de [COLOR:215:200:150:255][LINK=TERRAIN_GRASS]prairie[\LINK][COLOR_REVERT] et de [LINK=TERRAIN_PLAINS]Plaines[\LINK].[PARAGRAPH:2][BOLD]Contexte :[\BOLD][PARAGRAPH:1]Une forêt ou un massif forestier est une étendue boisée, relativement grande, constituée d'un ou plusieurs peuplements d'arbres et d'espèces associées. Un boisement de faible étendue est dit bois, boqueteau ou bosquet selon son importance. Divers types de forêts existent ; des forêts primaires aux forêts dites urbaines, avec les gradients intermédiaires. Il existe également de nombreux types d'exploitation des forêts (sylviculture, agrosylviculture). La forêt est aussi un milieu de vie et une source de revenus pour l'homme : au début du XXe siècle, plus de 500 millions de personnes, dont 150 millions d'autochtones vivent encore en forêt ou à ses abords. Elle abrite une grande richesse écologique composée d'une centaine d'espèces de mammifères, d'une cinquantaine d'espèces d'oiseaux, d'un millier d'espèces végétales et de plusieurs millions d'espèces d'insectes.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Nadelwald[COLOR_REVERT] wächst in gemässigten und nördlichen Breitengraden, aber auch in höheren Lagen der niedrigen Breitengrade. Die Kolonisten können dort [COLOR:255:205:40:255][LINK=YIELD_FUR]Pelze[\LINK][COLOR_REVERT] gewinnen und [COLOR:190:130:70:255][LINK=YIELD_LUMBER]Holz[\LINK][COLOR_REVERT] schlagen. Zur Gewinnung anderer Rohstoffe, ist der Nadelwald sehr schlecht geeignet. Es können [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Holzfällerhütten[\LINK][COLOR_REVERT] und [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]Jagdhütten[\LINK][COLOR_REVERT] in Wäldern gebaut werden. Andere Geländeverbesserungen entfernen den Wald.[NEWLINE][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioniere[\LINK][COLOR_REVERT] können neue Nadelwälder auf [COLOR:215:200:150:255][LINK=TERRAIN_GRASS]Grasland[\LINK][COLOR_REVERT] anpflanzen.[NEWLINE][NEWLINE][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Unter einem Wald versteht man ein Gebiet mit stark ausgeprägtem Baumbewuchs verschiendensten Alters. Die Dichte und die Baumarten und Pflanzenarten variieren von Region zu Region.</German>
 		<Italian>[TAB]A forest, also referred to as a wood or the woods and less often as a "wold" (or "weald"), "holt", or "frith" (or "firth"), is an area with a high density of trees. There are many definitions for forest, based on the various criteria. These plant communities cover approximately 9.4% of the Earth's surface (or 30% of total land area), though they once covered much more (about 50% of total land area), in many different regions and function as habitats for organisms, hydrologic flow modulators, and soil conservers, constituting one of the most important aspects of the Earth's biosphere. Although a forest is classified primarily by trees a forest ecosystem is defined intrinsically with additional species such as fungi.</Italian>
 		<Spanish>[TAB]A forest, also referred to as a wood or the woods and less often as a "wold" (or "weald"), "holt", or "frith" (or "firth"), is an area with a high density of trees. There are many definitions for forest, based on the various criteria. These plant communities cover approximately 9.4% of the Earth's surface (or 30% of total land area), though they once covered much more (about 50% of total land area), in many different regions and function as habitats for organisms, hydrologic flow modulators, and soil conservers, constituting one of the most important aspects of the Earth's biosphere. Although a forest is classified primarily by trees a forest ecosystem is defined intrinsically with additional species such as fungi.</Spanish>
@@ -54,39 +58,43 @@
 		<Tag>TXT_KEY_FEATURE_DENSE_FOREST</Tag>
 		<English>[COLOR_CAT_PROD]Dense Forest[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Floresta Densa</Text>
+			<Text>[COLOR_CAT_PROD]Floresta Densa[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Forêt dense</French>
+		<French>[COLOR_CAT_PROD]Forêt dense[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Dichter Wald[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Foresta fitta[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Bosque denso[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Густой лес[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Sűrű Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_DENSE_FOREST_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Dense forest[COLOR_REVERT] is almost impassable. In the tropics getting through it means using a machete. Travelling in the temperate dense forest takes a lot of time and a sharp axe. A [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneer[\LINK][COLOR_REVERT] can plant dense forests on [COLOR:215:200:150:255][LINK=TERRAIN_PLAINS_FERTILE]plains[\LINK][COLOR_REVERT] terrain.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Floresta densa[COLOR_REVERT] é quase intransponível. Nos trópicos, passar significa usar um facão. Viajar na floresta densa e temperada exige muito tempo e um machado afiado. Um [LINK=PROFESSION_PIONEER]Pioneer[\LINK] pode plantar florestas densas em terrenos de [LINK=TERRAIN_PLAINS_FERTILE]planícies[\LINK].</Portuguese>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Floresta densa[COLOR_REVERT] é quase intransponível. Nos trópicos, passar significa usar um facão. Viajar na floresta densa e temperada exige muito tempo e um machado afiado. Um [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneer[\LINK][COLOR_REVERT] pode plantar florestas densas em terrenos de [COLOR:215:200:150:255][LINK=TERRAIN_PLAINS_FERTILE]planícies[\LINK][COLOR_REVERT].</Portuguese>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Dichter Wald[COLOR_REVERT] is fast unpassierbar. Man braucht eine Machete oder Axt, um voranzukommen. Ein [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pionier[\LINK][COLOR_REVERT] kann dichten Wald auf dem [COLOR:215:200:150:255][LINK=TERRAIN_PLAINS_FERTILE]Ebenen[\LINK][COLOR_REVERT] Terrain anpflanzen. </German>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOREST_TUNDRA</Tag>
 		<English>[COLOR_CAT_PROD]Northern Forest[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Floresta Boreal</Text>
+			<Text>[COLOR_CAT_PROD]Floresta Boreal[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Forêt boréale</French>
+		<French>[COLOR_CAT_PROD]Forêt boréale[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Nordwald[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Foresta boreale[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Bosque boreal[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Северный лес[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Északi Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -94,53 +102,55 @@
 		<Tag>TXT_KEY_FEATURE_ANCIENT_FOREST</Tag>
 		<English>[COLOR_CAT_PROD]Ancient Northern Forest[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Antiga Floresta Boreal</Text>
+			<Text>[COLOR_CAT_PROD]Antiga Floresta Boreal[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Forêt boréale primordiale</French>
+		<French>[COLOR_CAT_PROD]Forêt boréale primordiale[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Alter Nordwald[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Antica foresta boreale[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Bosque boreal primigenio[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Старый северный лес[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Északi Őserdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ANCIENT_FOREST_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Ancient northern forests[COLOR_REVERT] have the world's tallest trees. The old growth there is prized for ship masts. It can be planted on [COLOR:215:200:150:255][LINK=TERRAIN_TAIGA]taiga[\LINK][COLOR_REVERT] terrain by [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]pioneers[\LINK][COLOR_REVERT]  </English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]As antigas florestas boreais[COLOR_REVERT] têm as árvores mais altas do mundo. A vegetação antiga é valorizada pelos mastros dos navios. Pode ser plantada em terreno de [LINK=TERRAIN_TAIGA]taiga[\LINK] por [LINK=PROFESSION_PIONEER]pioneiros[\LINK]  </Portuguese>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]As antigas florestas boreais[COLOR_REVERT] têm as árvores mais altas do mundo. A vegetação antiga é valorizada pelos mastros dos navios. Pode ser plantada em terreno de [COLOR:215:200:150:255][LINK=TERRAIN_TAIGA]taiga[\LINK][COLOR_REVERT] por [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]pioneiros[\LINK][COLOR_REVERT]  </Portuguese>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Alter Nordwald[COLOR_REVERT] kann durch [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioniere[\LINK][COLOR_REVERT] im [COLOR:215:200:150:255][LINK=TERRAIN_TAIGA]Taiga[\LINK][COLOR_REVERT] Gelände angepflanzt werden.</German>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOREST_TUNDRA_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Taigas[COLOR_REVERT], or [COLOR_HIGHLIGHT_TEXT]northern forests[COLOR_REVERT], grow predominantly in high latitudes, though they can be found on high terrain in low latitudes. Your colonists can harvest [COLOR:255:205:40:255][LINK=YIELD_FUR]fur[\LINK][COLOR_REVERT], [COLOR:255:205:40:255][LINK=YIELD_PREMIUM_FUR]premium fur[\LINK][COLOR_REVERT], [COLOR:190:130:70:255][LINK=YIELD_VALUABLE_WOOD]exotic wood[\LINK][COLOR_REVERT] and [COLOR:190:130:70:255][LINK=YIELD_LUMBER]lumber[\LINK][COLOR_REVERT] there.[PARAGRAPH:1]Taiga prevents any other resource on its plot other than [COLOR:190:130:70:255][LINK=YIELD_ORE]ore[\LINK][COLOR_REVERT], unless a bonus resource is present.[COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Lodges[\LINK][COLOR_REVERT] and [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]trapper huts[\LINK][COLOR_REVERT] can be built in taiga. Other improvements remove the taiga.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneers[\LINK][COLOR_REVERT] can plant northern forests on [COLOR:215:200:150:255][LINK=TERRAIN_TUNDRA]tundra[\LINK][COLOR_REVERT] terrain.[PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1]A forest is mainly trees. These plant communities cover approximately 9.4% of the Earth's surface, or 30% of total land area, though they once covered about 50% of the land area. The brief taiga summer is alive with colourful plants and insects, though iceworms nest only in folk songs.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Taigas[COLOR_REVERT], ou [COLOR_HIGHLIGHT_TEXT]florestas boreais[COLOR_REVERT], crescem predominantemente em altas latitudes, embora possam ser encontradas em terrenos elevados em baixas latitudes. Seus colonos podem colher [LINK=YIELD_FUR]peles[\LINK], [LINK=YIELD_PREMIUM_FUR]peles de luxo[\LINK], [LINK=YIELD_VALUABLE_WOOD]madeira exótica[\LINK] e [LINK=YIELD_LUMBER]madeira[\LINK] lá.[PARAGRAPH:1]Taiga impede qualquer outro recurso em seu terreno que não seja [LINK=YIELD_ORE]minério[\LINK], a menos que um recurso bônus seja presente.[LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK] e [LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK] podem ser construídas na taiga. Outras melhorias removem a taiga.[PARAGRAPH:1][LINK=PROFESSION_PIONEER]Pioneiros[\LINK] podem plantar florestas boreais em terreno de [LINK=TERRAIN_TUNDRA]tundra[\LINK].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta é composta principalmente de árvores. Essas comunidades de plantas cobrem aproximadamente 9,4% da superfície da Terra, ou 30% da área total da terra, embora já tenham coberto cerca de 50% da área terrestre. O breve verão da taiga está repleto de plantas e insetos coloridos, embora os vermes do gelo façam ninhos apenas em canções folclóricas.</Portuguese>
-		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]La [COLOR_HIGHLIGHT_TEXT]Taïga[COLOR_REVERT] pousse principalement dans les climats de haute lattitude, bien qu'on puisse également la trouver dans les terrains très élevées de plus basse lattitutde. Le terrain permet de produire de la [LINK=YIELD_FUR]fourrure[\LINK], de la [LINK=YIELD_PREMIUM_FUR]fourrure de qualité[\LINK], du [LINK=YIELD_VALUABLE_WOOD]bois précieux[\LINK] et du [LINK=YIELD_LUMBER]bois de construction[\LINK].[PARAGRAPH:1]La taïga empêche la production de n'importe quelle autre bien à l'exception du [LINK=YIELD_ORE]minerai[\LINK], à part si une ressource bonus y est présente. Des [LINK=IMPROVEMENT_LODGE]abris[\LINK] et des [LINK=IMPROVEMENT_TRAPPER_HUT]Huttes de trappeurs[\LINK] peuvent être construites dans la taïga.[PARAGRAPH:1]Les [LINK=PROFESSION_PIONEER]pionniers[\LINK] peuvent planter de la taïga sur les terrains de [LINK=TERRAIN_TUNDRA]Tundra[\LINK].[PARAGRAPH:2][BOLD]Contexte :[\BOLD][PARAGRAPH:1]La taïga ou forêt boréale est l'un des principaux biomes terrestres. Fortement liée au climat subarctique, elle consiste en une formation végétale de type forestière parcourue par un vaste réseau lacustre résultant de l'érosion fluvioglaciaire. Sa végétation a la particularité d'être formée d'une majorité de conifères adaptés au froid (pins, épicéas, mélèzes et sapins), associée à un mélange de feuillus principalement composé de bouleaux, d'aulnes, de saules et de peupliers. Véritable désert humain, la taïga est la plus vaste continuité boisée de la planète et occupe à elle seule 10 % des terres émergées. Elle couvre la majorité des territoires intérieurs de l'Alaska, du Canada, de la Scandinavie, de la Finlande et de la Russie.</French>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Taigas[COLOR_REVERT], ou [COLOR_HIGHLIGHT_TEXT]florestas boreais[COLOR_REVERT], crescem predominantemente em altas latitudes, embora possam ser encontradas em terrenos elevados em baixas latitudes. Seus colonos podem colher [COLOR:255:205:40:255][LINK=YIELD_FUR]peles[\LINK][COLOR_REVERT], [COLOR:255:205:40:255][LINK=YIELD_PREMIUM_FUR]peles de luxo[\LINK][COLOR_REVERT], [COLOR:190:130:70:255][LINK=YIELD_VALUABLE_WOOD]madeira exótica[\LINK][COLOR_REVERT] e [COLOR:190:130:70:255][LINK=YIELD_LUMBER]madeira[\LINK][COLOR_REVERT] lá.[PARAGRAPH:1]Taiga impede qualquer outro recurso em seu terreno que não seja [COLOR:190:130:70:255][LINK=YIELD_ORE]minério[\LINK][COLOR_REVERT], a menos que um recurso bônus seja presente.[COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK][COLOR_REVERT] e [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK][COLOR_REVERT] podem ser construídas na taiga. Outras melhorias removem a taiga.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneiros[\LINK][COLOR_REVERT] podem plantar florestas boreais em terreno de [COLOR:215:200:150:255][LINK=TERRAIN_TUNDRA]tundra[\LINK][COLOR_REVERT].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta é composta principalmente de árvores. Essas comunidades de plantas cobrem aproximadamente 9,4% da superfície da Terra, ou 30% da área total da terra, embora já tenham coberto cerca de 50% da área terrestre. O breve verão da taiga está repleto de plantas e insetos coloridos, embora os vermes do gelo façam ninhos apenas em canções folclóricas.</Portuguese>
+		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]La [COLOR_HIGHLIGHT_TEXT]Taïga[COLOR_REVERT] pousse principalement dans les climats de haute lattitude, bien qu'on puisse également la trouver dans les terrains très élevées de plus basse lattitutde. Le terrain permet de produire de la [COLOR:255:205:40:255][LINK=YIELD_FUR]fourrure[\LINK][COLOR_REVERT], de la [COLOR:255:205:40:255][LINK=YIELD_PREMIUM_FUR]fourrure de qualité[\LINK][COLOR_REVERT], du [COLOR:190:130:70:255][LINK=YIELD_VALUABLE_WOOD]bois précieux[\LINK][COLOR_REVERT] et du [COLOR:190:130:70:255][LINK=YIELD_LUMBER]bois de construction[\LINK][COLOR_REVERT].[PARAGRAPH:1]La taïga empêche la production de n'importe quelle autre bien à l'exception du [COLOR:190:130:70:255][LINK=YIELD_ORE]minerai[\LINK][COLOR_REVERT], à part si une ressource bonus y est présente. Des [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]abris[\LINK][COLOR_REVERT] et des [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]Huttes de trappeurs[\LINK][COLOR_REVERT] peuvent être construites dans la taïga.[PARAGRAPH:1]Les [COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]pionniers[\LINK][COLOR_REVERT] peuvent planter de la taïga sur les terrains de [COLOR:215:200:150:255][LINK=TERRAIN_TUNDRA]Tundra[\LINK][COLOR_REVERT].[PARAGRAPH:2][BOLD]Contexte :[\BOLD][PARAGRAPH:1]La taïga ou forêt boréale est l'un des principaux biomes terrestres. Fortement liée au climat subarctique, elle consiste en une formation végétale de type forestière parcourue par un vaste réseau lacustre résultant de l'érosion fluvioglaciaire. Sa végétation a la particularité d'être formée d'une majorité de conifères adaptés au froid (pins, épicéas, mélèzes et sapins), associée à un mélange de feuillus principalement composé de bouleaux, d'aulnes, de saules et de peupliers. Véritable désert humain, la taïga est la plus vaste continuité boisée de la planète et occupe à elle seule 10 % des terres émergées. Elle couvre la majorité des territoires intérieurs de l'Alaska, du Canada, de la Scandinavie, de la Finlande et de la Russie.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Taiga[COLOR_REVERT], hier auch [COLOR_HIGHLIGHT_TEXT]Nordwald[COLOR_REVERT] genannt, wächst in nördlichen Breitengraden, aber auch gelegentlich in höheren Lagen der gemässigten Breitengrade. Die Kolonisten können dort [COLOR:255:205:40:255][LINK=YIELD_FUR]Pelze[\LINK][COLOR_REVERT] oder [COLOR:255:205:40:255][LINK=YIELD_PREMIUM_FUR]Hochwertige Pelze[\LINK][COLOR_REVERT] gewinnen und [COLOR:190:130:70:255][LINK=YIELD_LUMBER]Holz[\LINK][COLOR_REVERT] schlagen. Zur Gewinnung anderer Rohstoffe ist Taiga sehr schlecht geeignet. Es können [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Holzfällerhütten[\LINK][COLOR_REVERT] und [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]Jagdhütten[\LINK][COLOR_REVERT] in der Taiga gebaut werden. Andere Geländeverbesserungen entfernen den Wald.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioniere[\LINK][COLOR_REVERT] können neue Nordwälder in der [COLOR:215:200:150:255][LINK=TERRAIN_TUNDRA]Tundra[\LINK][COLOR_REVERT] anpflanzen.[PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Unter einem Wald versteht man ein Gebiet mit stark ausgeprägtem Baumbewuchs verschiendensten Alters. Die Dichte und die Baumarten und Pflanzenarten variieren von Region zu Region.</German>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ICE</Tag>
 		<English>[COLOR_WARNING_TEXT]Polar Ice[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Gelo Polar</Text>
+			<Text>[COLOR_WARNING_TEXT]Gelo Polar[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Banquise</French>
+		<French>[COLOR_WARNING_TEXT]Banquise[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_WARNING_TEXT]Polareis[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
 		<Italian>
-			<Text>Ghiaccio:Ghiacci</Text>
+			<Text>[COLOR_WARNING_TEXT]Ghiaccio[COLOR_REVERT]:[COLOR_WARNING_TEXT]Ghiacci[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0:1</Plural>
 		</Italian>
 		<Spanish>
-			<Text>Hielo:Hielos</Text>
+			<Text>[COLOR_WARNING_TEXT]Hielo[COLOR_REVERT]:[COLOR_WARNING_TEXT]Hielos[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
@@ -158,12 +168,12 @@
 		<Tag>TXT_KEY_FEATURE_JUNGLE</Tag>
 		<English>[COLOR_CAT_PROD]Jungle[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Selva</Text>
+			<Text>[COLOR_CAT_PROD]Selva[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
 		<French>
-			<Text>Jungle</Text>
+			<Text>[COLOR_CAT_PROD]Jungle[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</French>
@@ -173,12 +183,12 @@
 			<Plural>0</Plural>
 		</German>
 		<Italian>
-			<Text>Giungla:Giungle</Text>
+			<Text>[COLOR_CAT_PROD]Giungla[COLOR_REVERT]:[COLOR_CAT_PROD]Giungle[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Italian>
 		<Spanish>
-			<Text>Selva:Selvas</Text>
+			<Text>[COLOR_CAT_PROD]Selva[COLOR_REVERT]:[COLOR_CAT_PROD]Selvas[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
@@ -188,7 +198,7 @@
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_JUNGLE_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Jungles[COLOR_REVERT] grow in tropical latitudes, and your colonists can harvest [COLOR:255:205:40:255][LINK=YIELD_COCOA_FRUITS]cocoa pods[\LINK][COLOR_REVERT] there, as well as [COLOR:190:130:70:255][LINK=YIELD_VALUABLE_WOOD]exotic wood[\LINK][COLOR_REVERT]. [COLOR:190:130:70:255][LINK=YIELD_LUMBER]Lumber[\LINK][COLOR_REVERT] is also found in jungles.[PARAGRAPH:1]Unlike forests, [COLOR_UNIT_TEXT][LINK=PROFESSION_FARMER]farmers[\LINK][COLOR_REVERT] can grow a little [COLOR:110:220:80:255][LINK=YIELD_FOOD]food[\LINK][COLOR_REVERT] in jungles if the underlying terrain is capable of producing at least 3 food. [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Lodges[\LINK][COLOR_REVERT] and [COLOR:110:220:80:255][LINK=IMPROVEMENT_FRUIT_PLANTATION]fruits plantations[\LINK][COLOR_REVERT] can be built in jungles. Other construction removes the jungle.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneers[\LINK][COLOR_REVERT] can plant jungles on both [COLOR:215:200:150:255][LINK=TERRAIN_MARSH]marsh[\LINK][COLOR_REVERT] and [COLOR:215:200:150:255][LINK=TERRAIN_SAVANNAH]savanna[\LINK][COLOR_REVERT] terrain.[PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1]Jungle or tropical forest refers to the dense, impenetrable tropical rainforest biome luxuriant with animal and plant life. The term "jungle" is a synonym for tropical rainforest.[PARAGRAPH:1]The northwest Pacific coast of North America also has the characteristic rainfall and plant growth to qualify as the world's only temperate jungle.[PARAGRAPH:1]The word "jungle" originates from the Sanskrit word "jangala" which in India referred to uncultivated land. Although the Sanskrit word refers to "dry land", it has been suggested that an Anglo-Indian misinterpretation led to its use for a dense "tangled thicket". while others have argued that a cognate word in Urdu did refer to forests. The term is prevalent in many languages of South Asia, and on the Iranian plateau, particularly in Bangla, Hindi, Marathi, Urdu, Punjabi and Persian.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Selvas[COLOR_REVERT] crescem em latitudes tropicais, e seus colonos podem colher [LINK=YIELD_COCOA_FRUITS]vagens de cacau[\LINK] lá, bem como [LINK=YIELD_VALUABLE_WOOD]madeira exótica[\LINK]. [LINK=YIELD_LUMBER]A madeira[\LINK] também é encontrada nas selvas.[PARAGRAPH:1]Ao contrário das florestas, os [LINK=PROFESSION_FARMER]agricultores[\LINK] podem cultivar um pouco de [LINK=YIELD_FOOD]comida[\LINK] nas selvas se o terreno subjacente for capaz de produzir pelo menos 3 alimentos. [LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK] e [LINK=IMPROVEMENT_FRUIT_PLANTATION]plantações de frutas[\LINK] podem ser construídas em selvas. Outras construções removem a selva.[PARAGRAPH:1][LINK=PROFESSION_PIONEER]Pioneiros[\LINK] podem plantar selvas em terrenos de [LINK=TERRAIN_MARSH]pântano[\LINK] e de [LINK=TERRAIN_SAVANNAH]savana[\LINK].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Selva ou floresta tropical refere-se ao tropical denso e impenetrável bioma de floresta tropical exuberante com vida animal e vegetal. O termo "selva" é sinônimo de floresta tropical.[PARAGRAPH:1]A costa noroeste do Pacífico da América do Norte também tem chuvas e crescimento de plantas característicos para se qualificar como a única selva temperada do mundo.[PARAGRAPH:1]A palavra "selva" se origina da palavra sânscrita "jangala", que na Índia se referia a terras não cultivadas. Embora a palavra sânscrita se refira a "terra seca", foi sugerido que uma má interpretação anglo-indiana levou ao seu uso para um denso "matagal emaranhado". enquanto outros argumentaram que uma palavra cognata em urdu se referia a florestas. O termo prevalece em muitas línguas do Sul da Ásia e no planalto iraniano, particularmente em bangla, hindi, marata, urdu, punjabi e persa.</Portuguese>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Selvas[COLOR_REVERT] crescem em latitudes tropicais, e seus colonos podem colher [COLOR:255:205:40:255][LINK=YIELD_COCOA_FRUITS]vagens de cacau[\LINK][COLOR_REVERT] lá, bem como [COLOR:190:130:70:255][LINK=YIELD_VALUABLE_WOOD]madeira exótica[\LINK][COLOR_REVERT]. [COLOR:190:130:70:255][LINK=YIELD_LUMBER]A madeira[\LINK][COLOR_REVERT] também é encontrada nas selvas.[PARAGRAPH:1]Ao contrário das florestas, os [COLOR_UNIT_TEXT][LINK=PROFESSION_FARMER]agricultores[\LINK][COLOR_REVERT] podem cultivar um pouco de [COLOR:110:220:80:255][LINK=YIELD_FOOD]comida[\LINK][COLOR_REVERT] nas selvas se o terreno subjacente for capaz de produzir pelo menos 3 alimentos. [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK][COLOR_REVERT] e [COLOR:110:220:80:255][LINK=IMPROVEMENT_FRUIT_PLANTATION]plantações de frutas[\LINK][COLOR_REVERT] podem ser construídas em selvas. Outras construções removem a selva.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneiros[\LINK][COLOR_REVERT] podem plantar selvas em terrenos de [COLOR:215:200:150:255][LINK=TERRAIN_MARSH]pântano[\LINK][COLOR_REVERT] e de [COLOR:215:200:150:255][LINK=TERRAIN_SAVANNAH]savana[\LINK][COLOR_REVERT].[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Selva ou floresta tropical refere-se ao tropical denso e impenetrável bioma de floresta tropical exuberante com vida animal e vegetal. O termo "selva" é sinônimo de floresta tropical.[PARAGRAPH:1]A costa noroeste do Pacífico da América do Norte também tem chuvas e crescimento de plantas característicos para se qualificar como a única selva temperada do mundo.[PARAGRAPH:1]A palavra "selva" se origina da palavra sânscrita "jangala", que na Índia se referia a terras não cultivadas. Embora a palavra sânscrita se refira a "terra seca", foi sugerido que uma má interpretação anglo-indiana levou ao seu uso para um denso "matagal emaranhado". enquanto outros argumentaram que uma palavra cognata em urdu se referia a florestas. O termo prevalece em muitas línguas do Sul da Ásia e no planalto iraniano, particularmente em bangla, hindi, marata, urdu, punjabi e persa.</Portuguese>
 		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]La jungle désigne les forêts de feuillus humides tropicales et subtropicales ou les forêts tropicales humides constituent un biome des zones intertropicales caractérisé par une formation végétale arborée haute et dense ainsi qu'un climat chaud et très humide.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Dschungel[COLOR_REVERT] wächst in tropischen Breitengraden. Ihre Kolonisten können dort [COLOR:255:205:40:255][LINK=YIELD_COCOA_FRUITS]Kakaofrüchte[\LINK][COLOR_REVERT] ernten, aber auch [COLOR:190:130:70:255][LINK=YIELD_VALUABLE_WOOD]Edelholz[\LINK][COLOR_REVERT] schlagen. Normales [COLOR:190:130:70:255][LINK=YIELD_LUMBER]Holz[\LINK][COLOR_REVERT] ist im Dschungel natürlich ebenfalls vorhanden.[PARAGRAPH:1]Im Gegensatz zu anderen Wäldern, kann im Dschungel auch [COLOR:110:220:80:255][LINK=YIELD_FOOD]Nahrung[\LINK][COLOR_REVERT] geerntet werden, wenn das zugrunde liegende Gelände mindestens 3 Nahrung erzeugt. Im Dschungel können [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Holzfällerhütten[\LINK][COLOR_REVERT] und [COLOR:110:220:80:255][LINK=IMPROVEMENT_FRUIT_PLANTATION]Obstplantagen gebaut werden[\LINK][COLOR_REVERT]. Der Bau einer anderen Geländeverbesserung entfernt den Dschungel.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioniere[\LINK][COLOR_REVERT] können in [COLOR:215:200:150:255][LINK=TERRAIN_MARSH]Sümpfen[\LINK][COLOR_REVERT] and [COLOR:215:200:150:255][LINK=TERRAIN_SAVANNAH]Savannen[\LINK][COLOR_REVERT] neuen Dschungel anpflanzen.[PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Dschungel oder Tropischer Wald bezieht sich aufgrund seiner Dichte auf einen mehr oder weniger undurchdringlichen Regenwald mit einer Vielzahl von Pflanzen und Tieren.</German>
 	</TEXT>
@@ -196,16 +206,18 @@
 		<Tag>TXT_KEY_FEATURE_MANGROVE</Tag>
 		<English>[COLOR_CAT_PROD]Mangroves[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Manguezais</Text>
+			<Text>[COLOR_CAT_PROD]Manguezais[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Mangrove</French>
+		<French>[COLOR_CAT_PROD]Mangrove[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Mangroven[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Mangrovie[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Manglares[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Манговые заросли[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Mangroveerdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -219,16 +231,18 @@
 		<Tag>TXT_KEY_FEATURE_TROPICAL_GROVES</Tag>
 		<English>[COLOR_CAT_FOOD]Tropical Grove[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Bosque Tropical</Text>
+			<Text>[COLOR_CAT_FOOD]Bosque Tropical[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Bosquet tropical:Bosquets tropicaux</French>
+		<French>[COLOR_CAT_FOOD]Bosquet tropical[COLOR_REVERT]:[COLOR_CAT_FOOD]Bosquets tropicaux[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Tropischer Hain[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Boschetto tropicale[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Arboleda tropical[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Тропическая роща[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Trópusi Liget[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -242,16 +256,18 @@
 		<Tag>TXT_KEY_FEATURE_TAR_PIT</Tag>
 		<English>[COLOR_WARNING_TEXT]Tar Pit[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Poço de Alcatrão</Text>
+			<Text>[COLOR_WARNING_TEXT]Poço de Alcatrão[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Goudron</French>
+		<French>[COLOR_WARNING_TEXT]Goudron[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_WARNING_TEXT]Teergrube[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_WARNING_TEXT]Pozza di catrame[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Pozo de alquitrán[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Битумная яма[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Kátránygödör[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -265,16 +281,18 @@
 		<Tag>TXT_KEY_FEATURE_SALT_PAN</Tag>
 		<English>[COLOR_CAT_GOLD]Salt Desert[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Deserto de Sal</Text>
+			<Text>[COLOR_CAT_GOLD]Deserto de Sal[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Désert salin</French>
+		<French>[COLOR_CAT_GOLD]Désert salin[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_GOLD]Salzwüste[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_GOLD]Deserto di sale[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_GOLD]Desierto de sal[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Соляная пустыня[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_GOLD]Sósivatag[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -288,16 +306,18 @@
 		<Tag>TXT_KEY_FEATURE_SALT_DRAINAGE</Tag>
 		<English>[COLOR_CAT_GOLD]Salt Water Pools[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Piscinas de Água Salgada</Text>
+			<Text>[COLOR_CAT_GOLD]Piscinas de Água Salgada[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>1</Plural>
 		</Portuguese>
-		<French>Marais salant naturel</French>
+		<French>[COLOR_CAT_GOLD]Marais salant naturel[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_GOLD]Salzwassertümpel[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_GOLD]Pozze di acqua salata[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_GOLD]Charcas de agua salada[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Солончаки[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_GOLD]Sós Medencék[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -311,16 +331,18 @@
 		<Tag>TXT_KEY_FEATURE_FLOOD_PLAINS</Tag>
 		<English>[COLOR_CAT_FOOD]Fertile Flood Plains[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Planícies Inundáveis Férteis</Text>
+			<Text>[COLOR_CAT_FOOD]Planícies Inundáveis Férteis[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>1</Plural>
 		</Portuguese>
-		<French>Plaine d'inondation</French>
+		<French>[COLOR_CAT_FOOD]Plaine d'inondation[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Fruchtbares Schwemmland[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Pianura alluvionale fertile[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Llanura aluvial fértil[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Плодородные поймы[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Termékeny Ártér[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -334,16 +356,18 @@
 		<Tag>TXT_KEY_FEATURE_CRATER</Tag>
 		<English>[COLOR_CAT_TERRAIN]Meteor Crater[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Cratera do Meteoro</Text>
+			<Text>[COLOR_CAT_TERRAIN]Cratera do Meteoro[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Cartère de météorite</French>
+		<French>[COLOR_CAT_TERRAIN]Cratère de météorite[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_TERRAIN]Meteoritenkrater[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_TERRAIN]Cratere meteoritico[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Cráter de meteorito[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Метеоритный кратер[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Meteorkráter[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -357,16 +381,18 @@
 		<Tag>TXT_KEY_FEATURE_REMARKABLE_MOUNTAIN</Tag>
 		<English>[COLOR_CAT_HILLS]Remarkable high mountain[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Montanha Intransponível</Text>
+			<Text>[COLOR_CAT_HILLS]Montanha Intransponível[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Montagne infranchissable</French>
+		<French>[COLOR_CAT_HILLS]Montagne infranchissable[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_HILLS]Außergewöhnlich hoher Berg[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_HILLS]Montagna invalicabile[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_HILLS]Montaña infranqueable[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_HILLS]Высокогорный пик[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_HILLS]Különleges magas hegy[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -381,16 +407,18 @@
 		<Tag>TXT_KEY_FEATURE_ROCK_FORMATIONS_DESERT</Tag>
 		<English>[COLOR_CAT_TERRAIN]Rock Formation (Desert)[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Formação Rochosa (Deserto)</Text>
+			<Text>[COLOR_CAT_TERRAIN]Formação Rochosa (Deserto)[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Formation rocheuse (Désert)</French>
+		<French>[COLOR_CAT_TERRAIN]Formation rocheuse (Désert)[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_TERRAIN]Felsenformation (Wüste)[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_TERRAIN]Formazione rocciosa (deserto)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Formación rocosa (desierto)[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Скальные образования (пустыня)[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Sziklaalakzat (Sivatag)[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -404,16 +432,18 @@
 		<Tag>TXT_KEY_FEATURE_ROCK_FORMATIONS_TEMPERATE</Tag>
 		<English>[COLOR_CAT_TERRAIN]Rock Formation (Temperate)[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Formação Rochosa (Temperada)</Text>
+			<Text>[COLOR_CAT_TERRAIN]Formação Rochosa (Temperada)[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Formation rocheuse (tempérée)</French>
+		<French>[COLOR_CAT_TERRAIN]Formation rocheuse (tempérée)[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_TERRAIN]Felsenformation (Gemäßigt)[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_TERRAIN]Formazione rocciosa (temperata)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Formación rocosa (templada)[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Скальные образования (умеренный климат)[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Sziklaalakzat (Mérsékelt)[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -427,16 +457,18 @@
 		<Tag>TXT_KEY_FEATURE_ROCK_FORMATIONS_POLAR</Tag>
 		<English>[COLOR_CAT_TERRAIN]Rock Formation (Polar)[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Formação Rochosa (Polar)</Text>
+			<Text>[COLOR_CAT_TERRAIN]Formação Rochosa (Polar)[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Formation rocheuse (polaire)</French>
+		<French>[COLOR_CAT_TERRAIN]Formation rocheuse (polaire)[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_TERRAIN]Felsenformation (Polar)[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_TERRAIN]Formazione rocciosa (polare)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Formación rocosa (polar)[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Скальные образования (полярные)[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Sziklaalakzat (Sarki)[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -450,23 +482,23 @@
 		<Tag>TXT_KEY_FEATURE_LIGHT_FOREST</Tag>
 		<English>[COLOR_CAT_PROD]Light Forest[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Floresta Clara</Text>
+			<Text>[COLOR_CAT_PROD]Floresta Clara[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
 		<French>
-			<Text>Forêt clairsemée:Forêts clairsemées</Text>
+			<Text>[COLOR_CAT_PROD]Forêt clairsemée[COLOR_REVERT]:[COLOR_CAT_PROD]Forêts clairsemées[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</French>
 		<German>[COLOR_CAT_PROD]Buschland[COLOR_REVERT]</German>
 		<Italian>
-			<Text>Foresta rada</Text>
+			<Text>[COLOR_CAT_PROD]Foresta rada[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Italian>
 		<Spanish>
-			<Text>Bosque disperso:Bosques dispersos</Text>
+			<Text>[COLOR_CAT_PROD]Bosque disperso[COLOR_REVERT]:[COLOR_CAT_PROD]Bosques dispersos[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
@@ -476,7 +508,7 @@
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_LIGHT_FOREST_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Light forest[COLOR_REVERT] can grow in all latitudes. It slightly increases the production of [COLOR:255:205:40:255][LINK=YIELD_FUR]fur[\LINK][COLOR_REVERT] and [COLOR:190:130:70:255][LINK=YIELD_LUMBER]lumber[\LINK][COLOR_REVERT] on its plot, but also keeps all the other yields the plot has due to its base terrain, albeit in reduced numbers.[PARAGRAPH:1][COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Lodges[\LINK][COLOR_REVERT] and [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]trapper huts[\LINK][COLOR_REVERT] can be built in light forests. Other improvements remove the forest.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneers[\LINK][COLOR_REVERT] cannot plant light forests. Once they're gone, they're gone forever.[PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1]A forest is an area where trees predominate. Forests cover 9.4% of the Earth's surface or 30% of total land area. They once covered much more, about 50% of total land area. They are rich habitats for organisms, hydrologic flow modulators and soil conservers, constituting one of the most important aspects of the Earth's biosphere. A forest ecosystem includes additional species such as fungi.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]A floresta clara[COLOR_REVERT] pode crescer em todas as latitudes. Aumenta ligeiramente a produção de [LINK=YIELD_FUR]peles[\LINK] e [LINK=YIELD_LUMBER]madeira[\LINK] em seu terreno, mas também mantém todos os outros recursos que o terreno tem devido ao seu terreno base, embora em números reduzidos.[PARAGRAPH:1][LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK] e [LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK] podem ser construídas em florestas leves. Outras melhorias removem a floresta.[PARAGRAPH:1][LINK=PROFESSION_PIONEER]Pioneiros[\LINK] não podem plantar florestas leves. Depois que eles desaparecem, eles desaparecem para sempre.[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta é uma área onde predominam árvores. As florestas cobrem 9,4% da superfície da Terra ou 30% da área total da terra. Antigamente, eles cobriam muito mais, cerca de 50% da área total do terreno. São habitats ricos para organismos, moduladores de fluxo hidrológico e conservadores de solo, constituindo um dos aspectos mais importantes da biosfera terrestre. Um ecossistema florestal inclui espécies adicionais, como fungos.</Portuguese>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]A floresta clara[COLOR_REVERT] pode crescer em todas as latitudes. Aumenta ligeiramente a produção de [COLOR:255:205:40:255][LINK=YIELD_FUR]peles[\LINK][COLOR_REVERT] e [COLOR:190:130:70:255][LINK=YIELD_LUMBER]madeira[\LINK][COLOR_REVERT] em seu terreno, mas também mantém todos os outros recursos que o terreno tem devido ao seu terreno base, embora em números reduzidos.[PARAGRAPH:1][COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Alojamentos[\LINK][COLOR_REVERT] e [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]cabanas de caçadores[\LINK][COLOR_REVERT] podem ser construídas em florestas leves. Outras melhorias removem a floresta.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioneiros[\LINK][COLOR_REVERT] não podem plantar florestas leves. Depois que eles desaparecem, eles desaparecem para sempre.[PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma floresta é uma área onde predominam árvores. As florestas cobrem 9,4% da superfície da Terra ou 30% da área total da terra. Antigamente, eles cobriam muito mais, cerca de 50% da área total do terreno. São habitats ricos para organismos, moduladores de fluxo hidrológico e conservadores de solo, constituindo um dos aspectos mais importantes da biosfera terrestre. Um ecossistema florestal inclui espécies adicionais, como fungos.</Portuguese>
 		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]Une forêt ou un massif forestier est une étendue boisée, relativement grande, constituée d'un ou plusieurs peuplements d'arbres et d'espèces associées. Un boisement de faible étendue est dit bois, boqueteau ou bosquet selon son importance. Les définitions de la forêt sont nombreuses en fonction des latitudes et des usages.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Buschland[COLOR_REVERT] und lichte Wälder wachsen in allen Breitengraden. Die Kolonisten können dort ein wenig [COLOR:255:205:40:255][LINK=YIELD_FUR]Felle[\LINK][COLOR_REVERT] gewinnen und auch etwas[COLOR:190:130:70:255][LINK=YIELD_LUMBER]Holz[\LINK][COLOR_REVERT] schlagen. Die Gewinnung anderer Rohstoffe wird durch Buschland nur leicht behindert. Es können [COLOR:190:130:70:255][LINK=IMPROVEMENT_LODGE]Holzfällerhütten[\LINK][COLOR_REVERT] und [COLOR:255:205:40:255][LINK=IMPROVEMENT_TRAPPER_HUT]Jagdhütten[\LINK][COLOR_REVERT] im Buschland gebaut werden. Andere Geländeverbesserungen entfernen den Wald.[PARAGRAPH:1][COLOR_UNIT_TEXT][LINK=PROFESSION_PIONEER]Pioniere[\LINK][COLOR_REVERT] können kein neues Buschland pflanzen.[PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Unter einem Wald versteht man ein Gebiet mit stark ausgeprägtem Baumbewuchs verschiendensten Alters. Die Dichte und die Baumarten und Pflanzenarten variieren von Region zu Region.</German>
 	</TEXT>
@@ -484,16 +516,18 @@
 		<Tag>TXT_KEY_FEATURE_SWAMP</Tag>
 		<English>[COLOR_CAT_TERRAIN]Swamp[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Pântano</Text>
+			<Text>[COLOR_CAT_TERRAIN]Pântano[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Marais</French>
+		<French>[COLOR_CAT_TERRAIN]Marais[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_TERRAIN]Sumpf[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_TERRAIN]Acquitrino[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Pantano[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Трясина[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Láp[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -507,16 +541,18 @@
 		<Tag>TXT_KEY_FEATURE_BOG</Tag>
 		<English>[COLOR_CAT_TERRAIN]Bog[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Turfeira</Text>
+			<Text>[COLOR_CAT_TERRAIN]Turfeira[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Fondrière</French>
+		<French>[COLOR_CAT_TERRAIN]Fondrière[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_TERRAIN]Moorpflanzen[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_TERRAIN]Torbiera naturale[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_TERRAIN]Ciénaga[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Топь[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Tőzegláp[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -530,16 +566,18 @@
 		<Tag>TXT_KEY_FEATURE_BARREL_CACTUS</Tag>
 		<English>[COLOR_CAT_FOOD]Barrel Cactus Field[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Campo de Cactos de Barril</Text>
+			<Text>[COLOR_CAT_FOOD]Campo de Cactos de Barril[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Champ de cactus</French>
+		<French>[COLOR_CAT_FOOD]Champ de cactus[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Kugelkaktusfeld[COLOR_REVERT]</Text>
 			<Gender>Neuter</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Campo di cactus a botte[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Campo de cactus de barril[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Поле бочковых кактусов[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Hordókaktusz-mező[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -553,16 +591,18 @@
 		<Tag>TXT_KEY_FEATURE_CACTUS_TREES</Tag>
 		<English>[COLOR_CAT_FOOD]Cactus Trees[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Cactos</Text>
+			<Text>[COLOR_CAT_FOOD]Cactos[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>1</Plural>
 		</Portuguese>
-		<French>Cactus géant</French>
+		<French>[COLOR_CAT_FOOD]Cactus géant[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Kaktusbäume[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>1</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Cactus giganti[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Cactus gigantes[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Кактусовые деревья[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Kaktuszfák[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -576,16 +616,18 @@
 		<Tag>TXT_KEY_FEATURE_LICHEN</Tag>
 		<English>[COLOR_CAT_FOOD]Lichen[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Líquen</Text>
+			<Text>[COLOR_CAT_FOOD]Líquen[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Lichen</French>
+		<French>[COLOR_CAT_FOOD]Lichen[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Flechten[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>1</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Licheni[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Liquen[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Лишайник[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Zuzmó[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -599,16 +641,18 @@
 		<Tag>TXT_KEY_FEATURE_MOSS</Tag>
 		<English>[COLOR_CAT_FOOD]Moss[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Musgo</Text>
+			<Text>[COLOR_CAT_FOOD]Musgo[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Mousse</French>
+		<French>[COLOR_CAT_FOOD]Mousse[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Moos[COLOR_REVERT]</Text>
 			<Gender>Neuter</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Muschio[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Musgo[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Мох[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Moha[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -622,16 +666,18 @@
 		<Tag>TXT_KEY_FEATURE_THICKET</Tag>
 		<English>[COLOR_CAT_PROD]Thicket[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Arvoredo</Text>
+			<Text>[COLOR_CAT_PROD]Arvoredo[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Bosquet</French>
+		<French>[COLOR_CAT_PROD]Bosquet[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Dickicht[COLOR_REVERT]</Text>
 			<Gender>Neuter</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Macchia[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Maleza[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Заросли[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Bozótos[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -645,12 +691,12 @@
 		<Tag>TXT_KEY_FEATURE_STORM</Tag>
 		<English>[COLOR_WARNING_TEXT]Storm[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Tempestade</Text>
+			<Text>[COLOR_WARNING_TEXT]Tempestade[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
 		<French>
-			<Text>Tempête</Text>
+			<Text>[COLOR_WARNING_TEXT]Tempête[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</French>
@@ -659,23 +705,15 @@
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
-		<Italian>
-			<Text>Tempesta:Tempesta</Text>
-			<Gender>Female</Gender>
-			<Plural>0:1</Plural>
-		</Italian>
-		<Spanish>
-			<Text>tormenta:tormenta</Text>
-			<Gender>Female</Gender>
-			<Plural>0:1</Plural>
-		</Spanish>
+		<Italian>[COLOR_WARNING_TEXT]Tempesta[COLOR_REVERT]:[COLOR_WARNING_TEXT]Tempeste[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Tormenta[COLOR_REVERT]:[COLOR_WARNING_TEXT]Tormentas[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Шторм[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Vihar[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_STORM_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Storms[COLOR_REVERT] take many movement points to get through and, on top of that, damage your ships. You want to avoid these weather systems. They occur only on [COLOR:215:200:150:255][LINK=TERRAIN_OCEAN]ocean[\LINK][COLOR_REVERT] tiles, so on [COLOR:215:200:150:255][LINK=TERRAIN_COAST]coast[\LINK][COLOR_REVERT] or [COLOR_HIGHLIGHT_TEXT]fresh water lake[COLOR_REVERT] tiles you'll be safe from them.[PARAGRAPH:1]Storms can never destroy a ship, but they can weaken it severely. For more information, see [LINK=CONCEPT_WINDS_AND_STORMS]Winds and Storms[\LINK][PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1]A storm is any disturbed state of an astronomical body's atmosphere especially affecting its surface, and strongly implying severe weather. It may be marked by strong wind, hail, thunder and/or lightning (a thunderstorm), heavy precipitation (snowstorm, rainstorm), heavy freezing rain (ice storm), strong winds (tropical cyclone, windstorm), or wind transporting some substance through the atmosphere as in a dust storm, blizzard or sandstorm. Storms destroy lives and property through storm surge, heavy rain flooding roads and homes, lightning, wildfires, and vertical wind shear. However heavy rainfall can alleviate drought. Heavy snowfall is good for skiing and snowboarding.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Tempestades[COLOR_REVERT] exigem muitos pontos de movimento para passar e, além disso, danificam seus navios. Você deseja evitar esses sistemas climáticos. Eles ocorrem apenas em lotes de [LINK=TERRAIN_OCEAN]oceano[\LINK], portanto, em lotes de [LINK=TERRAIN_COAST]costa[\LINK] ou [COLOR_HIGHLIGHT_TEXT]lago de água doce[COLOR_REVERT] você estará a salvo deles.[PARAGRAPH:1]Tempestades nunca podem destruir um navio, mas podem enfraquecê-lo severamente. Para obter mais informações, consulte [LINK=CONCEPT_WINDS_AND_STORMS]Ventos e tempestades[\LINK][PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma tempestade é qualquer estado perturbado da atmosfera de um corpo astronômico, afetando especialmente sua superfície e implicando fortemente em clima severo. Pode ser marcada por vento forte, granizo, trovões e/ou relâmpagos (tempestade), precipitação forte (tempestade de neve, tempestade de chuva), chuva forte e congelante (tempestade de gelo), ventos fortes (ciclone tropical, tempestade de vento) ou vento transportando alguma substância através da atmosfera como em uma tempestade de poeira, nevasca ou tempestade de areia. As tempestades destroem vidas e propriedades através de tempestades, fortes chuvas que inundam estradas e casas, relâmpagos, incêndios florestais e cisalhamento vertical do vento. No entanto, chuvas fortes podem aliviar a seca. A forte nevasca é boa para esquiar e praticar snowboard.</Portuguese>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Tempestades[COLOR_REVERT] exigem muitos pontos de movimento para passar e, além disso, danificam seus navios. Você deseja evitar esses sistemas climáticos. Eles ocorrem apenas em lotes de [COLOR:215:200:150:255][LINK=TERRAIN_OCEAN]oceano[\LINK][COLOR_REVERT], portanto, em lotes de [COLOR:215:200:150:255][LINK=TERRAIN_COAST]costa[\LINK][COLOR_REVERT] ou [COLOR_HIGHLIGHT_TEXT]lago de água doce[COLOR_REVERT] você estará a salvo deles.[PARAGRAPH:1]Tempestades nunca podem destruir um navio, mas podem enfraquecê-lo severamente. Para obter mais informações, consulte [LINK=CONCEPT_WINDS_AND_STORMS]Ventos e tempestades[\LINK][PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1]Uma tempestade é qualquer estado perturbado da atmosfera de um corpo astronômico, afetando especialmente sua superfície e implicando fortemente em clima severo. Pode ser marcada por vento forte, granizo, trovões e/ou relâmpagos (tempestade), precipitação forte (tempestade de neve, tempestade de chuva), chuva forte e congelante (tempestade de gelo), ventos fortes (ciclone tropical, tempestade de vento) ou vento transportando alguma substância através da atmosfera como em uma tempestade de poeira, nevasca ou tempestade de areia. As tempestades destroem vidas e propriedades através de tempestades, fortes chuvas que inundam estradas e casas, relâmpagos, incêndios florestais e cisalhamento vertical do vento. No entanto, chuvas fortes podem aliviar a seca. A forte nevasca é boa para esquiar e praticar snowboard.</Portuguese>
 		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]Une tempête est un phénomène météorologique violent à large échelle dite synoptique, avec un diamètre compris en général entre 200 à 1 000 km, caractérisé par des vents rapides (tourbillon) et des précipitations intenses. Elle peut être accompagnée d'orages donnant des éclairs et du tonnerre ainsi que de la grêle et des tornades.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Stürme[COLOR_REVERT] benötigen viele Bewegungspunkte, um hindurch zu segeln und beschädigen auch die Schiffe darin. Daher sollten Stürme, wenn möglich, vermieden werden. Sie kommen nur auf dem offenen [COLOR:215:200:150:255][LINK=TERRAIN_COEAN]Ozean[\LINK][COLOR_REVERT] vor. Daher sind [COLOR:215:200:150:255][LINK=TERRAIN_COAST]Küstengewässer[\LINK][COLOR_REVERT] für Schiffe viel sicherer.[PARAGRAPH:1]Stürme zerstören Schiffe nicht vollständig, können diese aber schwer beschädigen. Für weitere Informationen siehe [LINK=CONCEPT_WINDS_AND_STORMS]Wind und Stürme[\LINK][PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Ein Sturm ist ein gestörter Zustand der Atmosphäre, der heftige Wetterbedingungen verursacht. Dazu können sehr starke Winde, Regen, Schnee, Hagel, Donner und Blitze gehören.</German>
 	</TEXT>
@@ -683,16 +721,18 @@
 		<Tag>TXT_KEY_FEATURE_SANDSTORM</Tag>
 		<English>[COLOR_WARNING_TEXT]Sandstorm[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Tempestade de Areia</Text>
+			<Text>[COLOR_WARNING_TEXT]Tempestade de Areia[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Tempête de sable</French>
+		<French>[COLOR_WARNING_TEXT]Tempête de sable[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_WARNING_TEXT]Sandsturm[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_WARNING_TEXT]Tempesta di sabbia[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Tormenta de arena[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Песчаная буря[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Homokvihar[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -706,15 +746,18 @@
 		<Tag>TXT_KEY_FEATURE_BLIZZARD</Tag>
 		<English>[COLOR_WARNING_TEXT]Blizzard[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Nevasca</Text>
+			<Text>[COLOR_WARNING_TEXT]Nevasca[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
+		<French>[COLOR_WARNING_TEXT]Blizzard[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_WARNING_TEXT]Blizzard[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_WARNING_TEXT]Bufera di neve[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Ventisca[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Снежная буря[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Hóvihar[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -728,16 +771,18 @@
 		<Tag>TXT_KEY_FEATURE_FOG</Tag>
 		<English>[COLOR_WARNING_TEXT]Fog[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Nevoeiro</Text>
+			<Text>[COLOR_WARNING_TEXT]Nevoeiro[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Brouillard</French>
+		<French>[COLOR_WARNING_TEXT]Brouillard[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_WARNING_TEXT]Nebel[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_WARNING_TEXT]Nebbia[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Niebla[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Туман[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Köd[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -751,16 +796,18 @@
 		<Tag>TXT_KEY_FEATURE_REEF</Tag>
 		<English>[COLOR_CAT_FOOD]Coral Reef[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Recife de Coral</Text>
+			<Text>[COLOR_CAT_FOOD]Recife de Coral[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Récif de coraux</French>
+		<French>[COLOR_CAT_FOOD]Récif de coraux[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Korallenriff[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Barriera corallina[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Arrecife de coral[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Коралловый риф[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Korallzátony[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -774,16 +821,18 @@
 		<Tag>TXT_KEY_FEATURE_STONE_REEF</Tag>
 		<English>[COLOR_CAT_PROD]Rock Reef[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Recife Rochoso</Text>
+			<Text>[COLOR_CAT_PROD]Recife Rochoso[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Récifs rocheux</French>
+		<French>[COLOR_CAT_PROD]Récifs rocheux[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_PROD]Felsenriff[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_PROD]Scogliera rocciosa[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_PROD]Arrecife rocoso[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_PROD]Скалистый риф[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_PROD]Sziklazátony[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -797,16 +846,18 @@
 		<Tag>TXT_KEY_FEATURE_PEARL_REEF</Tag>
 		<English>[COLOR_CAT_GOLD]Pearl Reef[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Recife de Pérolas</Text>
+			<Text>[COLOR_CAT_GOLD]Recife de Pérolas[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Récif perlier</French>
+		<French>[COLOR_CAT_GOLD]Récif perlier[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_GOLD]Perlenriff[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_GOLD]Banco di perle[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_GOLD]Arrecife de perlas[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Жемчужный риф[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_GOLD]Gyöngyzátony[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -820,16 +871,18 @@
 		<Tag>TXT_KEY_FEATURE_KELP</Tag>
 		<English>[COLOR_CAT_FOOD]Kelp[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Alga Marinha</Text>
+			<Text>[COLOR_CAT_FOOD]Alga Marinha[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Varech</French>
+		<French>[COLOR_CAT_FOOD]Varech[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Seetang[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Alghe kelp[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Algas kelp[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Бурые водоросли[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Tengeri Moszat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -843,16 +896,18 @@
 		<Tag>TXT_KEY_FEATURE_SEAGRASS</Tag>
 		<English>[COLOR_CAT_FOOD]Seagrass[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Ervas Marinhas</Text>
+			<Text>[COLOR_CAT_FOOD]Ervas Marinhas[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>1</Plural>
 		</Portuguese>
-		<French>Sargasse</French>
+		<French>[COLOR_CAT_FOOD]Sargasse[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Seegrass[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Prateria marina[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Pradera marina[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Водоросли[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Tengerifű[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -866,16 +921,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_N</Tag>
 		<English>[COLOR_CAT_MILITARY]Northerly Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Norte</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Norte[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers le nord</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers le nord[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]Nord Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso nord[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el norte[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Северное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Északi Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -889,16 +946,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_S</Tag>
 		<English>[COLOR_CAT_MILITARY]Southerly Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Sul</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Sul[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers le sud</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers le sud[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]Süd Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso sud[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el sur[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Южное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Déli Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -912,16 +971,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_E</Tag>
 		<English>[COLOR_CAT_MILITARY]Easterly Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Leste</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Leste[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers l'est</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers l'est[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]Ost Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso est[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el este[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Восточное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Keleti Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -935,16 +996,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_W</Tag>
 		<English>[COLOR_CAT_MILITARY]Westerly Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Oeste</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Oeste[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers l'Ouest</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers l'Ouest[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]West Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso ovest[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el oeste[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Западное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Nyugati Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -958,16 +1021,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_NE</Tag>
 		<English>[COLOR_CAT_MILITARY]Nor'East Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Nordeste</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Nordeste[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers le Nord Est</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers le Nord Est[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]Nord-Ost Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso nord-est[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el noreste[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Северо-восточное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Északkeleti Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -981,16 +1046,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_NW</Tag>
 		<English>[COLOR_CAT_MILITARY]Nor'West Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Noroeste</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Noroeste[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers le Nord-Ouest</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers le Nord-Ouest[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]Nord-West Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso nord-ovest[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el noroeste[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Северо-западное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Északnyugati Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1004,16 +1071,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_SE</Tag>
 		<English>[COLOR_CAT_MILITARY]Sou'East Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Sudeste</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Sudeste[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers le Sud-Est</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers le Sud-Est[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]Süd-Ost Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso sud-est[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el sureste[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Юго-восточное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Délkeleti Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1027,16 +1096,18 @@
 		<Tag>TXT_KEY_FEATURE_ARROW_SW</Tag>
 		<English>[COLOR_CAT_MILITARY]Sou'West Current[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Corrente Sudoeste</Text>
+			<Text>[COLOR_CAT_MILITARY]Corrente Sudoeste[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Courant vers le Sud-Ouest</French>
+		<French>[COLOR_CAT_MILITARY]Courant vers le Sud-Ouest[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_MILITARY]Süd-West Strömung[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_MILITARY]Corrente verso sud-ovest[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Corriente hacia el suroeste[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Юго-западное течение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Délnyugati Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1050,16 +1121,18 @@
 		<Tag>TXT_KEY_FEATURE_LUSHGRASS</Tag>
 		<English>[COLOR_CAT_FOOD]Lush Grass[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Grama Exuberante</Text>
+			<Text>[COLOR_CAT_FOOD]Grama Exuberante[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Herbes hautes</French>
+		<French>[COLOR_CAT_FOOD]Herbes hautes[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Saftiges Gras[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Erba rigogliosa[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Hierba exuberante[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Сочная трава[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Dús Fű[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1073,16 +1146,18 @@
 		<Tag>TXT_KEY_FEATURE_WILD_FLOWERS</Tag>
 		<English>[COLOR_CAT_FOOD]Wild Flowers[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Flores Selvagens</Text>
+			<Text>[COLOR_CAT_FOOD]Flores Selvagens[COLOR_REVERT]</Text>
 			<Gender>Female</Gender>
 			<Plural>1</Plural>
 		</Portuguese>
-		<French>Fleurs sauvages</French>
+		<French>[COLOR_CAT_FOOD]Fleurs sauvages[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Wilde Blumen[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Fiori selvatici[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Flores silvestres[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Дикие цветы[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Vadvirágok[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1097,16 +1172,18 @@
 		<Tag>TXT_KEY_FEATURE_MEADOW</Tag>
 		<English>[COLOR_CAT_FOOD]Hill Meadow[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Prado da Colina</Text>
+			<Text>[COLOR_CAT_FOOD]Prado da Colina[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
-		<French>Bocage de collines</French>
+		<French>[COLOR_CAT_FOOD]Bocage de collines[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Weidelhügel[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Prato collinare[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Prado de colina[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Горный луг[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Hegyi Rét[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1120,16 +1197,18 @@
 		<Tag>TXT_KEY_FEATURE_SHRUB</Tag>
 		<English>[COLOR_CAT_FOOD]Shrubs[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Arbustos</Text>
+			<Text>[COLOR_CAT_FOOD]Arbustos[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>1</Plural>
 		</Portuguese>
-		<French>Buissons</French>
+		<French>[COLOR_CAT_FOOD]Buissons[COLOR_REVERT]</French>
 		<German>
 			<Text>[COLOR_CAT_FOOD]Sträuche[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
+		<Italian>[COLOR_CAT_FOOD]Arbusti[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_FOOD]Arbustos[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Непролазный кустарник[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_FOOD]Bokrok[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1142,11 +1221,11 @@
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_TORNADO</Tag>
 		<English>[COLOR_WARNING_TEXT]Tornado[COLOR_REVERT]</English>
-		<Portuguese>Tornado</Portuguese>
-		<French>Tornade</French>
+		<Portuguese>[COLOR_WARNING_TEXT]Tornado[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_WARNING_TEXT]Tornade[COLOR_REVERT]</French>
 		<German>[COLOR_WARNING_TEXT]Tornado[COLOR_REVERT]</German>
-		<Italian>Tornado</Italian>
-		<Spanish>Tornado</Spanish>
+		<Italian>[COLOR_WARNING_TEXT]Tornado[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Tornado[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Торнадо[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Tornádó[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1161,12 +1240,12 @@
 		<Tag>TXT_KEY_FEATURE_VENT_DEF</Tag>
 		<English>[COLOR_WARNING_TEXT]Unfavourable wind[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Vento Desfavorável</Text>
+			<Text>[COLOR_WARNING_TEXT]Vento Desfavorável[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
 		<French>
-			<Text>Vent défavorable</Text>
+			<Text>[COLOR_WARNING_TEXT]Vent défavorable[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</French>
@@ -1175,23 +1254,15 @@
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</German>
-		<Italian>
-			<Text>Tempesta di vento:Tempesta di vento</Text>
-			<Gender>Male</Gender>
-			<Plural>0:1</Plural>
-		</Italian>
-		<Spanish>
-			<Text>ventarron:ventarron</Text>
-			<Gender>Male</Gender>
-			<Plural>0:1</Plural>
-		</Spanish>
+		<Italian>[COLOR_WARNING_TEXT]Vento sfavorevole[COLOR_REVERT]:[COLOR_WARNING_TEXT]Venti sfavorevoli[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Viento desfavorable[COLOR_REVERT]:[COLOR_WARNING_TEXT]Vientos desfavorables[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Неблагоприятный ветер[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Kedvezőtlen szél[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_VENT_DEF_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Unfavourable winds[COLOR_REVERT] grant a defensive bonus to all ships on the tile, but they take more movement points to sail through. This movement penalty can be reduced by the [LINK=PROMOTION_MOBILITY1]Mobility I[\LINK] and [LINK=PROMOTION_SAILING3]Naval Warfare III[\LINK] promotions.[PARAGRAPH:1]Like other weather systems, unfavourable winds occur only on [COLOR:215:200:150:255][LINK=TERRAIN_COEAN]ocean[\LINK][COLOR_REVERT] tiles, not on [COLOR:215:200:150:255][LINK=TERRAIN_COAST]coast[\LINK][COLOR_REVERT] or [COLOR_HIGHLIGHT_TEXT]fresh water lake[COLOR_REVERT] tiles.[PARAGRAPH:2]For more information, see [LINK=CONCEPT_WINDS_AND_STORMS]Winds and Storms[\LINK][PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1](navigation) Unfavourable winds delay a vessel sailing in its desired direction.</English>
-		<Portuguese>[BOLD]Estratégia :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Ventos desfavoráveis[COLOR_REVERT] concedem um bônus defensivo a todos os navios no lote, mas eles exigem mais pontos de movimento para navegar. Essa penalidade de movimento pode ser reduzida pelas promoções [LINK=PROMOTION_MOBILITY1]Mobility I[\LINK] e [LINK=PROMOTION_SAILING3]Naval Warfare III[\LINK].[PARAGRAPH:1]Como outros sistemas climáticos, ventos desfavoráveis ocorrem apenas em lotes de [LINK=TERRAIN_COEAN]oceano[\LINK], não em [LINK=TERRAIN_COAST]costa[\LINK] ou [COLOR_HIGHLIGHT_TEXT]água doce lago[COLOR_REVERT].[PARAGRAPH:2]Para obter mais informações, consulte [LINK=CONCEPT_WINDS_AND_STORMS]Ventos e tempestades[\LINK][PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1](navegação) Ventos desfavoráveis atrasam um navio navegando na direção desejada.</Portuguese>
+		<Portuguese>[BOLD]Estratégia :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Ventos desfavoráveis[COLOR_REVERT] concedem um bônus defensivo a todos os navios no lote, mas eles exigem mais pontos de movimento para navegar. Essa penalidade de movimento pode ser reduzida pelas promoções [LINK=PROMOTION_MOBILITY1]Mobility I[\LINK] e [LINK=PROMOTION_SAILING3]Naval Warfare III[\LINK].[PARAGRAPH:1]Como outros sistemas climáticos, ventos desfavoráveis ocorrem apenas em lotes de [COLOR:215:200:150:255][LINK=TERRAIN_COEAN]oceano[\LINK][COLOR_REVERT], não em [COLOR:215:200:150:255][LINK=TERRAIN_COAST]costa[\LINK][COLOR_REVERT] ou [COLOR_HIGHLIGHT_TEXT]água doce lago[COLOR_REVERT].[PARAGRAPH:2]Para obter mais informações, consulte [LINK=CONCEPT_WINDS_AND_STORMS]Ventos e tempestades[\LINK][PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1](navegação) Ventos desfavoráveis atrasam um navio navegando na direção desejada.</Portuguese>
 		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1](navigation) Un vent défavorable empêche un équipage de se déplacer dans la direction qu'il souhaite.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Ungünstige Winde[COLOR_REVERT] geben den darin befindlichen Schiffen zwar kleine Vorteile bei der Verteidigung, erfordern aber mehr Bewegungspunkte, um darin zu segeln. Dieser Effekt kann aber durch die Beförderungen [LINK=PROMOTION_MOBILITY1]Mobilität I[\LINK] und [LINK=PROMOTION_SAILING3]Seekrieg III[\LINK] gesenkt werden. Ungünstige Winde kommen nur auf dem offenen [COLOR:215:200:150:255][LINK=TERRAIN_COEAN]Ozean[\LINK][COLOR_REVERT] vor. Für weitere Informationen siehe [LINK=CONCEPT_WINDS_AND_STORMS]Wind und Stürme[\LINK][PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Wind, der das Vorankommen eines Segelschiffs in einer bestimmten Richtung behindert.</German>
 	</TEXT>
@@ -1199,12 +1270,12 @@
 		<Tag>TXT_KEY_FEATURE_VENT_FAV</Tag>
 		<English>[COLOR_CAT_MILITARY]Favourable wind[COLOR_REVERT]</English>
 		<Portuguese>
-			<Text>Vento Favorável</Text>
+			<Text>[COLOR_CAT_MILITARY]Vento Favorável[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</Portuguese>
 		<French>
-			<Text>Vent favorable</Text>
+			<Text>[COLOR_CAT_MILITARY]Vent favorable[COLOR_REVERT]</Text>
 			<Gender>Male</Gender>
 			<Plural>0</Plural>
 		</French>
@@ -1213,34 +1284,26 @@
 			<Gender>Female</Gender>
 			<Plural>0</Plural>
 		</German>
-		<Italian>
-			<Text>Favourable wind:Favourable wind</Text>
-			<Gender>Male</Gender>
-			<Plural>0:1</Plural>
-		</Italian>
-		<Spanish>
-			<Text>Favourable wind:Favourable wind</Text>
-			<Gender>Male</Gender>
-			<Plural>0:1</Plural>
-		</Spanish>
+		<Italian>[COLOR_CAT_MILITARY]Vento favorevole[COLOR_REVERT]:[COLOR_CAT_MILITARY]Venti favorevoli[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Viento favorable[COLOR_REVERT]:[COLOR_CAT_MILITARY]Vientos favorables[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Благоприятный ветер[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Kedvező szél[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_VENT_FAV_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Favourable winds[COLOR_REVERT] impose a defensive penalty for any ships on that tile, but they allow vessels with the [LINK=PROMOTION_SEA_EXPLORER]Sea Explorer[\LINK] promotion to move at double speed. The defensive penalty can be reduced by the [LINK=PROMOTION_MOBILITY1]Mobility I[\LINK] promotions.[PARAGRAPH:1]Like other weather systems, favourable winds occur only on [COLOR:215:200:150:255][LINK=TERRAIN_COEAN]ocean[\LINK][COLOR_REVERT] tiles, not on [COLOR:215:200:150:255][LINK=TERRAIN_COAST]coast[\LINK][COLOR_REVERT] or [COLOR_HIGHLIGHT_TEXT]fresh water lake[COLOR_REVERT] tiles.[PARAGRAPH:2]For more information, see [LINK=CONCEPT_WINDS_AND_STORMS]Winds and Storms[\LINK][PARAGRAPH:2][BOLD]Background :[\BOLD][PARAGRAPH:1](navigation) A favourable wind is one which aids a craft in making progress in a desired direction; usually used in plural form in connection with sailing vessels; also called a fair wind.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Ventos favoráveis[COLOR_REVERT] impõem uma penalidade defensiva para qualquer navio naquele lote, mas permitem que navios com a promoção [LINK=PROMOTION_SEA_EXPLORER]Sea Explorer[\LINK] se movam em velocidade dupla. A penalidade defensiva pode ser reduzida pelas promoções de [LINK=PROMOTION_MOBILITY1]Mobilidade I[\LINK].[PARAGRAPH:1]Como outros sistemas climáticos, ventos favoráveis ocorrem apenas em lotes de [LINK=TERRAIN_COEAN]oceano[\LINK], e não em lotes de [LINK=TERRAIN_COAST]costa[\LINK] ou de [COLOR_HIGHLIGHT_TEXT]lago de água doce[COLOR_REVERT].[PARAGRAPH:2]Para obter mais informações, consulte [LINK=CONCEPT_WINDS_AND_STORMS]Ventos e Tempestades[\LINK][PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1](navegação) Um vento favorável é aquele que ajuda uma embarcação a progredir na direção desejada; geralmente usado no plural em conexão com embarcações à vela; também chamado de vento favorável.</Portuguese>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Ventos favoráveis[COLOR_REVERT] impõem uma penalidade defensiva para qualquer navio naquele lote, mas permitem que navios com a promoção [LINK=PROMOTION_SEA_EXPLORER]Sea Explorer[\LINK] se movam em velocidade dupla. A penalidade defensiva pode ser reduzida pelas promoções de [LINK=PROMOTION_MOBILITY1]Mobilidade I[\LINK].[PARAGRAPH:1]Como outros sistemas climáticos, ventos favoráveis ocorrem apenas em lotes de [COLOR:215:200:150:255][LINK=TERRAIN_COEAN]oceano[\LINK][COLOR_REVERT], e não em lotes de [COLOR:215:200:150:255][LINK=TERRAIN_COAST]costa[\LINK][COLOR_REVERT] ou de [COLOR_HIGHLIGHT_TEXT]lago de água doce[COLOR_REVERT].[PARAGRAPH:2]Para obter mais informações, consulte [LINK=CONCEPT_WINDS_AND_STORMS]Ventos e Tempestades[\LINK][PARAGRAPH:2][BOLD]Antecedentes:[\BOLD][PARAGRAPH:1](navegação) Um vento favorável é aquele que ajuda uma embarcação a progredir na direção desejada; geralmente usado no plural em conexão com embarcações à vela; também chamado de vento favorável.</Portuguese>
 		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1](navigation) Un vent favorable aide un équipage à se déplacer dans la direction qu'il souhaite.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Günstige Winde[COLOR_REVERT] erlauben es Schiffen mit der Beförderung [LINK=PROMOTION_SEA_EXPLORER]Entdecker der Meere[\LINK] mit doppelter Geschwindigkeit zu segeln. Allerdings senken sie auch die Verteidigungswerte des darin befindlichen Schiffes. Dieser Effekt kann aber durch die Beförderung [LINK=PROMOTION_MOBILITY1]Mobilität I[\LINK] gesenkt werden. Günstige Winde kommen nur auf dem offenen [COLOR:215:200:150:255][LINK=TERRAIN_COEAN]Ozean[\LINK][COLOR_REVERT] vor. Für weitere Informationen siehe [LINK=CONCEPT_WINDS_AND_STORMS]Wind und Stürme[\LINK][PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Wind, der das Vorankommen eines Segelschiffs in einer bestimmten Richtung begünstigt.</German>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_VOLCANO</Tag>
 		<English>[COLOR_WARNING_TEXT]Volcano[COLOR_REVERT]</English>
-		<Portuguese>Vulcão</Portuguese>
-		<French>Volcan</French>
+		<Portuguese>[COLOR_WARNING_TEXT]Vulcão[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_WARNING_TEXT]Volcan[COLOR_REVERT]</French>
 		<German>[COLOR_WARNING_TEXT]Vulkan[COLOR_REVERT]</German>
-		<Italian>Vulcano</Italian>
-		<Spanish>Volcán</Spanish>
+		<Italian>[COLOR_WARNING_TEXT]Vulcano[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Volcán[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Вулкан[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Vulkán[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1254,33 +1317,41 @@
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_RIVER_FORD</Tag>
 		<English>[COLOR_CAT_MILITARY]River Ford[COLOR_REVERT]</English>
-		<Portuguese>Vau Fluvial</Portuguese>
-		<French>Passage à gué</French>
+		<Portuguese>[COLOR_CAT_MILITARY]Vau Fluvial[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_MILITARY]Passage à gué[COLOR_REVERT]</French>
 		<German>[COLOR_CAT_MILITARY]Flussfurt[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_MILITARY]Guado[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_MILITARY]Vado[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Речной брод[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_MILITARY]Folyami Gázló[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_RIVER_FORD_PEDIA</Tag>
 		<English>[BOLD]Strategy :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]River fords[COLOR_REVERT] allow all land units to make it across a [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]large river[\LINK][COLOR_REVERT] without being swept away. They form naturally from sediment deposited by the flowing river.</English>
-		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Vaus fluviais[COLOR_REVERT] permitem que todas as unidades terrestres atravessem um [LINK=TERRAIN_LARGE_RIVERS]grande rio[\LINK] sem serem arrastadas. Eles se formam naturalmente a partir de sedimentos depositados pelo rio que flui.</Portuguese>
-		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]Les [COLOR_HIGHLIGHT_TEXT]passages à gué[COLOR_REVERT] permettent à toutes les unités de traverser des [LINK=TERRAIN_LARGE_RIVERS]grandes  rivières[\LINK] sans être emportés par le courant. Ils se forment naturellement avec le dépôt de sédiments par le cours de la rivière. </French>
+		<Portuguese>[BOLD]Estratégia:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Vaus fluviais[COLOR_REVERT] permitem que todas as unidades terrestres atravessem um [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]grande rio[\LINK][COLOR_REVERT] sem serem arrastadas. Eles se formam naturalmente a partir de sedimentos depositados pelo rio que flui.</Portuguese>
+		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1]Les [COLOR_HIGHLIGHT_TEXT]passages à gué[COLOR_REVERT] permettent à toutes les unités de traverser des [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]grandes  rivières[\LINK][COLOR_REVERT] sans être emportés par le courant. Ils se forment naturellement avec le dépôt de sédiments par le cours de la rivière. </French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Flussfurten[COLOR_REVERT] erlauben es allen Landeinheiten, einen [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]Großen Fluss[\LINK][COLOR_REVERT] zu überqueren. Sie enstehen auf natürliche Weise durch Ablagerungen von Sedimenten.</German>
 		<Russian>[BOLD]Стратегия:[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Речные броды[COLOR_REVERT] позволяют всем сухопутным юнитам переправляться через [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]большие реки[\LINK][COLOR_REVERT], не опасаясь быть смытыми мощными потоками воды. Они образуются естественным образом из осадка, принесённого текущей рекой.</Russian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TERRAIN_FEATURE_ALLOWS_CROSSING_OF_LARGE_RIVERS</Tag>
 		<English>[ICON_BULLET]Allows all land units to cross [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]large rivers[\LINK][COLOR_REVERT]</English>
-		<Portuguese>[ICON_BULLET]Permite que todas as unidades terrestres cruzem [LINK=TERRAIN_LARGE_RIVERS]grandes rios[\LINK]</Portuguese>
-		<French>[ICON_BULLETPermet à toutes les unités terrestres de traverser les [LINK=TERRAIN_LARGE_RIVERS]grandes rivières[\LINK]</French>
+		<Portuguese>[ICON_BULLET]Permite que todas as unidades terrestres cruzem [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]grandes rios[\LINK][COLOR_REVERT]</Portuguese>
+		<French>[ICON_BULLET]Permet à toutes les unités terrestres de traverser les [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]grandes rivières[\LINK][COLOR_REVERT]</French>
 		<German>[ICON_BULLET]Erlaubt es allen Landeinheiten, einen [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]Großen Fluss[\LINK][COLOR_REVERT] zu überqueren.</German>
+		<Italian>[ICON_BULLET]Permette a tutte le unità terrestri di attraversare i [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]grandi fiumi[\LINK][COLOR_REVERT]</Italian>
+		<Spanish>[ICON_BULLET]Permite a todas las unidades terrestres cruzar [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]grandes ríos[\LINK][COLOR_REVERT]</Spanish>
 		<Russian>[ICON_BULLET]Позволяет всем сухопутным юнитам пересекать [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]большие реки[\LINK][COLOR_REVERT]</Russian>
 		<Hungarian>[ICON_BULLET]Minden szárazföldi egység számára lehetővé teszi az átkelést: [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]nagy folyók[\LINK][COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEAK2</Tag>
 		<English>[COLOR_CAT_HILLS]Mountain Peak[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CAT_HILLS]Cume da Montanha[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_HILLS]Sommet montagneux[COLOR_REVERT]</French>
 		<German>[COLOR_CAT_HILLS]Berggipfel[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_HILLS]Vetta[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_HILLS]Cumbre[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_HILLS]Горная вершина[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_HILLS]Hegycsúcs[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1293,7 +1364,11 @@
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEAK1</Tag>
 		<English>[COLOR_CAT_HILLS]Mountain Peak[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CAT_HILLS]Cume da Montanha[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_HILLS]Sommet montagneux[COLOR_REVERT]</French>
 		<German>[COLOR_CAT_HILLS]Berggipfel[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_HILLS]Vetta[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_HILLS]Cumbre[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_HILLS]Горная вершина[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_HILLS]Hegycsúcs[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -1306,7 +1381,11 @@
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEAK3</Tag>
 		<English>[COLOR_CAT_HILLS]Mountain Peak[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CAT_HILLS]Cume da Montanha[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CAT_HILLS]Sommet montagneux[COLOR_REVERT]</French>
 		<German>[COLOR_CAT_HILLS]Berggipfel[COLOR_REVERT]</German>
+		<Italian>[COLOR_CAT_HILLS]Vetta[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CAT_HILLS]Cumbre[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CAT_HILLS]Горная вершина[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_HILLS]Hegycsúcs[COLOR_REVERT]</Hungarian>
 	</TEXT>

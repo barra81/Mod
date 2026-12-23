@@ -107,7 +107,11 @@
 	<TEXT>
 		<Tag>TXT_KEY_WORLDBUILDER_FANTASY_NEW_WORLD_DESC</Tag>
 		<English>Fantasy New World (Huge, 80x110): two invented continents joined by an isthmus, from the arctic north to the temperate south. Climate zones, rain shadows, mountain ranges with passes, large rivers and lakes follow geographic rules. Random Natives, resources and goodies.</English>
+		<Portuguese>Fantasy New World (Enorme, 80x110): dois continentes imaginários com um istmo entre eles, do norte ártico ao sul temperado. Zonas climáticas, encostas a sotavento, cordilheiras com passagens, grandes rios e lagos seguem regras geográficas. Nativos, recursos e descobertas aleatórios.</Portuguese>
+		<French>Fantasy New World (Énorme, 80x110) : deux continents imaginaires reliés par un isthme, du nord arctique au sud tempéré. Zones climatiques, versants abrités de la pluie, chaînes de montagnes avec des cols, grands fleuves et lacs suivent des règles géographiques. Indigènes, ressources et découvertes au hasard.</French>
 		<German>Fantasie-Neue-Welt (Riesig, 80x110): zwei erfundene Kontinente, verbunden durch eine Landenge, vom arktischen Norden bis in den gemäßigten Süden. Klimazonen, Regenschatten, Gebirgsketten mit Pässen, große Flüsse und Seen folgen geografischen Regeln. Zufällige Ureinwohner, Ressourcen und Schatzfelder.</German>
+		<Italian>Fantasy New World (Enorme, 80x110): due continenti immaginari con un istmo in mezzo, dal nord artico al sud temperato. Zone climatiche, versanti sottovento, catene montuose con passi, grandi fiumi e laghi seguono regole geografiche. Nativi, risorse e scoperte casuali.</Italian>
+		<Spanish>Fantasy New World (Enorme, 80x110): dos continentes imaginarios con un istmo entre ellos, del norte ártico al sur templado. Zonas climáticas, laderas a sotavento, cordilleras con pasos, grandes ríos y lagos siguen reglas geográficas. Nativos, recursos y descubrimientos al azar.</Spanish>
 		<Russian>Fantasy New World (Огромная, 80x110): два вымышленных континента, соединённых перешейком, от арктического севера до умеренного юга. Климатические пояса, дождевые тени, горные хребты с перевалами, большие реки и озёра подчиняются законам географии. Случайные индейцы, ресурсы и находки.</Russian>
 		<Hungarian>Fantasy New World (Óriási, 80x110): két kitalált, földszorossal összekötött kontinens a sarkvidéki északtól a mérsékelt délig. Az éghajlati övek, esőárnyékok, hágókkal tagolt hegyláncok, nagy folyók és tavak földrajzi szabályokat követnek. Véletlenszerű Indiánok, erőforrások és felfedezések.</Hungarian>
 	</TEXT>
@@ -125,7 +129,11 @@
 	<TEXT>
 		<Tag>TXT_KEY_MAP_SCRIPT_RANDOM_NEW_WORLD_DESCR</Tag>
 		<English>Random New World (always 85x137): every game a new, generated world from the arctic north to the temperate south, made by the same generator as the Random New World maps. Plate tectonics, mountain ranges with volcanoes, climate zones and rain shadows, large rivers, lakes, set pieces and named landmarks; resources in rich and poor regions; Europe in the east (Atlantic) and west (Pacific). Two plot colony radius. Generating the map takes a while.</English>
+		<Portuguese>Random New World (sempre 85x137): a cada jogo um novo mundo gerado, do norte ártico ao sul temperado, criado pelo mesmo gerador dos mapas Random New World. Tectônica de placas, cordilheiras com vulcões, zonas climáticas e encostas a sotavento, grandes rios, lagos, locais especiais e lugares notáveis com nome; recursos em regiões ricas e pobres; a Europa a leste (Atlântico) e a oeste (Pacífico). Raio de colônia de dois lotes. Criar o mapa leva um momento.</Portuguese>
+		<French>Random New World (toujours 85x137) : à chaque partie un nouveau monde généré, du nord arctique au sud tempéré, créé par le même générateur que les cartes Random New World. Tectonique des plaques, chaînes de montagnes avec des volcans, zones climatiques et versants abrités de la pluie, grands fleuves, lacs, sites particuliers et lieux remarquables nommés ; ressources dans des régions riches et pauvres ; l'Europe à l'est (Atlantique) et à l'ouest (Pacifique). Rayon de colonie de deux cases. La création de la carte prend un moment.</French>
 		<German>Zufällige Neue Welt (immer 85x137): in jedem Spiel eine neue, erzeugte Welt vom arktischen Norden bis in den gemäßigten Süden, vom selben Generator wie die Karten "Random New World". Plattentektonik, Gebirge mit Vulkanen, Klimazonen und Regenschatten, große Flüsse, Seen, besondere Landschaften und benannte Landmarken; Ressourcen in reichen und armen Gegenden; Europa im Osten (Atlantik) und Westen (Pazifik). Kolonieradius zwei Felder. Das Erzeugen der Karte dauert eine Weile.</German>
+		<Italian>Random New World (sempre 85x137): a ogni partita un nuovo mondo generato, dal nord artico al sud temperato, creato dallo stesso generatore delle mappe Random New World. Tettonica delle placche, catene montuose con vulcani, zone climatiche e versanti sottovento, grandi fiumi, laghi, luoghi speciali e luoghi famosi con nome; risorse in regioni ricche e povere; l'Europa a est (Atlantico) e a ovest (Pacifico). Raggio della colonia di due caselle. La creazione della mappa richiede un momento.</Italian>
+		<Spanish>Random New World (siempre 85x137): en cada partida un nuevo mundo generado, del norte ártico al sur templado, creado por el mismo generador que los mapas Random New World. Tectónica de placas, cordilleras con volcanes, zonas climáticas y laderas a sotavento, grandes ríos, lagos, parajes especiales y lugares notables con nombre; recursos en regiones ricas y pobres; Europa al este (Atlántico) y al oeste (Pacífico). Radio de colonia de dos casillas. Crear el mapa tarda un poco.</Spanish>
 		<Russian>Random New World (всегда 85x137): в каждой игре новый, сгенерированный мир от арктического севера до умеренного юга, созданный тем же генератором, что и карты Random New World. Тектоника плит, горные хребты с вулканами, климатические пояса и дождевые тени, большие реки, озёра, особые места и достопримечательности с названиями; ресурсы в богатых и бедных регионах; Европа на востоке (Атлантика) и на западе (Тихий океан). Радиус колонии равен двум клеткам. Создание карты занимает некоторое время.</Russian>
 		<Hungarian>Random New World (mindig 85x137): minden játékban új, generált világ a sarkvidéki északtól a mérsékelt délig, ugyanazzal a generátorral, mint a Random New World térképek. Lemeztektonika, hegyláncok vulkánokkal, éghajlati övek és esőárnyékok, nagy folyók, tavak, különleges tájak és elnevezett nevezetességek; erőforrások gazdag és szegény vidékeken; Európa keleten (Atlanti-óceán) és nyugaton (Csendes-óceán). Két mezős kolóniasugár. A térkép létrehozása eltart egy ideig.</Hungarian>
 	</TEXT>
@@ -1068,212 +1076,385 @@
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_TITLE</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]News from the Old World[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Notícias do Velho Mundo[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Nouvelles du Vieux Monde[COLOR_REVERT]</French>
+		<German>[COLOR_HIGHLIGHT_TEXT]Neuigkeiten aus der Alten Welt[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Notizie dal Vecchio Mondo[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Noticias del Viejo Mundo[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Новости из Старого Света[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Hírek az Óvilágból[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PRICE</Tag>
 		<English>[ICON_BULLET]%s1 %F2_yield: now [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] in Europe, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] in Port Royal</English>
+		<Portuguese>[ICON_BULLET]%s1 %F2_yield: agora [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] na Europa, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] em Port Royal</Portuguese>
+		<French>[ICON_BULLET]%s1 %F2_yield : désormais [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] en Europe, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] à Port Royal</French>
+		<German>[ICON_BULLET]%s1 %F2_yield: jetzt [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] in Europa, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] in Port Royal</German>
+		<Italian>[ICON_BULLET]%s1 %F2_yield: ora [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] in Europa, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] a Port Royal</Italian>
+		<Spanish>[ICON_BULLET]%s1 %F2_yield: ahora [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] en Europa, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] en Port Royal</Spanish>
 		<Russian>[ICON_BULLET]%s1 %F2_yield: теперь [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] в Европе, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] в Порт Ройале</Russian>
 		<Hungarian>[ICON_BULLET]%s1 %F2_yield: mostantól [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] Európában, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] Port Royalban</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_FOOTER</Tag>
 		<English>Such crazes do not last forever: as more goods arrive and the novelty wears off, prices will slowly return to normal.</English>
+		<Portuguese>Essas modas não duram para sempre: conforme chegam mais mercadorias e a novidade passa, os preços voltarão aos poucos ao normal.</Portuguese>
+		<French>De tels engouements ne durent pas toujours : à mesure que les marchandises affluent et que la nouveauté s'use, les prix reviendront lentement à la normale.</French>
+		<German>Solche Moden halten nicht ewig: Kommen mehr Waren und verliert sich der Reiz des Neuen, sinken die Preise langsam wieder auf das übliche Maß.</German>
+		<Italian>Queste mode non durano per sempre: man mano che arrivano altre merci e la novità svanisce, i prezzi torneranno lentamente alla normalità.</Italian>
+		<Spanish>Estas modas no duran para siempre: a medida que lleguen más mercancías y se pase la novedad, los precios volverán poco a poco a la normalidad.</Spanish>
 		<Russian>Такие увлечения не длятся вечно: по мере того как товаров становится больше, а новизна проходит, цены постепенно вернутся к обычному уровню.</Russian>
 		<Hungarian>Az ilyen hóbortok nem tartanak örökké: ahogy több áru érkezik, és az újdonság varázsa elmúlik, az árak lassan visszatérnek a megszokott szintre.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_MESSAGE</Tag>
 		<English>Market boom in the Old World: %s1, %s2 and %s3 fetch higher prices in Europe and Port Royal.</English>
+		<Portuguese>Alta do mercado no Velho Mundo: %s1, %s2 e %s3 alcançam preços maiores na Europa e em Port Royal.</Portuguese>
+		<French>Boom du marché dans le Vieux Monde : %s1, %s2 et %s3 se vendent plus cher en Europe et à Port Royal.</French>
+		<German>Marktboom in der Alten Welt: %s1, %s2 und %s3 bringen in Europa und Port Royal höhere Preise.</German>
+		<Italian>Boom del mercato nel Vecchio Mondo: %s1, %s2 e %s3 spuntano prezzi più alti in Europa e a Port Royal.</Italian>
+		<Spanish>Auge del mercado en el Viejo Mundo: %s1, %s2 y %s3 alcanzan precios más altos en Europa y Port Royal.</Spanish>
 		<Russian>Рыночный бум в Старом Свете: %s1, %s2 и %s3 продаются дороже в Европе и Порт Ройале.</Russian>
 		<Hungarian>Piaci fellendülés az Óvilágban: %s1, %s2 és %s3 magasabb áron kel el Európában és Port Royalban.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_SUGAR</Tag>
 		<English>The first sugar from the new islands has reached Europe, and the courts have developed a sweet tooth. Sugar, once a costly remedy sold by the apothecaries, now adorns every banquet as candied fruit and marzipan, and the confectioners want all they can get.</English>
+		<Portuguese>O primeiro açúcar das novas ilhas chegou à Europa, e as cortes tomaram gosto pelo doce. O açúcar, antes um remédio caro vendido pelos boticários, agora enfeita cada banquete como frutas cristalizadas e marzipã, e os confeiteiros querem tudo o que puderem conseguir.</Portuguese>
+		<French>Le premier sucre des nouvelles îles est arrivé en Europe, et les cours y ont pris goût. Le sucre, jadis remède coûteux vendu par les apothicaires, orne désormais chaque banquet sous forme de fruits confits et de massepain, et les confiseurs achètent tout ce qu'ils peuvent trouver.</French>
+		<German>Der erste Zucker von den neuen Inseln hat Europa erreicht, und die Höfe sind auf den Geschmack gekommen. Zucker, einst eine teure Arznei der Apotheker, ziert nun als kandierte Früchte und Marzipan jedes Festmahl, und die Zuckerbäcker wollen alles, was sie bekommen können.</German>
+		<Italian>Il primo zucchero delle nuove isole è arrivato in Europa, e le corti hanno preso gusto al dolce. Lo zucchero, un tempo costoso rimedio venduto dagli speziali, orna ora ogni banchetto sotto forma di frutta candita e marzapane, e i confettieri ne vogliono quanto più possibile.</Italian>
+		<Spanish>El primer azúcar de las nuevas islas ha llegado a Europa, y las cortes se han aficionado al dulce. El azúcar, antes un remedio caro que vendían los boticarios, adorna ahora cada banquete en forma de fruta confitada y mazapán, y los confiteros quieren todo el que puedan conseguir.</Spanish>
 		<Russian>Первый сахар с новых островов достиг Европы, и королевские дворы пристрастились к сладкому. Сахар, некогда дорогое снадобье из аптекарских лавок, теперь украшает каждый пир в виде цукатов и марципана, и кондитеры готовы скупить всё, что удастся достать.</Russian>
 		<Hungarian>Az új szigetek első cukra elérte Európát, és az udvarok rákaptak az édességre. A cukor, amely egykor a patikusok drága gyógyszere volt, most kandírozott gyümölcs és marcipán formájában minden lakomát díszít, és a cukrászok mindent megvesznek, amit csak kaphatnak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COFFEE_BERRIES</Tag>
 		<English>Venetian merchants bring word of a black drink brewed from roasted beans that the Sufis of Yemen take to stay awake at prayer. Now that the Ottomans have closed the road to Mocha, the curious merchants of Europe will pay well for any beans that can be grown across the ocean.</English>
+		<Portuguese>Mercadores venezianos trazem notícia de uma bebida preta feita de grãos torrados, que os sufis do Iêmen tomam para ficar acordados na oração. Agora que os otomanos fecharam o caminho para Moca, os curiosos mercadores da Europa pagarão bem por quaisquer grãos que possam ser cultivados do outro lado do oceano.</Portuguese>
+		<French>Des marchands vénitiens parlent d'une boisson noire tirée de grains grillés, que les soufis du Yémen prennent pour rester éveillés à la prière. Maintenant que les Ottomans ont fermé la route de Moka, les marchands curieux d'Europe paieront bien tout grain que l'on pourra cultiver au-delà de l'océan.</French>
+		<German>Venezianische Händler berichten von einem schwarzen Trank aus gerösteten Bohnen, den die Sufis im Jemen trinken, um beim Gebet wach zu bleiben. Seit die Osmanen den Weg nach Mokka versperrt haben, zahlen die neugierigen Kaufleute Europas gut für alle Bohnen, die sich jenseits des Ozeans anbauen lassen.</German>
+		<Italian>Mercanti veneziani portano notizia di una bevanda nera fatta con chicchi tostati, che i sufi dello Yemen bevono per restare svegli in preghiera. Ora che gli Ottomani hanno chiuso la via per Moka, i curiosi mercanti d'Europa pagheranno bene ogni chicco che si possa coltivare al di là dell'oceano.</Italian>
+		<Spanish>Mercaderes venecianos traen noticia de una bebida negra hecha con granos tostados que los sufíes de Yemen toman para mantenerse despiertos en la oración. Ahora que los otomanos han cerrado el camino a Moca, los curiosos mercaderes de Europa pagarán bien cualquier grano que se pueda cultivar al otro lado del océano.</Spanish>
 		<Russian>Венецианские купцы рассказывают о чёрном напитке из жареных зёрен, который суфии Йемена пьют, чтобы не уснуть на молитве. Теперь, когда османы закрыли дорогу в Моху, любопытные купцы Европы хорошо заплатят за любые зёрна, которые удастся вырастить за океаном.</Russian>
 		<Hungarian>Velencei kereskedők hírt hoznak egy pörkölt babból főzött fekete italról, amelyet a jemeni szúfik azért isznak, hogy ébren maradjanak az imánál. Most, hogy az oszmánok lezárták a Mokkába vezető utat, Európa kíváncsi kereskedői jól megfizetnek minden babot, amelyet az óceánon túl termesztenek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COCOA_FRUITS</Tag>
 		<English>Sailors from the New World tell of a bitter drink made from cocoa beans, so precious that the natives use the beans as money. The first sacks to arrive have been presented at court, and the nobles want to taste this rare delicacy.</English>
+		<Portuguese>Marinheiros do Novo Mundo falam de uma bebida amarga feita de sementes de cacau, tão preciosas que os nativos as usam como dinheiro. Os primeiros sacos a chegar foram apresentados na corte, e os nobres querem provar esta iguaria rara.</Portuguese>
+		<French>Des marins revenus du Nouveau Monde parlent d'une boisson amère à base de fèves de cacao, si précieuses que les indigènes s'en servent comme monnaie. Les premiers sacs arrivés ont été présentés à la cour, et les nobles veulent goûter ce mets rare.</French>
+		<German>Seeleute aus der Neuen Welt erzählen von einem bitteren Trank aus Kakaobohnen, die so kostbar sind, dass die Eingeborenen damit bezahlen. Die ersten Säcke wurden bei Hofe vorgeführt, und der Adel möchte diese seltene Köstlichkeit probieren.</German>
+		<Italian>Marinai del Nuovo Mondo raccontano di una bevanda amara fatta con semi di cacao, così preziosi che i nativi li usano come denaro. I primi sacchi arrivati sono stati presentati a corte, e i nobili vogliono assaggiare questa rara delizia.</Italian>
+		<Spanish>Marineros del Nuevo Mundo hablan de una bebida amarga hecha con granos de cacao, tan valiosos que los nativos los usan como dinero. Los primeros sacos se han presentado en la corte, y los nobles quieren probar este raro manjar.</Spanish>
 		<Russian>Моряки из Нового Света рассказывают о горьком напитке из какао-бобов, столь драгоценных, что индейцы используют их вместо денег. Первые прибывшие мешки были представлены при дворе, и знать желает отведать это редкое лакомство.</Russian>
 		<Hungarian>Az Újvilágból érkező tengerészek egy kakaóbabból készült keserű italról mesélnek, amely olyan értékes, hogy az Indiánok pénzként használják a babot. Az első zsákokat bemutatták az udvarnál, és a nemesek meg akarják kóstolni ezt a ritka csemegét.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_KAUTSCHUK</Tag>
 		<English>Explorers have brought back balls of a strange gum that bounce higher than a man can reach, used by the natives in their sacred games. Scholars and craftsmen across Europe want to know what can be made of this elastic marvel.</English>
+		<Portuguese>Exploradores trouxeram bolas de uma goma estranha que quicam mais alto do que um homem alcança, usadas pelos nativos em seus jogos sagrados. Eruditos e artesãos de toda a Europa querem saber o que se pode fazer com esta maravilha elástica.</Portuguese>
+		<French>Des explorateurs ont rapporté des balles d'une gomme étrange, qui rebondissent plus haut qu'un homme ne peut atteindre et que les indigènes utilisent dans leurs jeux sacrés. Savants et artisans de toute l'Europe veulent savoir ce que l'on peut tirer de cette merveille élastique.</French>
+		<German>Entdecker haben Bälle aus einem seltsamen Gummi mitgebracht, die höher springen, als ein Mann reichen kann; die Eingeborenen benutzen sie bei ihren heiligen Spielen. Gelehrte und Handwerker in ganz Europa wollen wissen, was sich aus diesem elastischen Wunder machen lässt.</German>
+		<Italian>Gli esploratori hanno portato palle di una strana gomma che rimbalzano più in alto di quanto un uomo arrivi a toccare, usate dai nativi nei loro giochi sacri. Studiosi e artigiani di tutta Europa vogliono sapere che cosa si possa ricavare da questa meraviglia elastica.</Italian>
+		<Spanish>Los exploradores han traído bolas de una goma extraña que rebotan más alto de lo que un hombre alcanza y que los nativos usan en sus juegos sagrados. Sabios y artesanos de toda Europa quieren saber qué se puede hacer con esta maravilla elástica.</Spanish>
 		<Russian>Первооткрыватели привезли мячи из странной смолы, которые отскакивают выше, чем может дотянуться человек; индейцы используют их в своих священных играх. Учёные и ремесленники по всей Европе хотят знать, что можно изготовить из этого упругого чуда.</Russian>
 		<Hungarian>A felfedezők egy különös gumi golyóit hozták magukkal, amelyek magasabbra pattannak, mint ameddig egy ember felér; az Indiánok a szent játékaikban használják őket. Európa-szerte tudósok és mesteremberek akarják tudni, mi mindent lehet készíteni ebből a rugalmas csodából.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_LOGWOOD</Tag>
 		<English>A red dyewood from the coasts of the new lands has astonished the dyers of Flanders and Florence. It gives deep reds, purples and blacks more cheaply than any dye they know, and the guilds want it by the shipload.</English>
+		<Portuguese>Uma madeira vermelha de tinturaria das costas das novas terras espantou os tintureiros de Flandres e de Florença. Ela dá vermelhos, púrpuras e pretos profundos mais baratos do que qualquer corante conhecido, e as guildas a querem aos navios cheios.</Portuguese>
+		<French>Un bois de teinture rouge venu des côtes des nouvelles terres a stupéfié les teinturiers de Flandre et de Florence. Il donne des rouges, des pourpres et des noirs profonds à moindre prix que toute teinture connue, et les guildes en veulent par cargaisons entières.</French>
+		<German>Ein rotes Farbholz von den Küsten der neuen Länder versetzt die Färber in Flandern und Florenz in Staunen. Es ergibt tiefes Rot, Purpur und Schwarz und ist billiger als jeder bekannte Farbstoff; die Zünfte wollen ganze Schiffsladungen davon.</German>
+		<Italian>Un legno rosso da tintura delle coste delle nuove terre ha stupito i tintori delle Fiandre e di Firenze. Dà rossi, porpora e neri profondi a minor prezzo di qualsiasi tintura conosciuta, e le corporazioni lo vogliono a navi intere.</Italian>
+		<Spanish>Una madera tintórea roja de las costas de las nuevas tierras ha asombrado a los tintoreros de Flandes y Florencia. Da rojos, púrpuras y negros profundos más baratos que cualquier tinte conocido, y los gremios la quieren por barcos enteros.</Spanish>
 		<Russian>Красное красильное дерево с берегов новых земель поразило красильщиков Фландрии и Флоренции. Оно даёт глубокие красные, пурпурные и чёрные тона дешевле любой известной им краски, и гильдии готовы брать его целыми кораблями.</Russian>
 		<Hungarian>Az új földek partjairól származó vörös festőfa ámulatba ejtette Flandria és Firenze kelmefestőit. Minden ismert festéknél olcsóbban ad mély vöröst, bíbort és feketét, és a céhek hajórakományszám kérik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RICE</Tag>
 		<English>A failed harvest in Lombardy and Valencia has emptied the rice markets of southern Europe. Merchants are buying up whatever rice can be shipped from overseas.</English>
+		<Portuguese>Uma colheita ruim na Lombardia e em Valência esvaziou os mercados de arroz do sul da Europa. Os mercadores compram todo o arroz que se possa trazer do ultramar.</Portuguese>
+		<French>Une mauvaise récolte en Lombardie et à Valence a vidé les marchés du riz du sud de l'Europe. Les marchands achètent tout le riz que l'on peut faire venir d'outre-mer.</French>
+		<German>Eine Missernte in der Lombardei und in Valencia hat die Reismärkte Südeuropas geleert. Die Händler kaufen allen Reis auf, der sich aus Übersee heranschaffen lässt.</German>
+		<Italian>Un cattivo raccolto in Lombardia e a Valencia ha svuotato i mercati del riso dell'Europa meridionale. I mercanti comprano tutto il riso che si può far arrivare da oltremare.</Italian>
+		<Spanish>Una mala cosecha en Lombardía y Valencia ha vaciado los mercados de arroz del sur de Europa. Los mercaderes compran todo el arroz que se pueda traer de ultramar.</Spanish>
 		<Russian>Неурожай в Ломбардии и Валенсии опустошил рисовые рынки Южной Европы. Купцы скупают весь рис, который удаётся привезти из-за моря.</Russian>
 		<Hungarian>A lombardiai és valenciai rossz termés kiürítette Dél-Európa rizspiacait. A kereskedők minden rizst felvásárolnak, amit csak a tengerentúlról idehajózhatnak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COCA_LEAVES</Tag>
 		<English>Travellers report that the natives chew the leaves of a mountain shrub to endure hunger, cold and the thin mountain air. The physicians and apothecaries of Europe are eager to study this remarkable leaf and pay generously for every bale.</English>
+		<Portuguese>Viajantes contam que os nativos mascam as folhas de um arbusto da montanha para suportar a fome, o frio e o ar rarefeito das alturas. Os médicos e boticários da Europa estão ansiosos por estudar esta folha notável e pagam generosamente por cada fardo.</Portuguese>
+		<French>Des voyageurs rapportent que les indigènes mâchent les feuilles d'un arbuste de montagne pour supporter la faim, le froid et l'air raréfié des hauteurs. Les médecins et apothicaires d'Europe brûlent d'étudier cette feuille remarquable et paient généreusement chaque ballot.</French>
+		<German>Reisende berichten, dass die Eingeborenen die Blätter eines Bergstrauchs kauen, um Hunger, Kälte und die dünne Bergluft zu ertragen. Europas Ärzte und Apotheker möchten dieses bemerkenswerte Blatt unbedingt untersuchen und zahlen großzügig für jeden Ballen.</German>
+		<Italian>I viaggiatori riferiscono che i nativi masticano le foglie di un arbusto di montagna per sopportare la fame, il freddo e l'aria rarefatta delle alture. Medici e speziali d'Europa sono ansiosi di studiare questa foglia straordinaria e pagano generosamente ogni balla.</Italian>
+		<Spanish>Los viajeros cuentan que los nativos mascan las hojas de un arbusto de montaña para soportar el hambre, el frío y el aire enrarecido de las alturas. Los médicos y boticarios de Europa ansían estudiar esta hoja extraordinaria y pagan con generosidad cada fardo.</Spanish>
 		<Russian>Путешественники сообщают, что индейцы жуют листья горного кустарника, чтобы переносить голод, холод и разреженный горный воздух. Врачи и аптекари Европы жаждут изучить этот удивительный лист и щедро платят за каждый тюк.</Russian>
 		<Hungarian>Az utazók beszámolói szerint az Indiánok egy hegyi cserje leveleit rágják, hogy elviseljék az éhséget, a hideget és a ritka hegyi levegőt. Európa orvosai és patikusai alig várják, hogy tanulmányozhassák ezt a figyelemre méltó levelet, és bőkezűen fizetnek minden báláért.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_YERBA_LEAVES</Tag>
 		<English>Explorers of the southern rivers have tasted a bitter, invigorating tea that the natives brew from the leaves of a forest tree. The first bundles have caused a stir in Seville and Lisbon, and the merchants want more.</English>
+		<Portuguese>Exploradores dos rios do sul provaram um chá amargo e revigorante que os nativos preparam com as folhas de uma árvore da floresta. Os primeiros fardos causaram sensação em Sevilha e Lisboa, e os mercadores querem mais.</Portuguese>
+		<French>Les explorateurs des fleuves du sud ont goûté un thé amer et revigorant que les indigènes préparent avec les feuilles d'un arbre de la forêt. Les premiers ballots ont fait sensation à Séville et à Lisbonne, et les marchands en réclament davantage.</French>
+		<German>Erforscher der südlichen Flüsse haben einen bitteren, belebenden Tee gekostet, den die Eingeborenen aus den Blättern eines Waldbaums brauen. Die ersten Bündel haben in Sevilla und Lissabon Aufsehen erregt, und die Händler wollen mehr.</German>
+		<Italian>Gli esploratori dei fiumi del sud hanno assaggiato un tè amaro e corroborante che i nativi preparano con le foglie di un albero della foresta. Le prime balle hanno fatto scalpore a Siviglia e a Lisbona, e i mercanti ne vogliono ancora.</Italian>
+		<Spanish>Los exploradores de los ríos del sur han probado un té amargo y vigorizante que los nativos preparan con las hojas de un árbol del bosque. Los primeros fardos han causado sensación en Sevilla y Lisboa, y los mercaderes quieren más.</Spanish>
 		<Russian>Исследователи южных рек отведали горький бодрящий чай, который индейцы заваривают из листьев лесного дерева. Первые связки вызвали переполох в Севилье и Лиссабоне, и купцы требуют ещё.</Russian>
 		<Hungarian>A déli folyók felfedezői megkóstoltak egy keserű, élénkítő teát, amelyet az Indiánok egy erdei fa leveleiből főznek. Az első kötegek nagy feltűnést keltettek Sevillában és Lisszabonban, és a kereskedők többet akarnak belőle.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_FRUITS</Tag>
 		<English>The explorers have returned with strange fruits from the new lands: sweet pineapples, guavas and papayas that no European had ever tasted. The few that survive the voyage are the talk of every court, and the distillers are eager to try what brandy can be made from them.</English>
+		<Portuguese>Os exploradores voltaram com frutas estranhas das novas terras: abacaxis doces, goiabas e mamões que nenhum europeu jamais havia provado. Os poucos que sobrevivem à viagem são assunto em todas as cortes, e os destiladores estão ansiosos por testar que aguardente se pode fazer com eles.</Portuguese>
+		<French>Les explorateurs sont revenus avec d'étranges fruits des nouvelles terres : ananas sucrés, goyaves et papayes qu'aucun Européen n'avait jamais goûtés. Les rares qui survivent au voyage font parler toutes les cours, et les distillateurs ont hâte de voir quelle eau-de-vie on peut en tirer.</French>
+		<German>Die Entdecker sind mit fremdartigen Früchten aus den neuen Ländern zurückgekehrt: süße Ananas, Guaven und Papayas, die noch kein Europäer je gekostet hatte. Die wenigen, die die Reise überstehen, sind Gesprächsthema an allen Höfen, und die Brenner wollen wissen, welcher Schnaps sich daraus machen lässt.</German>
+		<Italian>Gli esploratori sono tornati con strani frutti delle nuove terre: dolci ananas, guaiave e papaie che nessun europeo aveva mai assaggiato. I pochi che sopravvivono al viaggio sono sulla bocca di tutte le corti, e i distillatori non vedono l'ora di provare quale acquavite se ne possa ricavare.</Italian>
+		<Spanish>Los exploradores han vuelto con extrañas frutas de las nuevas tierras: dulces piñas, guayabas y papayas que ningún europeo había probado jamás. Las pocas que sobreviven al viaje son la comidilla de todas las cortes, y los destiladores están deseando probar qué aguardiente se puede hacer con ellas.</Spanish>
 		<Russian>Первооткрыватели вернулись с диковинными плодами новых земель: сладкими ананасами, гуавами и папайями, которых не пробовал ни один европеец. О тех немногих, что пережили плавание, говорят при каждом дворе, а винокуры спешат проверить, какой бренди можно из них получить.</Russian>
 		<Hungarian>A felfedezők különös gyümölcsökkel tértek vissza az új földekről: édes ananásszal, guajávával és papajával, amelyeket európai még sosem kóstolt. Arról a néhányról, amely túléli az utat, minden udvarban beszélnek, a szeszfőzők pedig alig várják, hogy kipróbálják, milyen párlat készíthető belőlük.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_WILD_FEATHERS</Tag>
 		<English>The explorers presented the court with cloaks and headdresses of brilliant feathers, made by the natives of the new lands. Plumed hats have become the rage among the nobility, and hatters and upholsterers want every feather they can get.</English>
+		<Portuguese>Os exploradores presentearam a corte com mantos e cocares de penas brilhantes, feitos pelos nativos das novas terras. Chapéus emplumados viraram febre entre a nobreza, e chapeleiros e estofadores querem cada pena que conseguirem.</Portuguese>
+		<French>Les explorateurs ont offert à la cour des capes et des coiffes de plumes éclatantes, faites par les indigènes des nouvelles terres. Les chapeaux à plumes font fureur dans la noblesse, et chapeliers et tapissiers veulent toutes les plumes qu'ils peuvent obtenir.</French>
+		<German>Die Entdecker überreichten dem Hof Umhänge und Kopfschmuck aus leuchtenden Federn, gefertigt von den Eingeborenen der neuen Länder. Federhüte sind beim Adel nun der letzte Schrei, und Hutmacher und Polsterer wollen jede Feder, die sie kriegen können.</German>
+		<Italian>Gli esploratori hanno donato alla corte mantelli e copricapi di piume sgargianti, fatti dai nativi delle nuove terre. I cappelli piumati fanno furore tra la nobiltà, e cappellai e tappezzieri vogliono ogni piuma che riescono a trovare.</Italian>
+		<Spanish>Los exploradores obsequiaron a la corte con capas y tocados de plumas brillantes, hechos por los nativos de las nuevas tierras. Los sombreros emplumados hacen furor entre la nobleza, y sombrereros y tapiceros quieren todas las plumas que puedan conseguir.</Spanish>
 		<Russian>Первооткрыватели преподнесли двору плащи и головные уборы из ярких перьев, изготовленные индейцами новых земель. Шляпы с перьями вошли в большую моду среди знати, и шляпники с обойщиками готовы скупить каждое перо.</Russian>
 		<Hungarian>A felfedezők ragyogó tollakból készült köpenyekkel és fejdíszekkel ajándékozták meg az udvart, amelyeket az új földek Indiánjai készítettek. A nemesség körében divatba jött a tollas kalap, és a kalaposok és kárpitosok minden tollat megvesznek, amit csak kaphatnak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PEAT</Tag>
 		<English>Europe is shivering through the harshest winters in living memory: rivers and harbours freeze over, and the cold lingers deep into spring. Firewood has become scarce, and townsfolk and craftsmen alike will pay almost anything for peat to heat their homes and fire their kilns.</English>
+		<Portuguese>A Europa treme sob os invernos mais rigorosos de que se tem memória: rios e portos congelam, e o frio se arrasta primavera adentro. A lenha ficou escassa, e tanto moradores quanto artesãos pagam quase qualquer preço por turfa para aquecer as casas e acender os fornos.</Portuguese>
+		<French>L'Europe grelotte sous les hivers les plus rudes de mémoire d'homme : fleuves et ports gèlent, et le froid s'attarde jusqu'au coeur du printemps. Le bois de chauffage se fait rare, et citadins comme artisans paieront presque n'importe quel prix pour de la tourbe afin de chauffer leurs maisons et leurs fours.</French>
+		<German>Europa zittert unter den härtesten Wintern seit Menschengedenken: Flüsse und Häfen frieren zu, und die Kälte hält sich bis tief in den Frühling. Brennholz ist knapp geworden, und Bürger wie Handwerker zahlen fast jeden Preis für Torf, um ihre Häuser zu heizen und ihre Öfen zu befeuern.</German>
+		<Italian>L'Europa trema sotto gli inverni più rigidi a memoria d'uomo: fiumi e porti gelano, e il freddo dura fino a primavera inoltrata. La legna da ardere scarseggia, e cittadini e artigiani pagherebbero quasi qualsiasi cifra per la torba con cui scaldare le case e accendere i forni.</Italian>
+		<Spanish>Europa tirita bajo los inviernos más duros que se recuerdan: se hielan ríos y puertos, y el frío dura hasta bien entrada la primavera. La leña escasea, y tanto vecinos como artesanos pagarán casi cualquier cosa por turba para calentar sus casas y encender sus hornos.</Spanish>
 		<Russian>Европа дрожит от самых суровых зим на памяти живущих: реки и гавани замерзают, а холод держится до поздней весны. Дров стало не хватать, и горожане с ремесленниками готовы отдать почти всё за торф, чтобы обогреть дома и растопить печи.</Russian>
 		<Hungarian>Európa emberemlékezet óta a legkeményebb telek alatt dideregve él: folyók és kikötők fagynak be, és a hideg mélyen a tavaszba nyúlik. A tűzifa megfogyatkozott, és városlakók és mesteremberek egyaránt szinte bármit megadnak a tőzegért, hogy otthonaikat és kemencéiket fűtsék.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_TOBACCO</Tag>
 		<English>The explorers have brought back a sample of the dried leaves that the natives roll up, light and drink the smoke of. What first seemed a heathen oddity has enchanted the court, and now everyone wants to try the new herb.</English>
+		<Portuguese>Os exploradores trouxeram uma amostra das folhas secas que os nativos enrolam, acendem e cuja fumaça tragam. O que a princípio parecia uma esquisitice pagã encantou a corte, e agora todos querem provar a nova erva.</Portuguese>
+		<French>Les explorateurs ont rapporté un échantillon des feuilles séchées que les indigènes roulent, allument et dont ils aspirent la fumée. Ce qui semblait d'abord une bizarrerie païenne a charmé la cour, et tout le monde veut maintenant essayer la nouvelle herbe.</French>
+		<German>Die Entdecker haben eine Probe der getrockneten Blätter mitgebracht, die die Eingeborenen zusammenrollen, anzünden und deren Rauch sie trinken. Was zuerst wie ein heidnischer Brauch wirkte, hat den Hof verzaubert, und nun will jeder das neue Kraut probieren.</German>
+		<Italian>Gli esploratori hanno portato un campione delle foglie secche che i nativi arrotolano, accendono e di cui aspirano il fumo. Quella che all'inizio sembrava una stranezza pagana ha incantato la corte, e ora tutti vogliono provare la nuova erba.</Italian>
+		<Spanish>Los exploradores han traído una muestra de las hojas secas que los nativos enrollan, encienden y cuyo humo aspiran. Lo que al principio parecía una rareza pagana ha cautivado a la corte, y ahora todos quieren probar la nueva hierba.</Spanish>
 		<Russian>Первооткрыватели привезли образец сушёных листьев, которые индейцы сворачивают, поджигают и вдыхают их дым. То, что сначала казалось языческой причудой, очаровало двор, и теперь каждый хочет попробовать новую траву.</Russian>
 		<Hungarian>A felfedezők mintát hoztak azokból a szárított levelekből, amelyeket az Indiánok feltekernek, meggyújtanak, és beszívják a füstjét. Ami először pogány furcsaságnak tűnt, elbűvölte az udvart, és most mindenki ki akarja próbálni az új növényt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COTTON</Tag>
 		<English>The explorers found the natives dressed in fine cotton cloth and brought bales of it home. The weavers of Europe, who until now depended on cotton from the Levant, are eager for a new source.</English>
+		<Portuguese>Os exploradores encontraram os nativos vestidos com finos panos de algodão e trouxeram fardos deles para casa. Os tecelões da Europa, que até agora dependiam do algodão do Levante, anseiam por uma nova fonte.</Portuguese>
+		<French>Les explorateurs ont trouvé les indigènes vêtus de fines étoffes de coton et en ont rapporté des ballots. Les tisserands d'Europe, qui dépendaient jusqu'ici du coton du Levant, attendent avec impatience une nouvelle source.</French>
+		<German>Die Entdecker fanden die Eingeborenen in feine Baumwollstoffe gekleidet und brachten ganze Ballen davon mit nach Hause. Europas Weber, die bisher auf Baumwolle aus der Levante angewiesen waren, warten sehnsüchtig auf eine neue Quelle.</German>
+		<Italian>Gli esploratori hanno trovato i nativi vestiti di fini tessuti di cotone e ne hanno portate balle in patria. I tessitori d'Europa, che finora dipendevano dal cotone del Levante, attendono con impazienza una nuova fonte.</Italian>
+		<Spanish>Los exploradores encontraron a los nativos vestidos con finas telas de algodón y trajeron fardos de ellas. Los tejedores de Europa, que hasta ahora dependían del algodón de Levante, esperan con ansia una nueva fuente.</Spanish>
 		<Russian>Первооткрыватели увидели индейцев в одеждах из тонкой хлопковой ткани и привезли домой целые тюки. Ткачи Европы, до сих пор зависевшие от хлопка из Леванта, с нетерпением ждут нового источника.</Russian>
 		<Hungarian>A felfedezők finom pamutkelmébe öltözött Indiánokat találtak, és bálákat hoztak belőle haza. Európa takácsai, akik eddig a Levantéból származó gyapottól függtek, mohón várnak egy új forrást.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_INDIGO</Tag>
 		<English>Indigo has so far reached Europe only in small amounts through the Levant, at outrageous prices. The dyers have heard that the plant grows in the new lands too and will pay well for every chest of its deep blue.</English>
+		<Portuguese>Até agora o índigo só chegava à Europa em pequenas quantidades pelo Levante, a preços escandalosos. Os tintureiros ouviram dizer que a planta cresce também nas novas terras e pagarão bem por cada baú do seu azul profundo.</Portuguese>
+		<French>Jusqu'ici, l'indigo n'arrivait en Europe qu'en petites quantités par le Levant, à des prix scandaleux. Les teinturiers ont appris que la plante pousse aussi dans les nouvelles terres et paieront bien chaque coffre de son bleu profond.</French>
+		<German>Indigo kam bisher nur in kleinen Mengen und zu unverschämten Preisen über die Levante nach Europa. Die Färber haben gehört, dass die Pflanze auch in den neuen Ländern wächst, und zahlen gut für jede Kiste ihres tiefen Blaus.</German>
+		<Italian>Finora l'indaco arrivava in Europa solo in piccole quantità attraverso il Levante, a prezzi scandalosi. I tintori hanno saputo che la pianta cresce anche nelle nuove terre e pagheranno bene ogni cassa del suo blu profondo.</Italian>
+		<Spanish>Hasta ahora el índigo solo llegaba a Europa en pequeñas cantidades por Levante, a precios escandalosos. Los tintoreros han oído que la planta crece también en las nuevas tierras y pagarán bien cada cofre de su azul profundo.</Spanish>
 		<Russian>До сих пор индиго попадало в Европу лишь в малых количествах через Левант и по возмутительным ценам. Красильщики прослышали, что это растение растёт и в новых землях, и хорошо заплатят за каждый сундук его глубокой синевы.</Russian>
 		<Hungarian>Az indigó eddig csak kis mennyiségben, a Levantén keresztül jutott el Európába, felháborító áron. A kelmefestők hallották, hogy a növény az új földeken is megterem, és jól megfizetik mély kékjének minden ládáját.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PEANUTS</Tag>
 		<English>Among the curious foods brought back by the explorers is a nut that grows beneath the ground. Roasted, it has become a popular novelty in the market squares of Spain and Portugal, and the ship's masters prize it as a provision that keeps.</English>
+		<Portuguese>Entre os curiosos alimentos trazidos pelos exploradores está uma noz que cresce debaixo da terra. Torrada, tornou-se uma novidade popular nas praças da Espanha e de Portugal, e os capitães a apreciam como provisão que se conserva.</Portuguese>
+		<French>Parmi les curieux aliments rapportés par les explorateurs se trouve une noix qui pousse sous terre. Grillée, elle est devenue une nouveauté prisée sur les marchés d'Espagne et du Portugal, et les capitaines l'apprécient comme provision qui se conserve.</French>
+		<German>Unter den seltsamen Speisen, die die Entdecker mitgebracht haben, ist eine Nuss, die unter der Erde wächst. Geröstet ist sie zur beliebten Neuheit auf den Marktplätzen Spaniens und Portugals geworden, und die Kapitäne schätzen sie als haltbaren Proviant.</German>
+		<Italian>Tra i curiosi cibi portati dagli esploratori c'è una noce che cresce sotto terra. Tostata, è diventata una novità popolare nelle piazze di Spagna e Portogallo, e i capitani la apprezzano come provvista che si conserva.</Italian>
+		<Spanish>Entre los curiosos alimentos que trajeron los exploradores hay un fruto seco que crece bajo tierra. Tostado, se ha convertido en una novedad popular en las plazas de España y Portugal, y los capitanes lo aprecian como provisión que se conserva.</Spanish>
 		<Russian>Среди диковинной еды, привезённой первооткрывателями, есть орех, который растёт под землёй. Жареный, он стал любимой новинкой на рыночных площадях Испании и Португалии, а капитаны ценят его как припас, который долго не портится.</Russian>
 		<Hungarian>A felfedezők által hozott különös ételek között van egy dióféle, amely a föld alatt terem. Pörkölve kedvelt újdonsággá vált Spanyolország és Portugália vásárterein, a hajóskapitányok pedig nagyra értékelik, mert sokáig eláll.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_BARLEY</Tag>
 		<English>A wet summer has ruined the barley harvest across northern Europe. The brewers fear for their beer and pay handsomely for grain from overseas.</English>
+		<Portuguese>Um verão chuvoso arruinou a colheita de cevada em todo o norte da Europa. Os cervejeiros temem pela sua cerveja e pagam muito bem pelo grão do ultramar.</Portuguese>
+		<French>Un été pluvieux a ruiné la récolte d'orge dans tout le nord de l'Europe. Les brasseurs craignent pour leur bière et paient cher le grain d'outre-mer.</French>
+		<German>Ein verregneter Sommer hat in ganz Nordeuropa die Gerstenernte verdorben. Die Brauer fürchten um ihr Bier und zahlen stattlich für Getreide aus Übersee.</German>
+		<Italian>Un'estate piovosa ha rovinato il raccolto dell'orzo in tutta l'Europa settentrionale. I birrai temono per la loro birra e pagano profumatamente il grano d'oltremare.</Italian>
+		<Spanish>Un verano lluvioso ha arruinado la cosecha de cebada en todo el norte de Europa. Los cerveceros temen por su cerveza y pagan muy bien el grano de ultramar.</Spanish>
 		<Russian>Дождливое лето погубило урожай ячменя по всей Северной Европе. Пивовары боятся за своё пиво и щедро платят за зерно из-за моря.</Russian>
 		<Hungarian>Egy esős nyár tönkretette az árpatermést egész Észak-Európában. A sörfőzők féltik a sörüket, és busásan fizetnek a tengerentúli gabonáért.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_GRAPES</Tag>
 		<English>A late frost has destroyed the vineyards of Burgundy and the Rhine. The wine merchants are looking everywhere for grapes and wine to fill their empty cellars.</English>
+		<Portuguese>Uma geada tardia destruiu os vinhedos da Borgonha e do Reno. Os mercadores de vinho procuram uvas e vinho por toda parte para encher as adegas vazias.</Portuguese>
+		<French>Une gelée tardive a détruit les vignobles de Bourgogne et du Rhin. Les marchands de vin cherchent partout du raisin et du vin pour remplir leurs caves vides.</French>
+		<German>Ein später Frost hat die Weinberge Burgunds und am Rhein vernichtet. Die Weinhändler suchen überall nach Trauben und Wein, um ihre leeren Keller zu füllen.</German>
+		<Italian>Una gelata tardiva ha distrutto i vigneti della Borgogna e del Reno. I mercanti di vino cercano ovunque uva e vino per riempire le cantine vuote.</Italian>
+		<Spanish>Una helada tardía ha destruido los viñedos de Borgoña y del Rin. Los mercaderes de vino buscan uvas y vino por todas partes para llenar sus bodegas vacías.</Spanish>
 		<Russian>Поздние заморозки погубили виноградники Бургундии и Рейна. Виноторговцы повсюду ищут виноград и вино, чтобы наполнить опустевшие погреба.</Russian>
 		<Hungarian>Egy kései fagy elpusztította Burgundia és a Rajna-vidék szőlőit. A borkereskedők mindenütt szőlőt és bort keresnek, hogy megtöltsék üres pincéiket.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_OLIVES</Tag>
 		<English>A bitter winter has killed countless olive trees in Provence and Andalusia. Olive oil has become scarce, and the merchants pay well for every barrel.</English>
+		<Portuguese>Um inverno rigoroso matou inúmeras oliveiras na Provença e na Andaluzia. O azeite ficou escasso, e os mercadores pagam bem por cada barril.</Portuguese>
+		<French>Un hiver rigoureux a tué d'innombrables oliviers en Provence et en Andalousie. L'huile d'olive se fait rare, et les marchands paient bien chaque tonneau.</French>
+		<German>Ein strenger Winter hat in der Provence und in Andalusien unzählige Olivenbäume absterben lassen. Olivenöl ist knapp geworden, und die Händler zahlen gut für jedes Fass.</German>
+		<Italian>Un inverno rigido ha ucciso innumerevoli ulivi in Provenza e in Andalusia. L'olio d'oliva scarseggia, e i mercanti pagano bene ogni barile.</Italian>
+		<Spanish>Un invierno crudo ha matado innumerables olivos en Provenza y Andalucía. El aceite de oliva escasea, y los mercaderes pagan bien cada barril.</Spanish>
 		<Russian>Суровая зима погубила бесчисленные оливковые деревья в Провансе и Андалусии. Оливкового масла стало не хватать, и купцы хорошо платят за каждую бочку.</Russian>
 		<Hungarian>Egy zord tél számtalan olajfát pusztított el Provence-ban és Andalúziában. Az olívaolaj megfogyatkozott, és a kereskedők minden hordót jól megfizetnek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RED_PEPPER</Tag>
 		<English>The Ottomans and the Venetians control the spice routes, and true pepper is worth its weight in silver. The cooks of Europe have discovered the fiery red peppers brought back by the explorers as a welcome substitute.</English>
+		<Portuguese>Os otomanos e os venezianos controlam as rotas das especiarias, e a pimenta verdadeira vale o seu peso em prata. Os cozinheiros da Europa descobriram nos ardentes pimentões vermelhos trazidos pelos exploradores um substituto bem-vindo.</Portuguese>
+		<French>Les Ottomans et les Vénitiens contrôlent les routes des épices, et le vrai poivre vaut son pesant d'argent. Les cuisiniers d'Europe ont trouvé dans les ardents piments rouges rapportés par les explorateurs un substitut bienvenu.</French>
+		<German>Osmanen und Venezianer beherrschen die Gewürzstraßen, und echter Pfeffer wird mit Silber aufgewogen. Europas Köche haben die feurigen roten Schoten, die die Entdecker mitgebracht haben, als willkommenen Ersatz für sich entdeckt.</German>
+		<Italian>Ottomani e veneziani controllano le vie delle spezie, e il vero pepe vale il suo peso in argento. I cuochi d'Europa hanno scoperto nei piccanti peperoncini rossi portati dagli esploratori un gradito sostituto.</Italian>
+		<Spanish>Los otomanos y los venecianos controlan las rutas de las especias, y la pimienta auténtica vale su peso en plata. Los cocineros de Europa han descubierto en los picantes pimientos rojos traídos por los exploradores un sustituto bienvenido.</Spanish>
 		<Russian>Османы и венецианцы держат в руках пути пряностей, и настоящий перец ценится на вес серебра. Повара Европы нашли ему желанную замену: жгучий красный перец, привезённый первооткрывателями.</Russian>
 		<Hungarian>A fűszerutakat az oszmánok és a velenceiek uralják, és az igazi bors a súlyát ezüstben éri. Európa szakácsai a felfedezők által hozott tüzes chilipaprikában üdvözlendő pótlékra leltek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RAW_SALT</Tag>
 		<English>War has closed the great salt pans of the Atlantic coast. Without salt the fishermen cannot preserve their catch, nor the farmers their meat, and the price of salt has soared.</English>
+		<Portuguese>A guerra fechou as grandes salinas da costa atlântica. Sem sal, os pescadores não podem conservar o pescado nem os lavradores a carne, e o preço do sal disparou.</Portuguese>
+		<French>La guerre a fermé les grands marais salants de la côte atlantique. Sans sel, les pêcheurs ne peuvent conserver leurs prises, ni les paysans leur viande, et le prix du sel s'est envolé.</French>
+		<German>Der Krieg hat die großen Salzgärten an der Atlantikküste geschlossen. Ohne Salz können die Fischer ihren Fang und die Bauern ihr Fleisch nicht haltbar machen, und der Salzpreis ist in die Höhe geschossen.</German>
+		<Italian>La guerra ha chiuso le grandi saline della costa atlantica. Senza sale i pescatori non possono conservare il pescato né i contadini la carne, e il prezzo del sale è schizzato alle stelle.</Italian>
+		<Spanish>La guerra ha cerrado las grandes salinas de la costa atlántica. Sin sal, los pescadores no pueden conservar su captura ni los campesinos su carne, y el precio de la sal se ha disparado.</Spanish>
 		<Russian>Война закрыла большие солеварни Атлантического побережья. Без соли рыбаки не могут сохранить улов, а крестьяне мясо, и цена на соль взлетела.</Russian>
 		<Hungarian>A háború miatt bezártak az Atlanti-part nagy sólepárlói. Só nélkül a halászok nem tudják tartósítani a fogásukat, sem a gazdák a húsukat, és a só ára az egekbe szökött.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COCHINEAL</Tag>
 		<English>Explorers have brought back a red dye of unheard-of brilliance, made from tiny insects that the natives gather from cactus plants. The dyers say no kermes or madder can match it, and every court wants to wear the new red.</English>
+		<Portuguese>Exploradores trouxeram um corante vermelho de brilho nunca visto, feito de insetos minúsculos que os nativos colhem dos cactos. Os tintureiros dizem que nem o quermes nem a garança se igualam a ele, e todas as cortes querem vestir o novo vermelho.</Portuguese>
+		<French>Des explorateurs ont rapporté une teinture rouge d'un éclat inouï, tirée de minuscules insectes que les indigènes récoltent sur des cactus. Les teinturiers disent que ni le kermès ni la garance ne l'égalent, et chaque cour veut porter le nouveau rouge.</French>
+		<German>Entdecker haben einen roten Farbstoff von unerhörter Leuchtkraft mitgebracht, gewonnen aus winzigen Insekten, die die Eingeborenen von Kakteen absammeln. Die Färber sagen, weder Kermes noch Krapp könne da mithalten, und jeder Hof will das neue Rot tragen.</German>
+		<Italian>Gli esploratori hanno portato una tintura rossa di uno splendore inaudito, ricavata da minuscoli insetti che i nativi raccolgono sui cactus. I tintori dicono che né il chermes né la robbia possono eguagliarla, e ogni corte vuole indossare il nuovo rosso.</Italian>
+		<Spanish>Los exploradores han traído un tinte rojo de un brillo inaudito, hecho con insectos diminutos que los nativos recogen de los cactus. Los tintoreros dicen que ni el quermes ni la rubia pueden igualarlo, y todas las cortes quieren vestir el nuevo rojo.</Spanish>
 		<Russian>Первооткрыватели привезли красную краску неслыханной яркости; её делают из крошечных насекомых, которых индейцы собирают с кактусов. Красильщики говорят, что с ней не сравнятся ни кермес, ни марена, и каждый двор желает носить новый красный цвет.</Russian>
 		<Hungarian>A felfedezők hallatlanul ragyogó vörös festéket hoztak magukkal, amelyet apró rovarokból készítenek, melyeket az Indiánok kaktuszokról gyűjtenek. A kelmefestők szerint sem a kermesz, sem a buzér nem ér fel vele, és minden udvar az új vöröset akarja viselni.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_CASSAVA</Tag>
 		<English>Ship's masters have learned from the natives to bake a bread from cassava roots that keeps for months at sea. The victuallers of the ports want it for the growing number of ships that cross the ocean.</English>
+		<Portuguese>Os capitães aprenderam com os nativos a assar, com raízes de mandioca, um pão que se conserva por meses no mar. Os fornecedores dos portos o querem para os navios cada vez mais numerosos que cruzam o oceano.</Portuguese>
+		<French>Les capitaines ont appris des indigènes à cuire avec des racines de manioc un pain qui se conserve des mois en mer. Les fournisseurs des ports en veulent pour les navires toujours plus nombreux qui traversent l'océan.</French>
+		<German>Die Kapitäne haben von den Eingeborenen gelernt, aus Maniokwurzeln ein Brot zu backen, das sich auf See monatelang hält. Die Schiffsausrüster in den Häfen brauchen es für die wachsende Zahl von Schiffen, die den Ozean überqueren.</German>
+		<Italian>I capitani hanno imparato dai nativi a cuocere con le radici di manioca un pane che si conserva per mesi in mare. I fornitori dei porti lo vogliono per le navi sempre più numerose che attraversano l'oceano.</Italian>
+		<Spanish>Los capitanes han aprendido de los nativos a hornear con raíces de yuca un pan que se conserva meses en el mar. Los proveedores de los puertos lo quieren para los barcos, cada vez más numerosos, que cruzan el océano.</Spanish>
 		<Russian>Капитаны научились у индейцев печь из корней маниоки хлеб, который месяцами не портится в море. Портовые поставщики провизии хотят закупать его для всё большего числа кораблей, пересекающих океан.</Russian>
 		<Hungarian>A hajóskapitányok megtanulták az Indiánoktól, hogyan süssenek a manióka gyökeréből olyan kenyeret, amely hónapokig eláll a tengeren. A kikötők élelmiszer-szállítói az óceánt átszelő, egyre több hajó számára akarják.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_VANILLA_PODS</Tag>
 		<English>The first vanilla pods have reached Europe, a fragrant spice the natives use to flavour their chocolate. The few pods that arrive fetch fabulous prices at the courts.</English>
+		<Portuguese>As primeiras vagens de baunilha chegaram à Europa, uma especiaria perfumada que os nativos usam para dar sabor ao chocolate. As poucas vagens que chegam alcançam preços fabulosos nas cortes.</Portuguese>
+		<French>Les premières gousses de vanille sont arrivées en Europe, une épice parfumée dont les indigènes aromatisent leur chocolat. Les rares gousses qui parviennent jusqu'aux cours y atteignent des prix fabuleux.</French>
+		<German>Die ersten Vanilleschoten haben Europa erreicht, ein duftendes Gewürz, mit dem die Eingeborenen ihre Schokolade verfeinern. Die wenigen Schoten, die ankommen, erzielen an den Höfen sagenhafte Preise.</German>
+		<Italian>I primi baccelli di vaniglia sono arrivati in Europa, una spezia profumata con cui i nativi aromatizzano il cioccolato. I pochi baccelli che arrivano spuntano prezzi favolosi nelle corti.</Italian>
+		<Spanish>Las primeras vainas de vainilla han llegado a Europa, una especia fragante con la que los nativos aromatizan su chocolate. Las pocas vainas que llegan alcanzan precios fabulosos en las cortes.</Spanish>
 		<Russian>Первые стручки ванили достигли Европы: этой ароматной пряностью индейцы приправляют свой шоколад. За те немногие стручки, что доходят до королевских дворов, платят баснословные деньги.</Russian>
 		<Hungarian>Az első vaníliarudak elérték Európát; ezzel az illatos fűszerrel ízesítik az Indiánok a csokoládéjukat. Az a néhány rúd, amely megérkezik, mesés árat ér el az udvaroknál.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_FUR</Tag>
 		<English>Fur-lined cloaks have become the fashion of the day, and the furriers need more pelts than the forests of Muscovy can supply. They hope that the endless forests of the new lands will fill the gap.</English>
+		<Portuguese>Mantos forrados de pele viraram a moda do momento, e os peleteiros precisam de mais peles do que as florestas da Moscóvia podem fornecer. Eles esperam que as florestas sem fim das novas terras preencham a lacuna.</Portuguese>
+		<French>Les manteaux doublés de fourrure sont devenus la mode du jour, et les fourreurs ont besoin de plus de peaux que n'en fournissent les forêts de Moscovie. Ils espèrent que les forêts sans fin des nouvelles terres combleront le manque.</French>
+		<German>Pelzgefütterte Mäntel sind groß in Mode, und die Kürschner brauchen mehr Felle, als die Wälder Moskowiens liefern können. Sie hoffen, dass die endlosen Wälder der neuen Länder die Lücke schließen.</German>
+		<Italian>I mantelli foderati di pelliccia sono diventati la moda del momento, e ai pellicciai servono più pelli di quante ne possano dare le foreste della Moscovia. Sperano che le foreste sconfinate delle nuove terre colmino il vuoto.</Italian>
+		<Spanish>Las capas forradas de piel se han puesto de moda, y los peleteros necesitan más pieles de las que pueden dar los bosques de Moscovia. Esperan que los bosques infinitos de las nuevas tierras llenen el vacío.</Spanish>
 		<Russian>Плащи, подбитые мехом, вошли в моду, и меховщикам нужно больше шкур, чем могут дать леса Московии. Они надеются, что бескрайние леса новых земель восполнят нехватку.</Russian>
 		<Hungarian>A prémmel bélelt köpeny a nap divatjává vált, és a szűcsöknek több bőrre van szükségük, mint amennyit Moszkóvia erdei adhatnak. Abban bíznak, hogy az új földek végtelen erdői pótolják a hiányt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PREMIUM_FUR</Tag>
 		<English>The queen appeared at a feast in a cloak of the finest marten and silver fox. Every lady of rank must now have such furs, whatever the price.</English>
+		<Portuguese>A rainha apareceu numa festa com um manto da mais fina marta e de raposa prateada. Agora toda dama de posição precisa ter peles assim, custe o que custar.</Portuguese>
+		<French>La reine est apparue à un festin dans un manteau de la plus belle martre et de renard argenté. Toute dame de haut rang doit désormais posséder de telles fourrures, à n'importe quel prix.</French>
+		<German>Die Königin erschien auf einem Fest in einem Mantel aus feinstem Marder und Silberfuchs. Jede Dame von Stand braucht nun solche Pelze, koste es, was es wolle.</German>
+		<Italian>La regina è apparsa a una festa con un mantello della più fine martora e di volpe argentata. Ora ogni dama di rango deve avere pellicce simili, a qualunque prezzo.</Italian>
+		<Spanish>La reina apareció en una fiesta con una capa de la marta más fina y zorro plateado. Ahora toda dama de rango debe tener pieles así, cueste lo que cueste.</Spanish>
 		<Russian>Королева появилась на пиру в плаще из лучшей куницы и чернобурой лисы. Теперь каждой знатной даме нужны такие меха, какой бы ни была цена.</Russian>
 		<Hungarian>A királyné a legfinomabb nyest- és ezüstrókaprémből készült köpenyben jelent meg egy lakomán. Most minden rangos hölgynek ilyen szőrme kell, bármi legyen is az ára.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_MAPLE_SIRUP</Tag>
 		<English>Fishermen returning from the northern coasts tell of a sweet sap that the natives tap from trees and boil into syrup. The confectioners of Europe are curious about this novelty and pay well for it.</English>
+		<Portuguese>Pescadores que voltam das costas do norte falam de uma seiva doce que os nativos tiram das árvores e fervem até virar xarope. Os confeiteiros da Europa estão curiosos com esta novidade e pagam bem por ela.</Portuguese>
+		<French>Des pêcheurs revenus des côtes du nord parlent d'une sève sucrée que les indigènes tirent des arbres et font bouillir en sirop. Les confiseurs d'Europe sont curieux de cette nouveauté et la paient bien.</French>
+		<German>Fischer, die von den nördlichen Küsten heimkehren, erzählen von einem süßen Saft, den die Eingeborenen aus Bäumen zapfen und zu Sirup einkochen. Europas Zuckerbäcker sind neugierig auf diese Neuheit und zahlen gut dafür.</German>
+		<Italian>Pescatori di ritorno dalle coste settentrionali raccontano di una linfa dolce che i nativi spillano dagli alberi e fanno bollire fino a farne sciroppo. I confettieri d'Europa sono curiosi di questa novità e la pagano bene.</Italian>
+		<Spanish>Pescadores que vuelven de las costas del norte hablan de una savia dulce que los nativos extraen de los árboles y cuecen hasta hacer sirope. Los confiteros de Europa sienten curiosidad por esta novedad y la pagan bien.</Spanish>
 		<Russian>Рыбаки, вернувшиеся с северных берегов, рассказывают о сладком соке, который индейцы добывают из деревьев и уваривают в сироп. Кондитеров Европы заинтересовала эта новинка, и они хорошо за неё платят.</Russian>
 		<Hungarian>Az északi partokról visszatérő halászok egy édes nedvről mesélnek, amelyet az Indiánok fákból csapolnak, és sziruppá főznek. Európa cukrászai kíváncsiak erre az újdonságra, és jól megfizetik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RAPE</Tag>
 		<English>The towns of Europe burn more and more oil in their lamps, and the oil mills cannot press enough rapeseed. Lamp makers and soap boilers are crying out for rapeseed and its oil.</English>
+		<Portuguese>As cidades da Europa queimam cada vez mais óleo nas suas lamparinas, e os lagares não dão conta de prensar canola suficiente. Fabricantes de lamparinas e de sabão clamam por canola e pelo seu óleo.</Portuguese>
+		<French>Les villes d'Europe brûlent toujours plus d'huile dans leurs lampes, et les huileries n'arrivent plus à presser assez de colza. Lampistes et savonniers réclament à grands cris du colza et son huile.</French>
+		<German>Europas Städte verbrennen immer mehr Öl in ihren Lampen, und die Ölmühlen kommen mit dem Pressen von Raps nicht nach. Lampenmacher und Seifensieder rufen nach Raps und seinem Öl.</German>
+		<Italian>Le città d'Europa bruciano sempre più olio nelle lampade, e i frantoi non riescono a spremere abbastanza colza. Lampadai e saponai chiedono a gran voce la colza e il suo olio.</Italian>
+		<Spanish>Las ciudades de Europa queman cada vez más aceite en sus lámparas, y los molinos no dan abasto prensando colza. Fabricantes de lámparas y jaboneros piden a gritos colza y su aceite.</Spanish>
 		<Russian>Города Европы жгут в лампах всё больше масла, и маслобойни не успевают выжимать рапс. Ламповщики и мыловары отчаянно нуждаются в рапсе и рапсовом масле.</Russian>
 		<Hungarian>Európa városai egyre több olajat égetnek a lámpáikban, és az olajütők nem győzik préselni a repcét. A lámpakészítők és szappanfőzők repcéért és repceolajért kiáltanak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_VALUABLE_WOOD</Tag>
 		<English>The explorers have brought back a red wood from the new lands, so prized by the dyers and cabinetmakers that whole coasts are being named after it. Princes want chests and cabinets of these exotic woods.</English>
+		<Portuguese>Os exploradores trouxeram das novas terras uma madeira vermelha tão apreciada por tintureiros e marceneiros que costas inteiras recebem o seu nome. Príncipes querem arcas e armários destas madeiras exóticas.</Portuguese>
+		<French>Les explorateurs ont rapporté des nouvelles terres un bois rouge si prisé des teinturiers et des ébénistes que des côtes entières en tirent leur nom. Les princes veulent des coffres et des cabinets de ces bois précieux.</French>
+		<German>Die Entdecker haben aus den neuen Ländern ein rotes Holz mitgebracht, das bei Färbern und Tischlern so begehrt ist, dass ganze Küsten danach benannt werden. Fürsten wollen Truhen und Schränke aus diesen exotischen Hölzern.</German>
+		<Italian>Gli esploratori hanno portato dalle nuove terre un legno rosso così apprezzato da tintori ed ebanisti che intere coste ne prendono il nome. I principi vogliono cassapanche e armadi di questi legni esotici.</Italian>
+		<Spanish>Los exploradores han traído de las nuevas tierras una madera roja tan apreciada por tintoreros y ebanistas que costas enteras reciben su nombre. Los príncipes quieren arcas y armarios de estas maderas exóticas.</Spanish>
 		<Russian>Первооткрыватели привезли из новых земель красное дерево, которое красильщики и краснодеревщики ценят так высоко, что в его честь называют целые побережья. Князья желают иметь сундуки и шкафы из этой ценной древесины.</Russian>
 		<Hungarian>A felfedezők vörös fát hoztak az új földekről, amelyet a kelmefestők és műbútorasztalosok annyira becsülnek, hogy egész partvidékeket neveznek el róla. A fejedelmek ládákat és szekrényeket akarnak ebből az egzotikus fából.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_HARDWOOD</Tag>
 		<English>Generations of shipbuilding have stripped Europe's forests of their great oaks. Now that ships are needed to cross the ocean, the shipwrights must look overseas for sound hardwood and pay dearly for it.</English>
+		<Portuguese>Gerações de construção naval despojaram as florestas da Europa dos seus grandes carvalhos. Agora que são precisos navios para cruzar o oceano, os construtores navais têm de buscar madeira nobre de qualidade no ultramar e pagam caro por ela.</Portuguese>
+		<French>Des générations de construction navale ont dépouillé les forêts d'Europe de leurs grands chênes. Maintenant qu'il faut des navires pour traverser l'océan, les charpentiers de marine doivent chercher outre-mer du bon bois dur et le paient cher.</French>
+		<German>Generationen von Schiffbauern haben Europas Wälder um ihre großen Eichen gebracht. Jetzt, da man Schiffe für die Fahrt über den Ozean braucht, müssen die Schiffbauer in Übersee nach gutem Hartholz suchen und zahlen teuer dafür.</German>
+		<Italian>Generazioni di costruzioni navali hanno spogliato le foreste d'Europa delle grandi querce. Ora che servono navi per attraversare l'oceano, i carpentieri navali devono cercare oltremare del buon legno duro e lo pagano caro.</Italian>
+		<Spanish>Generaciones de construcción naval han despojado los bosques de Europa de sus grandes robles. Ahora que hacen falta barcos para cruzar el océano, los carpinteros de ribera tienen que buscar en ultramar buena madera dura y la pagan cara.</Spanish>
 		<Russian>Поколения кораблестроителей лишили леса Европы их могучих дубов. Теперь, когда нужны корабли для плавания через океан, корабелам приходится искать хорошую твердую древесину за морем и дорого за неё платить.</Russian>
 		<Hungarian>A hajóépítés nemzedékei megfosztották Európa erdeit hatalmas tölgyeiktől. Most, hogy az óceán átszeléséhez hajókra van szükség, a hajóácsoknak a tengerentúlon kell jó keményfát keresniük, és drágán megfizetik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CITY_TRADE_BLOCKED_BY_FORT</Tag>
 		<English>[COLOR_WARNING_TEXT]No trade: the village is under the influence of a fort or fortified colony of %s1[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_WARNING_TEXT]Sem comércio: a aldeia está sob a influência de um forte ou de uma colônia fortificada, dono: %s1[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_WARNING_TEXT]Pas de commerce : le village est sous l'influence d'un fort ou d'une colonie fortifiée, propriétaire : %s1[COLOR_REVERT]</French>
 		<German>[COLOR_WARNING_TEXT]Kein Handel: Das Dorf steht unter dem Einfluss eines Forts oder einer befestigten Kolonie von %s1[COLOR_REVERT]</German>
+		<Italian>[COLOR_WARNING_TEXT]Nessun commercio: il villaggio è sotto l'influenza di un forte o di una colonia fortificata, proprietario: %s1[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_WARNING_TEXT]Sin comercio: la aldea está bajo la influencia de un fuerte o una colonia fortificada, dueño: %s1[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Торговли нет: деревня находится под влиянием форта или укреплённой колонии, владелец: %s1[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_WARNING_TEXT]Nincs kereskedelem: a falu a következő nemzet erődjének vagy megerősített kolóniájának befolyása alatt áll: %s1[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TRADE_BLOCKED_BY_FORT</Tag>
 		<English>Trade with %s1 is controlled by the nearby fort or colony of %s2 and is therefore not possible.</English>
+		<Portuguese>O comércio (%s1) é controlado pelo forte ou pela colônia próxima (%s2) e por isso não é possível.</Portuguese>
+		<French>Le commerce (%s1) est contrôlé par le fort ou la colonie à proximité (%s2) et n'est donc pas possible.</French>
 		<German>Der Handel mit %s1 wird über das nahe Fort bzw. die nahe Kolonie von %s2 kontrolliert und ist deshalb nicht möglich.</German>
+		<Italian>Il commercio (%s1) è controllato dal forte o dalla colonia nelle vicinanze (%s2) e perciò non è possibile.</Italian>
+		<Spanish>El comercio (%s1) está controlado por el fuerte o la colonia cercana (%s2) y por eso no es posible.</Spanish>
 		<Russian>Торговля (%s1) невозможна: её контролирует ближайший форт или колония (%s2).</Russian>
 		<Hungarian>A kereskedelmet (%s1) a közeli erőd vagy kolónia (%s2) ellenőrzi, ezért nem lehetséges.</Hungarian>
 	</TEXT>

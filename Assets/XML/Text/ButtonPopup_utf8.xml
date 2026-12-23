@@ -37,56 +37,88 @@
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_IMPORT_LAND</Tag>
 		<English>Land</English>
+		<Portuguese>Terra</Portuguese>
+		<French>Terre</French>
 		<German>Land</German>
+		<Italian>Terra</Italian>
+		<Spanish>Tierra</Spanish>
 		<Russian>Суша</Russian>
 		<Hungarian>Szárazföld</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_IMPORT_LAND_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Land transports only[COLOR_REVERT][NEWLINE]The goods are requested by land transports only. The route is invisible for ships. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente transportes terrestres[COLOR_REVERT][NEWLINE]As mercadorias são pedidas somente por transportes terrestres. A rota é invisível para navios. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Transports terrestres seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont demandées que par les transports terrestres. La route est invisible pour les navires. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Nur Landtransporter[COLOR_REVERT][NEWLINE]Die Ware wird nur von Landtransportern angefordert. Für Schiffe ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo trasporti terrestri[COLOR_REVERT][NEWLINE]Le merci sono richieste solo dai trasporti terrestri. La rotta è invisibile per le navi. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo transportes terrestres[COLOR_REVERT][NEWLINE]Las mercancías solo las piden los transportes terrestres. La ruta es invisible para los barcos. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Только наземный транспорт[COLOR_REVERT][NEWLINE]Товары запрашиваются только наземным транспортом. Для кораблей маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak szárazföldi szállítóeszközök[COLOR_REVERT][NEWLINE]Az árut csak szárazföldi szállítóeszközök kapják meg feladatként. Az útvonal a hajók számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_IMPORT_SEA</Tag>
 		<English>Sea</English>
+		<Portuguese>Mar</Portuguese>
+		<French>Mer</French>
 		<German>See</German>
+		<Italian>Mare</Italian>
+		<Spanish>Mar</Spanish>
 		<Russian>Море</Russian>
 		<Hungarian>Tenger</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_IMPORT_SEA_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Ships only[COLOR_REVERT][NEWLINE]The goods are requested by ships only. The route is invisible for land transports. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente navios[COLOR_REVERT][NEWLINE]As mercadorias são pedidas somente por navios. A rota é invisível para transportes terrestres. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Navires seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont demandées que par les navires. La route est invisible pour les transports terrestres. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Nur Schiffe[COLOR_REVERT][NEWLINE]Die Ware wird nur von Schiffen angefordert. Für Landtransporter ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo navi[COLOR_REVERT][NEWLINE]Le merci sono richieste solo dalle navi. La rotta è invisibile per i trasporti terrestri. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo barcos[COLOR_REVERT][NEWLINE]Las mercancías solo las piden los barcos. La ruta es invisible para los transportes terrestres. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Только корабли[COLOR_REVERT][NEWLINE]Товары запрашиваются только кораблями. Для наземного транспорта маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak hajók[COLOR_REVERT][NEWLINE]Az árut csak hajók kapják meg feladatként. Az útvonal a szárazföldi szállítóeszközök számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_EXPORT_LAND</Tag>
 		<English>Land</English>
+		<Portuguese>Terra</Portuguese>
+		<French>Terre</French>
 		<German>Land</German>
+		<Italian>Terra</Italian>
+		<Spanish>Tierra</Spanish>
 		<Russian>Суша</Russian>
 		<Hungarian>Szárazföld</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_EXPORT_LAND_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Land transports only[COLOR_REVERT][NEWLINE]The goods are offered to land transports only. The route is invisible for ships. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente transportes terrestres[COLOR_REVERT][NEWLINE]As mercadorias são oferecidas somente a transportes terrestres. A rota é invisível para navios. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Transports terrestres seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont proposées qu'aux transports terrestres. La route est invisible pour les navires. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Nur Landtransporter[COLOR_REVERT][NEWLINE]Die Ware wird nur Landtransportern angeboten. Für Schiffe ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo trasporti terrestri[COLOR_REVERT][NEWLINE]Le merci sono offerte solo ai trasporti terrestri. La rotta è invisibile per le navi. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo transportes terrestres[COLOR_REVERT][NEWLINE]Las mercancías solo se ofrecen a los transportes terrestres. La ruta es invisible para los barcos. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Только наземный транспорт[COLOR_REVERT][NEWLINE]Товары предлагаются только наземному транспорту. Для кораблей маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak szárazföldi szállítóeszközök[COLOR_REVERT][NEWLINE]Az áru csak szárazföldi szállítóeszközök számára elérhető. Az útvonal a hajók számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_EXPORT_SEA</Tag>
 		<English>Sea</English>
+		<Portuguese>Mar</Portuguese>
+		<French>Mer</French>
 		<German>See</German>
+		<Italian>Mare</Italian>
+		<Spanish>Mar</Spanish>
 		<Russian>Море</Russian>
 		<Hungarian>Tenger</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_EXPORT_SEA_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Ships only[COLOR_REVERT][NEWLINE]The goods are offered to ships only. The route is invisible for land transports. If neither Land nor Sea is checked, land transports and ships are served as usual.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Somente navios[COLOR_REVERT][NEWLINE]As mercadorias são oferecidas somente a navios. A rota é invisível para transportes terrestres. Se nem Terra nem Mar estiver marcado, transportes terrestres e navios são atendidos como sempre.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Navires seulement[COLOR_REVERT][NEWLINE]Les marchandises ne sont proposées qu'aux navires. La route est invisible pour les transports terrestres. Si ni Terre ni Mer n'est coché, transports terrestres et navires sont servis comme d'habitude.</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Nur Schiffe[COLOR_REVERT][NEWLINE]Die Ware wird nur Schiffen angeboten. Für Landtransporter ist die Route unsichtbar. Ist weder Land noch See angehakt, werden Landtransporter und Schiffe wie gewohnt bedient.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Solo navi[COLOR_REVERT][NEWLINE]Le merci sono offerte solo alle navi. La rotta è invisibile per i trasporti terrestri. Se non è spuntato né Terra né Mare, trasporti terrestri e navi vengono serviti come al solito.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Solo barcos[COLOR_REVERT][NEWLINE]Las mercancías solo se ofrecen a los barcos. La ruta es invisible para los transportes terrestres. Si no se marca ni Tierra ni Mar, se sirve a transportes terrestres y barcos como siempre.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Только корабли[COLOR_REVERT][NEWLINE]Товары предлагаются только кораблям. Для наземного транспорта маршрут невидим. Если не отмечены ни «Суша», ни «Море», обслуживаются как обычно и наземный транспорт, и корабли.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Csak hajók[COLOR_REVERT][NEWLINE]Az áru csak hajók számára elérhető. Az útvonal a szárazföldi szállítóeszközök számára láthatatlan. Ha sem a Szárazföld, sem a Tenger nincs bejelölve, a szárazföldi szállítóeszközök és a hajók a szokásos módon működnek.</Hungarian>
 	</TEXT>
@@ -245,14 +277,22 @@
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRADEROUTE_IMPORT_GOOD_TITLE</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Import %s1 %s2[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Importar %s1 %s2[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Importer %s1 %s2[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]%s1 %s2 importieren[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Importa %s1 %s2[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Importar %s1 %s2[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Импорт: %s1 %s2[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Import: %s1 %s2[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRADEROUTE_EXPORT_GOOD_TITLE</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Export %s1 %s2[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Exportar %s1 %s2[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Exporter %s1 %s2[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]%s1 %s2 exportieren[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Esporta %s1 %s2[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Exportar %s1 %s2[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Экспорт: %s1 %s2[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Export: %s1 %s2[COLOR_REVERT]</Hungarian>
 	</TEXT>
@@ -710,791 +750,1243 @@
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_TARGET</Tag>
 		<English>%s1 graduated in %s2 and awaits your orders there.</English>
+		<Portuguese>%s1 se formou em %s2 e aguarda suas ordens lá.</Portuguese>
+		<French>%s1 a obtenu son diplôme à %s2 et y attend vos ordres.</French>
 		<German>%s1 hat in %s2 die Ausbildung abgeschlossen und wartet dort auf Befehle.</German>
+		<Italian>%s1 si è diplomato a %s2 e lì attende i tuoi ordini.</Italian>
+		<Spanish>%s1 se ha graduado en %s2 y espera allí tus órdenes.</Spanish>
 		<Russian>%s1 окончил обучение в %s2 и ждёт ваших приказов там.</Russian>
 		<Hungarian>%s1 levizsgázott itt: %s2, és ott várja parancsaidat.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_HERE</Tag>
 		<English>%s1 graduated in %s2 for this colony (%s3) and awaits your orders there.</English>
+		<Portuguese>%s1 se formou em %s2 para esta colônia (%s3) e aguarda suas ordens lá.</Portuguese>
+		<French>%s1 a obtenu son diplôme à %s2 pour cette colonie (%s3) et y attend vos ordres.</French>
 		<German>%s1 hat in %s2 die Ausbildung für diese Kolonie (%s3) abgeschlossen und wartet dort auf Befehle.</German>
+		<Italian>%s1 si è diplomato a %s2 per questa colonia (%s3) e lì attende i tuoi ordini.</Italian>
+		<Spanish>%s1 se ha graduado en %s2 para esta colonia (%s3) y espera allí tus órdenes.</Spanish>
 		<Russian>%s1 окончил обучение в %s2 для этого поселения (%s3) и ждёт ваших приказов там.</Russian>
 		<Hungarian>%s1 levizsgázott itt: %s2, ennek a kolóniának a számára (%s3), és ott várja parancsaidat.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_HEADING</Tag>
 		<English>%s1 graduated in %s2 and is on the way to %s3 (%s4).</English>
+		<Portuguese>%s1 se formou em %s2 e está a caminho de %s3 (%s4).</Portuguese>
+		<French>%s1 a obtenu son diplôme à %s2 et se rend à %s3 (%s4).</French>
 		<German>%s1 hat in %s2 die Ausbildung abgeschlossen und ist unterwegs nach %s3 (%s4).</German>
+		<Italian>%s1 si è diplomato a %s2 ed è in viaggio verso %s3 (%s4).</Italian>
+		<Spanish>%s1 se ha graduado en %s2 y va de camino a %s3 (%s4).</Spanish>
 		<Russian>%s1 окончил обучение в %s2 и направляется в %s3 (%s4).</Russian>
 		<Hungarian>%s1 levizsgázott itt: %s2, és úton van ide: %s3 (%s4).</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_NO_ROUTE</Tag>
 		<English>%s1 graduated in %s2 for %s3 (%s4), but cannot get there over land. It awaits your orders in %s2.</English>
+		<Portuguese>%s1 se formou em %s2 para %s3 (%s4), mas não consegue chegar lá por terra. Aguarda suas ordens em %s2.</Portuguese>
+		<French>%s1 a obtenu son diplôme à %s2 pour %s3 (%s4), mais ne peut pas s'y rendre par voie de terre. Il attend vos ordres à %s2.</French>
 		<German>%s1 hat in %s2 die Ausbildung für %s3 (%s4) abgeschlossen, kann aber nicht über Land dorthin. Er wartet in %s2 auf Befehle.</German>
+		<Italian>%s1 si è diplomato a %s2 per %s3 (%s4), ma non può arrivarci via terra. Attende i tuoi ordini a %s2.</Italian>
+		<Spanish>%s1 se ha graduado en %s2 para %s3 (%s4), pero no puede llegar por tierra. Espera tus órdenes en %s2.</Spanish>
 		<Russian>%s1 окончил обучение в %s2 для %s3 (%s4), но не может добраться туда по суше. Он ждёт ваших приказов в %s2.</Russian>
 		<Hungarian>%s1 levizsgázott itt: %s2, a célja %s3 (%s4), de szárazföldön nem juthat el oda. Itt várja parancsaidat: %s2.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_NO_JOB</Tag>
 		<English>no specific job</English>
+		<Portuguese>nenhum trabalho específico</Portuguese>
+		<French>aucun emploi précis</French>
 		<German>keine bestimmte Arbeit</German>
+		<Italian>nessun lavoro specifico</Italian>
+		<Spanish>sin trabajo concreto</Spanish>
 		<Russian>без определённой работы</Russian>
 		<Hungarian>nincs meghatározott munka</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_NONE_FITS</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Expert queue:[COLOR_REVERT] no queued expert can be trained here right now.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Fila de especialistas:[COLOR_REVERT] no momento nenhum especialista da fila pode ser formado aqui.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]File d'attente des experts :[COLOR_REVERT] aucun expert de la file ne peut être formé ici pour l'instant.</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Experten-Warteschlange:[COLOR_REVERT] hier kann gerade kein Experte aus der Liste ausgebildet werden.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Coda degli esperti:[COLOR_REVERT] al momento qui non si può formare nessun esperto della coda.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Cola de expertos:[COLOR_REVERT] ahora mismo no se puede formar aquí a ningún experto de la cola.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Очередь экспертов:[COLOR_REVERT] сейчас здесь нельзя обучить ни одного эксперта из очереди.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Szakértő-várólista:[COLOR_REVERT] jelenleg egyetlen várólistás szakértő sem képezhető itt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_ENTRY_CITY</Tag>
 		<English>- %s1 for %s2: %s3</English>
+		<Portuguese> - %s1 para %s2: %s3</Portuguese>
+		<French>- %s1 pour %s2 : %s3</French>
 		<German>- %s1 für %s2: %s3</German>
+		<Italian> - %s1 per %s2: %s3</Italian>
+		<Spanish> - %s1 para %s2: %s3</Spanish>
 		<Russian>- %s1 для %s2: %s3</Russian>
 		<Hungarian>- %s1, cél: %s2: %s3</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_ENTRY</Tag>
 		<English>- %s1: %s2</English>
+		<Portuguese> - %s1: %s2</Portuguese>
+		<French>- %s1 : %s2</French>
 		<German>- %s1: %s2</German>
+		<Italian> - %s1: %s2</Italian>
+		<Spanish> - %s1: %s2</Spanish>
 		<Russian>- %s1: %s2</Russian>
 		<Hungarian>- %s1: %s2</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_MORE</Tag>
 		<English>... and %d1 more</English>
+		<Portuguese> ... e mais %d1</Portuguese>
+		<French>... et %d1 de plus</French>
 		<German>... und %d1 weitere</German>
+		<Italian> ... e altri %d1</Italian>
+		<Spanish> ... y %d1 más</Spanish>
 		<Russian>... и ещё %d1</Russian>
 		<Hungarian>... és további %d1</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_CANNOT_TEACH</Tag>
 		<English>this school cannot teach it</English>
+		<Portuguese>esta escola não pode ensiná-lo</Portuguese>
+		<French>cette école ne peut pas l'enseigner</French>
 		<German>diese Schule kann ihn nicht ausbilden</German>
+		<Italian>questa scuola non può insegnarlo</Italian>
+		<Spanish>esta escuela no puede enseñarlo</Spanish>
 		<Russian>эта школа не может этому научить</Russian>
 		<Hungarian>ez az iskola nem tudja tanítani</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_LEVEL</Tag>
 		<English>below this school's minimum level</English>
+		<Portuguese>abaixo do nível mínimo desta escola</Portuguese>
+		<French>sous le niveau minimum de cette école</French>
 		<German>unter der Mindeststufe dieser Schule</German>
+		<Italian>sotto il livello minimo di questa scuola</Italian>
+		<Spanish>por debajo del nivel mínimo de esta escuela</Spanish>
 		<Russian>ниже минимального уровня этой школы</Russian>
 		<Hungarian>az iskola minimális szintje alatt van</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_TOO_FAR</Tag>
 		<English>colony too far away for this school (travel time)</English>
+		<Portuguese>colônia longe demais para esta escola (tempo de viagem)</Portuguese>
+		<French>colonie trop éloignée pour cette école (temps de trajet)</French>
 		<German>Kolonie zu weit entfernt für diese Schule (Reisezeit)</German>
+		<Italian>colonia troppo lontana per questa scuola (tempo di viaggio)</Italian>
+		<Spanish>colonia demasiado lejos para esta escuela (tiempo de viaje)</Spanish>
 		<Russian>поселение слишком далеко от этой школы (время в пути)</Russian>
 		<Hungarian>a kolónia túl messze van ettől az iskolától (utazási idő)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_GOLD</Tag>
 		<English>not enough gold (%d1[ICON_GOLD])</English>
+		<Portuguese>ouro insuficiente (%d1[ICON_GOLD])</Portuguese>
+		<French>pas assez d'or (%d1[ICON_GOLD])</French>
 		<German>nicht genug Gold (%d1[ICON_GOLD])</German>
+		<Italian>oro insufficiente (%d1[ICON_GOLD])</Italian>
+		<Spanish>no hay oro suficiente (%d1[ICON_GOLD])</Spanish>
 		<Russian>не хватает золота (%d1[ICON_GOLD])</Russian>
 		<Hungarian>nincs elég arany (%d1[ICON_GOLD])</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_OTHER</Tag>
 		<English>not possible</English>
+		<Portuguese>não é possível</Portuguese>
+		<French>impossible</French>
 		<German>nicht möglich</German>
+		<Italian>non possibile</Italian>
+		<Spanish>no es posible</Spanish>
 		<Russian>невозможно</Russian>
 		<Hungarian>nem lehetséges</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_REASON_SCHOOL</Tag>
 		<English>only the school of another city trains it (set for "This city")</English>
+		<Portuguese>só a escola de outra cidade o forma (definido para "Esta cidade")</Portuguese>
+		<French>seule l'école d'une autre ville le forme (réglé sur « Cette ville »)</French>
 		<German>wird nur von der Schule einer anderen Stadt ausgebildet (für "Diese Stadt" eingestellt)</German>
+		<Italian>lo forma solo la scuola di un'altra città (impostato su "Questa città")</Italian>
+		<Spanish>solo lo forma la escuela de otra ciudad (fijado para "Esta ciudad")</Spanish>
 		<Russian>его обучает только школа другого города (задано для «Этот город»)</Russian>
 		<Hungarian>csak egy másik város iskolája képezi ki ("Ez a város" beállítás)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_POPUP_PICK</Tag>
 		<English>Select from the expert queue... (ignores this school's limits)</English>
+		<Portuguese>Escolher da fila de especialistas... (ignora os limites desta escola)</Portuguese>
+		<French>Choisir dans la file d'attente des experts... (ignore les limites de cette école)</French>
 		<German>Aus der Experten-Warteschlange wählen ... (ohne die Grenzen dieser Schule)</German>
+		<Italian>Scegli dalla coda degli esperti... (ignora i limiti di questa scuola)</Italian>
+		<Spanish>Elegir de la cola de expertos... (ignora los límites de esta escuela)</Spanish>
 		<Russian>Выбрать из очереди экспертов... (без ограничений этой школы)</Russian>
 		<Hungarian>Választás a szakértő-várólistáról... (az iskola korlátai nem számítanak)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_HERE</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Needed here:[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Necessários aqui:[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Nécessaires ici :[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Hier benötigt:[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Servono qui:[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Se necesitan aquí:[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Нужно здесь:[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Itt van rá szükség:[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_OTHER</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Other experts the school of this city can train (no fixed job, they walk here):[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Outros especialistas que a escola desta cidade pode formar (sem trabalho fixo, vêm para cá a pé):[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Autres experts que l'école de cette ville peut former (sans emploi fixe, ils viennent ici à pied) :[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Weitere Experten, die die Schule dieser Stadt ausbilden kann (ohne feste Arbeit, sie laufen hierher):[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Altri esperti che la scuola di questa città può formare (nessun lavoro fisso, vengono qui a piedi):[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Otros expertos que puede formar la escuela de esta ciudad (sin trabajo fijo, vienen aquí a pie):[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Другие эксперты, которых может обучить школа этого города (без постоянной работы, они придут сюда):[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]További szakértők, akiket e város iskolája kiképezhet (nincs meghatározott munkájuk, idegyalogolnak):[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_LOCKED</Tag>
 		<English>[COLOR_GREY]Not available (the school of this city cannot train them):[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_GREY]Não disponíveis (a escola desta cidade não pode formá-los):[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_GREY]Non disponibles (l'école de cette ville ne peut pas les former) :[COLOR_REVERT]</French>
 		<German>[COLOR_GREY]Nicht verfügbar (die Schule dieser Stadt kann sie nicht ausbilden):[COLOR_REVERT]</German>
+		<Italian>[COLOR_GREY]Non disponibili (la scuola di questa città non può formarli):[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_GREY]No disponibles (la escuela de esta ciudad no puede formarlos):[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_GREY]Недоступны (школа этого города не может их обучить):[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_GREY]Nem elérhető (e város iskolája nem tudja kiképezni őket):[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_GREY</Tag>
 		<English>[COLOR_GREY]%s1[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_GREY]%s1[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_GREY]%s1[COLOR_REVERT]</French>
 		<German>[COLOR_GREY]%s1[COLOR_REVERT]</German>
+		<Italian>[COLOR_GREY]%s1[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_GREY]%s1[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_GREY]%s1[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_GREY]%s1[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_EQUIPMENT_HEADER</Tag>
 		<English>Needed for active service:</English>
+		<Portuguese>Necessário para o serviço ativo:</Portuguese>
+		<French>Nécessaire pour le service actif :</French>
 		<German>Für den aktiven Dienst nötig:</German>
+		<Italian>Necessario per il servizio attivo:</Italian>
+		<Spanish>Necesario para el servicio activo:</Spanish>
 		<Russian>Нужно для активной службы:</Russian>
 		<Hungarian>Aktív szolgálathoz szükséges:</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_EQUIPMENT_NONE</Tag>
 		<English>No equipment needed</English>
+		<Portuguese>Nenhum equipamento necessário</Portuguese>
+		<French>Aucun équipement nécessaire</French>
 		<German>Keine Ausrüstung nötig</German>
+		<Italian>Nessun equipaggiamento necessario</Italian>
+		<Spanish>No necesita equipo</Spanish>
 		<Russian>Снаряжение не требуется</Russian>
 		<Hungarian>Nincs szükség felszerelésre</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY</Tag>
 		<English>Rank:</English>
+		<Portuguese>Posição:</Portuguese>
+		<French>Rang :</French>
 		<German>Rang:</German>
+		<Italian>Rango:</Italian>
+		<Spanish>Rango:</Spanish>
 		<Russian>Ранг:</Russian>
 		<Hungarian>Rang:</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY_HELP</Tag>
 		<English>Rank at the school of this city: 0 = no rank (behind all ranked experts, in the order of entry), 1 = first, 2 = second, ... If a rank is set twice or is already taken, the other expert takes the rank this row had. A rank above the next free one becomes the next free one. Everything is applied when you press OK.</English>
+		<Portuguese>Posição na escola desta cidade: 0 = sem posição (atrás de todos com posição, na ordem de entrada), 1 = primeiro, 2 = segundo, ... Se uma posição for definida duas vezes ou já estiver ocupada, o outro especialista fica com a posição que esta linha tinha. Uma posição acima da próxima livre passa a ser a próxima livre. Tudo é aplicado quando você pressiona OK.</Portuguese>
+		<French>Rang à l'école de cette ville : 0 = sans rang (derrière tous les experts classés, par ordre d'inscription), 1 = premier, 2 = deuxième, ... Si un rang est donné deux fois ou déjà pris, l'autre expert reçoit le rang qu'avait cette ligne. Un rang supérieur au prochain rang libre devient le prochain rang libre. Tout est appliqué quand vous appuyez sur OK.</French>
 		<German>Rang an der Schule dieser Stadt: 0 = kein Rang (hinter allen Experten mit Rang, in der Reihenfolge des Eintrags), 1 = ganz vorne, 2 = an zweiter Stelle, ... Wird ein Rang doppelt gesetzt oder ist er schon vergeben, übernimmt der andere Experte den bisherigen Rang dieser Zeile. Ein Rang hinter dem nächsten freien wird zum nächsten freien. Alles wird erst mit OK übernommen.</German>
+		<Italian>Rango nella scuola di questa città: 0 = nessun rango (dietro a tutti quelli con un rango, in ordine di inserimento), 1 = primo, 2 = secondo, ... Se un rango è impostato due volte o già occupato, l'altro esperto prende il rango che aveva questa riga. Un rango superiore al prossimo libero diventa il prossimo libero. Tutto viene applicato quando premi OK.</Italian>
+		<Spanish>Rango en la escuela de esta ciudad: 0 = sin rango (detrás de todos los que tienen rango, por orden de entrada), 1 = primero, 2 = segundo, ... Si un rango se pone dos veces o ya está ocupado, el otro experto toma el rango que tenía esta fila. Un rango por encima del siguiente libre pasa a ser el siguiente libre. Todo se aplica al pulsar OK.</Spanish>
 		<Russian>Ранг в школе этого города: 0 = без ранга (после всех экспертов с рангом, в порядке добавления), 1 = первым, 2 = вторым, ... Если ранг задан дважды или уже занят, другой эксперт получает прежний ранг этой строки. Ранг больше следующего свободного становится следующим свободным. Всё применяется после нажатия OK.</Russian>
 		<Hungarian>Rang e város iskolájában: 0 = nincs rang (minden rangsorolt szakértő mögött, a felvétel sorrendjében), 1 = első, 2 = második, ... Ha egy rangot kétszer adsz meg, vagy már foglalt, a másik szakértő kapja meg e sor korábbi rangját. A következő szabad rangnál magasabb érték a következő szabad ranggá válik. Minden az OK megnyomásakor lép érvénybe.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_STUDENTS_EXPECTED_DEGREES</Tag>
 		<English>[COLOR_CYAN]Expert queue: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Fila de especialistas: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]File d'attente des experts : [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</French>
 		<German>[COLOR_CYAN]Warteschlange: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Coda degli esperti: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Cola de expertos: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CYAN]Очередь экспертов: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CYAN]Szakértő-várólista: [COLOR_YELLOW]%s1[COLOR_REVERT][COLOR_CYAN].[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_SCHOOL_REFILLED</Tag>
 		<English>%d1 free[COLOR_CYAN] [NUM1:colonist:colonists] from the colony plot moved up into the school.[COLOR_REVERT]</English>
+		<Portuguese>%d1 [NUM1:colono livre:colonos livres][COLOR_CYAN] do lote da colônia [NUM1:passou:passaram] para a escola.[COLOR_REVERT]</Portuguese>
+		<French>%d1[COLOR_CYAN] [NUM1:colon libre:colons libres] de la case de la colonie [NUM1:est entré:sont entrés] à l'école.[COLOR_REVERT]</French>
 		<German>%d1 [NUM1:freier:freie][COLOR_CYAN] [NUM1:Kolonist:Kolonisten] vom Stadtfeld [NUM1:rückt:rücken] in die Schule nach.[COLOR_REVERT]</German>
+		<Italian>%d1 [NUM1:colono libero:coloni liberi][COLOR_CYAN] dalla casella della colonia [NUM1:è passato:sono passati] alla scuola.[COLOR_REVERT]</Italian>
+		<Spanish>%d1 [NUM1:colono libre:colonos libres][COLOR_CYAN] de la casilla de la colonia [NUM1:ha pasado:han pasado] a la escuela.[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CYAN]Места в школе заняли [COLOR_REVERT]свободные[COLOR_CYAN] колонисты с клетки колонии: [COLOR_REVERT]%d1[COLOR_CYAN].[COLOR_REVERT]</Russian>
 		<Hungarian>%d1 szabad[COLOR_CYAN] telepes lépett be a kolónia mezőjéről az iskolába.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_LAND</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Land units[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Unidades terrestres[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Unités terrestres[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Landeinheiten[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Unità terrestri[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Unidades terrestres[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Сухопутные отряды[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Szárazföldi egységek[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_SEA</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Ships[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Navios[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Navires[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Schiffe[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Navi[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Barcos[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Корабли[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Hajók[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_PRODUCTION</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Production buildings[COLOR_REVERT] (their workers make goods)</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Edifícios de produção[COLOR_REVERT] (seus trabalhadores fazem mercadorias)</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Bâtiments de production[COLOR_REVERT] (leurs ouvriers fabriquent des marchandises)</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Produktionsgebäude[COLOR_REVERT] (ihre Arbeiter stellen Waren her)</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Edifici di produzione[COLOR_REVERT] (chi vi lavora produce merci)</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Edificios de producción[COLOR_REVERT] (sus trabajadores fabrican mercancías)</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Производственные здания[COLOR_REVERT] (работники производят товары)</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Termelő épületek[COLOR_REVERT] (az itt dolgozók árut készítenek)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_CITY</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]City buildings[COLOR_REVERT] (town hall, doctor, judge, tavern, market, storage, defense ...)</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Edifícios da cidade[COLOR_REVERT] (prefeitura, médico, juiz, taverna, mercado, armazém, defesa ...)</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Bâtiments de la ville[COLOR_REVERT] (hôtel de ville, médecin, juge, taverne, marché, stockage, défense...)</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Stadtgebäude[COLOR_REVERT] (Rathaus, Arzt, Richter, Taverne, Markt, Lager, Verteidigung ...)</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Edifici cittadini[COLOR_REVERT] (municipio, medico, giudice, taverna, mercato, magazzino, difesa ...)</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Edificios de la ciudad[COLOR_REVERT] (ayuntamiento, médico, juez, taberna, mercado, almacén, defensa ...)</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Городские здания[COLOR_REVERT] (ратуша, врач, судья, таверна, рынок, склад, оборона ...)</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Városi épületek[COLOR_REVERT] (városháza, orvos, bíró, kocsma, piac, raktár, védelem ...)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_FILTER_HELP</Tag>
 		<English>[COLOR_CYAN]Click: show only these (on / off). Several: the list follows the order of the clicks. Right click: all filters off.[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Clique: mostrar somente estes (sim / não). Vários: a lista segue a ordem dos cliques. Clique direito: desligar todos os filtros.[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Clic : n'afficher que ceux-ci (oui / non). Plusieurs : la liste suit l'ordre des clics. Clic droit : désactiver tous les filtres.[COLOR_REVERT]</French>
 		<German>[COLOR_CYAN]Klick: nur diese zeigen (an / aus). Mehrere: die Liste folgt der Reihenfolge der Klicks. Rechtsklick: alle Filter aus.[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Clic: mostra solo questi (sì / no). Più filtri: la lista segue l'ordine dei clic. Clic destro: togli tutti i filtri.[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Clic: mostrar solo estos (sí / no). Varios: la lista sigue el orden de los clics. Clic derecho: quitar todos los filtros.[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CYAN]Щелчок: показать только их (вкл. / выкл.). Несколько: список идёт в порядке щелчков. Правый щелчок: все фильтры выкл.[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CYAN]Kattintás: csak ezek megjelenítése (be / ki). Több szűrőnél a lista a kattintások sorrendjét követi. Jobb kattintás: minden szűrő ki.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED</Tag>
 		<English>%s1 (missing: %s2)</English>
+		<Portuguese>%s1 (falta: %s2)</Portuguese>
+		<French>%s1 (manque : %s2)</French>
 		<German>%s1 (fehlt: %s2)</German>
+		<Italian>%s1 (manca: %s2)</Italian>
+		<Spanish>%s1 (falta: %s2)</Spanish>
 		<Russian>%s1 (не хватает: %s2)</Russian>
 		<Hungarian>%s1 (hiányzik: %s2)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Next stage of a building of this colony[COLOR_REVERT]: it cannot be built yet, what is missing is in brackets.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Próximo nível de um edifício desta colônia[COLOR_REVERT]: ainda não pode ser construído; o que falta está entre parênteses.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Niveau suivant d'un bâtiment de cette colonie[COLOR_REVERT] : il ne peut pas encore être construit, ce qui manque est entre parenthèses.</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Nächste Ausbaustufe eines Gebäudes dieser Kolonie[COLOR_REVERT]: Sie kann noch nicht gebaut werden, was fehlt, steht in Klammern.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Prossimo livello di un edificio di questa colonia[COLOR_REVERT]: non si può ancora costruire; ciò che manca è tra parentesi.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Siguiente nivel de un edificio de esta colonia[COLOR_REVERT]: todavía no se puede construir; lo que falta está entre paréntesis.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Следующая ступень здания этой колонии[COLOR_REVERT]: её пока нельзя построить, недостающее указано в скобках.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]E kolónia egyik épületének következő szintje[COLOR_REVERT]: még nem építhető meg, a zárójelben az áll, ami hiányzik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_CITIES</Tag>
 		<English>%d2 colonies (have %d1)</English>
+		<Portuguese>%d2 colônias (você tem %d1)</Portuguese>
+		<French>%d2 colonies (vous en avez %d1)</French>
 		<German>%d2 Kolonien (vorhanden %d1)</German>
+		<Italian>%d2 colonie (ne hai %d1)</Italian>
+		<Spanish>%d2 colonias (tienes %d1)</Spanish>
 		<Russian>%d2 колоний (есть %d1)</Russian>
 		<Hungarian>%d2 kolónia (megvan: %d1)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_LEVEL</Tag>
 		<English>a unit of level %d1</English>
+		<Portuguese>uma unidade de nível %d1</Portuguese>
+		<French>une unité de niveau %d1</French>
 		<German>eine Einheit der Stufe %d1</German>
+		<Italian>un'unità di livello %d1</Italian>
+		<Spanish>una unidad de nivel %d1</Spanish>
 		<Russian>юнит уровня %d1</Russian>
 		<Hungarian>egy %d1. szintű egység</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_LOCKED_YEAR</Tag>
 		<English>the year %d1</English>
+		<Portuguese>o ano %d1</Portuguese>
+		<French>l'année %d1</French>
 		<German>das Jahr %d1</German>
+		<Italian>l'anno %d1</Italian>
+		<Spanish>el año %d1</Spanish>
 		<Russian>%d1 год</Russian>
 		<Hungarian>%d1. év</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_EXAMINE_HELP</Tag>
 		<English>Opens the city screen of this colony.</English>
+		<Portuguese>Abre a tela desta colônia.</Portuguese>
+		<French>Ouvre l'écran de cette colonie.</French>
 		<German>Öffnet die Stadtansicht dieser Kolonie.</German>
+		<Italian>Apre la schermata di questa colonia.</Italian>
+		<Spanish>Abre la pantalla de esta colonia.</Spanish>
 		<Russian>Открывает экран этой колонии.</Russian>
 		<Hungarian>Megnyitja e kolónia városképernyőjét.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_BUY_HELP</Tag>
 		<English>Buys only the missing goods of the project in Europe; the project goes on.</English>
+		<Portuguese>Compra na Europa somente as mercadorias que faltam para o projeto; o projeto continua.</Portuguese>
+		<French>Achète en Europe seulement les marchandises manquantes du projet ; le projet continue.</French>
 		<German>Kauft nur die fehlenden Waren des Projekts in Europa; das Projekt läuft weiter.</German>
+		<Italian>Compra in Europa solo le merci che mancano al progetto; il progetto continua.</Italian>
+		<Spanish>Compra en Europa solo las mercancías que faltan para el proyecto; el proyecto continúa.</Spanish>
 		<Russian>Покупает в Европе только недостающие товары проекта; проект продолжается.</Russian>
 		<Hungarian>Csak a projekthez hiányzó árukat vásárolja meg Európában; a projekt folytatódik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_BUTTON_HELP</Tag>
 		<English>Production list</English>
+		<Portuguese>Lista de produção</Portuguese>
+		<French>Liste de production</French>
 		<German>Produktionsliste</German>
+		<Italian>Lista di produzione</Italian>
+		<Spanish>Lista de producción</Spanish>
 		<Russian>Список производства</Russian>
 		<Hungarian>Gyártási lista</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_CITY_HEADER</Tag>
 		<English>[COLOR_CYAN]Click: replaces the current project. Shift+click: at the end of the queue. Ctrl+click: in front of the current one. Alt+click: repeat the unit.[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_CYAN]Clique: substitui o projeto atual. Shift+clique: no fim da fila. Ctrl+clique: na frente do atual. Alt+clique: repetir a unidade.[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_CYAN]Clic : remplace le projet en cours. Maj+clic : à la fin de la file. Ctrl+clic : avant le projet en cours. Alt+clic : répéter l'unité.[COLOR_REVERT]</French>
 		<German>[COLOR_CYAN]Klick: ersetzt das aktuelle Projekt. Shift+Klick: ans Ende der Bauliste. Strg+Klick: vor das aktuelle Projekt. Alt+Klick: Einheit dauerhaft wiederholen.[COLOR_REVERT]</German>
+		<Italian>[COLOR_CYAN]Clic: sostituisce il progetto attuale. Maiusc+clic: in fondo alla coda. Ctrl+clic: davanti a quello attuale. Alt+clic: ripeti l'unità.[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_CYAN]Clic: sustituye el proyecto actual. Mayús+clic: al final de la cola. Ctrl+clic: delante del actual. Alt+clic: repetir la unidad.[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_CYAN]Щелчок: заменяет текущий проект. Shift+щелчок: в конец очереди. Ctrl+щелчок: перед текущим. Alt+щелчок: повторять юнит.[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CYAN]Kattintás: lecseréli a jelenlegi projektet. Shift+kattintás: a sor végére. Ctrl+kattintás: a jelenlegi elé. Alt+kattintás: az egység ismételt gyártása.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_QUEUE</Tag>
 		<English>In production:</English>
+		<Portuguese>Em produção:</Portuguese>
+		<French>En production :</French>
 		<German>In Produktion:</German>
+		<Italian>In produzione:</Italian>
+		<Spanish>En producción:</Spanish>
 		<Russian>В производстве:</Russian>
 		<Hungarian>Gyártás alatt:</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PCHOOSER_QUEUE_EMPTY</Tag>
 		<English>[COLOR_RED]nothing[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_RED]nada[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_RED]rien[COLOR_REVERT]</French>
 		<German>[COLOR_RED]nichts[COLOR_REVERT]</German>
+		<Italian>[COLOR_RED]niente[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_RED]nada[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_RED]ничего[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_RED]semmi[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_CITY</Tag>
 		<English>[COLOR_YELLOW]This city[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_YELLOW]Esta cidade[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_YELLOW]Cette ville[COLOR_REVERT]</French>
 		<German>[COLOR_YELLOW]Diese Stadt[COLOR_REVERT]</German>
+		<Italian>[COLOR_YELLOW]Questa città[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_YELLOW]Esta ciudad[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_YELLOW]Этот город[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_YELLOW]Ez a város[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_ALL</Tag>
 		<English>[COLOR_POSITIVE_TEXT]All cities[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_POSITIVE_TEXT]Todas as cidades[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_POSITIVE_TEXT]Toutes les villes[COLOR_REVERT]</French>
 		<German>[COLOR_POSITIVE_TEXT]Alle Städte[COLOR_REVERT]</German>
+		<Italian>[COLOR_POSITIVE_TEXT]Tutte le città[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_POSITIVE_TEXT]Todas las ciudades[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_POSITIVE_TEXT]Все города[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_POSITIVE_TEXT]Minden város[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_OTHER_ALL</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Other experts your schools can train (no fixed job, they walk here):[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Outros especialistas que suas escolas podem formar (sem trabalho fixo, vêm para cá a pé):[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Autres experts que vos écoles peuvent former (sans emploi fixe, ils viennent ici à pied) :[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Weitere Experten, die deine Schulen ausbilden können (ohne feste Arbeit, sie laufen hierher):[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Altri esperti che le tue scuole possono formare (nessun lavoro fisso, vengono qui a piedi):[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Otros expertos que pueden formar tus escuelas (sin trabajo fijo, vienen aquí a pie):[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Другие эксперты, которых могут обучить ваши школы (без постоянной работы, они придут сюда):[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]További szakértők, akiket az iskoláid kiképezhetnek (nincs meghatározott munkájuk, idegyalogolnak):[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SECTION_LOCKED_ALL</Tag>
 		<English>[COLOR_GREY]Not available (none of your schools can train them):[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_GREY]Não disponíveis (nenhuma das suas escolas pode formá-los):[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_GREY]Non disponibles (aucune de vos écoles ne peut les former) :[COLOR_REVERT]</French>
 		<German>[COLOR_GREY]Nicht verfügbar (keine deiner Schulen kann sie ausbilden):[COLOR_REVERT]</German>
+		<Italian>[COLOR_GREY]Non disponibili (nessuna delle tue scuole può formarli):[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_GREY]No disponibles (ninguna de tus escuelas puede formarlos):[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_GREY]Недоступны (ни одна из ваших школ не может их обучить):[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_GREY]Nem elérhető (egyik iskolád sem tudja kiképezni őket):[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_TRAINED_IN</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Trained in: %s1[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Formado em: %s1[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Formé à : %s1[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Wird ausgebildet in: %s1[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Formato a: %s1[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Formado en: %s1[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Обучается в: %s1[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Képzés helye: %s1[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_TRAINED_NOWHERE</Tag>
 		<English>[COLOR_GREY]None of your schools can train this expert.[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_GREY]Nenhuma das suas escolas pode formar este especialista.[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_GREY]Aucune de vos écoles ne peut former cet expert.[COLOR_REVERT]</French>
 		<German>[COLOR_GREY]Keine deiner Schulen kann diesen Experten ausbilden.[COLOR_REVERT]</German>
+		<Italian>[COLOR_GREY]Nessuna delle tue scuole può formare questo esperto.[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_GREY]Ninguna de tus escuelas puede formar a este experto.[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_GREY]Ни одна из ваших школ не может обучить этого эксперта.[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_GREY]Egyik iskolád sem tudja kiképezni ezt a szakértőt.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY_OTHER</Tag>
 		<English>Rank*:</English>
+		<Portuguese>Posição*:</Portuguese>
+		<French>Rang* :</French>
 		<German>Rang*:</German>
+		<Italian>Rango*:</Italian>
+		<Spanish>Rango*:</Spanish>
 		<Russian>Ранг*:</Russian>
 		<Hungarian>Rang*:</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_PRIORITY_HELP_OTHER</Tag>
 		<English>* This expert is not trained in this city but in %s1: the rank counts in the ranking of that school (it can be rank 1 there although rank 1 is taken here). 0 = no rank. If a rank is taken there, the other expert takes the old rank of this row. Everything is applied when you press OK.</English>
+		<Portuguese>* Este especialista não é formado nesta cidade, mas em %s1: a posição vale na classificação daquela escola (lá pode ser a 1, mesmo que a posição 1 esteja ocupada aqui). 0 = sem posição. Se uma posição estiver ocupada lá, o outro especialista fica com a antiga posição desta linha. Tudo é aplicado quando você pressiona OK.</Portuguese>
+		<French>* Cet expert n'est pas formé dans cette ville mais à %s1 : le rang compte dans le classement de cette école (il peut y avoir le rang 1 même si le rang 1 est pris ici). 0 = sans rang. Si un rang y est déjà pris, l'autre expert reçoit l'ancien rang de cette ligne. Tout est appliqué quand vous appuyez sur OK.</French>
 		<German>* Dieser Experte wird nicht in dieser Stadt ausgebildet, sondern in %s1: der Rang zählt in der Rangfolge jener Schule (dort kann es Rang 1 geben, auch wenn Rang 1 hier vergeben ist). 0 = kein Rang. Ist ein Rang dort vergeben, übernimmt der andere Experte den bisherigen Rang dieser Zeile. Alles wird erst mit OK übernommen.</German>
+		<Italian>* Questo esperto non viene formato in questa città ma a %s1: il rango vale nella graduatoria di quella scuola (lì può essere 1 anche se qui il rango 1 è occupato). 0 = nessun rango. Se lì un rango è occupato, l'altro esperto prende il vecchio rango di questa riga. Tutto viene applicato quando premi OK.</Italian>
+		<Spanish>* Este experto no se forma en esta ciudad, sino en %s1: el rango cuenta en la clasificación de esa escuela (allí puede ser el 1 aunque el rango 1 esté ocupado aquí). 0 = sin rango. Si un rango está ocupado allí, el otro experto toma el antiguo rango de esta fila. Todo se aplica al pulsar OK.</Spanish>
 		<Russian>* Этот эксперт обучается не в этом городе, а в %s1: ранг учитывается в очереди той школы (там может быть ранг 1, даже если ранг 1 здесь занят). 0 = без ранга. Если ранг там занят, другой эксперт получает прежний ранг этой строки. Всё применяется после нажатия OK.</Russian>
 		<Hungarian>* Ezt a szakértőt nem ebben a városban képzik, hanem itt: %s1. A rang annak az iskolának a rangsorában számít (ott lehet 1. rangú akkor is, ha az 1. rang itt már foglalt). 0 = nincs rang. Ha egy rang ott már foglalt, a másik szakértő kapja meg e sor korábbi rangját. Minden az OK megnyomásakor lép érvénybe.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_RANK_IN_BRACKETS</Tag>
 		<English>(rank %d1)</English>
+		<Portuguese>(posição %d1)</Portuguese>
+		<French>(rang %d1)</French>
 		<German>(Rang %d1)</German>
+		<Italian>(rango %d1)</Italian>
+		<Spanish>(rango %d1)</Spanish>
 		<Russian>(ранг %d1)</Russian>
 		<Hungarian>(%d1. rang)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_PICK_HEADER</Tag>
 		<English>Choose a queued expert for the student in %s1. The minimum level and the travel limit of this school do not apply here.</English>
+		<Portuguese>Escolha um especialista da fila para o estudante em %s1. O nível mínimo e o limite de viagem desta escola não valem aqui.</Portuguese>
+		<French>Choisissez un expert de la file pour l'étudiant à %s1. Le niveau minimum et la limite de trajet de cette école ne s'appliquent pas ici.</French>
 		<German>Wähle einen eingeplanten Experten für den Schüler in %s1. Mindeststufe und Reisezeit-Grenze dieser Schule gelten hier nicht.</German>
+		<Italian>Scegli un esperto della coda per lo studente di %s1. Qui il livello minimo e il limite di viaggio di questa scuola non valgono.</Italian>
+		<Spanish>Elige un experto de la cola para el estudiante de %s1. Aquí no cuentan el nivel mínimo ni el límite de viaje de esta escuela.</Spanish>
 		<Russian>Выберите эксперта из очереди для ученика в %s1. Минимальный уровень и ограничение пути этой школы здесь не действуют.</Russian>
 		<Hungarian>Válassz egy várólistás szakértőt a diák számára itt: %s1. Az iskola minimális szintje és utazási korlátja itt nem érvényes.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_PICK_NONE</Tag>
 		<English>This school cannot teach any queued expert you can afford.</English>
+		<Portuguese>Esta escola não pode ensinar nenhum especialista da fila que você possa pagar.</Portuguese>
+		<French>Cette école ne peut enseigner aucun expert de la file que vous puissiez payer.</French>
 		<German>Diese Schule kann keinen eingeplanten Experten ausbilden, den du bezahlen kannst.</German>
+		<Italian>Questa scuola non può insegnare a nessun esperto della coda che tu possa permetterti.</Italian>
+		<Spanish>Esta escuela no puede enseñar a ningún experto de la cola que puedas pagar.</Spanish>
 		<Russian>Эта школа не может обучить ни одного эксперта из очереди, которого вы можете оплатить.</Russian>
 		<Hungarian>Ez az iskola egyetlen olyan várólistás szakértőt sem tud tanítani, akit megengedhetsz magadnak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_PICK_BACK</Tag>
 		<English>Back</English>
+		<Portuguese>Voltar</Portuguese>
+		<French>Retour</French>
 		<German>Zurück</German>
+		<Italian>Indietro</Italian>
+		<Spanish>Atrás</Spanish>
 		<Russian>Назад</Russian>
 		<Hungarian>Vissza</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_RIGHT_CLICK_HINT</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Right-click:[COLOR_REVERT] request an expert for this job (%d1 queued here)</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Clique direito:[COLOR_REVERT] pedir um especialista para este trabalho (%d1 na fila aqui)</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Clic droit :[COLOR_REVERT] demander un expert pour cet emploi (%d1 en file ici)</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Rechtsklick:[COLOR_REVERT] Experten für diese Arbeit anfordern (%d1 hier eingeplant)</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Clic destro:[COLOR_REVERT] richiedi un esperto per questo lavoro (%d1 in coda qui)</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Clic derecho:[COLOR_REVERT] pedir un experto para este trabajo (%d1 en cola aquí)</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Правый щелчок:[COLOR_REVERT] заказать эксперта для этой работы (в очереди здесь: %d1)</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Jobb kattintás:[COLOR_REVERT] szakértő igénylése ehhez a munkához (%d1 van itt a várólistán)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_BUTTON_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Expert Queue[COLOR_REVERT][NEWLINE]Central, ordered list of the experts you want trained. A graduating student becomes the first expert in the list its school can train and walks to the queued colony; there you assign it yourself.[NEWLINE]Right-click a citizen or an empty slot in the colony screen to request an expert for that job.</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Fila de especialistas[COLOR_REVERT][NEWLINE]Lista central e ordenada dos especialistas que você quer formar. Um estudante que se forma torna-se o primeiro especialista da lista que a sua escola pode formar e vai a pé para a colônia indicada; lá você mesmo o designa.[NEWLINE]Clique direito em um cidadão ou em uma vaga na tela da colônia para pedir um especialista para esse trabalho.</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]File d'attente des experts[COLOR_REVERT][NEWLINE]Liste centrale et ordonnée des experts que vous voulez former. Un étudiant diplômé devient le premier expert de la liste que son école peut former et se rend dans la colonie prévue ; là, vous lui donnez vous-même son emploi.[NEWLINE]Clic droit sur un citoyen ou une place vide dans l'écran de la colonie pour demander un expert pour cet emploi.</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Experten-Warteschlange[COLOR_REVERT][NEWLINE]Zentrale, geordnete Liste der Experten, die ausgebildet werden sollen. Ein Schüler wird nach der Ausbildung zum ersten Experten der Liste, den seine Schule ausbilden kann, und geht in die eingeplante Kolonie; dort setzt du ihn selbst ein.[NEWLINE]Rechtsklick auf einen Einwohner oder einen freien Platz im Koloniebildschirm fordert einen Experten für diese Arbeit an.</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Coda degli esperti[COLOR_REVERT][NEWLINE]Lista centrale e ordinata degli esperti che vuoi formare. Uno studente che si diploma diventa il primo esperto della lista che la sua scuola può formare e va a piedi nella colonia indicata; lì lo assegni tu.[NEWLINE]Clic destro su un cittadino o su un posto vuoto nella schermata della colonia per richiedere un esperto per quel lavoro.</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Cola de expertos[COLOR_REVERT][NEWLINE]Lista central y ordenada de los expertos que quieres formar. Un estudiante que se gradúa se convierte en el primer experto de la lista que su escuela puede formar y va a pie a la colonia indicada; allí lo asignas tú.[NEWLINE]Clic derecho en un ciudadano o en un puesto vacío de la pantalla de la colonia para pedir un experto para ese trabajo.</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Очередь экспертов[COLOR_REVERT][NEWLINE]Центральный упорядоченный список экспертов, которых вы хотите обучить. Выпускник школы становится первым экспертом из списка, которого эта школа может обучить, и идёт в указанное поселение; там вы сами назначаете его на работу.[NEWLINE]Щёлкните правой кнопкой по горожанину или пустому месту в экране поселения, чтобы заказать эксперта для этой работы.</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Szakértő-várólista[COLOR_REVERT][NEWLINE]A kiképezni kívánt szakértők központi, rendezett listája. A levizsgázott diák a lista első olyan szakértője lesz, akit az iskolája kiképezhet, majd elgyalogol a megadott kolóniába; ott te osztod be a munkára.[NEWLINE]Kattints jobb gombbal egy polgárra vagy egy üres helyre a kolónia képernyőjén, hogy szakértőt igényelj ahhoz a munkához.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_BUTTON_CITY</Tag>
 		<English>%s3: %d1 queued (%d2 of them without a job)</English>
+		<Portuguese>%s3: %d1 na fila (%d2 deles sem trabalho)</Portuguese>
+		<French>%s3 : %d1 en file (dont %d2 sans emploi)</French>
 		<German>%s3: %d1 eingeplant (davon %d2 ohne Arbeit)</German>
+		<Italian>%s3: %d1 in coda (%d2 dei quali senza lavoro)</Italian>
+		<Spanish>%s3: %d1 en cola (%d2 de ellos sin trabajo)</Spanish>
 		<Russian>%s3: в очереди %d1 (из них без работы: %d2)</Russian>
 		<Hungarian>%s3: %d1 a várólistán (ebből %d2 munka nélkül)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOLS_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Schools that can train %s1 for this entry:[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Escolas que podem formar %s1 para esta entrada:[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Écoles pouvant former %s1 pour cette entrée :[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Schulen, die %s1 für diesen Eintrag ausbilden können:[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Scuole che possono formare %s1 per questa voce:[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Escuelas que pueden formar a %s1 para esta entrada:[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Школы, которые могут обучить: %s1 для этой записи:[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Iskolák, amelyek kiképezhetik ehhez a bejegyzéshez: %s1[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_HERE</Tag>
 		<English> (the target colony itself)</English>
+		<Portuguese> (a própria colônia de destino)</Portuguese>
+		<French> (la colonie de destination elle-même)</French>
 		<German> (die Zielkolonie selbst)</German>
+		<Italian> (la colonia di destinazione stessa)</Italian>
+		<Spanish> (la propia colonia de destino)</Spanish>
 		<Russian> (само целевое поселение)</Russian>
 		<Hungarian> (maga a célkolónia)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_TURNS</Tag>
 		<English> (about %d1 turns on foot)</English>
+		<Portuguese> (cerca de %d1 turnos a pé)</Portuguese>
+		<French> (environ %d1 tours à pied)</French>
 		<German> (etwa %d1 Runden zu Fuß)</German>
+		<Italian> (circa %d1 turni a piedi)</Italian>
+		<Spanish> (unos %d1 turnos a pie)</Spanish>
 		<Russian> (около %d1 ходов пешком)</Russian>
 		<Hungarian> (kb. %d1 kör gyalog)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_NO_GOLD</Tag>
 		<English> - not enough gold right now (%d1[ICON_GOLD])</English>
+		<Portuguese> - ouro insuficiente no momento (%d1[ICON_GOLD])</Portuguese>
+		<French> - pas assez d'or pour l'instant (%d1[ICON_GOLD])</French>
 		<German> - gerade nicht genug Gold (%d1[ICON_GOLD])</German>
+		<Italian> - al momento oro insufficiente (%d1[ICON_GOLD])</Italian>
+		<Spanish> - ahora no hay oro suficiente (%d1[ICON_GOLD])</Spanish>
 		<Russian> - сейчас не хватает золота (%d1[ICON_GOLD])</Russian>
 		<Hungarian> - jelenleg nincs elég arany (%d1[ICON_GOLD])</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_FIELD</Tag>
 		<English>this field</English>
+		<Portuguese>este campo</Portuguese>
+		<French>ce champ</French>
 		<German>dieses Feld</German>
+		<Italian>questo campo</Italian>
+		<Spanish>este campo</Spanish>
 		<Russian>это поле</Russian>
 		<Hungarian>ez a mező</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_HEADER</Tag>
 		<English>Request experts for %s1 in %s2</English>
+		<Portuguese>Pedir especialistas para %s1 em %s2</Portuguese>
+		<French>Demander des experts pour %s1 à %s2</French>
 		<German>Experten für %s1 in %s2 anfordern</German>
+		<Italian>Richiedi esperti per %s1 a %s2</Italian>
+		<Spanish>Pedir expertos para %s1 en %s2</Spanish>
 		<Russian>Заказ экспертов для %s1 в %s2</Russian>
 		<Hungarian>Szakértők igénylése: %s1, %s2</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_BODY</Tag>
 		<English>Set how many experts to queue for each job and confirm with OK. All cities (button above): the first school of any of your cities that can teach an expert trains him and sends him here. This city: only the school of this city trains the experts you set here. You assign the expert yourself when he arrives. The second number (rank) is the place in the queue: 0 = no rank.</English>
+		<Portuguese>Defina quantos especialistas colocar na fila para cada trabalho e confirme com OK. Todas as cidades (botão acima): a primeira escola de qualquer uma das suas cidades que possa ensinar um especialista o forma e o envia para cá. Esta cidade: somente a escola desta cidade forma os especialistas definidos aqui. Quando ele chega, você mesmo o designa. O segundo número (posição) é o lugar na fila: 0 = sem posição.</Portuguese>
+		<French>Indiquez combien d'experts mettre en file pour chaque emploi et confirmez avec OK. Toutes les villes (bouton ci-dessus) : la première école de vos villes capable d'enseigner un expert le forme et l'envoie ici. Cette ville : seule l'école de cette ville forme les experts indiqués ici. Vous donnez vous-même son emploi à l'expert quand il arrive. Le second nombre (rang) est la place dans la file : 0 = sans rang.</French>
 		<German>Lege fest, wie viele Experten pro Arbeit eingeplant werden, und bestätige mit OK. Alle Städte (Knopf oben): die erste Schule irgendeiner deiner Städte, die einen davon ausbilden kann, bildet ihn aus und schickt ihn hierher. Diese Stadt: nur die Schule dieser Stadt bildet die hier eingestellten Experten aus. Bei Ankunft setzt du den Experten selbst ein. Die zweite Zahl (Rang) ist der Platz in der Warteschlange: 0 = kein Rang.</German>
+		<Italian>Imposta quanti esperti mettere in coda per ogni lavoro e conferma con OK. Tutte le città (pulsante sopra): la prima scuola di una qualsiasi delle tue città in grado di insegnare a un esperto lo forma e lo manda qui. Questa città: solo la scuola di questa città forma gli esperti impostati qui. All'arrivo assegni tu l'esperto. Il secondo numero (rango) è il posto nella coda: 0 = nessun rango.</Italian>
+		<Spanish>Indica cuántos expertos poner en cola para cada trabajo y confirma con OK. Todas las ciudades (botón de arriba): la primera escuela de cualquiera de tus ciudades que pueda enseñar a un experto lo forma y lo envía aquí. Esta ciudad: solo la escuela de esta ciudad forma a los expertos que indiques aquí. Cuando llega, asignas tú al experto. El segundo número (rango) es el puesto en la cola: 0 = sin rango.</Spanish>
 		<Russian>Укажите, сколько экспертов поставить в очередь для каждой работы, и подтвердите кнопкой OK. Все города (кнопка вверху): первая школа любого из ваших городов, которая может обучить эксперта, обучит его и отправит сюда. Этот город: только школа этого города обучает указанных здесь экспертов. По прибытии вы назначаете эксперта сами. Второе число (ранг) — место в очереди: 0 = без ранга.</Russian>
 		<Hungarian>Állítsd be, hány szakértő kerüljön a várólistára az egyes munkákhoz, majd erősítsd meg az OK gombbal. Minden város (gomb fent): bármelyik városod első olyan iskolája képezi ki, amelyik tudja tanítani, majd ideküldi. Ez a város: az itt beállított szakértőket csak e város iskolája képezi ki. A szakértőt érkezése után te osztod be. A második szám (rang) a várólistán elfoglalt hely: 0 = nincs rang.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_JOB_POPUP_NONE</Tag>
 		<English>No expert job is possible here.</English>
+		<Portuguese>Nenhum trabalho de especialista é possível aqui.</Portuguese>
+		<French>Aucun emploi d'expert n'est possible ici.</French>
 		<German>Hier ist keine Expertenarbeit möglich.</German>
+		<Italian>Qui non è possibile nessun lavoro da esperto.</Italian>
+		<Spanish>Aquí no es posible ningún trabajo de experto.</Spanish>
 		<Russian>Здесь невозможна никакая экспертная работа.</Russian>
 		<Hungarian>Itt nem lehetséges szakértői munka.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SCREEN_TITLE</Tag>
 		<English>Expert Queue</English>
+		<Portuguese>Fila de especialistas</Portuguese>
+		<French>File d'attente des experts</French>
 		<German>Experten-Warteschlange</German>
+		<Italian>Coda degli esperti</Italian>
+		<Spanish>Cola de expertos</Spanish>
 		<Russian>Очередь экспертов</Russian>
 		<Hungarian>Szakértő-várólista</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_COL_EXPERT</Tag>
 		<English>Expert</English>
+		<Portuguese>Especialista</Portuguese>
+		<French>Expert</French>
 		<German>Experte</German>
+		<Italian>Esperto</Italian>
+		<Spanish>Experto</Spanish>
 		<Russian>Эксперт</Russian>
 		<Hungarian>Szakértő</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_COL_TARGET</Tag>
 		<English>Colony</English>
+		<Portuguese>Colônia</Portuguese>
+		<French>Colonie</French>
 		<German>Kolonie</German>
+		<Italian>Colonia</Italian>
+		<Spanish>Colonia</Spanish>
 		<Russian>Поселение</Russian>
 		<Hungarian>Kolónia</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_COL_JOB</Tag>
 		<English>Job</English>
+		<Portuguese>Trabalho</Portuguese>
+		<French>Emploi</French>
 		<German>Arbeit</German>
+		<Italian>Lavoro</Italian>
+		<Spanish>Trabajo</Spanish>
 		<Russian>Работа</Russian>
 		<Hungarian>Munka</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_COL_SCHOOLS</Tag>
 		<English>Schools</English>
+		<Portuguese>Escolas</Portuguese>
+		<French>Écoles</French>
 		<German>Schulen</German>
+		<Italian>Scuole</Italian>
+		<Spanish>Escuelas</Spanish>
 		<Russian>Школы</Russian>
 		<Hungarian>Iskolák</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_NO_SCHOOL</Tag>
 		<English>no school right now</English>
+		<Portuguese>nenhuma escola no momento</Portuguese>
+		<French>aucune école pour l'instant</French>
 		<German>derzeit keine Schule</German>
+		<Italian>nessuna scuola al momento</Italian>
+		<Spanish>ninguna escuela por ahora</Spanish>
 		<Russian>сейчас нет школы</Russian>
 		<Hungarian>jelenleg nincs iskola</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_NO_TARGET</Tag>
 		<English>(stays in school colony)</English>
+		<Portuguese>(fica na colônia da escola)</Portuguese>
+		<French>(reste dans la colonie de l'école)</French>
 		<German>(bleibt in der Schulkolonie)</German>
+		<Italian>(resta nella colonia della scuola)</Italian>
+		<Spanish>(se queda en la colonia de la escuela)</Spanish>
 		<Russian>(остаётся в поселении школы)</Russian>
 		<Hungarian>(az iskola kolóniájában marad)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_ANY_FIELD</Tag>
 		<English>any field</English>
+		<Portuguese>qualquer campo</Portuguese>
+		<French>n'importe quel champ</French>
 		<German>beliebiges Feld</German>
+		<Italian>qualsiasi campo</Italian>
+		<Spanish>cualquier campo</Spanish>
 		<Russian>любое поле</Russian>
 		<Hungarian>bármely mező</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_TOP</Tag>
 		<English>To top</English>
+		<Portuguese>Para o topo</Portuguese>
+		<French>Tout en haut</French>
 		<German>Nach oben</German>
+		<Italian>In cima</Italian>
+		<Spanish>Al principio</Spanish>
 		<Russian>В начало</Russian>
 		<Hungarian>Legfelülre</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_UP</Tag>
 		<English>Up</English>
+		<Portuguese>Subir</Portuguese>
+		<French>Monter</French>
 		<German>Hoch</German>
+		<Italian>Su</Italian>
+		<Spanish>Subir</Spanish>
 		<Russian>Вверх</Russian>
 		<Hungarian>Fel</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_DOWN</Tag>
 		<English>Down</English>
+		<Portuguese>Descer</Portuguese>
+		<French>Descendre</French>
 		<German>Runter</German>
+		<Italian>Giù</Italian>
+		<Spanish>Bajar</Spanish>
 		<Russian>Вниз</Russian>
 		<Hungarian>Le</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_BOTTOM</Tag>
 		<English>To bottom</English>
+		<Portuguese>Para o fim</Portuguese>
+		<French>Tout en bas</French>
 		<German>Nach unten</German>
+		<Italian>In fondo</Italian>
+		<Spanish>Al final</Spanish>
 		<Russian>В конец</Russian>
 		<Hungarian>Legalulra</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_REMOVE</Tag>
 		<English>Remove</English>
+		<Portuguese>Remover</Portuguese>
+		<French>Retirer</French>
 		<German>Entfernen</German>
+		<Italian>Rimuovi</Italian>
+		<Spanish>Quitar</Spanish>
 		<Russian>Удалить</Russian>
 		<Hungarian>Eltávolítás</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_CLEAR</Tag>
 		<English>Clear all</English>
+		<Portuguese>Limpar tudo</Portuguese>
+		<French>Tout effacer</French>
 		<German>Alle entfernen</German>
+		<Italian>Svuota tutto</Italian>
+		<Spanish>Vaciar todo</Spanish>
 		<Russian>Очистить всё</Russian>
 		<Hungarian>Összes törlése</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_ADD_FOR</Tag>
 		<English>Add experts for:</English>
+		<Portuguese>Adicionar especialistas para:</Portuguese>
+		<French>Ajouter des experts pour :</French>
 		<German>Experten hinzufügen für:</German>
+		<Italian>Aggiungi esperti per:</Italian>
+		<Spanish>Añadir expertos para:</Spanish>
 		<Russian>Добавить экспертов для:</Russian>
 		<Hungarian>Szakértők hozzáadása ide:</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_NO_COLONY</Tag>
 		<English>No colony (expert stays in its school colony)</English>
+		<Portuguese>Nenhuma colônia (o especialista fica na colônia da sua escola)</Portuguese>
+		<French>Aucune colonie (l'expert reste dans la colonie de son école)</French>
 		<German>Keine Kolonie (Experte bleibt in der Schulkolonie)</German>
+		<Italian>Nessuna colonia (l'esperto resta nella colonia della sua scuola)</Italian>
+		<Spanish>Ninguna colonia (el experto se queda en la colonia de su escuela)</Spanish>
 		<Russian>Без поселения (эксперт остаётся в поселении своей школы)</Russian>
 		<Hungarian>Nincs kolónia (a szakértő az iskola kolóniájában marad)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_ADD_HELP</Tag>
 		<English>Click a row to add one expert to the end of the queue.</English>
+		<Portuguese>Clique em uma linha para adicionar um especialista ao fim da fila.</Portuguese>
+		<French>Cliquez sur une ligne pour ajouter un expert à la fin de la file.</French>
 		<German>Klicke auf eine Zeile, um einen Experten ans Ende der Liste zu setzen.</German>
+		<Italian>Clicca su una riga per aggiungere un esperto in fondo alla coda.</Italian>
+		<Spanish>Haz clic en una fila para añadir un experto al final de la cola.</Spanish>
 		<Russian>Щёлкните по строке, чтобы добавить одного эксперта в конец очереди.</Russian>
 		<Hungarian>Kattints egy sorra, hogy egy szakértőt a várólista végére tegyél.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_WORKED_BY</Tag>
 		<English>worked: %d1 (experts: %d2), queued: %d3</English>
+		<Portuguese>trabalhando: %d1 (especialistas: %d2), na fila: %d3</Portuguese>
+		<French>occupé par : %d1 (experts : %d2), en file : %d3</French>
 		<German>besetzt: %d1 (Experten: %d2), eingeplant: %d3</German>
+		<Italian>al lavoro: %d1 (esperti: %d2), in coda: %d3</Italian>
+		<Spanish>trabajando: %d1 (expertos: %d2), en cola: %d3</Spanish>
 		<Russian>работают: %d1 (экспертов: %d2), в очереди: %d3</Russian>
 		<Hungarian>dolgozik: %d1 (szakértő: %d2), várólistán: %d3</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MOVE_ONLY</Tag>
 		<English>no job, only moves there - queued: %d1</English>
+		<Portuguese>sem trabalho, apenas se muda para lá - na fila: %d1</Portuguese>
+		<French>sans emploi, s'y rend seulement - en file : %d1</French>
 		<German>ohne Arbeit, geht nur hin - eingeplant: %d1</German>
+		<Italian>nessun lavoro, ci si trasferisce soltanto - in coda: %d1</Italian>
+		<Spanish>sin trabajo, solo se traslada allí - en cola: %d1</Spanish>
 		<Russian>без работы, только переезд - в очереди: %d1</Russian>
 		<Hungarian>nincs munka, csak odaköltözik - várólistán: %d1</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SCHOOL_SETTINGS</Tag>
 		<English>School settings of %s1:</English>
+		<Portuguese>Configurações da escola de %s1:</Portuguese>
+		<French>Réglages de l'école de %s1 :</French>
 		<German>Schuleinstellungen von %s1:</German>
+		<Italian>Impostazioni della scuola di %s1:</Italian>
+		<Spanish>Ajustes de la escuela de %s1:</Spanish>
 		<Russian>Настройки школы %s1:</Russian>
 		<Hungarian>Iskolabeállítások: %s1</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MIN_LEVEL_ALL</Tag>
 		<English>Trains all experts</English>
+		<Portuguese>Forma todos os especialistas</Portuguese>
+		<French>Forme tous les experts</French>
 		<German>Bildet alle Experten aus</German>
+		<Italian>Forma tutti gli esperti</Italian>
+		<Spanish>Forma a todos los expertos</Spanish>
 		<Russian>Обучает всех экспертов</Russian>
 		<Hungarian>Minden szakértőt kiképez</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MIN_LEVEL</Tag>
 		<English>Trains only experts of level %d1 and higher</English>
+		<Portuguese>Forma somente especialistas de nível %d1 ou superior</Portuguese>
+		<French>Forme seulement les experts de niveau %d1 et plus</French>
 		<German>Bildet nur Experten ab Stufe %d1 aus</German>
+		<Italian>Forma solo esperti di livello %d1 o superiore</Italian>
+		<Spanish>Solo forma a expertos de nivel %d1 o superior</Spanish>
 		<Russian>Обучает только экспертов уровня %d1 и выше</Russian>
 		<Hungarian>Csak %d1. vagy magasabb szintű szakértőket képez ki</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_DISTANCE_UNLIMITED</Tag>
 		<English>For colonies at any distance (also overseas)</English>
+		<Portuguese>Para colônias a qualquer distância (também no ultramar)</Portuguese>
+		<French>Pour des colonies à toute distance (aussi outre-mer)</French>
 		<German>Für Kolonien in jeder Entfernung (auch übersee)</German>
+		<Italian>Per colonie a qualsiasi distanza (anche oltremare)</Italian>
+		<Spanish>Para colonias a cualquier distancia (también en ultramar)</Spanish>
 		<Russian>Для поселений на любом расстоянии (в том числе за морем)</Russian>
 		<Hungarian>Bármilyen távoli kolóniák számára (a tengerentúlra is)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_DISTANCE</Tag>
 		<English>For colonies up to %d1 turns away on foot</English>
+		<Portuguese>Para colônias a até %d1 turnos a pé</Portuguese>
+		<French>Pour des colonies à %d1 tours de marche au plus</French>
 		<German>Für Kolonien bis %d1 Runden Fußweg entfernt</German>
+		<Italian>Per colonie fino a %d1 turni a piedi</Italian>
+		<Spanish>Para colonias a un máximo de %d1 turnos a pie</Spanish>
 		<Russian>Для поселений не дальше %d1 ходов пешком</Russian>
 		<Hungarian>Legfeljebb %d1 kör gyaloglásra lévő kolóniák számára</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_NOT_A_SCHOOL</Tag>
 		<English>%s1 has no school.</English>
+		<Portuguese>%s1 não tem escola.</Portuguese>
+		<French>%s1 n'a pas d'école.</French>
 		<German>%s1 hat keine Schule.</German>
+		<Italian>%s1 non ha una scuola.</Italian>
+		<Spanish>%s1 no tiene escuela.</Spanish>
 		<Russian>В %s1 нет школы.</Russian>
 		<Hungarian>Itt nincs iskola: %s1.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_RIGHT_CLICK_HINT_JOB</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Right-click:[COLOR_REVERT] request an expert for this job (%d1 queued as %s2)</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Clique direito:[COLOR_REVERT] pedir um especialista para este trabalho (%d1 na fila como %s2)</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Clic droit :[COLOR_REVERT] demander un expert pour cet emploi (%d1 en file comme %s2)</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Rechtsklick:[COLOR_REVERT] Experten für diese Arbeit anfordern (%d1 als %s2 eingeplant)</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Clic destro:[COLOR_REVERT] richiedi un esperto per questo lavoro (%d1 in coda come %s2)</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Clic derecho:[COLOR_REVERT] pedir un experto para este trabajo (%d1 en cola como %s2)</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Правый щелчок:[COLOR_REVERT] заказать эксперта для этой работы (в очереди как %s2: %d1)</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Jobb kattintás:[COLOR_REVERT] szakértő igénylése ehhez a munkához (%d1 van a várólistán, mint %s2)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_COL_STUDENT</Tag>
 		<English>Student</English>
+		<Portuguese>Estudante</Portuguese>
+		<French>Étudiant</French>
 		<German>Schüler</German>
+		<Italian>Studente</Italian>
+		<Spanish>Estudiante</Spanish>
 		<Russian>Ученик</Russian>
 		<Hungarian>Diák</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_COL_COST</Tag>
 		<English>Cost</English>
+		<Portuguese>Custo</Portuguese>
+		<French>Coût</French>
 		<German>Kosten</German>
+		<Italian>Costo</Italian>
+		<Spanish>Coste</Spanish>
 		<Russian>Стоимость</Russian>
 		<Hungarian>Költség</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_STUDENT_CELL</Tag>
 		<English>%s1 (%d2 turns)</English>
+		<Portuguese>%s1 (%d2 turnos)</Portuguese>
+		<French>%s1 (%d2 tours)</French>
 		<German>%s1 (%d2 Runden)</German>
+		<Italian>%s1 (%d2 turni)</Italian>
+		<Spanish>%s1 (%d2 turnos)</Spanish>
 		<Russian>%s1 (%d2 ход.)</Russian>
 		<Hungarian>%s1 (%d2 kör)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_STUDENT_NONE</Tag>
 		<English>none yet</English>
+		<Portuguese>nenhum ainda</Portuguese>
+		<French>aucun pour l'instant</French>
 		<German>noch keiner</German>
+		<Italian>ancora nessuno</Italian>
+		<Spanish>ninguno todavía</Spanish>
 		<Russian>пока нет</Russian>
 		<Hungarian>még nincs</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_SUMMARY</Tag>
 		<English>Students in schools: %d1 - queued experts with a student: %d2 of %d3 - total cost: %d4[ICON_GOLD]</English>
+		<Portuguese>Estudantes nas escolas: %d1 - especialistas da fila com um estudante: %d2 de %d3 - custo total: %d4[ICON_GOLD]</Portuguese>
+		<French>Étudiants dans les écoles : %d1 - experts en file avec un étudiant : %d2 sur %d3 - coût total : %d4[ICON_GOLD]</French>
 		<German>Schüler in Schulen: %d1 - eingeplante Experten mit Schüler: %d2 von %d3 - Gesamtkosten: %d4[ICON_GOLD]</German>
+		<Italian>Studenti nelle scuole: %d1 - esperti in coda con uno studente: %d2 di %d3 - costo totale: %d4[ICON_GOLD]</Italian>
+		<Spanish>Estudiantes en las escuelas: %d1 - expertos en cola con un estudiante: %d2 de %d3 - coste total: %d4[ICON_GOLD]</Spanish>
 		<Russian>Учеников в школах: %d1 - экспертов из очереди с учеником: %d2 из %d3 - общая стоимость: %d4[ICON_GOLD]</Russian>
 		<Hungarian>Diákok az iskolákban: %d1 - várólistás szakértők, akikhez már van diák: %d2 / %d3 - összes költség: %d4[ICON_GOLD]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_LIST_HELP</Tag>
 		<English>Select an entry: the arrow keys up/down move it, Delete removes it.</English>
+		<Portuguese>Selecione uma entrada: as setas para cima/baixo a movem, Delete a remove.</Portuguese>
+		<French>Sélectionnez une entrée : les flèches haut/bas la déplacent, Suppr la retire.</French>
 		<German>Eintrag auswählen: Pfeiltasten hoch/runter verschieben ihn, Entf entfernt ihn.</German>
+		<Italian>Seleziona una voce: le frecce su/giù la spostano, Canc la rimuove.</Italian>
+		<Spanish>Selecciona una entrada: las flechas arriba/abajo la mueven, Supr la quita.</Spanish>
 		<Russian>Выберите запись: стрелки вверх/вниз перемещают её, Delete удаляет.</Russian>
 		<Hungarian>Válassz ki egy bejegyzést: a fel/le nyilakkal mozgathatod, a Delete eltávolítja.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_MODE_EUROPE</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Buy in Europe[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Comprar na Europa[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Acheter en Europe[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]In Europa kaufen[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Compra in Europa[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Comprar en Europa[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Купить в Европе[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Vásárlás Európában[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_BOUGHT</Tag>
 		<English>Expert queue: %s1 bought in Europe for %d2 gold, for %s3 (%s4). A ship in Europe takes him along.</English>
+		<Portuguese>Fila de especialistas: %s1 comprado na Europa por %d2 de ouro, para %s3 (%s4). Um navio que esteja na Europa o levará.</Portuguese>
+		<French>File d'attente des experts : %s1 acheté en Europe pour %d2 pièces d'or, pour %s3 (%s4). Un navire en Europe l'emmènera.</French>
 		<German>Expertenliste: %s1 in Europa für %d2 Gold gekauft, für %s3 (%s4). Ein Schiff in Europa nimmt ihn mit.</German>
+		<Italian>Coda degli esperti: %s1 comprato in Europa per %d2 oro, per %s3 (%s4). Una nave in Europa lo porterà con sé.</Italian>
+		<Spanish>Cola de expertos: %s1 comprado en Europa por %d2 de oro, para %s3 (%s4). Un barco que esté en Europa lo llevará.</Spanish>
 		<Russian>Очередь специалистов: %s1 куплен в Европе за %d2 золота для %s3 (%s4). Корабль в Европе возьмёт его с собой.</Russian>
 		<Hungarian>Szakértő-várólista: %s1 megvásárolva Európában %d2 aranyért, célja: %s3 (%s4). Egy Európában lévő hajó magával viszi.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_BOARDED</Tag>
 		<English>Expert queue: %d1 expert(s) waiting in Europe boarded the %s2.</English>
+		<Portuguese>Fila de especialistas: %d1 especialista(s) à espera na Europa embarcaram em %s2.</Portuguese>
+		<French>File d'attente des experts : %d1 expert(s) en attente en Europe a/ont embarqué sur le %s2.</French>
 		<German>Expertenliste: %d1 in Europa wartende(r) Experte(n) an Bord der %s2.</German>
+		<Italian>Coda degli esperti: %d1 esperto(i) in attesa in Europa si sono imbarcati su %s2.</Italian>
+		<Spanish>Cola de expertos: %d1 experto(s) que esperaban en Europa han embarcado en %s2.</Spanish>
 		<Russian>Очередь специалистов: %d1 специалист(ов), ожидавших в Европе, сели на %s2.</Russian>
 		<Hungarian>Szakértő-várólista: %d1 Európában várakozó szakértő szállt fel erre a hajóra: %s2.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_FETCH</Tag>
 		<English>Expert queue: the %s1 sails to Europe to fetch %d2 waiting expert(s).</English>
+		<Portuguese>Fila de especialistas: %s1 navega para a Europa para buscar %d2 especialista(s) à espera.</Portuguese>
+		<French>File d'attente des experts : le %s1 part pour l'Europe chercher %d2 expert(s) en attente.</French>
 		<German>Expertenliste: Die %s1 segelt nach Europa, um %d2 wartende(n) Experten abzuholen.</German>
+		<Italian>Coda degli esperti: %s1 salpa per l'Europa per prendere %d2 esperto(i) in attesa.</Italian>
+		<Spanish>Cola de expertos: %s1 navega a Europa para recoger a %d2 experto(s) que esperan.</Spanish>
 		<Russian>Очередь специалистов: %s1 отправляется в Европу за %d2 ожидающими специалистами.</Russian>
 		<Hungarian>Szakértő-várólista: %s1 Európába hajózik, hogy elhozzon %d2 várakozó szakértőt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_SEATED</Tag>
 		<English>%s1 graduated in %s2 and starts work as %s4.</English>
+		<Portuguese>%s1 se formou em %s2 e começa a trabalhar como %s4.</Portuguese>
+		<French>%s1 a obtenu son diplôme à %s2 et commence à travailler comme %s4.</French>
 		<German>%s1 hat in %s2 die Ausbildung abgeschlossen und arbeitet jetzt als %s4.</German>
+		<Italian>%s1 si è diplomato a %s2 e comincia a lavorare come %s4.</Italian>
+		<Spanish>%s1 se ha graduado en %s2 y empieza a trabajar como %s4.</Spanish>
 		<Russian>%s1 окончил обучение в %s2 и приступил к работе: %s4.</Russian>
 		<Hungarian>%s1 levizsgázott itt: %s2, és munkába áll, mint %s4.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_GRADUATED_TO_JOB</Tag>
 		<English>%s1 graduated in %s2 and goes to %s3, where he will work as %s4.</English>
+		<Portuguese>%s1 se formou em %s2 e vai para %s3, onde trabalhará como %s4.</Portuguese>
+		<French>%s1 a obtenu son diplôme à %s2 et se rend à %s3, où il travaillera comme %s4.</French>
 		<German>%s1 hat in %s2 die Ausbildung abgeschlossen und geht nach %s3, um dort als %s4 zu arbeiten.</German>
+		<Italian>%s1 si è diplomato a %s2 e va a %s3, dove lavorerà come %s4.</Italian>
+		<Spanish>%s1 se ha graduado en %s2 y va a %s3, donde trabajará como %s4.</Spanish>
 		<Russian>%s1 окончил обучение в %s2 и направляется в %s3, где будет работать: %s4.</Russian>
 		<Hungarian>%s1 levizsgázott itt: %s2, és ide megy: %s3, ahol így fog dolgozni: %s4.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_AUTO_ASSIGN_MENU_EXPERT_PLANNED</Tag>
 		<English> expert planned (%d1)</English>
+		<Portuguese> especialista previsto (%d1)</Portuguese>
+		<French> expert prévu (%d1)</French>
 		<German> Experte geplant (%d1)</German>
+		<Italian> esperto previsto (%d1)</Italian>
+		<Spanish> experto previsto (%d1)</Spanish>
 		<Russian> специалист запланирован (%d1)</Russian>
 		<Hungarian> szakértő tervezve (%d1)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_AUTO_BUY_BUTTON</Tag>
 		<English>Buy experts: %d1 reserve</English>
+		<Portuguese>Comprar especialistas: reserva %d1</Portuguese>
+		<French>Acheter des experts : %d1 en réserve</French>
 		<German>Experten kaufen: %d1 Reserve</German>
+		<Italian>Compra esperti: riserva %d1</Italian>
+		<Spanish>Comprar expertos: reserva %d1</Spanish>
 		<Russian>Покупать специалистов: резерв %d1</Russian>
 		<Hungarian>Szakértők vásárlása: %d1 tartalék</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_AUTO_BUY_HELP</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]Buy queued experts in Europe[COLOR_REVERT][NEWLINE]Checked: at the start of each turn the experts requested with "Buy in Europe" are bought in the order of the expert queue, as long as at least the reserve stays in the treasury. Ships in Europe take them along; after 2 turns of waiting an automated transport fetches them. They go to their job by themselves.[NEWLINE]Click: on/off. - / +: change the reserve by 200 (Shift: 1000).[NEWLINE]Waiting purchases: %d1</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT]Comprar na Europa especialistas da fila[COLOR_REVERT][NEWLINE]Marcado: no início de cada turno, os especialistas pedidos com "Comprar na Europa" são comprados na ordem da fila de especialistas, desde que ao menos a reserva fique no tesouro. Navios que estejam na Europa os levam; após 2 turnos de espera um transporte automatizado os busca. Eles vão sozinhos para o trabalho.[NEWLINE]Clique: sim/não. - / +: mudar a reserva em 200 (Shift: 1000).[NEWLINE]Compras em espera: %d1</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT]Acheter en Europe les experts de la file[COLOR_REVERT][NEWLINE]Coché : au début de chaque tour, les experts demandés avec « Acheter en Europe » sont achetés dans l'ordre de la file, tant qu'au moins la réserve reste dans le trésor. Les navires en Europe les emmènent ; après 2 tours d'attente, un transport automatisé va les chercher. Ils rejoignent leur emploi d'eux-mêmes.[NEWLINE]Clic : oui/non. - / + : modifier la réserve de 200 (Maj : 1000).[NEWLINE]Achats en attente : %d1</French>
 		<German>[COLOR_HIGHLIGHT_TEXT]Experten der Liste in Europa kaufen[COLOR_REVERT][NEWLINE]Angehakt: Zu Beginn jeder Runde werden die mit "In Europa kaufen" angeforderten Experten in der Reihenfolge der Expertenliste gekauft, solange mindestens die Reserve in der Kasse bleibt. Schiffe in Europa nehmen sie mit; nach 2 Runden Wartezeit holt sie ein automatischer Transport. Sie gehen selbst zu ihrer Arbeit.[NEWLINE]Klick: an/aus. - / +: Reserve um 200 ändern (Shift: 1000).[NEWLINE]Offene Käufe: %d1</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT]Compra in Europa gli esperti della coda[COLOR_REVERT][NEWLINE]Spuntato: all'inizio di ogni turno gli esperti richiesti con "Compra in Europa" vengono comprati nell'ordine della coda degli esperti, finché nel tesoro resta almeno la riserva. Le navi in Europa li portano con sé; dopo 2 turni di attesa li prende un trasporto automatizzato. Vanno al lavoro da soli.[NEWLINE]Clic: sì/no. - / +: cambia la riserva di 200 (Maiusc: 1000).[NEWLINE]Acquisti in attesa: %d1</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT]Comprar en Europa expertos de la cola[COLOR_REVERT][NEWLINE]Marcado: al principio de cada turno, los expertos pedidos con "Comprar en Europa" se compran en el orden de la cola de expertos, siempre que quede al menos la reserva en el tesoro. Los barcos que estén en Europa los llevan; tras 2 turnos de espera los recoge un transporte automatizado. Van solos a su trabajo.[NEWLINE]Clic: sí/no. - / +: cambiar la reserva en 200 (Mayús: 1000).[NEWLINE]Compras en espera: %d1</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]Покупать специалистов из очереди в Европе[COLOR_REVERT][NEWLINE]Отмечено: в начале каждого хода специалисты, заказанные через "Купить в Европе", покупаются в порядке очереди, пока в казне остаётся не меньше резерва. Корабли в Европе берут их с собой; после 2 ходов ожидания их забирает автоматический транспорт. До работы они идут сами.[NEWLINE]Щелчок: вкл/выкл. - / +: изменить резерв на 200 (Shift: 1000).[NEWLINE]Ожидающих покупок: %d1</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Várólistás szakértők vásárlása Európában[COLOR_REVERT][NEWLINE]Bejelölve: minden kör elején megveszi a "Vásárlás Európában" beállítással igényelt szakértőket a várólista sorrendjében, amíg legalább a tartalék megmarad a kincstárban. Az Európában lévő hajók magukkal viszik őket; 2 kör várakozás után egy automatizált szállítóeszköz megy értük. A munkahelyükre maguktól mennek el.[NEWLINE]Kattintás: be/ki. - / +: a tartalék módosítása 200-zal (Shift: 1000).[NEWLINE]Várakozó vásárlások: %d1</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_QUEUED</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT](%d1 queued)[COLOR_REVERT]</English>
+		<Portuguese>[COLOR_HIGHLIGHT_TEXT](%d1 na fila)[COLOR_REVERT]</Portuguese>
+		<French>[COLOR_HIGHLIGHT_TEXT](%d1 en file)[COLOR_REVERT]</French>
 		<German>[COLOR_HIGHLIGHT_TEXT](%d1 angefordert)[COLOR_REVERT]</German>
+		<Italian>[COLOR_HIGHLIGHT_TEXT](%d1 in coda)[COLOR_REVERT]</Italian>
+		<Spanish>[COLOR_HIGHLIGHT_TEXT](%d1 en cola)[COLOR_REVERT]</Spanish>
 		<Russian>[COLOR_HIGHLIGHT_TEXT](в очереди: %d1)[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_HIGHLIGHT_TEXT](%d1 a várólistán)[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_TRAIN</Tag>
 		<English>Train</English>
+		<Portuguese>Formar</Portuguese>
+		<French>Former</French>
 		<German>Ausbilden</German>
+		<Italian>Forma</Italian>
+		<Spanish>Formar</Spanish>
 		<Russian>Обучить</Russian>
 		<Hungarian>Kiképzés</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_BUY</Tag>
 		<English>Buy in Europe (%d1[ICON_GOLD])</English>
+		<Portuguese>Comprar na Europa (%d1[ICON_GOLD])</Portuguese>
+		<French>Acheter en Europe (%d1[ICON_GOLD])</French>
 		<German>In Europa kaufen (%d1[ICON_GOLD])</German>
+		<Italian>Compra in Europa (%d1[ICON_GOLD])</Italian>
+		<Spanish>Comprar en Europa (%d1[ICON_GOLD])</Spanish>
 		<Russian>Купить в Европе (%d1[ICON_GOLD])</Russian>
 		<Hungarian>Vásárlás Európában (%d1[ICON_GOLD])</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_PRIORITIZE</Tag>
 		<English>Prioritize</English>
+		<Portuguese>Priorizar</Portuguese>
+		<French>Prioritaire</French>
 		<German>Priorisieren</German>
+		<Italian>Dai la precedenza</Italian>
+		<Spanish>Dar prioridad</Spanish>
 		<Russian>Приоритет</Russian>
 		<Hungarian>Előresorolás</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_PRIORITIZE_HELP</Tag>
 		<English>The expert goes to the front of the queue instead of the end: at the school first in line, in Europe bought first.</English>
+		<Portuguese>O especialista vai para o início da fila em vez do fim: na escola é o primeiro, na Europa é comprado primeiro.</Portuguese>
+		<French>L'expert va en tête de la file et non à la fin : premier à l'école, acheté en premier en Europe.</French>
 		<German>Der Experte kommt an den Anfang der Liste statt ans Ende: in der Schule als Nächster, in Europa als Erster gekauft.</German>
+		<Italian>L'esperto va in cima alla coda invece che in fondo: a scuola è il primo, in Europa viene comprato per primo.</Italian>
+		<Spanish>El experto va al principio de la cola en lugar de al final: en la escuela es el primero, en Europa se compra primero.</Spanish>
 		<Russian>Специалист встаёт в начало очереди, а не в конец: в школе обучается следующим, в Европе покупается первым.</Russian>
 		<Hungarian>A szakértő a várólista végére helyett az elejére kerül: az iskolában ő az első, Európában őt vásárolják meg először.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EXPERT_QUEUE_QUICK_DETAILS</Tag>
 		<English>Details...</English>
+		<Portuguese>Detalhes...</Portuguese>
+		<French>Détails...</French>
 		<German>Details...</German>
+		<Italian>Dettagli...</Italian>
+		<Spanish>Detalles...</Spanish>
 		<Russian>Подробнее...</Russian>
 		<Hungarian>Részletek...</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_ASSIGN_JOB_INCOMING</Tag>
 		<English>%s1 is on the way to this job (Auto-Assign).</English>
+		<Portuguese>%s1 está a caminho deste trabalho (designação automática).</Portuguese>
+		<French>%s1 est en route vers cet emploi (affectation automatique).</French>
 		<German>%s1 ist auf dem Weg zu diesem Arbeitsplatz (Auto-Assign).</German>
+		<Italian>%s1 è in viaggio verso questo lavoro (assegnazione automatica).</Italian>
+		<Spanish>%s1 va de camino a este trabajo (asignación automática).</Spanish>
 		<Russian>%s1 уже в пути к этой работе (автоназначение).</Russian>
 		<Hungarian>%s1 úton van ehhez a munkához (automatikus munkabeosztás).</Hungarian>
 	</TEXT>

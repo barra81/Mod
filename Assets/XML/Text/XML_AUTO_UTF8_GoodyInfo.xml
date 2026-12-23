@@ -159,6 +159,8 @@
 		<Portuguese>A tripulação do seu [COLOR_UNIT_TEXT]navio[COLOR_REVERT] ganhou alguma [COLOR_POSITIVE_TEXT]experiência[COLOR_REVERT]!</Portuguese>
 		<French>L'équipage de votre [COLOR_UNIT_TEXT]navire[COLOR_REVERT] a gagné de l'[COLOR_POSITIVE_TEXT]expérience[COLOR_REVERT] !</French>
 		<German>Die Crew eures [COLOR_UNIT_TEXT]Schiffes[COLOR_REVERT] hat etwas [COLOR_POSITIVE_TEXT]Erfahrung[COLOR_REVERT] gewonnen!</German>
+		<Italian>L'equipaggio della tua [COLOR_UNIT_TEXT]nave[COLOR_REVERT] ha guadagnato un po' di [COLOR_POSITIVE_TEXT]esperienza[COLOR_REVERT]!</Italian>
+		<Spanish>¡La tripulación de tu [COLOR_UNIT_TEXT]barco[COLOR_REVERT] ha ganado algo de [COLOR_POSITIVE_TEXT]experiencia[COLOR_REVERT]!</Spanish>
 		<Russian>Экипаж вашего [COLOR_UNIT_TEXT]корабля[COLOR_REVERT] получил немного [COLOR_POSITIVE_TEXT]опыта[COLOR_REVERT]!</Russian>
 		<Hungarian>A [COLOR_UNIT_TEXT]hajód[COLOR_REVERT] legénysége [COLOR_POSITIVE_TEXT]tapasztalatot[COLOR_REVERT] szerzett!</Hungarian>
 	</TEXT>

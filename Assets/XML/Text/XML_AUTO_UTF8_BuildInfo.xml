@@ -135,24 +135,33 @@
 	<TEXT>
 		<Tag>TXT_KEY_BUILD_CANAL_HELP</Tag>
 		<English>Builds a canal for coastal ships and fishing boats to cross land</English>
+		<Portuguese>Constrói um canal para que navios costeiros e barcos de pesca cruzem a terra</Portuguese>
 		<French>Construit un canal pour les navires côtiers et bateaux de pêche</French>
 		<German>Baut einen Kanal für Küstenschiffe und Fischerboote</German>
+		<Italian>Costruisce un canale per far attraversare la terra a navi costiere e barche da pesca</Italian>
+		<Spanish>Construye un canal para que barcos costeros y barcos de pesca crucen la tierra</Spanish>
 		<Russian>Строит канал, по которому прибрежные суда и рыбацкие лодки пересекают сушу</Russian>
 		<Hungarian>Csatornát épít, amelyen a parti hajók és halászhajók átkelhetnek a szárazföldön</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILD_DEEP_CANAL</Tag>
 		<English>Upgrade to [LINK=IMPROVEMENT_DEEP_CANAL]deep canal[\LINK]</English>
+		<Portuguese>Melhorar para [LINK=IMPROVEMENT_DEEP_CANAL]canal profundo[\LINK]</Portuguese>
 		<French>Améliorer en [LINK=IMPROVEMENT_DEEP_CANAL]canal profond[\LINK]</French>
 		<German>Zu [LINK=IMPROVEMENT_DEEP_CANAL]tiefem Kanal[\LINK] ausbauen</German>
+		<Italian>Migliora in [LINK=IMPROVEMENT_DEEP_CANAL]canale profondo[\LINK]</Italian>
+		<Spanish>Mejorar a [LINK=IMPROVEMENT_DEEP_CANAL]canal profundo[\LINK]</Spanish>
 		<Russian>Улучшить до [LINK=IMPROVEMENT_DEEP_CANAL]глубокого канала[\LINK]</Russian>
 		<Hungarian>Fejlesztés: [LINK=IMPROVEMENT_DEEP_CANAL]mély csatorna[\LINK]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILD_DEEP_CANAL_HELP</Tag>
 		<English>Upgrades a canal to allow lake-capable ships (sloops, schooners, etc.) to pass through</English>
+		<Portuguese>Melhora um canal para permitir a passagem de navios aptos a lagos (saveiros, escunas, etc.)</Portuguese>
 		<French>Améliore un canal pour permettre le passage de navires lacustres (sloops, goélettes, etc.)</French>
 		<German>Baut einen Kanal aus, um seefähige Schiffe (Schaluppen, Schoner, etc.) durchfahren zu lassen</German>
+		<Italian>Migliora un canale per far passare le navi adatte ai laghi (sloop, golette, ecc.)</Italian>
+		<Spanish>Mejora un canal para que puedan pasar barcos aptos para lagos (balandros, goletas, etc.)</Spanish>
 		<Russian>Улучшает канал, чтобы пропускать озёрные суда (шлюпы, шхуны и др.)</Russian>
 		<Hungarian>Úgy fejleszti a csatornát, hogy a tavakon közlekedő hajók (szlúpok, szkúnerek stb.) áthaladhassanak rajta</Hungarian>
 	</TEXT>
