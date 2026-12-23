@@ -23,7 +23,7 @@ flowchart LR
 
 | Branch `feature/...` | Contains (former branches) |
 |---|---|
-| `01-fixes-performance` | newer translations of WTP, tools and docs, `performance`, `independent_fixes`, `fix-clear-specialty-crash`, `fix-native-trade-negative-cargo` |
+| `01-fixes-performance` | tools and docs, `performance`, `independent_fixes`, `fix-clear-specialty-crash`, `fix-native-trade-negative-cargo` |
 | `02-balancing` | `balancing-economy`, `balancing-misc`, `balancing-natives`, `balancing_transport`, `bought-native-land-stays`, `military-upkeep`, `rebalanced`, `market-boom-event`, the maximum tax rate and the king's events |
 | `03-maps-art` | `maps`, `art-cities-improvements` |
 | `04-trade-routes` | `trade-routes`, `auto-market-imports` |
