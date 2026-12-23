@@ -19584,9 +19584,7 @@ void CvPlayer::wipeRoyalYieldScore()
 	FAssert(isEurope());
 	FAssert(getColonyPlayer() != NULL);
 	if (getColonyPlayer() == NULL)
-	{
 		return; // WTP: no colony player, no embargo list to go by
-	}
 	for (YieldTypes eYieldCargo = FIRST_YIELD; eYieldCargo < NUM_CARGO_YIELD_TYPES; eYieldCargo++)
 	{
 		if (!getColonyPlayer()->isYieldEuropeTradable(eYieldCargo)) continue; //skip whatever is on embargo

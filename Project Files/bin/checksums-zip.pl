@@ -28,7 +28,7 @@ foreach my $file (@files)
 	
 	print "sha1 ";
 	my $sha = Digest::SHA->new(1);
-	$sha->addfile($file);
+	$sha->addfile($file, "b"); # binary mode (without it a zip can get a wrong sha1 on Windows)
 	print $sha->hexdigest;
 	print "\n";
 }

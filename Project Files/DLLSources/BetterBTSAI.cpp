@@ -5,6 +5,9 @@
 #include <shlobj.h>
 #include <time.h>
 #include <string>
+#include <set>
+#include <errno.h>
+#include <string.h>
 
 // AI decision making logging
 
@@ -61,6 +64,7 @@ namespace
 		int iGameStart;
 		std::string szFolder;
 		std::map<std::string, FILE*> mapFiles;
+		std::set<std::string> setOpenFailed; // the files that could not be opened (reported once each, see write)
 
 		WtpLogFiles() : iGameStart(-1)
 		{
@@ -75,7 +79,11 @@ namespace
 		{
 			for (std::map<std::string, FILE*>::iterator it = mapFiles.begin(); it != mapFiles.end(); ++it)
 			{
-				fclose(it->second);
+				// (a file that could not be opened stays in the map as NULL: fclose(NULL) reads the flags of the file structure and crashes the game at its end)
+				if (it->second != NULL)
+				{
+					fclose(it->second);
+				}
 			}
 			mapFiles.clear();
 		}
@@ -134,7 +142,16 @@ namespace
 				FILE*& pFile = mapFiles[szFile.c_str()];
 				if (pFile == NULL)
 				{
-					pFile = fopen((szDir + "\\" + szFile.c_str()).c_str(), "a");
+					const std::string szPath = szDir + "\\" + szFile.c_str();
+					pFile = fopen(szPath.c_str(), "a");
+					if (pFile == NULL && setOpenFailed.insert(szPath).second)
+					{
+						// reported once per file in the crash log (CrashLog.txt): which file could not be opened and why (it stays NULL in the map, the next write tries again)
+						char szFailed[600];
+						_snprintf(szFailed, sizeof(szFailed) - 1, "fopen failed (errno %d: %s): %s", errno, strerror(errno), szPath.c_str());
+						szFailed[sizeof(szFailed) - 1] = 0;
+						wtpCrashLogNote("log file not opened", szFailed, false);
+					}
 					// a new session of the game (it may have been loaded from an earlier turn)
 					if (pFile != NULL)
 					{

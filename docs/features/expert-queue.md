@@ -1,5 +1,6 @@
 # Expert queue (school queue, Europe purchase, quick menu)
 
+Branch: `feature/06-automations-smalle-expert-queue` (the expert queue for schools, the job automation, the Europe purchase, the quick menu and fixes). The line of the auto-buy in the HUD comes with `feature/13-qol-and-game-options`.
 
 ## What it does
 
