@@ -7979,7 +7979,7 @@ class CvMainInterface:
 					iNX = max(4, min(xRes - tLayout[2] - 4, iNX))
 					iNY = max(4, min(yRes - tLayout[3] - 4, iNY))
 					if self.tLoadTip is not None and self.aFrozen[i][0] == self.tLoadTip[3]:
-						iNY = self.getAboveUnitRow(iNY, tLayout[3], yRes)
+						iNY = self.getAboveUnitRow(iNY, tLayout[3])
 					(iNX, iNY) = self.pushOutOfWindows(iNX, iNY, tLayout[2], tLayout[3], aPlaced, xRes, yRes)
 					self.moveFrozenWindow(screen, i, iNX, iNY)
 					aPlaced.append(self.aFrozen[i][1][:4])
@@ -7987,13 +7987,11 @@ class CvMainInterface:
 				pass
 
 	# the top of a window of this height that must not cover the pictures of the units and the action buttons below them: it goes up until its lower
-	# end is above the row, as the tooltips of the pictures (1440p only; a window that is too high for that stays where it is). The row is asked
-	# for every time: the loaded goods can add a second row of pictures
-	def getAboveUnitRow( self, iY, iHeight, yRes ):
-		if yRes == 1440 and len(self.aPlotListCells) > 0:
-			iTop = min([tCell[1] for tCell in self.aPlotListCells]) - 8 - iHeight
-			if iTop >= 4:
-				return min(iY, iTop)
+	# end is above the row, as the tooltips of the pictures (a window that is too high for that goes to the top of the screen and covers as little of
+	# them as possible). The row is asked for every time: the loaded goods can add a second row of pictures
+	def getAboveUnitRow( self, iY, iHeight ):
+		if len(self.aPlotListCells) > 0:
+			return min(iY, max(4, min([tCell[1] for tCell in self.aPlotListCells]) - 8 - iHeight))
 		return iY
 
 	# a window at (iX, iY) that lies on a window of the list or comes closer than a few pixels to it goes to the nearest place beside, above or
