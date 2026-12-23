@@ -23,7 +23,7 @@ flowchart LR
 
 | Branch `feature/...` | Contains (former branches) |
 |---|---|
-| `01-fixes-performance` | newer translations of WTP, tools and docs, `performance`, `independent_fixes`, `fix-clear-specialty-crash`, `fix-native-trade-negative-cargo` |
+| `01-fixes-performance` | tools and docs, `performance`, `independent_fixes`, `fix-clear-specialty-crash`, `fix-native-trade-negative-cargo` |
 | `02-balancing` | `balancing-economy`, `balancing-misc`, `balancing-natives`, `balancing_transport`, `bought-native-land-stays`, `military-upkeep`, `rebalanced`, `market-boom-event`, the maximum tax rate and the king's events |
 | `03-maps-art` | `maps`, `art-cities-improvements` |
 | `04-trade-routes` | `trade-routes`, `auto-market-imports` |
@@ -47,6 +47,7 @@ flowchart LR
 | `develop` | unchanged mirror of WTP's `develop`; never commit to it |
 | `main` | the play and release branch (protected, changes only by pull request) |
 | `barras/wtp-based/all-with-hannes` | the test branch: all features plus the changes that are still being tested |
+| `feature/fix-clear-specialty-crash`, `feature/fix-missing-event-functions`, `feature/fix-native-trade-negative-cargo` | fixes of bugs of WTP itself, each directly on `develop`, so that they can be offered to WTP as pull requests; the line contains them too |
 | `feature/optional-message-sounds` | on purpose not part of the line and not in the test branch |
 
 ## How a change gets in
