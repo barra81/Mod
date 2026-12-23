@@ -1704,6 +1704,11 @@
 		<iDefineIntVal>16</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- maximum domestic market bonus in percent from net happiness; the malus from net unhappiness is not capped -->
+		<DefineName>DOMESTIC_MARKET_MAX_HAPPINESS_BONUS_PERCENT</DefineName>
+		<iDefineIntVal>16</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- gold stolen each turn per point of net crime in a colony -->
 		<DefineName>CRIME_GOLD_STOLEN_PER_NET_CRIME</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>

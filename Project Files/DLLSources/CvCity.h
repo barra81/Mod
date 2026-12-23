@@ -666,6 +666,7 @@ public:
 	void setCityHappiness(int iValue);
 	void updateCityHappiness();
 	int getCityUnHappiness() const;
+	int getDomesticMarketHappinessModifier() const; // WTP: the change of the domestic market profits by net happiness, in percent (the bonus is capped)
 	void setCityUnHappiness(int iValue);
 	void updateCityUnHappiness();
 

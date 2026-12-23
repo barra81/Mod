@@ -4465,7 +4465,7 @@ static void appendCompactYieldMarketHelp(CvWStringBuffer &szBuffer, CvCity* pCit
 		if (iYieldDomesticDemand > 0)
 		{
 			int iYieldDomesticPrice = pCity->getYieldBuyPrice(eYield);
-			iYieldDomesticPrice = iYieldDomesticPrice * (100 + pCity->getCityHappiness() - pCity->getCityUnHappiness()) / 100;
+			iYieldDomesticPrice = iYieldDomesticPrice * (100 + pCity->getDomesticMarketHappinessModifier()) / 100;
 			iYieldDomesticPrice = iYieldDomesticPrice * (100 + GET_PLAYER(eActivePlayer).getTotalPlayerDomesticMarketProfitModifierInPercent()) / 100;
 			szBuffer.append(gDLL->getText("TXT_KEY_YIELD_PRICE_COMPACT_DOMESTIC", iYieldDomesticDemand, iYieldDomesticPrice));
 		}

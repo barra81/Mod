@@ -8714,7 +8714,7 @@ void CvCity::calculateDomesticMarketSales(const int aiYields[NUM_YIELD_TYPES], c
 	}
 
 	// WTP, ray, Happiness - START
-	int iCityHappinessDomesticMarketGoldModifiers = getCityHappiness() - getCityUnHappiness();
+	const int iCityHappinessDomesticMarketGoldModifiers = getDomesticMarketHappinessModifier();
 	// WTP, ray, Happiness - END
 
 	// WTP, ray, Crime and Law - START
@@ -12495,6 +12495,13 @@ void CvCity::updateCityHappiness()
 int CvCity::getCityUnHappiness() const
 {
 	return m_iCityUnHappiness;
+}
+
+// WTP: one percent of the domestic market profits per point of net happiness. The bonus is capped (DOMESTIC_MARKET_MAX_HAPPINESS_BONUS_PERCENT) like
+// the one of net law, the malus of an unhappy colony is not. Used for the sales and for the prices in the tooltips.
+int CvCity::getDomesticMarketHappinessModifier() const
+{
+	return std::min(getCityHappiness() - getCityUnHappiness(), std::max(0, GC.getDefineINT("DOMESTIC_MARKET_MAX_HAPPINESS_BONUS_PERCENT")));
 }
 
 void CvCity::setCityUnHappiness(int iValue)
