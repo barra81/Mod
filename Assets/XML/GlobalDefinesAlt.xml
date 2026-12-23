@@ -43,8 +43,9 @@
 		<iDefineIntVal>3</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: stored food for a new citizen at normal speed (200 before); times iGrowthPercent of the game speed (Epic 200 percent: 500), then changed by health and happiness -->
 		<DefineName>BASE_CITY_GROWTH_THRESHOLD</DefineName>
-		<iDefineIntVal>200</iDefineIntVal>
+		<iDefineIntVal>250</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>FREE_CITY_ADJACENT_CULTURE</DefineName>
