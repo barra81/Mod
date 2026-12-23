@@ -2144,6 +2144,8 @@ void CvDLLButtonPopup::OnFocus(CvPopup* pPopup, CvPopupInfo &info)
 // uninterrupted series of mouse inputs. Only then the cursor goes to the first line that can be clicked (looking for it before the drag delays the drag
 // noticeably). The game does not tell where that is, so it is read from the picture of the window: the lines of text are searched, the likely one is taken,
 // and the game colors the line under the cursor golden if it can be clicked (otherwise the next line is tried). It only concerns the own screen (no game data).
+// A popup with real buttons (OK, Cancel, "Buy in Europe"...): the cursor goes to its first button (the uppermost, the left one of a row); before that at most
+// two lines above the button are tried.
 // The numbers were measured at 2560x1440, 1920x1080 and 1280x720; the size of the popup and its distance to the right border are the same there.
 #ifndef MOUSEEVENTF_VIRTUALDESK
 #define MOUSEEVENTF_VIRTUALDESK 0x4000
@@ -2160,6 +2162,7 @@ static const int WTP_POPUP_MIDDLE_FROM_RIGHT = 231; // the middle of a popup of 
 static const int WTP_POPUP_MAX_TRIES = 6;
 static const int WTP_POPUP_MIN_BORDER = 250; // so many pixels of a row have the color of the border: it is the border (386 at the usual width)
 static const int WTP_POPUP_MAX_LINES = 14; // so many lines are tried at most
+static const int WTP_POPUP_MAX_LINES_BUTTON = 2; // the same in a popup with buttons
 static const DWORD WTP_POPUP_LOOK_MS = 10; // the time between two looks while something is expected (in fact: every frame)
 static const DWORD WTP_POPUP_FIND_MS = 300; // so long the dragged popup is looked for at its new place
 static const DWORD WTP_POPUP_LINE_MS = 80; // so long a line has time to turn golden
@@ -2291,6 +2294,38 @@ public:
 		return ((uiPixel >> 16) & 0xFF) >= 185 || ((uiPixel >> 8) & 0xFF) >= 185;
 	}
 
+	// the light brown of a button (without the cursor on it, it is orange then): 170,143,90 at its upper border, darker and darker down to 90,72,42.
+	// The window behind it is darker, its border is more red
+	bool isButtonColor(int iX, int iY) const
+	{
+		if (!isInside(iX, iY))
+		{
+			return false;
+		}
+		const DWORD uiPixel = getPixel(iX, iY);
+		const int iRed = (uiPixel >> 16) & 0xFF;
+		const int iGreen = (uiPixel >> 8) & 0xFF;
+		const int iBlue = uiPixel & 0xFF;
+		return iRed >= 85 && iRed <= 182 && iRed - iGreen >= 10 && iRed - iGreen <= 40 && iGreen - iBlue >= 22 && iGreen - iBlue <= 64;
+	}
+
+	// how many pixels of this part of a row have the color of a button; the average red of them
+	int countButtonColor(int iFrom, int iTo, int iY, int& iAverageRed) const
+	{
+		int iCount = 0;
+		int iSum = 0;
+		for (int iX = iFrom; iX <= iTo; ++iX)
+		{
+			if (isButtonColor(iX, iY))
+			{
+				iSum += (getPixel(iX, iY) >> 16) & 0xFF;
+				++iCount;
+			}
+		}
+		iAverageRed = iCount > 0 ? iSum / iCount : 0;
+		return iCount;
+	}
+
 	// is the golden border of a popup in this row? From where to where
 	bool isBorderRow(int iY, int& iFrom, int& iTo) const
 	{
@@ -2331,6 +2366,8 @@ static int s_iWtpPopupMiddle = 0;
 static int s_iWtpPopupHalfWidth = 200;
 static int s_iWtpPopupLine = 0; // the line the cursor is on
 static std::vector<WtpPopupLine> s_akWtpPopupLines; // the lines in the order in which they are tried
+static bool s_bWtpPopupButton = false; // the popup has real buttons
+static RECT s_kWtpPopupButton = { 0, 0, 0, 0 }; // the first one
 static DWORD s_dwWtpPopupEvent = 0;
 static DWORD s_dwWtpPopupNext = 0;
 static POINT s_kWtpPopupCursor = { 0, 0 }; // where the cursor was before the drag
@@ -2376,6 +2413,75 @@ static int wtpGetPopupCenterDY(int iHeight)
 		return 61 + (iHeight - 720) * (200 - 61) / (1080 - 720);
 	}
 	return std::min(700, 200 + (iHeight - 1080) * (401 - 200) / (1440 - 1080));
+}
+
+// the first button of this row whose upper border is here or just above: the leftmost stretch of the color of a button that goes on for the height of a button and
+// becomes darker downwards (so a picture or the map behind the window is no button)
+static bool wtpFindPopupButtonInRow(const WtpScreenPart& kScreen, int iLeft, int iRight, int iY, RECT& kButton)
+{
+	int iStart = -1;
+	int iLast = -1;
+	for (int iX = iLeft; iX <= iRight; ++iX)
+	{
+		if (iX < iRight && kScreen.isButtonColor(iX, iY))
+		{
+			if (iStart < 0)
+			{
+				iStart = iX;
+			}
+			iLast = iX;
+			continue;
+		}
+		if (iStart < 0 || (iX < iRight && iX - iLast <= 2))
+		{
+			continue;
+		}
+		const int iWidth = iLast - iStart + 1;
+		if (iWidth >= 40)
+		{
+			int iTopRed = 0;
+			int iRed = 0;
+			kScreen.countButtonColor(iStart, iLast, iY + 2, iTopRed);
+			int iHeight = 0;
+			// (the text and the symbols of a button leave at least half of a row free)
+			while (iHeight < 200 && 2 * kScreen.countButtonColor(iStart, iLast, iY + iHeight, iRed) >= iWidth)
+			{
+				++iHeight;
+			}
+			if (iHeight >= 18)
+			{
+				kScreen.countButtonColor(iStart, iLast, iY + iHeight - 3, iRed);
+				if (iTopRed - iRed >= 25)
+				{
+					kButton.left = iStart;
+					kButton.right = iLast;
+					kButton.top = iY;
+					kButton.bottom = iY + iHeight - 1;
+					return true;
+				}
+			}
+		}
+		iStart = -1;
+	}
+	return false;
+}
+
+// the first button of the popup: the uppermost, the left one of a row (the upper borders of a row can differ by a pixel, so the row is looked at again a bit lower)
+static bool wtpFindPopupButton(const WtpScreenPart& kScreen, int iLeft, int iTop, int iWidth, int iBottom, RECT& kButton)
+{
+	for (int iY = iTop + 8; iY < iBottom - 20; ++iY)
+	{
+		if (wtpFindPopupButtonInRow(kScreen, iLeft + 8, iLeft + iWidth - 8, iY, kButton))
+		{
+			RECT kLower;
+			if (wtpFindPopupButtonInRow(kScreen, iLeft + 8, iLeft + iWidth - 8, iY + 2, kLower) && kLower.left < kButton.left)
+			{
+				kButton = kLower;
+			}
+			return true;
+		}
+	}
+	return false;
 }
 
 // the lines of text of the popup whose upper border is in the row iTop and begins at iLeft (of the window), the likely ones first
@@ -2457,8 +2563,30 @@ static void wtpFindPopupLines(const WtpScreenPart& kScreen, int iLeft, int iTop,
 			kLine.iTop = -1;
 		}
 	}
+	s_bWtpPopupButton = wtpFindPopupButton(kScreen, iLeft, iTop, iWidth, iBottom, s_kWtpPopupButton);
+	if (s_bWtpPopupButton)
+	{
+		// (a popup with buttons: only the first lines above them can be choices, the text beside a button describes it)
+		size_t iKeep = 0;
+		while (iKeep < s_akWtpPopupLines.size() && iKeep < (size_t)WTP_POPUP_MAX_LINES_BUTTON && s_akWtpPopupLines[iKeep].iTop + 12 < s_kWtpPopupButton.top)
+		{
+			++iKeep;
+		}
+		s_akWtpPopupLines.resize(iKeep);
+		return;
+	}
 	// (lines at the left border: the headline and the text, but also the choices of a popup without symbols)
 	s_akWtpPopupLines.insert(s_akWtpPopupLines.end(), akText.begin(), akText.end());
+}
+
+// the cursor goes to the right lower part of the button, so it does not cover its text
+static void wtpSetCursorToPopupButton(HWND hWnd)
+{
+	POINT pt = { s_kWtpPopupButton.right - (s_kWtpPopupButton.right - s_kWtpPopupButton.left) / 4, s_kWtpPopupButton.top + (s_kWtpPopupButton.bottom - s_kWtpPopupButton.top) * 3 / 5 };
+	if (ClientToScreen(hWnd, &pt))
+	{
+		SetCursorPos(pt.x, pt.y);
+	}
 }
 
 // the cursor goes to the end of the text of a line, so it does not cover the text
@@ -2541,6 +2669,12 @@ void wtpPopupCenterTick()
 					s_bWtpPopupDone = true;
 					s_iWtpPopupTop = iRow;
 					wtpFindPopupLines(kScreen, iFrom - 6, iRow, iTo - iFrom + 14);
+					if (s_akWtpPopupLines.empty() && s_bWtpPopupButton)
+					{
+						wtpSetCursorToPopupButton(hWnd);
+						s_eWtpPopupPhase = WTP_POPUP_PHASE_WAIT;
+						return;
+					}
 					if (s_akWtpPopupLines.empty())
 					{
 						POINT pt = { (iFrom + iTo) / 2, iRow + 85 };
@@ -2617,8 +2751,15 @@ void wtpPopupCenterTick()
 		++s_iWtpPopupLine;
 		if (s_iWtpPopupLine >= (int)s_akWtpPopupLines.size() || s_iWtpPopupLine >= WTP_POPUP_MAX_LINES)
 		{
-			// (no line has turned golden: the likely one)
-			wtpSetCursorToPopupLine(hWnd, 0);
+			// (no line has turned golden: the first button, without buttons the likely line)
+			if (s_bWtpPopupButton)
+			{
+				wtpSetCursorToPopupButton(hWnd);
+			}
+			else
+			{
+				wtpSetCursorToPopupLine(hWnd, 0);
+			}
 			s_eWtpPopupPhase = WTP_POPUP_PHASE_WAIT;
 			return;
 		}
