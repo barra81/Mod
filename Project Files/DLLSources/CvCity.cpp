@@ -3166,6 +3166,8 @@ void CvCity::hurry(HurryTypes eHurry)
 	OOS_LOG_3("Hurry", CvString(getName()).c_str(), getID());
 	{ WtpLedgerScope kLedger(WTP_LEDGER_BUILDING, getID()); GET_PLAYER(getOwnerINLINE()).changeGold(-iHurryGold); } // WTP: the ledger of the treasury
 	GET_PLAYER(getOwnerINLINE()).AI_changeHurrySpending(iHurryGold);
+	wtpEcoNote(getOwnerINLINE(), WTP_ECO_HURRIED); // WTP: the economy log
+	wtpEcoNote(getOwnerINLINE(), WTP_ECO_HURRY_GOLD, iHurryGold);
 	changePopulation(-iHurryPopulation);
 
 	if ((getOwnerINLINE() == GC.getGameINLINE().getActivePlayer()) && isCitySelected())
@@ -7813,6 +7815,8 @@ void CvCity::popOrder(int iNum, bool bFinish, bool bChoose)
 			CvUnit* const pUnit = GET_PLAYER(getOwnerINLINE()).initUnit(eTrainUnit, GC.getUnitInfo(eTrainUnit).getDefaultProfession(), getX_INLINE(), getY_INLINE(), eTrainAIUnit);
 			FAssertMsg(pUnit != NULL, "pUnit is expected to be assigned a valid unit object");
 
+			wtpEcoNote(getOwnerINLINE(), WTP_ECO_UNITS_BUILT); // WTP: the economy log
+
 			pUnit->finishMoves();
 
 			addProductionExperience(pUnit);
@@ -7849,6 +7853,7 @@ void CvCity::popOrder(int iNum, bool bFinish, bool bChoose)
 			changeOverflowProduction(iOverflow, getProductionModifier(eConstructBuilding));
 			setBuildingProduction(eConstructBuilding, 0);
 			setHasRealBuilding(eConstructBuilding, true);
+			wtpEcoNote(getOwnerINLINE(), WTP_ECO_BUILDINGS); // WTP: the economy log
 
 			for (FatherPointTypes ePointType = FIRST_FATHER_POINT; ePointType < NUM_FATHER_POINT_TYPES; ++ePointType)
 			{
@@ -8110,6 +8115,10 @@ bool CvCity::processRequiredYields(int iNum)
 				break;
 			}
 
+			if (iNeeded > 0)
+			{
+				wtpEcoNote(getOwnerINLINE(), WTP_ECO_PROJECT_GOODS, iNeeded); // WTP: the economy log
+			}
 			int iRushedChange = std::min(iNeeded, getYieldRushed(eYield));
 			changeYieldRushed(eYield, -iRushedChange);
 			changeYieldStored(eYield, iRushedChange - iNeeded);
@@ -8532,6 +8541,7 @@ void CvCity::doGrowth()
 				true);
 
 			gDLL->getEventReporterIFace()->cityGrowth(this, getOwnerINLINE());
+			wtpEcoNote(getOwnerINLINE(), WTP_ECO_GROWN); // WTP: the economy log
 		}
 	}
 	else if (getFood() < 0 && isBesieged())
@@ -8548,6 +8558,7 @@ void CvCity::doGrowth()
 			{
 				AI_removeWorstPopulationUnit(true);
 			}
+			wtpEcoNote(getOwnerINLINE(), WTP_ECO_STARVED); // WTP: the economy log
 
 			gDLL->UI().addPlayerMessage(
 				getOwnerINLINE(),
@@ -9042,11 +9053,18 @@ void CvCity::doYields()
 		int aiSold[NUM_YIELD_TYPES];
 		int aiSaleProfit[NUM_YIELD_TYPES];
 		calculateDomesticMarketSales(aiYields, aiProjectReserve, aiSold, aiSaleProfit);
+		// WTP: for the economy log: happiness that the cap of its bonus leaves without effect, in percent, and the percentage in use
+		const int iHappinessUsed = getDomesticMarketHappinessModifier();
+		const int iHappinessCut = getCityHappiness() - getCityUnHappiness() - iHappinessUsed;
 		for (YieldTypes eSold = FIRST_YIELD; eSold < NUM_YIELD_TYPES; ++eSold)
 		{
 			if (aiSold[eSold] > 0)
 			{
 				iDomesticMarketGold += aiSaleProfit[eSold]; // WTP: buy log of the AI
+				if (iHappinessCut > 0)
+				{
+					wtpEcoNote(getOwnerINLINE(), WTP_ECO_HAPPINESS_CUT, aiSaleProfit[eSold] * iHappinessCut / std::max(1, 100 + iHappinessUsed));
+				}
 				aiYields[eSold] -= aiSold[eSold];
 				{ WtpLedgerScope kLedger(WTP_LEDGER_MARKET, getID(), eSold); GET_PLAYER(getOwnerINLINE()).changeGold(aiSaleProfit[eSold]); } // WTP: the ledger of the treasury
 				addMarketStat(eSold, MS_MARKET_AMOUNT, aiSold[eSold]); // WTP: statistics of the market
@@ -11598,7 +11616,7 @@ void CvCity::doRebelSentiment()
 
 	if (!isHuman())
 	{
-		// WTP: the bonus of the AI (+50) is reduced by the AI bonus brake (game option), see CvPlayer::wtpAiRebelModifier
+		// WTP: the bonus of the AI (iAIRebelModifier of the difficulty level) is reduced by the AI bonus brake (game option), see CvPlayer::wtpAiRebelModifier
 		iNew *= 100 + GET_PLAYER(getOwnerINLINE()).wtpAiRebelModifier(GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getAIRebelModifier());
 		iNew /= 100;
 	}

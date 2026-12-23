@@ -6308,6 +6308,7 @@ void CvGame::doTurn()
 	doDeals();
 
 	wtpLogAiStats(); // WTP: state of all colonial players for the before / after comparison (WTP_AiStats.txt, every 10 turns)
+	wtpLogEconomy(); // WTP: the economy of all players by source (WTP_Economy.txt, every N turns)
 
 	// TAC - AI More Immigrants - koma13 - START
 	if (GC.getGameINLINE().getGameTurn() > 1)

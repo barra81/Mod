@@ -909,6 +909,40 @@ int wtpTradeGoldNoted(const CvPlayer& kPlayer, int iAmount, PlayerTypes eOther, 
 // the state of all colonial players every 10 turns (called from CvGame::doTurn)
 void wtpLogAiStats();
 
+// WTP: the economy log WTP_Economy.txt (setting EconomyLog, CvPlayerAI.cpp wtpLogEconomy): figures counted since the last lines, for the human and the AI players. Only a log:
+// nothing of it is saved or changes the game
+enum WtpEcoCounters
+{
+	WTP_ECO_IMMIGRANTS, // colonists that came with crosses (the hurried ones included)
+	WTP_ECO_IMMIGRANTS_HURRIED, // ... those of them that were hurried with gold on the docks
+	WTP_ECO_IMMIGRANTS_FREE, // free immigrants of the AI (CvPlayer::doAIImmigrant)
+	WTP_ECO_IMMIGRANTS_OTHER, // immigrants of villages and ruins (goody huts) and immigrants stolen from other nations by an AI
+	WTP_ECO_BOUGHT_EUROPE, // people bought (no ships, guns, wagons)
+	WTP_ECO_BOUGHT_AFRICA,
+	WTP_ECO_BOUGHT_PORT_ROYAL,
+	WTP_ECO_GROWN, // new citizens from stored food
+	WTP_ECO_STARVED, // times that a colony lost a citizen because of hunger
+	WTP_ECO_BUILDINGS, // buildings finished
+	WTP_ECO_UNITS_BUILT, // units finished in the colonies
+	WTP_ECO_PROJECT_GOODS, // goods used for them (without hammers)
+	WTP_ECO_HURRIED, // projects hurried with gold
+	WTP_ECO_HURRY_GOLD, // ... and the gold for them
+	WTP_ECO_ADMINISTRATION_DUE, // administration costs due (what was paid is in the ledger)
+	WTP_ECO_HAPPINESS_CUT, // gold that the cap of the happiness bonus took from the sales of the domestic market
+	WTP_ECO_WAR_PLANS, // natives: war plans that made new warriors
+	WTP_ECO_WAR_PLANS_CAPPED, // ... those of them that reached the limit (NATIVE_WAR_PLAN_MAX_WARRIORS)
+	WTP_ECO_WARRIORS, // natives: villagers that became warriors by a war plan
+	WTP_ECO_NUM
+};
+void wtpEcoNote(PlayerTypes ePlayer, WtpEcoCounters eCounter, int iAmount = 1);
+void wtpEcoNoteBought(PlayerTypes ePlayer, UnitTypes eUnit, WtpEcoCounters eCounter); // (counts only people)
+// the gold of a player by the kinds of the ledger (WTP_LEDGER_..., called from CvPlayer::noteLedger and noteLedgerTax)
+void wtpEcoGold(PlayerTypes ePlayer, int iKind, int iIncome, int iExpenses);
+// goods sold in a port (eLocation: Europe, Africa or Port Royal; the sales of the custom houses and of the overflow included)
+void wtpEcoSale(PlayerTypes ePlayer, TradeLocationTypes eLocation, YieldTypes eYield, int iAmount);
+// writes the lines (called from CvGame::doTurn)
+void wtpLogEconomy();
+
 // helper for accessing static functions
 #define GET_PLAYER CvPlayerAI::getPlayer
 
