@@ -1451,7 +1451,7 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags) const
 				{
 					if (pLoopPlot->isWater())
 					{
-						iValue += 8 * branchless::max(0, pLoopPlot->getYield(YIELD_FOOD) - GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION);
+						iValue += 8 * branchless::max(0, pLoopPlot->getYield(YIELD_FOOD) - GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation());
 					}
 				}
 			}
@@ -4878,7 +4878,7 @@ int CvCityAI::AI_citizenProfessionValue(
 
 		// WTP: a village producing less food than it eats works food first (checked cheaply on every evaluation;
 		// the 5 turn surplus below is too slow for that and let villages starve for lumber)
-		const bool bNativeFoodDeficit = isNative() && getRawYieldProduced(YIELD_FOOD) < getPopulation() * GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+		const bool bNativeFoodDeficit = isNative() && getRawYieldProduced(YIELD_FOOD) < getPopulation() * GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 		if (bNativeFoodDeficit)
 		{
 			if (eY == YIELD_FOOD)
@@ -4931,7 +4931,7 @@ int CvCityAI::AI_citizenProfessionValue(
 		{
 			if (AI_getEmphasizeYieldCount(YIELD_FOOD) <= 0)
 			{
-				const int iFoodNeed = getPopulation() * GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+				const int iFoodNeed = getPopulation() * GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 				const int iFoodProduced = getRawYieldProduced(YIELD_FOOD);
 				const int iFoodStored = getYieldStored(YIELD_FOOD);
 
@@ -4978,7 +4978,7 @@ int CvCityAI::AI_citizenProfessionValue(
 	// WTP: as long as lumber is available, making hammers beats any non-food plot job producing fewer than 10
 	// units (precious metals and gems excepted, they keep their own value).
 	// None of these job floors apply while the colony does not produce enough food.
-	const bool bFoodDeficit = getRawYieldProduced(YIELD_FOOD) < getPopulation() * GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	const bool bFoodDeficit = getRawYieldProduced(YIELD_FOOD) < getPopulation() * GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 	if (!isNative() && yieldsOut.count > 0 && !bFoodDeficit)
 	{
 		if (!kProfInfo.isWorkPlot() && totalInput > 0)
@@ -5218,18 +5218,18 @@ int CvCityAI::AI_unitJoinCityValueInternal(const CvUnit& kUnit, ProfessionTypes*
 		CvPlot* pLoopPlot = plotCity(getX_INLINE(), getY_INLINE(), eLoopCityPlot);
 		if (pLoopPlot != NULL)
 		{
-			iFood += branchless::max(0, pLoopPlot->getYield(YIELD_FOOD) - GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION);
+			iFood += branchless::max(0, pLoopPlot->getYield(YIELD_FOOD) - GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation());
 		}
 	}
 	if (iFood < getPopulation())
 	{
 		iBestValue *= 6 + iFood;
-		iBestValue /= 6 + getPopulation() * GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+		iBestValue /= 6 + getPopulation() * GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 	}
 	else if (iFood > getPopulation())
 	{
 		iBestValue *= 4 + iFood;
-		iBestValue /= 4 + getPopulation() * GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+		iBestValue /= 4 + getPopulation() * GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 	}
 
 	if (peNewProfession != NULL)
@@ -6255,7 +6255,7 @@ void CvCityAI::AI_setPort(bool iNewValue)
 
 bool CvCityAI::AI_potentialPlot(const EnumMap<YieldTypes, short>& em_iYields) const
 {
-	int iNetFood = em_iYields.get(YIELD_FOOD) - GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	int iNetFood = em_iYields.get(YIELD_FOOD) - GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 
 	if (iNetFood < 0)
 	{
@@ -6708,7 +6708,7 @@ void CvCityAI::AI_bestPlotBuild(const CvPlot* pPlot, int* piBestValue, BuildType
 		//Zero out particulary bad yields.
 		if (aiCurrentYields[eYield] > 0)
 		{
-			if ((eYield == YIELD_FOOD) && aiCurrentYields[eYield] <= GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION)
+			if ((eYield == YIELD_FOOD) && aiCurrentYields[eYield] <= GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation())
 			{
 				aiCurrentYields[eYield] = 0;
 			}
@@ -6826,7 +6826,7 @@ void CvCityAI::AI_bestPlotBuild(const CvPlot* pPlot, int* piBestValue, BuildType
 				//Zero out particulary bad yields.
 				if (aiFinalYields[eYield] > 0)
 				{
-					if ((eYield == YIELD_FOOD) && aiFinalYields[eYield] <= GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION)
+					if ((eYield == YIELD_FOOD) && aiFinalYields[eYield] <= GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation())
 					{
 						aiFinalYields[eYield] = 0;
 					}
@@ -7187,7 +7187,7 @@ int CvCityAI::AI_getYieldMagicValue(const int* piYieldsTimes100) const
 {
 	FAssert(piYieldsTimes100 != NULL);
 
-	int iPopEats = GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	int iPopEats = GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 	iPopEats *= 100;
 
 	int iValue = (piYieldsTimes100[YIELD_FOOD] * 100 - iPopEats * 102);

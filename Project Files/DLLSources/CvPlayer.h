@@ -760,6 +760,7 @@ public:
 	int wtpAiRebelModifier(int iXmlModifier) const; // the rebel sentiment bonus of the AI cities (iAIRebelModifier), reduced by the AI bonus brake
 	bool wtpAiPalaceLimitReached(const CvCity& kCity) const; // no further Palace in this colony of a colonial AI (AiPalacePct, option AI bonus brake)
 	int getGrowthThreshold(int iPopulation) const;
+	int getFoodConsumptionPerPopulation() const; // WTP: food per turn for one citizen (colonies COLONY_FOOD_CONSUMPTION_PER_POPULATION, native villages less)
 
 	void verifyUnitStacksValid();
 

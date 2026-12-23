@@ -17676,6 +17676,13 @@ int CvPlayer::getNewCityProductionValue() const
 	return iValue;
 }
 
+// WTP: the citizens of the colonies eat more than the villagers of the natives (their villages and their growth are made for the old value). The value
+// FOOD_CONSUMPTION_PER_POPULATION itself is also the measure for the places of new colonies (found values), which stay as they were.
+int CvPlayer::getFoodConsumptionPerPopulation() const
+{
+	return isNative() ? GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION : GLOBAL_DEFINE_COLONY_FOOD_CONSUMPTION_PER_POPULATION;
+}
+
 int CvPlayer::getGrowthThreshold(int iPopulation) const
 //Schmiddie, Growth Threshold Modifier START
 {

@@ -3474,7 +3474,7 @@ int CvCity::extraPopulation() const
 
 int CvCity::foodConsumption(int iExtra) const
 {
-	return ((getPopulation() + iExtra) * GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION);
+	return ((getPopulation() + iExtra) * GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation());
 }
 
 int CvCity::foodDifference() const
@@ -5250,7 +5250,7 @@ int CvCity::getRawYieldConsumed(YieldTypes eYieldType) const
 	int iYieldConsumed = 0;
 	if (eYieldType == YIELD_FOOD)
 	{
-		iYieldConsumed = getPopulation() * GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+		iYieldConsumed = getPopulation() * GET_PLAYER(getOwnerINLINE()).getFoodConsumptionPerPopulation();
 	}
 
 	for (int i = 0; i < getPopulation(); ++i)

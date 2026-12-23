@@ -20260,7 +20260,7 @@ int CvPlayerAI::AI_foodSurplusForNewcomer(const CvCity& kCity, int iSkipUnitID) 
 			++iIncoming;
 		}
 	}
-	return kCity.foodDifference() - 2 * iIncoming - GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	return kCity.foodDifference() - (iIncoming + 1) * getFoodConsumptionPerPopulation();
 }
 
 // WTP: the colony (reachable from kFrom over land or by sea) with the most food to spare: at least +2 must stay after
@@ -20293,8 +20293,7 @@ CvCity* CvPlayerAI::AI_bestFoodSurplusCity(const CvCity& kFrom, const CvCity* pE
 			continue;
 		}
 		const std::map<int, int>::const_iterator itIncoming = mapIncoming.find(pLoopCity->getID());
-		const int iSurplus = pLoopCity->foodDifference() - 2 * (itIncoming != mapIncoming.end() ? itIncoming->second : 0)
-			- GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+		const int iSurplus = pLoopCity->foodDifference() - ((itIncoming != mapIncoming.end() ? itIncoming->second : 0) + 1) * getFoodConsumptionPerPopulation();
 		if (bReachable && iSurplus >= 2 && iSurplus > iBestSurplus)
 		{
 			iBestSurplus = iSurplus;
@@ -21169,7 +21168,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	const int iTurn = GC.getGameINLINE().getGameTurn();
 	const ProfessionTypes eDefaultProfession = kCiv.getDefaultProfession();
 	const UnitTypes eColonistUnit = kCiv.getCivilizationUnits(GLOBAL_DEFINE_DEFAULT_POPULATION_UNIT);
-	const int iConsumption = GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	const int iConsumption = getFoodConsumptionPerPopulation();
 	int iLoop;
 
 	// 0. experts working in a colony whose raw material is nowhere to be had (no plot within the colonies' radius + 1 can
@@ -26996,7 +26995,7 @@ void CvPlayerAI::AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJ
 	const CvUnitAI& kUnitAI = static_cast<const CvUnitAI&>(kUnit);
 	const CvCivilizationInfo& kCiv = GC.getCivilizationInfo(getCivilizationType());
 	const UnitTypes eColonist = kCiv.getCivilizationUnits(GLOBAL_DEFINE_DEFAULT_POPULATION_UNIT);
-	const int iConsumption = GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	const int iConsumption = getFoodConsumptionPerPopulation();
 	// WTP (user 2026-10-24): with this much food stored a colony takes a new citizen even if its food goes down (shown as low food)
 	static const int HUMAN_JOB_FOOD_STOCK = 30;
 	const bool bNoShip = !AI_hasWfShip();

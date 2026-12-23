@@ -38,6 +38,11 @@
 		<iDefineIntVal>2</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: food per turn that a citizen of a colony eats (human players and colonial AIs); the villages of the natives keep FOOD_CONSUMPTION_PER_POPULATION (2) -->
+		<DefineName>COLONY_FOOD_CONSUMPTION_PER_POPULATION</DefineName>
+		<iDefineIntVal>3</iDefineIntVal>
+	</Define>
+	<Define>
 		<DefineName>BASE_CITY_GROWTH_THRESHOLD</DefineName>
 		<iDefineIntVal>200</iDefineIntVal>
 	</Define>
