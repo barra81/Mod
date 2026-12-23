@@ -2067,6 +2067,12 @@
 		<iDefineIntVal>100</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: diplomacy: the gold that a colonial AI gives a human player in all deals together, per turn since they met (minus what it gave already,
+			plus what it got); its other limits stay. 0 = no limit of this kind (nearly the whole treasury of the AI can be traded for) -->
+		<DefineName>AI_DIPLOMACY_GOLD_PER_TURN</DefineName>
+		<iDefineIntVal>50</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- number of free land units (only Town Guards, Colonial Militia, Rangers, Dragoons, Conquistadors can be free) -->
 		<DefineName>MILITARY_UPKEEP_FREE_UNITS</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>

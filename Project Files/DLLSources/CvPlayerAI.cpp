@@ -5732,6 +5732,14 @@ int CvPlayerAI::AI_maxGoldTrade(PlayerTypes ePlayer) const
 		iMaxGold *= GC.getLeaderHeadInfo(getPersonalityType()).getMaxGoldTradePercent();
 		iMaxGold /= 100;
 
+		// WTP: a human player cannot trade for nearly the whole treasury of a colonial AI: a budget that grows with the turns since they met. The gold
+		// that changed hands already is taken into account below. The natives are not limited (their gold pays for the goods they buy).
+		const int iGoldPerTurn = GC.getDefineINT("AI_DIPLOMACY_GOLD_PER_TURN");
+		if (iGoldPerTurn > 0 && is(CIV_CATEGORY_COLONIAL) && GET_PLAYER(ePlayer).isHuman())
+		{
+			iMaxGold = std::min(iMaxGold, iGoldPerTurn * (GET_TEAM(getTeam()).AI_getHasMetCounter(GET_PLAYER(ePlayer).getTeam()) + 10));
+		}
+
 		iMaxGold -= AI_getGoldTradedTo(ePlayer);
 		iMaxGold += GET_PLAYER(ePlayer).AI_getGoldTradedTo(getID());
 
