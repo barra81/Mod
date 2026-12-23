@@ -2643,7 +2643,13 @@ void CvUnitAI::AI_treasureMove()
 	// will trigger anyways only in save Cities or Native Villages
 	if (canMergeTreasures())
 	{
+		// WTP: this treasure has the automation of a human player: the new ones go on with it (they stood still and no ship fetched them)
+		const bool bAutomated = isHuman() && getGroup()->getAutomateType() == AUTOMATE_TREASURE;
 		mergeTreasures();
+		if (bAutomated)
+		{
+			AI_automateNewTreasures();
+		}
 		return;
 	}
 	// WTP, merge Treasures, of Raubwuerger - END
@@ -8269,11 +8275,17 @@ CvPlot* CvUnitAI::AI_europeTreasureTarget(CvPlot*& pArrival, bool& bFar)
 // itself, the biggest first. The merge used to be done by a treasure on land: it took the treasures off the ship (the merge
 // counts all treasures on the plot) and the new treasures had not asked for a ship yet, so the ship loaded goods and sailed
 // without them (Swedish galleon, turns 77-80).
+// (user 2026-12-24) The treasure ship of a human player does it in a native village too, and also when all treasures are aboard
+// already but fit into fewer ones (AI_isTreasureMergeUseful)
 void CvUnitAI::AI_mergeAndLoadTreasures()
 {
 	CvPlot* const pPlot = plot();
 	const CvCity* const pCity = pPlot->getPlotCity();
-	if (pCity == NULL || pCity->getOwnerINLINE() != getOwnerINLINE() || getDomainType() != DOMAIN_SEA)
+	if (pCity == NULL || getDomainType() != DOMAIN_SEA)
+	{
+		return;
+	}
+	if (pCity->getOwnerINLINE() != getOwnerINLINE() && !(isHuman() && AI_isTreasureShip() && pCity->isNative() && pPlot->isFriendlyCity(*this, true)))
 	{
 		return;
 	}
@@ -8288,13 +8300,13 @@ void CvUnitAI::AI_mergeAndLoadTreasures()
 			apTreasures.push_back(pLoopUnit);
 		}
 	}
-	// nothing to do while all treasures here are aboard already
+	// nothing to do while all treasures here are aboard already (and a merge would make no room)
 	bool bAshore = false;
 	for (uint i = 0; i < apTreasures.size() && !bAshore; ++i)
 	{
 		bAshore = !apTreasures[i]->isCargo();
 	}
-	if (!bAshore)
+	if (!bAshore && !AI_isTreasureMergeUseful())
 	{
 		return;
 	}
@@ -8310,18 +8322,25 @@ void CvUnitAI::AI_mergeAndLoadTreasures()
 	}
 	const int iAboardBefore = getUnitAICargo(UNITAI_TREASURE);
 	// the treasures aboard get off first: a merged treasure only dies at the end of the move (delayed death) and would keep its room aboard
+	std::vector<CvUnit*> apWereAboard;
 	for (uint i = 0; i < apTreasures.size(); ++i)
 	{
 		if (apTreasures[i]->getTransportUnit() == this)
 		{
+			apWereAboard.push_back(apTreasures[i]);
 			apTreasures[i]->unload();
 		}
 	}
 	// (only with none left aboard: the merge would take it off the ship and keep its room taken until it dies)
-	const bool bMerge = getUnitAICargo(UNITAI_TREASURE) == 0 && apTreasures[0]->canMergeTreasures();
-	if (bMerge)
+	// (any treasure that is not full yet can start it: the first one here may be a full one)
+	bool bMerge = false;
+	for (uint i = 0; i < apTreasures.size() && !bMerge && getUnitAICargo(UNITAI_TREASURE) == 0; ++i)
 	{
-		apTreasures[0]->mergeTreasures();
+		if (apTreasures[i]->canMergeTreasures())
+		{
+			bMerge = true;
+			apTreasures[i]->mergeTreasures();
+		}
 	}
 	// load the treasures standing here, the biggest first, as long as they fit
 	std::vector<std::pair<int, CvUnit*> > aLoad;
@@ -8348,15 +8367,140 @@ void CvUnitAI::AI_mergeAndLoadTreasures()
 			iGoldLoaded += pTreasure->getYieldStored();
 		}
 	}
+	if (isHuman())
+	{
+		// what does not fit aboard waits for the next voyage: the new treasures and those that gave their room to a bigger one
+		if (bMerge)
+		{
+			AI_automateNewTreasures();
+		}
+		for (uint i = 0; i < apWereAboard.size(); ++i)
+		{
+			if (!apWereAboard[i]->isDelayedDeath() && !apWereAboard[i]->isCargo() && apWereAboard[i]->getGroup()->getAutomateType() == NO_AUTOMATE)
+			{
+				apWereAboard[i]->getGroup()->setAutomateType(AUTOMATE_TREASURE);
+			}
+		}
+	}
 	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d (%S) turn %d ship %S in %S: %d treasures aboard before, %S, loads %d treasures (%d gold), %d stay ashore",
 		getOwnerINLINE(), GET_PLAYER(getOwnerINLINE()).getCivilizationDescription(0), GC.getGameINLINE().getGameTurn(), getName().GetCString(),
 		pCity->getName().GetCString(), iAboardBefore, bMerge ? L"merged" : L"not merged", iLoaded, iGoldLoaded, (int)aLoad.size() - iLoaded);
+}
+
+// WTP: the treasures of a human player on this plot that were made this turn (by a merge) and are not aboard a ship get the treasure
+// automation, so that they wait for a ship
+void CvUnitAI::AI_automateNewTreasures() const
+{
+	CvPlot* const pPlot = plot();
+	std::vector<CvUnit*> apTreasures; // (first collected: the automation may change the list of the units on the plot)
+	CLLNode<IDInfo>* pUnitNode = pPlot->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		CvUnit* const pLoopUnit = pPlot->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getOwnerINLINE() == getOwnerINLINE() && pLoopUnit->getUnitInfo().isTreasure() && !pLoopUnit->isDelayedDeath() && !pLoopUnit->isCargo()
+			&& pLoopUnit->getGameTurnCreated() == GC.getGameINLINE().getGameTurn() && pLoopUnit->getGroup()->getAutomateType() == NO_AUTOMATE)
+		{
+			apTreasures.push_back(pLoopUnit);
+		}
+	}
+	for (uint i = 0; i < apTreasures.size(); ++i)
+	{
+		apTreasures[i]->getGroup()->setAutomateType(AUTOMATE_TREASURE);
+	}
+}
+
+// WTP (user 2026-12-24): the treasure ship of a human player: would a merge put the treasures aboard into fewer ones, so that there is room for another?
+// (A treasure holds MAX_TREASURE_AMOUNT times the game speed, full ones are not merged: see CvUnit::mergeTreasures.) Two treasures of together more than
+// that stay two after a merge: no voyage to a settlement for them
+bool CvUnitAI::AI_isTreasureMergeUseful() const
+{
+	if (!isHuman() || !AI_isTreasureShip())
+	{
+		return false;
+	}
+	const int iMaxGold = GC.getMAX_TREASURE_AMOUNT() * (GC.getGameSpeedInfo(GC.getGameINLINE().getGameSpeedType()).getStoragePercent() / 100);
+	if (iMaxGold <= 0)
+	{
+		return false;
+	}
+	int iTreasures = 0;
+	int iGold = 0;
+	const CvPlot* const pPlot = plot();
+	CLLNode<IDInfo>* pUnitNode = pPlot->headUnitNode();
+	while (pUnitNode != NULL)
+	{
+		const CvUnit* const pLoopUnit = pPlot->getUnitNodeLoop(pUnitNode);
+		if (pLoopUnit != NULL && pLoopUnit->getTransportUnit() == this && pLoopUnit->getUnitInfo().isTreasure() && !pLoopUnit->isDelayedDeath() && pLoopUnit->getYieldStored() < iMaxGold)
+		{
+			++iTreasures;
+			iGold += pLoopUnit->getYieldStored();
+		}
+	}
+	return iTreasures >= 2 && (iGold + iMaxGold - 1) / iMaxGold < iTreasures;
+}
+
+// WTP (user 2026-12-24): the treasure ship of a human player with treasures aboard that fit into fewer ones sails to the nearest settlement: an own
+// colony or a native village that lets it in. There AI_mergeAndLoadTreasures merges them. false: a merge is not useful or no settlement is reached
+bool CvUnitAI::AI_sailToMergeTreasures()
+{
+	if (!AI_isTreasureMergeUseful())
+	{
+		return false;
+	}
+	// the settlements by the distance through the air; paths are searched to the nearest NEAREST_PATHS, and on (up to MAX_PATHS) while none is reached
+	static const uint NEAREST_PATHS = 12;
+	static const uint MAX_PATHS = 40;
+	std::vector<std::pair<int, int> > aCandidates; // distance, index of the plot
+	for (PlayerTypes eLoopPlayer = FIRST_PLAYER; eLoopPlayer < NUM_PLAYER_TYPES; ++eLoopPlayer)
+	{
+		const CvPlayer& kLoopPlayer = GET_PLAYER(eLoopPlayer);
+		if (!kLoopPlayer.isAlive() || (eLoopPlayer != getOwnerINLINE() && !kLoopPlayer.isNative()))
+		{
+			continue;
+		}
+		int iLoop;
+		for (const CvCity* pLoopCity = kLoopPlayer.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kLoopPlayer.nextCity(&iLoop))
+		{
+			const CvPlot* const pCityPlot = pLoopCity->plot();
+			// (not the settlement the ship is in: the merge was tried there already)
+			if (!atPlot(pCityPlot) && pCityPlot->isRevealed(getTeam(), false) && CvPlayerAI::AI_shipCanReachCity(getUnitType(), *pLoopCity) && pCityPlot->isFriendlyCity(*this, true))
+			{
+				aCandidates.push_back(std::make_pair(plotDistance(getX_INLINE(), getY_INLINE(), pCityPlot->getX_INLINE(), pCityPlot->getY_INLINE()),
+					GC.getMap().plotNumINLINE(pCityPlot->getX_INLINE(), pCityPlot->getY_INLINE())));
+			}
+		}
+	}
+	std::sort(aCandidates.begin(), aCandidates.end());
+	CvPlot* pBestPlot = NULL;
+	int iBestTurns = MAX_INT;
+	for (uint i = 0; i < aCandidates.size() && i < (pBestPlot != NULL ? NEAREST_PATHS : MAX_PATHS); ++i)
+	{
+		CvPlot* const pLoopPlot = GC.getMap().plotByIndexINLINE(aCandidates[i].second);
+		int iPathTurns;
+		if (generatePath(pLoopPlot, MOVE_NO_ENEMY_TERRITORY, true, &iPathTurns) && iPathTurns < iBestTurns)
+		{
+			iBestTurns = iPathTurns;
+			pBestPlot = pLoopPlot;
+		}
+	}
+	if (pBestPlot == NULL)
+	{
+		return false;
+	}
+	if (gUnitLogLevel >= 1) logWTP(WTP_LOG_SHIP, getOwnerINLINE(), "WTP ship: Player %d turn %d treasure ship %S sails to %S at %d,%d to merge its %d treasures (%d turns)",
+		getOwnerINLINE(), GC.getGameINLINE().getGameTurn(), getName().GetCString(), pBestPlot->getPlotCity()->getName().GetCString(), pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(),
+		getUnitAICargo(UNITAI_TREASURE), iBestTurns);
+	getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX_INLINE(), pBestPlot->getY_INLINE(), MOVE_NO_ENEMY_TERRITORY, false, false, MISSIONAI_TRANSPORT_SEA, pBestPlot);
+	return true;
 }
 
 // WTP (user 2026-10-24): treasures right before the sail state of the AI's transports, and the treasure automation of a human
 // player's ship. A ship carrying treasures collects those waiting nearby (within 6 turns), then sails to Europe; a ship without
 // passengers fetches waiting treasures (an empty one wherever they wait, one with goods aboard within 10 turns). Only ships that
 // can carry treasures respond.
+// (user 2026-12-24) The ship of a human player merges first: treasures aboard that fit into fewer ones are taken to the nearest settlement and
+// merged there; then it fetches the next treasure, however far away, and so on. It sails to Europe when its room is taken by treasures that
+// can not be merged any more, or when no treasure waits for a ship. The AI's transports do as before.
 bool CvUnitAI::AI_treasureTransportMove()
 {
 	WtpTiming::Scope wtpShipTimer(WtpTiming::SLOT_SHIP_TREASURE); // WTP: timing log
@@ -8365,7 +8509,12 @@ bool CvUnitAI::AI_treasureTransportMove()
 	const bool bEmpty = !getGroup()->hasCargo();
 	if (getUnitAICargo(UNITAI_TREASURE) > 0)
 	{
-		if (!isFull() && AI_respondToPickup(6, UNITAI_TREASURE))
+		if (AI_sailToMergeTreasures())
+		{
+			s_szWtpShipReason = "merges its treasures in the nearest settlement";
+			return true;
+		}
+		if (!isFull() && AI_respondToPickup((isHuman() && AI_isTreasureShip()) ? MAX_INT : 6, UNITAI_TREASURE))
 		{
 			s_szWtpShipReason = "more treasures nearby";
 			AI_setUnitAIState(UNITAI_STATE_PICKUP);
