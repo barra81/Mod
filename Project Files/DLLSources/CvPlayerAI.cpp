@@ -16115,8 +16115,11 @@ void CvPlayerAI::AI_doNativeArmy(TeamTypes eTeam)
 	int iBestValue = 0;
 	CvCity* pBestCity = NULL;
 
-	int iInfiniteLoop = 0;
-	while (true)
+	// WTP: at most this many warriors per war plan. The loop had a limit of 100 before, but its counter was never increased, so a big nation could
+	// turn most of its villagers into warriors at once (seen: 203 -> 380 units in one turn).
+	const int iMaxWarriors = GC.getDefineINT("NATIVE_WAR_PLAN_MAX_WARRIORS");
+	int iWarriors = 0;
+	while (iMaxWarriors <= 0 || iWarriors < iMaxWarriors)
 	{
 		int iBestValue = 0;
 		UnitAITypes eBestUnitAI = NO_UNITAI;
@@ -16158,17 +16161,13 @@ void CvPlayerAI::AI_doNativeArmy(TeamTypes eTeam)
 		{
 			break;
 		}
-		if (iInfiniteLoop > 100)
-		{
-			FAssertMsg(false, "Infinite Loop in Native War Preperations");
-			break;
-		}
 		CvUnit* pEjectUnit = pBestCity->AI_bestPopulationUnit(eBestUnitAI);
 		if (pEjectUnit == NULL)
 		{
 			FAssertMsg(false, "Could not eject unit");
 			break;
 		}
+		iWarriors++;
 	}
 }
 

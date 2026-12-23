@@ -2062,6 +2062,11 @@
 		<iDefineIntVal>120</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: at most this many villagers become warriors when a native nation makes a war plan (0 = no limit) -->
+		<DefineName>NATIVE_WAR_PLAN_MAX_WARRIORS</DefineName>
+		<iDefineIntVal>100</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- number of free land units (only Town Guards, Colonial Militia, Rangers, Dragoons, Conquistadors can be free) -->
 		<DefineName>MILITARY_UPKEEP_FREE_UNITS</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>
