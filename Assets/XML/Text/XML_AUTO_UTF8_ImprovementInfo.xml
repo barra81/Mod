@@ -841,6 +841,7 @@
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
+		<Russian>[COLOR_CAT_TERRAIN]Обработанная земля[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Megművelt föld[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
@@ -1580,6 +1581,7 @@
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
+		<Russian>[COLOR_CAT_TERRAIN]Водное сооружение[COLOR_REVERT]</Russian>
 		<Hungarian>[COLOR_CAT_TERRAIN]Vízmű[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
