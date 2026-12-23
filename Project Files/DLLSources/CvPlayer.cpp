@@ -6694,6 +6694,22 @@ bool CvPlayer::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestV
 }
 // WTP, Schmiddie, Availability Change Project End
 
+// WTP: the goods (cargo yields, not the hammers) of the buildings and units built in a colony: PROJECT_MATERIAL_PERCENT of the normal amount, rounded
+// up to the next multiple of 10. The last step of getYieldProductionNeeded, so the number shown is always a round one. Not for the natives.
+int CvPlayer::getProjectMaterials(int iNeeded, YieldTypes eYield) const
+{
+	if (iNeeded <= 0 || isNative() || !GC.getYieldInfo(eYield).isCargo())
+	{
+		return iNeeded;
+	}
+	const int iPercent = GC.getDefineINT("PROJECT_MATERIAL_PERCENT");
+	if (iPercent <= 100)
+	{
+		return iNeeded;
+	}
+	return (iNeeded * iPercent + 999) / 1000 * 10;
+}
+
 int CvPlayer::getYieldProductionNeeded(UnitTypes eUnit, YieldTypes eYield) const
 {
 	const UnitClassTypes eUnitClass = GC.getUnitInfo(eUnit).getUnitClassType();
@@ -6749,7 +6765,7 @@ int CvPlayer::getYieldProductionNeeded(UnitTypes eUnit, YieldTypes eYield) const
 		}
 	}
 
-	return iProductionNeeded;
+	return getProjectMaterials(iProductionNeeded, eYield);
 }
 
 
@@ -6778,7 +6794,7 @@ int CvPlayer::getYieldProductionNeeded(BuildingTypes eBuilding, YieldTypes eYiel
 		iProductionNeeded /= 100;
 	}
 
-	return iProductionNeeded;
+	return getProjectMaterials(iProductionNeeded, eYield);
 }
 
 

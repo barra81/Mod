@@ -2088,6 +2088,12 @@
 		<iDefineIntVal>13</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: the goods (not the hammers) that the buildings and units built in a colony need, in percent of the normal amount; above 100 the result is
+			rounded up to the next multiple of 10. 100 = unchanged -->
+		<DefineName>PROJECT_MATERIAL_PERCENT</DefineName>
+		<iDefineIntVal>120</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- number of free land units (only Town Guards, Colonial Militia, Rangers, Dragoons, Conquistadors can be free) -->
 		<DefineName>MILITARY_UPKEEP_FREE_UNITS</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>
