@@ -1,101 +1,60 @@
 # Branches
 
-Every feature lives on its own `feature/<name>` branch. A feature branch starts from WTP's `develop`
-whenever possible, so it can also be offered to the We the People team. Some features build on others;
-their branch then starts from those (or from a merge of them).
+The features live on 16 numbered branches, `feature/01-...` to `feature/16-...`. They are one line: every branch
+starts from the one before it, the first one from WTP's `develop`. There are no merge commits in it. A branch holds
+one commit per feature; the text of the commit lists the original commits it was made of.
 
-An arrow points from the branch a feature is built on to the feature.
+So `feature/16-col-dragger` contains everything, and `feature/06-automations-smalle-expert-queue` is all of
+FeldherrTilly's features together with the expert queue, without barra81's windows.
 
 ```mermaid
 flowchart LR
     develop(["develop<br/>(mirror of WTP)"])
-
-    subgraph rules["Rules and balancing"]
-        balancing_economy["balancing-economy"]
-        balancing_natives["balancing-natives"]
-        balancing_misc["balancing-misc"]
-        balancing_transport["balancing_transport"]
-        market_boom_event["market-boom-event"]
-        bought_native_land_stays["bought-native-land-stays"]
-        military_upkeep["military-upkeep"]
-        independent_fixes["independent_fixes"]
-        performance["performance"]
+    subgraph hannes["FeldherrTilly's features"]
+        b01["01 fixes-performance"] --> b02["02 balancing"] --> b03["03 maps-art"] --> b04["04 trade-routes"] --> b05["05 ai-war-forts"] --> b06["06 automations-smalle-expert-queue"]
     end
-
-    subgraph player["Player features"]
-        trade_routes["trade-routes"]
-        auto_market_imports["auto-market-imports"]
-        patrol["patrol"]
-        human_pioneer_plan["human-pioneer-plan"]
-        forts_control_trade["forts-control-trade"]
+    subgraph barra["barra81's features"]
+        b07["07 ai-brakes-performance"] --> b08["08 acato-enhanced-canals"] --> b09["09 smalle-oos-fixes"] --> b10["10 import-export-window"] --> b11["11 hud-and-tooltips"]
+        b11 --> b12["12 colonist-waypoints"] --> b13["13 qol-and-game-options"] --> b14["14 trade-route-logic"] --> b15["15 large-logistics-manager"] --> b16["16 col-dragger"]
     end
-
-    subgraph aiGroup["AI and features built on it"]
-        ai["ai"]
-        forts_control_trade_ai["forts-control-trade-ai"]
-        siege["siege-warfare_and_advanced-war-ai"]
-        colonist_automation["colonist-automation"]
-        treasure_automation["treasure-automation"]
-        human_action_log["human-action-log"]
-    end
-
-    subgraph mapsArt["Maps and art"]
-        maps["maps"]
-        art_cities["art-cities-improvements"]
-    end
-
-    subgraph review["barra81's features (for now on wtp-based/*)"]
-        ui_helpers["ui-helpers"]
-        building_upgrade["building-upgrade"]
-        nested_tooltip["nested-tooltip"]
-        hud_message_panel["hud-message-panel"]
-        import_export_window["import-export-window"]
-        transfer_amount_window["transfer-amount-window"]
-        qol_game_options["qol-and-game-options"]
-        game_options_upkeep["game-options-upkeep"]
-        trade_route_logic["trade-route-logic"]
-        trade_route_manager["trade-route-manager"]
-    end
-
-    develop --> balancing_economy & balancing_natives & balancing_misc & balancing_transport
-    develop --> market_boom_event & bought_native_land_stays & military_upkeep & independent_fixes & performance
-    develop --> trade_routes & patrol & human_pioneer_plan & forts_control_trade
-    develop --> ai & maps & art_cities
-    develop --> ui_helpers & qol_game_options
-
-    trade_routes --> auto_market_imports
-    ai --> forts_control_trade_ai
-    forts_control_trade --> forts_control_trade_ai
-    ai --> siege & colonist_automation & treasure_automation & human_action_log
-
-    ui_helpers --> building_upgrade & hud_message_panel & import_export_window & transfer_amount_window
-    hud_message_panel --> nested_tooltip
-    auto_market_imports -. "needed, not merged in yet" .-> import_export_window
-    qol_game_options & military_upkeep --> game_options_upkeep
-
-    ai & colonist_automation & performance & trade_routes & treasure_automation --> trade_route_logic
-    trade_route_logic --> trade_route_manager
-
-    classDef base fill:#ececec,stroke:#555,color:#000
-    classDef pending stroke-dasharray: 5 5
-    class develop base
-    class ui_helpers,building_upgrade,nested_tooltip,hud_message_panel,import_export_window,transfer_amount_window,qol_game_options,game_options_upkeep,trade_route_logic,trade_route_manager pending
+    develop --> b01
+    b06 --> b07
 ```
+
+| Branch `feature/...` | Contains (former branches) |
+|---|---|
+| `01-fixes-performance` | newer translations of WTP, tools and docs, `performance`, `independent_fixes`, `fix-clear-specialty-crash`, `fix-native-trade-negative-cargo` |
+| `02-balancing` | `balancing-economy`, `balancing-misc`, `balancing-natives`, `balancing_transport`, `bought-native-land-stays`, `military-upkeep`, `rebalanced`, `market-boom-event`, the maximum tax rate and the king's events |
+| `03-maps-art` | `maps`, `art-cities-improvements` |
+| `04-trade-routes` | `trade-routes`, `auto-market-imports` |
+| `05-ai-war-forts` | `ai`, `fix/ai-map-reveal`, `siege-warfare_and_advanced-war-ai`, `forts-control-trade`, `forts-control-trade-ai`, `human-action-log` |
+| `06-automations-smalle-expert-queue` | `treasure-automation`, `colonist-automation`, `patrol`, `human-pioneer-plan`, `smalle-expert-queue`, `expert-queue-europe` |
+| `07-ai-brakes-performance` | `crash-log`, `ai-performance`, `warship-path-pruning`, `ai-city-brake`, `ai-gold-log`, the timing log |
+| `08-acato-enhanced-canals` | `acato-enhanced-canals` |
+| `09-smalle-oos-fixes` | `smalle-oos-fixes` |
+| `10-import-export-window` | `ui-helpers`, `transfer-amount-window`, `import-export-window` |
+| `11-hud-and-tooltips` | `hud-message-panel`, `nested-tooltip`, `port-ring`, `native-trade-report`, `fix-missing-event-functions`, `diplomacy-nearest-settlement`, `market-boom` |
+| `12-colonist-waypoints` | `colonist-waypoints` |
+| `13-qol-and-game-options` | `city-view-bonus-icons`, `game-options-upkeep`, `qol-and-game-options`, `shift-click-actions`, `building-upgrade`, `profession-batch`, `turn-time-display` |
+| `14-trade-route-logic` | `trade-route-logic` |
+| `15-large-logistics-manager` | `transport-statistics`, `large-logistics-manager` |
+| `16-col-dragger` | popups in the middle of the screen (`col_dragger`) |
 
 ## Other branches
 
 | Branch | Role |
 |---|---|
 | `develop` | unchanged mirror of WTP's `develop`; never commit to it |
-| `main` | `develop` + all merged `feature/*` branches; the play and release branch (protected, changes only by pull request) |
-| `test/all` | `main` + feature branches that are still being tested; rebuilt and force-pushed, never merged into `main`; do not base work on it |
-| `wtp-based/<name>` | barra81's features, built on `develop`; to be renamed into the `feature/<name>` structure |
-| `review/<name>` | the content of a pull request into `feature/<name>` (e.g. barra81's features); deleted after the merge |
+| `main` | the play and release branch (protected, changes only by pull request) |
+| `barras/wtp-based/all-with-hannes` | the test branch: all features plus the changes that are still being tested |
+| `feature/optional-message-sounds` | on purpose not part of the line and not in the test branch |
 
 ## How a change gets in
 
-1. New work goes on the matching `feature/<name>` branch, or on a new one started from `develop`
-   (or from the feature it needs).
-2. The feature branch is merged into `main`.
-3. Fixes that are only needed when two features meet go on a branch of their own that merges both
-   (like `forts-control-trade-ai`), not directly on `main`.
+1. New work is tested on the test branch.
+2. When it is done, it goes into the commit of its feature. The branches after it are moved on top of the changed one:
+   `git rebase --update-refs` on `feature/16-col-dragger` moves all of them in one go.
+3. Work that belongs to no branch gets the next free number.
+
+Only the last branch is what has been played and tested. The branches before it are checked for syntax (C++, Python,
+XML) and for names that only a later branch defines, but they were not built and played one by one.

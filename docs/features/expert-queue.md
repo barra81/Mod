@@ -1,6 +1,6 @@
 # Expert queue (school queue, Europe purchase, quick menu)
 
-Branch: `feature/expert-queue-europe` = Barra's `feature/smalle-expert-queue` + `feature/colonist-automation` + the Europe purchase, quick menu and fixes (does not build without `all-with-hannes`).
+Branch: `feature/06-automations-smalle-expert-queue` (the expert queue for schools, the job automation, the Europe purchase, the quick menu and fixes). The line of the auto-buy in the HUD comes with `feature/13-qol-and-game-options`.
 
 ## What it does
 
@@ -60,7 +60,6 @@ Every place that lists or evaluates queue entries must decide whether the new ki
 ### Merging into all-with-hannes
 
 - Conflicts in `CvPlayerSavegame.cpp`: keep both, expert enums after `PlayerSave_GcLastTurn`.
-- The branch does not build alone (`aiProjectReserve`, `WtpHudMessages` live on `all-with-hannes`).
 
 ## Cases (walked through in the code, 2026-12-13)
 
