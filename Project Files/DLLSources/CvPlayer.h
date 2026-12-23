@@ -1408,6 +1408,7 @@ protected:
 	void getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) const;
 public:
 	bool isPayingMilitaryUpkeep() const; // WTP
+	int getColonyAdministrationCosts() const; // WTP: the administration costs of all colonies per turn (as they stand now)
 	int getMilitaryUpkeep() const;
 	int getMilitaryUpkeepUnitCount() const; // WTP: the units that the upkeep counts
 	// WTP: domestic market income of the last turn; gold stolen and earned through culture in this turn (one message)

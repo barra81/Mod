@@ -11907,6 +11907,18 @@ int CvPlayer::getColonyAdministrationCost(const CvCity& kCity) const
 	return iCitizens * iGold * iPercent / 100;
 }
 
+// WTP: the administration costs of all colonies per turn, for the windows of the Large Logistics Manager
+int CvPlayer::getColonyAdministrationCosts() const
+{
+	int iCosts = 0;
+	int iLoop;
+	for (const CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+	{
+		iCosts += getColonyAdministrationCost(*pLoopCity);
+	}
+	return iCosts;
+}
+
 // WTP: paid once per turn after the military upkeep; a player short of gold pays what he has, there is no other penalty
 void CvPlayer::doColonyAdministration()
 {

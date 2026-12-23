@@ -46,8 +46,10 @@ KIND_CUSTOM_HOUSE = 5
 KIND_OVERFLOW = 6
 KIND_NATIVES = 7
 KIND_TAX = 8
+KIND_UPKEEP = 13
 KIND_TREASURE = 14
 KIND_COLONY_OTHER = 19
+KIND_ADMINISTRATION = 20
 TRADE_KINDS = (KIND_EUROPE, KIND_AFRICA, KIND_PORT_ROYAL, KIND_NATIVES)
 COLONY_KINDS = (KIND_MARKET, KIND_CUSTOM_HOUSE, KIND_OVERFLOW, KIND_COLONY_OTHER)
 TAXED_KINDS = (KIND_EUROPE, KIND_AFRICA, KIND_PORT_ROYAL, KIND_CUSTOM_HOUSE, KIND_OVERFLOW, KIND_TREASURE) # (the sales that pay taxes: the share of the taxes)
@@ -369,6 +371,10 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 	def redColor(self):
 		return self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_EMPTY")
 
+	# the color of the curve of the administration costs (the military upkeep: getUpkeepColor)
+	def getAdministrationColor(self):
+		return self.getColor("COLOR_CYAN", "COLOR_WATER_TEXT")
+
 	def netColor(self, iNet):
 		if iNet < 0:
 			return self.redColor()
@@ -526,7 +532,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 
 	# --- the curve ---
 
-	# the curve of the gold per turn: income and expenses of all sources (with the treasury in a band of its own), of one source (a click on a row of the table) or of one
+	# the curve of the gold per turn: income and expenses of all sources (with the running costs and the treasury in a band of its own), of one source (a click on a row of the table) or of one
 	# colony (the colony of the dropdown, or a click on a colony in the table of a source split up); the turn that runs now is left out
 	def drawCurveCard(self, iX, iY, iW, iH):
 		cGreen = self.greenColor()
@@ -561,6 +567,24 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 					iIn += aValues[2 * iKind]
 					iOut += aValues[2 * iKind + 1]
 				aRows.append((iTurn, [iIn, iOut]))
+			# the running costs (part of the expenses) as curves of their own: the military upkeep and the administration costs, when there were any in the turns shown. Not at
+			# 720p: the figures under the cursor would not fit into the line of the title (a click on the row of the table shows the curve there)
+			if self.YResolution >= 1000:
+				for (iCostKind, cCost) in ((KIND_UPKEEP, self.getUpkeepColor()), (KIND_ADMINISTRATION, self.getAdministrationColor())):
+					dCosts = {}
+					for (iTurn, aValues) in self.aTurnRows:
+						if 2 * iCostKind + 1 < len(aValues) and aValues[2 * iCostKind + 1] > 0:
+							dCosts[iTurn] = aValues[2 * iCostKind + 1]
+					bShown = False
+					for (iTurn, aValues) in self.cutChart(aRows[:-1]):
+						if dCosts.has_key(iTurn):
+							bShown = True
+							break
+					if bShown:
+						for (iTurn, aValues) in aRows:
+							aValues.append(dCosts.get(iTurn, 0))
+						aColors.append(cCost)
+						aNames.append(self.kindName(iCostKind))
 		self.bGoodCurve = (self.iKind >= 0 or iCurveCity >= 0)
 		self.addCard(szTitle, iX, iY, iW, iH)
 		self.iHoverRight = -1

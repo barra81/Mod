@@ -54,6 +54,7 @@ NUM_MS = 9
 NUM_MSH = 4
 NUM_MSA = 4 # the same for the amounts of goods (CvCity::MSA_...): market, custom house, overflow sold, lost
 KPI_WINDOWS = (0, 20, 40, 60, 100) # the turns that a click on a tile steps through (0: the view as it is chosen above)
+KIND_ADMINISTRATION = 20 # the administration costs of the colonies in the ledger of the treasury (WTP_LEDGER_ADMINISTRATION of the DLL)
 VIEW_WINDOWS = CvTroLook.PERIODS # the periods of the view (the button above): the whole game, or the last turns (the DLL counts them in blocks of VIEW_BLOCK turns: the period starts at a block)
 VIEW_BLOCK = 10 # WTP_STATS_RECENT_BLOCK of the DLL
 HISTORY_BLOCK = 1 # turns per block of the history (WTP_STATS_HISTORY_BLOCK of the DLL: one entry per turn, up to 300 turns)
@@ -107,6 +108,7 @@ class CvMarketStatsScreen:
 		self.aChartColors = self.getSourceColors()
 		self.aChartNames = self.getSourceNames()
 		self.dUpkeep = {}
+		self.dAdministration = {}
 		self.aKpiWindow = [0] * 7 # per tile: the index in KPI_WINDOWS
 		self.iSortCol = -1 # sorting of the table of the goods: column (-1: by the gold of the sales) and direction
 		self.bSortDesc = True
@@ -304,6 +306,20 @@ class CvMarketStatsScreen:
 					pass
 		except:
 			self.dUpkeep = {}
+		# the administration costs of the colonies per turn (turn -> gold), from the ledger of the treasury (as the window of the balance)
+		self.dAdministration = {}
+		try:
+			for szLine in self.player.getLedgerTurnData(-1).split(u"\n"):
+				aParts = szLine.split(u"\t")
+				if len(aParts) < 3 + 2 * KIND_ADMINISTRATION:
+					continue
+				try:
+					if int(aParts[2 + 2 * KIND_ADMINISTRATION]) > 0:
+						self.dAdministration[int(aParts[0])] = int(aParts[2 + 2 * KIND_ADMINISTRATION])
+				except:
+					pass
+		except:
+			self.dAdministration = {}
 
 	# the colonies that the figures are about (the dropdown)
 	def getChosenCities(self):
@@ -500,7 +516,7 @@ class CvMarketStatsScreen:
 	def getSourceColors(self):
 		return [self.getColor("COLOR_POSITIVE_TEXT", "COLOR_CITY_BLUE"), self.getColor("COLOR_WATER_TEXT", "COLOR_CITY_BLUE"), self.getColor("COLOR_YELLOW", "COLOR_CITY_BLUE"), self.getColor("COLOR_NEGATIVE_TEXT", "COLOR_EMPTY")]
 
-	# the color of the curve and the tile of the military upkeep
+	# the color of the curve and the tile of the running costs (military upkeep and administration costs)
 	def getUpkeepColor(self):
 		return self.getColor("COLOR_PLAYER_ORANGE", "COLOR_CYAN")
 
@@ -714,6 +730,9 @@ class CvMarketStatsScreen:
 		cWhite = self.getColor("COLOR_WHITE", "COLOR_WHITE")
 		szAmountKey = "TXT_KEY_WTP_MS_KPI_AMOUNT"
 		szBox = u" %c" % gc.getYieldInfo(YieldTypes.YIELD_TRADE_GOODS).getChar() # the small box: the icon of the trade goods behind the word "goods"
+		iUpkeepNow = self.player.getMilitaryUpkeep()
+		iAdministrationNow = self.player.getColonyAdministrationCosts()
+		szShortRunning = localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING_SHORT", (self.groupDigits(iUpkeepNow), self.groupDigits(iAdministrationNow)))
 		aTiles = [
 			(localText.getText("TXT_KEY_WTP_MS_KPI_TOTAL", ()), self.groupDigits(iGold) + self.gold(), localText.getText(szAmountKey, (self.groupDigits(iAmount),)) + szBox, cWhite),
 			(localText.getText("TXT_KEY_WTP_MS_KPI_MARKET", ()), self.groupDigits(aTotals[MS_MARKET_GOLD]) + self.gold(), localText.getText(szAmountKey, (self.groupDigits(aTotals[MS_MARKET_AMOUNT]),)) + szBox, aColors[0]),
@@ -721,7 +740,7 @@ class CvMarketStatsScreen:
 			(localText.getText("TXT_KEY_WTP_MS_KPI_SURPLUS", ()), self.groupDigits(aTotals[MS_SURPLUS_GOLD]) + self.gold(), localText.getText(szAmountKey, (self.groupDigits(aTotals[MS_SURPLUS_AMOUNT]),)) + szBox + u", " + localText.getText("TXT_KEY_WTP_MS_KPI_NO_CUSTOM", ()), aColors[2]),
 			(localText.getText("TXT_KEY_WTP_MS_KPI_LOST", ()), self.groupDigits(aTotals[MS_LOST_VALUE]) + self.gold(), localText.getText(szAmountKey, (self.groupDigits(aTotals[MS_LOST_AMOUNT]),)) + szBox, aColors[3]),
 			(localText.getText("TXT_KEY_WTP_MS_KPI_PER_TURN", ()), self.groupDigits(iPerTurn) + self.gold(), szPerTurnNote, cWhite),
-			(localText.getText("TXT_KEY_WTP_MS_KPI_UPKEEP", ()), self.groupDigits(self.player.getMilitaryUpkeep()) + self.gold(), localText.getText("TXT_KEY_WTP_MS_KPI_UPKEEP_NOW", (self.player.getMilitaryUpkeepUnitCount(),)), self.getUpkeepColor())]
+			(localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING", ()), self.groupDigits(iUpkeepNow + iAdministrationNow) + self.gold(), localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING_NOW", (self.groupDigits(iUpkeepNow), self.player.getMilitaryUpkeepUnitCount(), self.groupDigits(iAdministrationNow))), self.getUpkeepColor())]
 		# a click on a tile steps its time window (KPI_WINDOWS): the gold of the last N turns from the blocks of the history (they hold the gold only, so the line
 		# under the figure shows the average per turn instead of the amount of goods); the tile of the gold per turn shows the average of the window
 		aDone = aHistory[:-1]
@@ -739,20 +758,22 @@ class CvMarketStatsScreen:
 			else:
 				aLast = aDone[-(iWindow / HISTORY_BLOCK):]
 			if iTile == 6:
-				# the military upkeep: the average per turn of the window (the blocks that the DLL has recorded) and the average of the units that were counted
+				# the running costs: the averages per turn of the window (the turns that the DLL has recorded): the military upkeep and the administration costs
 				iPaidSum = 0
-				iUnitSum = 0
+				iAdministrationSum = 0
 				iTurnSum = 0
 				for (iTurn, aValues) in aLast:
 					if self.dUpkeep.has_key(iTurn):
 						iPaidSum += self.dUpkeep[iTurn][0]
-						iUnitSum += self.dUpkeep[iTurn][1]
 						iTurnSum += self.dUpkeep[iTurn][2]
+						iAdministrationSum += self.dAdministration.get(iTurn, 0)
 				(szLabel, szValue, szSub, cColor) = aTiles[iTile]
 				if iTurnSum > 0:
-					aTiles[iTile] = (szLabel, self.groupDigits(iPaidSum / iTurnSum) + self.gold(), localText.getText("TXT_KEY_WTP_MS_KPI_UPKEEP_AVG", ((iUnitSum + iTurnSum / 2) / iTurnSum, iTurnSum)), cColor)
+					szShortRunning = localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING_SHORT", (self.groupDigits(iPaidSum / iTurnSum), self.groupDigits(iAdministrationSum / iTurnSum)))
+					aTiles[iTile] = (szLabel, self.groupDigits((iPaidSum + iAdministrationSum) / iTurnSum) + self.gold(), localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING_AVG", (self.groupDigits(iPaidSum / iTurnSum), self.groupDigits(iAdministrationSum / iTurnSum), iTurnSum)), cColor)
 				else:
-					aTiles[iTile] = (szLabel, u"-", localText.getText("TXT_KEY_WTP_MS_KPI_UPKEEP_NONE", ()), cColor)
+					szShortRunning = localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING_NONE", ())
+					aTiles[iTile] = (szLabel, u"-", localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING_NONE", ()), cColor)
 				continue
 			iTurns = max(1, len(aLast) * HISTORY_BLOCK)
 			iSum = 0
@@ -791,7 +812,14 @@ class CvMarketStatsScreen:
 			self.addCard(None, iX, self.KPI_Y, iTileW, self.KPI_H)
 			self.addLabel(u"<font=2>" + szLabel + u"</font>", iX + 14, self.KPI_Y + 4, None, iTileW - 28, 28)
 			self.addLabel(u"<font=4b>" + self.colorTag(cColor) + szValue + u"</color></font>", iX + 14, self.KPI_Y + 26, None, iTileW - 28, 44)
-			self.addLabel(u"<font=1>" + szSub + u"</font>", iX + 14, self.KPI_Y + 68, None, iTileW - 28, 26)
+			if iTile == 6 and self.YResolution < 1000:
+				# (720p: only the two figures, the longer line would not fit into two lines)
+				szSub = szShortRunning
+			if iTile == 6 and 6.5 * len(szSub) > iTileW - 28:
+				# (a narrow tile: the line of the running costs with its two figures takes two lines, so it is read completely)
+				self.addLabel(u"<font=1>" + szSub + u"</font>", iX + 14, self.KPI_Y + 62, None, iTileW - 28, 32)
+			else:
+				self.addLabel(u"<font=1>" + szSub + u"</font>", iX + 14, self.KPI_Y + 68, None, iTileW - 28, 26)
 			# a transparent button over the tile: the click steps the time window of the tile
 			szButton = self.newName("MSKpi")
 			self.getScreen().setButtonGFC(szButton, u"", "", iX, self.KPI_Y, iTileW, self.KPI_H, WidgetTypes.WIDGET_GENERAL, BTN_KPI + iTile, -1, ButtonStyles.BUTTON_STYLE_LABEL)
@@ -875,19 +903,20 @@ class CvMarketStatsScreen:
 		aColors = self.getSourceColors()
 		aDone = aHistory[:-1]
 		aNames = self.getSourceNames()
-		# the military upkeep as a fifth curve (gold per turn), when the DLL has recorded it
+		# the running costs (military upkeep and administration costs together) as a fifth curve (gold per turn), when the DLL has recorded them; the window of the
+		# balance shows them as two curves
 		bUpkeep = False
 		for (iTurn, aValues) in aDone:
-			if self.dUpkeep.has_key(iTurn) and self.dUpkeep[iTurn][0] > 0:
+			if (self.dUpkeep.has_key(iTurn) and self.dUpkeep[iTurn][0] > 0) or self.dAdministration.has_key(iTurn):
 				bUpkeep = True
 		if bUpkeep:
 			aColors = aColors + [self.getUpkeepColor()]
-			aNames = aNames + [localText.getText("TXT_KEY_WTP_MS_LEG_UPKEEP", ())]
+			aNames = aNames + [localText.getText("TXT_KEY_WTP_MS_KPI_RUNNING", ())]
 			aExtended = []
 			for (iTurn, aValues) in aDone:
-				iPaid = 0
+				iPaid = self.dAdministration.get(iTurn, 0)
 				if self.dUpkeep.has_key(iTurn):
-					iPaid = self.dUpkeep[iTurn][0]
+					iPaid += self.dUpkeep[iTurn][0]
 				aExtended.append((iTurn, aValues + [iPaid]))
 			aDone = aExtended
 		self.aChartColors = aColors

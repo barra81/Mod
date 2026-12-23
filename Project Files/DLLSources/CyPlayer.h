@@ -125,6 +125,7 @@ public:
 	int getTotalLandScored();
 	int getGold();
 	int getMilitaryUpkeep(); // WTP
+	int getColonyAdministrationCosts(); // WTP: gold per turn for all colonies
 	int getMilitaryUpkeepUnitCount(); // WTP: the units that the upkeep counts (the paid ones)
 	int getDomesticMarketIncome(); // WTP
 	void setPioneerPlan(int iX, int iY, int iBuild, int iPriority); // WTP

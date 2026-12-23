@@ -5962,40 +5962,51 @@
 		<Hungarian>utolsó %d1 kör, %s2 körönként</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP</Tag>
-		<English>Military upkeep</English>
-		<Portuguese>Manutenção militar</Portuguese>
-		<French>Entretien militaire</French>
-		<German>Militärunterhalt</German>
-		<Italian>Mantenimento militare</Italian>
-		<Spanish>Mantenimiento militar</Spanish>
-		<Russian>Содержание армии</Russian>
-		<Hungarian>Katonai fenntartás</Hungarian>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING</Tag>
+		<English>Running costs</English>
+		<Portuguese>Custos correntes</Portuguese>
+		<French>Frais courants</French>
+		<German>Laufende Kosten</German>
+		<Italian>Costi correnti</Italian>
+		<Spanish>Costes corrientes</Spanish>
+		<Russian>Текущие расходы</Russian>
+		<Hungarian>Folyó költségek</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_NOW</Tag>
-		<English>%d1 units counted, per turn now</English>
-		<Portuguese>%d1 unidades contadas, por turno agora</Portuguese>
-		<French>%d1 unités comptées, par tour maintenant</French>
-		<German>%d1 Einheiten berücksichtigt, pro Runde jetzt</German>
-		<Italian>%d1 unità contate, per turno ora</Italian>
-		<Spanish>%d1 unidades contadas, por turno ahora</Spanish>
-		<Russian>учтено юнитов: %d1, за ход сейчас</Russian>
-		<Hungarian>%d1 egység számít, most körönként</Hungarian>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_NOW</Tag>
+		<English>army %s1 (%d2 units), administration %s3</English>
+		<Portuguese>exército %s1 (%d2 unidades), administração %s3</Portuguese>
+		<French>armée %s1 (%d2 unités), administration %s3</French>
+		<German>Militär %s1 (%d2 Einheiten), Verwaltung %s3</German>
+		<Italian>esercito %s1 (%d2 unità), amministrazione %s3</Italian>
+		<Spanish>ejército %s1 (%d2 unidades), administración %s3</Spanish>
+		<Russian>армия %s1 (юнитов: %d2), управление %s3</Russian>
+		<Hungarian>hadsereg %s1 (%d2 egység), igazgatás %s3</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_AVG</Tag>
-		<English>avg. %d1 units counted, per turn, last %d2 turns</English>
-		<Portuguese>média de %d1 unidades contadas, por turno, últimos %d2 turnos</Portuguese>
-		<French>moy. %d1 unités comptées, par tour, %d2 derniers tours</French>
-		<German>Ø %d1 Einheiten berücksichtigt, pro Runde, letzte %d2 Runden</German>
-		<Italian>media di %d1 unità contate, per turno, ultimi %d2 turni</Italian>
-		<Spanish>media de %d1 unidades contadas, por turno, últimos %d2 turnos</Spanish>
-		<Russian>в среднем %d1 юнитов, за ход, последние %d2 ходов</Russian>
-		<Hungarian>átl. %d1 egység számít, körönként, utolsó %d2 kör</Hungarian>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_SHORT</Tag>
+		<English>army %s1, administration %s2</English>
+		<Portuguese>exército %s1, administração %s2</Portuguese>
+		<French>armée %s1, administration %s2</French>
+		<German>Militär %s1, Verwaltung %s2</German>
+		<Italian>esercito %s1, amministrazione %s2</Italian>
+		<Spanish>ejército %s1, administración %s2</Spanish>
+		<Russian>армия %s1, управление %s2</Russian>
+		<Hungarian>hadsereg %s1, igazgatás %s2</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_NONE</Tag>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_AVG</Tag>
+		<English>army %s1, administration %s2, avg. of %d3 turns</English>
+		<Portuguese>exército %s1, administração %s2, média de %d3 turnos</Portuguese>
+		<French>armée %s1, administration %s2, moy. sur %d3 tours</French>
+		<German>Militär %s1, Verwaltung %s2, Ø aus %d3 Runden</German>
+		<Italian>esercito %s1, amministrazione %s2, media di %d3 turni</Italian>
+		<Spanish>ejército %s1, administración %s2, media de %d3 turnos</Spanish>
+		<Russian>армия %s1, управление %s2, в среднем за %d3 ходов</Russian>
+		<Hungarian>hadsereg %s1, igazgatás %s2, %d3 kör átlaga</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_NONE</Tag>
 		<English>not recorded yet for this window</English>
 		<Portuguese>ainda não registrado para esta janela</Portuguese>
 		<French>pas encore enregistré pour cette fenêtre</French>
@@ -6004,17 +6015,6 @@
 		<Spanish>aún no registrado para esta ventana</Spanish>
 		<Russian>за это окно ещё не записано</Russian>
 		<Hungarian>ehhez az ablakhoz még nincs rögzítve</Hungarian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_LEG_UPKEEP</Tag>
-		<English>Military upkeep</English>
-		<Portuguese>Manutenção militar</Portuguese>
-		<French>Entretien militaire</French>
-		<German>Militärunterhalt</German>
-		<Italian>Mantenimento militare</Italian>
-		<Spanish>Mantenimiento militar</Spanish>
-		<Russian>Содержание армии</Russian>
-		<Hungarian>Katonai fenntartás</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_AUTOPLAY_INTERRUPTED</Tag>

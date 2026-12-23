@@ -48,6 +48,7 @@ void CyPlayerPythonInterface3(python::class_<CyPlayer>& x)
 		.def("getTotalLandScored", &CyPlayer::getTotalLandScored, "int ()")
 		.def("getGold", &CyPlayer::getGold, "int ()")
 		.def("getMilitaryUpkeep", &CyPlayer::getMilitaryUpkeep, "int ()") // WTP
+		.def("getColonyAdministrationCosts", &CyPlayer::getColonyAdministrationCosts, "int () - WTP: administration costs of all colonies per turn")
 		.def("getMilitaryUpkeepUnitCount", &CyPlayer::getMilitaryUpkeepUnitCount, "int () - WTP: the units that the military upkeep counts")
 		.def("getDomesticMarketIncome", &CyPlayer::getDomesticMarketIncome, "int ()") // WTP
 		.def("setPioneerPlan", &CyPlayer::setPioneerPlan, "void (int iX, int iY, int iBuild, int iPriority)") // WTP
