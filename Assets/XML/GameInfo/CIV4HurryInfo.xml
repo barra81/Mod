@@ -9,7 +9,7 @@
 		<HurryInfo>
 			<Type>HURRY_GOLD</Type>
 			<Description>TXT_KEY_HURRY_GOLD</Description>
-			<iGoldPerProduction>6</iGoldPerProduction>
+			<iGoldPerProduction>8</iGoldPerProduction>
 			<iProductionPerPopulation>0</iProductionPerPopulation>
 			<iGoldPerCross>0</iGoldPerCross>
 			<iFlatGold>0</iFlatGold>
