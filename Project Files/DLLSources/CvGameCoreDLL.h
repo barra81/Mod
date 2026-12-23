@@ -122,7 +122,8 @@ namespace boost
 // this is usually not needed as it's the working directory
 std::string GetDLLPath(bool bLoadDLLPath = true);
 void wtpCrashLogSelfTest(); // WTP: crash log test (file CrashLogTest.txt next to the DLL)
-void wtpCrashLogNote(const char* pcKind, const char* pcText, bool bCallChain); // WTP: a note (and with bCallChain the call chain) in CrashLog.txt next to the DLL
+std::string wtpLogPath(const char* pcFile); // WTP: the path of a log file: the folder WTP-Logs in the mod folder (made when it is missing); all logs of the mod go there
+void wtpCrashLogNote(const char* pcKind, const char* pcText, bool bCallChain); // WTP: a note (and with bCallChain the call chain) in CrashLog.txt (folder WTP-Logs of the mod)
 bool wtpProductionChoicePending(int /*PlayerTypes*/ iPlayer); // WTP: a production choice of the player waits to be shown (CvGame.cpp)
 
 #include "NiColorA.h"

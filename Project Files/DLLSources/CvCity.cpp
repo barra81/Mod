@@ -5749,7 +5749,7 @@ void CvCity::setYieldStored(YieldTypes eYield, int iValue)
 
 	if (iValue < 0 && eYield != YIELD_FOOD)
 	{
-		// WTP: what happened and who called (CrashLog.txt next to the DLL, with the call chain), so the cause can be found without
+		// WTP: what happened and who called (CrashLog.txt in the folder WTP-Logs, with the call chain), so the cause can be found without
 		// a savegame
 		{
 			const CvPlayer& kLogOwner = GET_PLAYER(getOwnerINLINE());
@@ -9092,8 +9092,8 @@ void CvCity::doYields()
 	calculateStorageOverflow(aiYields, aiProjectReserve, bProtectProject, aiOverflowLoss, abOverflow, &iTotalCutAtStart, &iTotalCutLeft);
 	if (iTotalCutAtStart > 0)
 	{
-		// (written into the mod folder like the other WTP logs)
-		FILE* const pLog = fopen((std::string(gDLL->getModName()) + "WTP_ProjectProtect.log").c_str(), "a");
+		// (written into the folder WTP-Logs like the other WTP logs)
+		FILE* const pLog = fopen(wtpLogPath("WTP_ProjectProtect.log").c_str(), "a");
 		if (pLog != NULL)
 		{
 			fprintf(pLog, "%s: overflow would cost %d material(s) of the project, %d moved to other goods\n", CvString(getName()).c_str(), iTotalCutAtStart, iTotalCutAtStart - iTotalCutLeft);

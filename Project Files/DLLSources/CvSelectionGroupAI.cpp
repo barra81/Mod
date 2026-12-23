@@ -1595,7 +1595,7 @@ static int wtpUrgencyRouteValue(const CvPlayerAI& kOwner, const CvTradeRoute* pR
 	return std::max(iImport, iExport * 9 / 10) + std::min(iImport, iExport) / 4;
 }
 
-// WTP: diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt in the mod folder, switched by TradeRouteLog in
+// WTP: diagnosis log of the trade routes of the human player (WTP_TradeRoutes.txt in the folder WTP-Logs of the mod, switched by TradeRouteLog in
 // WTP_Settings.txt; default on). For every call of AI_tradeRoutes of an automated transport of the human player (Automate Transport and the
 // assigned routes R) a block of lines: where it is and what it carries, every route that had something to carry above the maintain level of
 // its source with the reason why it was not taken (claimed by another transport, too far, no path, import limit of the destination, too little
@@ -1818,7 +1818,7 @@ public:
 			szResult += buf;
 		}
 		line("  => %s | cargo now:%s", szResult.c_str(), cargoText().c_str());
-		FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_TradeRoutes.txt").c_str(), "a");
+		FILE* f = fopen(wtpLogPath("WTP_TradeRoutes.txt").c_str(), "a");
 		if (f != NULL)
 		{
 			fputs(m_sz.c_str(), f);

@@ -13420,7 +13420,7 @@ void wtpLogEconomy()
 	{
 		return;
 	}
-	const std::string szFile = std::string(gDLL->getModName()) + "WTP_Economy.txt";
+	const std::string szFile = wtpLogPath("WTP_Economy.txt");
 	bool bNew = true;
 	FILE* f = fopen(szFile.c_str(), "r");
 	if (f != NULL)
@@ -13598,7 +13598,7 @@ void wtpLogAiStats()
 	{
 		return;
 	}
-	FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_AiStats.txt").c_str(), "a");
+	FILE* f = fopen(wtpLogPath("WTP_AiStats.txt").c_str(), "a");
 	if (f == NULL)
 	{
 		return;
@@ -14044,7 +14044,7 @@ void CvPlayerAI::AI_wtpNoteCityEvent(PlayerTypes ePlayer, int iEvent)
 static FILE* wtpOpenBrakeLog()
 {
 	static bool s_bLegend = false;
-	FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_AiBrake.txt").c_str(), "a");
+	FILE* f = fopen(wtpLogPath("WTP_AiBrake.txt").c_str(), "a");
 	if (f != NULL && !s_bLegend)
 	{
 		s_bLegend = true;

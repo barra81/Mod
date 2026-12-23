@@ -424,7 +424,7 @@ void CvGame::setInitialItems(bool bScenario)
 				}
 			}
 			// log: what the option did (same file as the settlement brake)
-			FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_AiBrake.txt").c_str(), "a");
+			FILE* f = fopen(wtpLogPath("WTP_AiBrake.txt").c_str(), "a");
 			if (f != NULL)
 			{
 				fprintf(f, "max European AIs=%d | European AIs left=%d | converted to natives=%d | removed=%d | kings removed=%d\n", iMaxEuropean, iEuropean, iConverted, iRemoved, iKingsRemoved);
@@ -1523,7 +1523,7 @@ static DWORD WINAPI wtpEmergencyExitThread(LPVOID)
 			{
 				dwLastReport = dwNow;
 				iReports++;
-				FILE* fr = fopen((std::string(gDLL->getModName()) + "WTP_Hang.txt").c_str(), "a");
+				FILE* fr = fopen(wtpLogPath("WTP_Hang.txt").c_str(), "a");
 				if (fr != NULL)
 				{
 					fprintf(fr, "game loop stuck: CvGame::update not reached for %d s | last stage of updateMoves: player %d, part %d (1 AI_unitUpdate, 2 autoMission, 3 done)\n",
@@ -1541,7 +1541,7 @@ static DWORD WINAPI wtpEmergencyExitThread(LPVOID)
 			iHeld++;
 			if (iHeld >= 10)
 			{
-				FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_Hang.txt").c_str(), "a");
+				FILE* f = fopen(wtpLogPath("WTP_Hang.txt").c_str(), "a");
 				if (f != NULL)
 				{
 					fputs("emergency exit (Ctrl+Alt+Shift+F4 held for 2 seconds): the game process is ended\n", f);
@@ -1606,7 +1606,7 @@ static void wtpHangWatch()
 	}
 	s_dwLast = dwNow;
 	s_iLines++;
-	FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_Hang.txt").c_str(), "a");
+	FILE* f = fopen(wtpLogPath("WTP_Hang.txt").c_str(), "a");
 	if (f == NULL)
 	{
 		return;
@@ -6066,7 +6066,7 @@ void CvGame::addShipName(const CvWString& szName)
 
 // Protected Functions...
 
-// WTP: the balance log (WTP_Balance.txt in the mod folder, setting BalanceLog = every N turns, 0 = off): for the economy balance of the game. Every N turns one line per colony
+// WTP: the balance log (WTP_Balance.txt in the folder WTP-Logs of the mod, setting BalanceLog = every N turns, 0 = off): for the economy balance of the game. Every N turns one line per colony
 // (kind C) and one per player (kind P, the sums of its colonies and the gold, units and tax rate; also the AI players, not natives and kings), tab separated so that Excel opens
 // it. "run" tells the games in the file apart (a new number when a new game starts or an earlier turn is loaded). The production columns are per turn: food is the surplus
 // (made minus consumed), hammers, bells, crosses, culture and education what the colony makes, happiness / law / health the figures that the colony counts with (the whole against
@@ -6096,7 +6096,7 @@ static void wtpBalanceLog(int iGameTurn)
 		s_iRun = (int)time(NULL);
 	}
 	s_iLastTurn = iGameTurn;
-	const std::string szFile = std::string(gDLL->getModName()) + "WTP_Balance.txt";
+	const std::string szFile = wtpLogPath("WTP_Balance.txt");
 	bool bNew = true;
 	FILE* f = fopen(szFile.c_str(), "r");
 	if (f != NULL)
