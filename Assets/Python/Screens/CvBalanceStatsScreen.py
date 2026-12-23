@@ -37,7 +37,7 @@ NUM_KPI = 7
 VIEW_BLOCK = CvMarketStatsScreen.VIEW_BLOCK
 
 # the kinds of the ledger (WTP_LEDGER_... of the DLL, in this order; the text keys TXT_KEY_WTP_BS_KIND_<number>)
-NUM_KINDS = 20
+NUM_KINDS = 21
 KIND_EUROPE = 1
 KIND_AFRICA = 2
 KIND_PORT_ROYAL = 3

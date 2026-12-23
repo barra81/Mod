@@ -4191,6 +4191,17 @@
 		<Hungarian>A kolóniák egyéb aranya, amely a fenti kolóniaforrások egyikébe sem illik.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_20</Tag>
+		<English>The running costs of bigger colonies: 10 citizens per colony are free, every further citizen costs gold each turn (more on higher difficulty levels). Nothing is paid during the war of independence.</English>
+		<Portuguese>Os custos correntes das colônias maiores: 10 cidadãos por colônia são grátis, cada cidadão adicional custa ouro a cada turno (mais nos níveis de dificuldade mais altos). Durante a guerra de independência nada é pago.</Portuguese>
+		<French>Les frais courants des colonies plus grandes : 10 citoyens par colonie sont gratuits, chaque citoyen supplémentaire coûte de l'or à chaque tour (davantage aux niveaux de difficulté élevés). Rien n'est payé pendant la guerre d'indépendance.</French>
+		<German>Die laufenden Kosten größerer Kolonien: 10 Bürger je Kolonie sind frei, jeder weitere Bürger kostet jede Runde Gold (auf höheren Schwierigkeitsstufen mehr). Im Unabhängigkeitskrieg wird nichts bezahlt.</German>
+		<Italian>I costi correnti delle colonie più grandi: 10 cittadini per colonia sono gratuiti, ogni cittadino in più costa oro a ogni turno (di più ai livelli di difficoltà alti). Durante la guerra d'indipendenza non si paga nulla.</Italian>
+		<Spanish>Los costes corrientes de las colonias más grandes: 10 ciudadanos por colonia son gratis, cada ciudadano adicional cuesta oro cada turno (más en los niveles de dificultad altos). Durante la guerra de independencia no se paga nada.</Spanish>
+		<Russian>Текущие расходы крупных колоний: 10 горожан на колонию бесплатны, каждый следующий стоит золота каждый ход (на высоких уровнях сложности больше). Во время войны за независимость ничего не платится.</Russian>
+		<Hungarian>A nagyobb kolóniák folyó költségei: kolóniánként 10 polgár ingyenes, minden további polgár körönként aranyba kerül (magasabb nehézségi szinteken többe). A függetlenségi háború alatt nem kell fizetni.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_XL_COL_FOOD</Tag>
 		<English>Food surplus</English>
 		<Portuguese>Excedente de comida</Portuguese>
@@ -13068,6 +13079,17 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Spanish>Otros ingresos de colonias</Spanish>
 		<Russian>Прочие доходы колоний</Russian>
 		<Hungarian>A kolóniák egyéb bevételei</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_KIND_20</Tag>
+		<English>Administration costs</English>
+		<Portuguese>Custos administrativos</Portuguese>
+		<French>Frais d'administration</French>
+		<German>Verwaltungskosten</German>
+		<Italian>Costi amministrativi</Italian>
+		<Spanish>Costes de administración</Spanish>
+		<Russian>Расходы на управление</Russian>
+		<Hungarian>Igazgatási költségek</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_BS_KPI_INCOME</Tag>

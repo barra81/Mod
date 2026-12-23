@@ -2073,6 +2073,16 @@
 		<iDefineIntVal>50</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: administration costs of the colonies (human players and colonial AIs), paid every turn: this many citizens per colony are free -->
+		<DefineName>COLONY_ADMINISTRATION_FREE_CITIZENS</DefineName>
+		<iDefineIntVal>10</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- gold per turn for every further citizen, times iMilitaryUpkeepPercent of the difficulty of the game (Conquistador 63 percent: about 8 gold); 0 = off -->
+		<DefineName>COLONY_ADMINISTRATION_GOLD_PER_CITIZEN</DefineName>
+		<iDefineIntVal>13</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- number of free land units (only Town Guards, Colonial Militia, Rangers, Dragoons, Conquistadors can be free) -->
 		<DefineName>MILITARY_UPKEEP_FREE_UNITS</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>

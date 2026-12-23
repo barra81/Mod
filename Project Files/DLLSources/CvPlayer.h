@@ -1397,6 +1397,8 @@ protected:
 	// TAC - Trade Messages - koma13 - END
 
 	void doGold();
+	void doColonyAdministration(); // WTP: the administration costs of the colonies are paid
+	int getColonyAdministrationCost(const CvCity& kCity) const; // WTP: gold per turn for one colony
 	// WTP: military upkeep (human player only)
 	int getMilitaryUpkeepCost(const CvUnit& kUnit, int& iFreePool) const;
 	int getMilitaryUpkeepFreeUnits() const;

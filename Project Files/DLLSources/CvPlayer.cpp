@@ -11872,6 +11872,39 @@ void CvPlayer::doGold()
 
 	OOS_LOG("doGold", iGoldChange);
 	{ WtpLedgerScope kLedger(WTP_LEDGER_UPKEEP); changeGold(iGoldChange); } // WTP: the ledger of the treasury
+
+	doColonyAdministration();
+}
+
+// WTP: administration costs: every citizen of a colony above COLONY_ADMINISTRATION_FREE_CITIZENS costs gold per turn, a running expense that grows with
+// the colonies, so that the gold does not pile up in the late game. The colonial AIs pay the same price as the human player: the level of the game
+// counts for all of them (iMilitaryUpkeepPercent, 50 to 100 percent), not the level of the AI. Free during the war of independence.
+int CvPlayer::getColonyAdministrationCost(const CvCity& kCity) const
+{
+	const int iGold = GC.getDefineINT("COLONY_ADMINISTRATION_GOLD_PER_CITIZEN");
+	if (iGold <= 0 || !isPayingMilitaryUpkeep() || isInRevolution())
+	{
+		return 0;
+	}
+	const int iCitizens = std::max(0, kCity.getPopulation() - std::max(0, GC.getDefineINT("COLONY_ADMINISTRATION_FREE_CITIZENS")));
+	const int iPercent = std::max(0, GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getMilitaryUpkeepPercent());
+	return iCitizens * iGold * iPercent / 100;
+}
+
+// WTP: paid once per turn after the military upkeep; a player short of gold pays what he has, there is no other penalty
+void CvPlayer::doColonyAdministration()
+{
+	int iLoop;
+	for (const CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+	{
+		const int iPaid = std::min(getColonyAdministrationCost(*pLoopCity), std::max(0, getGold()));
+		if (iPaid > 0)
+		{
+			OOS_LOG("doColonyAdministration", iPaid);
+			WtpLedgerScope kLedger(WTP_LEDGER_ADMINISTRATION, pLoopCity->getID()); // WTP: the ledger of the treasury
+			changeGold(-iPaid);
+		}
+	}
 }
 
 // WTP: a gold value of the military upkeep (define) scaled with the game speed in percent (MILITARY_UPKEEP_SPEED_*), 100 = unchanged
