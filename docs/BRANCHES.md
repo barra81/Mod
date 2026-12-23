@@ -47,6 +47,7 @@ flowchart LR
 | `develop` | unchanged mirror of WTP's `develop`; never commit to it |
 | `main` | the play and release branch (protected, changes only by pull request) |
 | `barras/wtp-based/all-with-hannes` | the test branch: all features plus the changes that are still being tested |
+| `feature/fix-clear-specialty-crash`, `feature/fix-missing-event-functions`, `feature/fix-native-trade-negative-cargo` | fixes of bugs of WTP itself, each directly on `develop`, so that they can be offered to WTP as pull requests; the line contains them too |
 | `feature/optional-message-sounds` | on purpose not part of the line and not in the test branch |
 
 ## How a change gets in
