@@ -13072,6 +13072,33 @@ int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
 	return (iXmlModifier * iKept) / 100;
 }
 
+// the palaces of a colonial AI: with the option it builds one in at most AiPalacePct percent of its colonies, but in 3 at least (the Colonial Congress needs 3).
+// A colony that has a palace (or the Colonial Congress above it) or is building one counts, kCity itself is left out. Existing palaces stay.
+bool CvPlayer::wtpAiPalaceLimitReached(const CvCity& kCity) const
+{
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || isHuman() || !is(CIV_CATEGORY_COLONIAL))
+	{
+		return false;
+	}
+	const int iPercent = WtpTiming::data().aiPalacePct[wtpBrakeStep() + 1];
+	const BuildingClassTypes ePalaceClass = (BuildingClassTypes)GC.getDefineINT("BUILDINGCLASS_PALACE");
+	const BuildingTypes ePalace = (ePalaceClass > NO_BUILDINGCLASS) ? (BuildingTypes)GC.getCivilizationInfo(getCivilizationType()).getCivilizationBuildings(ePalaceClass) : NO_BUILDING;
+	if (iPercent >= 100 || ePalace == NO_BUILDING)
+	{
+		return false;
+	}
+	int iPalaces = 0;
+	int iLoop;
+	for (const CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+	{
+		if (pLoopCity->getID() != kCity.getID() && (pLoopCity->isHasConceptualBuilding(ePalace) || pLoopCity->getProductionBuilding() == ePalace))
+		{
+			iPalaces++;
+		}
+	}
+	return iPalaces >= std::max(3, (getNumCities() * iPercent + 50) / 100);
+}
+
 // WTP: AI military limit (game option GAMEOPTION_AI_BONUS_BRAKE, WtpTiming.h note 37). The army of a colonial AI: its land units that can attack (soldiers, dragoons, artillery,
 // mercenaries, scouts; not the unarmed colonists, pioneers and missionaries, nor wagons, treasures and great generals, which are 'only defensive'), each weighted as the units
 // of the expeditionary force are (NBMOD_GetEuropeMilitaryValue: strength x strength weight). The same measure for the human players, so the two can be compared.

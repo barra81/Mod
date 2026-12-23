@@ -758,6 +758,7 @@ public:
 	int wtpAiImmigrantPercent() const; // chance in percent that this AI gets its free immigrant (CvGame::doTurn), reduced by the AI bonus brake
 	int wtpAiStorageSellPercent(int iXmlPercent) const; // the price of the overflow of the warehouses that an AI city gets (iAIMinimumStorageLossSellPercentage), reduced by the AI bonus brake
 	int wtpAiRebelModifier(int iXmlModifier) const; // the rebel sentiment bonus of the AI cities (iAIRebelModifier), reduced by the AI bonus brake
+	bool wtpAiPalaceLimitReached(const CvCity& kCity) const; // no further Palace in this colony of a colonial AI (AiPalacePct, option AI bonus brake)
 	int getGrowthThreshold(int iPopulation) const;
 
 	void verifyUnitStacksValid();

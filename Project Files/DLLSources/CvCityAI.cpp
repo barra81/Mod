@@ -1353,6 +1353,12 @@ static bool isLateHammerBuilding(const CvBuildingInfo& kBuilding)
 	return kBuilding.getSpecialBuildingType() == iHammers && kBuilding.getSpecialBuildingPriority() >= 2;
 }
 
+static bool isPalaceBuilding(BuildingTypes eBuilding)
+{
+	static const int iPalaceClass = GC.getDefineINT("BUILDINGCLASS_PALACE");
+	return GC.getBuildingInfo(eBuilding).getBuildingClassType() == iPalaceClass;
+}
+
 int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags) const
 {
 	//
@@ -1361,6 +1367,13 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags) const
 	CvBuildingInfo& kBuildingInfo = GC.getBuildingInfo(eBuilding);
 	BuildingClassTypes eBuildingClass = (BuildingClassTypes)kBuildingInfo.getBuildingClassType();
 	CvPlayerAI& kOwner = GET_PLAYER(getOwnerINLINE());
+
+	// WTP: the AI builds only a part of the palaces (AiPalacePct, option AI bonus brake). (A colony that has one keeps the value of its palace: it is
+	// subtracted from the value of the Colonial Congress.)
+	if (isPalaceBuilding(eBuilding) && !isHasConceptualBuilding(eBuilding) && kOwner.wtpAiPalaceLimitReached(*this))
+	{
+		return 0;
+	}
 
 	bool bIsMilitary = false;
 
@@ -2681,6 +2694,10 @@ void CvCityAI::AI_doHurry(bool bForce)
 		const BuildingTypes eLoopBuilding = GC.getCivilizationInfo(getCivilizationType()).getCivilizationBuildings(eBuildingClass);
 
 		if (!canConstruct(eLoopBuilding))
+			continue;
+
+		// WTP: no palace above the palace limit of the AI, not even one that was started before (see AI_buildingValue)
+		if (isPalaceBuilding(eLoopBuilding) && GET_PLAYER(getOwnerINLINE()).wtpAiPalaceLimitReached(*this))
 			continue;
 
 		// WTP: in the early game only the Town Hall (and the Village Hall) may be hurried

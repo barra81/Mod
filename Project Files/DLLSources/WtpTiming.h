@@ -306,6 +306,7 @@
 //                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
 //   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct, AiBonusRebelPct,
 //                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
+//   AiPalacePct              the AI builds a Palace in at most this percentage of its colonies, at least 3 (same game option), for every difficulty level like AiBonus*Pct
 //   AiMilitary*              the military limit of the colonial AI (same game option, note 37): AiMilitaryStartPct, AiMilitaryStopPct and per difficulty level AiMilitaryRefPct /
 //                            AiMilitaryHumanPct (target against the own expeditionary force / against the strongest human army)
 //   AiIdle*                  the idle colonist brake of the colonial AI (game option GAMEOPTION_AI_IDLE_BRAKE, note 41): AiIdleColonistsPerCity (colonists without a job per
@@ -707,6 +708,7 @@ namespace WtpTiming
 		int aiShipPct[5];         // transport ships per 100 cities
 		// AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): percentage of the difficulty bonus of the AI that it keeps, [group][level] (level index as above)
 		int aiBonusKept[5][5]; // groups: units, growth, production, rebel sentiment, sales of the overflow of the warehouses
+		int aiPalacePct[5]; // the AI builds a Palace in this percentage of its colonies (at least 3), per level (index as above)
 		// AI military limit (same game option, note 37): the army the AI wants against its own expeditionary force and against the strongest human army, per level (index as above)
 		int aiMilitaryRefPct[5];   // percent of the own expeditionary force (as the AI compares it when it declares independence)
 		int aiMilitaryHumanPct[5]; // percent of the army of the strongest human player
@@ -844,6 +846,37 @@ namespace WtpTiming
 			{
 				kData.aiBonusKept[g][i] = (g == WTP_AIBONUS_REBEL) ? aiKeptRebel[i] : ((g == WTP_AIBONUS_OVERFLOW) ? aiKeptOverflow[i] : ((g == WTP_AIBONUS_GROWTH) ? bonusGrowthDefault(i) : aiKept[i]));
 			}
+		}
+	}
+
+	// the built-in values of the palace limit of the AI (AiPalacePct): the bells of the palaces drive the rebel sentiment, which gives a bonus on all yields
+	inline void setPalaceLevelDefaults(Data& kData)
+	{
+		static const int aiPalace[5] = { 100, 30, 40, 50, 60 };
+		for (int i = 0; i < 5; i++)
+		{
+			kData.aiPalacePct[i] = aiPalace[i];
+		}
+	}
+
+	// the key of a palace line: level 0..4 (1 = Conquistador without suffix)
+	inline void palaceKey(char* szOut, size_t iSize, int iLevel)
+	{
+		static const char* const aszLevel[5] = { "_EasierLevels", "", "_Governor", "_Patriot", "_Revolutionary" };
+		_snprintf(szOut, iSize - 1, "AiPalacePct%s=", aszLevel[iLevel]);
+		szOut[iSize - 1] = 0;
+	}
+
+	inline void writePalaceLines(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- AI palace limit (game option 'AI Bonus Brake'): in how many of its colonies a colonial AI builds a Palace ---\n");
+		fprintf(f, "# The statesmen in the palaces make most of the liberty bells of the AI; the bells raise its rebel sentiment, which gives a bonus on all yields of a colony (up to +50%%).\n");
+		fprintf(f, "# Percent of its colonies per difficulty level (Conquistador without suffix), but at least 3 (the Colonial Congress needs 3 palaces). 100 = no limit. Palaces that exist stay.\n");
+		for (int i = 0; i < 5; i++)
+		{
+			char szKey[64];
+			palaceKey(szKey, sizeof(szKey), i);
+			fprintf(f, "%s%d\n", szKey, kData.aiPalacePct[i]);
 		}
 	}
 
@@ -1012,6 +1045,7 @@ namespace WtpTiming
 			setBrakeLevelDefaults(kData);
 			setShipLevelDefaults(kData);
 			setBonusLevelDefaults(kData);
+			setPalaceLevelDefaults(kData);
 			setMilitaryLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
@@ -1045,6 +1079,7 @@ namespace WtpTiming
 		setBrakeLevelDefaults(kData);
 		setShipLevelDefaults(kData);
 		setBonusLevelDefaults(kData);
+		setPalaceLevelDefaults(kData);
 		setMilitaryLevelDefaults(kData);
 		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 		kData.szShiftLoadInclude[0] = 0;
@@ -1831,6 +1866,8 @@ namespace WtpTiming
 				fprintf(f, "\n");
 				writeBonusLines(f, kData);
 				fprintf(f, "\n");
+				writePalaceLines(f, kData);
+				fprintf(f, "\n");
 				writeMilitaryLines(f, kData);
 				fprintf(f, "\n");
 				writeIdleLines(f, kData);
@@ -1850,6 +1887,7 @@ namespace WtpTiming
 		bool bFoundLevels = false; // the file has the brake values per difficulty level
 		bool bFoundShips = false; // the file has the ship limit values
 		bool bFoundBonus = false; // the file has the AI bonus brake values
+		bool bFoundPalace = false;
 		bool bFoundStart = false; // the file has the start of the soft ramp of the brake
 		bool bFoundWarshipView = false; // the file has the view of the AI on its warships
 		bool bFoundWarshipPeace = false; // ... and how often a warship acts in peace
@@ -2015,6 +2053,19 @@ namespace WtpTiming
 					if (strncmp(szLine, szKey, strlen(szKey)) == 0 && sscanf(szLine + strlen(szKey), "%d", &iValue) == 1)
 					{
 						kData.aiMilitaryHumanPct[i] = std::min(1000, std::max(0, iValue));
+					}
+				}
+			}
+			else if (strncmp(szLine, "AiPalacePct", 11) == 0)
+			{
+				for (int i = 0; i < 5; i++)
+				{
+					char szKey[64];
+					palaceKey(szKey, sizeof(szKey), i);
+					if (strncmp(szLine, szKey, strlen(szKey)) == 0 && sscanf(szLine + strlen(szKey), "%d", &iValue) == 1)
+					{
+						kData.aiPalacePct[i] = std::min(100, std::max(0, iValue));
+						bFoundPalace = true;
 					}
 				}
 			}
@@ -2218,6 +2269,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBonusLines(f, kData);
+				fclose(f);
+			}
+		}
+		if (!bFoundPalace)
+		{
+			// an older settings file without the palace limit of the AI: the lines are appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writePalaceLines(f, kData);
 				fclose(f);
 			}
 		}
