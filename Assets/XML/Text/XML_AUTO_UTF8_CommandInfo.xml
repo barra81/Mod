@@ -81,6 +81,7 @@
 		<Italian>Automatizza questo trasporto scegliendo le rotte commerciali che dovrebbe seguire.</Italian>
 		<Spanish>Automatizar este transporte seleccionando las rutas comerciales que debe seguir.</Spanish>
 		<Russian>Автоматизируйте этот транспорт, выбрав транспортные маршруты, по которым он должен следовать[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM с этим транспортом: [COLOR:140:255:40:255]Shift + щелчок[COLOR_REVERT] по кнопке</Russian>
+		<Hungarian>Automatizálja ezt a szállítóeszközt a követendő szállítási útvonalak kiválasztásával.[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM ezzel a szállítóeszközzel: [COLOR:140:255:40:255]Shift + kattintás[COLOR_REVERT] a gombra</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMMAND_CLEAR_SPECIALTY</Tag>
@@ -171,6 +172,7 @@
 		<Italian>Vai alla modalità (selezione del waypoint)</Italian>
 		<Spanish>Modo ir a (selección de punto de ruta)</Spanish>
 		<Russian>Идти к выбранной точке (выбор путевой точки)</Russian>
+		<Hungarian>Ugrás mód (Útpont kiválasztása)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMMAND_GOTO_MENU_HELP</Tag>
@@ -181,6 +183,7 @@
 		<Italian>Apre un menu che permette di inviare l'unità selezionata a un waypoint specifico.</Italian>
 		<Spanish>Abre un menú que permite enviar la unidad seleccionada a un punto de ruta concreto.</Spanish>
 		<Russian>Открывает меню, позволяющее отправить выбранный юнит на нужную путевую точку</Russian>
+		<Hungarian>Megnyit egy menüt, amellyel a kijelölt egységet egy adott útponthoz küldheted.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMMAND_HOTKEY</Tag>
@@ -294,6 +297,7 @@
 		<Italian>Per caricare su un trasporto i beni immagazzinati.</Italian>
 		<Spanish>Esto cargará en el transporte las mercancías almacenadas.</Spanish>
 		<Russian>Позволяет загрузить товары из складов в транспорт. Shift+щелчок: заполнить все свободные места, начиная с самых ценных, морские транспорты ориентируются на порт, где весь груз продаётся лучше всего (товары, занимающие менее 15% места, пропускаются, как и товары, которые нельзя продать в порту назначения; без еды, мануфактуры, сырья, скота, строительных и военных товаров).</Russian>
+		<Hungarian>Raktározott árut rakodik be egy szállítóeszközbe. Shift+kattintás: minden szabad hely megtöltése, a legértékesebb áruval kezdve; a tengeri szállítóeszközök azt a kikötőt célozzák, ahol a teljes rakomány a legjobb áron kel el (kimaradnak az egy hely 15%-ánál kevesebbet kitöltő és a célkikötőben nem eladható áruk; nincs élelem, dísztárgy, nyersanyag, állatállomány, építőanyag vagy hadianyag).</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMMAND_LOAD_UNIT</Tag>
@@ -536,6 +540,7 @@
 		<Italian>Per scaricare tutte le unità a bordo del trasporto.</Italian>
 		<Spanish>Con esto desembarcarán todas las unidades transportadas.</Spanish>
 		<Russian>Позволяет выгрузить сразу всею юниты, находящиеся в транспорте[NEWLINE]Shift + щелчок или Ctrl+Shift+U: выгружает все транспорты того же вида (наземные или морские) на этой клетке.</Russian>
+		<Hungarian>Minden szállított egységet kirakodik.[NEWLINE]Shift + kattintás vagy Ctrl+Shift+U: a mezőn lévő összes azonos fajtájú (szárazföldi vagy tengeri) szállítóeszközt kirakodja.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMMAND_UPGRADE</Tag>

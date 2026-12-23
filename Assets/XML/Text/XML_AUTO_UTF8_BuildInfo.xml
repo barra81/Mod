@@ -138,6 +138,7 @@
 		<French>Construit un canal pour les navires côtiers et bateaux de pêche</French>
 		<German>Baut einen Kanal für Küstenschiffe und Fischerboote</German>
 		<Russian>Строит канал, по которому прибрежные суда и рыбацкие лодки пересекают сушу</Russian>
+		<Hungarian>Csatornát épít, amelyen a parti hajók és halászhajók átkelhetnek a szárazföldön</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILD_DEEP_CANAL</Tag>
@@ -145,6 +146,7 @@
 		<French>Améliorer en [LINK=IMPROVEMENT_DEEP_CANAL]canal profond[\LINK]</French>
 		<German>Zu [LINK=IMPROVEMENT_DEEP_CANAL]tiefem Kanal[\LINK] ausbauen</German>
 		<Russian>Улучшить до [LINK=IMPROVEMENT_DEEP_CANAL]глубокого канала[\LINK]</Russian>
+		<Hungarian>Fejlesztés: [LINK=IMPROVEMENT_DEEP_CANAL]mély csatorna[\LINK]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILD_DEEP_CANAL_HELP</Tag>
@@ -152,6 +154,7 @@
 		<French>Améliore un canal pour permettre le passage de navires lacustres (sloops, goélettes, etc.)</French>
 		<German>Baut einen Kanal aus, um seefähige Schiffe (Schaluppen, Schoner, etc.) durchfahren zu lassen</German>
 		<Russian>Улучшает канал, чтобы пропускать озёрные суда (шлюпы, шхуны и др.)</Russian>
+		<Hungarian>Úgy fejleszti a csatornát, hogy a tavakon közlekedő hajók (szlúpok, szkúnerek stb.) áthaladhassanak rajta</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUILD_FORT</Tag>

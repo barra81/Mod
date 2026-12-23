@@ -189,7 +189,7 @@
 		<French>Sire, notre missionnaire a échoué dans sa mission à [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT]. Même si les indigènes auraient pu le tuer pour avoir insulté leurs dieux, ils se sont contentés de le rosser si violemment qu'il en est ressorti brisé et désabusé.</French>
 		<German>Milord, Euer Missionar ist dabei [COLOR_NEGATIVE_TEXT]gescheitert[COLOR_REVERT], die Ureinwohner in [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] zu missionieren. Trotz der Beleidigung ihrer Götter haben die Ureinwohner Euren Missionar nicht getötet, sondern sie haben ihn nur schwer verprügelt, so daß er nun komplett gebrochen und desillusioniert ist.</German>
 		<Russian>Милорд, нашему миссионеру [COLOR_NEGATIVE_TEXT]не удалось установить миссию[COLOR_REVERT] в [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT]. Хотя индейцы и могли убить его за оскорбление их богов, вместо этого они, сильно избив его, выбросили за пределы деревни полностью сломленным и разочарованным.</Russian>
-		<Hungarian>Uram, a Misszionáriusának nem sikerült missziót alapítania [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] településen. Bár az Indiánok megölhették volna, amiért megsértette az isteneiket, ehelyett csúnyán megverték, így teljesen összetört és hitehagyott lett.</Hungarian>
+		<Hungarian>Uram, a Misszionáriusának [COLOR_NEGATIVE_TEXT]nem sikerült missziót alapítania[COLOR_REVERT] [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] településen. Bár az Indiánok megölhették volna, amiért megsértette az isteneiket, ehelyett csúnyán megverték, így teljesen összetört és hitehagyott lett.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FAILED_TRADER_SPAWNED_FROM_FAIL</Tag>
@@ -198,7 +198,7 @@
 		<French>Sire, notre marchand a échoué à établir un poste commercial à [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT]. Il a donné de l'alcool aux indigènes, et l'ivresse les a rendus violent. Heureusement, ils ne l'ont pas tué; mais ils l'ont battu et dépouillé de tous ses biens. Cette mésaventure l'a ruiné financièrement et moralement.</French>
 		<German>Milord, Euer Ureinwohnerhändler ist dabei [COLOR_NEGATIVE_TEXT]gescheitert[COLOR_REVERT], einen Handelsposten in [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] zu errichten. Er gab den Männdern des Stammes Alkohol. Als sie betrunken waren wurden sie gewalttätig. Glücklicherweise haben sie ihn nicht getötet. Jedoch schlugen sie ihn und stahlen alle seine Güter. Er ist nun mittellos und traumatisiert.</German>
 		<Russian>Милорд, нашему торговцу [COLOR_NEGATIVE_TEXT]не удалось открыть торговый пост[COLOR_REVERT] в [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT]. Он давал алкоголь мужчинам племени и когда они напивались, становились ужасно буйными. К счастью, они не убили его, но избили, отобрали все имущество и выгнали из деревни. Мы должны помочь ему восстановиться телесно и духовно.</Russian>
-		<Hungarian>Uram, a kereskedője nem tudott kereskedelmi állomást létesíteni [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] településen. Túl sok alkoholt adott az Indiánoknak. Néhányan berúgtak és erőszakoskodtak. Szerencséjére nem ölték meg.[NEWLINE][NEWLINE]De összeverték és ellopták az összes áruját. Nem csoda, hogy most megtört és kedvetlen.</Hungarian>
+		<Hungarian>Uram, a kereskedője [COLOR_NEGATIVE_TEXT]nem tudott kereskedelmi állomást létesíteni[COLOR_REVERT] [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] településen. Túl sok alkoholt adott az Indiánoknak. Néhányan berúgtak és erőszakoskodtak. Szerencséjére nem ölték meg.[NEWLINE][NEWLINE]De összeverték és ellopták az összes áruját. Nem csoda, hogy most megtört és kedvetlen.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FAILED_MISSIONARY_SPAWNED_FROM_MISSION_REPLACED</Tag>
@@ -266,7 +266,7 @@
 		<French>Basculer l'affichage des ressources</French>
 		<German>Waren ein-/ausblenden[NEWLINE][ICON_BULLET]Solange Shift gehalten wird, gilt die jeweils andere Einstellung</German>
 		<Russian>Переключить отображаемые товары[NEWLINE][ICON_BULLET]Пока удерживается Shift, действует противоположная настройка</Russian>
-		<Hungarian>Árumegjelenítés váltása</Hungarian>
+		<Hungarian>Árumegjelenítés váltása[NEWLINE][ICON_BULLET]Amíg a Shift billentyűt nyomva tartod, a másik beállítás látható</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TEST_MESSAGE</Tag>

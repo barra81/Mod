@@ -15,6 +15,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Лиственный лес[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Lombhullató Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOREST_PEDIA</Tag>
@@ -38,6 +39,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Хвойный лес[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Tűlevelű Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOREST_EVERGREEN_PEDIA</Tag>
@@ -63,6 +65,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Густой лес[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Sűrű Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_DENSE_FOREST_PEDIA</Tag>
@@ -85,6 +88,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Северный лес[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Északi Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ANCIENT_FOREST</Tag>
@@ -101,6 +105,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Старый северный лес[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Északi Őserdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ANCIENT_FOREST_PEDIA</Tag>
@@ -140,6 +145,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Полярный лед[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Sarki Jég[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ICE_PEDIA</Tag>
@@ -177,6 +183,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Джунгли[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Dzsungel[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_JUNGLE_PEDIA</Tag>
@@ -200,6 +207,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Манговые заросли[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Mangroveerdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_MANGROVE_PEDIA</Tag>
@@ -222,6 +230,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Тропическая роща[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Trópusi Liget[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_TROPICAL_GROVES_PEDIA</Tag>
@@ -244,6 +253,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_WARNING_TEXT]Битумная яма[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Kátránygödör[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_TAR_PIT_PEDIA</Tag>
@@ -266,6 +276,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_GOLD]Соляная пустыня[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Sósivatag[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_SALT_PAN_PEDIA</Tag>
@@ -288,6 +299,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_GOLD]Солончаки[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Sós Medencék[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_SALT_DRAINAGE_PEDIA</Tag>
@@ -310,6 +322,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Плодородные поймы[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Termékeny Ártér[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FLOOD_PLAINS_PEDIA</Tag>
@@ -332,6 +345,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_TERRAIN]Метеоритный кратер[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Meteorkráter[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_CRATER_PEDIA</Tag>
@@ -354,6 +368,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_HILLS]Высокогорный пик[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_HILLS]Különleges magas hegy[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_REMARKABLE_MOUNTAIN_PEDIA</Tag>
@@ -377,6 +392,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_TERRAIN]Скальные образования (пустыня)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Sziklaalakzat (Sivatag)[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ROCK_FORMATIONS_DESERT_PEDIA</Tag>
@@ -399,6 +415,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_TERRAIN]Скальные образования (умеренный климат)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Sziklaalakzat (Mérsékelt)[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ROCK_FORMATIONS_TEMPERATE_PEDIA</Tag>
@@ -421,6 +438,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_TERRAIN]Скальные образования (полярные)[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Sziklaalakzat (Sarki)[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ROCK_FORMATIONS_POLAR_PEDIA</Tag>
@@ -453,6 +471,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Редколесье[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Ritka Erdő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_LIGHT_FOREST_PEDIA</Tag>
@@ -476,6 +495,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_TERRAIN]Трясина[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Láp[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_SWAMP_PEDIA</Tag>
@@ -498,6 +518,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_TERRAIN]Топь[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Tőzegláp[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_BOG_PEDIA</Tag>
@@ -520,6 +541,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Поле бочковых кактусов[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Hordókaktusz-mező[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_BARREL_CACTUS_PEDIA</Tag>
@@ -542,6 +564,7 @@
 			<Plural>1</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Кактусовые деревья[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Kaktuszfák[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_CACTUS_TREES_PEDIA</Tag>
@@ -564,6 +587,7 @@
 			<Plural>1</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Лишайник[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Zuzmó[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_LICHEN_PEDIA</Tag>
@@ -586,6 +610,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Мох[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Moha[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_MOSS_PEDIA</Tag>
@@ -608,6 +633,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Заросли[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Bozótos[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_THICKET_PEDIA</Tag>
@@ -644,6 +670,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Шторм[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Vihar[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_STORM_PEDIA</Tag>
@@ -667,6 +694,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_WARNING_TEXT]Песчаная буря[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Homokvihar[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_SANDSTORM_PEDIA</Tag>
@@ -688,6 +716,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_WARNING_TEXT]Снежная буря[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Hóvihar[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_BLIZZARD_PEDIA</Tag>
@@ -710,6 +739,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_WARNING_TEXT]Туман[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Köd[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_FOG_PEDIA</Tag>
@@ -732,6 +762,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Коралловый риф[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Korallzátony[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_REEF_PEDIA</Tag>
@@ -754,6 +785,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_PROD]Скалистый риф[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Sziklazátony[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_STONE_REEF_PEDIA</Tag>
@@ -776,6 +808,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_GOLD]Жемчужный риф[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Gyöngyzátony[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEARL_REEF_PEDIA</Tag>
@@ -798,6 +831,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Бурые водоросли[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Tengeri Moszat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_KELP_PEDIA</Tag>
@@ -820,6 +854,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Водоросли[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Tengerifű[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_SEAGRASS_PEDIA</Tag>
@@ -842,6 +877,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Северное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Északi Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_N_PEDIA</Tag>
@@ -864,6 +900,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Южное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Déli Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_S_PEDIA</Tag>
@@ -886,6 +923,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Восточное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Keleti Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_E_PEDIA</Tag>
@@ -908,6 +946,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Западное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Nyugati Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_W_PEDIA</Tag>
@@ -930,6 +969,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Северо-восточное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Északkeleti Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_NE_PEDIA</Tag>
@@ -952,6 +992,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Северо-западное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Északnyugati Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_NW_PEDIA</Tag>
@@ -974,6 +1015,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Юго-восточное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Délkeleti Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_SE_PEDIA</Tag>
@@ -996,6 +1038,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_MILITARY]Юго-западное течение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Délnyugati Áramlat[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_ARROW_SW_PEDIA</Tag>
@@ -1018,6 +1061,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Сочная трава[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Dús Fű[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_LUSHGRASS_PEDIA</Tag>
@@ -1040,6 +1084,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Дикие цветы[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Vadvirágok[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_WILD_FLOWERS_PEDIA</Tag>
@@ -1063,6 +1108,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Горный луг[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Hegyi Rét[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_MEADOW_PEDIA</Tag>
@@ -1085,6 +1131,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Непролазный кустарник[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Bokrok[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_SHRUB_PEDIA</Tag>
@@ -1101,6 +1148,7 @@
 		<Italian>Tornado</Italian>
 		<Spanish>Tornado</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Торнадо[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Tornádó[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_TORNADO_PEDIA</Tag>
@@ -1138,6 +1186,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Неблагоприятный ветер[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Kedvezőtlen szél[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_VENT_DEF_PEDIA</Tag>
@@ -1175,6 +1224,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Благоприятный ветер[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Kedvező szél[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_VENT_FAV_PEDIA</Tag>
@@ -1192,6 +1242,7 @@
 		<Italian>Vulcano</Italian>
 		<Spanish>Volcán</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Вулкан[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Vulkán[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_VOLCANO_PEDIA</Tag>
@@ -1207,6 +1258,7 @@
 		<French>Passage à gué</French>
 		<German>[COLOR_CAT_MILITARY]Flussfurt[COLOR_REVERT]</German>
 		<Russian>[COLOR_CAT_MILITARY]Речной брод[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Folyami Gázló[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_RIVER_FORD_PEDIA</Tag>
@@ -1223,12 +1275,14 @@
 		<French>[ICON_BULLETPermet à toutes les unités terrestres de traverser les [LINK=TERRAIN_LARGE_RIVERS]grandes rivières[\LINK]</French>
 		<German>[ICON_BULLET]Erlaubt es allen Landeinheiten, einen [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]Großen Fluss[\LINK][COLOR_REVERT] zu überqueren.</German>
 		<Russian>[ICON_BULLET]Позволяет всем сухопутным юнитам пересекать [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]большие реки[\LINK][COLOR_REVERT]</Russian>
+		<Hungarian>[ICON_BULLET]Minden szárazföldi egység számára lehetővé teszi az átkelést: [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]nagy folyók[\LINK][COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEAK2</Tag>
 		<English>[COLOR_CAT_HILLS]Mountain Peak[COLOR_REVERT]</English>
 		<German>[COLOR_CAT_HILLS]Berggipfel[COLOR_REVERT]</German>
 		<Russian>[COLOR_CAT_HILLS]Горная вершина[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_HILLS]Hegycsúcs[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEAK2_PEDIA</Tag>
@@ -1241,6 +1295,7 @@
 		<English>[COLOR_CAT_HILLS]Mountain Peak[COLOR_REVERT]</English>
 		<German>[COLOR_CAT_HILLS]Berggipfel[COLOR_REVERT]</German>
 		<Russian>[COLOR_CAT_HILLS]Горная вершина[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_HILLS]Hegycsúcs[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEAK1_PEDIA</Tag>
@@ -1253,6 +1308,7 @@
 		<English>[COLOR_CAT_HILLS]Mountain Peak[COLOR_REVERT]</English>
 		<German>[COLOR_CAT_HILLS]Berggipfel[COLOR_REVERT]</German>
 		<Russian>[COLOR_CAT_HILLS]Горная вершина[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_HILLS]Hegycsúcs[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_FEATURE_PEAK3_PEDIA</Tag>

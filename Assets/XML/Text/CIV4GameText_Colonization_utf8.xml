@@ -229,78 +229,91 @@
 		<English>Waypoint for units from %s1_Village: choose the destination</English>
 		<German>Wegpunkt für Einheiten aus %s1_Village: Ziel wählen</German>
 		<Russian>Путевая точка для юнитов из %s1_Village: выберите место назначения</Russian>
+		<Hungarian>Útpont az innen érkező egységeknek: %s1_Village. Válaszd ki az úti célt</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TURNTIME_TEXT</Tag>
 		<English>ttm: %s1</English>
 		<German>ttm: %s1</German>
 		<Russian>ttm: %s1</Russian>
+		<Hungarian>ttm: %s1</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TURNTIME_HELP</Tag>
 		<English>ttm (turn time measured): the time the last turn change took (the AI players move, cities and units are processed): %s1[NEWLINE]Average since the start of this game: %s2 (%d3 measured turn changes, the last one at turn %d4)[NEWLINE][NEWLINE]Animated fights are not counted, neither is the time you need for your own turn.</English>
 		<German>ttm (Turn Time Measured, gemessene Rundenzeit): Zeit, die der letzte Rundenwechsel gebraucht hat (die KI-Spieler ziehen, Städte und Einheiten werden verarbeitet): %s1[NEWLINE]Durchschnitt seit Beginn dieses Spiels: %s2 (%d3 gemessene Rundenwechsel, der letzte in Runde %d4)[NEWLINE][NEWLINE]Kampfanimationen werden nicht mitgerechnet, ebenso nicht die Zeit, die Sie für Ihren eigenen Zug brauchen.</German>
 		<Russian>ttm (Turn Time Measured, измеренное время хода): время последней смены хода (ходят ИИ-игроки, обрабатываются города и юниты): %s1[NEWLINE]В среднем с начала этой игры: %s2 (измерено смен хода: %d3, последняя на ходу %d4)[NEWLINE][NEWLINE]Анимация боёв не учитывается, как и время, которое вы тратите на собственный ход.</Russian>
+		<Hungarian>ttm (mért köridő): az utolsó körváltás időtartama (az MI játékosok lépnek, a városok és egységek feldolgozása): %s1[NEWLINE]Átlag e játék kezdete óta: %s2 (%d3 mért körváltás, az utolsó a(z) %d4. körben)[NEWLINE][NEWLINE]Az animált harcok nem számítanak bele, ahogy a saját körödre fordított idő sem.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TURNTIME_HELP_NONE</Tag>
 		<English>ttm (turn time measured): the time the last turn change took (the AI players move, cities and units are processed). Nothing has been measured yet: it shows after the next turn change.[NEWLINE]The tooltip then also shows the average since the start of this game. Animated fights are not counted, neither is the time you need for your own turn.</English>
 		<German>ttm (Turn Time Measured, gemessene Rundenzeit): Zeit, die der letzte Rundenwechsel gebraucht hat (die KI-Spieler ziehen, Städte und Einheiten werden verarbeitet). Es ist noch nichts gemessen: Die Anzeige erscheint nach dem nächsten Rundenwechsel.[NEWLINE]Der Tooltip zeigt dann auch den Durchschnitt seit Beginn dieses Spiels. Kampfanimationen werden nicht mitgerechnet, ebenso nicht die Zeit, die Sie für Ihren eigenen Zug brauchen.</German>
 		<Russian>ttm (Turn Time Measured, измеренное время хода): время последней смены хода (ходят ИИ-игроки, обрабатываются города и юниты). Измерений пока нет: значение появится после следующей смены хода.[NEWLINE]Затем во всплывающей подсказке будет и среднее с начала этой игры. Анимация боёв не учитывается, как и время, которое вы тратите на собственный ход.</Russian>
+		<Hungarian>ttm (mért köridő): az utolsó körváltás időtartama (az MI játékosok lépnek, a városok és egységek feldolgozása). Még nem történt mérés: a következő körváltás után jelenik meg.[NEWLINE]A súgóbuborék akkor a játék kezdete óta mért átlagot is mutatja. Az animált harcok nem számítanak bele, ahogy a saját körödre fordított idő sem.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_CONFIRM</Tag>
 		<English>%s1_Unit in %s2_City: go to the waypoint %s3_Target?</English>
 		<German>%s1_Unit in %s2_City: zum Wegpunkt %s3_Target schicken?</German>
 		<Russian>%s1_Unit в %s2_City: отправить к путевой точке %s3_Target?</Russian>
+		<Hungarian>%s1_Unit itt: %s2_City. Induljon ehhez az útponthoz: %s3_Target?</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_HEADER_CITY</Tag>
 		<English>Waypoint for colonists born in %s1_City: choose the destination</English>
 		<German>Wegpunkt für in %s1_City geborene Siedler: Ziel wählen</German>
 		<Russian>Путевая точка для колонистов, рождённых в %s1_City: выберите место назначения</Russian>
+		<Hungarian>Útpont az itt született telepeseknek: %s1_City. Válaszd ki az úti célt</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_REMOVE</Tag>
 		<English>Remove waypoint</English>
 		<German>Wegpunkt entfernen</German>
 		<Russian>Удалить путевую точку</Russian>
+		<Hungarian>Útpont eltávolítása</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_UNIT_SENT</Tag>
 		<English>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] is on its way to %s2_City (waypoint), about %d3 turns.</English>
 		<German>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] ist auf dem Weg nach %s2_City (Wegpunkt), voraussichtlich %d3 Runden.</German>
 		<Russian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] направляется в %s2_City (путевая точка), ходов в пути: около %d3.</Russian>
+		<Hungarian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] úton van ide: %s2_City (útpont), kb. %d3 kör.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_UNIT_SENT_NOPATH</Tag>
 		<English>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] is on its way to %s2_City (waypoint).</English>
 		<German>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] ist auf dem Weg nach %s2_City (Wegpunkt).</German>
 		<Russian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] направляется в %s2_City (путевая точка).</Russian>
+		<Hungarian>[COLOR_YELLOW]%s1_Unit[COLOR_REVERT] úton van ide: %s2_City (útpont).</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_COLUMN</Tag>
 		<English>Waypoint</English>
 		<German>Wegpunkt</German>
 		<Russian>Путевая точка</Russian>
+		<Hungarian>Útpont</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_WAYPOINT_BANNER</Tag>
 		<English> [ICON_MOVES]</English>
 		<German> [ICON_MOVES]</German>
 		<Russian> [ICON_MOVES]</Russian>
+		<Hungarian> [ICON_MOVES]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_BUY_MISSING_YIELDS</Tag>
 		<English>Buy the missing materials (%d1_Price[ICON_GOLD])</English>
 		<German>Fehlende Materialien kaufen (%d1_Price[ICON_GOLD])</German>
 		<Russian>Купить недостающие материалы (%d1_Price[ICON_GOLD])</Russian>
+		<Hungarian>Hiányzó anyagok megvásárlása (%d1_Price[ICON_GOLD])</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_POPUP_BUY_MATERIALS_HEADER</Tag>
 		<English>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]Next turn the [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] would be completed, but not all materials will be there. Buy them now?%s3_Requires</English>
 		<German>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]Naechste Runde waere [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] fertig, aber nicht alle Materialien werden da sein. Jetzt kaufen?%s3_Requires</German>
 		<Russian>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]В следующий ход [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT] был бы завершён, но не все материалы будут в наличии. Купить их сейчас?%s3_Requires</Russian>
+		<Hungarian>[COLOR_SELECTED_TEXT]%s2_CityName[COLOR_REVERT][NEWLINE][NEWLINE]A következő körben elkészülne: [COLOR_BUILDING_TEXT]%s1_Project[COLOR_REVERT], de nem lesz meg minden anyag. Megveszed most?%s3_Requires</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_SETTLE_NEW_CITY_NAME</Tag>
@@ -842,6 +855,7 @@
 		<Italian>Il prezzo di [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] in Africa è salito a %d3[ICON_GOLD]</Italian>
 		<Spanish>El precio [NUM1:del:de la:de los:de las] [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] en África ha subido a %d3[ICON_GOLD].</Spanish>
 		<Russian>Цена на [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] в Африке [COLOR_GREEN]выросла до[COLOR_REVERT] %d3[ICON_GOLD]</Russian>
+		<Hungarian>Afrikában [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] ára [COLOR_GREEN]felment[COLOR_REVERT], most %d3[ICON_GOLD]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PRICE_FALL_AFRICA</Tag>
@@ -852,6 +866,7 @@
 		<Italian>Il prezzo di [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] in Africa è sceso a %d3[ICON_GOLD]</Italian>
 		<Spanish>El precio [NUM1:del:de la:de los:de las] [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] en África ha bajado a %d3[ICON_GOLD].</Spanish>
 		<Russian>Цена на [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] в Африке [COLOR_RED]упала до[COLOR_REVERT] %d3[ICON_GOLD]</Russian>
+		<Hungarian>Afrikában [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] ára [COLOR_RED]leesett[COLOR_REVERT], most %d3[ICON_GOLD]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PRICE_RISE_PORT_ROYAL</Tag>
@@ -862,6 +877,7 @@
 		<Italian>Il prezzo di [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] a Port Royal è salito a %d3[ICON_GOLD]</Italian>
 		<Spanish>El precio [NUM1:del:de la:de los:de las] [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] en Port Royal ha subido a %d3[ICON_GOLD].</Spanish>
 		<Russian>Цена на [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] в Порт-Ройале [COLOR_GREEN]выросла до[COLOR_REVERT] %d3[ICON_GOLD]</Russian>
+		<Hungarian>Port Royalban [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] ára [COLOR_GREEN]felment[COLOR_REVERT], most %d3[ICON_GOLD]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PRICE_FALL_PORT_ROYAL</Tag>
@@ -872,6 +888,7 @@
 		<Italian>Il prezzo di [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] a Port Royal è sceso a %d3[ICON_GOLD]</Italian>
 		<Spanish>El precio [NUM1:del:de la:de los:de las] [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] en Port Royal ha bajado a %d3[ICON_GOLD].</Spanish>
 		<Russian>Цена на [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] в Порт-Ройале [COLOR_RED]упала до[COLOR_REVERT] %d3[ICON_GOLD]</Russian>
+		<Hungarian>Port Royalban [COLOR_HIGHLIGHT_TEXT]%s1_yield[COLOR_REVERT] ára [COLOR_RED]leesett[COLOR_REVERT], most %d3[ICON_GOLD]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_BUY_AND_SELL_YIELD</Tag>
@@ -2309,7 +2326,7 @@
 		<Italian>Automatizza totalmente il trasporto</Italian>
 		<Spanish>Automatizar completamente el transporte</Spanish>
 		<Russian>Автоматизировать транспорт для доставки товаров[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM с этим транспортом: [COLOR:140:255:40:255]Shift + щелчок[COLOR_REVERT] по кнопке</Russian>
-		<Hungarian>A szállítás teljes automatizálása</Hungarian>
+		<Hungarian>A szállítás teljes automatizálása[NEWLINE][NEWLINE]LLM: [COLOR:140:255:40:255]Shift+Alt+L[COLOR_REVERT][NEWLINE]LLM ezzel a szállítóeszközzel: [COLOR:140:255:40:255]Shift + kattintás[COLOR_REVERT] a gombra</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_ACTION_AUTOMATE_NATIVE_TRADE</Tag>
@@ -3839,7 +3856,7 @@
 		<Italian>%s2_city : Si è diplomata una nuova unità [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] dal(la) %s3_building.</Italian>
 		<Spanish>%s2_city : En [NUM3:el:la:los:las] %s3_building se ha graduado [NUM1:un nuevo:una nueva:unos nuevos:unas nuevas] [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT].</Spanish>
 		<Russian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : [COLOR_REVERT][COLOR_YELLOW]%s1_unit[COLOR_REVERT][COLOR_CYAN] закончил обучение в [COLOR_REVERT]%s3_building[COLOR_CYAN].[COLOR_REVERT]</Russian>
-		<Hungarian>%s2_city : Egy [COLOR_UNIT_TEXT]%s1_unit[COLOR_REVERT] levizsgázott a város %s3_building épületében.</Hungarian>
+		<Hungarian>[COLOR_POSITIVE_TEXT]%s2_city[COLOR_REVERT][COLOR_CYAN] : Egy [COLOR_REVERT][COLOR_YELLOW]%s1_unit[COLOR_REVERT][COLOR_CYAN] levizsgázott a város [COLOR_REVERT]%s3_building[COLOR_CYAN] épületében.[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CHOOSE_PROMOTION</Tag>
@@ -4116,7 +4133,7 @@
 		<Italian>[COLOR_POSITIVE_TEXT]%s1_city : [COLOR_REVERT]L'abbondanza di cibo a ha causato un aumento della popolazione!</Italian>
 		<Spanish>[COLOR_POSITIVE_TEXT]%s1_city : [COLOR_REVERT]La abundancia de Alimentos en ha comportado un aumento de población.</Spanish>
 		<Russian>[COLOR_POSITIVE_TEXT]%s1_city : [COLOR_REVERT]Люди настолько [COLOR_POSITIVE_TEXT]сыты и здоровы[COLOR_REVERT], что рожают на свет много детей - [COLOR_POSITIVE_TEXT]город растет![COLOR_REVERT]</Russian>
-		<Hungarian>[COLOR_POSITIVE_TEXT]%s1_city : [COLOR_REVERT]Az emberek olyan jól tápláltak és egészségesek, hogy sok gyermek született - a város növekszik!</Hungarian>
+		<Hungarian>[COLOR_POSITIVE_TEXT]%s1_city : [COLOR_REVERT]Az emberek olyan [COLOR_POSITIVE_TEXT]jól tápláltak és egészségesek[COLOR_REVERT], hogy sok gyermek született - [COLOR_POSITIVE_TEXT]a város növekszik![COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_SAIL</Tag>
@@ -5004,7 +5021,7 @@
 		<French>Votre marchand a échoué à établir un comptoir de commerce à [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT].</French>
 		<German>Eurem Ureinwohnerhändler ist es [COLOR_NEGATIVE_TEXT]nicht gelungen[COLOR_REVERT], in [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] einen Handelsposten einzurichten.</German>
 		<Russian>Наш торговец с индейцами [COLOR_NEGATIVE_TEXT]не смог договориться[COLOR_REVERT] об установке торгового поста в [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT]. Кажется, с него сняли скальп...</Russian>
-		<Hungarian>Az Indián kereskedőd nem tudott Kereskedelmi Állomást létesíteni [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] faluban.</Hungarian>
+		<Hungarian>Az Indián kereskedőd [COLOR_NEGATIVE_TEXT]nem tudott Kereskedelmi Állomást létesíteni[COLOR_REVERT] [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] faluban.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TRADE_POST_CREATED_TREASURE</Tag>
@@ -5033,7 +5050,7 @@
 		<French>Sire, votre missionnaire a échoué à établir une mission à [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT].</French>
 		<German>Milord, Eurem Missionar ist es [COLOR_NEGATIVE_TEXT]nicht gelungen[COLOR_REVERT], in [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] eine Mission zu errichten.</German>
 		<Russian>Милорд, нашему миссионеру [COLOR_NEGATIVE_TEXT]не удалось договориться[COLOR_REVERT] с индейцами об установке миссии в [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT]. Помолимся за него, братья...</Russian>
-		<Hungarian>Uram, a Misszionáriusodnak nem sikerült missziót alapítania [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] faluban.</Hungarian>
+		<Hungarian>Uram, a Misszionáriusodnak [COLOR_NEGATIVE_TEXT]nem sikerült missziót alapítania[COLOR_REVERT] [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] faluban.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EMPHASIZE</Tag>
@@ -5969,71 +5986,83 @@
 		<English>Turn %d1</English>
 		<German>Runde %d1</German>
 		<Russian>Ход %d1</Russian>
+		<Hungarian>%d1. kör</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIMETEXT_TOGGLE_HINT</Tag>
 		<English>[NEWLINE][NEWLINE][COLOR_YELLOW]Click: switch between date and turn number[COLOR_REVERT]</English>
 		<German>[NEWLINE][NEWLINE][COLOR_YELLOW]Klick: zwischen Datum und Rundenzahl umschalten[COLOR_REVERT]</German>
 		<Russian>[NEWLINE][NEWLINE][COLOR_YELLOW]Щелчок: переключить дату и номер хода[COLOR_REVERT]</Russian>
+		<Hungarian>[NEWLINE][NEWLINE][COLOR_YELLOW]Kattintás: váltás dátum és körszám között[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MODVERSION</Tag>
 		<English>WTP Resettled 0.4.2 (WTP 4.3), revision %s1, built %s2</English>
 		<German>WTP Resettled 0.4.2 (WTP 4.3), Revision %s1, gebaut %s2</German>
 		<Russian>WTP Resettled 0.4.2 (WTP 4.3), ревизия %s1, собрано %s2</Russian>
+		<Hungarian>WTP Resettled 0.4.2 (WTP 4.3), revízió: %s1, készült: %s2</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PROF_UNAVAILABLE</Tag>
 		<English>%s1 - missing: %s2</English>
 		<German>%s1 - fehlt: %s2</German>
 		<Russian>%s1 - не хватает: %s2</Russian>
+		<Hungarian>%s1 - hiányzik: %s2</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PROF_MISSING_YIELD</Tag>
 		<English>%d1 more %s2</English>
 		<German>noch %d1 %s2</German>
 		<Russian>ещё %d1 %s2</Russian>
+		<Hungarian>még %d1 %s2</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PROF_MISSING_SLOT</Tag>
 		<English>no free place in the building</English>
 		<German>kein freier Platz im Gebäude</German>
 		<Russian>нет свободного места в здании</Russian>
+		<Hungarian>nincs szabad hely az épületben</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_PROF_MISSING_GOLD</Tag>
 		<English>%d1 more gold</English>
 		<German>noch %d1 Gold</German>
 		<Russian>ещё %d1 золота</Russian>
+		<Hungarian>még %d1 arany</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TIMETEXT_DATE</Tag>
 		<English>[COLOR_FONT_CREAM]Date :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</English>
 		<German>[COLOR_FONT_CREAM]Datum :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</German>
 		<Russian>[COLOR_FONT_CREAM]Дата :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Russian>
+		<Hungarian>[COLOR_FONT_CREAM]Dátum :[COLOR_REVERT] %s1[NEWLINE][NEWLINE]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_HUD_SHIPS_TO</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]On the way there:[COLOR_REVERT]</English>
 		<German>[COLOR_HIGHLIGHT_TEXT]Auf dem Weg dorthin:[COLOR_REVERT]</German>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]В пути туда:[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Úton oda:[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_HUD_SHIPS_BACK</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]On the way back:[COLOR_REVERT]</English>
 		<German>[COLOR_HIGHLIGHT_TEXT]Auf dem Rückweg:[COLOR_REVERT]</German>
 		<Russian>[COLOR_HIGHLIGHT_TEXT]В пути обратно:[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Úton vissza:[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_HUD_SHIPS_LINE_TO</Tag>
 		<English>  %d1 turns: %d2 ships, cargo %d3[ICON_GOLD]</English>
 		<German>  %d1 Runden: %d2 Schiffe, Ladung %d3[ICON_GOLD]</German>
 		<Russian>  %d1 ход.: %d2 кор., груз %d3[ICON_GOLD]</Russian>
+		<Hungarian>  %d1 kör: %d2 hajó, rakomány %d3[ICON_GOLD]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_HUD_SHIPS_LINE_BACK</Tag>
 		<English>  %d1 turns: %d2 ships</English>
 		<German>  %d1 Runden: %d2 Schiffe</German>
 		<Russian>  %d1 ход.: %d2 кор.</Russian>
+		<Hungarian>  %d1 kör: %d2 hajó</Hungarian>
 	</TEXT>
 </Civ4GameText>

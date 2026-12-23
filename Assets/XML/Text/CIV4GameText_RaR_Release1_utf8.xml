@@ -89,7 +89,7 @@
 		<Italian>Raid %s1_civ_adjective a %s2_city! Infiltrati nemici hanno distrutto [NUM1:un:una] %s3_BldngName!</Italian>
 		<Spanish>¡Una incursión de los %s1:3_civ_adjective en %s2_city! ¡Los enemigos infiltrados han destruido [NUM1:un:una:unos:unas] %s3_BldngName!</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]%s2_city : [COLOR_REVERT]нападение индейцев [COLOR_HIGHLIGHT_TEXT]%s1_civ_adjective[COLOR_REVERT]! Краснокожие варвары [COLOR_WARNING_TEXT]разрушили[COLOR_REVERT] [COLOR_SELECTED_TEXT]%s3_BldngName[COLOR_REVERT]!</Russian>
-		<Hungarian>[COLOR_WARNING_TEXT]%s2_city: [COLOR_REVERT]%s1_civ_adjective rajtaütés! %s3_BldngName megsemmisült a rajtaütés során!</Hungarian>
+		<Hungarian>[COLOR_WARNING_TEXT]%s2_city: [COLOR_REVERT]%s1_civ_adjective rajtaütés! %s3_BldngName [COLOR_WARNING_TEXT]megsemmisült[COLOR_REVERT] a rajtaütés során!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PRODUCTION_RAIDED</Tag>
@@ -100,7 +100,7 @@
 		<Italian>Raid %s1_civ_adjective a %s2_city! Tutti i progressi in %s3_buildName sono stati distrutti da nemici infiltrati!</Italian>
 		<Spanish>¡Una incursión de los %s1:3_civ_adjective en %s2_city! ¡Los infiltrados enemigos han destruido todo el progreso [NUM1:del:de la:de los:de las] %s3_buildName!</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]%s2_city : [COLOR_REVERT]нападение индейцев [COLOR_HIGHLIGHT_TEXT]%s1_civ_adjective[COLOR_REVERT]! Негодяи полностью [COLOR_WARNING_TEXT]разрушили[COLOR_REVERT] строящееся здание [COLOR_SELECTED_TEXT]%s3_buildName[COLOR_REVERT]! Нам придется начинать все заново!</Russian>
-		<Hungarian>[COLOR_WARNING_TEXT]%s2_city: [COLOR_REVERT]%s1_civ_adjective rajtaütés! %s3_buildName építésének minden előrehaladását megsemmisítette a portyázó csapat!</Hungarian>
+		<Hungarian>[COLOR_WARNING_TEXT]%s2_city: [COLOR_REVERT]%s1_civ_adjective rajtaütés! %s3_buildName építésének minden előrehaladását [COLOR_WARNING_TEXT]megsemmisítette[COLOR_REVERT] a portyázó csapat!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PRODUCTION_RAIDED_PARTIAL</Tag>
@@ -111,7 +111,7 @@
 		<Italian>Raid %s1_civ_adjective a %s2_city! Parte del progresso in %s3_buildName sono stati distrutti da nemici infiltrati!</Italian>
 		<Spanish>¡Una incursión de los %s1:3_civ_adjective en %s2_city! ¡Los infiltrados enemigos han destruido parte del progreso [NUM1:del:de la:de los:de las] %s3_buildName!</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]%s2_city : [COLOR_REVERT]нападение индейцев [COLOR_HIGHLIGHT_TEXT]%s1_civ_adjective[COLOR_REVERT]! Они [COLOR_WARNING_TEXT]разрушили[COLOR_REVERT] часть строящегося здания [COLOR_SELECTED_TEXT]%s3_buildName[COLOR_REVERT], но мы вовремя их отогнали! Не всё потеряно, милорд!</Russian>
-		<Hungarian>[COLOR_WARNING_TEXT]%s2_city: [COLOR_REVERT]%s1_civ_adjective rajtaütés! %s3_buildName építésének némi előrehaladását megsemmisítette a portyázó csapat!</Hungarian>
+		<Hungarian>[COLOR_WARNING_TEXT]%s2_city: [COLOR_REVERT]%s1_civ_adjective rajtaütés! %s3_buildName építésének némi előrehaladását [COLOR_WARNING_TEXT]megsemmisítette[COLOR_REVERT] a portyázó csapat!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TREASURY_RAIDED</Tag>

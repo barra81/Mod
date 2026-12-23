@@ -419,7 +419,7 @@
 		<French>[ICON_BULLET]Ressource nécessaire sur le Terrain:</French>
 		<German>[ICON_BULLET][COLOR:255:150:50:255]Benötigte Terrain Yields:[COLOR_REVERT] </German>
 		<Russian>[ICON_BULLET][COLOR:255:150:50:255]Требуемая урожайность местности:[COLOR_REVERT] </Russian>
-		<Hungarian>[ICON_BULLET]Szükséges Terep Hozam: </Hungarian>
+		<Hungarian>[ICON_BULLET][COLOR:255:150:50:255]Szükséges Terep Hozam:[COLOR_REVERT] </Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_BUILD_ONLY_WATER</Tag>
@@ -554,7 +554,7 @@
 		<French>[ICON_BULLET]Doubles le mouvement suivant le courant[NEWLINE][ICON_BULLET]Divise le mouvement à contre-courant</French>
 		<German>[ICON_BULLET][COLOR:110:150:255:255]Verdoppelt Bewegung[COLOR_REVERT] mit Strom[NEWLINE][ICON_BULLET][COLOR:110:150:255:255]Halbiert Bewegung[COLOR_REVERT] gegen Strom</German>
 		<Russian>[ICON_BULLET][COLOR:110:150:255:255]Движение по течению удваивает скорость перемещения[COLOR_REVERT][NEWLINE][ICON_BULLET][COLOR:110:150:255:255]Движение против течения вдвое замедляет скорость перемещения[COLOR_REVERT]</Russian>
-		<Hungarian>[ICON_BULLET]Dupla mozgás folyásirányban[NEWLINE][ICON_BULLET]Fele mozgás folyásiránnyal szemben</Hungarian>
+		<Hungarian>[ICON_BULLET][COLOR:110:150:255:255]Dupla mozgás[COLOR_REVERT] folyásirányban[NEWLINE][ICON_BULLET][COLOR:110:150:255:255]Fele mozgás[COLOR_REVERT] folyásiránnyal szemben</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TERRAIN_COASTAL_CITIES</Tag>
@@ -706,7 +706,7 @@
 		<Italian>[ICON_BULLET]%D1_Change%% di probabilità di ritirata in attacco</Italian>
 		<Spanish>[ICON_BULLET]%D1_Change%% a la probabilidad de retirarse en ataque</Spanish>
 		<Russian>[ICON_BULLET]%D1_Change%% [COLOR:110:150:255:255]к шансу выйти из боя[COLOR_REVERT] при атаке</Russian>
-		<Hungarian>[ICON_BULLET]%D1_Change%% Visszavonulási Esély Támadáskor</Hungarian>
+		<Hungarian>[ICON_BULLET]%D1_Change%% [COLOR:110:150:255:255]Visszavonulási Esély[COLOR_REVERT] Támadáskor</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PROMOTION_HEALS_EXTRA_TEXT</Tag>
@@ -1069,7 +1069,7 @@
 		<Italian>[ICON_BULLET]Probabilità di ritirata in attacco: %d1_Amount%%</Italian>
 		<Spanish>[ICON_BULLET]Probabilidad de retirarse en ataque: %d1_Amount%%</Spanish>
 		<Russian>[ICON_BULLET][COLOR:110:150:255:255]Шанс отступить при атаке:[COLOR_REVERT] %d1_Amount%%</Russian>
-		<Hungarian>[ICON_BULLET]Visszavonulási Esély Támadáskor: %d1_Amount%%</Hungarian>
+		<Hungarian>[ICON_BULLET][COLOR:110:150:255:255]Visszavonulási Esély Támadáskor:[COLOR_REVERT] %d1_Amount%%</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UNIT_WITHDRAWL_PROBABILITY</Tag>
@@ -1080,7 +1080,7 @@
 		<Italian>[ICON_BULLET]Può ritirarsi dal combattimento in attacco(%d1_Amount%% di probabilità)</Italian>
 		<Spanish>[ICON_BULLET]Puede retirarse del combate en ataque(probabilidad del %d1_Amount%%)</Spanish>
 		<Russian>[ICON_BULLET]Может [COLOR:110:150:255:255]выйти из боя[COLOR_REVERT] при атаке (шанс %d1_Amount%%)</Russian>
-		<Hungarian>[ICON_BULLET]Visszavonulhat csatából támadáskor (%d1_Amount%% esély)</Hungarian>
+		<Hungarian>[ICON_BULLET][COLOR:110:150:255:255]Visszavonulhat csatából[COLOR_REVERT] támadáskor (%d1_Amount%% esély)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UNIT_MOD_VS_TYPE</Tag>
@@ -1591,6 +1591,7 @@
 		<Italian>Disponibile a partire dal : %d1_Num</Italian>
 		<Spanish>Disponible a partir del : %d1_Num</Spanish>
 		<Russian>[COLOR:40:225:235:255]Доступен с :[COLOR_REVERT] %d1_Num</Russian>
+		<Hungarian>[COLOR:40:225:235:255]Elérhető ettől :[COLOR_REVERT] %d1_Num</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TIMELINE_OBSOLETE_FROM</Tag>
@@ -1601,6 +1602,7 @@
 		<Italian>Non più disponibile presso : %d1_Num</Italian>
 		<Spanish>Ya no está disponible en : %d1_Num</Spanish>
 		<Russian>[COLOR:255:150:50:255]Недоступен с :[COLOR_REVERT] %d1_Num</Russian>
+		<Hungarian>[COLOR:255:150:50:255]Már nem elérhető ettől :[COLOR_REVERT] %d1_Num</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PEDIA_MOVEMENT</Tag>
@@ -3465,7 +3467,7 @@
 		<Italian>Montagna</Italian>
 		<Spanish>Pico</Spanish>
 		<Russian>[COLOR_CAT_HILLS]Горы[COLOR_REVERT]</Russian>
-		<Hungarian>Hegység</Hungarian>
+		<Hungarian>[COLOR_CAT_HILLS]Hegység[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PLOT_HILLS</Tag>
@@ -3476,7 +3478,7 @@
 		<Italian>Colline/</Italian>
 		<Spanish>Colina/</Spanish>
 		<Russian>[COLOR_CAT_HILLS]Холмы[COLOR_REVERT]/</Russian>
-		<Hungarian>Dombság/</Hungarian>
+		<Hungarian>[COLOR_CAT_HILLS]Dombság[COLOR_REVERT]/</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PLOT_FRESH_WATER_LAKE</Tag>
@@ -3487,7 +3489,7 @@
 		<Italian>Lago d'acqua dolce</Italian>
 		<Spanish>Lago de agua dulce</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Пресноводное озеро[COLOR_REVERT]</Russian>
-		<Hungarian>Édesvizű Tó</Hungarian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Édesvizű Tó[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_PLOT_IMPASSABLE</Tag>
@@ -4188,7 +4190,7 @@
 		<Italian>Le tue forze sono sotto attacco (%s1_player)!</Italian>
 		<Spanish>Atacan a vuestras fuerzas (%s1_player).</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Наши войска атакованы %s1_player![COLOR_REVERT]</Russian>
-		<Hungarian>%s1_player megtámadta haderőidet!</Hungarian>
+		<Hungarian>[COLOR_WARNING_TEXT]%s1_player megtámadta haderőidet![COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_GIFTED_UNIT_TO_YOU</Tag>
@@ -4221,7 +4223,7 @@
 		<Italian>[NUM1:Un:Una] %s1_ImpName è [NUM1:stato sabotato:stata sabotata] - %s2_UnitName ([COLOR_HIGHLIGHT_TEXT]%s3_civ_adjective[COLOR_REVERT])!</Italian>
 		<Spanish>[NUM1:Un:Una:Unos:Unas] %s1_ImpName [NUM1:ha sido destruido:ha sido destruida:han sido destruidos:han sido destruidas] - %s2_UnitName ([COLOR_HIGHLIGHT_TEXT]%s3_civ_adjective[COLOR_REVERT]).</Spanish>
 		<Russian>%s1_ImpName [COLOR_WARNING_TEXT]уничтожена[COLOR_REVERT] [COLOR_HIGHLIGHT_TEXT]%s3_civ_adjective[COLOR_REVERT] %s2_UnitName!</Russian>
-		<Hungarian>Egy fosztogató [COLOR_HIGHLIGHT_TEXT]%s3_civ_adjective[COLOR_REVERT] %s2_UnitName egység megsemmisítette: %s1_ImpName!</Hungarian>
+		<Hungarian>Egy fosztogató [COLOR_HIGHLIGHT_TEXT]%s3_civ_adjective[COLOR_REVERT] %s2_UnitName egység [COLOR_WARNING_TEXT]megsemmisítette[COLOR_REVERT]: %s1_ImpName!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_ALARM_GOES_OFF</Tag>
@@ -12136,7 +12138,7 @@
 		<Italian>[NUM1:Il tuo:La tua] %s1_improvement è [NUM1:stato distrutto:stata distrutta]</Italian>
 		<Spanish>[NUM1:Vuestro:Vuestra:Vuestros:Vuestras] %s1_improvement [NUM1:ha quedado destruido:ha quedado destruida:han quedado destruidos:han quedado destruidas]</Spanish>
 		<Russian>Ваше %s1_improvement [COLOR_WARNING_TEXT]было уничтожено[COLOR_REVERT]</Russian>
-		<Hungarian>%s1_improvement fejlesztésed megsemmisült</Hungarian>
+		<Hungarian>%s1_improvement fejlesztésed [COLOR_WARNING_TEXT]megsemmisült[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_NUM_CITY_IMPROVEMENTS_DESTROYED</Tag>
@@ -12428,6 +12430,7 @@
 		<Portuguese>[ICON_BULLET]Controle Naval: Raio de %d1_Num lotes; Dedução do custo de movimento de outros navios -%d2_Num</Portuguese>
 		<German>[ICON_BULLET][COLOR:110:150:255:255]Seekontrolle:[COLOR_REVERT] Radius %d1_Num Felder; Bewegungskosten-Abzug bei anderen Schiffen -%d2_Num</German>
 		<Russian>[ICON_BULLET][COLOR:110:150:255:255]Зона контроля:[COLOR_REVERT] радиус — %d1_Num; увеличивает стоимость перемещения для других кораблей на %d2_Num</Russian>
+		<Hungarian>[ICON_BULLET][COLOR:110:150:255:255]Tengeri ellenőrzés:[COLOR_REVERT] Sugár: %d1_Num mező; más hajók mozgáspont-levonása: -%d2_Num</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UNIT_IS_SLAVE_SHIP</Tag>
@@ -12649,7 +12652,7 @@
 		<Italian>Le tue forze sono sotto attacco!</Italian>
 		<Spanish>Atacan a vuestras fuerzas.</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Ваши войска атакованы![COLOR_REVERT]</Russian>
-		<Hungarian>Csapatod támadás alatt áll!</Hungarian>
+		<Hungarian>[COLOR_WARNING_TEXT]Csapatod támadás alatt áll![COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_ADVANCED_START_POINTS</Tag>
@@ -12889,7 +12892,7 @@
 		<Italian>Dà un totale di %d1_Num di esperienza alle unità presenti nella stessa casella. Notice: Experience points are granted only once, even if the officer can be assigned to a unit multiple times.</Italian>
 		<Spanish>Da un total de %d1_Num de experiencia a las unidades en la misma casilla. Notice: Experience points are granted only once, even if the officer can be assigned to a unit multiple times.</Spanish>
 		<Russian>Дает %d1_Num [COLOR:40:225:235:255]очков опыта[COLOR_REVERT] юнитам на этой клетке. [COLOR:40:225:235:255]Очки опыта[COLOR_REVERT] начисляются только один раз; полученные при этом повышения остаются у офицера, а не у отряда.</Russian>
-		<Hungarian>Az ugyanazon a területen álló egységeknek összesen %d1_Num Tapasztalati Pontot ad. Notice: Experience points are granted only once, even if the officer can be assigned to a unit multiple times.</Hungarian>
+		<Hungarian>Az ugyanazon a területen álló egységeknek összesen %d1_Num [COLOR:40:225:235:255]Tapasztalati Pontot[COLOR_REVERT] ad. Figyelem: a [COLOR:40:225:235:255]Tapasztalati Pontok[COLOR_REVERT] csak egyszer járnak, akkor is, ha a tiszt többször is egységhez rendelhető.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UNIT_LEADER</Tag>
@@ -13124,7 +13127,7 @@
 		<French>Les guerriers en garnison à [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] admirent leur lieutenant pour sa bravoure.</French>
 		<German>Ein [COLOR_UNIT_TEXT]Mutiger Leutnant[COLOR_REVERT] gilt den in [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] stationierten Kämpfern als ein Vorbild an Tapferkeit und Manneszucht.</German>
 		<Russian>Воины в [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] уважают своего [COLOR_UNIT_TEXT]лейтенанта[COLOR_REVERT] за его храбрость.</Russian>
-		<Hungarian>[COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] katonái felnéznek Hadnagyukra a bátorsága miatt.</Hungarian>
+		<Hungarian>[COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] katonái felnéznek [COLOR_UNIT_TEXT]Bátor Hadnagyukra[COLOR_REVERT] a bátorsága miatt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_BL_BORN_SOMEWHERE</Tag>
@@ -13133,7 +13136,7 @@
 		<French>Dans une région lointaine, un jeune soldat se distingue comme un lieutenant courageux. </French>
 		<German>In einer fernen Gegend macht ein junger Soldat als [COLOR_UNIT_TEXT]Mutiger Leutnant[COLOR_REVERT] von sich reden.</German>
 		<Russian>В далеком крае молодой солдат стал известным [COLOR_UNIT_TEXT]храбрым лейтенантом[COLOR_REVERT].</Russian>
-		<Hungarian>Egy távoli vidéken egy fiatal katona bátor Hadnagyként szerez magának hírnevet.</Hungarian>
+		<Hungarian>Egy távoli vidéken egy fiatal katona [COLOR_UNIT_TEXT]Bátor Hadnagyként[COLOR_REVERT] szerez magának hírnevet.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_BL_BORN_FIELD</Tag>
@@ -13142,7 +13145,7 @@
 		<French>Lors des derniers combats un jeune soldat s'est distingué par sa bravoure face à l'ennemi. Il est maintenant reconnu comme un lieutenant courageux. </French>
 		<German>In der jüngsten Schlacht fiel ein junger Soldat über seine Feinde her wie der Wolf über die Lämmer. Er gilt nun allerorten als [COLOR_UNIT_TEXT]Mutiger Leutnant[COLOR_REVERT].</German>
 		<Russian>В недавнем сражении молодой воин бросался на своих врагов, как волк на ягнят. Теперь повсюду он известен как поистине [COLOR_UNIT_TEXT]храбрый лейтенант[COLOR_REVERT].</Russian>
-		<Hungarian>A legutóbbi csatában egy fiatal katona úgy esett neki ellenségeinek, mint farkas a bárányoknak. Most már mindenütt úgy ismerik, mint egy igazán bátor Hadnagyot.</Hungarian>
+		<Hungarian>A legutóbbi csatában egy fiatal katona úgy esett neki ellenségeinek, mint farkas a bárányoknak. Most már mindenütt úgy ismerik, mint egy igazán [COLOR_UNIT_TEXT]Bátor Hadnagyot[COLOR_REVERT].</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_CC_BORN</Tag>
@@ -13151,7 +13154,7 @@
 		<French>Les marins rattachés à  [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] respectent leur capitaine pour son sens tactique et son commandement.</French>
 		<German>Ein [COLOR_UNIT_TEXT]Fähiger Kapitän[COLOR_REVERT] gilt den in [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] stationierten Kämpfern als ein Vorbild an Fähigkeit und Schläue.</German>
 		<Russian>Воины в [COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] уважают своего [COLOR_UNIT_TEXT]капитана[COLOR_REVERT] за его умелое руководство и знания тактики.</Russian>
-		<Hungarian>[COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] tengerészei tisztelik a Kapitányukat a vezetési és taktikái képességeiért.</Hungarian>
+		<Hungarian>[COLOR_SELECTED_TEXT]%s1_CityName[COLOR_REVERT] tengerészei tisztelik a [COLOR_UNIT_TEXT]Rátermett Kapitányukat[COLOR_REVERT] a vezetési és taktikái képességeiért.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_CC_BORN_SOMEWHERE</Tag>
@@ -13160,7 +13163,7 @@
 		<French>Dans une région lointaine, un jeune marin se fait un nom comme capitaine capable. </French>
 		<German>In einer fernen Gegend macht ein junger Seemann als [COLOR_UNIT_TEXT]Fähiger Kapitän[COLOR_REVERT] von sich reden.</German>
 		<Russian>Люди говорят, где-то далеко молодой моряк смог стать [COLOR_UNIT_TEXT]умелым капитаном[COLOR_REVERT].</Russian>
-		<Hungarian>Egy távoli vidéken egy fiatal tengerész tehetséges Kapitányként szerez magának hírnevet.</Hungarian>
+		<Hungarian>Egy távoli vidéken egy fiatal tengerész [COLOR_UNIT_TEXT]Rátermett Kapitányként[COLOR_REVERT] szerez magának hírnevet.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_CC_BORN_FIELD</Tag>
@@ -13169,7 +13172,7 @@
 		<French>Lors de la dernière bataille navale un jeune capitaine a mené son équipage contre l'ennemi comme un requin dans un banc de thons. Il est reconnu de tous comme un commandant vraiment capable. </French>
 		<German>In der jüngsten Seeschlacht fiel ein junger Seemann und seine Mannschaft über seine Feinde her wie der Hai über Thunfische. Er gilt nun allerorten als [COLOR_UNIT_TEXT]Fähiger Kapitän[COLOR_REVERT].</German>
 		<Russian>В недавнем морском сражении молодой командер, искусно управляя своим кораблём, нанёс противнику серьёзный ушерб. Теперь повсюду его знают как действительно [COLOR_UNIT_TEXT]способного капитана[COLOR_REVERT].</Russian>
-		<Hungarian>A legutóbbi tengeri csatában egy fiatal kapitány úgy vezette legénységét az ellenség ellen, mint a vad cápa. Most már mindenütt úgy ismerik, mint igazán rátermett Parancsnokot.</Hungarian>
+		<Hungarian>A legutóbbi tengeri csatában egy fiatal kapitány úgy vezette legénységét az ellenség ellen, mint a vad cápa. Most már mindenütt úgy ismerik, mint igazán [COLOR_UNIT_TEXT]Rátermett Kapitányt[COLOR_REVERT].</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TRAIT_GREAT_GENERAL_MODIFIER</Tag>
@@ -13948,7 +13951,7 @@
 		<Italian>(Attacco da terreno: %D1%%)</Italian>
 		<Spanish>(Ataque a terreno: %D1%%)</Spanish>
 		<Russian>([COLOR:110:150:255:255]Атака на местности :[COLOR_REVERT] %D1%%)</Russian>
-		<Hungarian>(Terep Támadás: %D1%%)</Hungarian>
+		<Hungarian>([COLOR:110:150:255:255]Terep Támadás:[COLOR_REVERT] %D1%%)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMBAT_MESSAGE_TERRAIN</Tag>
@@ -13959,7 +13962,7 @@
 		<Italian>(Difesa da terreno : %d1%%)</Italian>
 		<Spanish>(Defender terreno : %d1%%)</Spanish>
 		<Russian>([COLOR:110:150:255:255]Защита на местности :[COLOR_REVERT] %D1%%)</Russian>
-		<Hungarian>(Terep védelem : %D1%%)</Hungarian>
+		<Hungarian>([COLOR:110:150:255:255]Terep védelem :[COLOR_REVERT] %D1%%)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_COMBAT_MESSAGE_CLASS_RIVER_ATTACK</Tag>
@@ -14177,7 +14180,7 @@
 		<Italian>Difendendo, la tua unità %s1_UnitName è stata distrutta dall'unità nemica %s2_EnUName!</Italian>
 		<Spanish>Mientras se [NUM1:defendía:defendía:defendían:defendían], [NUM1:vuestro:vuestra:vuestros:vuestras] %s1_UnitName [NUM1:ha sido destruido:ha sido destruida:han sido destruidos:han sido destruidas] por [NUM2:un:una:unos:unas] %s2_EnUName.</Spanish>
 		<Russian>[COLOR_WARNING_TEXT]Плохие новости, Милорд! [COLOR_REVERT]Наш оборонявшийся [COLOR_UNIT_TEXT]%s1_UnitName[COLOR_REVERT] [COLOR_WARNING_TEXT]был уничтожен[COLOR_REVERT] вражеским [COLOR_WARNING_TEXT]%s2_EnUName[COLOR_REVERT]!</Russian>
-		<Hungarian>[COLOR_WARNING_TEXT]Rossz hírek, Uram! [COLOR_REVERT]Védekezés közben [COLOR_UNIT_TEXT]%s1_UnitName[COLOR_REVERT] egységedet egy ellenséges [COLOR_WARNING_TEXT]%s2_EnUName[COLOR_REVERT] megsemmisítette!</Hungarian>
+		<Hungarian>[COLOR_WARNING_TEXT]Rossz hírek, Uram! [COLOR_REVERT]Védekezés közben [COLOR_UNIT_TEXT]%s1_UnitName[COLOR_REVERT] egységedet egy ellenséges [COLOR_WARNING_TEXT]%s2_EnUName[COLOR_REVERT] [COLOR_WARNING_TEXT]megsemmisítette[COLOR_REVERT]!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MISC_YOU_UNIT_WITHDRAW</Tag>
@@ -14257,17 +14260,20 @@
 		<English>The emancipation of slaves has caused [COLOR_WARNING_TEXT]unrest[COLOR_REVERT] in %s1.</English>
 		<German>Die Freilassung von Sklaven hat in %s1 [COLOR_WARNING_TEXT]Unruhe[COLOR_REVERT] ausgelöst.</German>
 		<Russian>Освобождение рабов вызвало [COLOR_WARNING_TEXT]волнения[COLOR_REVERT] в городе %s1.</Russian>
+		<Hungarian>A rabszolgák felszabadítása [COLOR_WARNING_TEXT]zavargást[COLOR_REVERT] okozott itt: %s1.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UNIT_HELP_COMMANDED_BY</Tag>
 		<English>Unit is [COLOR:110:150:255:255]commanded by[COLOR_REVERT] </English>
 		<German>Einheit wird [COLOR:110:150:255:255]kommandiert von[COLOR_REVERT] </German>
 		<Russian>Командование подразделением осуществляет </Russian>
+		<Hungarian>Az egység [COLOR:110:150:255:255]parancsnoka:[COLOR_REVERT] </Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_ACTION_ATTACH_LEADER</Tag>
 		<English>Assigns this [COLOR:110:150:255:255]commander[COLOR_REVERT] to an eligible unit. The [COLOR:110:150:255:255]commander[COLOR_REVERT] can later be detached from the unit.</English>
 		<German>Der [COLOR:110:150:255:255]Befehlshaber[COLOR_REVERT] wird einer geeigneten Einheit zugeteilt und kann später wieder von ihr abkommandiert werden.</German>
 		<Russian>Назначает этого [COLOR:110:150:255:255]командира[COLOR_REVERT] в выбранный отряд. Впоследствии [COLOR:110:150:255:255]командира[COLOR_REVERT] можно будет убрать из отряда.</Russian>
+		<Hungarian>Egy alkalmas egységhez rendeli ezt a [COLOR:110:150:255:255]parancsnokot[COLOR_REVERT]. A [COLOR:110:150:255:255]parancsnok[COLOR_REVERT] később leválasztható az egységről.</Hungarian>
 	</TEXT>
 </Civ4GameText>

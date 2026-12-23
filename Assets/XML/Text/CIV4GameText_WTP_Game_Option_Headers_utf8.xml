@@ -10,6 +10,7 @@
 		<Spanish>---------- Mundo ----------</Spanish>
 		<Portuguese>---------- Mundo ----------</Portuguese>
 		<Russian>---------- Мир ----------</Russian>
+		<Hungarian>---------- Világ ----------</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_HEADER_RULES</Tag>
@@ -20,6 +21,7 @@
 		<Spanish>---------- Reglas ----------</Spanish>
 		<Portuguese>---------- Regras ----------</Portuguese>
 		<Russian>---------- Правила ----------</Russian>
+		<Hungarian>---------- Szabályok ----------</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_HEADER_INTERFACE</Tag>
@@ -30,6 +32,7 @@
 		<Spanish>---------- Interfaz ----------</Spanish>
 		<Portuguese>---------- Interface ----------</Portuguese>
 		<Russian>---------- Интерфейс ----------</Russian>
+		<Hungarian>---------- Kezelőfelület ----------</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_HEADER_LEGACY</Tag>
@@ -40,6 +43,7 @@
 		<Spanish>---------- Reglas antiguas (sin soporte oficial) ----------</Spanish>
 		<Portuguese>---------- Regras antigas (sem suporte oficial) ----------</Portuguese>
 		<Russian>---------- Старые правила (официально не поддерживаются) ----------</Russian>
+		<Hungarian>---------- Régi szabályok (hivatalosan nem támogatott) ----------</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_HEADER_LEGACY_HELP</Tag>
@@ -50,6 +54,7 @@
 		<Spanish>Encabezado de las opciones siguientes, que recuperan reglas antiguas. El uso de las reglas antiguas no tiene soporte oficial: ya no se equilibran ni se prueban, y es posible que los errores que surjan con ellas no se corrijan. El encabezado en sí no tiene ningún efecto y no se puede activar.</Spanish>
 		<Portuguese>Título das opções seguintes, que trazem de volta regras antigas. O uso das regras antigas não tem suporte oficial: elas não são mais balanceadas nem testadas, e erros que ocorram com elas podem não ser corrigidos. O título em si não tem efeito e não pode ser ativado.</Portuguese>
 		<Russian>Заголовок следующих настроек, которые возвращают старые правила. Использование старых правил официально не поддерживается: они больше не балансируются и не тестируются, а ошибки, возникающие с ними, могут не исправляться. Сам заголовок не имеет эффекта и не может быть включён.</Russian>
+		<Hungarian>Az alábbi, régi szabályokat visszahozó beállítások fejléce. A régi szabályok használata hivatalosan nem támogatott: egyensúlyukat már nem hangoljuk, nem teszteljük, és a velük előforduló hibákat lehet, hogy nem javítjuk ki. Magának a fejlécnek nincs hatása, és nem kapcsolható be.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_HEADER_AI</Tag>
@@ -60,6 +65,7 @@
 		<Spanish>---------- IA ----------</Spanish>
 		<Portuguese>---------- IA ----------</Portuguese>
 		<Russian>---------- ИИ ----------</Russian>
+		<Hungarian>---------- MI ----------</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_HEADER_HELP</Tag>
@@ -70,5 +76,6 @@
 		<Spanish>Encabezado de las opciones siguientes. No tiene ningún efecto y no se puede activar.</Spanish>
 		<Portuguese>Título das opções seguintes. Não tem efeito e não pode ser ativado.</Portuguese>
 		<Russian>Заголовок следующих настроек. Не имеет эффекта и не может быть включён.</Russian>
+		<Hungarian>Az alábbi beállítások fejléce. Nincs hatása, és nem kapcsolható be.</Hungarian>
 	</TEXT>
 </Civ4GameText>

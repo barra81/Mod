@@ -30,6 +30,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_TERRAIN]Руины[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_TERRAIN]Romok[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_CITY_RUINS_PEDIA</Tag>
@@ -68,6 +69,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Фруктовая плантация[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Gyümölcsültetvény[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_FRUIT_PLANTATION_PEDIA</Tag>
@@ -106,6 +108,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Большая фруктовая плантация[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Nagy Gyümölcsültetvény[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_FRUIT_PLANTATION_PEDIA</Tag>
@@ -144,6 +147,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Лагерь сборщиков[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Begyűjtőhely[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_COLLECTORS_POST_PEDIA</Tag>
@@ -182,6 +186,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Хранилище сборщиков[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Begyűjtőtelep[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_COLLECTORS_DEPOT_PEDIA</Tag>
@@ -220,6 +225,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Лагерь плантаторов[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Ültetvényes Állomás[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_COLLECTORS_POST2_PEDIA</Tag>
@@ -258,6 +264,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Хранилище плантаторов[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Ültetvényes Telep[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_COLLECTORS_DEPOT2_PEDIA</Tag>
@@ -296,6 +303,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Ферма[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Farm[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_FARM_PEDIA</Tag>
@@ -334,6 +342,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Большая ферма[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Nagy Farm[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_FARM_PEDIA</Tag>
@@ -358,6 +367,7 @@
 		</German>
 		<French>Moulin àvent</French>
 		<Russian>[COLOR_CAT_FOOD]Ветряк[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Szélmalom[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_WIND_MILL_PEDIA</Tag>
@@ -382,6 +392,7 @@
 		</German>
 		<French>Bas-fourneaux</French>
 		<Russian>[COLOR_CAT_PROD]Железная мельница[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Vashámor[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_IRON_MILL_PEDIA</Tag>
@@ -406,6 +417,7 @@
 		</German>
 		<French>Dépôt d'approvisionnement</French>
 		<Russian>[COLOR_CAT_MILITARY]Склад припасов[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Ellátóraktár[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_SUPPLY_DEPOT_PEDIA</Tag>
@@ -430,6 +442,7 @@
 		</German>
 		<French>Grand dépôt d'approvisionnement</French>
 		<Russian>[COLOR_CAT_MILITARY]Большой склад припасов[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Nagy Ellátóraktár[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_SUPPLY_DEPOT_PEDIA</Tag>
@@ -454,6 +467,7 @@
 		</German>
 		<French>Canal</French>
 		<Russian>[COLOR_CAT_GOLD]Канал[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Csatorna[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_CANAL_PEDIA</Tag>
@@ -472,6 +486,7 @@
 		</German>
 		<French>Canal profond</French>
 		<Russian>Глубокий канал</Russian>
+		<Hungarian>Mély Csatorna</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_DEEP_CANAL_PEDIA</Tag>
@@ -479,6 +494,7 @@
 		<French>[BOLD]Stratégie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Les canaux profonds[COLOR_REVERT] sont construits en améliorant un [LINK=IMPROVEMENT_CANAL]canal[\LINK] existant. Ils permettent aux navires capables de naviguer sur les lacs, comme les sloops, les goélettes et les navires de contrebande, de passer à travers, en plus de tous les navires pouvant utiliser les canaux réguliers. Cela permet d'acheminer des navires depuis l'Europe vers les lacs et rivières intérieurs. Les canaux profonds suivent le même barème de coûts que les canaux réguliers (jusqu'à 4x). Les unités terrestres et navales peuvent combattre sur les tuiles de canaux profonds.[PARAGRAPH:2][BOLD]Contexte :[\BOLD][PARAGRAPH:1]À mesure que les colonies s'étendaient vers l'intérieur des terres, le besoin de voies navigables plus profondes augmentait. Les canaux maritimes capables d'accueillir de plus grands navires étaient des merveilles d'ingénierie de l'ère coloniale, reliant les lacs navigables aux réseaux commerciaux côtiers.</French>
 		<German>[BOLD]Strategie :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Tiefe Kanäle[COLOR_REVERT] werden durch das Ausbauen eines bestehenden [LINK=IMPROVEMENT_CANAL]Kanals[\LINK] gebaut. Sie ermöglichen es Schiffen, die auf Seen fahren können, wie Schaluppen, Schoner und Schmugglerschiffe, zusätzlich zu allen Schiffen, die reguläre Kanäle nutzen können, hindurchzufahren. Dies ermöglicht es, Schiffe von Europa zu Binnenseen und Flüssen zu leiten. Tiefe Kanäle folgen derselben Kostenstaffel wie reguläre Kanäle (bis zu 4x). Sowohl Land- als auch Seeeinheiten können auf tiefen Kanalfeldern kämpfen.[PARAGRAPH:2][BOLD]Hintergrund :[\BOLD][PARAGRAPH:1]Mit der Ausdehnung der Kolonien ins Landesinnere wuchs der Bedarf an tieferen Wasserstraßen. Schiffskanäle, die größere Schiffe aufnehmen konnten, waren Ingenieurswunder der Kolonialzeit, die befahrbare Seen mit Küstenhandelsnetzen verbanden.</German>
 		<Russian>[BOLD]Стратегия :[\BOLD][PARAGRAPH:1][COLOR_HIGHLIGHT_TEXT]Глубокие каналы[COLOR_REVERT] строятся путём улучшения существующего [LINK=IMPROVEMENT_CANAL]канала[\LINK]. Они пропускают озёрные суда, такие как шлюпы, шхуны и контрабандистские корабли, а также все суда, которые могут ходить по обычным каналам. Это позволяет проводить корабли из Европы к внутренним озёрам и рекам. Для глубоких каналов действует та же шкала стоимости цепочки, что и для обычных (до 4x). На участках глубокого канала могут сражаться и сухопутные, и морские юниты.[PARAGRAPH:2][BOLD]История :[\BOLD][PARAGRAPH:1]По мере продвижения колоний вглубь материка росла потребность в более глубоких водных путях. Судоходные каналы для крупных судов были инженерным чудом колониальной эпохи: они соединяли судоходные озёра с прибрежными торговыми сетями и открывали новые рубежи для торговли и заселения.</Russian>
+		<Hungarian>[BOLD]Stratégia :[\BOLD][PARAGRAPH:1]A [COLOR_HIGHLIGHT_TEXT]mély csatornák[COLOR_REVERT] egy meglévő [LINK=IMPROVEMENT_CANAL]csatorna[\LINK] fejlesztésével épülnek. A közönséges csatornákat használó hajók mellett a tavakon is közlekedő hajókat, például a szlúpokat, a szkúnereket és a csempészhajókat is átengedik. Így Európából a szárazföld belsejében lévő tavakra és folyókra is eljuthatnak a hajók. A mély csatornák láncának költsége ugyanúgy nő, mint a közönséges csatornáké (legfeljebb 4-szeresére). Szárazföldi és tengeri egységek egyaránt harcolhatnak a mély csatornák mezőin.[PARAGRAPH:2][BOLD]Háttér :[\BOLD][PARAGRAPH:1]Ahogy a gyarmati települések a szárazföld belseje felé terjeszkedtek, egyre nagyobb szükség lett mélyebb vízi utakra. A nagyobb hajókat is befogadó csatornák a gyarmati kor mérnöki csodái voltak: a hajózható tavakat a parti kereskedelmi hálózatokkal kötötték össze, és új távlatokat nyitottak a kereskedelem és a letelepedés előtt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_FORT</Tag>
@@ -510,6 +526,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Форт[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Erőd[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_FORT_PEDIA</Tag>
@@ -548,6 +565,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_MILITARY]Большой форт[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_MILITARY]Nagy Erőd[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_FORT_PEDIA</Tag>
@@ -593,6 +611,7 @@
 			<Plural>1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_RESEARCH]Древние руины[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_RESEARCH]Ősi Romok[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_GOODY_HUT2_PEDIA</Tag>
@@ -631,6 +650,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_RESEARCH]Обломки корабля[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_RESEARCH]Hajóroncsok[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_GOODY_HUT3_PEDIA</Tag>
@@ -669,6 +689,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_RESEARCH]Кораблекрушение[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_RESEARCH]Hajóroncs[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_GOODY_HUT4_PEDIA</Tag>
@@ -707,6 +728,7 @@
 			<Plural>1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_RESEARCH]Лагерь с костром[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_RESEARCH]Tábortűz[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_GOODY_HUT5_PEDIA</Tag>
@@ -731,6 +753,7 @@
 		</German>
 		<French>Camps des maraudeurs</French>
 		<Russian>[COLOR_WARNING_TEXT]Лагерь разбойников[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Fosztogatók Tábora[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_GOODY_HUT6_PEDIA</Tag>
@@ -755,6 +778,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_WARNING_TEXT]Логово животных[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Állatodú[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_GOODY_HUT7_PEDIA</Tag>
@@ -779,6 +803,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_WARNING_TEXT]Деревня враждебных индейцев[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_WARNING_TEXT]Ellenséges Indián Falu[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_GOODY_HUT8_PEDIA</Tag>
@@ -816,6 +841,7 @@
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
+		<Hungarian>[COLOR_CAT_TERRAIN]Megművelt föld[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LAND_WORKED_PEDIA</Tag>
@@ -850,6 +876,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Домик лесорубов[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Vadászkunyhó[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LODGE_PEDIA</Tag>
@@ -888,6 +915,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Лагерь лесорубов[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Favágótábor[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LUMBERJACK_CAMP_PEDIA</Tag>
@@ -926,6 +954,7 @@
 			<Plural>1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Лесопилка[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Fűrészmalom[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LUMBERMILL_PEDIA</Tag>
@@ -964,6 +993,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Шахта[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Bánya[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_MINE_PEDIA</Tag>
@@ -1002,6 +1032,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Большая шахта[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Nagy Bánya[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_DEEP_MINE_PEDIA</Tag>
@@ -1040,6 +1071,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_RESEARCH]Монастырь[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_RESEARCH]Kolostor[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_MONASTERY_PEDIA</Tag>
@@ -1078,6 +1110,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_RESEARCH]Большой монастырь[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_RESEARCH]Nagy Kolostor[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_MONASTERY_PEDIA</Tag>
@@ -1116,6 +1149,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Пастбище[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Legelő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_PASTURE_PEDIA</Tag>
@@ -1140,6 +1174,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Загон для скота[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Karám[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_PEN_PEDIA</Tag>
@@ -1164,6 +1199,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Большой загон для скота[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Nagy Karám[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_PEN_PEDIA</Tag>
@@ -1202,6 +1238,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Большое пастбище[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Nagy Legelő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_PASTURE_PEDIA</Tag>
@@ -1228,6 +1265,7 @@
 		<Italian>Piantagione</Italian>
 		<Spanish>Plantacion</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Плантация[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Ültetvény[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_PLANTATION_PEDIA</Tag>
@@ -1266,6 +1304,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Большая плантация[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Nagy Ültetvény[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_PLANTATION_PEDIA</Tag>
@@ -1304,6 +1343,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Каменоломня[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Kőfejtő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_QUARRY_PEDIA</Tag>
@@ -1342,6 +1382,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Большая каменоломня[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Nagy Kőfejtő[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_QUARRY_PEDIA</Tag>
@@ -1380,6 +1421,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Домик охотника[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Prémvadászkunyhó[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_TRAPPER_HUT_PEDIA</Tag>
@@ -1418,6 +1460,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_GOLD]Лагерь охотников[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Prémvadásztábor[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_TRAPPER_CAMP_PEDIA</Tag>
@@ -1456,6 +1499,7 @@
 			<Plural>0:1</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Виноградник[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Szőlőskert[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_VINEYARD_PEDIA</Tag>
@@ -1496,6 +1540,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_FOOD]Старый виноградник[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Érett Szőlőskert[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_VINEYARD_PEDIA</Tag>
@@ -1535,6 +1580,7 @@
 			<Gender>Female</Gender>
 			<Plural>0:1</Plural>
 		</Spanish>
+		<Hungarian>[COLOR_CAT_TERRAIN]Vízmű[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_WATER_WORKED_PEDIA</Tag>
@@ -1559,6 +1605,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_GOLD]Речная паромная переправа[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Folyami Kompállomás[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_RAFT_STATION_PEDIA</Tag>
@@ -1574,6 +1621,7 @@
 		<French>[ICON_BULLET]Permet à toutes les unités terrestres de traverser [LINK=TERRAIN_LARGE_RIVERS]grands fleuves[\LINK]</French>
 		<German>[ICON_BULLET]Erlaubt es allen Landeinheiten einen [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]Großen Fluss[\LINK][COLOR_REVERT] zu überqueren.</German>
 		<Russian>[ICON_BULLET]Позволяет всем сухопутным юнитам пересекать [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]большие реки[\LINK][COLOR_REVERT]</Russian>
+		<Hungarian>[ICON_BULLET]Minden szárazföldi egység számára lehetővé teszi az átkelést: [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]nagy folyók[\LINK][COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_IS_CANAL</Tag>
@@ -1581,6 +1629,7 @@
 		<French>[ICON_BULLET]Peut être construit à côté de [COLOR_UNIT_TEXT]parcelles d'eau[COLOR_REVERT] ou à côté d'un canal existant [NEWLINE][ICON_BULLET]Permet aux [COLOR_UNIT_TEXT]navires côtiers[COLOR_REVERT] et aux [COLOR_UNIT_TEXT]bateaux de pêche[COLOR_REVERT] de traverser des [COLOR_HIGHLIGHT_TEXT]tuiles terrestres[COLOR_REVERT] [NEWLINE][ICON_BULLET]Peut être amélioré en [COLOR_UNIT_TEXT]canal profond[COLOR_REVERT]</French>
 		<German>[ICON_BULLET]Kann angrenzend an [COLOR_UNIT_TEXT]Wassergeländefelder[COLOR_REVERT] oder an einen bestehenden Kanal gebaut werden [NEWLINE][ICON_BULLET]Erlaubt [COLOR_UNIT_TEXT]Küstenschiffen[COLOR_REVERT] und [COLOR_UNIT_TEXT]Fischerbooten[COLOR_REVERT] die Durchfahrt über [COLOR_HIGHLIGHT_TEXT]Land[COLOR_REVERT] [NEWLINE][ICON_BULLET]Kann zu einem [COLOR_UNIT_TEXT]tiefen Kanal[COLOR_REVERT] ausgebaut werden</German>
 		<Russian>[ICON_BULLET]Можно построить рядом с [COLOR_UNIT_TEXT]водными участками[COLOR_REVERT] или рядом с существующим каналом [NEWLINE][ICON_BULLET]Позволяет [COLOR_UNIT_TEXT]прибрежным судам[COLOR_REVERT] и [COLOR_UNIT_TEXT]рыбацким лодкам[COLOR_REVERT] пересекать [COLOR_HIGHLIGHT_TEXT]плитки суши[COLOR_REVERT] [NEWLINE][ICON_BULLET]Можно улучшить до [COLOR_UNIT_TEXT]глубокого канала[COLOR_REVERT]</Russian>
+		<Hungarian>[ICON_BULLET]Építhető [COLOR_UNIT_TEXT]vízi mezők[COLOR_REVERT] vagy egy meglévő csatorna mellett [NEWLINE][ICON_BULLET]Lehetővé teszi, hogy a [COLOR_UNIT_TEXT]parti hajók[COLOR_REVERT] és a [COLOR_UNIT_TEXT]halászhajók[COLOR_REVERT] átkeljenek a [COLOR_HIGHLIGHT_TEXT]szárazföldi mezőkön[COLOR_REVERT] [NEWLINE][ICON_BULLET][COLOR_UNIT_TEXT]Mély csatornává[COLOR_REVERT] fejleszthető</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_IS_DEEP_CANAL</Tag>
@@ -1588,6 +1637,7 @@
 		<French>[ICON_BULLET]Construit en améliorant un [COLOR_UNIT_TEXT]canal[COLOR_REVERT] existant [NEWLINE][ICON_BULLET]Permet aux [COLOR_UNIT_TEXT]navires capables de naviguer sur les lacs[COLOR_REVERT] (sloops, goélettes, etc.) de traverser des [COLOR_HIGHLIGHT_TEXT]tuiles terrestres[COLOR_REVERT] [NEWLINE][ICON_BULLET]Connecte les plans d'eau pour le routage Europe-lac</French>
 		<German>[ICON_BULLET]Wird durch Ausbau eines bestehenden [COLOR_UNIT_TEXT]Kanals[COLOR_REVERT] gebaut [NEWLINE][ICON_BULLET]Erlaubt [COLOR_UNIT_TEXT]seefähigen Schiffen[COLOR_REVERT] (Schaluppen, Schoner, etc.) die Durchfahrt über [COLOR_HIGHLIGHT_TEXT]Land[COLOR_REVERT] [NEWLINE][ICON_BULLET]Verbindet Gewässer für Europa-See-Routen</German>
 		<Russian>[ICON_BULLET]Строится путём улучшения существующего [COLOR_UNIT_TEXT]канала[COLOR_REVERT] [NEWLINE][ICON_BULLET]Позволяет [COLOR_UNIT_TEXT]озёрным судам[COLOR_REVERT] (шлюпы, шхуны и т.д.) пересекать [COLOR_HIGHLIGHT_TEXT]плитки суши[COLOR_REVERT] [NEWLINE][ICON_BULLET]Соединяет водоёмы для маршрутов Европа-озеро</Russian>
+		<Hungarian>[ICON_BULLET]Egy meglévő [COLOR_UNIT_TEXT]csatorna[COLOR_REVERT] fejlesztésével épül [NEWLINE][ICON_BULLET]Lehetővé teszi, hogy a [COLOR_UNIT_TEXT]tavakon közlekedő hajók[COLOR_REVERT] (szlúpok, szkúnerek stb.) átkeljenek a [COLOR_HIGHLIGHT_TEXT]szárazföldi mezőkön[COLOR_REVERT] [NEWLINE][ICON_BULLET]Vizeket köt össze az Európa és a tavak közti útvonalakhoz</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_FISHING_NETS</Tag>
@@ -1605,6 +1655,7 @@
 			<Plural>1</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Рыболовные сети[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Halászháló[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_FISHING_NETS_PEDIA</Tag>
@@ -1628,6 +1679,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_FOOD]Охотничье укрытие[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_FOOD]Vadászles[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_HUNTERS_STAGE_PEDIA</Tag>
@@ -1651,6 +1703,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_GOLD]Соляной рудник[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Sólepárló[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_SALINA_PEDIA</Tag>
@@ -1675,6 +1728,7 @@
 			<Plural>0</Plural>
 		</German>
 		<Russian>[COLOR_CAT_GOLD]Большой соляной рудник[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_GOLD]Nagy Sólepárló[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_LARGE_SALINA_PEDIA</Tag>
@@ -1690,6 +1744,7 @@
 		<French>[ICON_BULLET]Ne peut être construit que sur[LINK=TERRAIN_LARGE_RIVERS]large rivers[\LINK]</French>
 		<German>[ICON_BULLET]Kann nur auf [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]Großen Flüssen[\LINK][COLOR_REVERT] gebaut werden.</German>
 		<Russian>[ICON_BULLET]Можно строить только на [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]больших реках[\LINK][COLOR_REVERT]</Russian>
+		<Hungarian>[ICON_BULLET]Csak itt építhető: [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]nagy folyók[\LINK][COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_BUILD_ONLY_LAKE</Tag>
@@ -1698,18 +1753,21 @@
 		<French>[ICON_BULLET]Ne peut être construit que sur les [LINK=TERRAIN_LAKE]lacs d'eau douce[\LINK], les [LINK=TERRAIN_ICE_LAKE]lacs de glace[\LINK], les [LINK=TERRAIN_ICE_LAKE]côtes[\LINK] ou les [LINK=TERRAIN_ICE_LAKE]côtes peu profondes[\LINK].</French>
 		<German>[ICON_BULLET]Kann nur auf [COLOR:215:200:150:255][LINK=TERRAIN_LAKE]Süßwassersee[\LINK][COLOR_REVERT], [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]Eisseen[\LINK][COLOR_REVERT], [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]Küsten[\LINK][COLOR_REVERT] oderr [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]flachen Küsten[\LINK][COLOR_REVERT] gebaut werden.</German>
 		<Russian>[ICON_BULLET]Можно строить только на [COLOR:215:200:150:255][LINK=TERRAIN_LAKE]пресноводном[\LINK][COLOR_REVERT] или [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]замёрзшем[\LINK][COLOR_REVERT] озёрах.</Russian>
+		<Hungarian>[ICON_BULLET]Csak itt építhető: [COLOR:215:200:150:255][LINK=TERRAIN_LAKE]édesvizű tavak[\LINK][COLOR_REVERT] vagy [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]jeges tavak[\LINK][COLOR_REVERT].</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_BUILD_ONLY_SALTWATER</Tag>
 		<English>[ICON_BULLET]Can only be built on [COLOR:215:200:150:255][LINK=TERRAIN_SHALLOW_COAST]shallow coasts[\LINK][COLOR_REVERT], [COLOR:215:200:150:255][LINK=TERRAIN_COAST]coasts[\LINK][COLOR_REVERT], or [COLOR:215:200:150:255][LINK=TERRAIN_OCEAN]ocean[\LINK][COLOR_REVERT].</English>
 		<Portuguese>[ICON_BULLET]Só pode ser construído em [LINK=TERRAIN_SHALLOW_COAST]costas rasas[\LINK], [LINK=TERRAIN_COAST]costas[\LINK] ou [LINK=TERRAIN_OCEAN]oceano[\LINK].</Portuguese>
 		<Russian>[ICON_BULLET]Можно строить только на [COLOR:215:200:150:255][LINK=TERRAIN_COAST]побережье[\LINK][COLOR_REVERT], [COLOR:215:200:150:255][LINK=TERRAIN_SHALLOW_COAST]мелководье[\LINK][COLOR_REVERT] или в [COLOR:215:200:150:255][LINK=TERRAIN_OCEAN]океане[\LINK][COLOR_REVERT].</Russian>
+		<Hungarian>[ICON_BULLET]Csak itt építhető: [COLOR:215:200:150:255][LINK=TERRAIN_SHALLOW_COAST]sekély partvidék[\LINK][COLOR_REVERT], [COLOR:215:200:150:255][LINK=TERRAIN_COAST]partvidék[\LINK][COLOR_REVERT] vagy [COLOR:215:200:150:255][LINK=TERRAIN_OCEAN]óceán[\LINK][COLOR_REVERT].</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_BUILD_ONLY_FRESHWATER</Tag>
 		<English>[ICON_BULLET]Can only be built on [COLOR:215:200:150:255][LINK=TERRAIN_LAKE]fresh water lakes[\LINK][COLOR_REVERT], [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]ice lakes[\LINK][COLOR_REVERT], or [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]large rivers[\LINK][COLOR_REVERT].</English>
 		<Portuguese>[ICON_BULLET]Só pode ser construído em [LINK=TERRAIN_LAKE]lagos de água doce[\LINK], [LINK=TERRAIN_ICE_LAKE]lagos de gelo[\LINK] ou [LINK=TERRAIN_LARGE_RIVERS]rios grandes[\LINK].</Portuguese>
 		<Russian>[ICON_BULLET]Можно строить только на [COLOR:215:200:150:255][LINK=TERRAIN_LAKE]пресноводном[\LINK][COLOR_REVERT] и [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]замёрзшем[\LINK][COLOR_REVERT] озёрах или на [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]больших реках[\LINK][COLOR_REVERT].</Russian>
+		<Hungarian>[ICON_BULLET]Csak itt építhető: [COLOR:215:200:150:255][LINK=TERRAIN_LAKE]édesvizű tavak[\LINK][COLOR_REVERT], [COLOR:215:200:150:255][LINK=TERRAIN_ICE_LAKE]jeges tavak[\LINK][COLOR_REVERT] vagy [COLOR:215:200:150:255][LINK=TERRAIN_LARGE_RIVERS]nagy folyók[\LINK][COLOR_REVERT].</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GOODY_FOR_SPAWNING_UNITS</Tag>
@@ -1773,6 +1831,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Глиняный карьер[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Agyaggödör[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_CLAY_PIT_PEDIA</Tag>
@@ -1811,6 +1870,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Открытый глиняный рудник[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Külszíni Agyagbánya[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_OPEN_CLAY_MINE_PEDIA</Tag>
@@ -1849,6 +1909,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Торфяной карьер[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Tőzeggödör[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_PEAT_PIT_PEDIA</Tag>
@@ -1887,6 +1948,7 @@
 			<Plural>0</Plural>
 		</Spanish>
 		<Russian>[COLOR_CAT_PROD]Открытая торфяная шахта[COLOR_REVERT]</Russian>
+		<Hungarian>[COLOR_CAT_PROD]Külszíni Tőzegbánya[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_IMPROVEMENT_OPEN_PEAT_MINE_PEDIA</Tag>

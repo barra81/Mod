@@ -549,83 +549,97 @@
 		<English>AI Settlement Brake</English>
 		<German>Siedlungsbremse für die KI</German>
 		<Russian>Тормоз расселения для ИИ</Russian>
+		<Hungarian>MI Település-fék</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_AI_CITY_BRAKE_HELP</Tag>
 		<English>Colonial AI players found fewer new colonies once they have more cities than a soft limit. The limit depends on map size (strongest), game speed and the number of cities of the human players, and no AI may get far ahead of the other AIs. It saves turn time on big maps. Below the difficulty level Conquistador the brake is a little stricter, above it the limit rises a little with every level. The values for every difficulty level can be changed in WTP_Settings.txt.</English>
 		<German>Koloniale KI-Spieler gründen weniger neue Kolonien, sobald sie mehr Städte haben als eine weiche Grenze. Die Grenze hängt von der Kartengröße (am stärksten), der Spielgeschwindigkeit und der Städtezahl der menschlichen Spieler ab, und keine KI soll den anderen KIs weit davonziehen. Das spart Rundenzeit auf großen Karten. Unterhalb der Schwierigkeitsstufe Eroberer bremst sie etwas strenger, oberhalb liegt die Grenze mit jeder Stufe etwas höher. Die Werte für jede Schwierigkeitsstufe lassen sich in WTP_Settings.txt ändern.</German>
 		<Russian>Колониальные ИИ основывают меньше новых колоний, когда у них больше городов, чем мягкий предел. Предел зависит от размера карты (сильнее всего), скорости игры и числа городов игроков-людей, и ни один ИИ не должен сильно оторваться от остальных. Это экономит время хода на больших картах. Ниже уровня сложности «Конкистадор» тормоз немного строже, выше — предел с каждым уровнем немного выше. Значения для каждого уровня сложности можно изменить в WTP_Settings.txt.</Russian>
+		<Hungarian>A gyarmati MI játékosok kevesebb új kolóniát alapítanak, ha több városuk van egy puha korlátnál. A korlát a térkép méretétől (ettől a leginkább), a játéksebességtől és az emberi játékosok városainak számától függ, és egyetlen MI sem előzheti meg nagyon a többi MI-t. Nagy térképeken köridőt takarít meg. A Conquistador nehézségi szint alatt a fék kissé szigorúbb, felette a korlát szintenként kicsit nő. A nehézségi szintek értékei a WTP_Settings.txt fájlban módosíthatók.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT</Tag>
 		<English>AI Ship Limit</English>
 		<German>Schiffsgrenze für die KI</German>
 		<Russian>Предел кораблей для ИИ</Russian>
+		<Hungarian>MI Hajókorlát</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_AI_SHIP_LIMIT_HELP</Tag>
 		<English>Colonial AI players buy or build no further transport ships once they have as many as a limit says (about one ship per two cities plus two). This saves turn time in the late game, when the fleets of the AIs grow large. Warships that carry goods in peacetime count for the limit as well and become warships again when empty and above it. The AIs also build and buy about 17 percent fewer warships, and in peace (wars with natives count as peace) every warship acts only every second turn and searches coastal cities of other nations only every fourth turn. Transport ships that exist stay. Below the difficulty level Conquistador the limit is a little stricter, above it a little looser. The values for every difficulty level can be changed in WTP_Settings.txt.</English>
 		<German>Koloniale KI-Spieler kaufen oder bauen keine weiteren Transportschiffe mehr, sobald sie so viele haben, wie eine Grenze angibt (etwa ein Schiff pro zwei Städte plus zwei). Das spart im späten Spiel Rundenzeit, wenn die Flotten der KIs groß werden. Kriegsschiffe, die im Frieden Waren transportieren, zählen ebenfalls zur Grenze und werden darüber wieder zu Kriegsschiffen, sobald sie leer sind. Außerdem bauen und kaufen die KIs etwa 17 Prozent weniger Kriegsschiffe, und im Frieden (Kriege gegen Indianer zählen als Frieden) zieht jedes Kriegsschiff nur jede zweite Runde und sucht fremde Küstenstädte nur jede vierte Runde. Vorhandene Transportschiffe bleiben. Unterhalb der Schwierigkeitsstufe Eroberer ist die Grenze etwas strenger, oberhalb etwas lockerer. Die Werte für jede Schwierigkeitsstufe lassen sich in WTP_Settings.txt ändern.</German>
 		<Russian>Колониальные ИИ не покупают и не строят новые транспортные корабли, когда их уже столько, сколько допускает предел (примерно один корабль на два города плюс два). Это экономит время хода в поздней игре, когда флоты ИИ становятся большими. Военные корабли, перевозящие грузы в мирное время, тоже учитываются в пределе и при его превышении снова становятся боевыми, когда пусты. Кроме того, ИИ строит и покупает примерно на 17 процентов меньше военных кораблей, а в мирное время (войны с индейцами считаются миром) каждый военный корабль действует только через ход и ищет прибрежные города других наций только раз в четыре хода. Уже имеющиеся транспортные корабли остаются. Ниже уровня сложности «Конкистадор» предел немного строже, выше — немного мягче. Значения для каждого уровня сложности можно изменить в WTP_Settings.txt.</Russian>
+		<Hungarian>A gyarmati MI játékosok nem vesznek vagy építenek több szállítóhajót, ha elérték a korlátot (nagyjából két városonként egy hajó, plusz kettő). Ez köridőt takarít meg a játék végén, amikor az MI flottái nagyra nőnek. A békében árut szállító hadihajók is beleszámítanak a korlátba, és ha üresek és túllépik azt, újra hadihajók lesznek. Az MI emellett mintegy 17 százalékkal kevesebb hadihajót épít és vásárol, és békében (az Indiánok elleni háború békének számít) minden hadihajó csak minden második körben cselekszik, és csak minden negyedik körben keresi más nemzetek parti városait. A meglévő szállítóhajók megmaradnak. A Conquistador nehézségi szint alatt a korlát kissé szigorúbb, felette kissé lazább. A nehézségi szintek értékei a WTP_Settings.txt fájlban módosíthatók.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE</Tag>
 		<English>AI Bonus Brake</English>
 		<German>Bonusbremse für die KI</German>
 		<Russian>Ограничение бонусов ИИ</Russian>
+		<Hungarian>MI Bónuszfék</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_AI_BONUS_BRAKE_HELP</Tag>
 		<English>The AI keeps only a part of the bonuses of the difficulty level: cheaper units and prices in Europe, faster immigration, faster growth of its cities and cheaper buildings, the +50% bonus on the rebel sentiment of its cities (which gives a city bonuses on all its yields) and the full price for goods that overflow its warehouses and are sold at once. In addition the AI limits its army: it wants to be stronger than its own expeditionary force (the troops its king will send after the declaration of independence) and than the strongest human player, but stops building and buying soldiers well above that, because a bigger colonial army only makes its king arm up further. Wars with European nations and the war of independence are not limited. The AI founds fewer colonies and has fewer units, which saves turn time on big maps. The brake starts at the difficulty level Conquistador and is staggered: higher levels keep a little more of their bonus. The values for every level can be changed in WTP_Settings.txt.</English>
 		<German>Die KI behält nur einen Teil der Boni der Schwierigkeitsstufe: billigere Einheiten und Preise in Europa, schnellere Einwanderung, schnelleres Wachstum ihrer Städte und billigere Gebäude, den Bonus von +50 % auf die Rebellenstimmung ihrer Städte (die einer Stadt Boni auf alle Erträge gibt) sowie den vollen Preis für Waren, die ein Lager überlaufen und sofort verkauft werden. Außerdem begrenzt die KI ihre Armee: Sie will stärker sein als ihr eigenes Expeditionsheer (die Truppen, die ihr König nach der Unabhängigkeitserklärung schickt) und als der stärkste menschliche Spieler, hört aber deutlich darüber auf, Soldaten zu bauen und zu kaufen, weil eine größere Kolonialarmee ihren König nur weiter aufrüsten lässt. Kriege gegen europäische Nationen und der Unabhängigkeitskrieg sind davon ausgenommen. Sie gründet dadurch weniger Kolonien und hat weniger Einheiten, was auf großen Karten Rundenzeit spart. Die Bremse beginnt bei der Schwierigkeitsstufe Eroberer und ist gestaffelt: höhere Stufen behalten etwas mehr von ihrem Bonus. Die Werte für jede Stufe lassen sich in WTP_Settings.txt ändern.</German>
 		<Russian>ИИ сохраняет лишь часть бонусов уровня сложности: более дешёвые юниты и цены в Европе, более быструю иммиграцию, более быстрый рост городов и более дешёвые здания, бонус +50% к настроению мятежа в его городах (он даёт городу бонусы ко всем доходам), а также полную цену за товары, переполняющие склад и сразу продаваемые. Кроме того, ИИ ограничивает свою армию: он стремится быть сильнее собственного экспедиционного корпуса (войск, которые король пришлёт после объявления независимости) и сильнейшего игрока-человека, но заметно выше этого перестаёт строить и покупать солдат, потому что большая колониальная армия лишь заставляет короля вооружаться дальше. Войны с европейскими державами и война за независимость не ограничиваются. ИИ основывает меньше колоний и имеет меньше юнитов, что экономит время хода на больших картах. Ограничение начинается с уровня сложности «Конкистадор» и ступенчато: на более высоких уровнях ИИ сохраняет чуть больше своего бонуса. Значения для каждого уровня можно изменить в WTP_Settings.txt.</Russian>
+		<Hungarian>Az MI csak egy részét tartja meg a nehézségi szint bónuszainak: olcsóbb egységek és árak Európában, gyorsabb bevándorlás, városainak gyorsabb növekedése és olcsóbb épületei, a városai lázadó érzelmeire járó +50% bónusz (amely a város minden hozamára bónuszt ad), valamint a teljes ár a raktáraiból túlcsorduló és azonnal eladott árukért. Az MI emellett korlátozza a hadseregét: erősebb akar lenni a saját expedíciós haderejénél (a csapatoknál, amelyeket a királya a függetlenség kikiáltása után küld) és a legerősebb emberi játékosnál, de jóval efelett nem épít és nem vesz több katonát, mert egy nagyobb gyarmati hadsereg csak a királyát készteti további fegyverkezésre. Az európai nemzetek elleni háborúk és a függetlenségi háború nincsenek korlátozva. Az MI kevesebb kolóniát alapít, és kevesebb egysége van, ami nagy térképeken köridőt takarít meg. A fék a Conquistador nehézségi szinttől él, és fokozatos: a magasabb szintek kicsit többet megtartanak a bónuszukból. A szintek értékei a WTP_Settings.txt fájlban módosíthatók.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_AI_IDLE_BRAKE</Tag>
 		<English>AI Idle Colonist Brake</English>
 		<German>Bremse für arbeitslose KI-Kolonisten</German>
 		<Russian>Тормоз для безработных колонистов ИИ</Russian>
+		<Hungarian>MI Tétlen Telepes-fék</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_AI_IDLE_BRAKE_HELP</Tag>
 		<English>In long games the colonial AI gathers hundreds of colonists without work, because its colonies grow and immigrants keep coming while it founds no new colonies. They cost turn time and memory. With this option a colonial AI that has more colonists without a job than a limit (10 per colony) buys no more colonists in Europe (settlers for a wanted new colony, pioneers and experts for a free job excepted), leaves its new immigrants on the docks in Europe, makes fewer crosses, and lets its idle colonists take weak jobs in colonies that have food to spare. The values can be changed in WTP_Settings.txt.</English>
 		<German>In langen Spielen sammelt die koloniale KI Hunderte Kolonisten ohne Arbeit an, weil ihre Kolonien wachsen und weiter Einwanderer kommen, während sie keine neuen Kolonien gründet. Sie kosten Rundenzeit und Arbeitsspeicher. Mit dieser Option kauft eine koloniale KI, die mehr Kolonisten ohne Arbeit hat als eine Grenze (10 pro Kolonie), keine Kolonisten mehr in Europa (ausgenommen Siedler für eine gewünschte neue Kolonie, Pioniere und Experten für eine freie Stelle), lässt ihre neuen Einwanderer im Hafen in Europa, erzeugt weniger Kreuze und lässt ihre arbeitslosen Kolonisten schwache Arbeiten in Kolonien mit Nahrungsüberschuss übernehmen. Die Werte lassen sich in WTP_Settings.txt ändern.</German>
 		<Russian>В долгих играх колониальный ИИ накапливает сотни колонистов без работы: его колонии растут, иммигранты продолжают прибывать, а новых колоний он не основывает. Они стоят времени хода и памяти. С этой опцией колониальный ИИ, у которого колонистов без работы больше предела (10 на колонию), больше не покупает колонистов в Европе (кроме поселенцев для желаемой новой колонии, пионеров и экспертов для свободного места), оставляет новых иммигрантов в порту Европы, производит меньше крестов и даёт безработным колонистам слабую работу в колониях с избытком еды. Значения можно изменить в WTP_Settings.txt.</Russian>
+		<Hungarian>Hosszú játékokban a gyarmati MI több száz munka nélküli telepest halmoz fel, mert a kolóniái nőnek, és a bevándorlók egyre jönnek, miközben nem alapít új kolóniákat. Ezek köridőbe és memóriába kerülnek. Ezzel a beállítással az a gyarmati MI, amelynek egy korlátnál (kolóniánként 10) több munka nélküli telepese van, nem vesz több telepest Európában (kivéve egy tervezett új kolónia telepeseit, az úttörőket és egy szabad munkahely szakértőit), az új bevándorlóit az európai dokkokban hagyja, kevesebb keresztet termel, és a tétlen telepeseit gyengébb munkára is beosztja az élelemtöbblettel rendelkező kolóniákban. Az értékek a WTP_Settings.txt fájlban módosíthatók.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_3</Tag>
 		<English>At most 3 European AI players</English>
 		<German>Höchstens 3 europäische KI-Spieler</German>
 		<Russian>Не более 3 европейских ИИ</Russian>
+		<Hungarian>Legfeljebb 3 európai MI játékos</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_4</Tag>
 		<English>At most 4 European AI players</English>
 		<German>Höchstens 4 europäische KI-Spieler</German>
 		<Russian>Не более 4 европейских ИИ</Russian>
+		<Hungarian>Legfeljebb 4 európai MI játékos</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_5</Tag>
 		<English>At most 5 European AI players</English>
 		<German>Höchstens 5 europäische KI-Spieler</German>
 		<Russian>Не более 5 европейских ИИ</Russian>
+		<Hungarian>Legfeljebb 5 európai MI játékos</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_6</Tag>
 		<English>At most 6 European AI players</English>
 		<German>Höchstens 6 europäische KI-Spieler</German>
 		<Russian>Не более 6 европейских ИИ</Russian>
+		<Hungarian>Legfeljebb 6 európai MI játékos</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_7</Tag>
 		<English>At most 7 European AI players</English>
 		<German>Höchstens 7 europäische KI-Spieler</German>
 		<Russian>Не более 7 европейских ИИ</Russian>
+		<Hungarian>Legfeljebb 7 európai MI játékos</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GAMEOPTION_MAX_EUROPEAN_AI_HELP</Tag>
 		<English>Limits the number of European AI players at the start of the game. Surplus European AI slots (e.g. slots left on Random) become native players if a native tribe is still free, otherwise they are removed. If several of these options are ticked, the smallest number counts. Human players are never changed.</English>
 		<German>Begrenzt die Zahl der europäischen KI-Spieler zum Spielstart. Überzählige europäische KI-Plätze (z. B. Plätze, die auf Zufall stehen) werden zu Indianern, falls noch ein Stamm frei ist, sonst entfernt. Sind mehrere dieser Optionen angehakt, gilt die kleinste Zahl. Menschliche Spieler werden nie verändert.</German>
 		<Russian>Ограничивает число европейских ИИ в начале игры. Лишние европейские слоты ИИ (например, оставленные на «Случайно») становятся индейцами, если есть свободное племя, иначе удаляются. Если отмечено несколько таких опций, действует наименьшее число. Игроки-люди не меняются.</Russian>
+		<Hungarian>Korlátozza az európai MI játékosok számát a játék kezdetekor. A felesleges európai MI helyek (pl. a Véletlenszerűn hagyott helyek) Indián játékosok lesznek, ha még van szabad törzs, különben megszűnnek. Ha több ilyen beállítás is be van jelölve, a legkisebb szám számít. Az emberi játékosok sosem változnak.</Hungarian>
 	</TEXT>
 </Civ4GameText>

@@ -496,7 +496,6 @@
 		<German>Das [COLOR_WTP_EVENT]Rennen zur Beherrschung des europäischen Marktes[COLOR_REVERT] für [COLOR_FONT_GOLD]Coca-Blätter[COLOR_REVERT] hat begonnen.</German>
 		<Russian>[COLOR_WTP_EVENT]Началось состязание за доминирование на рынке[COLOR_REVERT] [COLOR_FONT_GOLD]листьев коки[COLOR_REVERT] в Европе.</Russian>
 		<Hungarian>[COLOR_WTP_EVENT]Megkezdődött a verseny az európai[COLOR_REVERT] [COLOR_FONT_GOLD]kokalevél[COLOR_REVERT] piac uralmáért.</Hungarian>
-		<Hungarian>[COLOR_WTP_EVENT]Őfelsége és alattvalói örömmel fogadták az első gyarmatokról származó[COLOR_REVERT] [COLOR_FONT_GOLD]kokalevél[COLOR_REVERT] szállítmányokat. Őfelsége ezt követően megbíz téged azzal, hogy válj a piac vezetőjévé.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_EVENT_TRIGGER_EUROPE_TRADE_QUEST_COCA_LEAVES_START</Tag>
@@ -2247,6 +2246,7 @@
 		<Portuguese>Milorde, [COLOR_WTP_EVENT]outra nação colonial conseguiu monopolizar o mercado[COLOR_REVERT] nas colônias de [COLOR_FONT_GOLD]argila[COLOR_REVERT] com a Europa.</Portuguese>
 		<German>Milord, [COLOR_WTP_EVENT]dem Gouverneur einer anderen Kolonialmacht ist es zuerst gelungen, den Markt[COLOR_REVERT] für [COLOR_FONT_GOLD]Lehm[COLOR_REVERT] mit Europa zu beherrschen.</German>
 		<Russian>Милорд, [COLOR_WTP_EVENT]другая колониальная нация первой доминировала на рынке поставок[COLOR_REVERT] [COLOR_FONT_GOLD]глины[COLOR_REVERT].</Russian>
+		<Hungarian>Uram, [COLOR_WTP_EVENT]egy másik gyarmati nemzet megszerezte a piaci uralmat[COLOR_REVERT] a kolóniákban az Európával folytatott [COLOR_FONT_GOLD]agyag[COLOR_REVERT] kereskedelemben.</Hungarian>
 	</TEXT>
 		<Hungarian>Uram, egy másik gyarmati nemzet lett az európai [COLOR_FONT_GOLD]agyag[COLOR_REVERT] piac vezetője.</Hungarian>
 	<TEXT>
@@ -3903,6 +3903,7 @@
 		<Portuguese>A [COLOR_WTP_EVENT]corrida para dominar o mercado[COLOR_REVERT] nas colônias de [COLOR_FONT_GOLD]casacos de couro forrados[COLOR_REVERT] com a Europa já começou.</Portuguese>
 		<German>Das [COLOR_WTP_EVENT]Rennen zur Beherrschung des Marktes[COLOR_REVERT] für [COLOR_FONT_GOLD]gefütterte Ledermäntel[COLOR_REVERT] mit Europa hat begonnen.</German>
 		<Russian>[COLOR_WTP_EVENT]Началось состязание за доминирование на европейском рынке[COLOR_REVERT] [COLOR_FONT_GOLD]утеплённых курток[COLOR_REVERT].</Russian>
+		<Hungarian>Megkezdődött a [COLOR_WTP_EVENT]verseny a piaci uralomért[COLOR_REVERT] a kolóniákban az Európával folytatott [COLOR_FONT_GOLD]bélelt bőrkabát[COLOR_REVERT] kereskedelemben.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WORLD_EVENTTRIGGER_EUROPE_TRADE_QUEST_PADDED_LEATHER_COATS_DONE</Tag>
@@ -4382,6 +4383,7 @@
 		<Portuguese>A [COLOR_WTP_EVENT]corrida para dominar o mercado[COLOR_REVERT] nas colônias de [COLOR_FONT_GOLD]especiarias[COLOR_REVERT] com Port Royal já começou.</Portuguese>
 		<German>Das [COLOR_WTP_EVENT]Rennen zur Beherrschung des Marktes[COLOR_REVERT] in den Kolonien für [COLOR_FONT_GOLD]Gewürze[COLOR_REVERT] mit Port Royal hat begonnen.</German>
 		<Russian>[COLOR_WTP_EVENT]Началось состязание за доминирование на рынке поставок[COLOR_REVERT] [COLOR_FONT_GOLD]специй[COLOR_REVERT] в Порт Ройал.</Russian>
+		<Hungarian>Megkezdődött a [COLOR_WTP_EVENT]verseny a piaci uralomért[COLOR_REVERT] a kolóniákban a Port Royallal folytatott [COLOR_FONT_GOLD]fűszer[COLOR_REVERT] kereskedelemben.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WORLD_EVENTTRIGGER_PORTROYAL_TRADE_QUEST_SPICES_DONE</Tag>

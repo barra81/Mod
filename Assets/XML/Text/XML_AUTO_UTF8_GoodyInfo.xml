@@ -141,6 +141,7 @@
 		<Italian>La scoperta ha fatto crescere l'[COLOR_POSITIVE_TEXT]esperienza[COLOR_REVERT] dell'[COLOR_UNIT_TEXT]unità[COLOR_REVERT]!</Italian>
 		<Spanish>¡El descubrimiento le ha dado [COLOR_POSITIVE_TEXT]experiencia[COLOR_REVERT] a la [COLOR_UNIT_TEXT]unidad[COLOR_REVERT]!</Spanish>
 		<Russian>Исследование дало вашему [COLOR_UNIT_TEXT]отряду[COLOR_REVERT] немного [COLOR_POSITIVE_TEXT]опыта[COLOR_REVERT]!</Russian>
+		<Hungarian>A felfedezés [COLOR_POSITIVE_TEXT]tapasztalatot[COLOR_REVERT] adott az [COLOR_UNIT_TEXT]egységednek[COLOR_REVERT]!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GOODY_EXPERIENCE_SEA</Tag>
@@ -159,6 +160,7 @@
 		<French>L'équipage de votre [COLOR_UNIT_TEXT]navire[COLOR_REVERT] a gagné de l'[COLOR_POSITIVE_TEXT]expérience[COLOR_REVERT] !</French>
 		<German>Die Crew eures [COLOR_UNIT_TEXT]Schiffes[COLOR_REVERT] hat etwas [COLOR_POSITIVE_TEXT]Erfahrung[COLOR_REVERT] gewonnen!</German>
 		<Russian>Экипаж вашего [COLOR_UNIT_TEXT]корабля[COLOR_REVERT] получил немного [COLOR_POSITIVE_TEXT]опыта[COLOR_REVERT]!</Russian>
+		<Hungarian>A [COLOR_UNIT_TEXT]hajód[COLOR_REVERT] legénysége [COLOR_POSITIVE_TEXT]tapasztalatot[COLOR_REVERT] szerzett!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GOODY_HEALING</Tag>
@@ -541,6 +543,7 @@
 		<Italian>Hai scoperto un antico [COLOR_UNIT_TEXT]tesoro[COLOR_REVERT]!</Italian>
 		<Spanish>¡Habéis descubierto un antiguo [COLOR_UNIT_TEXT]tesoro[COLOR_REVERT]!</Spanish>
 		<Russian>Вы обнаружили древнее [COLOR_UNIT_TEXT]сокровище[COLOR_REVERT]!</Russian>
+		<Hungarian>Ősi [COLOR_UNIT_TEXT]kincset[COLOR_REVERT] fedeztél fel!</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_GOODY_WAR</Tag>

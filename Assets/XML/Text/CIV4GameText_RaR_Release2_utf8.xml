@@ -108,6 +108,7 @@
 		<Tag>TXT_KEY_WORLDBUILDER_FANTASY_NEW_WORLD_DESC</Tag>
 		<English>Fantasy New World (Huge, 80x110): two invented continents joined by an isthmus, from the arctic north to the temperate south. Climate zones, rain shadows, mountain ranges with passes, large rivers and lakes follow geographic rules. Random Natives, resources and goodies.</English>
 		<German>Fantasie-Neue-Welt (Riesig, 80x110): zwei erfundene Kontinente, verbunden durch eine Landenge, vom arktischen Norden bis in den gemäßigten Süden. Klimazonen, Regenschatten, Gebirgsketten mit Pässen, große Flüsse und Seen folgen geografischen Regeln. Zufällige Ureinwohner, Ressourcen und Schatzfelder.</German>
+		<Hungarian>Fantasy New World (Óriási, 80x110): két kitalált, földszorossal összekötött kontinens a sarkvidéki északtól a mérsékelt délig. Az éghajlati övek, esőárnyékok, hágókkal tagolt hegyláncok, nagy folyók és tavak földrajzi szabályokat követnek. Véletlenszerű Indiánok, erőforrások és felfedezések.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WORLDBUILDER_EPORUE_DESC</Tag>
@@ -124,6 +125,7 @@
 		<Tag>TXT_KEY_MAP_SCRIPT_RANDOM_NEW_WORLD_DESCR</Tag>
 		<English>Random New World (always 85x137): every game a new, generated world from the arctic north to the temperate south, made by the same generator as the Random New World maps. Plate tectonics, mountain ranges with volcanoes, climate zones and rain shadows, large rivers, lakes, set pieces and named landmarks; resources in rich and poor regions; Europe in the east (Atlantic) and west (Pacific). Two plot colony radius. Generating the map takes a while.</English>
 		<German>Zufällige Neue Welt (immer 85x137): in jedem Spiel eine neue, erzeugte Welt vom arktischen Norden bis in den gemäßigten Süden, vom selben Generator wie die Karten "Random New World". Plattentektonik, Gebirge mit Vulkanen, Klimazonen und Regenschatten, große Flüsse, Seen, besondere Landschaften und benannte Landmarken; Ressourcen in reichen und armen Gegenden; Europa im Osten (Atlantik) und Westen (Pazifik). Kolonieradius zwei Felder. Das Erzeugen der Karte dauert eine Weile.</German>
+		<Hungarian>Random New World (mindig 85x137): minden játékban új, generált világ a sarkvidéki északtól a mérsékelt délig, ugyanazzal a generátorral, mint a Random New World térképek. Lemeztektonika, hegyláncok vulkánokkal, éghajlati övek és esőárnyékok, nagy folyók, tavak, különleges tájak és elnevezett nevezetességek; erőforrások gazdag és szegény vidékeken; Európa keleten (Atlanti-óceán) és nyugaton (Csendes-óceán). Két mezős kolóniasugár. A térkép létrehozása eltart egy ideig.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WORLDBUILDER_NEW_ENGLAND_DESC</Tag>
@@ -1064,143 +1066,178 @@
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_TITLE</Tag>
 		<English>[COLOR_HIGHLIGHT_TEXT]News from the Old World[COLOR_REVERT]</English>
+		<Hungarian>[COLOR_HIGHLIGHT_TEXT]Hírek az Óvilágból[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PRICE</Tag>
 		<English>[ICON_BULLET]%s1 %F2_yield: now [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] in Europe, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] in Port Royal</English>
+		<Hungarian>[ICON_BULLET]%s1 %F2_yield: mostantól [COLOR_POSITIVE_TEXT]%d3[COLOR_REVERT] Európában, [COLOR_POSITIVE_TEXT]%d4[COLOR_REVERT] Port Royalban</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_FOOTER</Tag>
 		<English>Such crazes do not last forever: as more goods arrive and the novelty wears off, prices will slowly return to normal.</English>
+		<Hungarian>Az ilyen hóbortok nem tartanak örökké: ahogy több áru érkezik, és az újdonság varázsa elmúlik, az árak lassan visszatérnek a megszokott szintre.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_MESSAGE</Tag>
 		<English>Market boom in the Old World: %s1, %s2 and %s3 fetch higher prices in Europe and Port Royal.</English>
+		<Hungarian>Piaci fellendülés az Óvilágban: %s1, %s2 és %s3 magasabb áron kel el Európában és Port Royalban.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_SUGAR</Tag>
 		<English>The first sugar from the new islands has reached Europe, and the courts have developed a sweet tooth. Sugar, once a costly remedy sold by the apothecaries, now adorns every banquet as candied fruit and marzipan, and the confectioners want all they can get.</English>
+		<Hungarian>Az új szigetek első cukra elérte Európát, és az udvarok rákaptak az édességre. A cukor, amely egykor a patikusok drága gyógyszere volt, most kandírozott gyümölcs és marcipán formájában minden lakomát díszít, és a cukrászok mindent megvesznek, amit csak kaphatnak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COFFEE_BERRIES</Tag>
 		<English>Venetian merchants bring word of a black drink brewed from roasted beans that the Sufis of Yemen take to stay awake at prayer. Now that the Ottomans have closed the road to Mocha, the curious merchants of Europe will pay well for any beans that can be grown across the ocean.</English>
+		<Hungarian>Velencei kereskedők hírt hoznak egy pörkölt babból főzött fekete italról, amelyet a jemeni szúfik azért isznak, hogy ébren maradjanak az imánál. Most, hogy az oszmánok lezárták a Mokkába vezető utat, Európa kíváncsi kereskedői jól megfizetnek minden babot, amelyet az óceánon túl termesztenek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COCOA_FRUITS</Tag>
 		<English>Sailors from the New World tell of a bitter drink made from cocoa beans, so precious that the natives use the beans as money. The first sacks to arrive have been presented at court, and the nobles want to taste this rare delicacy.</English>
+		<Hungarian>Az Újvilágból érkező tengerészek egy kakaóbabból készült keserű italról mesélnek, amely olyan értékes, hogy az Indiánok pénzként használják a babot. Az első zsákokat bemutatták az udvarnál, és a nemesek meg akarják kóstolni ezt a ritka csemegét.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_KAUTSCHUK</Tag>
 		<English>Explorers have brought back balls of a strange gum that bounce higher than a man can reach, used by the natives in their sacred games. Scholars and craftsmen across Europe want to know what can be made of this elastic marvel.</English>
+		<Hungarian>A felfedezők egy különös gumi golyóit hozták magukkal, amelyek magasabbra pattannak, mint ameddig egy ember felér; az Indiánok a szent játékaikban használják őket. Európa-szerte tudósok és mesteremberek akarják tudni, mi mindent lehet készíteni ebből a rugalmas csodából.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_LOGWOOD</Tag>
 		<English>A red dyewood from the coasts of the new lands has astonished the dyers of Flanders and Florence. It gives deep reds, purples and blacks more cheaply than any dye they know, and the guilds want it by the shipload.</English>
+		<Hungarian>Az új földek partjairól származó vörös festőfa ámulatba ejtette Flandria és Firenze kelmefestőit. Minden ismert festéknél olcsóbban ad mély vöröst, bíbort és feketét, és a céhek hajórakományszám kérik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RICE</Tag>
 		<English>A failed harvest in Lombardy and Valencia has emptied the rice markets of southern Europe. Merchants are buying up whatever rice can be shipped from overseas.</English>
+		<Hungarian>A lombardiai és valenciai rossz termés kiürítette Dél-Európa rizspiacait. A kereskedők minden rizst felvásárolnak, amit csak a tengerentúlról idehajózhatnak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COCA_LEAVES</Tag>
 		<English>Travellers report that the natives chew the leaves of a mountain shrub to endure hunger, cold and the thin mountain air. The physicians and apothecaries of Europe are eager to study this remarkable leaf and pay generously for every bale.</English>
+		<Hungarian>Az utazók beszámolói szerint az Indiánok egy hegyi cserje leveleit rágják, hogy elviseljék az éhséget, a hideget és a ritka hegyi levegőt. Európa orvosai és patikusai alig várják, hogy tanulmányozhassák ezt a figyelemre méltó levelet, és bőkezűen fizetnek minden báláért.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_YERBA_LEAVES</Tag>
 		<English>Explorers of the southern rivers have tasted a bitter, invigorating tea that the natives brew from the leaves of a forest tree. The first bundles have caused a stir in Seville and Lisbon, and the merchants want more.</English>
+		<Hungarian>A déli folyók felfedezői megkóstoltak egy keserű, élénkítő teát, amelyet az Indiánok egy erdei fa leveleiből főznek. Az első kötegek nagy feltűnést keltettek Sevillában és Lisszabonban, és a kereskedők többet akarnak belőle.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_FRUITS</Tag>
 		<English>The explorers have returned with strange fruits from the new lands: sweet pineapples, guavas and papayas that no European had ever tasted. The few that survive the voyage are the talk of every court, and the distillers are eager to try what brandy can be made from them.</English>
+		<Hungarian>A felfedezők különös gyümölcsökkel tértek vissza az új földekről: édes ananásszal, guajávával és papajával, amelyeket európai még sosem kóstolt. Arról a néhányról, amely túléli az utat, minden udvarban beszélnek, a szeszfőzők pedig alig várják, hogy kipróbálják, milyen párlat készíthető belőlük.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_WILD_FEATHERS</Tag>
 		<English>The explorers presented the court with cloaks and headdresses of brilliant feathers, made by the natives of the new lands. Plumed hats have become the rage among the nobility, and hatters and upholsterers want every feather they can get.</English>
+		<Hungarian>A felfedezők ragyogó tollakból készült köpenyekkel és fejdíszekkel ajándékozták meg az udvart, amelyeket az új földek Indiánjai készítettek. A nemesség körében divatba jött a tollas kalap, és a kalaposok és kárpitosok minden tollat megvesznek, amit csak kaphatnak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PEAT</Tag>
 		<English>Europe is shivering through the harshest winters in living memory: rivers and harbours freeze over, and the cold lingers deep into spring. Firewood has become scarce, and townsfolk and craftsmen alike will pay almost anything for peat to heat their homes and fire their kilns.</English>
+		<Hungarian>Európa emberemlékezet óta a legkeményebb telek alatt dideregve él: folyók és kikötők fagynak be, és a hideg mélyen a tavaszba nyúlik. A tűzifa megfogyatkozott, és városlakók és mesteremberek egyaránt szinte bármit megadnak a tőzegért, hogy otthonaikat és kemencéiket fűtsék.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_TOBACCO</Tag>
 		<English>The explorers have brought back a sample of the dried leaves that the natives roll up, light and drink the smoke of. What first seemed a heathen oddity has enchanted the court, and now everyone wants to try the new herb.</English>
+		<Hungarian>A felfedezők mintát hoztak azokból a szárított levelekből, amelyeket az Indiánok feltekernek, meggyújtanak, és beszívják a füstjét. Ami először pogány furcsaságnak tűnt, elbűvölte az udvart, és most mindenki ki akarja próbálni az új növényt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COTTON</Tag>
 		<English>The explorers found the natives dressed in fine cotton cloth and brought bales of it home. The weavers of Europe, who until now depended on cotton from the Levant, are eager for a new source.</English>
+		<Hungarian>A felfedezők finom pamutkelmébe öltözött Indiánokat találtak, és bálákat hoztak belőle haza. Európa takácsai, akik eddig a Levantéból származó gyapottól függtek, mohón várnak egy új forrást.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_INDIGO</Tag>
 		<English>Indigo has so far reached Europe only in small amounts through the Levant, at outrageous prices. The dyers have heard that the plant grows in the new lands too and will pay well for every chest of its deep blue.</English>
+		<Hungarian>Az indigó eddig csak kis mennyiségben, a Levantén keresztül jutott el Európába, felháborító áron. A kelmefestők hallották, hogy a növény az új földeken is megterem, és jól megfizetik mély kékjének minden ládáját.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PEANUTS</Tag>
 		<English>Among the curious foods brought back by the explorers is a nut that grows beneath the ground. Roasted, it has become a popular novelty in the market squares of Spain and Portugal, and the ship's masters prize it as a provision that keeps.</English>
+		<Hungarian>A felfedezők által hozott különös ételek között van egy dióféle, amely a föld alatt terem. Pörkölve kedvelt újdonsággá vált Spanyolország és Portugália vásárterein, a hajóskapitányok pedig nagyra értékelik, mert sokáig eláll.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_BARLEY</Tag>
 		<English>A wet summer has ruined the barley harvest across northern Europe. The brewers fear for their beer and pay handsomely for grain from overseas.</English>
+		<Hungarian>Egy esős nyár tönkretette az árpatermést egész Észak-Európában. A sörfőzők féltik a sörüket, és busásan fizetnek a tengerentúli gabonáért.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_GRAPES</Tag>
 		<English>A late frost has destroyed the vineyards of Burgundy and the Rhine. The wine merchants are looking everywhere for grapes and wine to fill their empty cellars.</English>
+		<Hungarian>Egy kései fagy elpusztította Burgundia és a Rajna-vidék szőlőit. A borkereskedők mindenütt szőlőt és bort keresnek, hogy megtöltsék üres pincéiket.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_OLIVES</Tag>
 		<English>A bitter winter has killed countless olive trees in Provence and Andalusia. Olive oil has become scarce, and the merchants pay well for every barrel.</English>
+		<Hungarian>Egy zord tél számtalan olajfát pusztított el Provence-ban és Andalúziában. Az olívaolaj megfogyatkozott, és a kereskedők minden hordót jól megfizetnek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RED_PEPPER</Tag>
 		<English>The Ottomans and the Venetians control the spice routes, and true pepper is worth its weight in silver. The cooks of Europe have discovered the fiery red peppers brought back by the explorers as a welcome substitute.</English>
+		<Hungarian>A fűszerutakat az oszmánok és a velenceiek uralják, és az igazi bors a súlyát ezüstben éri. Európa szakácsai a felfedezők által hozott tüzes chilipaprikában üdvözlendő pótlékra leltek.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RAW_SALT</Tag>
 		<English>War has closed the great salt pans of the Atlantic coast. Without salt the fishermen cannot preserve their catch, nor the farmers their meat, and the price of salt has soared.</English>
+		<Hungarian>A háború miatt bezártak az Atlanti-part nagy sólepárlói. Só nélkül a halászok nem tudják tartósítani a fogásukat, sem a gazdák a húsukat, és a só ára az egekbe szökött.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_COCHINEAL</Tag>
 		<English>Explorers have brought back a red dye of unheard-of brilliance, made from tiny insects that the natives gather from cactus plants. The dyers say no kermes or madder can match it, and every court wants to wear the new red.</English>
+		<Hungarian>A felfedezők hallatlanul ragyogó vörös festéket hoztak magukkal, amelyet apró rovarokból készítenek, melyeket az Indiánok kaktuszokról gyűjtenek. A kelmefestők szerint sem a kermesz, sem a buzér nem ér fel vele, és minden udvar az új vöröset akarja viselni.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_CASSAVA</Tag>
 		<English>Ship's masters have learned from the natives to bake a bread from cassava roots that keeps for months at sea. The victuallers of the ports want it for the growing number of ships that cross the ocean.</English>
+		<Hungarian>A hajóskapitányok megtanulták az Indiánoktól, hogyan süssenek a manióka gyökeréből olyan kenyeret, amely hónapokig eláll a tengeren. A kikötők élelmiszer-szállítói az óceánt átszelő, egyre több hajó számára akarják.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_VANILLA_PODS</Tag>
 		<English>The first vanilla pods have reached Europe, a fragrant spice the natives use to flavour their chocolate. The few pods that arrive fetch fabulous prices at the courts.</English>
+		<Hungarian>Az első vaníliarudak elérték Európát; ezzel az illatos fűszerrel ízesítik az Indiánok a csokoládéjukat. Az a néhány rúd, amely megérkezik, mesés árat ér el az udvaroknál.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_FUR</Tag>
 		<English>Fur-lined cloaks have become the fashion of the day, and the furriers need more pelts than the forests of Muscovy can supply. They hope that the endless forests of the new lands will fill the gap.</English>
+		<Hungarian>A prémmel bélelt köpeny a nap divatjává vált, és a szűcsöknek több bőrre van szükségük, mint amennyit Moszkóvia erdei adhatnak. Abban bíznak, hogy az új földek végtelen erdői pótolják a hiányt.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_PREMIUM_FUR</Tag>
 		<English>The queen appeared at a feast in a cloak of the finest marten and silver fox. Every lady of rank must now have such furs, whatever the price.</English>
+		<Hungarian>A királyné a legfinomabb nyest- és ezüstrókaprémből készült köpenyben jelent meg egy lakomán. Most minden rangos hölgynek ilyen szőrme kell, bármi legyen is az ára.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_MAPLE_SIRUP</Tag>
 		<English>Fishermen returning from the northern coasts tell of a sweet sap that the natives tap from trees and boil into syrup. The confectioners of Europe are curious about this novelty and pay well for it.</English>
+		<Hungarian>Az északi partokról visszatérő halászok egy édes nedvről mesélnek, amelyet az Indiánok fákból csapolnak, és sziruppá főznek. Európa cukrászai kíváncsiak erre az újdonságra, és jól megfizetik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_RAPE</Tag>
 		<English>The towns of Europe burn more and more oil in their lamps, and the oil mills cannot press enough rapeseed. Lamp makers and soap boilers are crying out for rapeseed and its oil.</English>
+		<Hungarian>Európa városai egyre több olajat égetnek a lámpáikban, és az olajütők nem győzik préselni a repcét. A lámpakészítők és szappanfőzők repcéért és repceolajért kiáltanak.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_VALUABLE_WOOD</Tag>
 		<English>The explorers have brought back a red wood from the new lands, so prized by the dyers and cabinetmakers that whole coasts are being named after it. Princes want chests and cabinets of these exotic woods.</English>
+		<Hungarian>A felfedezők vörös fát hoztak az új földekről, amelyet a kelmefestők és műbútorasztalosok annyira becsülnek, hogy egész partvidékeket neveznek el róla. A fejedelmek ládákat és szekrényeket akarnak ebből az egzotikus fából.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_MARKET_BOOM_HARDWOOD</Tag>
 		<English>Generations of shipbuilding have stripped Europe's forests of their great oaks. Now that ships are needed to cross the ocean, the shipwrights must look overseas for sound hardwood and pay dearly for it.</English>
+		<Hungarian>A hajóépítés nemzedékei megfosztották Európa erdeit hatalmas tölgyeiktől. Most, hogy az óceán átszeléséhez hajókra van szükség, a hajóácsoknak a tengerentúlon kell jó keményfát keresniük, és drágán megfizetik.</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_CITY_TRADE_BLOCKED_BY_FORT</Tag>
 		<English>[COLOR_WARNING_TEXT]No trade: the village is under the influence of a fort or fortified colony of %s1[COLOR_REVERT]</English>
 		<German>[COLOR_WARNING_TEXT]Kein Handel: Das Dorf steht unter dem Einfluss eines Forts oder einer befestigten Kolonie von %s1[COLOR_REVERT]</German>
+		<Hungarian>[COLOR_WARNING_TEXT]Nincs kereskedelem: a falu a következő nemzet erődjének vagy megerősített kolóniájának befolyása alatt áll: %s1[COLOR_REVERT]</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_TRADE_BLOCKED_BY_FORT</Tag>
 		<English>Trade with %s1 is controlled by the nearby fort or colony of %s2 and is therefore not possible.</English>
 		<German>Der Handel mit %s1 wird über das nahe Fort bzw. die nahe Kolonie von %s2 kontrolliert und ist deshalb nicht möglich.</German>
+		<Hungarian>A kereskedelmet (%s1) a közeli erőd vagy kolónia (%s2) ellenőrzi, ezért nem lehetséges.</Hungarian>
 	</TEXT>
 </Civ4GameText>
