@@ -7196,7 +7196,7 @@ class CvMainInterface:
 			self.tipError("onUnitActivated")
 
 	# Shift + click on the button "Load cargo" (the DLL calls this after the goods are loaded): the tooltip of the ship opens frozen, as if the
-	# ship stood alone on its plot (its own help text, then the lines of the plot). It closes with the next order of the ship (onWaypointMission,
+	# ship stood alone on its plot (its own help text, then the lines of the plot), beside the plot, but above the pictures of the units. It closes with the next order of the ship (onWaypointMission,
 	# as the tooltip of a unit that was selected from a stack), when the ship has moved away or the turn has changed (updateLoadTip).
 	def showLoadedUnitTip( self, iUnitId ):
 		try:
@@ -7224,6 +7224,8 @@ class CvMainInterface:
 					self.szAutoSelPrefix = self.aFrozen[-1][0]
 					self.tAutoSelUnit = (pUnit.getOwner(), pUnit.getID())
 					self.tLoadTip = (pPlot.getX(), pPlot.getY(), gc.getGame().getGameTurn(), self.aFrozen[-1][0], pUnit.getOwner(), pUnit.getID())
+					# (at once to its place above the pictures of the units, see getAboveUnitRow)
+					self.updateFrozenAnchors(screen)
 			finally:
 				self.tForceAnchor = None
 		except:
@@ -7976,11 +7978,23 @@ class CvMainInterface:
 						iNY = iSY + tAnchor[3]
 					iNX = max(4, min(xRes - tLayout[2] - 4, iNX))
 					iNY = max(4, min(yRes - tLayout[3] - 4, iNY))
+					if self.tLoadTip is not None and self.aFrozen[i][0] == self.tLoadTip[3]:
+						iNY = self.getAboveUnitRow(iNY, tLayout[3], yRes)
 					(iNX, iNY) = self.pushOutOfWindows(iNX, iNY, tLayout[2], tLayout[3], aPlaced, xRes, yRes)
 					self.moveFrozenWindow(screen, i, iNX, iNY)
 					aPlaced.append(self.aFrozen[i][1][:4])
 			except:
 				pass
+
+	# the top of a window of this height that must not cover the pictures of the units and the action buttons below them: it goes up until its lower
+	# end is above the row, as the tooltips of the pictures (1440p only; a window that is too high for that stays where it is). The row is asked
+	# for every time: the loaded goods can add a second row of pictures
+	def getAboveUnitRow( self, iY, iHeight, yRes ):
+		if yRes == 1440 and len(self.aPlotListCells) > 0:
+			iTop = min([tCell[1] for tCell in self.aPlotListCells]) - 8 - iHeight
+			if iTop >= 4:
+				return min(iY, iTop)
+		return iY
 
 	# a window at (iX, iY) that lies on a window of the list or comes closer than a few pixels to it goes to the nearest place beside, above or
 	# below that window that is on the screen (again and again, for the next window it touches); the windows of the frozen tooltips never overlap
