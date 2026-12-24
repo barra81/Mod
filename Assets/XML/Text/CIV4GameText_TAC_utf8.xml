@@ -5765,14 +5765,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_VIEW_TOTAL</Tag>
-		<English>View: whole game (click: last 20 turns, right click: back)</English>
-		<Portuguese>Exibição: todo o jogo (clique: últimos 20 turnos, clique direito: voltar)</Portuguese>
-		<French>Vue : toute la partie (clic : 20 derniers tours, clic droit : retour)</French>
-		<German>Ansicht: gesamtes Spiel (Klick: letzte 20 Runden, Rechtsklick: zurück)</German>
-		<Italian>Vista: tutta la partita (clic: ultimi 20 turni, clic destro: indietro)</Italian>
-		<Spanish>Vista: toda la partida (clic: últimos 20 turnos, clic derecho: atrás)</Spanish>
-		<Russian>Вид: вся игра (щелчок: последние 20 ходов, правый щелчок: назад)</Russian>
-		<Hungarian>Nézet: teljes játék (kattintás: utolsó 20 kör, jobb kattintás: vissza)</Hungarian>
+		<English>View: whole game (click: next period)</English>
+		<Portuguese>Exibição: todo o jogo (clique: próximo período)</Portuguese>
+		<French>Vue : toute la partie (clic : période suivante)</French>
+		<German>Ansicht: gesamtes Spiel (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: tutta la partita (clic: periodo successivo)</Italian>
+		<Spanish>Vista: toda la partida (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: вся игра (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: teljes játék (kattintás: következő időszak)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CARD_LAST</Tag>
@@ -5853,14 +5853,25 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_VIEW_RECENT</Tag>
-		<English>View: since turn %d1 (click: next period)</English>
-		<Portuguese>Exibição: desde o turno %d1 (clique: próximo período)</Portuguese>
-		<French>Vue : depuis le tour %d1 (clic : période suivante)</French>
-		<German>Ansicht: seit Runde %d1 (Klick: nächster Zeitraum)</German>
-		<Italian>Vista: dal turno %d1 (clic: periodo successivo)</Italian>
-		<Spanish>Vista: desde el turno %d1 (clic: siguiente periodo)</Spanish>
-		<Russian>Вид: с хода %d1 (щелчок: следующий период)</Russian>
-		<Hungarian>Nézet: a(z) %d1. kör óta (kattintás: következő időszak)</Hungarian>
+		<English>View: last %d1 turns, since turn %d2 (click: next period)</English>
+		<Portuguese>Exibição: últimos %d1 turnos, desde o turno %d2 (clique: próximo período)</Portuguese>
+		<French>Vue : %d1 derniers tours, depuis le tour %d2 (clic : période suivante)</French>
+		<German>Ansicht: letzte %d1 Runden, seit Runde %d2 (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: ultimi %d1 turni, dal turno %d2 (clic: periodo successivo)</Italian>
+		<Spanish>Vista: últimos %d1 turnos, desde el turno %d2 (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: последние %d1 ходов, с хода %d2 (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: utolsó %d1 kör, a(z) %d2. kör óta (kattintás: következő időszak)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_VIEW_BLOCK</Tag>
+		<English>View: current block, since turn %d1 (click: next period)</English>
+		<Portuguese>Exibição: bloco atual, desde o turno %d1 (clique: próximo período)</Portuguese>
+		<French>Vue : bloc actuel, depuis le tour %d1 (clic : période suivante)</French>
+		<German>Ansicht: aktueller Block, seit Runde %d1 (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: blocco attuale, dal turno %d1 (clic: periodo successivo)</Italian>
+		<Spanish>Vista: bloque actual, desde el turno %d1 (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: текущий блок, с хода %d1 (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: jelenlegi blokk, a(z) %d1. kör óta (kattintás: következő időszak)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_KPI_TOTAL</Tag>
@@ -6568,14 +6579,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_TOTAL</Tag>
-		<English>View: whole service (click: last 20 turns, right click: back)</English>
-		<Portuguese>Exibição: todo o serviço (clique: últimos 20 turnos, clique direito: voltar)</Portuguese>
-		<French>Vue : tout le service (clic : 20 derniers tours, clic droit : retour)</French>
-		<German>Ansicht: gesamter Dienst (Klick: letzte 20 Runden, Rechtsklick: zurück)</German>
-		<Italian>Vista: tutto il servizio (clic: ultimi 20 turni, clic destro: indietro)</Italian>
-		<Spanish>Vista: todo el servicio (clic: últimos 20 turnos, clic derecho: atrás)</Spanish>
-		<Russian>Вид: вся служба (щелчок: последние 20 ходов, правый щелчок: назад)</Russian>
-		<Hungarian>Nézet: teljes szolgálat (kattintás: utolsó 20 kör, jobb kattintás: vissza)</Hungarian>
+		<English>View: whole service (click: next period)</English>
+		<Portuguese>Exibição: todo o serviço (clique: próximo período)</Portuguese>
+		<French>Vue : tout le service (clic : période suivante)</French>
+		<German>Ansicht: gesamter Dienst (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: tutto il servizio (clic: periodo successivo)</Italian>
+		<Spanish>Vista: todo el servicio (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: вся служба (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: teljes szolgálat (kattintás: következő időszak)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_PERIOD</Tag>

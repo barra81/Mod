@@ -654,8 +654,10 @@ class CvMarketStatsScreen:
 		screen = self.getScreen()
 		if self.tRange is not None:
 			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_RANGE", (self.tRange[0], self.tRange[1]))
+		elif VIEW_WINDOWS[self.iView] == 1:
+			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_BLOCK", (self.getViewStart(),))
 		elif self.iView > 0:
-			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_RECENT", (self.getViewStart(),))
+			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_RECENT", (VIEW_WINDOWS[self.iView], self.getViewStart()))
 		else:
 			szText = localText.getText("TXT_KEY_WTP_MS_VIEW_TOTAL", ())
 		screen.setButtonGFC("MSView", u"<font=2>" + szText + u"</font>", "", self.MARGIN + self.iUnitW + self.GAP, self.FILTER_Y - 2, self.iUnitW, 34, WidgetTypes.WIDGET_GENERAL, BTN_VIEW, -1, ButtonStyles.BUTTON_STYLE_STANDARD)
