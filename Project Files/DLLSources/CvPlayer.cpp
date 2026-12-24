@@ -5764,6 +5764,7 @@ int CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 			{
 				m_aDocksNextUnits[randomUnitSelectOnDock] = pickBestImmigrant();
 				CvUnit* pUnit = initEuropeUnit(eBestUnit);
+				wtpEcoNote(getID(), WTP_ECO_IMMIGRANTS_OTHER); // WTP: the economy log
 
 				CvWString szBuffer;
 				szBuffer = gDLL->getText("TXT_KEY_NEW_IMMIGRANT_AVAILABLE_SHORT", GC.getCivilizationInfo(GET_PLAYER(getParent()).getCivilizationType()).getShortDescriptionKey(),  GC.getUnitInfo(eBestUnit).getTextKeyWide());
@@ -6694,6 +6695,22 @@ bool CvPlayer::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestV
 }
 // WTP, Schmiddie, Availability Change Project End
 
+// WTP: the goods (cargo yields, not the hammers) of the buildings and units built in a colony: PROJECT_MATERIAL_PERCENT of the normal amount, rounded
+// up to the next multiple of 10. The last step of getYieldProductionNeeded, so the number shown is always a round one. Not for the natives.
+int CvPlayer::getProjectMaterials(int iNeeded, YieldTypes eYield) const
+{
+	if (iNeeded <= 0 || isNative() || !GC.getYieldInfo(eYield).isCargo())
+	{
+		return iNeeded;
+	}
+	const int iPercent = GC.getDefineINT("PROJECT_MATERIAL_PERCENT");
+	if (iPercent <= 100)
+	{
+		return iNeeded;
+	}
+	return (iNeeded * iPercent + 999) / 1000 * 10;
+}
+
 int CvPlayer::getYieldProductionNeeded(UnitTypes eUnit, YieldTypes eYield) const
 {
 	const UnitClassTypes eUnitClass = GC.getUnitInfo(eUnit).getUnitClassType();
@@ -6749,7 +6766,7 @@ int CvPlayer::getYieldProductionNeeded(UnitTypes eUnit, YieldTypes eYield) const
 		}
 	}
 
-	return iProductionNeeded;
+	return getProjectMaterials(iProductionNeeded, eYield);
 }
 
 
@@ -6778,7 +6795,7 @@ int CvPlayer::getYieldProductionNeeded(BuildingTypes eBuilding, YieldTypes eYiel
 		iProductionNeeded /= 100;
 	}
 
-	return iProductionNeeded;
+	return getProjectMaterials(iProductionNeeded, eYield);
 }
 
 
@@ -11872,6 +11889,56 @@ void CvPlayer::doGold()
 
 	OOS_LOG("doGold", iGoldChange);
 	{ WtpLedgerScope kLedger(WTP_LEDGER_UPKEEP); changeGold(iGoldChange); } // WTP: the ledger of the treasury
+
+	doColonyAdministration();
+}
+
+// WTP: administration costs: every citizen of a colony above COLONY_ADMINISTRATION_FREE_CITIZENS costs gold per turn, a running expense that grows with
+// the colonies, so that the gold does not pile up in the late game. The colonial AIs pay the same price as the human player: the level of the game
+// counts for all of them (iMilitaryUpkeepPercent, 50 to 100 percent), not the level of the AI. Free during the war of independence.
+int CvPlayer::getColonyAdministrationCost(const CvCity& kCity) const
+{
+	const int iGold = GC.getDefineINT("COLONY_ADMINISTRATION_GOLD_PER_CITIZEN");
+	if (iGold <= 0 || !isPayingMilitaryUpkeep() || isInRevolution())
+	{
+		return 0;
+	}
+	const int iCitizens = std::max(0, kCity.getPopulation() - std::max(0, GC.getDefineINT("COLONY_ADMINISTRATION_FREE_CITIZENS")));
+	const int iPercent = std::max(0, GC.getHandicapInfo(GC.getGameINLINE().getHandicapType()).getMilitaryUpkeepPercent());
+	return iCitizens * iGold * iPercent / 100;
+}
+
+// WTP: the administration costs of all colonies per turn, for the windows of the Large Logistics Manager
+int CvPlayer::getColonyAdministrationCosts() const
+{
+	int iCosts = 0;
+	int iLoop;
+	for (const CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+	{
+		iCosts += getColonyAdministrationCost(*pLoopCity);
+	}
+	return iCosts;
+}
+
+// WTP: paid once per turn after the military upkeep; a player short of gold pays what he has, there is no other penalty
+void CvPlayer::doColonyAdministration()
+{
+	int iLoop;
+	for (const CvCity* pLoopCity = firstCity(&iLoop); pLoopCity != NULL; pLoopCity = nextCity(&iLoop))
+	{
+		const int iCost = getColonyAdministrationCost(*pLoopCity);
+		if (iCost > 0)
+		{
+			wtpEcoNote(getID(), WTP_ECO_ADMINISTRATION_DUE, iCost); // (the economy log)
+		}
+		const int iPaid = std::min(iCost, std::max(0, getGold()));
+		if (iPaid > 0)
+		{
+			OOS_LOG("doColonyAdministration", iPaid);
+			WtpLedgerScope kLedger(WTP_LEDGER_ADMINISTRATION, pLoopCity->getID()); // WTP: the ledger of the treasury
+			changeGold(-iPaid);
+		}
+	}
 }
 
 // WTP: a gold value of the military upkeep (define) scaled with the game speed in percent (MILITARY_UPKEEP_SPEED_*), 100 = unchanged
@@ -17643,6 +17710,13 @@ int CvPlayer::getNewCityProductionValue() const
 	return iValue;
 }
 
+// WTP: the citizens of the colonies eat more than the villagers of the natives (their villages and their growth are made for the old value). The value
+// FOOD_CONSUMPTION_PER_POPULATION itself is also the measure for the places of new colonies (found values), which stay as they were.
+int CvPlayer::getFoodConsumptionPerPopulation() const
+{
+	return isNative() ? GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION : GLOBAL_DEFINE_COLONY_FOOD_CONSUMPTION_PER_POPULATION;
+}
+
 int CvPlayer::getGrowthThreshold(int iPopulation) const
 //Schmiddie, Growth Threshold Modifier START
 {
@@ -19705,6 +19779,7 @@ CvUnit* CvPlayer::buyEuropeUnit(UnitTypes eUnit, int iPriceModifier)
 	if (NULL != pUnit)
 	{
 		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-iPrice); } // WTP: the ledger of the treasury
+		wtpEcoNoteBought(getID(), eUnit, WTP_ECO_BOUGHT_EUROPE); // WTP: the economy log
 		GET_TEAM(getTeam()).changeUnitsPurchasedHistory(pUnit->getUnitClassType(), 1);
 		gDLL->getEventReporterIFace()->unitBoughtFromEurope(getID(), pUnit->getID());
 		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %S in EUROPE for %d gold (gold left %d)",
@@ -19848,6 +19923,7 @@ CvUnit* CvPlayer::buyAfricaUnit(UnitTypes eUnit, int iPriceModifier)
 	if (NULL != pUnit)
 	{
 		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, getParent()); changeGold(-iPrice); } // WTP: the ledger of the treasury
+		wtpEcoNoteBought(getID(), eUnit, WTP_ECO_BOUGHT_AFRICA); // WTP: the economy log
 		GET_TEAM(getTeam()).changeUnitsPurchasedHistory(pUnit->getUnitClassType(), 1);
 		//gDLL->getEventReporterIFace()->unitBoughtFromEurope(getID(), pUnit->getID());
 		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %S in AFRICA for %d gold (gold left %d)",
@@ -19962,6 +20038,7 @@ CvUnit* CvPlayer::buyPortRoyalUnit(UnitTypes eUnit, int iPriceModifier)
 	if (NULL != pUnit)
 	{
 		{ WtpLedgerScope kLedger(WTP_LEDGER_UNITS, -1, -1, WTP_LEDGER_PARTNER_PORT_ROYAL); changeGold(-iPrice); } // WTP: the ledger of the treasury
+		wtpEcoNoteBought(getID(), eUnit, WTP_ECO_BOUGHT_PORT_ROYAL); // WTP: the economy log
 		GET_TEAM(getTeam()).changeUnitsPurchasedHistory(pUnit->getUnitClassType(), 1);
 		//gDLL->getEventReporterIFace()->unitBoughtFromEurope(getID(), pUnit->getID());
 		if (gPlayerLogLevel >= 1) logWTP(WTP_LOG_BUY, getID(), " WTP buy: Player %d (%S) turn %d buys %S in PORT ROYAL for %d gold (gold left %d)",
@@ -20060,6 +20137,10 @@ void CvPlayer::changeYieldTradedCounters(TradeLocationTypes eLocation, YieldType
 		pColonial->changeYieldCountScoreTotal(eYield, iAmountSold*iUnitPrice);
 	}
 	
+	if (iAmountSold > 0)
+	{
+		wtpEcoSale(pColonial->getID(), eLocation, eYield, iAmountSold); // WTP: the economy log
+	}
 	pColonial->changeYieldTradedTaxCounter(eLocation, eYield, iAmountSold);
 	pKing->changeYieldTradedTaxCounter(eLocation, eYield, iAmountSold);
 }
@@ -23170,6 +23251,7 @@ void CvPlayer::hurry(HurryTypes eHurry, int iIndex)
 			changeCrossesStored(iMissingCrosses);
 			// TAC - short messages for immigration after fist - RAY
 			doImmigrant(iIndex, true);
+			wtpEcoNote(getID(), WTP_ECO_IMMIGRANTS_HURRIED); // WTP: the economy log
 
 			//since the crosses can overflow above the threshold iMissingCrosses may be go below zero
 			if (iMissingCrosses < 0)
@@ -23261,6 +23343,7 @@ void CvPlayer::doImmigrant(int iIndex, bool shortmessage)
 			setImmigrationThresholdMultiplier((getImmigrationThresholdMultiplier() * (100 + GC.getIMMIGRATION_THRESHOLD_INCREASE())) / 100);
 
 			CvUnit* pUnit = initEuropeUnit(eBestUnit);
+			wtpEcoNote(getID(), WTP_ECO_IMMIGRANTS); // WTP: the economy log
 
 			CvWString szBuffer;
 
@@ -24498,6 +24581,7 @@ void CvPlayer::doAIImmigrant(int iIndex)
 		{
 			m_aDocksNextUnits[iIndex] = pickBestImmigrant();
 			CvUnit* pUnit = initEuropeUnit(eBestUnit);
+			wtpEcoNote(getID(), WTP_ECO_IMMIGRANTS_FREE); // WTP: the economy log
 			CvWString szBuffer = gDLL->getText("TXT_KEY_NEW_IMMIGRANT_AVAILABLE", GC.getCivilizationInfo(GET_PLAYER(getParent()).getCivilizationType()).getShortDescriptionKey(),  GC.getUnitInfo(eBestUnit).getTextKeyWide());
 			gDLL->UI().addPlayerMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_UNIT_GREATPEOPLE", MESSAGE_TYPE_INFO, GC.getUnitInfo(eBestUnit).getButton(), COLOR_UNIT_TEXT);
 			gDLL->getInterfaceIFace()->setDirty(EuropeScreen_DIRTY_BIT, true);
@@ -25866,6 +25950,7 @@ void CvPlayer::checkForStealingImmigrant()
 			{
 				m_aDocksNextUnits[randomUnitSelectOnDock] = pickBestImmigrant();
 				CvUnit* pUnit = initEuropeUnit(eBestUnit);
+				wtpEcoNote(getID(), WTP_ECO_IMMIGRANTS_OTHER); // WTP: the economy log
 
 				//CvWString szBuffer;
 				//szBuffer = gDLL->getText("TXT_KEY_NEW_IMMIGRANT_AVAILABLE_SHORT", GC.getCivilizationInfo(GET_PLAYER(getParent()).getCivilizationType()).getShortDescriptionKey(),  GC.getUnitInfo(eBestUnit).getTextKeyWide());
@@ -29710,7 +29795,7 @@ bool CvPlayer::isLedgerPlayer() const
 
 void CvPlayer::noteLedger(int iChange)
 {
-	if (iChange == 0 || !isLedgerPlayer())
+	if (iChange == 0 || isNative() || isEurope())
 	{
 		return;
 	}
@@ -29722,6 +29807,11 @@ void CvPlayer::noteLedger(int iChange)
 	{
 		WtpLedgerScope::get(iKind, iCity, iYield, iPartner);
 	}
+	wtpEcoGold(getID(), iKind, std::max(0, iChange), std::max(0, -iChange)); // (the economy log: also for the AI players, nothing of it is saved)
+	if (!isLedgerPlayer())
+	{
+		return;
+	}
 	if (iPartner == (int)getID())
 	{
 		iPartner = -1; // (a scope that both sides of a payment share: the partner of the player is the other one)
@@ -29731,13 +29821,19 @@ void CvPlayer::noteLedger(int iChange)
 
 void CvPlayer::noteLedgerTax(int iKind, int iNet, int iTaxPercent, int iCity, int iYield, int iPartner)
 {
-	if (iNet <= 0 || iTaxPercent <= 0 || iTaxPercent >= 100 || !isLedgerPlayer())
+	if (iNet <= 0 || iTaxPercent <= 0 || iTaxPercent >= 100 || isNative() || isEurope())
 	{
 		return;
 	}
 	// the taxes that were taken from the sale (the gold received is what is left after them)
 	const int iTax = iNet * iTaxPercent / (100 - iTaxPercent);
 	if (iTax <= 0)
+	{
+		return;
+	}
+	wtpEcoGold(getID(), iKind, iTax, 0); // (the economy log, see noteLedger)
+	wtpEcoGold(getID(), WTP_LEDGER_TAX, 0, iTax);
+	if (!isLedgerPlayer())
 	{
 		return;
 	}

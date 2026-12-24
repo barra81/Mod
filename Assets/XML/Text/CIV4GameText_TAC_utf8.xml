@@ -4191,6 +4191,17 @@
 		<Hungarian>A kolóniák egyéb aranya, amely a fenti kolóniaforrások egyikébe sem illik.</Hungarian>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_WTP_XL_EX_KIND_20</Tag>
+		<English>The running costs of bigger colonies: 10 citizens per colony are free, every further citizen costs gold each turn (more on higher difficulty levels). Nothing is paid during the war of independence.</English>
+		<Portuguese>Os custos correntes das colônias maiores: 10 cidadãos por colônia são grátis, cada cidadão adicional custa ouro a cada turno (mais nos níveis de dificuldade mais altos). Durante a guerra de independência nada é pago.</Portuguese>
+		<French>Les frais courants des colonies plus grandes : 10 citoyens par colonie sont gratuits, chaque citoyen supplémentaire coûte de l'or à chaque tour (davantage aux niveaux de difficulté élevés). Rien n'est payé pendant la guerre d'indépendance.</French>
+		<German>Die laufenden Kosten größerer Kolonien: 10 Bürger je Kolonie sind frei, jeder weitere Bürger kostet jede Runde Gold (auf höheren Schwierigkeitsstufen mehr). Im Unabhängigkeitskrieg wird nichts bezahlt.</German>
+		<Italian>I costi correnti delle colonie più grandi: 10 cittadini per colonia sono gratuiti, ogni cittadino in più costa oro a ogni turno (di più ai livelli di difficoltà alti). Durante la guerra d'indipendenza non si paga nulla.</Italian>
+		<Spanish>Los costes corrientes de las colonias más grandes: 10 ciudadanos por colonia son gratis, cada ciudadano adicional cuesta oro cada turno (más en los niveles de dificultad altos). Durante la guerra de independencia no se paga nada.</Spanish>
+		<Russian>Текущие расходы крупных колоний: 10 горожан на колонию бесплатны, каждый следующий стоит золота каждый ход (на высоких уровнях сложности больше). Во время войны за независимость ничего не платится.</Russian>
+		<Hungarian>A nagyobb kolóniák folyó költségei: kolóniánként 10 polgár ingyenes, minden további polgár körönként aranyba kerül (magasabb nehézségi szinteken többe). A függetlenségi háború alatt nem kell fizetni.</Hungarian>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_WTP_XL_COL_FOOD</Tag>
 		<English>Food surplus</English>
 		<Portuguese>Excedente de comida</Portuguese>
@@ -5754,14 +5765,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_VIEW_TOTAL</Tag>
-		<English>View: whole game (click: last 20 turns, right click: back)</English>
-		<Portuguese>Exibição: todo o jogo (clique: últimos 20 turnos, clique direito: voltar)</Portuguese>
-		<French>Vue : toute la partie (clic : 20 derniers tours, clic droit : retour)</French>
-		<German>Ansicht: gesamtes Spiel (Klick: letzte 20 Runden, Rechtsklick: zurück)</German>
-		<Italian>Vista: tutta la partita (clic: ultimi 20 turni, clic destro: indietro)</Italian>
-		<Spanish>Vista: toda la partida (clic: últimos 20 turnos, clic derecho: atrás)</Spanish>
-		<Russian>Вид: вся игра (щелчок: последние 20 ходов, правый щелчок: назад)</Russian>
-		<Hungarian>Nézet: teljes játék (kattintás: utolsó 20 kör, jobb kattintás: vissza)</Hungarian>
+		<English>View: whole game (click: next period)</English>
+		<Portuguese>Exibição: todo o jogo (clique: próximo período)</Portuguese>
+		<French>Vue : toute la partie (clic : période suivante)</French>
+		<German>Ansicht: gesamtes Spiel (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: tutta la partita (clic: periodo successivo)</Italian>
+		<Spanish>Vista: toda la partida (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: вся игра (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: teljes játék (kattintás: következő időszak)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_CARD_LAST</Tag>
@@ -5842,14 +5853,25 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_VIEW_RECENT</Tag>
-		<English>View: since turn %d1 (click: next period)</English>
-		<Portuguese>Exibição: desde o turno %d1 (clique: próximo período)</Portuguese>
-		<French>Vue : depuis le tour %d1 (clic : période suivante)</French>
-		<German>Ansicht: seit Runde %d1 (Klick: nächster Zeitraum)</German>
-		<Italian>Vista: dal turno %d1 (clic: periodo successivo)</Italian>
-		<Spanish>Vista: desde el turno %d1 (clic: siguiente periodo)</Spanish>
-		<Russian>Вид: с хода %d1 (щелчок: следующий период)</Russian>
-		<Hungarian>Nézet: a(z) %d1. kör óta (kattintás: következő időszak)</Hungarian>
+		<English>View: last %d1 turns, since turn %d2 (click: next period)</English>
+		<Portuguese>Exibição: últimos %d1 turnos, desde o turno %d2 (clique: próximo período)</Portuguese>
+		<French>Vue : %d1 derniers tours, depuis le tour %d2 (clic : période suivante)</French>
+		<German>Ansicht: letzte %d1 Runden, seit Runde %d2 (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: ultimi %d1 turni, dal turno %d2 (clic: periodo successivo)</Italian>
+		<Spanish>Vista: últimos %d1 turnos, desde el turno %d2 (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: последние %d1 ходов, с хода %d2 (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: utolsó %d1 kör, a(z) %d2. kör óta (kattintás: következő időszak)</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_VIEW_BLOCK</Tag>
+		<English>View: current block, since turn %d1 (click: next period)</English>
+		<Portuguese>Exibição: bloco atual, desde o turno %d1 (clique: próximo período)</Portuguese>
+		<French>Vue : bloc actuel, depuis le tour %d1 (clic : période suivante)</French>
+		<German>Ansicht: aktueller Block, seit Runde %d1 (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: blocco attuale, dal turno %d1 (clic: periodo successivo)</Italian>
+		<Spanish>Vista: bloque actual, desde el turno %d1 (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: текущий блок, с хода %d1 (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: jelenlegi blokk, a(z) %d1. kör óta (kattintás: következő időszak)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_MS_KPI_TOTAL</Tag>
@@ -5951,40 +5973,51 @@
 		<Hungarian>utolsó %d1 kör, %s2 körönként</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP</Tag>
-		<English>Military upkeep</English>
-		<Portuguese>Manutenção militar</Portuguese>
-		<French>Entretien militaire</French>
-		<German>Militärunterhalt</German>
-		<Italian>Mantenimento militare</Italian>
-		<Spanish>Mantenimiento militar</Spanish>
-		<Russian>Содержание армии</Russian>
-		<Hungarian>Katonai fenntartás</Hungarian>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING</Tag>
+		<English>Running costs</English>
+		<Portuguese>Custos correntes</Portuguese>
+		<French>Frais courants</French>
+		<German>Laufende Kosten</German>
+		<Italian>Costi correnti</Italian>
+		<Spanish>Costes corrientes</Spanish>
+		<Russian>Текущие расходы</Russian>
+		<Hungarian>Folyó költségek</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_NOW</Tag>
-		<English>%d1 units counted, per turn now</English>
-		<Portuguese>%d1 unidades contadas, por turno agora</Portuguese>
-		<French>%d1 unités comptées, par tour maintenant</French>
-		<German>%d1 Einheiten berücksichtigt, pro Runde jetzt</German>
-		<Italian>%d1 unità contate, per turno ora</Italian>
-		<Spanish>%d1 unidades contadas, por turno ahora</Spanish>
-		<Russian>учтено юнитов: %d1, за ход сейчас</Russian>
-		<Hungarian>%d1 egység számít, most körönként</Hungarian>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_NOW</Tag>
+		<English>army %s1 (%d2 units), administration %s3</English>
+		<Portuguese>exército %s1 (%d2 unidades), administração %s3</Portuguese>
+		<French>armée %s1 (%d2 unités), administration %s3</French>
+		<German>Militär %s1 (%d2 Einheiten), Verwaltung %s3</German>
+		<Italian>esercito %s1 (%d2 unità), amministrazione %s3</Italian>
+		<Spanish>ejército %s1 (%d2 unidades), administración %s3</Spanish>
+		<Russian>армия %s1 (юнитов: %d2), управление %s3</Russian>
+		<Hungarian>hadsereg %s1 (%d2 egység), igazgatás %s3</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_AVG</Tag>
-		<English>avg. %d1 units counted, per turn, last %d2 turns</English>
-		<Portuguese>média de %d1 unidades contadas, por turno, últimos %d2 turnos</Portuguese>
-		<French>moy. %d1 unités comptées, par tour, %d2 derniers tours</French>
-		<German>Ø %d1 Einheiten berücksichtigt, pro Runde, letzte %d2 Runden</German>
-		<Italian>media di %d1 unità contate, per turno, ultimi %d2 turni</Italian>
-		<Spanish>media de %d1 unidades contadas, por turno, últimos %d2 turnos</Spanish>
-		<Russian>в среднем %d1 юнитов, за ход, последние %d2 ходов</Russian>
-		<Hungarian>átl. %d1 egység számít, körönként, utolsó %d2 kör</Hungarian>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_SHORT</Tag>
+		<English>army %s1, administration %s2</English>
+		<Portuguese>exército %s1, administração %s2</Portuguese>
+		<French>armée %s1, administration %s2</French>
+		<German>Militär %s1, Verwaltung %s2</German>
+		<Italian>esercito %s1, amministrazione %s2</Italian>
+		<Spanish>ejército %s1, administración %s2</Spanish>
+		<Russian>армия %s1, управление %s2</Russian>
+		<Hungarian>hadsereg %s1, igazgatás %s2</Hungarian>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_KPI_UPKEEP_NONE</Tag>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_AVG</Tag>
+		<English>army %s1, administration %s2, avg. of %d3 turns</English>
+		<Portuguese>exército %s1, administração %s2, média de %d3 turnos</Portuguese>
+		<French>armée %s1, administration %s2, moy. sur %d3 tours</French>
+		<German>Militär %s1, Verwaltung %s2, Ø aus %d3 Runden</German>
+		<Italian>esercito %s1, amministrazione %s2, media di %d3 turni</Italian>
+		<Spanish>ejército %s1, administración %s2, media de %d3 turnos</Spanish>
+		<Russian>армия %s1, управление %s2, в среднем за %d3 ходов</Russian>
+		<Hungarian>hadsereg %s1, igazgatás %s2, %d3 kör átlaga</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_MS_KPI_RUNNING_NONE</Tag>
 		<English>not recorded yet for this window</English>
 		<Portuguese>ainda não registrado para esta janela</Portuguese>
 		<French>pas encore enregistré pour cette fenêtre</French>
@@ -5993,17 +6026,6 @@
 		<Spanish>aún no registrado para esta ventana</Spanish>
 		<Russian>за это окно ещё не записано</Russian>
 		<Hungarian>ehhez az ablakhoz még nincs rögzítve</Hungarian>
-	</TEXT>
-	<TEXT>
-		<Tag>TXT_KEY_WTP_MS_LEG_UPKEEP</Tag>
-		<English>Military upkeep</English>
-		<Portuguese>Manutenção militar</Portuguese>
-		<French>Entretien militaire</French>
-		<German>Militärunterhalt</German>
-		<Italian>Mantenimento militare</Italian>
-		<Spanish>Mantenimiento militar</Spanish>
-		<Russian>Содержание армии</Russian>
-		<Hungarian>Katonai fenntartás</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_AUTOPLAY_INTERRUPTED</Tag>
@@ -6557,14 +6579,14 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_TOTAL</Tag>
-		<English>View: whole service (click: last 20 turns, right click: back)</English>
-		<Portuguese>Exibição: todo o serviço (clique: últimos 20 turnos, clique direito: voltar)</Portuguese>
-		<French>Vue : tout le service (clic : 20 derniers tours, clic droit : retour)</French>
-		<German>Ansicht: gesamter Dienst (Klick: letzte 20 Runden, Rechtsklick: zurück)</German>
-		<Italian>Vista: tutto il servizio (clic: ultimi 20 turni, clic destro: indietro)</Italian>
-		<Spanish>Vista: todo el servicio (clic: últimos 20 turnos, clic derecho: atrás)</Spanish>
-		<Russian>Вид: вся служба (щелчок: последние 20 ходов, правый щелчок: назад)</Russian>
-		<Hungarian>Nézet: teljes szolgálat (kattintás: utolsó 20 kör, jobb kattintás: vissza)</Hungarian>
+		<English>View: whole service (click: next period)</English>
+		<Portuguese>Exibição: todo o serviço (clique: próximo período)</Portuguese>
+		<French>Vue : tout le service (clic : période suivante)</French>
+		<German>Ansicht: gesamter Dienst (Klick: nächster Zeitraum)</German>
+		<Italian>Vista: tutto il servizio (clic: periodo successivo)</Italian>
+		<Spanish>Vista: todo el servicio (clic: siguiente periodo)</Spanish>
+		<Russian>Вид: вся служба (щелчок: следующий период)</Russian>
+		<Hungarian>Nézet: teljes szolgálat (kattintás: következő időszak)</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_TRO_STATS_VIEW_PERIOD</Tag>
@@ -13068,6 +13090,17 @@ Deinen eigenen Auftrag bekommst du, sobald deine eigenen Verkäufe die Startmeng
 		<Spanish>Otros ingresos de colonias</Spanish>
 		<Russian>Прочие доходы колоний</Russian>
 		<Hungarian>A kolóniák egyéb bevételei</Hungarian>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_WTP_BS_KIND_20</Tag>
+		<English>Administration costs</English>
+		<Portuguese>Custos administrativos</Portuguese>
+		<French>Frais d'administration</French>
+		<German>Verwaltungskosten</German>
+		<Italian>Costi amministrativi</Italian>
+		<Spanish>Costes de administración</Spanish>
+		<Russian>Расходы на управление</Russian>
+		<Hungarian>Igazgatási költségek</Hungarian>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_WTP_BS_KPI_INCOME</Tag>

@@ -9891,7 +9891,7 @@ void CvGameTextMgr::setYieldHelp(CvWStringBuffer &szBuffer, CvCity& city, YieldT
 	int iYieldDomesticPrice = city.getYieldBuyPrice(eYieldType);
 
 	// WTP, ray, correction of Yield Demand Display according to Happiness - START
-	int iCityHappinessDomesticMarketGoldModifiers = city.getCityHappiness() - city.getCityUnHappiness();
+	const int iCityHappinessDomesticMarketGoldModifiers = city.getDomesticMarketHappinessModifier();
 	iYieldDomesticPrice = iYieldDomesticPrice * (100 + iCityHappinessDomesticMarketGoldModifiers) / 100;
 	// WTP, ray, correction of Yield Demand Display according to Happiness - END
 

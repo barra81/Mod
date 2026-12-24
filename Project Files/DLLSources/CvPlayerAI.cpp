@@ -5732,6 +5732,14 @@ int CvPlayerAI::AI_maxGoldTrade(PlayerTypes ePlayer) const
 		iMaxGold *= GC.getLeaderHeadInfo(getPersonalityType()).getMaxGoldTradePercent();
 		iMaxGold /= 100;
 
+		// WTP: a human player cannot trade for nearly the whole treasury of a colonial AI: a budget that grows with the turns since they met. The gold
+		// that changed hands already is taken into account below. The natives are not limited (their gold pays for the goods they buy).
+		const int iGoldPerTurn = GC.getDefineINT("AI_DIPLOMACY_GOLD_PER_TURN");
+		if (iGoldPerTurn > 0 && is(CIV_CATEGORY_COLONIAL) && GET_PLAYER(ePlayer).isHuman())
+		{
+			iMaxGold = std::min(iMaxGold, iGoldPerTurn * (GET_TEAM(getTeam()).AI_getHasMetCounter(GET_PLAYER(ePlayer).getTeam()) + 10));
+		}
+
 		iMaxGold -= AI_getGoldTradedTo(ePlayer);
 		iMaxGold += GET_PLAYER(ePlayer).AI_getGoldTradedTo(getID());
 
@@ -13053,7 +13061,7 @@ int CvPlayer::wtpAiStorageSellPercent(int iXmlPercent) const
 	return (iXmlPercent * iKept) / 100;
 }
 
-// the rebel sentiment bonus of the AI cities (iAIRebelModifier, +50: the bells make 50% more sentiment) in the same way: the AI keeps AiBonusRebelPct percent of it
+// the rebel sentiment bonus of the AI cities (iAIRebelModifier, 30: the bells make 30% more sentiment) in the same way: the AI keeps AiBonusRebelPct percent of it
 int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
 {
 	if (iXmlModifier <= 0 || !GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || isHuman() || !is(CIV_CATEGORY_COLONIAL))
@@ -13062,6 +13070,44 @@ int CvPlayer::wtpAiRebelModifier(int iXmlModifier) const
 	}
 	const int iKept = std::min(100, std::max(0, WtpTiming::data().aiBonusKept[WTP_AIBONUS_REBEL][wtpBrakeStep() + 1]));
 	return (iXmlModifier * iKept) / 100;
+}
+
+// the palaces of a colonial AI: with the option it builds one in at most AiPalacePct percent of its colonies, but in 3 at least (the Colonial Congress needs 3).
+// A colony that has a palace (or the Colonial Congress above it) or is building one counts, kCity itself is left out. Existing palaces stay.
+static int wtpAiPalaceLimit(const CvPlayer& kPlayer) // -1 = no limit
+{
+	if (!GC.getGameINLINE().isOption(GAMEOPTION_AI_BONUS_BRAKE) || kPlayer.isHuman() || !kPlayer.is(CIV_CATEGORY_COLONIAL))
+	{
+		return -1;
+	}
+	const int iPercent = WtpTiming::data().aiPalacePct[wtpBrakeStep() + 1];
+	return (iPercent >= 100) ? -1 : std::max(3, (kPlayer.getNumCities() * iPercent + 50) / 100);
+}
+
+// the colonies with a palace (or one in production), without the colony iWithoutCity (-1 = all)
+static int wtpCountPalaces(const CvPlayer& kPlayer, int iWithoutCity)
+{
+	const BuildingClassTypes ePalaceClass = (BuildingClassTypes)GC.getDefineINT("BUILDINGCLASS_PALACE");
+	const BuildingTypes ePalace = (ePalaceClass > NO_BUILDINGCLASS) ? (BuildingTypes)GC.getCivilizationInfo(kPlayer.getCivilizationType()).getCivilizationBuildings(ePalaceClass) : NO_BUILDING;
+	int iPalaces = 0;
+	if (ePalace != NO_BUILDING)
+	{
+		int iLoop;
+		for (const CvCity* pLoopCity = kPlayer.firstCity(&iLoop); pLoopCity != NULL; pLoopCity = kPlayer.nextCity(&iLoop))
+		{
+			if (pLoopCity->getID() != iWithoutCity && (pLoopCity->isHasConceptualBuilding(ePalace) || pLoopCity->getProductionBuilding() == ePalace))
+			{
+				iPalaces++;
+			}
+		}
+	}
+	return iPalaces;
+}
+
+bool CvPlayer::wtpAiPalaceLimitReached(const CvCity& kCity) const
+{
+	const int iLimit = wtpAiPalaceLimit(*this);
+	return iLimit >= 0 && wtpCountPalaces(*this, kCity.getID()) >= iLimit;
 }
 
 // WTP: AI military limit (game option GAMEOPTION_AI_BONUS_BRAKE, WtpTiming.h note 37). The army of a colonial AI: its land units that can attack (soldiers, dragoons, artillery,
@@ -13243,6 +13289,45 @@ static bool s_bWtpRunLinePending = true;
 
 static void wtpLogNewGameCheck(); // (defined below, after the figures of the brake log)
 
+// WTP: the figures of the economy log (WTP_Economy.txt, see wtpLogEconomy), counted since the last lines
+static int s_aaiEcoCount[MAX_PLAYERS][WTP_ECO_NUM]; // zero initialized
+enum { WTP_ECO_PORTS = 3 }; // Europe, Africa, Port Royal (in this order)
+static int s_aaiEcoGold[MAX_PLAYERS][2 * WTP_LEDGER_NUM]; // income and expenses per kind
+static int s_aaaiEcoSold[MAX_PLAYERS][WTP_ECO_PORTS][NUM_YIELD_TYPES];
+static int s_aaaiEcoPrice[MAX_PLAYERS][WTP_ECO_PORTS][NUM_YIELD_TYPES]; // the price that was written last (0 = none): only prices that changed are written again
+static int s_iEcoRun = 0; // tells the games in the file apart
+static int s_iEcoFromTurn = 0; // the turn the figures count from
+
+void wtpEcoNote(PlayerTypes ePlayer, WtpEcoCounters eCounter, int iAmount)
+{
+	wtpLogNewGameCheck();
+	if ((int)ePlayer >= 0 && (int)ePlayer < MAX_PLAYERS && eCounter >= 0 && eCounter < WTP_ECO_NUM)
+	{
+		s_aaiEcoCount[(int)ePlayer][eCounter] += iAmount;
+	}
+}
+
+void wtpEcoGold(PlayerTypes ePlayer, int iKind, int iIncome, int iExpenses)
+{
+	wtpLogNewGameCheck();
+	if ((int)ePlayer >= 0 && (int)ePlayer < MAX_PLAYERS)
+	{
+		const int iColumn = 2 * ((iKind >= 0 && iKind < WTP_LEDGER_NUM) ? iKind : (int)WTP_LEDGER_OTHER);
+		s_aaiEcoGold[(int)ePlayer][iColumn] += iIncome;
+		s_aaiEcoGold[(int)ePlayer][iColumn + 1] += iExpenses;
+	}
+}
+
+void wtpEcoSale(PlayerTypes ePlayer, TradeLocationTypes eLocation, YieldTypes eYield, int iAmount)
+{
+	wtpLogNewGameCheck();
+	const int iPort = (eLocation == TRADE_LOCATION_EUROPE) ? 0 : ((eLocation == TRADE_LOCATION_AFRICA) ? 1 : ((eLocation == TRADE_LOCATION_PORT_ROYAL) ? 2 : -1));
+	if ((int)ePlayer >= 0 && (int)ePlayer < MAX_PLAYERS && iPort >= 0 && (int)eYield >= 0 && (int)eYield < NUM_YIELD_TYPES)
+	{
+		s_aaaiEcoSold[(int)ePlayer][iPort][(int)eYield] += iAmount;
+	}
+}
+
 void wtpAiStatsIncome(PlayerTypes ePlayer, int iKind, int iAmount)
 {
 	wtpLogNewGameCheck();
@@ -13287,6 +13372,223 @@ void wtpAiStatsNote(PlayerTypes ePlayer, int iKind)
 	}
 }
 
+// WTP: the economy log WTP_Economy.txt (setting EconomyLog = every N turns, 0 = off): one figure per line, tab separated (Excel: pivot table). Columns: run (tells the games in
+// the file apart: a new number for every new game and every load), turn, turns (the figures that are counted are the sum of so many turns), section, player, type (H human,
+// U autoplay, A colonial AI, N natives), civ, item, detail, value. Sections:
+//   gold       item = kind of the ledger, detail = income / expenses since the last lines (the same kinds as in the window Balance, here for the AI players too)
+//   colonists  since the last lines: where the new colonists came from; now: citizens and people outside of the colonies. What is missing in the balance: expeditions, conquest, slaves,
+//              gifts, losses in battle ...
+//   projects   buildings and units finished, goods used, hurried projects and the gold for them; now: projects that have all hammers and wait for goods
+//   rules      what the limits do: palaces and their limit, administration costs due, gold cut by the cap of the happiness bonus, the budget of an AI for deals with a human player
+//   prices     item = good, detail = port + price (what the port pays, only when it changed since the last lines) or port + sold (amount since the last lines)
+//   natives    villages, citizens, units, gold; since the last lines: citizens grown and starved, war plans and the warriors made by them
+// Figures of zero are left out (a figure that is missing is 0; a price that is missing did not change).
+static const char* const s_aszEcoKinds[] = { "other", "europe", "africa", "port_royal", "domestic_market", "custom_house", "warehouse_overflow", "native_trade", "taxes", "units_bought",
+	"training_and_equipment", "buildings_and_improvements", "land", "military_upkeep", "treasures_and_plunder", "events", "demands_of_king_and_church", "diplomacy", "losses",
+	"other_colony_income", "administration" };
+BOOST_STATIC_ASSERT(sizeof(s_aszEcoKinds) / sizeof(s_aszEcoKinds[0]) == WTP_LEDGER_NUM); // (a new kind of the ledger needs a name here)
+
+static void wtpEcoLine(FILE* f, const char* szSection, const char* szPlayer, const char* szItem, const char* szDetail, int iValue, bool bZero = false)
+{
+	if (iValue != 0 || bZero)
+	{
+		const int iTurn = GC.getGameINLINE().getGameTurn();
+		fprintf(f, "%d\t%d\t%d\t%s\t%s\t%s\t%s\t%d\n", s_iEcoRun, iTurn, iTurn - s_iEcoFromTurn, szSection, szPlayer, szItem, szDetail, iValue);
+	}
+}
+
+// people: units that can work (colonists, experts, slaves, soldiers with a trade ...), no ships, guns, wagons, treasures
+static bool wtpEcoIsPeople(UnitTypes eUnit)
+{
+	return eUnit != NO_UNIT && GC.getUnitInfo(eUnit).getDomainType() == DOMAIN_LAND && GC.getUnitInfo(eUnit).getDefaultProfession() != NO_PROFESSION;
+}
+
+void wtpEcoNoteBought(PlayerTypes ePlayer, UnitTypes eUnit, WtpEcoCounters eCounter)
+{
+	if (wtpEcoIsPeople(eUnit))
+	{
+		wtpEcoNote(ePlayer, eCounter);
+	}
+}
+
+void wtpLogEconomy()
+{
+	wtpLogNewGameCheck();
+	const int iInterval = WtpTiming::data().iEconomyLog;
+	const int iTurn = GC.getGameINLINE().getGameTurn();
+	if (iInterval <= 0 || (iTurn % iInterval) != 0 || iTurn <= s_iEcoFromTurn)
+	{
+		return;
+	}
+	const std::string szFile = wtpLogPath("WTP_Economy.txt");
+	bool bNew = true;
+	FILE* f = fopen(szFile.c_str(), "r");
+	if (f != NULL)
+	{
+		bNew = false;
+		fclose(f);
+	}
+	f = fopen(szFile.c_str(), "a");
+	if (f == NULL)
+	{
+		return;
+	}
+	if (bNew)
+	{
+		fprintf(f, "run\tturn\tturns\tsection\tplayer\ttype\tciv\titem\tdetail\tvalue\n");
+	}
+	for (PlayerTypes ePlayer = FIRST_PLAYER; ePlayer < NUM_PLAYER_TYPES; ++ePlayer)
+	{
+		CvPlayerAI& kPlayer = GET_PLAYER(ePlayer);
+		const bool bNative = kPlayer.isNative();
+		if (!kPlayer.isAlive() || kPlayer.getCivilizationType() == NO_CIVILIZATION || (!bNative && !kPlayer.is(CIV_CATEGORY_COLONIAL)))
+		{
+			continue;
+		}
+		const int iID = (int)ePlayer;
+		const int* aiCount = s_aaiEcoCount[iID];
+		char szPlayer[128];
+		_snprintf(szPlayer, sizeof(szPlayer) - 1, "%d\t%c\t%s", iID, bNative ? 'N' : (kPlayer.isHuman() ? 'H' : (kPlayer.isHumanOrAutoplay() ? 'U' : 'A')),
+			GC.getCivilizationInfo(kPlayer.getCivilizationType()).getType());
+		szPlayer[sizeof(szPlayer) - 1] = 0;
+		int iLoop;
+		if (bNative)
+		{
+			int iCitizens = 0;
+			for (const CvCity* pCity = kPlayer.firstCity(&iLoop); pCity != NULL; pCity = kPlayer.nextCity(&iLoop))
+			{
+				iCitizens += pCity->getPopulation();
+			}
+			wtpEcoLine(f, "natives", szPlayer, "villages", "now", kPlayer.getNumCities(), true);
+			wtpEcoLine(f, "natives", szPlayer, "citizens", "now", iCitizens, true);
+			wtpEcoLine(f, "natives", szPlayer, "units", "now", kPlayer.getNumUnits(), true);
+			wtpEcoLine(f, "natives", szPlayer, "gold", "now", kPlayer.getGold(), true);
+			wtpEcoLine(f, "natives", szPlayer, "grown", "sum", aiCount[WTP_ECO_GROWN]);
+			wtpEcoLine(f, "natives", szPlayer, "starved", "sum", aiCount[WTP_ECO_STARVED]);
+			wtpEcoLine(f, "natives", szPlayer, "war_plans", "sum", aiCount[WTP_ECO_WAR_PLANS]);
+			wtpEcoLine(f, "natives", szPlayer, "war_plans_at_limit", "sum", aiCount[WTP_ECO_WAR_PLANS_CAPPED]);
+			wtpEcoLine(f, "natives", szPlayer, "warriors_made", "sum", aiCount[WTP_ECO_WARRIORS]);
+			continue;
+		}
+
+		// the ledger
+		for (int iKind = 0; iKind < WTP_LEDGER_NUM; ++iKind)
+		{
+			wtpEcoLine(f, "gold", szPlayer, s_aszEcoKinds[iKind], "income", s_aaiEcoGold[iID][2 * iKind]);
+			wtpEcoLine(f, "gold", szPlayer, s_aszEcoKinds[iKind], "expenses", s_aaiEcoGold[iID][2 * iKind + 1]);
+		}
+		wtpEcoLine(f, "gold", szPlayer, "treasury", "now", kPlayer.getGold(), true);
+
+		// the colonists
+		int iCitizens = 0;
+		int iWaiting = 0;
+		for (const CvCity* pCity = kPlayer.firstCity(&iLoop); pCity != NULL; pCity = kPlayer.nextCity(&iLoop))
+		{
+			iCitizens += pCity->getPopulation();
+			for (BuildingTypes eBuilding = FIRST_BUILDING; eBuilding < NUM_BUILDING_TYPES; ++eBuilding)
+			{
+				if (pCity->getBuildingProduction(eBuilding) > 0 && pCity->getBuildingProduction(eBuilding) >= pCity->getYieldProductionNeeded(eBuilding, YIELD_HAMMERS)
+					&& !pCity->checkRequiredYields(ORDER_CONSTRUCT, eBuilding, YIELD_HAMMERS))
+				{
+					iWaiting++;
+				}
+			}
+			for (UnitTypes eUnit = FIRST_UNIT; eUnit < NUM_UNIT_TYPES; ++eUnit)
+			{
+				if (pCity->getUnitProduction(eUnit) > 0 && pCity->getUnitProduction(eUnit) >= pCity->getYieldProductionNeeded(eUnit, YIELD_HAMMERS)
+					&& !pCity->checkRequiredYields(ORDER_TRAIN, eUnit, YIELD_HAMMERS))
+				{
+					iWaiting++;
+				}
+			}
+		}
+		int iOutside = 0;
+		for (const CvUnit* pUnit = kPlayer.firstUnit(&iLoop); pUnit != NULL; pUnit = kPlayer.nextUnit(&iLoop))
+		{
+			if (wtpEcoIsPeople(pUnit->getUnitType()))
+			{
+				iOutside++;
+			}
+		}
+		wtpEcoLine(f, "colonists", szPlayer, "citizens", "now", iCitizens, true);
+		wtpEcoLine(f, "colonists", szPlayer, "outside_of_colonies", "now", iOutside, true);
+		wtpEcoLine(f, "colonists", szPlayer, "crosses", "sum", aiCount[WTP_ECO_IMMIGRANTS] - aiCount[WTP_ECO_IMMIGRANTS_HURRIED]);
+		wtpEcoLine(f, "colonists", szPlayer, "crosses_hurried_with_gold", "sum", aiCount[WTP_ECO_IMMIGRANTS_HURRIED]);
+		wtpEcoLine(f, "colonists", szPlayer, "free_ai_immigrants", "sum", aiCount[WTP_ECO_IMMIGRANTS_FREE]);
+		wtpEcoLine(f, "colonists", szPlayer, "villages_and_stolen", "sum", aiCount[WTP_ECO_IMMIGRANTS_OTHER]);
+		wtpEcoLine(f, "colonists", szPlayer, "bought_in_europe", "sum", aiCount[WTP_ECO_BOUGHT_EUROPE]);
+		wtpEcoLine(f, "colonists", szPlayer, "bought_in_africa", "sum", aiCount[WTP_ECO_BOUGHT_AFRICA]);
+		wtpEcoLine(f, "colonists", szPlayer, "bought_in_port_royal", "sum", aiCount[WTP_ECO_BOUGHT_PORT_ROYAL]);
+		wtpEcoLine(f, "colonists", szPlayer, "grown_from_food", "sum", aiCount[WTP_ECO_GROWN]);
+		wtpEcoLine(f, "colonists", szPlayer, "starved", "sum", aiCount[WTP_ECO_STARVED]);
+
+		// the projects
+		wtpEcoLine(f, "projects", szPlayer, "buildings_finished", "sum", aiCount[WTP_ECO_BUILDINGS]);
+		wtpEcoLine(f, "projects", szPlayer, "units_finished", "sum", aiCount[WTP_ECO_UNITS_BUILT]);
+		wtpEcoLine(f, "projects", szPlayer, "goods_used", "sum", aiCount[WTP_ECO_PROJECT_GOODS]);
+		wtpEcoLine(f, "projects", szPlayer, "hurried", "sum", aiCount[WTP_ECO_HURRIED]);
+		wtpEcoLine(f, "projects", szPlayer, "hurry_gold", "sum", aiCount[WTP_ECO_HURRY_GOLD]);
+		wtpEcoLine(f, "projects", szPlayer, "waiting_for_goods", "now", iWaiting, true);
+
+		// the rules
+		wtpEcoLine(f, "rules", szPlayer, "palaces", "now", wtpCountPalaces(kPlayer, -1), true);
+		const int iPalaceLimit = wtpAiPalaceLimit(kPlayer);
+		if (iPalaceLimit >= 0)
+		{
+			wtpEcoLine(f, "rules", szPlayer, "palaces", "limit", iPalaceLimit, true);
+		}
+		wtpEcoLine(f, "rules", szPlayer, "administration_due", "sum", aiCount[WTP_ECO_ADMINISTRATION_DUE]);
+		wtpEcoLine(f, "rules", szPlayer, "market_gold_cut_by_happiness_cap", "sum", aiCount[WTP_ECO_HAPPINESS_CUT]);
+		if (!kPlayer.isHuman())
+		{
+			for (PlayerTypes eHuman = FIRST_PLAYER; eHuman < NUM_PLAYER_TYPES; ++eHuman)
+			{
+				const CvPlayerAI& kHuman = GET_PLAYER(eHuman);
+				if (kHuman.isAlive() && kHuman.isHuman() && kHuman.is(CIV_CATEGORY_COLONIAL) && kHuman.getTeam() != kPlayer.getTeam() && GET_TEAM(kPlayer.getTeam()).isHasMet(kHuman.getTeam()))
+				{
+					char szItem[64];
+					_snprintf(szItem, sizeof(szItem) - 1, "deal_gold_for_player_%d", (int)eHuman);
+					szItem[sizeof(szItem) - 1] = 0;
+					wtpEcoLine(f, "rules", szPlayer, szItem, "left", kPlayer.AI_maxGoldTrade(eHuman), true);
+					wtpEcoLine(f, "rules", szPlayer, szItem, "given", kPlayer.AI_getGoldTradedTo(eHuman) - kHuman.AI_getGoldTradedTo(ePlayer));
+				}
+			}
+		}
+
+		// the ports
+		if (kPlayer.getParent() != NO_PLAYER)
+		{
+			const CvPlayer& kEurope = GET_PLAYER(kPlayer.getParent());
+			static const char* const aszPrice[WTP_ECO_PORTS] = { "europe_price", "africa_price", "port_royal_price" };
+			static const char* const aszSold[WTP_ECO_PORTS] = { "europe_sold", "africa_sold", "port_royal_sold" };
+			for (int iPort = 0; iPort < WTP_ECO_PORTS; ++iPort)
+			{
+				for (YieldTypes eYield = FIRST_YIELD; eYield < NUM_CARGO_YIELD_TYPES; ++eYield)
+				{
+					const char* szYield = GC.getYieldInfo(eYield).getType();
+					wtpEcoLine(f, "prices", szPlayer, szYield, aszSold[iPort], s_aaaiEcoSold[iID][iPort][eYield]);
+					const bool bTrade = (iPort == 0) ? kPlayer.isYieldEuropeTradable(eYield) : ((iPort == 1) ? kPlayer.isYieldAfricaTradable(eYield) : kPlayer.isYieldPortRoyalTradable(eYield));
+					if (bTrade)
+					{
+						const int iPrice = (iPort == 0) ? kEurope.getYieldBuyPrice(eYield) : ((iPort == 1) ? kEurope.getYieldAfricaBuyPrice(eYield) : kEurope.getYieldPortRoyalBuyPrice(eYield));
+						if (iPrice != s_aaaiEcoPrice[iID][iPort][eYield])
+						{
+							s_aaaiEcoPrice[iID][iPort][eYield] = iPrice;
+							wtpEcoLine(f, "prices", szPlayer, szYield, aszPrice[iPort], iPrice, true);
+						}
+					}
+				}
+			}
+		}
+	}
+	fclose(f);
+	// the next lines count from here
+	memset(s_aaiEcoCount, 0, sizeof(s_aaiEcoCount));
+	memset(s_aaiEcoGold, 0, sizeof(s_aaiEcoGold));
+	memset(s_aaaiEcoSold, 0, sizeof(s_aaaiEcoSold));
+	s_iEcoFromTurn = iTurn;
+}
+
 void wtpLogAiStats()
 {
 	static bool s_bHeader = false;
@@ -13296,7 +13598,7 @@ void wtpLogAiStats()
 	{
 		return;
 	}
-	FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_AiStats.txt").c_str(), "a");
+	FILE* f = fopen(wtpLogPath("WTP_AiStats.txt").c_str(), "a");
 	if (f == NULL)
 	{
 		return;
@@ -13706,6 +14008,13 @@ static void wtpLogNewGameCheck()
 		}
 		memset(&s_aBrakeStats[i], 0, sizeof(WtpBrakeStats));
 	}
+	// the figures of the economy log
+	memset(s_aaiEcoCount, 0, sizeof(s_aaiEcoCount));
+	memset(s_aaiEcoGold, 0, sizeof(s_aaiEcoGold));
+	memset(s_aaaiEcoSold, 0, sizeof(s_aaaiEcoSold));
+	memset(s_aaaiEcoPrice, 0, sizeof(s_aaaiEcoPrice));
+	s_iEcoRun = (int)time(NULL);
+	s_iEcoFromTurn = s_iWtpStatsFromTurn;
 }
 
 void CvPlayerAI::AI_wtpNoteCityEvent(PlayerTypes ePlayer, int iEvent)
@@ -13735,7 +14044,7 @@ void CvPlayerAI::AI_wtpNoteCityEvent(PlayerTypes ePlayer, int iEvent)
 static FILE* wtpOpenBrakeLog()
 {
 	static bool s_bLegend = false;
-	FILE* f = fopen((std::string(gDLL->getModName()) + "WTP_AiBrake.txt").c_str(), "a");
+	FILE* f = fopen(wtpLogPath("WTP_AiBrake.txt").c_str(), "a");
 	if (f != NULL && !s_bLegend)
 	{
 		s_bLegend = true;
@@ -16115,8 +16424,11 @@ void CvPlayerAI::AI_doNativeArmy(TeamTypes eTeam)
 	int iBestValue = 0;
 	CvCity* pBestCity = NULL;
 
-	int iInfiniteLoop = 0;
-	while (true)
+	// WTP: at most this many warriors per war plan. The loop had a limit of 100 before, but its counter was never increased, so a big nation could
+	// turn most of its villagers into warriors at once (seen: 203 -> 380 units in one turn).
+	const int iMaxWarriors = GC.getDefineINT("NATIVE_WAR_PLAN_MAX_WARRIORS");
+	int iWarriors = 0;
+	while (iMaxWarriors <= 0 || iWarriors < iMaxWarriors)
 	{
 		int iBestValue = 0;
 		UnitAITypes eBestUnitAI = NO_UNITAI;
@@ -16158,16 +16470,22 @@ void CvPlayerAI::AI_doNativeArmy(TeamTypes eTeam)
 		{
 			break;
 		}
-		if (iInfiniteLoop > 100)
-		{
-			FAssertMsg(false, "Infinite Loop in Native War Preperations");
-			break;
-		}
 		CvUnit* pEjectUnit = pBestCity->AI_bestPopulationUnit(eBestUnitAI);
 		if (pEjectUnit == NULL)
 		{
 			FAssertMsg(false, "Could not eject unit");
 			break;
+		}
+		iWarriors++;
+	}
+	if (iWarriors > 0)
+	{
+		// WTP: for the economy log
+		wtpEcoNote(getID(), WTP_ECO_WAR_PLANS);
+		wtpEcoNote(getID(), WTP_ECO_WARRIORS, iWarriors);
+		if (iMaxWarriors > 0 && iWarriors >= iMaxWarriors)
+		{
+			wtpEcoNote(getID(), WTP_ECO_WAR_PLANS_CAPPED);
 		}
 	}
 }
@@ -20226,7 +20544,7 @@ int CvPlayerAI::AI_foodSurplusForNewcomer(const CvCity& kCity, int iSkipUnitID) 
 			++iIncoming;
 		}
 	}
-	return kCity.foodDifference() - 2 * iIncoming - GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	return kCity.foodDifference() - (iIncoming + 1) * getFoodConsumptionPerPopulation();
 }
 
 // WTP: the colony (reachable from kFrom over land or by sea) with the most food to spare: at least +2 must stay after
@@ -20259,8 +20577,7 @@ CvCity* CvPlayerAI::AI_bestFoodSurplusCity(const CvCity& kFrom, const CvCity* pE
 			continue;
 		}
 		const std::map<int, int>::const_iterator itIncoming = mapIncoming.find(pLoopCity->getID());
-		const int iSurplus = pLoopCity->foodDifference() - 2 * (itIncoming != mapIncoming.end() ? itIncoming->second : 0)
-			- GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+		const int iSurplus = pLoopCity->foodDifference() - ((itIncoming != mapIncoming.end() ? itIncoming->second : 0) + 1) * getFoodConsumptionPerPopulation();
 		if (bReachable && iSurplus >= 2 && iSurplus > iBestSurplus)
 		{
 			iBestSurplus = iSurplus;
@@ -21135,7 +21452,7 @@ void CvPlayerAI::AI_doWorkforcePlan()
 	const int iTurn = GC.getGameINLINE().getGameTurn();
 	const ProfessionTypes eDefaultProfession = kCiv.getDefaultProfession();
 	const UnitTypes eColonistUnit = kCiv.getCivilizationUnits(GLOBAL_DEFINE_DEFAULT_POPULATION_UNIT);
-	const int iConsumption = GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	const int iConsumption = getFoodConsumptionPerPopulation();
 	int iLoop;
 
 	// 0. experts working in a colony whose raw material is nowhere to be had (no plot within the colonies' radius + 1 can
@@ -26962,7 +27279,7 @@ void CvPlayerAI::AI_humanFindJobs(const CvUnit& kUnit, std::vector<HumanJob>& aJ
 	const CvUnitAI& kUnitAI = static_cast<const CvUnitAI&>(kUnit);
 	const CvCivilizationInfo& kCiv = GC.getCivilizationInfo(getCivilizationType());
 	const UnitTypes eColonist = kCiv.getCivilizationUnits(GLOBAL_DEFINE_DEFAULT_POPULATION_UNIT);
-	const int iConsumption = GLOBAL_DEFINE_FOOD_CONSUMPTION_PER_POPULATION;
+	const int iConsumption = getFoodConsumptionPerPopulation();
 	// WTP (user 2026-10-24): with this much food stored a colony takes a new citizen even if its food goes down (shown as low food)
 	static const int HUMAN_JOB_FOOD_STOCK = 30;
 	const bool bNoShip = !AI_hasWfShip();

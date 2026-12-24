@@ -270,6 +270,7 @@ enum WtpLedgerKinds
 	WTP_LEDGER_DIPLOMACY, // deals with other players (gold in the trade screen)
 	WTP_LEDGER_LOSSES, // theft (crime), gold robbed by enemies, gold for food in a famine
 	WTP_LEDGER_COLONY_OTHER, // other income of the colonies: entertainment, forts, monasteries
+	WTP_LEDGER_ADMINISTRATION, // the administration costs of the colonies (CvPlayer::doColonyAdministration)
 	WTP_LEDGER_NUM
 };
 // the ways a kind is split up (CvPlayer::getLedgerSplitText): by colony (the ID of the city), by good, by partner (a player; WTP_LEDGER_PARTNER_PORT_ROYAL: the port tax of Port Royal)

@@ -392,6 +392,10 @@ int CyPlayer::getMilitaryUpkeep()
 {
 	return m_pPlayer ? m_pPlayer->getMilitaryUpkeep() : 0;
 }
+int CyPlayer::getColonyAdministrationCosts()
+{
+	return m_pPlayer ? m_pPlayer->getColonyAdministrationCosts() : 0;
+}
 int CyPlayer::getDomesticMarketIncome()
 {
 	return m_pPlayer ? m_pPlayer->getDomesticMarketIncome() : 0;

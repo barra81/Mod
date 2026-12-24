@@ -13,7 +13,7 @@
 // In the late game the turn change (all AI players move, cities and units are processed) took 45-70 seconds. This file measures
 // where that time goes, so changes can be judged by numbers instead of guesses. It only measures; it changes no game logic.
 //
-// Output: "WTP_Timing.txt" in the mod folder (appended, one block per turn change, header "=== Turn change at game turn N ... ===").
+// Output: "WTP_Timing.txt" in the folder WTP-Logs of the mod folder (wtpLogPath; appended, one block per turn change, header "=== Turn change at game turn N ... ===").
 // The first turn change after the start of the game is not measured; a one-line note "# game started | session=.." stands in the file instead.
 // A block covers everything measured since the previous report; the report is written at the start of CvGame::doTurn and the
 // turn number in the header is the game turn at that moment.
@@ -199,7 +199,7 @@
 //     bonus. The AI keeps AiBonus<Group>Pct percent of its bonus (Conquistador 50, Governor 60, Patriot 70, Revolutionary 80, easier levels 100 = unchanged). The wish for cities
 //     (AI_desiredCityCount) follows the population of the cities and the founders on the map, not the military units: fewer colonists and slower growth lower it indirectly.
 //     Free immigrants of the AI (CvGame::doTurn, TAC - AI More Immigrants, about 5% per turn on Epic for all AIs): each AI gets its immigrant only with the AiBonusGrowthPct chance of its level (AiBonusUnitsPct before note 37) (Conquistador 50%, Governor 60%, ...).
-//     Rebel group (AiBonusRebelPct): the +50% rebel sentiment of the AI cities (iAIRebelModifier, CvCity::doRebelSentiment) is kept at 0% at Conquistador, 20/40/60% above (the sentiment gives a
+//     Rebel group (AiBonusRebelPct): the extra rebel sentiment of the AI cities (iAIRebelModifier, +30%, CvCity::doRebelSentiment) is kept at 0% at Conquistador, 20/40/60% above (the sentiment gives a
 //     city up to MAX_REBEL_YIELD_MODIFIER% on all yields; a lower sentiment of the AI also delays its own revolution).
 //     Not changed: the places where the AI logic reads AITrainPercent as a measure (defenders wanted, ...), the missionary / trade rates, the worker speed.
 // 23. State log WTP_AiStats.txt (CvPlayerAI.cpp wtpLogAiStats, called from CvGame::doTurn, always on, reads only): every 10 turns one line per colonial player (the human too, as reference):
@@ -306,6 +306,7 @@
 //                            cities for every difficulty level (AiShipPct, AiShipPct_Governor, ...; Conquistador is the level it was set for)
 //   AiBonus*Pct              the part of the difficulty bonus of the AI that it keeps (game option GAMEOPTION_AI_BONUS_BRAKE): AiBonusUnitsPct, AiBonusGrowthPct, AiBonusProductionPct, AiBonusRebelPct,
 //                            each for every difficulty level (..., _Governor, _Patriot, _Revolutionary, _EasierLevels; Conquistador without suffix)
+//   AiPalacePct              the AI builds a Palace in at most this percentage of its colonies, at least 3 (same game option), for every difficulty level like AiBonus*Pct
 //   AiMilitary*              the military limit of the colonial AI (same game option, note 37): AiMilitaryStartPct, AiMilitaryStopPct and per difficulty level AiMilitaryRefPct /
 //                            AiMilitaryHumanPct (target against the own expeditionary force / against the strongest human army)
 //   AiIdle*                  the idle colonist brake of the colonial AI (game option GAMEOPTION_AI_IDLE_BRAKE, note 41): AiIdleColonistsPerCity (colonists without a job per
@@ -314,6 +315,8 @@
 //   ShiftLoadInclude=...     exceptions: goods that Shift + load takes although the automatic rules (livestock, raw materials) or the list above leave them
 //   BalanceLog=5             every N turns (0 = off): WTP_Balance.txt, one line per colony and per player (also the AI): citizens, work, food, production by group, happiness,
 //                            law, health, goods made and in stock, gold, units, tax rate; tab separated, opens in Excel (CvGame.cpp wtpBalanceLog)
+//   EconomyLog=10            every N turns (0 = off): WTP_Economy.txt, one figure per line, human player, AI players and natives: income and expenses by source, where the
+//                            colonists come from, projects, what the balancing rules do, prices and sales in the ports; tab separated (CvPlayerAI.cpp wtpLogEconomy)
 //   TradeRouteLog=1          1 = WTP_TradeRoutes.txt: what the automated transports of the human player considered and decided in every turn, and the goods that
 //                            pile up in the colonies (CvSelectionGroupAI.cpp WtpTrLog), 0 = off
 // In a network multiplayer game these settings are not read from the file (every machine has to calculate the same game): the built-in
@@ -707,6 +710,7 @@ namespace WtpTiming
 		int aiShipPct[5];         // transport ships per 100 cities
 		// AI bonus brake (game option GAMEOPTION_AI_BONUS_BRAKE): percentage of the difficulty bonus of the AI that it keeps, [group][level] (level index as above)
 		int aiBonusKept[5][5]; // groups: units, growth, production, rebel sentiment, sales of the overflow of the warehouses
+		int aiPalacePct[5]; // the AI builds a Palace in this percentage of its colonies (at least 3), per level (index as above)
 		// AI military limit (same game option, note 37): the army the AI wants against its own expeditionary force and against the strongest human army, per level (index as above)
 		int aiMilitaryRefPct[5];   // percent of the own expeditionary force (as the AI compares it when it declares independence)
 		int aiMilitaryHumanPct[5]; // percent of the army of the strongest human player
@@ -724,6 +728,8 @@ namespace WtpTiming
 		int iTradeRouteLog;
 		// the balance log (WTP_Balance.txt, CvGame.cpp wtpBalanceLog): written every N turns, 0 = off
 		int iBalanceLog;
+		// the economy log (WTP_Economy.txt, CvPlayerAI.cpp wtpLogEconomy): written every N turns, 0 = off
+		int iEconomyLog;
 	};
 
 	// the built-in list of the goods that Shift + load leaves on the quay: food, trade goods, building material and military goods (livestock and the raw
@@ -820,7 +826,7 @@ namespace WtpTiming
 #define WTP_AIBONUS_UNITS 0
 #define WTP_AIBONUS_GROWTH 1
 #define WTP_AIBONUS_PRODUCTION 2
-#define WTP_AIBONUS_REBEL 3 // the +50% rebel sentiment of the AI cities (iAIRebelModifier): bells count more for the AI than for a human player
+#define WTP_AIBONUS_REBEL 3 // the extra rebel sentiment of the AI cities (iAIRebelModifier, +30%): bells count more for the AI than for a human player
 #define WTP_AIBONUS_OVERFLOW 4 // the price of the goods that overflow a warehouse of an AI city and are sold at once (iAIMinimumStorageLossSellPercentage): the AI gets this part of the price in Europe
 
 	// the built-in values of the growth group (growth and immigration), stricter since note 37 (the AI had two to three times the population of the human player)
@@ -834,7 +840,7 @@ namespace WtpTiming
 	inline void setBonusLevelDefaults(Data& kData)
 	{
 		static const int aiKept[5] = { 100, 50, 60, 70, 80 };
-		// the rebel sentiment bonus of the AI is taken away completely at Conquistador and comes back in steps (Governor +10%, Patriot +20%, Revolutionary +30% of the bells)
+		// the rebel sentiment bonus of the AI is taken away completely at Conquistador and comes back in steps (Governor +6%, Patriot +12%, Revolutionary +18% of the bells)
 		static const int aiKeptRebel[5] = { 100, 0, 20, 40, 60 };
 		// the sales of the overflow of the warehouses: the AI gets that part of the XML percentage (75 / 90 / 100 / 100 at Conquistador / Governor / Patriot / Revolutionary): about 45 / 58 / 70 / 80 percent
 		static const int aiKeptOverflow[5] = { 100, 60, 65, 70, 80 };
@@ -844,6 +850,37 @@ namespace WtpTiming
 			{
 				kData.aiBonusKept[g][i] = (g == WTP_AIBONUS_REBEL) ? aiKeptRebel[i] : ((g == WTP_AIBONUS_OVERFLOW) ? aiKeptOverflow[i] : ((g == WTP_AIBONUS_GROWTH) ? bonusGrowthDefault(i) : aiKept[i]));
 			}
+		}
+	}
+
+	// the built-in values of the palace limit of the AI (AiPalacePct): the bells of the palaces drive the rebel sentiment, which gives a bonus on all yields
+	inline void setPalaceLevelDefaults(Data& kData)
+	{
+		static const int aiPalace[5] = { 100, 30, 40, 50, 60 };
+		for (int i = 0; i < 5; i++)
+		{
+			kData.aiPalacePct[i] = aiPalace[i];
+		}
+	}
+
+	// the key of a palace line: level 0..4 (1 = Conquistador without suffix)
+	inline void palaceKey(char* szOut, size_t iSize, int iLevel)
+	{
+		static const char* const aszLevel[5] = { "_EasierLevels", "", "_Governor", "_Patriot", "_Revolutionary" };
+		_snprintf(szOut, iSize - 1, "AiPalacePct%s=", aszLevel[iLevel]);
+		szOut[iSize - 1] = 0;
+	}
+
+	inline void writePalaceLines(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- AI palace limit (game option 'AI Bonus Brake'): in how many of its colonies a colonial AI builds a Palace ---\n");
+		fprintf(f, "# The statesmen in the palaces make most of the liberty bells of the AI; the bells raise its rebel sentiment, which gives a bonus on all yields of a colony (up to +50%%).\n");
+		fprintf(f, "# Percent of its colonies per difficulty level (Conquistador without suffix), but at least 3 (the Colonial Congress needs 3 palaces). 100 = no limit. Palaces that exist stay.\n");
+		for (int i = 0; i < 5; i++)
+		{
+			char szKey[64];
+			palaceKey(szKey, sizeof(szKey), i);
+			fprintf(f, "%s%d\n", szKey, kData.aiPalacePct[i]);
 		}
 	}
 
@@ -906,7 +943,7 @@ namespace WtpTiming
 		fprintf(f, "# the cities and of the immigration, cheaper buildings. Fewer colonists and cities of the AI follow from it. The values are the percentage of that bonus the AI keeps:\n");
 		fprintf(f, "# 100 = the bonus of the XML as it is, 50 = half of it, 0 = no bonus. Units: unit costs, prices in Europe / Africa / Port Royal, equipment, upgrades, education.\n");
 		fprintf(f, "# Growth: the food a city needs to grow, the immigration threshold and the chance of the free immigrants of the AI. Production: the cost of buildings and the price of hurrying. The bonus per era is reduced in the same way as the group it belongs to.\n");
-		fprintf(f, "# Rebel: the AI cities get +50%% on the rebel sentiment that their bells make (the sentiment gives a city bonuses on all its yields). Rebel 100 = that +50%%, 0 = no bonus (as for a human player).\n");
+		fprintf(f, "# Rebel: the AI cities get +30%% on the rebel sentiment that their bells make (the sentiment gives a city bonuses on all its yields). Rebel 100 = that +30%%, 0 = no bonus (as for a human player).\n");
 		fprintf(f, "# Overflow: when a warehouse of an AI city is full, the goods that do not fit are sold at once; the AI gets the part of the price in Europe that the XML says (75 at Conquistador, 90 at Governor, 100 from Patriot), a human player only gets that from buildings. Overflow 60 = 60 percent of that part (45 at Conquistador), 100 = as in the XML.\n");
 		fprintf(f, "# The brake starts at Conquistador (easier levels keep everything, their bonus is small); harder levels keep a little more of their bigger bonus.\n");
 		for (int g = 0; g < 5; g++)
@@ -954,6 +991,13 @@ namespace WtpTiming
 	{
 		fprintf(f, "# --- Balance log WTP_Balance.txt: every N turns one line per colony and per player (also the AI players) with the citizens, the work, the food, the production, happiness, law, health, goods and gold, tab separated (opens in Excel). N turns, 0 = off ---\n");
 		fprintf(f, "BalanceLog=%d\n", kData.iBalanceLog);
+	}
+
+	// the switch of the economy log (WTP_Economy.txt), with its explanation
+	inline void writeEconomyLogLine(FILE* f, const Data& kData)
+	{
+		fprintf(f, "# --- Economy log WTP_Economy.txt: every N turns the figures since the last lines for the human player, the AI players and the natives: gold by source, where the colonists come from, projects, effect of the balancing rules, prices and sales in the ports; one figure per line, tab separated (Excel: pivot table). N turns, 0 = off ---\n");
+		fprintf(f, "EconomyLog=%d\n", kData.iEconomyLog);
 	}
 
 	// the start of the soft ramp of the settlement brake (one value for all levels)
@@ -1012,11 +1056,13 @@ namespace WtpTiming
 			setBrakeLevelDefaults(kData);
 			setShipLevelDefaults(kData);
 			setBonusLevelDefaults(kData);
+			setPalaceLevelDefaults(kData);
 			setMilitaryLevelDefaults(kData);
 			strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 			kData.szShiftLoadInclude[0] = 0;
 			kData.iTradeRouteLog = 1;
 			kData.iBalanceLog = 5;
+			kData.iEconomyLog = 10;
 			LARGE_INTEGER kFreq;
 			kFreq.QuadPart = 0;
 			QueryPerformanceFrequency(&kFreq);
@@ -1045,6 +1091,7 @@ namespace WtpTiming
 		setBrakeLevelDefaults(kData);
 		setShipLevelDefaults(kData);
 		setBonusLevelDefaults(kData);
+		setPalaceLevelDefaults(kData);
 		setMilitaryLevelDefaults(kData);
 		strcpy(kData.szShiftLoadExclude, shiftLoadExcludeDefault());
 		kData.szShiftLoadInclude[0] = 0;
@@ -1831,6 +1878,8 @@ namespace WtpTiming
 				fprintf(f, "\n");
 				writeBonusLines(f, kData);
 				fprintf(f, "\n");
+				writePalaceLines(f, kData);
+				fprintf(f, "\n");
 				writeMilitaryLines(f, kData);
 				fprintf(f, "\n");
 				writeIdleLines(f, kData);
@@ -1840,6 +1889,8 @@ namespace WtpTiming
 				writeTradeRouteLogLine(f, kData);
 				fprintf(f, "\n");
 				writeBalanceLogLine(f, kData);
+				fprintf(f, "\n");
+				writeEconomyLogLine(f, kData);
 				fclose(f);
 			}
 			return;
@@ -1850,12 +1901,14 @@ namespace WtpTiming
 		bool bFoundLevels = false; // the file has the brake values per difficulty level
 		bool bFoundShips = false; // the file has the ship limit values
 		bool bFoundBonus = false; // the file has the AI bonus brake values
+		bool bFoundPalace = false;
 		bool bFoundStart = false; // the file has the start of the soft ramp of the brake
 		bool bFoundWarshipView = false; // the file has the view of the AI on its warships
 		bool bFoundWarshipPeace = false; // ... and how often a warship acts in peace
 		bool bFoundWarshipVictim = false; // ... and how often it searches target cities in peace
 		bool bFoundTradeRouteLog = false; // the file has the switch of the trade route log
 		bool bFoundBalanceLog = false; // the file has the interval of the balance log
+		bool bFoundEconomyLog = false; // ... and of the economy log
 		bool bFoundMilitary = false; // the file has the military limit (note 37)
 		bool bFoundMilitaryWar = false; // ... and the raise of its targets in a war
 		bool bFoundIdle = false; // ... the idle colonist brake (note 41)
@@ -1881,6 +1934,11 @@ namespace WtpTiming
 			{
 				bFoundBalanceLog = true;
 				kData.iBalanceLog = std::max(0, std::min(1000, iValue));
+			}
+			else if (sscanf(szLine, "EconomyLog=%d", &iValue) == 1)
+			{
+				bFoundEconomyLog = true;
+				kData.iEconomyLog = std::max(0, std::min(1000, iValue));
 			}
 			else if (sscanf(szLine, "PathfinderParallel=%d", &iValue) == 1)
 			{
@@ -2018,6 +2076,19 @@ namespace WtpTiming
 					}
 				}
 			}
+			else if (strncmp(szLine, "AiPalacePct", 11) == 0)
+			{
+				for (int i = 0; i < 5; i++)
+				{
+					char szKey[64];
+					palaceKey(szKey, sizeof(szKey), i);
+					if (strncmp(szLine, szKey, strlen(szKey)) == 0 && sscanf(szLine + strlen(szKey), "%d", &iValue) == 1)
+					{
+						kData.aiPalacePct[i] = std::min(100, std::max(0, iValue));
+						bFoundPalace = true;
+					}
+				}
+			}
 			else if (strncmp(szLine, "AiBonus", 7) == 0)
 			{
 				for (int g = 0; g < 5; g++)
@@ -2099,6 +2170,17 @@ namespace WtpTiming
 			{
 				fprintf(f, "\n");
 				writeBalanceLogLine(f, kData);
+				fclose(f);
+			}
+		}
+		if (!bFoundEconomyLog)
+		{
+			// an older settings file without the interval of the economy log: the line is appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writeEconomyLogLine(f, kData);
 				fclose(f);
 			}
 		}
@@ -2221,6 +2303,17 @@ namespace WtpTiming
 				fclose(f);
 			}
 		}
+		if (!bFoundPalace)
+		{
+			// an older settings file without the palace limit of the AI: the lines are appended
+			f = fopen(szFile, "a");
+			if (f != NULL)
+			{
+				fprintf(f, "\n");
+				writePalaceLines(f, kData);
+				fclose(f);
+			}
+		}
 		if (!bFoundShips)
 		{
 			// an older settings file without the ship limit: the lines are appended
@@ -2257,7 +2350,7 @@ namespace WtpTiming
 			kData.bSaveLoaded = false;
 			// The first turn change of a started game is not measured (nothing came before it, and the first turn after the start of the game
 			// takes longer anyway). Only a note, so that nobody wonders why no block follows after the first turn.
-			FILE* const pNote = fopen((szBase + "WTP_Timing.txt").c_str(), "a");
+			FILE* const pNote = fopen(wtpLogPath("WTP_Timing.txt").c_str(), "a");
 			if (pNote != NULL)
 			{
 				fprintf(pNote, "# game started | session=%s | version=%s | the turn change at game turn %d is not measured (first turn change after the start of the game); the blocks follow from the next turn change on\n",
@@ -2285,7 +2378,7 @@ namespace WtpTiming
 		}
 		if (bAny)
 		{
-			FILE* f = fopen((szBase + "WTP_Timing.txt").c_str(), "a");
+			FILE* f = fopen(wtpLogPath("WTP_Timing.txt").c_str(), "a");
 			if (f != NULL)
 			{
 				const double dMs = 1000.0 / (double)kData.iFrequency;

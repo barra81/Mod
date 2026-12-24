@@ -2192,10 +2192,9 @@ class CvMainInterface:
 				RedText = False
 				for iYield in range(YieldTypes.NUM_YIELD_TYPES):
 					if iYield != YieldTypes.YIELD_HAMMERS:
-						if (CyInterface().getOrderNodeType(0) == OrderTypes.ORDER_TRAIN ):
-							YieldRequired = gc.getUnitInfo(CyInterface().getOrderNodeData1(0)).getYieldCost(iYield)
-						elif (CyInterface().getOrderNodeType(0) == OrderTypes.ORDER_CONSTRUCT):
-							YieldRequired = gc.getBuildingInfo(CyInterface().getOrderNodeData1(0)).getYieldCost(iYield)
+						# WTP: the amount the project really needs (game speed, PROJECT_MATERIAL_PERCENT), not the plain XML value
+						if CyInterface().getOrderNodeType(0) in (OrderTypes.ORDER_TRAIN, OrderTypes.ORDER_CONSTRUCT):
+							YieldRequired = pHeadSelectedCity.getProductionNeeded(iYield)
 						else:
 							YieldRequired = 0
 

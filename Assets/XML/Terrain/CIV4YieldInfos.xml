@@ -4158,7 +4158,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>28</iBuyLow>
+						<iBuyLow>17</iBuyLow>
 						<iBuyHigh>29</iBuyHigh>
 						<iBuyLowInit>28</iBuyLowInit>
 						<iBuyHighInit>29</iBuyHighInit>
@@ -4167,7 +4167,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>28</iBuyLow>
+						<iBuyLow>17</iBuyLow>
 						<iBuyHigh>29</iBuyHigh>
 						<iBuyLowInit>28</iBuyLowInit>
 						<iBuyHighInit>29</iBuyHighInit>
@@ -4223,7 +4223,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>28</iBuyLow>
+						<iBuyLow>17</iBuyLow>
 						<iBuyHigh>29</iBuyHigh>
 						<iBuyLowInit>28</iBuyLowInit>
 						<iBuyHighInit>29</iBuyHighInit>
@@ -4232,7 +4232,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>28</iBuyLow>
+						<iBuyLow>17</iBuyLow>
 						<iBuyHigh>29</iBuyHigh>
 						<iBuyLowInit>28</iBuyLowInit>
 						<iBuyHighInit>29</iBuyHighInit>
@@ -4288,7 +4288,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4297,7 +4297,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4353,7 +4353,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>7</iBuyLow>
+						<iBuyLow>4</iBuyLow>
 						<iBuyHigh>8</iBuyHigh>
 						<iBuyLowInit>7</iBuyLowInit>
 						<iBuyHighInit>8</iBuyHighInit>
@@ -4362,7 +4362,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4418,7 +4418,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>7</iBuyLow>
+						<iBuyLow>4</iBuyLow>
 						<iBuyHigh>8</iBuyHigh>
 						<iBuyLowInit>7</iBuyLowInit>
 						<iBuyHighInit>8</iBuyHighInit>
@@ -4427,7 +4427,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4483,7 +4483,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4492,7 +4492,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4548,7 +4548,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4557,7 +4557,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4613,7 +4613,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4622,7 +4622,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4678,7 +4678,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>18</iBuyLow>
+						<iBuyLow>11</iBuyLow>
 						<iBuyHigh>19</iBuyHigh>
 						<iBuyLowInit>18</iBuyLowInit>
 						<iBuyHighInit>19</iBuyHighInit>
@@ -4687,7 +4687,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>18</iBuyLow>
+						<iBuyLow>11</iBuyLow>
 						<iBuyHigh>19</iBuyHigh>
 						<iBuyLowInit>18</iBuyLowInit>
 						<iBuyHighInit>19</iBuyHighInit>
@@ -4743,7 +4743,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>11</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>11</iBuyHighInit>
@@ -4752,7 +4752,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -4808,7 +4808,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>18</iBuyLow>
+						<iBuyLow>11</iBuyLow>
 						<iBuyHigh>19</iBuyHigh>
 						<iBuyLowInit>18</iBuyLowInit>
 						<iBuyHighInit>19</iBuyHighInit>
@@ -4817,7 +4817,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>18</iBuyLow>
+						<iBuyLow>11</iBuyLow>
 						<iBuyHigh>19</iBuyHigh>
 						<iBuyLowInit>18</iBuyLowInit>
 						<iBuyHighInit>19</iBuyHighInit>
@@ -4873,7 +4873,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>18</iBuyLow>
+						<iBuyLow>11</iBuyLow>
 						<iBuyHigh>19</iBuyHigh>
 						<iBuyLowInit>18</iBuyLowInit>
 						<iBuyHighInit>19</iBuyHighInit>
@@ -4882,7 +4882,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>18</iBuyLow>
+						<iBuyLow>11</iBuyLow>
 						<iBuyHigh>19</iBuyHigh>
 						<iBuyLowInit>18</iBuyLowInit>
 						<iBuyHighInit>19</iBuyHighInit>
@@ -4938,7 +4938,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -4947,7 +4947,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5003,7 +5003,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>14</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>16</iBuyHigh>
 						<iBuyLowInit>14</iBuyLowInit>
 						<iBuyHighInit>16</iBuyHighInit>
@@ -5012,7 +5012,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>15</iBuyLow>
+						<iBuyLow>9</iBuyLow>
 						<iBuyHigh>17</iBuyHigh>
 						<iBuyLowInit>15</iBuyLowInit>
 						<iBuyHighInit>17</iBuyHighInit>
@@ -5068,7 +5068,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5077,7 +5077,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5133,7 +5133,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5142,7 +5142,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5198,7 +5198,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>13</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>15</iBuyHigh>
 						<iBuyLowInit>13</iBuyLowInit>
 						<iBuyHighInit>15</iBuyHighInit>
@@ -5207,7 +5207,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>13</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>15</iBuyHigh>
 						<iBuyLowInit>13</iBuyLowInit>
 						<iBuyHighInit>15</iBuyHighInit>
@@ -5263,7 +5263,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5272,7 +5272,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5328,7 +5328,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>11</iBuyLow>
+						<iBuyLow>7</iBuyLow>
 						<iBuyHigh>12</iBuyHigh>
 						<iBuyLowInit>11</iBuyLowInit>
 						<iBuyHighInit>12</iBuyHighInit>
@@ -5337,7 +5337,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>11</iBuyLow>
+						<iBuyLow>7</iBuyLow>
 						<iBuyHigh>12</iBuyHigh>
 						<iBuyLowInit>11</iBuyLowInit>
 						<iBuyHighInit>12</iBuyHighInit>
@@ -5393,7 +5393,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>9</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>9</iBuyHighInit>
@@ -5402,7 +5402,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5458,7 +5458,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5467,7 +5467,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5523,7 +5523,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5532,7 +5532,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5588,7 +5588,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5597,7 +5597,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5652,7 +5652,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>10</iBuyLow>
+						<iBuyLow>6</iBuyLow>
 						<iBuyHigh>11</iBuyHigh>
 						<iBuyLowInit>10</iBuyLowInit>
 						<iBuyHighInit>11</iBuyHighInit>
@@ -5661,7 +5661,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>10</iBuyLow>
+						<iBuyLow>6</iBuyLow>
 						<iBuyHigh>11</iBuyHigh>
 						<iBuyLowInit>10</iBuyLowInit>
 						<iBuyHighInit>11</iBuyHighInit>
@@ -5717,7 +5717,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>10</iBuyLow>
+						<iBuyLow>6</iBuyLow>
 						<iBuyHigh>11</iBuyHigh>
 						<iBuyLowInit>10</iBuyLowInit>
 						<iBuyHighInit>11</iBuyHighInit>
@@ -5726,7 +5726,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>10</iBuyLow>
+						<iBuyLow>6</iBuyLow>
 						<iBuyHigh>11</iBuyHigh>
 						<iBuyLowInit>10</iBuyLowInit>
 						<iBuyHighInit>11</iBuyHighInit>
@@ -5782,7 +5782,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5791,7 +5791,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5846,7 +5846,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5855,7 +5855,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5911,7 +5911,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5920,7 +5920,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>9</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>9</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -5976,7 +5976,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>15</iBuyLow>
+						<iBuyLow>9</iBuyLow>
 						<iBuyHigh>20</iBuyHigh>
 						<iBuyLowInit>15</iBuyLowInit>
 						<iBuyHighInit>20</iBuyHighInit>
@@ -5985,7 +5985,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>16</iBuyLow>
+						<iBuyLow>10</iBuyLow>
 						<iBuyHigh>22</iBuyHigh>
 						<iBuyLowInit>16</iBuyLowInit>
 						<iBuyHighInit>22</iBuyHighInit>
@@ -6040,7 +6040,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>14</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>15</iBuyHigh>
 						<iBuyLowInit>14</iBuyLowInit>
 						<iBuyHighInit>15</iBuyHighInit>
@@ -6049,7 +6049,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>14</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>15</iBuyHigh>
 						<iBuyLowInit>14</iBuyLowInit>
 						<iBuyHighInit>15</iBuyHighInit>
@@ -6104,7 +6104,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -6113,7 +6113,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>8</iBuyLow>
+						<iBuyLow>5</iBuyLow>
 						<iBuyHigh>10</iBuyHigh>
 						<iBuyLowInit>8</iBuyLowInit>
 						<iBuyHighInit>10</iBuyHighInit>
@@ -6169,7 +6169,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>12</iBuyLow>
+						<iBuyLow>7</iBuyLow>
 						<iBuyHigh>14</iBuyHigh>
 						<iBuyLowInit>12</iBuyLowInit>
 						<iBuyHighInit>14</iBuyHighInit>
@@ -6178,7 +6178,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>13</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>15</iBuyHigh>
 						<iBuyLowInit>13</iBuyLowInit>
 						<iBuyHighInit>15</iBuyHighInit>
@@ -6234,7 +6234,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>14</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>16</iBuyHigh>
 						<iBuyLowInit>14</iBuyLowInit>
 						<iBuyHighInit>16</iBuyHighInit>
@@ -6243,7 +6243,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>14</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>16</iBuyHigh>
 						<iBuyLowInit>14</iBuyLowInit>
 						<iBuyHighInit>16</iBuyHighInit>
@@ -6299,7 +6299,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>14</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>16</iBuyHigh>
 						<iBuyLowInit>14</iBuyLowInit>
 						<iBuyHighInit>16</iBuyHighInit>
@@ -6308,7 +6308,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>14</iBuyLow>
+						<iBuyLow>8</iBuyLow>
 						<iBuyHigh>16</iBuyHigh>
 						<iBuyLowInit>14</iBuyLowInit>
 						<iBuyHighInit>16</iBuyHighInit>
@@ -6364,7 +6364,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_AFRICA</location>
-						<iBuyLow>27</iBuyLow>
+						<iBuyLow>16</iBuyLow>
 						<iBuyHigh>29</iBuyHigh>
 						<iBuyLowInit>27</iBuyLowInit>
 						<iBuyHighInit>29</iBuyHighInit>
@@ -6373,7 +6373,7 @@
 					</PriceTable>
 					<PriceTable>
 						<location>TRADE_LOCATION_PORT_ROYAL</location>
-						<iBuyLow>27</iBuyLow>
+						<iBuyLow>16</iBuyLow>
 						<iBuyHigh>29</iBuyHigh>
 						<iBuyLowInit>27</iBuyLowInit>
 						<iBuyHighInit>29</iBuyHighInit>

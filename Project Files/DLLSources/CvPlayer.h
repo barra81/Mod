@@ -758,7 +758,10 @@ public:
 	int wtpAiImmigrantPercent() const; // chance in percent that this AI gets its free immigrant (CvGame::doTurn), reduced by the AI bonus brake
 	int wtpAiStorageSellPercent(int iXmlPercent) const; // the price of the overflow of the warehouses that an AI city gets (iAIMinimumStorageLossSellPercentage), reduced by the AI bonus brake
 	int wtpAiRebelModifier(int iXmlModifier) const; // the rebel sentiment bonus of the AI cities (iAIRebelModifier), reduced by the AI bonus brake
+	bool wtpAiPalaceLimitReached(const CvCity& kCity) const; // no further Palace in this colony of a colonial AI (AiPalacePct, option AI bonus brake)
 	int getGrowthThreshold(int iPopulation) const;
+	int getProjectMaterials(int iNeeded, YieldTypes eYield) const; // WTP: the goods a building or unit needs with PROJECT_MATERIAL_PERCENT
+	int getFoodConsumptionPerPopulation() const; // WTP: food per turn for one citizen (colonies COLONY_FOOD_CONSUMPTION_PER_POPULATION, native villages less)
 
 	void verifyUnitStacksValid();
 
@@ -1397,12 +1400,15 @@ protected:
 	// TAC - Trade Messages - koma13 - END
 
 	void doGold();
+	void doColonyAdministration(); // WTP: the administration costs of the colonies are paid
+	int getColonyAdministrationCost(const CvCity& kCity) const; // WTP: gold per turn for one colony
 	// WTP: military upkeep (human player only)
 	int getMilitaryUpkeepCost(const CvUnit& kUnit, int& iFreePool) const;
 	int getMilitaryUpkeepFreeUnits() const;
 	void getMilitaryUpkeepUnits(std::vector<std::pair<int, int> >& aPaid) const;
 public:
 	bool isPayingMilitaryUpkeep() const; // WTP
+	int getColonyAdministrationCosts() const; // WTP: the administration costs of all colonies per turn (as they stand now)
 	int getMilitaryUpkeep() const;
 	int getMilitaryUpkeepUnitCount() const; // WTP: the units that the upkeep counts
 	// WTP: domestic market income of the last turn; gold stolen and earned through culture in this turn (one message)

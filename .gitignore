@@ -42,6 +42,8 @@ WTP_Games/
 *_20??-??-??_??-??.xlsx
 /LLM-Export/
 /Assets/LLM-Export/
+/WTP-Logs/
+/Assets/WTP-Logs/
 
 __pycache__/
 Project Files/build_release_zip.bat

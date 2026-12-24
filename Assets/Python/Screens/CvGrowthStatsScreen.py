@@ -136,7 +136,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 			g_PresetCity = None
 		self.iYield = -1 # the good of the curves: -1: all goods (value in gold)
 		self.bChains = True # the table shows the goods (False) or the production chains (True, standard)
-		self.iChartWin = 0 # the period of the window (the curve, the tiles, the cards and the tables): the number in CHART_WINDOWS (a click on a row of a table turns the whole game into the last 20 turns)
+		self.iChartWin = 0 # the period of the window (the curve, the tiles, the cards and the tables): the number in CHART_WINDOWS (a click on a row of a table does not change it)
 		self.tChain = None # the chain of the curve CURVE_CHAIN: (raw material, product)
 		self.tLastChainClick = (None, 0.0) # the last click on a row of the table of the chains: (chain, time), for the double click
 		self.iChainCurveCity = -1 # the colony of the curve CURVE_CHAIN (click on a colony of the table "chain by colony"), -1: the chosen scope
@@ -400,12 +400,6 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 
 	def periodLabel(self):
 		return CvTroLook.rangeText(localText, self.tRange, self.iRangePick, self.iChartWin, CHART_WINDOWS, "TXT_KEY_WTP_MS_CURVE_PERIOD_NOW")
-
-	# a click on a row of a table: the chosen period (or range) stays, the whole game becomes the last 20 turns (the curve of one good or chain is easier to read)
-	def keepPeriod(self):
-		if self.tRange is None and self.iChartWin == 0:
-			self.iChartWin = list(CHART_WINDOWS).index(20)
-			self.aKpiWindow = [0] * NUM_KPI
 
 	def exportXlsx(self):
 		import CvLlmExport
@@ -1426,7 +1420,6 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 						self.iYield = self.iTableGood
 						self.iGoodCurveCity = self.aTableRows[iRow]
 						self.iCurve = CURVE_PRODUCTION
-						self.keepPeriod()
 						self.drawDashboard()
 					return 1
 				if not self.bChains and iRow >= 0 and iRow < len(self.aTableRows):
@@ -1472,7 +1465,7 @@ class CvGrowthStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 						return 1
 					self.tLastChainClick = (self.aTableRows[iRow], fNow)
 				if iRow >= 0 and iRow < len(self.aTableRows):
-					self.keepPeriod() # (the chosen period stays; the whole game becomes the last 20 turns)
+					# (the period stays, the whole game too: only the button of the view and a click on the curve change it)
 					if self.bChains:
 						self.tChain = self.aTableRows[iRow]
 						self.iChainCurveCity = -1

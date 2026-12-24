@@ -442,6 +442,25 @@ def getExportFolder():
 	return szFolder
 
 
+LOG_FOLDER = "WTP-Logs"
+g_szLogFolder = None # (looked for once per start of the game)
+
+def appendLog(szFile, szText):
+	"A line for a log file of the mod: folder WTP-Logs in the main folder of the mod (the logs of the DLL go there too); it is made when it is missing"
+	global g_szLogFolder
+	try:
+		if g_szLogFolder is None:
+			szFolder = os.path.join(getModFolder(), LOG_FOLDER)
+			if not os.path.isdir(szFolder):
+				os.makedirs(szFolder)
+			g_szLogFolder = szFolder
+		f = open(os.path.join(g_szLogFolder, szFile), "a")
+		f.write(szText + "\n")
+		f.close()
+	except:
+		pass
+
+
 def cleanFileName(szName):
 	"Only letters, digits and - _ in a name of a file"
 	aClean = []

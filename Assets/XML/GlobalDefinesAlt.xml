@@ -38,8 +38,14 @@
 		<iDefineIntVal>2</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- WTP: food per turn that a citizen of a colony eats (human players and colonial AIs); the villages of the natives keep FOOD_CONSUMPTION_PER_POPULATION (2) -->
+		<DefineName>COLONY_FOOD_CONSUMPTION_PER_POPULATION</DefineName>
+		<iDefineIntVal>3</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- WTP: stored food for a new citizen at normal speed (200 before); times iGrowthPercent of the game speed (Epic 200 percent: 500), then changed by health and happiness -->
 		<DefineName>BASE_CITY_GROWTH_THRESHOLD</DefineName>
-		<iDefineIntVal>200</iDefineIntVal>
+		<iDefineIntVal>250</iDefineIntVal>
 	</Define>
 	<Define>
 		<DefineName>FREE_CITY_ADJACENT_CULTURE</DefineName>
@@ -1704,6 +1710,11 @@
 		<iDefineIntVal>16</iDefineIntVal>
 	</Define>
 	<Define>
+		<!-- maximum domestic market bonus in percent from net happiness; the malus from net unhappiness is not capped -->
+		<DefineName>DOMESTIC_MARKET_MAX_HAPPINESS_BONUS_PERCENT</DefineName>
+		<iDefineIntVal>16</iDefineIntVal>
+	</Define>
+	<Define>
 		<!-- gold stolen each turn per point of net crime in a colony -->
 		<DefineName>CRIME_GOLD_STOLEN_PER_NET_CRIME</DefineName>
 		<iDefineIntVal>5</iDefineIntVal>
@@ -2054,6 +2065,33 @@
 	<Define>
 		<!-- Hessians, Heavy Artillery, Mortars -->
 		<DefineName>MILITARY_UPKEEP_ELITE</DefineName>
+		<iDefineIntVal>120</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- WTP: at most this many villagers become warriors when a native nation makes a war plan (0 = no limit) -->
+		<DefineName>NATIVE_WAR_PLAN_MAX_WARRIORS</DefineName>
+		<iDefineIntVal>100</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- WTP: diplomacy: the gold that a colonial AI gives a human player in all deals together, per turn since they met (minus what it gave already,
+			plus what it got); its other limits stay. 0 = no limit of this kind (nearly the whole treasury of the AI can be traded for) -->
+		<DefineName>AI_DIPLOMACY_GOLD_PER_TURN</DefineName>
+		<iDefineIntVal>50</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- WTP: administration costs of the colonies (human players and colonial AIs), paid every turn: this many citizens per colony are free -->
+		<DefineName>COLONY_ADMINISTRATION_FREE_CITIZENS</DefineName>
+		<iDefineIntVal>10</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- gold per turn for every further citizen, times iMilitaryUpkeepPercent of the difficulty of the game (Conquistador 63 percent: about 8 gold); 0 = off -->
+		<DefineName>COLONY_ADMINISTRATION_GOLD_PER_CITIZEN</DefineName>
+		<iDefineIntVal>13</iDefineIntVal>
+	</Define>
+	<Define>
+		<!-- WTP: the goods (not the hammers) that the buildings and units built in a colony need, in percent of the normal amount; above 100 the result is
+			rounded up to the next multiple of 10. 100 = unchanged -->
+		<DefineName>PROJECT_MATERIAL_PERCENT</DefineName>
 		<iDefineIntVal>120</iDefineIntVal>
 	</Define>
 	<Define>

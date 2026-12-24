@@ -86,10 +86,11 @@ void StartXMLUpdate();
 
 // WTP: crash log. When the game dies with an access violation (e.g. in MSVCR71.dll) Windows tells only the module and the offset where it died, not who
 // called it. This filter writes the registers and the call chain (return addresses as module + offset; the offsets are looked up with the PDB file
-// of exactly this DLL) to CrashLog.txt next to CvGameCoreDLL.dll, and then hands the crash on to the handler that was there before (the game's own).
+// of exactly this DLL) to CrashLog.txt in the folder WTP-Logs of the mod, and then hands the crash on to the handler that was there before (the game's own).
 // It uses only plain Windows calls and buffers on the stack (the heap may be what is broken).
 static LPTOP_LEVEL_EXCEPTION_FILTER g_pWtpPrevCrashFilter = NULL;
 static char g_acWtpCrashLogPath[MAX_PATH] = "";
+static char g_acWtpCrashTestPath[MAX_PATH] = ""; // CrashLogTest.txt next to the DLL (see wtpCrashLogSelfTest)
 static volatile LONG g_iWtpCrashBusy = 0;
 
 static void wtpCrashWrite(HANDLE hFile, const char* pcText)
@@ -239,11 +240,75 @@ static void wtpInstallCrashLog(HANDLE hModule)
 			pcName = pc + 1;
 		}
 	}
-	lstrcpyA(pcName, "CrashLog.txt");
+	lstrcpyA(pcName, "CrashLogTest.txt");
+	lstrcpyA(g_acWtpCrashTestPath, g_acWtpCrashLogPath);
+	*pcName = 0;
+
+	// the DLL lies in <mod folder>\\Assets, the logs go to <mod folder>\\WTP-Logs; in any other place the crash log stays next to the DLL
+	static const char acAssets[] = "Assets";
+	const int iAssets = (int)sizeof(acAssets); // (with the separator behind it)
+	const int iFolder = lstrlenA(g_acWtpCrashLogPath);
+	if (iFolder > iAssets)
+	{
+		char* pcAssets = g_acWtpCrashLogPath + iFolder - iAssets;
+		const char cSeparator = g_acWtpCrashLogPath[iFolder - 1];
+		g_acWtpCrashLogPath[iFolder - 1] = 0;
+		const bool bAssets = (pcAssets[-1] == '\\' || pcAssets[-1] == '/') && lstrcmpiA(pcAssets, acAssets) == 0;
+		g_acWtpCrashLogPath[iFolder - 1] = cSeparator;
+		if (bAssets)
+		{
+			char acOld[MAX_PATH];
+			char acNew[MAX_PATH];
+			lstrcpyA(acOld, g_acWtpCrashLogPath); // (the old place of the crash log)
+			lstrcatA(acOld, "CrashLog.txt");
+			*pcAssets = 0;
+			char acFolder[MAX_PATH];
+			lstrcpyA(acFolder, g_acWtpCrashLogPath);
+			lstrcatA(acFolder, "WTP-Logs");
+			CreateDirectoryA(acFolder, NULL);
+			const DWORD uiAttributes = GetFileAttributesA(acFolder);
+			if (uiAttributes != INVALID_FILE_ATTRIBUTES && (uiAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+			{
+				// the logs of older versions, which lay in the mod folder itself, are moved once (a file that is there already is not touched)
+				static const char* const apcOldLogs[] = { "WTP_Timing.txt", "WTP_AiStats.txt", "WTP_AiBrake.txt", "WTP_Balance.txt", "WTP_Economy.txt", "WTP_Hang.txt", "WTP_TradeRoutes.txt", "WTP_ProjectProtect.log" };
+				lstrcatA(acFolder, "\\");
+				lstrcpyA(acNew, acFolder);
+				lstrcatA(acNew, "CrashLog.txt");
+				MoveFileA(acOld, acNew);
+				for (int i = 0; i < (int)(sizeof(apcOldLogs) / sizeof(apcOldLogs[0])); ++i)
+				{
+					lstrcpyA(acOld, g_acWtpCrashLogPath);
+					lstrcatA(acOld, apcOldLogs[i]);
+					lstrcpyA(acNew, acFolder);
+					lstrcatA(acNew, apcOldLogs[i]);
+					MoveFileA(acOld, acNew);
+				}
+				lstrcpyA(g_acWtpCrashLogPath, acFolder);
+			}
+			else
+			{
+				lstrcpyA(g_acWtpCrashLogPath + iFolder - iAssets, "Assets\\"); // (no folder for the logs: next to the DLL)
+			}
+		}
+	}
+	lstrcatA(g_acWtpCrashLogPath, "CrashLog.txt");
 	g_pWtpPrevCrashFilter = SetUnhandledExceptionFilter(wtpCrashFilter);
 }
 
-// WTP: notes for the finding of bugs go into the crash log too (CrashLog.txt next to CvGameCoreDLL.dll), so that one file has all of it: the kind of the note
+// WTP: the path of a log file of the mod: the folder WTP-Logs in the mod folder (next to the folder Assets), made when it is missing. If that is not possible the file goes to
+// the mod folder itself. (Also called by the thread of the hang watch: no static data here.) WTP_Settings.txt is no log, it stays in the mod folder.
+std::string wtpLogPath(const char* pcFile)
+{
+	const std::string szMod = gDLL->getModName();
+	const std::string szFolder = szMod + "WTP-Logs";
+	if (!CreateDirectoryA(szFolder.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+	{
+		return szMod + pcFile;
+	}
+	return szFolder + "\\" + pcFile;
+}
+
+// WTP: notes for the finding of bugs go into the crash log too (CrashLog.txt in the folder WTP-Logs of the mod), so that one file has all of it: the kind of the note
 // (pcKind, e.g. "negative cargo"), the text, and with bCallChain the call chain of the place that wrote it (as in a crash: module + offset, looked up with
 // the PDB of exactly this DLL). Used for: a colony that would store a negative amount of a good (CvCity::setYieldStored), an AI log file that cannot be opened.
 void wtpCrashLogNote(const char* pcKind, const char* pcText, bool bCallChain)
@@ -281,24 +346,13 @@ void wtpCrashLogNote(const char* pcKind, const char* pcText, bool bCallChain)
 // it happens only once) and CrashLog.txt has to appear. Called once from CvGame::update.
 void wtpCrashLogSelfTest()
 {
-	char acTestFile[MAX_PATH];
-	lstrcpyA(acTestFile, g_acWtpCrashLogPath);
-	char* pcName = acTestFile;
-	for (char* pc = acTestFile; *pc != 0; ++pc)
-	{
-		if (*pc == '\\' || *pc == '/')
-		{
-			pcName = pc + 1;
-		}
-	}
-	if (g_acWtpCrashLogPath[0] == 0 || lstrlenA(acTestFile) + 8 >= MAX_PATH)
+	if (g_acWtpCrashTestPath[0] == 0)
 	{
 		return;
 	}
-	lstrcpyA(pcName, "CrashLogTest.txt");
-	if (GetFileAttributesA(acTestFile) != INVALID_FILE_ATTRIBUTES)
+	if (GetFileAttributesA(g_acWtpCrashTestPath) != INVALID_FILE_ATTRIBUTES)
 	{
-		DeleteFileA(acTestFile);
+		DeleteFileA(g_acWtpCrashTestPath);
 		*(volatile int*)0 = 1; // access violation on purpose
 	}
 }
@@ -312,7 +366,7 @@ BOOL APIENTRY DllMain(HANDLE hModule,
 		{
 		// The DLL is being loaded into the virtual address space of the current process as a result of the process starting up
 		OutputDebugString("DLL_PROCESS_ATTACH\n");
-		wtpInstallCrashLog(hModule); // WTP: crash log (CrashLog.txt next to the DLL)
+		wtpInstallCrashLog(hModule); // WTP: crash log (CrashLog.txt in the folder WTP-Logs of the mod)
 
 		// set timer precision
 		MMRESULT iTimeSet = timeBeginPeriod(1);		// set timeGetTime and sleep resolution to 1 ms, otherwise it's 10-16ms
