@@ -319,6 +319,8 @@ protected:
 	CvPlot* AI_europeTreasureTarget(CvPlot*& pArrival, bool& bFar);
 	bool AI_treasureTransportMove(); // WTP: fetching treasures and taking them to Europe (AI transports, human treasure ships)
 	void AI_mergeAndLoadTreasures(); // WTP: in an own colony (human treasure ship: in a native village too): merge the treasures there with those aboard and load them
+	int AI_getMergeableTreasures(int& iTreasures, int& iGold) const; // WTP: the treasures aboard that are not full: number and gold (returns what one holds)
+	bool AI_sailToFillTreasures(); // WTP: human treasure ship without room: to a treasure in a settlement whose gold fits into those aboard
 	bool AI_isTreasureMergeUseful() const; // WTP: human treasure ship: merging the treasures aboard would make room for another one
 	bool AI_sailToMergeTreasures(); // WTP: human treasure ship: to the nearest settlement (own colony or native village), where they are merged
 	void AI_automateNewTreasures() const; // WTP: treasures of a human player that were just made by a merge get the treasure automation
