@@ -1046,7 +1046,7 @@ class CvBalanceStatsScreen(CvMarketStatsScreen.CvMarketStatsScreen):
 				self.tLastTableClick = (iId, fNow)
 				self.iKind = iId
 				self.iCurveCity = -1
-				self.keepPeriod() # (the chosen period stays; the whole game becomes the last 20 turns: the view and the tiles follow, as in the window of the markets)
+				# (the period stays, the whole game too: only the button of the view and a click on the curve change it)
 				self.drawDashboard()
 				return 1
 		elif inputClass.getNotifyCode() == NotifyCode.NOTIFY_CLICKED:

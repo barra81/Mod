@@ -650,11 +650,6 @@ class CvMarketStatsScreen:
 		self.readData()
 		self.drawViewButton() # (its text names the range)
 
-	# a click on a row of a table shows a curve of that row: the chosen period (or range) stays, the whole game becomes the last 20 turns (the view and the tiles follow)
-	def keepPeriod(self):
-		if self.tRange is None and self.iView == 0:
-			self.setView(list(VIEW_WINDOWS).index(20))
-
 	def drawViewButton(self):
 		screen = self.getScreen()
 		if self.tRange is not None:
@@ -1735,7 +1730,7 @@ class CvMarketStatsScreen:
 		if inputClass.getNotifyCode() == NotifyCode.NOTIFY_LISTBOX_ITEM_SELECTED:
 			if inputClass.getFunctionName()[:7] == "MSTable":
 				# a click on a row of the table of the goods (the game cuts the digits off the end of the name of a widget in its events; the row is reported in the mouse Y):
-				# the curve of that good, with the last 20 turns first
+				# the curve of that good, for the period of the view
 				iRow = inputClass.getMouseY()
 				bShift = (inputClass.getFlags() & MouseFlags.MOUSE_RBUTTONUP) or CyInterface().shiftKey() # (the game reports no right click of a table: Shift + click and the double click do the same)
 				if self.iTableGood >= 0:
@@ -1753,7 +1748,6 @@ class CvMarketStatsScreen:
 						self.tLastTableClick = (self.aTableRows[iRow], fNowBack)
 						self.iGood = self.iTableGood
 						self.iGoodCity = self.aTableRows[iRow]
-						self.keepPeriod()
 						self.drawDashboard()
 					return 1
 				if iRow >= 0 and iRow < len(self.aTableRows):
@@ -1768,7 +1762,7 @@ class CvMarketStatsScreen:
 					self.tLastTableClick = (iYield, fNow)
 					self.iGood = iYield
 					self.iGoodCity = -1
-					self.keepPeriod() # (the chosen period stays; the whole game becomes the last 20 turns: the view and the tiles follow)
+					# (the period stays, the whole game too: only the button of the view and a click on the curve change it)
 					self.drawDashboard()
 				return 1
 			if inputClass.getFunctionName() == "MSCity":

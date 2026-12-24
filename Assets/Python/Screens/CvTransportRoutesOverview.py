@@ -4647,7 +4647,7 @@ class CvTransportRoutesOverview:
 					self.showRowUnit(self.iSelectedUnit)
 					self.refreshMinimap()
 			elif szName[:11] == "TROChartTbl":
-				# a click on a row of the table of the goods of the details (the game cuts the digits off the end of the name; the row is reported in the mouse Y): the curve of that good, with the last 20 turns first
+				# a click on a row of the table of the goods of the details (the game cuts the digits off the end of the name; the row is reported in the mouse Y): the curve of that good, for the period of the view
 				# Shift + click, right click (the game reports no right click of a table) or a double click (two clicks on the same row within half a second): that good by place
 				# (the places that received it); in that view a click on a row goes back to the goods
 				iRow = inputClass.getMouseY()
@@ -4669,8 +4669,7 @@ class CvTransportRoutesOverview:
 						return 0
 					self.tDetLastClick = (iRowId, fNow)
 					self.iDetGood = iRowId
-					if self.tDetRange is None and self.iDetCurveWin == 0:
-						self.setStatsPeriod(1) # (the chosen period stays; the whole service becomes the last 20 turns: the view and the tiles follow)
+					# (the period stays, the whole service too: only the button of the view and a click on the curve change it)
 					self.reopenStats()
 			elif szName[:8] == "TROTable" and len(szName) == 9:
 				try:
