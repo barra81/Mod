@@ -103,7 +103,15 @@ namespace
 			{
 				return szFolder;
 			}
-			std::string szPath = std::string(szDocuments) + "\\My Games\\Civ4Colonization\\Logs\\WTP_Games";
+			// (CreateDirectory makes only the last folder of a path: the folder Logs is missing where the game never wrote a log of its own, then no file could be
+			// opened, every line tried it again and CrashLog.txt got a note for every file)
+			std::string szPath = std::string(szDocuments) + "\\My Games";
+			CreateDirectoryA(szPath.c_str(), NULL);
+			szPath += "\\Civ4Colonization";
+			CreateDirectoryA(szPath.c_str(), NULL);
+			szPath += "\\Logs";
+			CreateDirectoryA(szPath.c_str(), NULL);
+			szPath += "\\WTP_Games";
 			CreateDirectoryA(szPath.c_str(), NULL);
 			// the start time and the map (the part after the last path separator, at most 40 characters)
 			char szTime[32] = "unknown";

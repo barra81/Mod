@@ -21537,6 +21537,12 @@ void CvPlayerAI::AI_doWorkforcePlan()
 		aCities.push_back(kCity);
 	}
 	const int iNumCities = (int)aCities.size();
+	if (iNumCities == 0)
+	{
+		// WTP: every colony is besieged (e.g. the only one of an AI): there is nothing to plan, all citizens stay as they are until a siege ends. (Without this
+		// the plan went on without a colony and took the first one of the empty list for the idle colonists: crash report of 2026-12-25, version 0.4.1.)
+		return;
+	}
 
 	// travel times over land and by ship (a citizen stands for all colonists: same moves and movement costs)
 	{
